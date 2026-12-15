@@ -23,7 +23,13 @@ button:disabled{opacity:.4}
 canvas{display:block;touch-action:none}
 #mute{position:fixed;top:8px;right:8px;z-index:9;min-width:0;padding:6px 10px;font-size:18px;background:rgba(255,255,255,.12);box-shadow:none;color:#fff}
 #cv{width:min(100vw,60vh);width:min(100vw,60dvh);aspect-ratio:3/5;border-radius:10px}
-#game{padding:0}
+#game{padding:0;gap:4px}
+#live{display:none;gap:6px;flex-wrap:nowrap;overflow:hidden;height:26px;align-items:center;max-width:100vw;padding:0 6px}
+body.net #live{display:flex}
+body.net #cv{width:min(100vw,calc((100vh - 34px)*.6));width:min(100vw,calc((100dvh - 34px)*.6))}
+#live span{font-size:12px;font-weight:800;padding:3px 8px;border-radius:99px;color:#fff;white-space:nowrap;opacity:.75}
+#live span.me{opacity:1;outline:2px solid #fff}
+#live span.fin::after{content:' ✓'}
 #stand,#wstand{display:grid;gap:8px;width:min(340px,100%)}
 .st{display:grid;grid-template-columns:96px 1fr 44px;align-items:center;gap:8px;background:var(--panel);border-radius:12px;padding:9px 12px;font-weight:800;font-size:15px;text-align:left;border:3px solid transparent}
 .st.now{border-color:#fff}
@@ -97,7 +103,7 @@ input.in{font:inherit;font-weight:800;font-size:18px;padding:12px;border-radius:
   <button class="ghost" id="bCardBack">Back</button>
 </div>
 
-<div class="scr" id="game"><canvas id="cv" width="720" height="1200"></canvas></div>
+<div class="scr" id="game"><div id="live"></div><canvas id="cv" width="720" height="1200"></canvas></div>
 
 <div class="scr" id="result">
   <div class="sub" id="rwho"></div>
@@ -127,7 +133,7 @@ input.in{font:inherit;font-weight:800;font-size:18px;padding:12px;border-radius:
 <div class="scr" id="lobby">
   <div class="sub">Room code</div>
   <div id="lcode"></div>
-  <p>Everyone opens this same page, taps “everyone’s phone” and enters the code. You take turns, and everyone watches the player who’s up.</p>
+  <p>Everyone opens this same page, taps “everyone’s phone” and enters the code. Each round, everyone plays the same game at the same time.</p>
   <div id="lstand" style="display:grid;gap:8px;width:min(340px,100%)"></div>
   <button id="bBegin">Start the game</button>
   <p id="lmsg"></p>
@@ -618,7 +624,7 @@ const cctx=$('ccv').getContext('2d');
 function cardDraw(gm){cctx.setTransform(2,0,0,2,0,0);cctx.clearRect(0,0,200,200);drawDes(cctx,95,52,1.45,gm.cos,S.p.col)}
 function cardFill(gm){$('cname').textContent=gm.name;$('csub').textContent=gm.sub;$('chow').textContent=gm.how;const h=HI[gm.id];
   $('cgoal').textContent='★★ '+fmt(gm.t2)+'+   ★★★ '+fmt(gm.t3)+'+'+(h?'   ·   Best '+fmt(h.s)+(h.n?' ('+h.n+')':''):'');cardDraw(gm)}
-function showCard(gm,roll){S.gm=gm;show('card');$('cwho').textContent=S.mode!=='solo'?S.p.name+' becomes…':'Solo';$('bCardBack').style.display=S.mode==='solo'?'':'none';
+function showCard(gm,roll){S.gm=gm;show('card');$('cwho').textContent=S.mode==='online'?(S.round===2?'Final round · double points':'Round '+(S.round+1)+' of 3')+' · everyone plays':S.mode!=='solo'?S.p.name+' becomes…':'Solo';$('bCardBack').style.display=S.mode==='solo'?'':'none';
   if(!roll){cardFill(gm);$('bPlay').disabled=false;return}
   $('bPlay').disabled=true;$('chow').textContent='';$('cgoal').textContent='';let k=0;const total=14;
   const spin=()=>{if(S.scr!=='card')return;const g2=k<total?GAMES[(k+ri(0,5))%GAMES.length]:gm;$('cname').textContent=g2.name;$('csub').textContent=g2.sub;cardDraw(g2);sfx.tick();
@@ -636,7 +642,7 @@ function showResult(score){const gm=S.gm,st=score>=gm.t3?3:score>=gm.t2?2:1;S.st
   $('bCont').textContent=party?'Continue':'All games';$('bAgain').style.display=party?'none':'';show('result');if(rec&&score>0)sfx.win()}
 $('bAgain').onclick=()=>startGame(S.gm,S.p,showResult);
 $('bCont').onclick=()=>{if(S.mode==='solo'){buildSolo();show('solo');return}
-  if(S.mode==='online'){if(O.room&&O.room.phase==='play'&&(O.room.turn|0)===O.cardTurn)advance().catch(()=>{});showRound();sync();return}
+  if(S.mode==='online'){showRound();sync();return}
   S.turn++;if(S.turn>=S.players.length){S.turn=0;S.round++}if(S.round>=3)showWin();else showBoard()};
 
 // solo
@@ -658,13 +664,13 @@ const omsg=t=>{$('omsg').textContent=t};
 const NODB='Couldn’t reach the game room service. Check your connection and try again.';
 const useCap=async n=>{if(!window.claude||!window.claude.use)return null;try{return await Promise.race([window.claude.use(n),new Promise(r=>setTimeout(()=>r(null),10000))])}catch(e){return null}};
 async function getDb(){if(!O.db)O.db=await useCap('db');return O.db}
-function leaveOnline(){O.unsub.forEach(u=>{try{u()}catch(e){}});O.unsub=[];if(O.nr){try{O.nr.leave().catch(()=>{})}catch(e){}}O.nr=null;O.peers=null;stopWatch();O.code=null;O.room=null;O.players=[];O.scores={};O.sent={};O.cardTurn=-1;O.watchTurn=-1;if(S.mode==='online')S.mode='solo'}
+function leaveOnline(){O.unsub.forEach(u=>{try{u()}catch(e){}});O.unsub=[];if(O.nr){try{O.nr.leave().catch(()=>{})}catch(e){}}O.nr=null;O.peers=null;stopWatch();O.code=null;O.room=null;O.players=[];O.scores={};O.sent={};O.cardTurn=-1;document.body.classList.remove('net');if(S.mode==='online')S.mode='solo'}
 const myName=()=>{const n=$('oname').value.trim().slice(0,12)||pick(DEFNAMES);$('oname').value=n;try{localStorage.setItem('desSim.name',n)}catch(e){}return n};
 const lock=b=>{$('bHost').disabled=$('bJoin').disabled=b};
 $('bOnline').onclick=()=>{audio();omsg('');show('online')};
 $('bHost').onclick=async()=>{audio();const name=myName();lock(true);omsg('Creating a room…');const db=await getDb();if(!db){lock(false);return omsg(NODB)}
   const code=Array.from({length:4},()=>pick('ABCDEFGHJKLMNPQRSTUVWXYZ'.split(''))).join('');
-  try{await db.doc('rooms/'+code).set({phase:'lobby',turn:0,host:O.me,t:Date.now()});await enter(db,code,name)}catch(e){omsg(NODB)}lock(false)};
+  try{await db.doc('rooms/'+code).set({phase:'lobby',round:0,host:O.me,t:Date.now()});await enter(db,code,name)}catch(e){omsg(NODB)}lock(false)};
 $('bJoin').onclick=async()=>{audio();const name=myName(),code=$('ocode').value.trim().toUpperCase();if(!/^[A-Z]{4}$/.test(code))return omsg('Enter the 4-letter room code.');
   lock(true);omsg('Joining…');const db=await getDb();if(!db){lock(false);return omsg(NODB)}
   try{const s=await db.doc('rooms/'+code).get();if(!s.exists)omsg('No room with that code.');else await enter(db,code,name)}catch(e){omsg(NODB)}lock(false)};
@@ -678,41 +684,36 @@ async function enter(db,code,name){leaveOnline();const base='rooms/'+code,ref=db
   joinLive(code)}
 async function joinLive(code){if(!O.rm)O.rm=await useCap('room');if(!O.rm||O.code!==code)return;
   try{const nr=await O.rm.join('des-'+code.toLowerCase());if(O.code!==code){nr.leave().catch(()=>{});return}O.nr=nr;
-    O.unsub.push(nr.onPeers(ch=>{O.peers=ch.peers;watchTick()},()=>{O.nr=null;O.peers=null}))}catch(e){}}
-function stream(now){if(S.mode!=='online'||!O.nr||!run||!run.g.snap||now-O.lastTx<90)return;O.lastTx=now;try{O.nr.presence({pid:O.me,gid:run.def.id,k:O.cardTurn,st:run.g.snap()}).catch(()=>{})}catch(e){}}
-function sendScore(gm,raw,pts){const r=S.round,v={pid:O.me,r,game:gm.id,raw,pts},k=O.me+'_'+r;O.sent[k]=v;O.scores[k]=v;if(O.nr)try{O.nr.presence({st:null}).catch(()=>{})}catch(e){}
+    O.unsub.push(nr.onPeers(ch=>{O.peers=ch.peers;liveTick()},()=>{O.nr=null;O.peers=null}))}catch(e){}}
+const rnd3=()=>{const r=O.room.round|0,ids=Array.isArray(O.room.games)?O.room.games:[];return{r,gm:GAMES.find(x=>x.id===ids[r])||GAMES[r%GAMES.length]}};
+const peerScore=(pid,r)=>{let v=null;(O.peers||[]).forEach(p=>{const q=p&&p.presence;if(q&&q.pid===pid&&q.k===r&&typeof q.sc==='number')v=q.sc});return v};
+function stream(now){if(S.mode!=='online'||!run||now-O.lastTx<250)return;O.lastTx=now;liveTick();if(O.nr)try{O.nr.presence({pid:O.me,k:S.round,sc:Math.max(0,Math.round(run.g.score))}).catch(()=>{})}catch(e){}}
+function liveTick(){
+  if(S.mode!=='online'||!O.room||O.room.phase!=='play')return;
+  if(S.scr==='round'){showRound();return}if(S.scr!=='game'||!run)return;const r=S.round;
+  $('live').innerHTML=S.players.map(p=>{const v=O.scores[p.id+'_'+r],me=p.id===O.me,sc=me?Math.max(0,Math.round(run.g.score)):v?v.raw:peerScore(p.id,r);return{p,me,fin:!!v,sc:sc==null?-1:sc}}).sort((a,b)=>b.sc-a.sc)
+    .map(o=>'<span class="'+(o.me?'me ':'')+(o.fin?'fin':'')+'" style="background:'+o.p.col+'">'+esc(o.p.name.slice(0,8))+' '+(o.sc<0?'…':fmt(o.sc))+'</span>').join('')}
+function sendScore(gm,raw,pts){const r=S.round,v={pid:O.me,r,game:gm.id,raw,pts},k=O.me+'_'+r;O.sent[k]=v;O.scores[k]=v;if(O.nr)try{O.nr.presence({pid:O.me,k:r,sc:raw}).catch(()=>{})}catch(e){}
   const ref=O.db.doc('rooms/'+O.code+'/scores/'+k);ref.set(v).catch(()=>setTimeout(()=>ref.set(v).catch(()=>{}),1500))}
-function turnInfo(){const R=O.room,ord=Array.isArray(R.order)&&R.order.length?R.order:[O.me],n=ord.length,t=R.turn|0;return{t,n,r:Math.min(2,Math.floor(t/n)),cur:ord[t%n],last:t>=n*3-1}}
-const advance=()=>{const T=turnInfo();return O.db.doc('rooms/'+O.code).update(T.last?{phase:'done'}:{turn:T.t+1})};
 function sync(){
-  if(S.mode!=='online'||!O.room)return;const R=O.room,lob=R.phase==='lobby';
+  if(S.mode!=='online'||!O.room)return;const R=O.room,lob=R.phase==='lobby';document.body.classList.add('net');
   const list=lob||!Array.isArray(R.order)?O.players:R.order.map(id=>O.players.find(p=>p.id===id)).filter(Boolean);
   S.players=list.map((p,i)=>{let pts=0;for(let k=0;k<3;k++){const v=O.scores[p.id+'_'+k];if(v)pts+=+v.pts||0}return{id:p.id,name:String(p.name||'Des').slice(0,12),col:COLS[i%6],pts}});
   if(lob){const host=R.host===O.me;$('lstand').innerHTML=S.players.map(p=>'<div class="st" style="grid-template-columns:1fr auto"><span style="color:'+p.col+'">'+esc(p.name)+(p.id===O.me?' (you)':'')+'</span><b style="font-size:12px">'+(p.id===R.host?'HOST':'')+'</b></div>').join('');
     $('bBegin').style.display=host?'':'none';$('bBegin').disabled=false;$('lmsg').textContent=host?S.players.length+' in. Start when everyone’s here (up to 6).':'Waiting for the host to start…';if(S.scr!=='lobby')show('lobby');return}
-  const T=turnInfo(),watching=run&&run.phase==='watch';
-  if(run&&!watching)return;if(S.scr==='result'||(S.scr==='card'&&O.cardTurn===T.t))return;
-  if(R.phase==='done'){stopWatch();if(S.scr!=='win')showWin();return}
+  const{r,gm}=rnd3();if(run)return;if(S.scr==='result'||(S.scr==='card'&&O.cardTurn===r))return;
+  if(R.phase==='done'){if(S.scr!=='win')showWin();return}
   const me=S.players.find(p=>p.id===O.me);
-  if(me&&T.cur===O.me&&!O.scores[O.me+'_'+T.r]){stopWatch();if(O.cardTurn!==T.t){O.cardTurn=T.t;S.round=T.r;S.p=me;let gm;do{gm=pick(GAMES)}while(gm.id===O.last);O.last=gm.id;showCard(gm,true)}return}
-  if(watching&&(O.watchTurn!==T.t||O.scores[T.cur+'_'+T.r]))stopWatch();
-  if(!(run&&run.phase==='watch'))showRound();
-  watchTick()}
-function watchTick(){
-  if(S.mode!=='online'||!O.room||O.room.phase!=='play'||!O.peers)return;const T=turnInfo();
-  if(T.cur===O.me||O.scores[T.cur+'_'+T.r]||(run&&run.phase!=='watch')||S.scr==='result'||S.scr==='card')return;
-  const pr=O.peers.find(p=>p&&p.presence&&p.presence.pid===T.cur&&p.presence.k===T.t&&p.presence.st);if(!pr)return;
-  const def=GAMES.find(x=>x.id===pr.presence.gid);if(!def)return;
-  if(!(run&&run.phase==='watch'&&run.def===def&&O.watchTurn===T.t)){O.watchTurn=T.t;startWatch(def,S.players.find(p=>p.id===T.cur)||{name:'Des',col:'#333'})}
-  try{run.g.load(pr.presence.st)}catch(e){}}
-function showRound(){const R=O.room;if(!R)return;const T=turnInfo(),host=R.host===O.me,cp=S.players.find(p=>p.id===T.cur),mine=T.cur===O.me;
-  $('rdTitle').textContent=T.r===2?'Final round · double points':'Round '+(T.r+1)+' of 3';$('rdTitle').style.color=T.r===2?'var(--acc2)':'';
-  $('rdStand').innerHTML=S.players.slice().sort((a,b)=>b.pts-a.pts).map(p=>{const v=O.scores[p.id+'_'+T.r],gm=v&&GAMES.find(x=>x.id===v.game);
-    return'<div class="st'+(p.id===T.cur?' now':'')+'" style="grid-template-columns:1fr auto"><span style="color:'+p.col+'">'+esc(p.name)+(p.id===O.me?' (you)':'')+'<small>'+(v?esc(gm?gm.name:'Des')+' · +'+(+v.pts||0):p.id===T.cur?'up now':'waiting')+'</small></span><b>'+p.pts+'</b></div>'}).join('');
-  $('rdMsg').textContent=mine?'Passing the turn…':cp?cp.name+' is up. Their game shows here live once they start.':'';
-  $('bNext').style.display=host&&!mine&&cp?'':'none';$('bNext').disabled=false;$('bNext').textContent=cp?'Skip '+cp.name:'Skip';if(S.scr!=='round')show('round')}
-$('bBegin').onclick=()=>{audio();$('bBegin').disabled=true;O.db.doc('rooms/'+O.code).update({phase:'play',turn:0,order:S.players.map(p=>p.id)}).catch(()=>{$('bBegin').disabled=false})};
-$('bNext').onclick=()=>{audio();$('bNext').disabled=true;advance().catch(()=>{$('bNext').disabled=false})};
+  if(me&&!O.scores[O.me+'_'+r]){if(O.cardTurn!==r){O.cardTurn=r;S.round=r;S.p=me;showCard(gm,true)}return}
+  showRound()}
+function showRound(){const R=O.room;if(!R)return;const{r,gm}=rnd3(),host=R.host===O.me,all=S.players.every(p=>O.scores[p.id+'_'+r]);
+  $('rdTitle').textContent=(r===2?'Final round · double points':'Round '+(r+1)+' of 3')+' · '+gm.name;$('rdTitle').style.color=r===2?'var(--acc2)':'';
+  $('rdStand').innerHTML=S.players.slice().sort((a,b)=>b.pts-a.pts).map(p=>{const v=O.scores[p.id+'_'+r],lv=peerScore(p.id,r);
+    return'<div class="st'+(p.id===O.me?' now':'')+'" style="grid-template-columns:1fr auto"><span style="color:'+p.col+'">'+esc(p.name)+(p.id===O.me?' (you)':'')+'<small>'+(v?'scored '+fmt(+v.raw||0)+' · +'+(+v.pts||0)+' pts':lv!=null?'playing · '+fmt(lv):'getting ready…')+'</small></span><b>'+p.pts+'</b></div>'}).join('');
+  $('rdMsg').textContent=all?(host?'Everyone’s in.':'Waiting for the host…'):'Waiting for everyone to finish…';
+  $('bNext').style.display=host?'':'none';$('bNext').disabled=false;$('bNext').textContent=all?(r<2?'Next round':'Final results'):'Skip the stragglers';if(S.scr!=='round')show('round')}
+$('bBegin').onclick=()=>{audio();$('bBegin').disabled=true;O.db.doc('rooms/'+O.code).update({phase:'play',round:0,games:shuffle(GAMES.map(g=>g.id)).slice(0,3),order:S.players.map(p=>p.id)}).catch(()=>{$('bBegin').disabled=false})};
+$('bNext').onclick=()=>{audio();const r=O.room.round|0;$('bNext').disabled=true;O.db.doc('rooms/'+O.code).update(r<2?{round:r+1}:{phase:'done'}).catch(()=>{$('bNext').disabled=false})};
 
 /* ---------- own-URL hosting: rooms in a Firebase Realtime Database over its REST API (no SDK, no player accounts).
    Switched off on claude.ai, where pages cannot reach other hosts. ---------- */
