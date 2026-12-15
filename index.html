@@ -131,7 +131,6 @@ input.in{font:inherit;font-weight:800;font-size:18px;padding:12px;border-radius:
   <div id="lstand" style="display:grid;gap:8px;width:min(340px,100%)"></div>
   <button id="bBegin">Start the game</button>
   <p id="lmsg"></p>
-  <p id="lnet" style="font-size:11px;opacity:.6"></p>
   <button class="ghost" data-home>Leave</button>
 </div>
 
@@ -160,7 +159,6 @@ input.in{font:inherit;font-weight:800;font-size:18px;padding:12px;border-radius:
   <button class="ghost" data-home>Home</button>
 </div>
 
-<script src="mqtt.min.js"></script>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
@@ -716,32 +714,31 @@ function showRound(){const R=O.room;if(!R)return;const T=turnInfo(),host=R.host=
 $('bBegin').onclick=()=>{audio();$('bBegin').disabled=true;O.db.doc('rooms/'+O.code).update({phase:'play',turn:0,order:S.players.map(p=>p.id)}).catch(()=>{$('bBegin').disabled=false})};
 $('bNext').onclick=()=>{audio();$('bNext').disabled=true;advance().catch(()=>{$('bNext').disabled=false})};
 
-/* ---------- own-URL hosting: rooms over a public MQTT broker (no accounts). Active only where mqtt.min.js sits beside this page. ---------- */
-if(window.mqtt){
+/* ---------- own-URL hosting: rooms in a Firebase Realtime Database over its REST API (no SDK, no player accounts).
+   Switched off on claude.ai, where pages cannot reach other hosts. ---------- */
+const DES_DB=window.DES_DB_URL||'https://des-simulator-41f97-default-rtdb.firebaseio.com';
+if(DES_DB&&!/claude|anthropic/i.test(location.hostname)){
   $('bOnline').hidden=false;$('bParty').className='alt';
-  const URLS=window.DES_MQTT_URLS||['wss://broker.emqx.io:8084/mqtt','wss://mqtt.eclipseprojects.io/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'],ROOT='dessim-v1/';
-  let cl=null,at=-1,pending=null;const vals=new Map(),ls=new Set(),subd=new Set(),ds=(id,v)=>({id,exists:v!=null,data:()=>v==null?undefined:v,metadata:{fromCache:false}});
-  const tell=k=>ls.forEach(f=>{try{f(k)}catch(e){}});
-  const open=i=>new Promise((res,rej)=>{const c=window.mqtt.connect(URLS[i],{clientId:'des_'+Math.random().toString(16).slice(2,12),keepalive:30,reconnectPeriod:2000,connectTimeout:4500,clean:true});
-    const to=setTimeout(()=>{try{c.end(true)}catch(e){}rej(new Error('timeout'))},5000);c.on('error',()=>{});
-    c.once('connect',()=>{clearTimeout(to);c.on('message',(topic,buf)=>{if(c!==cl)return;const k=topic.slice(ROOT.length),t=buf.toString();let v;if(t){try{v=JSON.parse(t)}catch(e){return}}if(v==null)vals.delete(k);else vals.set(k,v);tell(k)});res(c)})});
-  const drop=()=>{if(cl){try{cl.end(true)}catch(e){}}cl=null;at=-1;vals.clear();subd.clear()};
-  const from=async i=>{for(;i<URLS.length;i++){try{const c=await open(i);drop();cl=c;at=i;const el=$('lnet');if(el)el.textContent='via '+URLS[i].split('/')[2].split(':')[0];return c}catch(e){}}throw new Error('no broker')};
-  const conn=()=>cl?Promise.resolve(cl):(pending||(pending=from(0).finally(()=>{pending=null})));
-  const sub=async pat=>{const c=await conn();if(subd.has(pat))return;subd.add(pat);await new Promise(r=>c.subscribe(ROOT+pat,{qos:1},()=>r()))};
-  const put=async(k,v,retain)=>{const c=await conn();if(v==null)vals.delete(k);else vals.set(k,v);tell(k);await new Promise((res,rej)=>c.publish(ROOT+k,v==null?'':JSON.stringify(v),{qos:retain?1:0,retain:!!retain},e=>e?rej(e):res()))};
-  const watch=(pat,match,emit,err)=>{const f=k=>{if(match(k))emit()};ls.add(f);sub(pat).then(emit).catch(e=>err&&err(e));return()=>ls.delete(f)};
-  const kids=p=>[...vals.keys()].filter(k=>k.startsWith(p+'/')&&k.indexOf('/',p.length+1)<0).sort();
-  const look=async p=>{await sub(p);for(let i=0;i<15&&!vals.has(p);i++)await new Promise(r=>setTimeout(r,100));return vals.has(p)};
-  /* a room lives on whichever broker its host reached, so a joiner looks on each in turn */
-  const find=async p=>{await conn();if(await look(p))return true;if(ls.size||!/^rooms\/[A-Z]{4}$/.test(p))return false;for(let i=at+1;i<URLS.length;i++){try{await from(i)}catch(e){break}if(await look(p))return true;i=at}return false};
-  const db={doc:p=>({get:async()=>{await find(p);return ds(p,vals.get(p))},set:v=>put(p,v,true),update:v=>put(p,Object.assign({},vals.get(p),v),true),
-      onSnapshot:(fn,err)=>watch(p,k=>k===p,()=>fn(ds(p,vals.get(p))),err)}),
-    collection:p=>({onSnapshot:(fn,err)=>watch(p+'/+',k=>k.startsWith(p+'/'),()=>fn({docs:kids(p).map(k=>ds(k,vals.get(k)))}),err)})};
-  const room={join:async name=>{const base='live/'+name,me=base+'/'+Math.random().toString(36).slice(2,10),mine={};
-    return{presence:async patch=>{for(const k in patch){if(patch[k]===null)delete mine[k];else mine[k]=patch[k]}await put(me,Object.assign({},mine),false)},
-      onPeers:(fn,err)=>watch(base+'/+',k=>k.startsWith(base+'/'),()=>fn({peers:kids(base).map(k=>({peer:k,presence:vals.get(k)||{}}))}),err),
-      leave:async()=>{await put(me,null,false)}}}};
+  const U=p=>DES_DB+'/des/'+p+'.json',ds=(id,v)=>({id,exists:v!=null,data:()=>v==null?undefined:v,metadata:{fromCache:false}});
+  const req=async(m,p,v)=>{const r=await fetch(U(p),{method:m,body:v===undefined?undefined:JSON.stringify(v)});if(!r.ok)throw new Error('db '+r.status);return r.json()};
+  let code=null,es=null,tree={};const ws=new Set();
+  const keys=p=>String(p).split('/').filter(Boolean),at=p=>keys(p).reduce((o,k)=>o==null?undefined:o[k],tree);
+  const put=(p,v)=>{const ks=keys(p);if(!ks.length){tree=v&&typeof v==='object'?v:{};return}let o=tree;for(const k of ks.slice(0,-1)){if(typeof o[k]!=='object'||o[k]===null)o[k]={};o=o[k]}if(v==null)delete o[ks[ks.length-1]];else o[ks[ks.length-1]]=v};
+  const tell=()=>ws.forEach(w=>{const v=w.read(),j=JSON.stringify(v);if(j!==w.last){w.last=j;try{w.fn(v)}catch(e){}}});
+  const openRoom=c=>{if(code===c&&es)return;if(es)es.close();code=c;tree={};es=new EventSource(U('rooms/'+c));
+    es.addEventListener('put',e=>{try{const d=JSON.parse(e.data);put(d.path,d.data);tell()}catch(x){}});
+    es.addEventListener('patch',e=>{try{const d=JSON.parse(e.data);for(const k in d.data)put(d.path+'/'+k,d.data[k]);tell()}catch(x){}})};
+  const rel=p=>{const m=String(p).match(/^rooms\/([A-Z]{4})(?:\/(.*))?$/);if(!m)throw new TypeError('bad path');return{c:m[1],r:m[2]||'d'}};
+  const watch=(c,read,fn)=>{openRoom(c);const w={read,fn,last:undefined};ws.add(w);tell();return()=>{ws.delete(w);if(!ws.size&&es){es.close();es=null;code=null}}};
+  const local=(q,v,merge)=>{if(code!==q.c)return;const cur=at(q.r);put(q.r,merge&&cur&&typeof cur==='object'?Object.assign({},cur,v):v);tell()};
+  const db={doc:p=>{const q=rel(p),R='rooms/'+q.c+'/'+q.r;return{get:async()=>ds(p,await req('GET',R)),set:v=>{local(q,v);return req('PUT',R,v)},update:v=>{local(q,v,true);return req('PATCH',R,v)},
+      onSnapshot:fn=>watch(q.c,()=>at(q.r),v=>fn(ds(p,v)))}},
+    collection:p=>{const q=rel(p);return{onSnapshot:fn=>watch(q.c,()=>at(q.r)||null,v=>fn({docs:Object.keys(v||{}).sort().map(k=>ds(k,v[k]))}))}}};
+  const room={join:async name=>{const c=String(name).slice(4).toUpperCase(),R='rooms/'+c+'/live/'+Math.random().toString(36).slice(2,10),mine={};let busy=false,again=false;
+    const send=()=>{if(busy){again=true;return}busy=true;req('PUT',R,JSON.stringify(mine)).catch(()=>{}).finally(()=>{busy=false;if(again){again=false;send()}})};
+    return{presence:async patch=>{for(const k in patch){if(patch[k]===null)delete mine[k];else mine[k]=patch[k]}send()},
+      onPeers:fn=>watch(c,()=>at('live')||null,v=>fn({peers:Object.keys(v||{}).map(k=>{let pr={};try{pr=JSON.parse(v[k])||{}}catch(e){}return{peer:k,presence:pr}})})),
+      leave:async()=>{await req('DELETE',R)}}}};
   window.claude={use:async n=>n==='db'?db:n==='room'?room:null};
 }
 </script>
