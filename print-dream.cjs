@@ -6,7 +6,7 @@ const assert=require('node:assert/strict')
   const p=await browser.newPage({viewport:{width:816,height:1056},deviceScaleFactor:3.125})
   p.setDefaultTimeout(6000)
   p.on('pageerror',e=>console.log(e.message))
-  await p.goto((process.env.GAME_URL||'http://localhost:4173/')+'?game=lineup&ui=16')
+  await p.goto((process.env.GAME_URL||'http://localhost:4173/')+'?game=lineup&ui=17')
   await p.click('.qsStart');await p.click('#rules')
   await p.evaluate(()=>{document.querySelector('.gallery .fullArt').closest('details').open=true})
   await p.emulateMedia({media:'print'})
@@ -20,12 +20,17 @@ const assert=require('node:assert/strict')
    .sheet .gallery .playing{width:2.5in;height:3.5in;box-shadow:none;transform:none!important}
    .sheet .fullArt{box-shadow:none}
    .sheet .marks{position:absolute;inset:0;pointer-events:none;width:100%;height:100%}
-   .note{margin:28px 14px;padding:16px 12px;align-self:center;color:#102236;font:14px/1.45 system-ui,sans-serif}
-   .note b{display:block;color:#08695e;font:30px/1.1 comic;margin-bottom:12px}
-   .note strong{font-size:11px;text-transform:uppercase;letter-spacing:1.75px;color:#546967}
+   .helper{box-sizing:border-box;width:240px;height:336px;overflow:hidden;background:#e3f2ed;color:#122b35;border:6px solid #0d4f49;border-radius:12px;padding:13px;font:14px/1.21 system-ui,sans-serif;text-align:left}
+   .helper h2{color:#0d4f49;margin:3px 0 10px;font:30px/1 comic}
+   .helper p{font:inherit;color:inherit;margin:7px 0}
+   .helper small{font:700 11px/1.4 system-ui,sans-serif;letter-spacing:1.5px;color:#27675e}
+   .helper .sample{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+   .helper .sample span{border-radius:4px;background:white;text-align:center;font:17px/1.4 bar,sans-serif;padding:4px 0}
+   .helper .sample span:nth-child(2){background:#0d4f49;color:white}
+   .helper strong{display:block;text-align:center;background:white;color:#0d4f49;font:18px/1.6 bar,sans-serif;border-radius:6px}
   `})
   const info=await p.evaluate(async()=>{
-   document.title='Des Dream Team • 17 cards • US Letter'
+   document.title='Des Dream Team • 16 cards • US Letter'
    const cards=[...document.querySelectorAll('.gallery .fullArt')].map(c=>c.closest('button').cloneNode(true))
    document.body.replaceChildren()
    for(let k=0;k<2;k++){
@@ -38,11 +43,24 @@ const assert=require('node:assert/strict')
     sheet.innerHTML='<div class="gallery"></div><svg class="marks" viewBox="0 0 816 1056"><path d="'+marks.join(' ')+'" stroke="#5e6770" fill="none" stroke-width=".55"/></svg>'
     const grid=sheet.firstElementChild
     grid.append(...cards.slice(k*9,k*9+9))
-    if(k)grid.insertAdjacentHTML('beforeend','<div class="note"><strong>Print reference</strong><b>Des Dream Team</b>17 unique Deses<br>2½ × 3½ inches each<p>Print on US Letter at actual size (100%). Cut through the centers of the crosses.</p>For an 85-card deck, print five copies of both sheets.</div>')
+    if(k)grid.insertAdjacentHTML('beforeend',`
+     <div class="helper"><small>KEEP OUT OF DECK</small><h2>Count your stars</h2>
+      <p>Score in any order. Neighbors share an edge.</p>
+      <p><b>1 · Start</b> with this Des’s stars. Read printed stars only.</p>
+      <p><b>2 · Add</b> his bonus for each matching neighbor.</p>
+      <p><b>3 · Double</b> his subtotal once if Ref or Cruise applies.</p>
+      <strong>Team + 2 per Audit tick</strong></div>
+     <div class="helper"><small>SCORING EXAMPLE</small><h2>Jockey Des</h2>
+      <div class="sample"><span>Ref</span><span>Jockey</span><span>Curling</span><span>Pancake</span><span>Cruise</span><span>Hiker</span></div>
+      <p>Start at 2. Add 1 per neighbor. Jockey has three.</p>
+      <p>Ref and Cruise both apply. Double Jockey once.</p>
+      <strong>(2 + 3) × 2 = 10</strong>
+      <p>Cruise still scores 2.</p></div>`)
     document.body.append(sheet)
    }
    await Promise.all([...document.images].map(img=>img.decode()))
    await document.fonts.ready
+   for(const h of document.querySelectorAll(".helper"))if(h.scrollHeight>h.clientHeight||h.scrollWidth>h.clientWidth)throw Error("Helper overflow "+h.scrollHeight)
    return cards.map((c,i)=>{
     const {x,y,width,height}=c.querySelector('.fullArt').getBoundingClientRect()
     const img=c.querySelector('img')
@@ -55,7 +73,7 @@ const assert=require('node:assert/strict')
     return [i,x,y,width,height,img.naturalWidth,img.naturalHeight,c.querySelector('.topline span').innerText,c.querySelector('.ability').scrollWidth-c.querySelector('.ability').clientWidth]
    })
   })
-  assert.equal(info.length,17)
+  assert.equal(info.length,16)
   for(const [i,x,y,w,h] of info)assert.deepEqual([x,y,w,h],[48+i%3*240,24+Math.floor(i/3)*336+Math.floor(i/9)*48,240,336])
   console.log(info.map(a=>a.join(' ')).join('\n'))
   await p.pdf({path:process.argv[2]||'design/lineup/cards.pdf',preferCSSPageSize:true,format:'Letter',scale:1,printBackground:true,displayHeaderFooter:false})

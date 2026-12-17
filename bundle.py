@@ -23,7 +23,7 @@ def inline(value):
 
 def dream_art():
     # Use the same path keys as the web client. Missing roles fail at build time.
-    paths = [f'dream/{i}.webp' for i in range(17)]
+    paths = [f'dream/{i}.webp' for i in range(16)]
     return {path: uri(path) for path in paths}
 
 def css(name):

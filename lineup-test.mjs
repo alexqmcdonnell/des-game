@@ -27,13 +27,8 @@ const zeros=()=>seats.map(()=>0)
 const fmt=(x,factor=1)=>+(x*factor/n).toFixed(2)
 const pct=a=>a.map(x=>fmt(x,100))
 const mean=a=>a.map(x=>fmt(x))
-const copies=Array(17).fill(5)
-assert.equal(cards[16].stars,0)
+const copies=Array(16).fill(5)
 assert.deepEqual(cards.map(c=>c.count),copies)
-// Remove surplus Officers after dealing so the seed preserves the same
-// opening hands and the relative order of all remaining cards.
-copies[16]=Number(process.env.OFFICERS??5)
-assert(Number.isInteger(copies[16])&&copies[16]>=0&&copies[16]<=5)
 const byRole=()=>cards.map(()=>0)
 function count(g){
  const a=byRole()
@@ -109,18 +104,12 @@ function tournament(styles){
  const events={},duration={},gifts=byRole(),closingCards=byRole()
  let closings=0,firstFullWins=0,totalTurns=0,firstFullTurn=0
  const turnHistogram={}
+ // Count normal turns on a full team separately from optional Disney plays.
+ const passes={opportunities:zeros(),taken:zeros(),games:0,availableGames:0}
  let ties=0,maxMoves=0,checks=0,changed=0,auditStars=0,bonusPlays=0,swaps=0,gain=0,rallies=0,roundCount=0
  for(let k=0;k<n;k++){
   const first=Math.floor(k/orders.length)%4,order=orders[k%orders.length]
   const g=create(seedFor(k),first),it=play(g)
-  if(copies[16]<5){
-   const choose=seedFor(k+1000000)
-   for(let p=5;p>copies[16];p--){
-    const indexes=g.deck.flatMap((id,s)=>id===16?[s]:[])
-    assert.equal(indexes.length,p)
-    g.deck.splice(indexes[Math.floor(choose()*p)],1)
-   }
-  }
   count(g)
   const check=k<6||k%100===0
   for(const h of g.hands){
@@ -128,7 +117,7 @@ function tournament(styles){
    for(const pool of [[2,5,0],[4,6,13],[14,15]])assert.equal(h.filter(c=>pool.includes(c)).length,1)
   }
   let step=it.next(),moves=0,raid=null,firstThrow=null,extra=false,rally=null,turn=first
-  let firstFull=null,turns=0,previous=null
+  let giftHand,firstFull=null,turns=0,previous=null,available=false,passed=false
   const starts=g.hands.map(h=>h.slice())
   while(!step.done){
    const q=step.value,i=q.i
@@ -157,6 +146,7 @@ function tournament(styles){
    }
    assert.equal(g.turn,turn)
    if(q.type!=='block'&&q.type!=='rps'&&!(q.type==='target'&&q.c===8))assert.equal(i,turn)
+   let passState
    if(q.type==='play'){
     if(!o.pass){assert.equal(g.hands[i][o.hand],o.id);played[o.id]++}
     if(q.extra){
@@ -165,11 +155,26 @@ function tournament(styles){
      if(!o.pass)bonusPlays++
     }else{
      extra=false
-     assert(!o.pass)
+     const eligible=!g.closing&&!g.rows[i].includes(null)
+     assert.equal(q.options.filter(x=>x.pass).length,Number(eligible))
+     if(eligible){
+      assert.equal(q.options.at(-1).pass,true)
+      available=true
+      passes.opportunities[order[i]]++
+     }
+     if(o.pass){
+      passed=true
+      passes.taken[order[i]]++
+      passState={rows:g.rows.map(r=>r.slice()),log:g.log.length,hand:g.hands[i].slice()}
+     }
      if(g.closing)closingCards[o.id]++
     }
    }
+   if(['place','target','block'].includes(q.type)){
+    for(const option of q.options)assert.doesNotMatch([option.label,option.desc].join(' '),/★|[+−-]\d|\d+ stars?/i)
+   }
    if(q.type==='place'){
+    assert.equal(g.hands[i][q.hand],q.c)
     const points=layout(g.rows[i])
     const expected=[0,1,2,3,4,5].filter(k=>g.rows[i][k]==null||!g.rows[i].includes(null))
     assert.deepEqual(q.options.map(o=>o.slot).sort(),expected)
@@ -200,7 +205,7 @@ function tournament(styles){
     }else firstThrow={i,j:q.j,events:g.log.length,index:j}
    }
    if(q.type==='target'){
-    assert([8,10,11,16].includes(q.c))
+    assert([8,10,11].includes(q.c))
     if(q.c===8){
      assert.equal(i,rally.players[rally.wins.indexOf(2)])
      assert(rally.players.includes(o.target))
@@ -260,10 +265,26 @@ function tournament(styles){
    }
    if(q.type==='inspect')assert.equal(g.hands[q.j][o.k],o.id)
    if(q.type==='recover')assert(g.trash.includes(o.id))
-   if(q.type==='gift')assert.equal(g.hands[i][o.hand],o.id)
+   if(q.type==='gift'){giftHand=o.hand;assert.equal(g.hands[i][o.hand],o.id)}
    if(check){checks++;checkState(g,q,state,j)}
    const matchEnding=q.type==='rps'&&rally.wins.includes(2)
+   const beforeLog=g.log.length
    step=it.next(j)
+   if(q.type==='play'&&!o.pass)assert.equal(step.value.hand,o.hand)
+   if(q.type==='place'){
+    const play=g.log.slice(0,g.log.length-beforeLog).find(e=>e.msg.startsWith('played '))
+    assert.equal(play.hand,q.hand)
+    assert.equal(play.slot,o.slot)
+   }
+   if(passState){
+    assert.deepEqual(g.rows.map(r=>r.slice()),passState.rows)
+    assert.deepEqual(g.hands[i].slice(0,-1),passState.hand)
+    const events=g.log.slice(0,g.log.length-passState.log).filter(e=>e.i===i)
+    assert(events.some(e=>e.msg.startsWith('passed')))
+    assert.equal(sum(events.map(e=>e.delta)),1)
+    assert.equal(step.value?.type,'play')
+    assert(!step.value.extra)
+   }
    if(q.type==='target')assert.equal(step.value?.type==='block',raid.canBlock)
    if(matchEnding)assert.notEqual(step.value?.type,'rps')
    if(q.type==='remix')assert.deepEqual(g.rows[i],o.row)
@@ -278,6 +299,7 @@ function tournament(styles){
       const event=delivered[0]
       assert.equal(event.i,attacker)
       assert.equal(event.gift,gift)
+      assert.equal(event.hand,giftHand)
       assert.equal(event.target,victim)
       assert.equal(event.removed,id)
       assert.equal(event.delta,-1)
@@ -297,13 +319,15 @@ function tournament(styles){
      if(c===11)assert(g.hands[attacker].includes(gift))
     }else{
      assert.equal(g.rows[victim][slot],c===11?gift:null)
+     const result=g.log.slice(0,g.log.length-raid.logLength).find(e=>e.target===victim)
+     assert.equal(result.slot,slot)
      if(c===11)gifts[gift]++
      // A transfer cannot start a new play power, even for a gifted Disney.
      if(!step.done){
       assert.equal(step.value.type,'play')
       assert(!step.value.extra)
      }
-     if(c===8||c===16)assert(g.hands[attacker].includes(id))
+     if(c===8)assert(g.hands[attacker].includes(id))
      hits[c]++
     }
     damage[order[attacker]]+=before-score(g.rows[victim])
@@ -313,6 +337,8 @@ function tournament(styles){
   count(g)
   assert(!firstThrow&&!raid)
   assert.equal(g.turn,previous)
+  passes.games+=Number(passed)
+  passes.availableGames+=Number(available)
   totalTurns+=turns
   turnHistogram[turns]=(turnHistogram[turns]||0)+1
   if(g.closing)closings++
@@ -362,7 +388,11 @@ function tournament(styles){
  assert.equal(events.guess??0,3*(played[12]-closingCards[12]))
  assert.equal(sum(gifts),hits[11])
  assert.equal(sum(attempts),sum(hits)+denied.empty+denied.replace)
- console.log(JSON.stringify({n,styles,duration,turnHistogram,turns:fmt(totalTurns),firstFullTurn:fmt(firstFullTurn),firstFullWin:fmt(firstFullWins,100),closings,closingCards,rounds:fmt(roundCount),wins:pct(wins),score:mean(scores),bonus:mean(position),audit:mean(audit),changed:fmt(changed,100),full:pct(full),opening:pct(opening),tiePct:fmt(ties,100),damage:mean(damage),officers:copies[16],played,gifts,attempts,hits,attacks:mean(attacks),finalOrder:pct(finish),finalScore:mean(finishingScores),denied,events,maxMoves,checks,auditStars,bonusPlays,swaps,gain,rallies}))
+ assert.equal(totalTurns+bonusPlays,sum(played)+sum(passes.taken))
+ passes.total=sum(passes.taken)
+ passes.eligible=sum(passes.opportunities)
+ passes.rate=passes.eligible?+(100*passes.total/passes.eligible).toFixed(2):0
+ console.log(JSON.stringify({n,styles,passes,duration,turnHistogram,turns:fmt(totalTurns),firstFullTurn:fmt(firstFullTurn),firstFullWin:fmt(firstFullWins,100),closings,closingCards,rounds:fmt(roundCount),wins:pct(wins),score:mean(scores),bonus:mean(position),audit:mean(audit),changed:fmt(changed,100),full:pct(full),opening:pct(opening),tiePct:fmt(ties,100),damage:mean(damage),played,gifts,attempts,hits,attacks:mean(attacks),finalOrder:pct(finish),finalScore:mean(finishingScores),denied,events,maxMoves,checks,auditStars,bonusPlays,swaps,gain,rallies}))
  if(styles.every(s=>s==='balanced')){
   console.table(cards.map(({name},id)=>({
    name,played:played[id],onTeam:onTeam[id],triggered:triggered[id],extra:created[id],

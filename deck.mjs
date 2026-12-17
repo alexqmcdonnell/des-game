@@ -1,0 +1,33 @@
+import {cards} from './lineup-cards.mjs?v=17'
+import {dreamFace} from './dream-face.mjs?v=17'
+const byId=id=>document.getElementById(id)
+const deck=byId('deck'),reader=byId('reader')
+let current=0
+function show(i){
+ current=(i+cards.length)%cards.length
+ const c=cards[current]
+ byId('detail').innerHTML=dreamFace(c)
+ reader.setAttribute('aria-label',c.name+' · '+c.condition)
+ if(!reader.open)reader.showModal()
+}
+for(const c of cards){
+ const b=document.createElement('button')
+ b.className='playing'
+ b.setAttribute('aria-label',c.name+', '+c.stars+' stars. '+c.power+'. '+c.condition)
+ b.title=c.name
+ b.innerHTML=dreamFace(c)
+ b.onclick=()=>show(c.id)
+ deck.append(b)
+}
+deck.insertAdjacentHTML('beforeend','<div class="back" aria-label="Card back"><span>Des<br><em>Dream</em><br>Team</span></div>')
+for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>{
+ for(const x of document.querySelectorAll('[data-mode]'))x.setAttribute('aria-pressed',String(b===x))
+ deck.className=b.dataset.mode
+}
+byId('close').onclick=()=>reader.close()
+byId('prev').onclick=()=>show(current-1)
+byId('next').onclick=()=>show(current+1)
+reader.onclick=e=>{if(e.target===reader)reader.close()}
+reader.onkeydown=e=>{
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();show(current+(e.key==='ArrowRight'?1:-1))}
+}

@@ -32,8 +32,6 @@ const paths = [
   'M5 17l-3-6 10-3 10 3-3 6M6 9V5h12v4M10 5V2h4v3m-2 3v9M2 20q2.5 2 5 0 2.5-2 5 0t5 0q2.5-2 5 0',
   // Hiker · mountain peaks
   'M2 20 11 3l5 10 2-3 4 10ZM7 11l3 1 2-2 3 1m1 2-2 3',
-  // Officer · badge with a central star
-  'M12 2C9 4 6.5 4 4 3l-2 4q3 2 2 6-1 5 4 7l4 2 4-2q5-2 4-7-1-4 2-6l-2-4q-4 1.5-8-1ZM12 7l1.6 3.1 3.4.5-2.5 2.4.6 3.4-3.1-1.6-3.1 1.6.6-3.4L7 10.6l3.4-.5Z'
 ]
 
 export function icon(id) {

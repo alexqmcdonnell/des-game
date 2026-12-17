@@ -1,0 +1,25 @@
+body{min-height:100vh;background:#eff4f3}
+header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:24px max(4%,(100vw - 1420px)/2);gap:18px;background:transparent;border:none}
+header h1{font:44px/1 comic,sans-serif;letter-spacing:0;color:#132637}
+header p{margin:6px 0 0;color:#415964;font-size:14px}
+.modes,.controls{display:flex;gap:4px;background:#dfe8e7;padding:4px;border-radius:11px}
+.modes button{background:transparent;border-color:transparent;color:#3b515c}
+.modes [aria-pressed=true],.controls button{background:#0c514c;color:white}
+main#deck{width:min(92%,1420px);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(12px,1.5vw,25px);padding:0 0 42px;justify-content:center;margin:auto}
+main#deck.hand{grid-template-columns:repeat(auto-fit,minmax(120px,150px))}
+main#deck.public{grid-template-columns:repeat(6,minmax(0,54px));gap:10px;padding-top:24px}
+#deck .playing,#detail,.back{position:relative;aspect-ratio:5/7;width:100%;container-type:inline-size;margin:0;box-shadow:none}
+#deck .playing{transition:transform .15s ease}
+#deck .playing:hover{transform:translateY(-3px);box-shadow:0 7px 14px #14293220}
+.back{display:grid;place-items:center;border-radius:5%;overflow:hidden;background:repeating-conic-gradient(from -4deg,#133f57 0 8deg,#0a324b 8deg 16deg)}
+.back::before{content:"";position:absolute;inset:4cqw;border:1cqw solid #6ad8be;border-radius:3cqw}
+.back span{transform:rotate(-8deg);font:22cqw/.92 comic;text-align:center;color:white;text-shadow:1cqw 2cqw #061833}
+.back em{color:#76edc7}
+#reader{padding:0;overflow:visible;background:transparent;border:0;width:min(80vw,51vh,440px)}
+#reader::backdrop{background:#061727da;backdrop-filter:blur(5px)}
+.controls{margin-top:18px;background:none;justify-content:center;gap:10px}
+.controls button{font-weight:650;background:white;border:none;color:#17394b;min-width:52px}
+.controls button:hover{background:#a9f3db}
+@media(max-width:1070px){main#deck{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:740px){main#deck{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:540px){main#deck{grid-template-columns:repeat(2,minmax(0,1fr))}header{padding:20px 4%}header h1{font-size:36px}.modes{width:100%}.modes button{flex:1}}

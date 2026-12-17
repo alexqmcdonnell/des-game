@@ -2,6 +2,8 @@
 
 [Rules](lineup.md) · [Scoring engine](lineup-cards.mjs) · [Generate this report](lineup-matrix.mjs)
 
+The deck has **16 types and 80 cards**, five copies of each. The tables below cover all 256 ordered pairs.
+
 ## Which bonuses stack?
 
 **Score each card in any order. Add its own neighbor bonuses to its printed stars, then double the subtotal at most once.** Check neighbors using their printed stars only. Each Jockey, Pancake and Hiker counts its own qualifying neighbors. Two cards can both score from the same neighbor. Count shared edges only and recalculate when a card moves or leaves.
@@ -41,7 +43,7 @@ The generator checks all **720** scoring orders for this layout. Every order giv
 - **Check both rows before using Cruise.** If Ref already doubles Jockey, place Cruise across from a different high card. DJ gives you 30 seconds to swap positions. When time runs out, the current layout locks.
 - **Attack the middle of the formation.** Against Jockey–Ref–Jockey over Curling–Jockey–Curling, Curling removes 10 stars by discarding the lower Jockey, 16 by discarding the zero-star Ref and 8 by discarding the upper left Jockey. Count what the survivors lose.
 - **Make a gift count.** With Ref, Jockey and Pancake around the target, replacing Jockey with Costco costs the rival 8 stars. Costco gives them no draw. Curling removes 11 stars and opens a spot.
-- **Time Officer’s Protect.** Officer and Curling can both remove the rival’s lower Jockey. Officer keeps him in hand, out of Doctor’s reach, and Curling contributes three printed stars. Compare the value of a later play with the stars Curling contributes immediately.
+- **Choose between Curling and Pickleball.** Both score three printed stars. Curling discards the target, so Doctor can recover it. Pickleball puts the prize into the winner’s hand, but a lost Rally exposes your own team. Either attack can be blocked.
 - **Leave room to block.** If you hold Defender, keep a gap beside a key scorer. Filling its last adjacent gap while other spots remain open can leave that scorer exposed. A full team may replace a neighbor to block.
 
 ## Full teams
@@ -55,9 +57,9 @@ The generator checks all **720** scoring orders for this layout. Every order giv
 | Unique names, no Jockey | 26 | Pic Ref Pan / Hik Cur Cru |
 | At most one Jockey | 30 | Doc Pan Pan / Pan Pan Pan |
 | At most two Jockeys | 32 | Ref Joc Pic / Pic Joc Ref |
-| Includes Officer | 30 | Joc Ref Joc / Joc Joc Off |
+| Includes Defender | 30 | Def Joc Joc / Joc Ref Joc |
 
-Each example is a possible arrangement of the physical cards. The search covers all 17⁶ assignments except the 17 that need six identical cards. Left-right and top-bottom reflections share a score. The script checks one representative of each of the 6,057,712 reflection classes. A quarter-turn would change Cruise, so vertical and horizontal pairs stay distinct.
+Each example is a possible arrangement of the physical cards. The search covers all 16⁶ assignments except the 16 that need six identical cards. Left-right and top-bottom reflections share a score. The script checks one representative of each of the 4,212,720 reflection classes. A quarter-turn would change Cruise, so vertical and horizontal pairs stay distinct.
 
 These ceilings exclude permanent Audit points. They measure scoring potential only. Five Jockeys with a Ref at top center score 34. Four Jockeys with Refs in opposite corners score 36. Each middle Jockey scores (2 + 3) × 2 = 10 and each corner Jockey scores (2 + 2) × 2 = 8. Getting these exact cards while three rivals compete for them is a separate problem. Run [the simulation script](lineup-test.mjs) for bot game outcomes.
 
@@ -78,10 +80,9 @@ These ceilings exclude permanent Audit points. They measure scoring potential on
 | Cur | Curling | 3 | Takeout | Discard 1 rival teammate. |
 | Bar | Bartender | 1 | On the House | Replace a rival Des with a gift. No play power. |
 | Aud | Spreadsheet | 0 | Audit | Guess each rival’s hand size. Bank +2 per hit. |
-| Pan | Pancake | 1 | Breakfast Stack | +2 per adjacent Des worth 0 or 1. |
+| Pan | Pancake | 1 | Breakfast Stack | +2 per neighbor with 0 or 1 printed star. |
 | Cru | Cruise | 2 | All Aboard | Double the Des directly above or below. |
 | Hik | Hiker | 2 | Summit | +2 per adjacent 3-star Des. |
-| Off | Officer | 0 | Protect | Steal a rival teammate into your hand. |
 
 ## 1 · Allies
 
@@ -89,32 +90,31 @@ Read from the **row ability** toward the **column teammate**. A number is the ex
 
 For example, Jockey → Ref earns +1 for an occupied edge. Ref → Jockey adds the same subtotal again, +3. Their pair scores 6. With more neighbors, recompute the whole subtotal before applying one double. Pair bonuses cannot simply be summed across a full team. The generator checks both orientations of every pair against the live scorer.
 
-| ↓ / → | Doc | DJ | Cos | Dis | Ref | Def | Joc | Ins | Pic | Din | Cur | Bar | Aud | Pan | Cru | Hik | Off |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Doc | revive | revive | revive | revive | revive | revive | revive | revive | revive | revive | revive | revive | revive | revive | revive | revive | revive |
-| DJ | · | · | · | · | move | · | move | · | move | · | move | · | · | move | move | move | · |
-| Cos | dig | dig | dig | dig | dig | dig | dig | dig | dig | dig | dig | supply | dig | dig | dig | dig | dig |
-| Dis | play | play | play | cap | play | play | play | play | play | play | play | play | play | play | play | play | play |
-| Ref | · | · | · | · | · | · | +3 | · | +3 | · | +3 | · | · | · | · | · | · |
-| Def | hand | hand | hand | hand | hand | hand | hand | hand | hand | hand | hand | hand | hand | hand | hand | hand | hand |
-| Joc | +1 | +1 | +1 | +1 | +1 | +1 | +1 | +1 | +1 | +1 | +1 | +1 | +1 | +1 | +1 | +1 | +1 |
-| Ins | · | · | · | · | · | · | · | · | · | scout | · | · | count | · | · | · | · |
-| Pic | · | · | · | · | · | hedge | · | · | · | · | · | · | · | · | · | · | · |
-| Din | · | · | · | · | · | · | · | · | · | · | · | · | track | · | · | · | · |
-| Cur | seed | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
-| Bar | seed skip | skip | skip | skip | live | skip | live | skip | skip | skip | skip | skip | skip | live | live | live | skip |
-| Aud | repeat | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
-| Pan | +2 | +2 | +2 | +2 | +2 | +2 | · | +2 | · | · | · | +2 | +2 | +2 | · | · | +2 |
-| Cru | ↕+1 | ↕+1 | · | ↕+1 | · | · | ↕+3 | ↕+1 | ↕+3 | ↕+2 | ↕+3 | ↕+1 | · | ↕+1 | ↕+2 | ↕+2 | · |
-| Hik | · | · | · | · | · | · | · | · | +2 | · | +2 | · | · | · | · | · | · |
-| Off | · | · | · | · | · | · | · | · | · | · | · | supply | track | · | · | · | · |
+| ↓ / → | Doc | DJ | Cos | Dis | Ref | Def | Joc | Ins | Pic | Din | Cur | Bar | Aud | Pan | Cru | Hik |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Doc | revive | revive | revive | revive | revive | revive | revive | revive | revive | revive | revive | revive | revive | revive | revive | revive |
+| DJ | · | · | · | · | move | · | move | · | move | · | move | · | · | move | move | move |
+| Cos | dig | dig | dig | dig | dig | dig | dig | dig | dig | dig | dig | supply | dig | dig | dig | dig |
+| Dis | play | play | play | cap | play | play | play | play | play | play | play | play | play | play | play | play |
+| Ref | · | · | · | · | · | · | +3 | · | +3 | · | +3 | · | · | · | · | · |
+| Def | hand | hand | hand | hand | hand | hand | hand | hand | hand | hand | hand | hand | hand | hand | hand | hand |
+| Joc | +1 | +1 | +1 | +1 | +1 | +1 | +1 | +1 | +1 | +1 | +1 | +1 | +1 | +1 | +1 | +1 |
+| Ins | · | · | · | · | · | · | · | · | · | scout | · | · | count | · | · | · |
+| Pic | · | · | · | · | · | hedge | · | · | · | · | · | · | · | · | · | · |
+| Din | · | · | · | · | · | · | · | · | · | · | · | · | track | · | · | · |
+| Cur | seed | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| Bar | seed skip | skip | skip | skip | live | skip | live | skip | skip | skip | skip | skip | skip | live | live | live |
+| Aud | repeat | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| Pan | +2 | +2 | +2 | +2 | +2 | +2 | · | +2 | · | · | · | +2 | +2 | +2 | · | · |
+| Cru | ↕+1 | ↕+1 | · | ↕+1 | · | · | ↕+3 | ↕+1 | ↕+3 | ↕+2 | ↕+3 | ↕+1 | · | ↕+1 | ↕+2 | ↕+2 |
+| Hik | · | · | · | · | · | · | · | · | +2 | · | +2 | · | · | · | · | · |
 
 The words describe timing and options. A sequence can take several turns.
 
 - **hand** means a Defender in hand could save the column teammate if there is a legal spot. **hedge** means holding Defender gives you the same option after a lost Rally.
 - **revive** takes that Des from discard into hand. **seed** means a displaced card can become Doctor’s next pickup. **repeat** means Doctor can reclaim a discarded Spreadsheet and a later play can bank another Audit.
 - **move** lets DJ reposition a scorer, multiplier or recipient without triggering a play power. **play** lets Disney play that teammate immediately from hand. **cap** means a second Disney cannot authorize a third play.
-- **dig** draws three extra chances to find that Des. **supply** gives Bartender more gift options. In Bartender’s row, **live** marks gifts with ongoing scoring bonuses. **skip** means the gift’s play power is skipped. Every gift contributes its printed stars and counts as a neighbor. Check the gift table before choosing.
+- **dig** draws three extra chances to find that Des. **supply** gives Bartender more gift options. In Bartender’s row, **live** marks gifts with ongoing scoring bonuses. **skip** means the gift cannot activate a play power or block an attack. Every gift contributes its printed stars and counts as a neighbor. Check the gift table before choosing.
 - **scout** lets Home Inspector identify a second card for Dinner to request later. **count** gives an exact snapshot for a future Audit. **track** requires adjusting the count after a transfer. Intervening plays can spoil both plans.
 
 ## 2 · Rivals
@@ -122,34 +122,33 @@ The words describe timing and options. A sequence can take several turns.
 Read the **row as your Des** and the **column as a rival’s Des**. A move may need the rival card in hand, on the team or already discarded. A dot means neither direction has a specific interaction modeled here. Passive scoring still affects the race.
 
 - **see** and **ask** target a card in hand. Home Inspector sees the whole hand and chooses one. Dinner must name it first. **!** and **exposed** flag a way to take a hidden Defender before attacking.
-- **cut** discards the column teammate. **take** moves that teammate into your hand without a duel. Both can be blocked. **duel** requires winning Rally first and sends the target to hand. Losing lets the rival choose one of yours. **swap** discards the target and places the gift there. The gift scores normally without triggering a play power.
+- **cut** discards the column teammate. **duel** requires winning Rally first and sends the target to hand. Losing lets the rival choose one of yours. **swap** discards the target and places the gift there. The gift scores normally without triggering a play power.
 - The number after these verbs is the **largest removal loss in the neighborhood test below**, before blocks or a replacement. **↓** shows the reverse exposure if the rival attacks your row card. Two labels describe different plays. Never add them. A theft also gives its winner a card to use later.
 - **block** means play Defender from hand in an empty spot sharing an edge with the target. If other spots are empty but none touch the target, no block is possible. Only a full team may discard a neighbor and put Defender in its place. He stays for zero printed stars with no replacement draw. **placed** means the targeted Defender is already on the team and cannot block. A new block always requires a Defender from hand.
 - **recover** points to Doctor reclaiming a discard left by a block or attack. **bank** and **safe** mark permanent Audit stars, which survive attacks. **track** marks a power that can alter hand counts beyond the usual play and draw.
 
-| ↓ / → | Doc | DJ | Cos | Dis | Ref | Def | Joc | Ins | Pic | Din | Cur | Bar | Aud | Pan | Cru | Hik | Off |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Doc | · | · | · | · | · | recover | · | · | ↓7 | · | recover ↓7 | recover ↓7 | · | · | · | · | ↓7 |
-| DJ | · | · | · | · | · | · | · | · | ↓7 | · | ↓7 | ↓7 | · | · | · | · | ↓7 |
-| Cos | · | · | · | · | · | · | · | · | ↓6 | · | ↓6 | ↓6 | · | · | · | · | ↓6 |
-| Dis | · | · | · | · | · | · | · | · | ↓7 | · | ↓7 | ↓7 | · | · | · | · | ↓7 |
-| Ref | · | · | · | · | · | · | · | · | ↓12 | · | ↓12 | ↓12 | · | · | · | · | ↓12 |
-| Def | · | · | · | · | · | · | · | exposed | block ↓6 | exposed | block ↓6 | block ↓6 | · | · | · | · | block ↓6 |
-| Joc | · | · | · | · | · | · | · | · | ↓12 | · | ↓12 | ↓12 | · | · | · | · | ↓12 |
-| Ins | see | see | see | see | see | see! | see | see | see ↓7 | see | see ↓7 | see ↓7 | see | see | see | see | see ↓7 |
-| Pic | duel7 | duel7 | duel6 | duel7 | duel12 | duel6 placed | duel12 | duel7 | duel10 ↓10 | duel6 | duel10 ↓10 | duel7 ↓10 | duel6 bank | duel14 | duel8 | duel12 | duel6 ↓10 |
-| Din | ask | ask | ask | ask | ask | ask! | ask | ask | ask ↓6 | ask | ask ↓6 | ask ↓6 | ask | ask | ask | ask | ask ↓6 |
-| Cur | cut7 | cut7 | cut6 | cut7 | cut12 | cut6 placed | cut12 | cut7 | cut10 ↓10 | cut6 | cut10 ↓10 | cut7 ↓10 | cut6 bank | cut14 | cut8 | cut12 | cut6 ↓10 |
-| Bar | swap7 | swap7 | swap6 | swap7 | swap12 | swap6 placed | swap12 | swap7 | swap10 ↓7 | swap6 | swap10 ↓7 | swap7 ↓7 | swap6 bank | swap14 | swap8 | swap12 | swap6 ↓7 |
-| Aud | track | · | track | track | · | track | · | track | track safe ↓6 | track | safe ↓6 | track safe ↓6 | · | · | · | · | track safe ↓6 |
-| Pan | · | · | · | · | · | · | · | · | ↓14 | · | ↓14 | ↓14 | · | · | · | · | ↓14 |
-| Cru | · | · | · | · | · | · | · | · | ↓8 | · | ↓8 | ↓8 | · | · | · | · | ↓8 |
-| Hik | · | · | · | · | · | · | · | · | ↓12 | · | ↓12 | ↓12 | · | · | · | · | ↓12 |
-| Off | take7 | take7 | take6 | take7 | take12 | take6 placed | take12 | take7 | take10 ↓6 | take6 | take10 ↓6 | take7 ↓6 | take6 bank | take14 | take8 | take12 | take6 ↓6 |
+| ↓ / → | Doc | DJ | Cos | Dis | Ref | Def | Joc | Ins | Pic | Din | Cur | Bar | Aud | Pan | Cru | Hik |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Doc | · | · | · | · | · | recover | · | · | ↓7 | · | recover ↓7 | recover ↓7 | · | · | · | · |
+| DJ | · | · | · | · | · | · | · | · | ↓7 | · | ↓7 | ↓7 | · | · | · | · |
+| Cos | · | · | · | · | · | · | · | · | ↓6 | · | ↓6 | ↓6 | · | · | · | · |
+| Dis | · | · | · | · | · | · | · | · | ↓7 | · | ↓7 | ↓7 | · | · | · | · |
+| Ref | · | · | · | · | · | · | · | · | ↓12 | · | ↓12 | ↓12 | · | · | · | · |
+| Def | · | · | · | · | · | · | · | exposed | block ↓6 | exposed | block ↓6 | block ↓6 | · | · | · | · |
+| Joc | · | · | · | · | · | · | · | · | ↓12 | · | ↓12 | ↓12 | · | · | · | · |
+| Ins | see | see | see | see | see | see! | see | see | see ↓7 | see | see ↓7 | see ↓7 | see | see | see | see |
+| Pic | duel7 | duel7 | duel6 | duel7 | duel12 | duel6 placed | duel12 | duel7 | duel10 ↓10 | duel6 | duel10 ↓10 | duel7 ↓10 | duel6 bank | duel14 | duel8 | duel12 |
+| Din | ask | ask | ask | ask | ask | ask! | ask | ask | ask ↓6 | ask | ask ↓6 | ask ↓6 | ask | ask | ask | ask |
+| Cur | cut7 | cut7 | cut6 | cut7 | cut12 | cut6 placed | cut12 | cut7 | cut10 ↓10 | cut6 | cut10 ↓10 | cut7 ↓10 | cut6 bank | cut14 | cut8 | cut12 |
+| Bar | swap7 | swap7 | swap6 | swap7 | swap12 | swap6 placed | swap12 | swap7 | swap10 ↓7 | swap6 | swap10 ↓7 | swap7 ↓7 | swap6 bank | swap14 | swap8 | swap12 |
+| Aud | track | · | track | track | · | track | · | track | track safe ↓6 | track | safe ↓6 | track safe ↓6 | · | · | · | · |
+| Pan | · | · | · | · | · | · | · | · | ↓14 | · | ↓14 | ↓14 | · | · | · | · |
+| Cru | · | · | · | · | · | · | · | · | ↓8 | · | ↓8 | ↓8 | · | · | · | · |
+| Hik | · | · | · | · | · | · | · | · | ↓12 | · | ↓12 | ↓12 | · | · | · | · |
 
 ### How much can a target cost?
 
-Put the target at top center. Fill both top corners and the spot directly below the target, leaving both lower corners empty. Compare the engine score before and after clearing the target across 2,601 distinct neighborhoods per target, folding left-right mirrors. The examples hit the high end. The low end applies only to this test with three occupied neighbors. A lone Jockey is worth two. Extra support elsewhere can make a removed multiplier redundant.
+Put the target at top center. Fill both top corners and the spot directly below the target, leaving both lower corners empty. Compare the engine score before and after clearing the target across 2,176 distinct neighborhoods per target, folding left-right mirrors. The examples hit the high end. The low end applies only to this test with three occupied neighbors. A lone Jockey is worth two. Extra support elsewhere can make a removed multiplier redundant.
 
 | Target | Alone | Low | High | Left, right and below at high |
 | --- | --- | --- | --- | --- |
@@ -169,7 +168,6 @@ Put the target at top center. Fill both top corners and the spot directly below 
 | Pancake | 1 | 1 | 14 | Pan Pan Cru |
 | Cruise | 2 | 2 | 8 | Joc Joc Joc |
 | Hiker | 2 | 2 | 12 | Pic Pic Cru |
-| Officer | 0 | 0 | 6 | Pan Pan Pan |
 
 ## 3 · Bartender’s gift table
 
@@ -177,25 +175,24 @@ The **row is your gift**. The **column is their displaced teammate**. The target
 
 **Resolve in order.** In other layouts, check for a legal Defender placement before moving either card. A successful block adds Defender beside the target, leaves the target in place and keeps the gift in the giver’s hand. Otherwise discard the target and place the gift there. Recount the team. A gifted Bartender cannot start a second exchange.
 
-| ↓ / → | Doc | DJ | Cos | Dis | Ref | Def | Joc | Ins | Pic | Din | Cur | Bar | Aud | Pan | Cru | Hik | Off |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Doc | 0 | 0 | −1 | 0 | +2 | −1 | +7 | 0 | +3 | −1 | +3 | 0 | −1 | +4 | 0 | −1 | −1 |
-| DJ | 0 | 0 | −1 | 0 | +2 | −1 | +7 | 0 | +3 | −1 | +3 | 0 | −1 | +4 | 0 | −1 | −1 |
-| Cos | +1 | +1 | 0 | +1 | +3 | 0 | +8 | +1 | +4 | 0 | +4 | +1 | 0 | +5 | +1 | 0 | 0 |
-| Dis | 0 | 0 | −1 | 0 | +2 | −1 | +7 | 0 | +3 | −1 | +3 | 0 | −1 | +4 | 0 | −1 | −1 |
-| Ref | −2 | −2 | −3 | −2 | 0 | −3 | +5 | −2 | +1 | −3 | +1 | −2 | −3 | +2 | −2 | −3 | −3 |
-| Def | +1 | +1 | 0 | +1 | +3 | 0 | +8 | +1 | +4 | 0 | +4 | +1 | 0 | +5 | +1 | 0 | 0 |
-| Joc | −7 | −7 | −8 | −7 | −5 | −8 | 0 | −7 | −4 | −8 | −4 | −7 | −8 | −3 | −7 | −8 | −8 |
-| Ins | 0 | 0 | −1 | 0 | +2 | −1 | +7 | 0 | +3 | −1 | +3 | 0 | −1 | +4 | 0 | −1 | −1 |
-| Pic | −3 | −3 | −4 | −3 | −1 | −4 | +4 | −3 | 0 | −4 | 0 | −3 | −4 | +1 | −3 | −4 | −4 |
-| Din | +1 | +1 | 0 | +1 | +3 | 0 | +8 | +1 | +4 | 0 | +4 | +1 | 0 | +5 | +1 | 0 | 0 |
-| Cur | −3 | −3 | −4 | −3 | −1 | −4 | +4 | −3 | 0 | −4 | 0 | −3 | −4 | +1 | −3 | −4 | −4 |
-| Bar | 0 | 0 | −1 | 0 | +2 | −1 | +7 | 0 | +3 | −1 | +3 | 0 | −1 | +4 | 0 | −1 | −1 |
-| Aud | +1 | +1 | 0 | +1 | +3 | 0 | +8 | +1 | +4 | 0 | +4 | +1 | 0 | +5 | +1 | 0 | 0 |
-| Pan | −4 | −4 | −5 | −4 | −2 | −5 | +3 | −4 | −1 | −5 | −1 | −4 | −5 | 0 | −4 | −5 | −5 |
-| Cru | 0 | 0 | −1 | 0 | +2 | −1 | +7 | 0 | +3 | −1 | +3 | 0 | −1 | +4 | 0 | −1 | −1 |
-| Hik | +1 | +1 | 0 | +1 | +3 | 0 | +8 | +1 | +4 | 0 | +4 | +1 | 0 | +5 | +1 | 0 | 0 |
-| Off | +1 | +1 | 0 | +1 | +3 | 0 | +8 | +1 | +4 | 0 | +4 | +1 | 0 | +5 | +1 | 0 | 0 |
+| ↓ / → | Doc | DJ | Cos | Dis | Ref | Def | Joc | Ins | Pic | Din | Cur | Bar | Aud | Pan | Cru | Hik |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Doc | 0 | 0 | −1 | 0 | +2 | −1 | +7 | 0 | +3 | −1 | +3 | 0 | −1 | +4 | 0 | −1 |
+| DJ | 0 | 0 | −1 | 0 | +2 | −1 | +7 | 0 | +3 | −1 | +3 | 0 | −1 | +4 | 0 | −1 |
+| Cos | +1 | +1 | 0 | +1 | +3 | 0 | +8 | +1 | +4 | 0 | +4 | +1 | 0 | +5 | +1 | 0 |
+| Dis | 0 | 0 | −1 | 0 | +2 | −1 | +7 | 0 | +3 | −1 | +3 | 0 | −1 | +4 | 0 | −1 |
+| Ref | −2 | −2 | −3 | −2 | 0 | −3 | +5 | −2 | +1 | −3 | +1 | −2 | −3 | +2 | −2 | −3 |
+| Def | +1 | +1 | 0 | +1 | +3 | 0 | +8 | +1 | +4 | 0 | +4 | +1 | 0 | +5 | +1 | 0 |
+| Joc | −7 | −7 | −8 | −7 | −5 | −8 | 0 | −7 | −4 | −8 | −4 | −7 | −8 | −3 | −7 | −8 |
+| Ins | 0 | 0 | −1 | 0 | +2 | −1 | +7 | 0 | +3 | −1 | +3 | 0 | −1 | +4 | 0 | −1 |
+| Pic | −3 | −3 | −4 | −3 | −1 | −4 | +4 | −3 | 0 | −4 | 0 | −3 | −4 | +1 | −3 | −4 |
+| Din | +1 | +1 | 0 | +1 | +3 | 0 | +8 | +1 | +4 | 0 | +4 | +1 | 0 | +5 | +1 | 0 |
+| Cur | −3 | −3 | −4 | −3 | −1 | −4 | +4 | −3 | 0 | −4 | 0 | −3 | −4 | +1 | −3 | −4 |
+| Bar | 0 | 0 | −1 | 0 | +2 | −1 | +7 | 0 | +3 | −1 | +3 | 0 | −1 | +4 | 0 | −1 |
+| Aud | +1 | +1 | 0 | +1 | +3 | 0 | +8 | +1 | +4 | 0 | +4 | +1 | 0 | +5 | +1 | 0 |
+| Pan | −4 | −4 | −5 | −4 | −2 | −5 | +3 | −4 | −1 | −5 | −1 | −4 | −5 | 0 | −4 | −5 |
+| Cru | 0 | 0 | −1 | 0 | +2 | −1 | +7 | 0 | +3 | −1 | +3 | 0 | −1 | +4 | 0 | −1 |
+| Hik | +1 | +1 | 0 | +1 | +3 | 0 | +8 | +1 | +4 | 0 | +4 | +1 | 0 | +5 | +1 | 0 |
 
 Giving a zero-star Ref instead of a zero-star Costco costs the rival 3 fewer stars here. Ref doubles the neighboring Jockey. If that Jockey already has a boost, recheck the board before choosing. A gift that preserves an occupied edge also preserves Jockey’s bonus for that edge.
 
@@ -219,11 +216,10 @@ Giving a zero-star Ref instead of a zero-star Costco costs the rival 3 fewer sta
 | Pancake | Count neighbors with zero or one printed star. Two adjacent Pancakes score each other. |
 | Cruise | Double the card in the opposite row of the same column if it has no other double. |
 | Hiker | Gain two stars per neighboring three. Use printed values, even beside a doubled card. |
-| Officer | Protect does not trigger. Zero printed stars can still help Pancake. |
 
 - **A zero still helps two neighbors.** In this position, gifted Spreadsheet earns no Audit checks. Jockey gains one for the occupied spot and Pancake gains two for a low neighbor. The rival loses 8 stars if Spreadsheet replaces Jockey.
 - **A gifted Defender cannot block.** In this layout Defender and Costco score the same as gifts. Both have zero printed stars and count as neighbors. Only a Defender kept in hand can stop an attack.
-- **Steal now, play later.** Taking a gifted Costco into hand with Officer grants no draw. Playing that Costco from your hand onto your team later grants three extra cards.
+- **Steal now, play later.** Taking a gifted Costco into hand after a Rally grants no draw. Playing that Costco from your hand onto your team later grants three extra cards.
 
 ## 4 · Reproduce at the table
 
@@ -237,8 +233,8 @@ Read each row left to right, top row first. A slash separates the rows. A dash m
 | Pancake chain | Pan Pan Pan / – – – | Pan Pan Pan / – Pan – | 11 → 16 (+5) | Each end of the new edge scores. A single added Pancake earns its printed star and creates four bonus stars. |
 | Hiker threshold | Pan Hik – / – Cru – | Pan Hik Cur / – Cru – | 7 → 14 (+7) | Curling gives Hiker +2. Cruise doubles Hiker’s whole subtotal. |
 | Remix with blanks | Joc – Ref / DJ – Pic | Joc Ref Pic / DJ – – | 10 → 15 (+5) | Use DJ’s 30 seconds to place Ref between two athletes. No play powers repeat. |
-| Unblocked Officer | Ref Joc Hik / – – – | Ref – Hik / – – – | 10 → 2 (−8) | Jockey goes to the attacker’s hand. Doctor cannot retrieve him there. The attacker needs a later play to score him. |
-| Officer on your team | Pan – Joc / – – – | Pan Off Joc / – – – | 3 → 6 (+3) | Officer adds zero printed stars. Pancake and Jockey both count him, even if Protect is blocked. |
+| Unblocked Rally theft | Ref Joc Hik / – – – | Ref – Hik / – – – | 10 → 2 (−8) | Jockey goes to the Rally winner’s hand. Doctor cannot retrieve him there. The winner must play him later to score him. |
+| Pass with a full team | Ref Joc Doc / Pan Cru Aud | Ref Joc Doc / Pan Cru Aud | 16 → 16 (0) | Keep all six teammates and draw one card. You can pass even if a card in your hand could replace a teammate. |
 | No legal block | Def Joc Ref / – Def – | Def – Ref / – Def – | 10 → 0 (−10) | Curling targets Jockey. Both gaps are diagonal. Neither Defender on the team can block. |
 | Block into a gap | Ref Joc Doc / – – – | Ref Joc Doc / – Def – | 9 → 11 (+2) | Play Defender from hand below Jockey. Defender scores zero but gives doubled Jockey another neighbor. |
 | Full team • replace Doctor | Ref Joc Doc / Pan Cru Aud | Ref Joc Def / Pan Cru Aud | 16 → 15 (−1) | To save Jockey, discard Doctor and play Defender from hand in the same spot. |
@@ -249,8 +245,8 @@ Read each row left to right, top row first. A slash separates the rows. A dash m
 ## Playtest decisions
 
 1. **Give Jockey a stress test.** Keep the deck and starter piles fixed. Compare the current rules with a limit of one Jockey per team. Record the first player to get Jockey, the number each player kept, final standings and how often the limit strands a card. Compare the +1 rule against the former +2 rule in a separate trial with the same starting hands. The ceiling alone cannot establish a dominant strategy.
-2. **Test whether Audit rewards memory or arithmetic.** Everyone starts with three. An ordinary turn preserves that count. Costco adds three, Disney usually spends one extra, and a successful hand transfer changes two counts. Ask one group to track public actions and another to play casually. Count hits and repeated Audits. If accurate tracking reliably produces six stars, decide whether the family game should reward that bookkeeping.
-3. **Measure the cost of attacking.** Log blocked and unblocked attacks separately, actual team stars lost on both sides, which teammate was replaced and whether stolen cards were ever played. Compare Officer and Curling on sparse and crowded teams. Count how often a stolen Des is played later, and how often Doctor recovers Curling’s target. For Rally, record who won the duel separately from whether Defender prevented the theft.
+2. **Test whether Audit rewards memory or arithmetic.** Everyone starts with three. Playing one card and drawing one preserves that count. Passing with a full team adds one card. Costco adds three, Disney usually spends one extra, and a successful hand transfer changes two counts. Ask one group to track public actions and another to play casually. Count hits and repeated Audits. If accurate tracking reliably produces six stars, decide whether the family game should reward that bookkeeping.
+3. **Measure the cost of attacking.** Log blocked and unblocked attacks separately, actual team stars lost on both sides, which teammate was replaced and whether stolen cards were ever played. Compare Pickleball and Curling on sparse and crowded teams. Count how often a stolen Des is played later, and how often Doctor recovers Curling’s target. For Rally, record who won the duel separately from whether Defender prevented the theft.
 4. **Check gift choices.** Record the score change from each replacement. Track how often a gift helps a neighboring scorer. Count blocked attempts separately.
 5. **Test a comeback from an empty hand.** After a hand theft or a surprise block, check that a player starting empty draws one and can act. Track how often this leaves exactly one legal choice of Des and whether the choice of slot still feels meaningful.
 

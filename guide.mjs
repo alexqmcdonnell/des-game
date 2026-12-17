@@ -1,4 +1,4 @@
-import {guides} from './intro.mjs?v=16'
+import {guides} from './intro.mjs?v=17'
 
 // The card gallery is a separate disclosure so a player looking up one card
 // doesn't have to open and scroll through the whole rulebook.
@@ -29,7 +29,14 @@ export function guide(id, fullHtml) {
     <div class="tableGuide">
       <p class="guideGoal">${goal}</p>
       <ol>${steps.map(([lead,body],k)=>`<li><span>${k+1}</span><div><b>${lead}</b>${body}</div></li>`).join('')}</ol>
-      ${id==='lineup'?'<details><summary>When do powers work?</summary><b>From your hand</b><p>Play a Des onto your own team to use his play power once. A stolen card waits in your hand until you play it.</p><b>On your team</b><p>Scoring follows the layout. A gifted Costco scores 0 and draws nothing.</p><b>When attacked</b><p>Play Defender from hand beside the target. Fill an empty spot, or replace a neighbor if your team is full. Defender stays and cannot block again.</p><b>Count in any order</b><p>Neighbors share an edge. Use printed stars to check neighbors. Add all matching bonuses to this Des, then double his subtotal at most once. Add 2 per correct Audit guess to your team total.</p></details>':''}
+      ${id==='lineup'?'<details><summary>When do powers work?</summary><b>From your hand</b><p>Play a Des onto your own team to use his play power once. A stolen card waits in your hand until you play it.</p><b>On your team</b><p>Scoring follows the layout. A gifted Costco scores 0 and draws nothing.</p><b>When attacked</b><p>Play Defender from hand beside the target. Fill an empty spot, or replace a neighbor if your team is full. Defender stays and cannot block again.</p></details>':''}
+      ${id==='lineup'?`<details><summary>How do I score my team?</summary>
+      <p>Score one Des at a time in any order. Start with his printed stars. Add his bonus for each matching neighbor. Check printed stars only. Diagonals don’t count.</p>
+      <p>Double that subtotal once if Ref or Cruise applies. Then move on to the next Des. Add 2 per correct Audit guess at the end.</p>
+      <div class="scoreDemo"><span>Ref</span><b>Jockey</b><span>Curling</span><span>Pancake</span><span>Cruise</span><span>Hiker</span></div>
+      <p>Jockey starts at 2. His three neighbors add 3. Ref and Cruise both reach him, so double once.</p>
+      <b>Jockey scores (2 + 3) × 2 = 10</b>
+      <p>Cruise still scores 2. If two Cruises face each other, each scores 2 × 2 = 4. Their scores never feed back into each other.</p></details>`:''}
       <details><summary>Full rules</summary>${rules}</details>
       ${gallery}
     </div>`

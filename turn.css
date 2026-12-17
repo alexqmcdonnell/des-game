@@ -84,3 +84,5 @@
 #sound[aria-pressed=false]{color:#647773;background:#f1f3f2}
 #sound:hover{border-color:#7ca799}
 @media(max-width:440px){#sound{padding:5px}nav:has(#sound){gap:1px}nav:has(#sound) :is(button,.nav){padding-inline:5px}}
+.lineup .cue[data-signal] #passTurn{background:white;color:#064d42;min-width:74px;min-height:34px;font-weight:700}
+.lineup .cue[data-signal] #passTurn:hover{background:var(--turn-mint);color:#04352d}

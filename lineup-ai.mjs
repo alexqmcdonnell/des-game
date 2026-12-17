@@ -1,5 +1,5 @@
 // Evaluate the fixed 3×2 team layout using the same geometry as the rules.
-import {cards,score,localScore,bonuses,blockSpots,around,vertical,doubles,doubled,plus,seats,names,legalSpots,put} from './lineup-cards.mjs?v=16'
+import {cards,score,bonuses,blockSpots,around,vertical,doubles,builds,seats,names,legalSpots,put} from './lineup-cards.mjs?v=17'
 const slots=[0,1,2,3,4,5]
 function maxIndex(options,rate,rand){
  let best=-Infinity,index=0
@@ -68,11 +68,11 @@ function knownCard(g,j){
 }
 function power(id){
  if([3,6,12].includes(id))return 4
- if([5,10,13,15,16].includes(id))return 2
+ if([5,10,13,15].includes(id))return 2
  return 0
 }
-const raid=id=>id===10||id===11||id===16
-const steals=id=>id===8||id===16
+const raid=id=>id===10||id===11
+const steals=id=>id===8
 export function bot(g,q,style='balanced'){
  const {i,options}=q
  if(options.length<2)return 0
@@ -188,15 +188,15 @@ export function bot(g,q,style='balanced'){
   }else if(ahead)val+=ahead*nextGain(row,rest)
   if(id===12)val+=6
   if(id===5&&!rest.includes(5))val-=1.2
-  if((id===10||id===16)&&g.round>1)val+=pressure*exposed*(remaining?.55:.88)
+  if(id===10&&g.round>1)val+=pressure*exposed*(remaining?.55:.88)
   if(remaining&&[0,2,7].includes(id))val+=.85
-  if(id===16&&remaining&&exposed>0)val+=1.3
   return val
  }
  if(q.type==='place')return pick(o=>place(o.id??q.c,o))
  if(q.type==='play'){
   const ratings=new Map(),spots=legalSpots(r)
   return pick(o=>{
+   if(o.pass&&!q.extra)return score(r)+ahead*nextGain(r,hand)+.05
    if(o.pass)return score(r)+(allFull?(total(i)>lead?100:total(i)===lead?35:-60):0)+.05
    if(!ratings.has(o.id))ratings.set(o.id,Math.max(...spots.map(s=>place(o.id,s))))
    return ratings.get(o.id)
@@ -205,30 +205,28 @@ export function bot(g,q,style='balanced'){
  return 0
 }
 const role=id=>cards[id].name.replace(/ Des$/,'')
-function position(row,s){
- const id=row[s],extra=plus(row,s)
- if(extra){
-  if(doubled(row,s))return role(id)+' doubles to '+localScore(row,s)+' including the neighbor bonus.'
-  const n=id===6?extra:extra/2
-  return role(id)+' gets +'+extra+' from '+n+(n===1?' neighbor.':' neighbors.')
+// Explain the relationship the bot is aiming for, without announcing
+// a score before the placement, block or rearrangement is committed.
+function pairing(row,s){
+ const id=row[s]
+ for(const k of around(row,s)){
+  const other=row[k],across=vertical(row,s,k)
+  if(doubles(id,other,across)||doubles(other,id,across)||builds(id,other)||builds(other,id))
+   return role(id)+' beside '+role(other)
  }
- const recipient=around(row,s).find(k=>row[k]!=null&&cards[row[k]].stars&&doubles(id,row[k],vertical(row,s,k)))
- if(recipient!==undefined)return role(row[recipient])+' gets double stars here.'
- if(cards[id].stars&&doubled(row,s))return role(id)+' gets double stars here.'
- return ''
 }
 export function speech(g,q,index){
  const o=q.options[index],r=g.rows[q.i],id=o.id??q.c
  if(q.type==='rps')return 'I’m locking in my throw. First to two!'
  if(q.type==='guess')return 'I’m counting the plays and draws I remember.'
  if(q.type==='play'){
-  if(o.pass)return 'I’ll keep this setup and pass.'
+  if(o.pass)return q.extra?'I’ll skip the extra play.':'I’ll keep my lineup and draw for next turn.'
   if(g.closing)return 'I’ll fill a gap with '+role(id)+' for the stars.'
   return [
    'I want a second chance at a discard.',
    'I’ll rearrange the team for better bonuses.',
    'I want three more options in hand.',
-   q.extra?'Disney still adds a star.':'I want two plays this turn.',
+   q.extra?'I’ll use Disney to fill out the team.':'I want two plays this turn.',
    'Ref can double Jockey, Pickleball and Curling.',
    'I’ll fill a spot with Defender and give up the block.',
    'I’ll surround Jockey to earn extra stars.',
@@ -237,17 +235,17 @@ export function speech(g,q,index){
    'I’ll ask for a missing teammate.',
    'I want to break a rival’s best setup.',
    'I’ll try to replace a rival’s high scorer.',
-   'I can earn up to six permanent stars.',
-   'Pancake scores next to zeroes and ones.',
+   'I’ll try an Audit while I remember the draws.',
+   'I’m looking for a spot beside a low-value Des.',
    'I want Cruise above or below a big scorer.',
-   'I want 3-star neighbors around Hiker.',
-   'I’ll take a rival Des into my hand for later.'
+   'I want Hiker beside a stronger teammate.'
   ][id]
  }
  if(q.type==='place'){
-  const s=o.slot,after=put(r,s,id,o.point),earned=score(after)-score(r)
-  if(earned>0)return ('That adds '+earned+(earned===1?' star.':' stars.')+' '+position(after,s)).trim()
-  if(g.closing||id===5)return 'I’ll put '+role(id)+' here.'
+  const goal=pairing(put(r,o.slot,id,o.point),o.slot)
+  if(goal)return 'I want '+goal+'.'
+  if(r[o.slot]!=null)return 'I’ll swap out '+role(r[o.slot])+' for '+role(id)+'.'
+  if(g.closing||cards[id].timing!=='play')return 'I’ll fill this gap with '+role(id)+'.'
   return 'I’ll use '+role(id)+'’s power here.'
  }
  if(q.type==='block'){
@@ -260,20 +258,21 @@ export function speech(g,q,index){
   return 'I’ll play Defender beside '+role(r[q.slot])+' to block and fill a gap.'
  }
  if(q.type==='remix'){
-  const delta=score(o.row)-score(r)
-  if(o.pass)return 'I’ll keep my team’s '+score(r)+' stars in place.'
-  return 'Remix earns me '+delta+(delta===1?' more star.':' more stars.')
+  if(o.pass)return 'I’ll keep these teammates together.'
+  for(const s of slots)if(o.row[s]!=null&&o.row[s]!==r[s]){
+   const goal=pairing(o.row,s)
+   if(goal)return 'I’ll move '+goal+'.'
+  }
+  return 'I’ll use Remix to change the pairings.'
  }
  if(q.type==='target'){
   const victim=g.rows[o.target],after=put(victim,o.slot,q.gift??null)
-  const cost=score(victim)-score(after)
   const spot=(o.target?names[o.target]+'’s':'your')+' '+role(victim[o.slot])
   const before=bonuses(victim),now=bonuses(after)
   const broken=before.findIndex((n,s)=>s!==o.slot&&n>now[s])
-  if(q.c===16)return 'I want '+spot+' in my hand.'
-  if(q.gift!=null&&cost>0)return 'Replacing '+spot+' with '+role(q.gift)+' costs them '+cost+' star'+(cost===1?'':'s')+'.'
-  if(broken!==-1)return 'Hitting '+spot+' cuts '+role(victim[broken])+'’s bonus.'
-  return cost>0?'I can take '+cost+' stars off '+spot+'.':'I’ll try to change '+spot+'.'
+  if(broken!==-1)return 'I’ll target '+spot+' to break up the pairing with '+role(victim[broken])+'.'
+  if(q.gift!=null)return 'I’ll try to replace '+spot+' with '+role(q.gift)+'.'
+  return q.c===8?'I’ll try to steal '+spot+'.':'I want to knock out '+spot+'.'
  }
  if(q.type==='rival'){
   const who=o.target?names[o.target]:'you'
@@ -285,7 +284,7 @@ export function speech(g,q,index){
  if(q.type==='recover')return 'I’ll recover '+role(id)+' for later.'
  if(q.type==='gift'){
   if([4,6,13,14,15].includes(id))return 'I’ll give away '+role(id)+' where the neighbors help least.'
-  if(id===5)return 'A gifted Defender has zero printed stars and can’t block.'
+  if(id===5)return 'I’ll give them Defender where he can’t block.'
   return 'I can give them '+role(id)+' without triggering '+cards[id].power+'.'
  }
  return 'I’ll look for a stronger lineup.'

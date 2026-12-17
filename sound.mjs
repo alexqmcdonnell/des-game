@@ -4,6 +4,8 @@ export function audioControls(nav){
  if(!Audio)return
  const key='des.dreamTeam.sound'
  let enabled=true,ctx,bus,noise
+ const lastCue=new Map()
+ const spacing={draw:.14,pickup:.09,score:.24}
  try{enabled=localStorage.getItem(key)!=='off'}catch{}
  const toggle=document.createElement('button')
  toggle.id='sound'
@@ -46,6 +48,11 @@ export function audioControls(nav){
  function play(effect){
   if(!enabled||!ctx||!bus||document.hidden)return
   const when=ctx.currentTime+.005
+  // Multi-card draws and simultaneous score changes get one cue per burst.
+  if(spacing[effect]){
+   if(when-lastCue.get(effect)<spacing[effect])return
+   lastCue.set(effect,when)
+  }
   function note(hz,offset=0,life=.32,volume=.13,end=hz,type='sine'){
    const osc=ctx.createOscillator(),t=when+offset
    osc.type=type
@@ -58,17 +65,28 @@ export function audioControls(nav){
    note(hz,offset,.43,.13)
    note(hz*2.01,offset,.14,.032)
   }
-  function brush(){
+  function brush(from=4500,to=720,life=.155,level=.18,offset=0){
    const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter()
+   const t=when+offset
    src.buffer=noise;filter.type='bandpass';filter.Q.value=.8
-   filter.frequency.setValueAtTime(4500,when)
-   filter.frequency.exponentialRampToValueAtTime(720,when+.12)
-   src.connect(filter);voice(filter,when,.18,.155);src.start(when)
+   filter.frequency.setValueAtTime(from,t)
+   filter.frequency.exponentialRampToValueAtTime(to,t+life*.78)
+   src.connect(filter);voice(filter,t,level,life);src.start(t,0,life)
   }
   switch(effect){
    case 'turn':bell(587.33,0);bell(880,.115);break
    case 'respond':bell(740,0);bell(587.33,.1);break
+   case 'draw':brush(1500,6800,.12,.14);brush(4700,2900,.048,.056,.04);break
+   case 'pickup':brush(3100,7600,.063,.10);note(295,.008,.06,.052,510);break
+   case 'pass':brush(1300,530,.14,.12);note(265,0,.084,.055,178);break
+   case 'discard':brush(5900,520,.15,.15);note(142,.086,.085,.125,72);break
+   case 'play':
    case 'card':brush();note(195,.045,.1,.16,77);break
+   case 'score':
+    note(659.25,0,.24,.071)
+    note(987.77,.065,.36,.074)
+    note(1980,.065,.11,.016)
+    break
    case 'steal':brush();note(540,0,.21,.1,215,'triangle');break
    case 'block':note(170,0,.14,.18,84);bell(987.77,.018);note(1490,.02,.15,.048);break
    case 'tick':note(770,0,.055,.064);break
@@ -89,8 +107,12 @@ export function audioControls(nav){
  return {play,action(events){
   const messages=events.map(e=>e.msg)
   if(messages.some(s=>s.startsWith('blocked ')||s.includes(' to block ')))play('block')
-  else if(messages.some(s=>/^(stole|removed|replaced) /.test(s)))play('steal')
+  else if(messages.some(s=>/^(stole|removed|detained|replaced) /.test(s)))play('steal')
   else if(messages.some(s=>s.startsWith('threw ')))play('rally')
+  else if(events.some(e=>e.old!=null||e.msg.startsWith('discarded ')))play('discard')
+  else if(messages.some(s=>/^(recovered |inspected |asked for |received a card )/.test(s)))play('pickup')
+  else if(messages.some(s=>/^(passed |skipped |kept the lineup)/.test(s)))play('pass')
+  else if(messages.some(s=>s.startsWith('rearranged ')))play('card')
   else if(events.some(e=>e.card))play('card')
  }}
 }

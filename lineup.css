@@ -1,55 +1,58 @@
-/* 5:7 trim. All text uses one fixed type scale in card-width units.
-   The name, star tab and rule box stay aligned across the deck. */
+/* Poker trim is 100 × 140 units. 5 units on every side = 1/8 in.
+   All printed type and symbols share the same safe area and baselines. */
 .fullArt{position:absolute;inset:0;isolation:isolate;pointer-events:none;overflow:hidden;
- box-sizing:border-box;border-radius:6cqw;color:white;text-align:left;background:var(--tone);
- box-shadow:0 0 0 .55cqw #122238,0 1.4cqw 3cqw #0d1c3030}
-.fullArt::after{content:"";position:absolute;inset:0;border:1.4cqw solid var(--tone);border-radius:inherit}
+ box-sizing:border-box;border-radius:5.4cqw;color:white;text-align:left;background:var(--tone);
+ box-shadow:0 .9cqw 2.1cqw #12223830,0 0 0 .34cqw #1322364d}
 .fullArt .portrait,.lineup .seat .fullArt img.portrait{
- position:absolute;border-radius:0;top:var(--head,20cqw);width:100%;height:114cqw;object-fit:cover;object-position:var(--focus,50%) 0;z-index:-2}
-.fullArt.art1{--head:10cqw}
-.fullArt.art3{--focus:0%}
-.fullArt.art4{--focus:33%}
-.fullArt.art6{--focus:12%}
-.fullArt.art7{--head:24.5cqw}
-.fullArt.art10{--head:16cqw}
-.fullArt.art13 .portrait{height:101cqw;object-position:center 5%}
-.fullArt.art14{--focus:40%}
-.fullArt.art15{--focus:56%}
-.fullArt.art16{--focus:38%}
-.fullArt .topline{height:19.5cqw;position:absolute;inset:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:1.5cqw 3cqw 0 5cqw;
- color:white;background:var(--tone);box-shadow:0 .85cqw #fff,0 1.7cqw 1.7cqw #0c172645}
-.fullArt .topline span{font:11cqw/0.93 comic,Impact,sans-serif;letter-spacing:.15cqw;white-space:nowrap}
-.fullArt.art7 .topline{height:24cqw}
-.fullArt .topline b{font:13cqw/1 bar,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.2cqw;
- width:23cqw;height:15.3cqw;border-radius:3.4cqw;display:flex;align-items:center;justify-content:center;gap:1cqw;
- background:white;color:#112332;flex:none}
-.fullArt .topline b svg{width:9.4cqw;height:9.4cqw}
-.fullArt .ability{position:absolute;inset:auto 3.1cqw 3.2cqw;height:45cqw;
- border-radius:3.2cqw;overflow:hidden;box-shadow:0 0 0 .75cqw #fff,0 -1cqw 4cqw #06172740;
- background:white;color:#13202e;display:grid;grid-template-rows:13.6cqw 1fr}
-.fullArt .ability b{font:9.3cqw/1 bar,sans-serif;letter-spacing:0;background:var(--tone);color:white;
- display:flex;align-items:center;justify-content:center;gap:2.5cqw;white-space:nowrap}
-.fullArt .ability b svg{width:9cqw;height:9cqw;flex:none;stroke-width:2.25}
-.fullArt .ability span{font:8.1cqw/1.085 bar,sans-serif;letter-spacing:0;text-wrap:balance;text-align:center;align-self:center;padding:0 3cqw .6cqw}
-:is(.public,.line,.pile) .fullArt .portrait,.lineup .seat .fullArt img.portrait{top:0;height:140cqw}
+ position:absolute;inset:20cqw 3.2cqw auto;border-radius:1.75cqw;display:block;
+ width:93.6cqw;height:76cqw;object-fit:cover;object-position:50% var(--focus,0%)}
+.fullArt .topline{position:absolute;inset:4.5cqw 5.5cqw auto 5.8cqw;display:flex;gap:1cqw;height:12cqw;align-items:center;justify-content:space-between}
+.fullArt .topline i{display:none}
+.fullArt .topline span{font:9.4cqw/1 comic,Impact,sans-serif;letter-spacing:.16cqw;white-space:nowrap}
+.fullArt .topline small{font:inherit;letter-spacing:inherit}
+.fullArt .topline b{font:12.4cqw/1 bar,sans-serif;font-variant-numeric:tabular-nums;
+ display:flex;align-items:center;justify-content:center;gap:.9cqw;color:white;flex:none}
+.fullArt .topline b svg{width:8.5cqw;height:8.5cqw;flex:none}
+.fullArt .ability{position:absolute;inset:96cqw 3.2cqw 3.2cqw;
+ display:grid;grid-template-rows:13.8cqw 27cqw}
+.fullArt .ability b{font:9.25cqw/1.1 bar,sans-serif;letter-spacing:0;
+ display:flex;align-items:center;justify-content:center;gap:2.4cqw;white-space:nowrap}
+.fullArt .ability b svg{width:8.5cqw;height:8.5cqw;flex:none;stroke-width:2.25}
+.fullArt .ability span{display:grid;place-items:center;color:#142336;background:#fff;border-radius:1.8cqw;
+ font:7.75cqw/1.09 bar,sans-serif;letter-spacing:0;text-wrap:balance;text-align:center;padding:0 3cqw .6cqw}
 body:has(.lineup) .spot>b{color:#b1f8de}
 body:has(.lineup) .spot strong{color:white}
-/* A board token keeps the portrait, the live value and the name. The
-   complete face remains available through inspection, hover or focus. */
-:is(.public,.line,.pile) .fullArt .ability,:is(.line,.pile) .fullArt .topline span{display:none}
-:is(.public,.line,.pile) .fullArt .topline{inset:0;height:100%;background:none;box-shadow:none}
-:is(.public,.line,.pile) .fullArt .topline b{position:absolute;top:0;right:0;height:29cqw;width:47cqw;
- font-size:25cqw;border-radius:0 0 0 7cqw;box-shadow:-.9cqw .9cqw 0 var(--tone)}
-:is(.public,.line,.pile) .fullArt .topline b svg{width:17cqw;height:17cqw}
-:is(.public,.line,.pile) .fullArt .topline span{position:absolute;inset:auto 0 0;display:grid;place-items:center;
- background:var(--tone);font-size:12.5cqw;line-height:1.04;letter-spacing:0;min-height:23cqw;padding:1cqw 1cqw 2cqw;text-align:center}
-.lineup .seat .fullArt .topline b{font-size:31cqw;width:53cqw;height:36cqw}
-.lineup .position:has(.boost) .topline b{display:none}
-.lineup .position .boost{background:#075d51;color:white;border:1px solid white}
-.lineup .line .fullArt .topline b{color:#112332}
+/* The miniature has a dedicated score rail under the picture, so the
+   entire square of art is visible even on a 30px-wide opponent card. */
+:is(.public,.line,.pile) .fullArt .ability,
+:is(.public,.line,.pile) .fullArt .topline span{display:none}
+:is(.public,.line,.pile) .fullArt img.portrait,.lineup .seat .fullArt img.portrait{
+ inset:2.5cqw 2.5cqw auto;width:95cqw;height:95cqw;border-radius:3.3cqw}
+:is(.public,.line,.pile) .fullArt .topline{inset:97.5cqw 5cqw 0;height:auto;justify-content:space-between}
+:is(.public,.line,.pile) .fullArt .topline i{display:flex;align-items:center;color:white}
+:is(.public,.line,.pile) .fullArt .topline i svg{width:31cqw;height:31cqw;stroke-width:2.25}
+:is(.public,.line,.pile) .fullArt .topline b{font-size:34cqw;color:white;gap:1.5cqw}
+:is(.public,.line,.pile) .fullArt .topline b svg{width:21cqw;height:21cqw}
+/* Keep printed stars visible for neighbor checks, even on a boosted card. */
+.lineup .position:has(.boost) .topline i{display:none}
+.lineup .position:has(.boost) .topline b{font-size:25cqw;gap:1cqw}
+.lineup .position:has(.boost) .topline b svg{width:15cqw;height:15cqw}
+.lineup .position:has(.boost) .topline{left:3cqw}
+.lineup .position .boost{position:absolute;top:auto;bottom:3%;right:4%;width:52%;height:24%;
+ display:grid;place-items:center;border-radius:4px;background:white;color:#083b35;padding:0;
+ font:700 clamp(10px,1.45vh,16px)/1 system-ui;pointer-events:none;z-index:2}
+.lineup .seat .position .boost{font-size:clamp(8px,1.1vh,11px)}
+.lineup .pitch .public .fullArt .topline span{display:block;position:absolute;bottom:122cqw;left:-5cqw;width:100cqw;
+ text-align:center;background:var(--tone);font-size:12.4cqw;line-height:18cqw;letter-spacing:0}
+.lineup .pitch .public .fullArt .topline small{display:none}
+.lineup .pitch .public .art7 .topline span{font-size:11cqw}
+.scoreDemo{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;text-align:center}
+.scoreDemo>*{background:#e8f4f1;color:#08695e;padding:9px 0;border-radius:6px}
+.scoreDemo b{background:#08695e;color:white}
+#modal .cardPoints{margin:12px auto 2px;color:#07574c;font-size:18px;font-weight:700}
+#modal .cardReason{font-weight:500;margin:2px auto 8px;color:#3b5754}
+.lineup .pitch .public .fullArt img.portrait{top:18cqw;height:81cqw}
 .lineup .rolePicker img{width:32px;height:36px;border-radius:5px;object-fit:cover;object-position:50% 5%}
-.lineup .position .boost{pointer-events:none;position:absolute;z-index:4}
-.lineup .position .boost{top:-7px;right:-6px;font-size:12px;font-weight:700}
 .lineup .underAttack button{outline:3px solid #cb304c;outline-offset:3px}
 .lineup .position>span{pointer-events:none}
 .lineup .position.selected button{outline-color:#006557;background:#e4fff0}
@@ -72,7 +75,6 @@ body:has(.lineup) .spot strong{color:white}
  .lineup .hand .playing,.lineup .hand:has(:nth-child(6)) .playing{width:30%}
  .lineup .hand:has(:nth-child(4)) .playing{width:22%}
  .lineup .rolePicker button{font-size:12px;padding:7px}
- .lineup .seat .position .boost{font-size:10px;top:-3px;right:-3px}
 }
 .lineup .formation.public .position .playing{width:100%;height:auto;margin:0}
 .lineup .hand .playing{max-width:166px}
@@ -98,9 +100,8 @@ body:has(.lineup) .spot strong{color:white}
  gap:var(--gap);margin:12px auto 7px;justify-content:center;align-items:stretch}
 .lineup .formation .position,.lineup .formation button{min-width:0;min-height:0}
 .lineup .formation .vacant{height:100%;cursor:default;color:#65958b;display:grid;place-items:center;font-size:min(19px,5cqw)}
-.lineup .available .vacant{border:0;outline:0;box-shadow:inset 0 0 0 2px #05806b;cursor:pointer;background:#f9fffc;color:#056453;font-weight:740;font-size:clamp(10px,3.4cqw,16px)}
+.lineup .available .vacant{border:0;outline:0;box-shadow:inset 0 0 0 2px #05806b;cursor:pointer;background:#f9fffc;color:#056453;font-weight:740;font-size:clamp(18px,5cqw,24px)}
 .lineup .position.available:hover .vacant{background:#08695e;color:#fff}
-.lineup .position .boost{line-height:1;padding:3px;border-radius:6px;color:#fff;right:-3px;top:-4px}
 .lineup .seat{container-type:inline-size;display:block;padding:10px}
 .lineup .seat .profile{display:flex;flex-wrap:nowrap;justify-content:space-between;align-items:center;gap:3px}
 .lineup .seat .profile .detail{display:none}
@@ -108,7 +109,6 @@ body:has(.lineup) .spot strong{color:white}
 .lineup .seat .profile h3{padding:0}
 .lineup .seat .formation.public{--gap:5px;--max:46px;--limit:clamp(86px,13vh,136px);margin:8px auto 0}
 .lineup .seat .formation:has(.available){--limit:205px;--max:66px;--gap:8px}
-.lineup .seat .boost{font-size:11px}
 .lineup .cue{position:sticky;bottom:6px;top:6px;z-index:8}
 .lineup .pitch .myrow{max-width:none}
 .lineup .mat{gap:9px}
@@ -125,9 +125,6 @@ body:has(.lineup) .spot strong{color:white}
  .lineup .seat .formation.public{--gap:3px;--limit:114px;--max:35px}
  .lineup .seat .formation.public:has(.available){--limit:180px;--max:44px;--gap:6px}
  .lineup .seat .formation .boost{font-size:9px;padding:1px;right:-2px;top:-2px}
- .lineup .seat .formation .topline span{display:none}
- .lineup .seat .formation .topline b{font-size:37cqw}
- .lineup .position.available>span{font-size:9px;padding:0 2px}
  .lineup .rivals:has(.available){display:flex;flex-direction:column}
  .lineup .rivals:has(.available) .seat{display:grid;grid-template-columns:17% 80%;align-items:center;gap:3%}
  .lineup .rivals:has(.available) .profile{display:block}
@@ -155,8 +152,6 @@ body:has(.lineup) .spot strong{color:white}
  .lineup .pitch .pile{margin-top:-2px}
  .transferCard>b{font-size:13px}
 }
-.fullArt .topline small{font:inherit;letter-spacing:inherit}
-:is(.public,.line,.pile) .fullArt .topline small{display:none}
 .localScore{font-variant-numeric:tabular-nums}
 .localScore>p{text-align:center;margin:6px 0 12px;line-height:1.35}
 .localScore ol{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0;padding:0}
@@ -172,7 +167,6 @@ body:has(.lineup) .spot strong{color:white}
 .mathKey{margin-top:14px;border-top:1px solid var(--line);text-align:left}
 .mathKey p{font-size:14px;line-height:1.35;margin:10px 0 0}
 .mathKey b{color:var(--green);margin-right:6px}
-#modal .projection:has(.localScore){width:100%}
 @media(max-width:480px){
  .localScore ol{gap:4px}
  .localScore li{padding:6px;font-size:12px}

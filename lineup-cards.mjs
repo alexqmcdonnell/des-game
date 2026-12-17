@@ -3,7 +3,7 @@ export const seats=[0,1,2,3], names=['You','Ruby','Miles','Vera']
 export const slots=['A1','A2','A3','B1','B2','B3']
 export const edges=[[0,1],[1,2],[3,4],[4,5],[0,3],[1,4],[2,5]]
 export const neighbors=slots.map((_,s)=>edges.flatMap(([a,b])=>s===a?[b]:s===b?[a]:[]))
-const colors=['#226b74','#663c9e','#196551','#4256aa','#1e394e','#1d5791','#ad491e','#2d6877','#6639a1','#97441d','#a12c38','#852866','#226b53','#9d4c23','#0c7281','#447035','#454064']
+const colors=['#ad1633','#7822a9','#9b3921','#3d51af','#282b34','#006b62','#aa4700','#61447c','#507100','#731836','#0c5486','#b12b71','#08703f','#864016','#00717f','#465f27']
 const data=[
  ['Doctor',1,'Resuscitate','Take a discard into hand. If none, draw 1.'],
  ['DJ',1,'Remix','You have 30 seconds to rearrange your team.'],
@@ -18,10 +18,9 @@ const data=[
  ['Curling',3,'Takeout','Discard 1 rival teammate.'],
  ['Bartender',1,'On the House','Replace a rival Des with a gift. No play power.'],
  ['Spreadsheet',0,'Audit','Guess each rival’s hand size. Bank +2 per hit.'],
- ['Pancake',1,'Breakfast Stack','+2 per adjacent Des worth 0 or 1.'],
+ ['Pancake',1,'Breakfast Stack','+2 per neighbor with 0 or 1 printed star.'],
  ['Cruise',2,'All Aboard','Double the Des directly above or below.'],
- ['Hiker',2,'Summit','+2 per adjacent 3-star Des.'],
- ['Officer',0,'Protect','Steal a rival teammate into your hand.']
+ ['Hiker',2,'Summit','+2 per adjacent 3-star Des.']
 ]
 export const cards=data.map(([name,stars,power,condition],id)=>({
  id,art:id>=13?id+2:id,name:name+' Des',stars,power,badge:'★'+stars,color:colors[id],

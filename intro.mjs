@@ -1,9 +1,9 @@
-const dreamArt=id=>window.artURL?.('dream/'+id+'.webp')??'dream/'+id+'.webp?v=16'
+const dreamArt=id=>window.artURL?.('dream/'+id+'.webp')??'dream/'+id+'.webp?v=17'
 // Per-game quick starts. The longer rules and card guides stay at the table.
 export const guides = {
   lineup: ['Des Dream Team', 6, 'Build the ultimate team of Deses. Highest score wins.',
     ['Start with 3 cards', 'Play one Des from your hand onto your team. Use his power, then draw 1. Keep extras.'],
-    ['Build two rows of three', 'Fill empty spots first. Once full, replace a teammate. Gifts and moves never trigger play powers.'],
+    ['Build two rows of three', 'Fill empty spots first. Once full, replace a teammate or pass. Gifts and moves never trigger play powers.'],
     ['Finish with six each', 'After each turn, check the teams. When everyone has six, add up the stars.']],
   sevens: ['Three Sevens', 4, 'Make three different sets of three cards that add up to seven.',
     ['Build your team', 'Play one Des and use his power. A Food and a shared Trick are optional.'],

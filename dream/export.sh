@@ -1,25 +1,26 @@
 #!/bin/sh
-# Extract the original illustration panels as compressed web textures.
-# CSS sets the card frame and 5:7 trim. All type stays live.
+# New comic illustrations. Trim the center seam of each paired master.
 set -eu
 cd "$(dirname "$0")/.."
 texture() {
-  convert "artwork/$2.png" -crop "$3" +repage -resize '1000x1050>' -quality 93 "dream/$1.webp"
+  convert "artwork/dream/$2.png" -crop "$3" +repage -quality 94 "dream/$1.webp"
 }
-texture 0 one 509x509+0+0
-texture 1 remix 1254x1254+0+0
-texture 2 bulk 1254x1254+0+0
-texture 3 fast 1254x1254+0+0
-texture 4 one 506x508+515+515
-texture 5 one 509x508+1027+515
-texture 6 two 508x509+0+0
-texture 7 two 506x509+515+0
-texture 8 two 509x509+1027+0
-texture 9 two 508x508+0+515
-texture 10 delivery 1254x1254+0+0
-texture 11 alternate 509x509+0+0
-texture 12 sheet 1254x1254+0+0
-texture 13 breakfast-goalie 766x1024+0+0
-texture 14 cruise 1536x1024+0+0
-texture 15 hike 1536x1024+0+0
-texture 16 officer 1254x1254+0+0
+left() { texture "$1" "$2" 883x887+0+0; }
+right() { texture "$1" "$2" 883x887+891+0; }
+single() { texture "$1" "$2" 1254x1254+0+0; }
+single 0 doctor
+right 1 doctor-dj
+single 2 costco
+single 3 disney
+left 4 ref
+single 5 defender
+left 6 jockey-inspector
+right 7 jockey-inspector
+left 8 pickleball-dinner
+right 9 pickleball-dinner
+single 10 curling
+right 11 curling-bartender
+single 12 spreadsheet
+right 13 spreadsheet-pancake
+left 14 cruise-hiker
+right 15 cruise-hiker
