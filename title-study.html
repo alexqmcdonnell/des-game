@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en" data-play>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Des of All Trades · Title colours</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="lineup.css?v=38.1">
+<style>
+*{box-sizing:border-box}
+body{background:#f5f3ed;color:#102139;margin:0;font:500 15px/1.4 system-ui,sans-serif}
+main{max-width:1240px;margin:auto;padding:clamp(14px,3vw,38px)}
+header,nav,.label,.controls,.chooser,.heading{display:flex;align-items:center}
+header,.heading{justify-content:space-between;gap:16px}
+header{border-bottom:1px solid #c6c9c7;padding-bottom:18px;margin-bottom:21px}
+h1{font:700 clamp(24px,3vw,34px)/1.2 Bitter,serif;letter-spacing:-.04em;margin:5px 0 0}
+.brand{font:400 15px/1 Bungee,sans-serif;color:#3e5a70}
+nav,.controls{gap:6px}
+button,select{font:inherit;color:inherit;cursor:pointer}
+button{padding:0;border:0;background:transparent}
+nav button,select,.close,.chooser button{min-height:42px;border:1px solid #bfcbcf;background:white;border-radius:10px;font-weight:650}
+nav button,.close{width:42px;font-size:21px}
+select{font-size:16px;padding:0 12px}
+button:focus-visible,select:focus-visible{outline:3px solid #347dba;outline-offset:3px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.65vw,22px)}
+.option{text-align:left;min-width:0;display:block}
+.label{gap:8px;margin-bottom:11px;font-weight:700;font-size:16px;line-height:1.3}
+.key{background:#102139;color:white;display:inline-grid;place-content:center;flex:none;width:30px;height:30px;border-radius:7px;font:400 16px/1 Bungee,sans-serif}
+.hex{margin-left:auto;color:#53677a;font:500 12px ui-monospace,monospace}
+.face{display:block;position:relative;width:100%;aspect-ratio:5/7;container-type:inline-size;text-align:left}
+.face .fullArt .topline small{color:var(--ink)}
+.face .fullArt{box-shadow:0 3px 6px #071a3226}
+.crop{position:relative;display:block;aspect-ratio:4.25;overflow:hidden;border-radius:clamp(6px,1vw,14px) clamp(6px,1vw,14px) 4px 4px;margin-top:12px}
+.note{margin:18px 0 0;text-align:center;font-size:14px;color:#526175}
+dialog{width:min(94vw,460px);max-height:96dvh;padding:14px 16px 18px;border:0;border-radius:20px;background:#f5f3ed;color:#102139}
+dialog::backdrop{background:#05182ce0}
+.heading h2{margin:0;font:700 21px Bitter,serif}
+#large{width:min(100%,calc((95dvh - 158px)/1.4));margin:10px auto 16px}
+.chooser{gap:7px}
+.chooser button{flex:1;font-size:14px;display:flex;gap:8px;justify-content:center;align-items:center}
+.chooser button:before{content:"";width:17px;height:17px;border:1px solid #13294335;background:var(--ink);border-radius:50%}
+.chooser [aria-pressed=true]{background:#102139;color:white}
+@media(hover:hover){.option:hover .key,nav button:hover,.close:hover{background:#32536b;color:white}}
+@media(max-width:1020px){.hex{display:none}.label{font-size:14px}}
+@media(max-width:750px){
+ main{max-width:540px;padding:12px 14px}
+ header{flex-direction:column;gap:12px;align-items:stretch;margin-bottom:12px;padding-bottom:12px}
+ .brand{font-size:12px}
+ nav select{flex:1;min-width:0}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 12px}
+ .label{font-size:clamp(12px,3.65vw,16px);gap:6px;margin-bottom:6px}
+ .key{width:24px;height:24px;font-size:13px}
+ .crop{display:none}
+ .note{font-size:13px;margin:12px 0}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div><div class="brand">Des of All Trades</div><h1>Card title colours</h1></div>
+<nav aria-label="Choose a card"><button id="prev" aria-label="Previous card">←</button><select id="pick" aria-label="Card"></select><button id="next" aria-label="Next card">→</button></nav>
+</header>
+<div class="grid"></div>
+<p class="note">Only “Des” changes. Tap a card to compare colours up close.</p>
+</main>
+<dialog aria-labelledby="name">
+ <div class="heading"><h2 id="name"></h2><button class="close" aria-label="Close">×</button></div>
+ <div id="large" class="face"></div>
+ <div class="chooser" aria-label="Title colour"></div>
+</dialog>
+<script type="module">
+import {cards} from './lineup-cards.mjs?v=32'
+import {dreamFace} from './dream-face.mjs?v=35'
+const options=[
+ ['A','White','#FFFFFF'],['B','Pale blue-grey','#DAE8E6'],
+ ['C','Ice blue','#B7D3EA'],['D','Steel blue','#91ACC8']
+]
+const $=s=>document.querySelector(s)
+const pick=$('#pick'),dialog=$('dialog'),panel=$('#large')
+const order=[4,8,1,0,10,7,2,3,5,6,9,11,12,13,14,15]
+for(const id of order)pick.add(new Option(cards[id].name,id))
+let active=0
+function choose(i){
+ active=(i+options.length)%options.length
+ const [key,label,color]=options[active]
+ panel.style.setProperty('--ink',color)
+ $('#name').textContent=key+' · '+label
+ document.querySelectorAll('.chooser button').forEach((el,j)=>el.setAttribute('aria-pressed',j===active))
+}
+function draw(){
+ const id=Number(pick.value)
+ const face=k=>dreamFace(cards[k],cards[k].stars,true)
+ const examples=[0,1,7,4].filter(n=>n!==id).slice(0,3)
+ panel.innerHTML=face(id)
+ $('.grid').replaceChildren(...options.map(([key,label,color],i)=>{
+  const tile=document.createElement('button')
+  tile.className='option'
+  tile.style.setProperty('--ink',color)
+  tile.setAttribute('aria-label',cards[id].name+' · '+key+' · '+label)
+  tile.innerHTML='<span class="label"><span class="key">'+key+'</span>'+label+'<span class="hex">'+color+'</span></span>'+
+   '<div class="face">'+face(id)+'</div>'+
+   examples.map(k=>'<div class="crop"><div class="face">'+face(k)+'</div></div>').join('')
+  tile.onclick=()=>{choose(i);dialog.showModal()}
+  return tile
+ }))
+}
+function move(diff){
+ pick.selectedIndex=(pick.selectedIndex+diff+order.length)%order.length
+ draw()
+}
+options.forEach(([key,label,color],i)=>{
+ const b=document.createElement('button')
+ b.style.setProperty('--ink',color)
+ b.textContent=key
+ b.setAttribute('aria-label',label)
+ b.onclick=()=>choose(i)
+ $('.chooser').append(b)
+})
+$('.close').onclick=()=>dialog.close()
+$('#prev').onclick=()=>move(-1)
+$('#next').onclick=()=>move(1)
+pick.onchange=draw
+document.addEventListener('keydown',e=>{
+ if(e.target===pick||e.ctrlKey||e.metaKey||e.altKey)return
+ if(!['ArrowLeft','ArrowRight'].includes(e.key))return
+ e.preventDefault()
+ const d=e.key==='ArrowLeft'?-1:1
+ if(dialog.open)choose(active+d)
+ else move(d)
+})
+draw()
+</script>
+</body>
+</html>
