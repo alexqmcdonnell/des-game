@@ -1,5 +1,5 @@
-import {cards} from './lineup-cards.mjs?v=18'
-import {dreamFace} from './dream-face.mjs?v=18'
+import {cards} from './lineup-cards.mjs?v=19'
+import {dreamFace} from './dream-face.mjs?v=19'
 const byId=id=>document.getElementById(id)
 const deck=byId('deck'),reader=byId('reader')
 let current=0
@@ -7,6 +7,7 @@ function show(i){
  current=(i+cards.length)%cards.length
  const c=cards[current]
  byId('detail').innerHTML=dreamFace(c)
+ byId('copies').textContent=c.count+(c.count===1?' copy':' copies')+' in the deck'
  reader.setAttribute('aria-label',c.name+' · '+c.condition)
  if(!reader.open)reader.showModal()
 }

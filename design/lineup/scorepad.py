@@ -54,7 +54,7 @@ text(34,88,'Score your six spots in any order.',15,'Clear',teal)
 text(292,87,'Write each score in its matching box. Empty = 0.',11)
 box(34,100,544,32,mint)
 text(306,121,'Card score = (printed stars + this card’s neighbor bonuses) × (1 or 2)',14,'Bold',ink,True)
-text(34,150,'Use only printed stars to check powers. Each correct Audit guess earns one permanent tick.',11)
+text(34,150,'Add the two row totals for each team. The team with the most stars wins.',11)
 
 # Players copy the layout in front of them. No counters or marks on the cards.
 for i in range(4):
@@ -62,13 +62,11 @@ for i in range(4):
     text(x,176,'NAME',10,'Bold',muted)
     rule(x+29,178,x+127,178)
     for r in range(3):
-        rule(x,188+r*34,x+127,188+r*34,muted if r!=1 else line)
+        rule(x,188+r*42,x+127,188+r*42,muted if r!=1 else line)
     for col in range(4):
         edge=x+col*127/3
-        rule(edge,188,edge,256,muted if col in (0,3) else line)
-    text(x,273,'AUDIT TICKS',10,'Bold',muted)
-    rule(x,303,x+127,303,line)
-    for top,label in [(322,'Six scores'),(348,'+ Ticks × 2')]:
+        rule(edge,188,edge,272,muted if col in (0,3) else line)
+    for top,label in [(303,'Top row'),(336,'Bottom row')]:
         text(x,top,label,11,'Clear')
         rule(x+67,top+2,x+127,top+2)
     box(x,359,127,36,mint)
@@ -103,21 +101,21 @@ def tile(x,y,name,base,total):
     box(x,y+24,82,40,mint if total!=base else fog)
     text(x+41,y+53,str(total),25,'Bold',teal if total!=base else ink,True)
 
-for i,card in enumerate([('Ref',0,0),('Jockey',2,10),('Curling',3,3),('Pancake',1,3),('Cruise',2,2),('Hiker',2,4)]):
+for i,card in enumerate([('Ref',1,1),('Jockey',1,8),('Pickleball',3,3),('Pancake',1,3),('Cruise',2,2),('Hiker',2,4)]):
     tile(34+i%3*86,599+i//3*68,*card)
 text(161,748,'White = printed stars. Large number = score.',10.5,'Body',muted,True)
 text(308,610,'Jockey',12,'Bold',teal)
-text(366,610,'(2 + 3 neighbors) × 2 = 10',11)
+text(366,610,'(1 + 3 neighbors) × 2 = 8',11)
 text(308,629,'Hiker',12,'Bold',teal)
-text(366,629,'2 + 2 for Curling = 4',11)
+text(366,629,'2 + 2 for Pickleball = 4',11)
 text(308,648,'Pancake',12,'Bold',teal)
 text(366,648,'1 + 2 for Ref = 3',11)
 rule(308,661,578,661)
-text(308,680,'Six scores',12,'Bold')
-text(366,680,'0 + 10 + 3 + 3 + 2 + 4 = 22',11)
-text(308,699,'Audit',12,'Bold')
-text(366,699,'2 ticks × 2 = 4',11)
+text(308,680,'Top row',12,'Bold')
+text(388,680,'1 + 8 + 3 = 12',11)
+text(308,699,'Bottom row',12,'Bold')
+text(388,699,'3 + 2 + 4 = 9',11)
 box(308,711,270,36,mint)
 star(327,729,10,teal)
-text(350,735,'22 + 4 = 26 stars',20,'Comic',teal)
+text(350,735,'12 + 9 = 21 stars',20,'Comic',teal)
 page.save()

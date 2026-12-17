@@ -5,9 +5,10 @@
 <style>
 @font-face{font-family:comic;src:url(Bangers.ttf)}
 @font-face{font-family:bar;src:url(barlow.ttf)}
+@font-face{font-family:DesTitle;src:url(anton.ttf)}
 *{box-sizing:border-box}body{background:#f8f8f4;color:#112638;margin:0 auto;padding:26px 3vw;max-width:1800px;font:16px/1.4 system-ui,sans-serif}
 header,nav{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
-nav{gap:18px}h1{font:36px comic;margin:0}em{font-style:normal;color:#066257}
+nav{gap:18px}h1{font:36px DesTitle;margin:0}em{font-style:normal;color:#066257}
 a{color:#075749;font-weight:600;font-size:14px;text-decoration:none}a:hover{text-decoration:underline}
 main{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin:22px auto}
 article{min-width:0}
@@ -33,7 +34,7 @@ dialog h2:after{content:"Close ×";margin-left:auto;font:600 14px system-ui;colo
 @media(max-width:1080px){main{grid-template-columns:repeat(2,1fr)}}@media(max-width:600px){main{grid-template-columns:1fr}header{display:grid}nav{gap:12px}body{padding:14px}a{font-size:13px}}
 </style></head>
 <body>
-<header><h1>Des <em>Dream Team</em></h1><nav><a href="?game=lineup&amp;ui=18">Play</a><a href="cards.html?ui=18">Cards</a><a href="design/lineup/backs.pdf">Print backs</a><a href="design/lineup/boxes.pdf">Print boxes</a></nav></header>
+<header><h1>Des <em>Dream Team</em></h1><nav><a href="?game=lineup&amp;ui=19">Play</a><a href="cards.html?ui=19">Cards</a><a href="design/lineup/backs.pdf">Print backs</a><a href="design/lineup/boxes.pdf">Print boxes</a></nav></header>
 <main></main><dialog aria-label="Inspect design"></dialog>
 <script type="module">
 const grid=document.querySelector('main'),reader=document.querySelector('dialog')

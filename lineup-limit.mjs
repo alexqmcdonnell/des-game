@@ -1,0 +1,84 @@
+// Run both versions of each seeded deal using the actual engine and Balanced bots.
+import assert from 'node:assert/strict'
+import {bot,cards,create,play,score,seats} from './lineup.mjs'
+
+const games=Number(process.argv[2]??768)
+assert(Number.isSafeInteger(games)&&games>0)
+function seedFor(k){
+ let seed=Math.imul(0x9e3779b1,k+800813)>>>0
+ return ()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
+}
+const sum=a=>a.reduce((n,x)=>n+x,0)
+const ratio=(a,b)=>+(a/b).toFixed(3)
+
+function trial(limit){
+ const stats={games,limit:limit??'uncapped',turns:0,sizes:{},max:0,overSix:0,overSeats:0,overGames:0,
+  trimGames:0,trimSeats:0,trims:0,offTurn:0,multi:0,maxDiscard:0,discards:0,discardedByRole:cards.map(()=>0),
+  passes:0,attacks:0,blocks:0,recoveries:0,audits:0,unlocks:0,auditTargets:0,auditBlocks:0,totalStars:0,winningStars:0,closing:0}
+ for(let k=0;k<games;k++){
+  const g=create(seedFor(k),k%4)
+  if(limit)g.handLimit=limit
+  const over=new Set(),trimmed=new Set()
+  const it=play(g)
+  let step=it.next(),remaining=0
+  while(!step.done){
+   const q=step.value,i=q.i,hand=g.hands[i]
+   const {rows,trash,round,turn,first,rand,log,closing,handLimit}=g
+   const state={rows,trash,round,turn,first,rand,log,closing,handLimit,
+    hands:seats.map(j=>i===j?hand:null)}
+   const index=bot(state,q,'balanced'),o=q.options[index]
+   assert(o)
+   if(remaining)assert.equal(q.type,'trim')
+   if(q.type==='play'&&!q.extra&&!closing){
+    // Count choices at the start of normal turns, after any empty-hand draw.
+    if(limit)assert(g.hands.every(h=>h.length<=limit))
+    const n=hand.length
+    stats.turns++
+    stats.sizes[n]=(stats.sizes[n]??0)+1
+    stats.max=Math.max(stats.max,n)
+    if(n>6){stats.overSix++;over.add(i)}
+    if(o.pass)stats.passes++
+   }
+   if(q.type==='trim'){
+    assert(limit&&hand.length>limit&&!closing)
+    assert.equal(hand[o.hand],o.id)
+    // One player trimming three cards is one cleanup and three choices.
+    if(!remaining){
+     remaining=hand.length-limit
+     stats.trims++
+     trimmed.add(i)
+     if(i!==turn)stats.offTurn++
+     if(remaining>1)stats.multi++
+     stats.maxDiscard=Math.max(stats.maxDiscard,remaining)
+    }
+    assert.equal(hand.length-limit,remaining--)
+    stats.discards++
+    stats.discardedByRole[o.id]++
+   }
+   if(q.type==='recover')stats.recoveries++
+   if(q.type==='target'){stats.attacks++;if(q.c===12)stats.auditTargets++}
+   if(q.type==='block'&&o.block==='place'){stats.blocks++;if(q.c===12)stats.auditBlocks++}
+   step=it.next(index)
+  }
+  assert.equal(remaining,0)
+  if(over.size)stats.overGames++
+  if(trimmed.size)stats.trimGames++
+  stats.overSeats+=over.size
+  stats.trimSeats+=trimmed.size
+  for(const {audit} of g.log)if(audit){
+   stats.audits++
+   if(audit.guess.every((n,j)=>n===audit.actual[j]))stats.unlocks++
+  }
+  const totals=g.rows.map(row=>score(row))
+  stats.totalStars+=sum(totals)
+  stats.winningStars+=Math.max(...totals)
+  if(g.closing)stats.closing++
+  const all=[...g.deck,...g.trash,...g.hands.flat(),...g.rows.flat()]
+  assert.deepEqual(cards.map(c=>all.filter(id=>id===c.id).length),cards.map(c=>c.count))
+ }
+ return {...stats,meanTurns:ratio(stats.turns,games),meanStars:ratio(stats.totalStars,games*seats.length),
+  meanWinningStars:ratio(stats.winningStars,games),unlockPct:ratio(100*stats.unlocks,stats.audits),
+  auditSteals:stats.auditTargets-stats.auditBlocks}
+}
+
+for(const limit of [undefined,6])console.log(JSON.stringify(trial(limit)))

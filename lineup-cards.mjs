@@ -4,20 +4,21 @@ export const slots=['A1','A2','A3','B1','B2','B3']
 export const edges=[[0,1],[1,2],[3,4],[4,5],[0,3],[1,4],[2,5]]
 export const neighbors=slots.map((_,s)=>edges.flatMap(([a,b])=>s===a?[b]:s===b?[a]:[]))
 const colors=['#ad1633','#7822a9','#9b3921','#3d51af','#282b34','#006b62','#aa4700','#61447c','#507100','#731836','#0c5486','#b12b71','#08703f','#864016','#00717f','#465f27']
+const copies=[5,6,4,5,6,5,5,5,5,5,5,6,3,4,5,6]
 const data=[
  ['Doctor',1,'Resuscitate','Take a discard into hand. If none, draw 1.'],
- ['DJ',1,'Remix','You have 30 seconds to rearrange your team.'],
- ['Costco',0,'Buy in Bulk','Draw 3 extra cards.'],
+ ['DJ',2,'Remix','You have 30 seconds to rearrange your team.'],
+ ['Costco',1,'Buy in Bulk','Draw 3 extra cards.'],
  ['Disney',1,'FastPass','Play one more Des. No extra FastPass.'],
- ['Ref',0,'Official Ruling','Double adjacent Jockey, Pickleball and Curling.'],
+ ['Ref',1,'Official Ruling','Double adjacent Pickleball, Curling, and Jockeys. Apply multiplication last.'],
  ['Defender',0,'Not Today','Play beside the target to block once. Stay there.'],
- ['Jockey',2,'Photo Finish','+1 per adjacent teammate.'],
+ ['Jockey',1,'Photo Finish','+1 per adjacent teammate.'],
  ['Home Inspector',1,'Inspection','See a rival’s hand. Take 1 card.'],
  ['Pickleball',3,'Rally','Rock, paper, scissors. Win twice to steal.'],
- ['Dinner',2,'Gluten-free Menu','Ask a rival for a Des. Take 1 if they have it.'],
- ['Curling',3,'Takeout','Discard 1 rival teammate.'],
- ['Bartender',1,'On the House','Replace a rival Des with a gift. No play power.'],
- ['Spreadsheet',0,'Audit','Guess each rival’s hand size. Bank +2 per hit.'],
+ ['Dinner',3,'Gluten-free Menu','Ask a rival for a Des. Take 1 if they have it.'],
+ ['Curling',2,'Takeout','Discard 1 rival teammate.'],
+ ['Bartender',2,'On the House','Replace a rival Des with a gift. No play power.'],
+ ['Spreadsheet',1,'Audit','Guess all 3 hand sizes right. Steal 1 rival Des into hand.'],
  ['Pancake',1,'Breakfast Stack','+2 per neighbor with 0 or 1 printed star.'],
  ['Cruise',2,'All Aboard','Double the Des directly above or below.'],
  ['Hiker',2,'Summit','+2 per adjacent 3-star Des.']
@@ -25,7 +26,7 @@ const data=[
 export const cards=data.map(([name,stars,power,condition],id)=>({
  id,art:id>=13?id+2:id,name:name+' Des',stars,power,badge:'★'+stars,color:colors[id],
  timing:id===5?'guard':[4,6,13,14,15].includes(id)?'score':'play',
- text:power,condition,count:5
+ text:power,condition,count:copies[id]
 }))
 // Fixed three-column, two-row mat. Coordinates are internal only.
 const rectangle=[0,1,2,100,101,102]

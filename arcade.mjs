@@ -1,16 +1,16 @@
-import {scoringExample} from './learn.mjs?v=18'
-import {specialDecision} from './decisions.mjs?v=18'
-import {feedLine} from './feed.mjs?v=18'
-import {installReading} from './longpress.mjs?v=18'
-import {finalTable} from './final.mjs?v=18'
-import {animateTable} from './table-motion.mjs?v=18'
-import {installDrag} from './drag.mjs?v=18'
-import {dreamFace,dreamArt} from './dream-face.mjs?v=18'
-import {audioControls} from './sound.mjs?v=18'
-import {updateTurn} from './turn.mjs?v=18'
-import {guide} from './guide.mjs?v=18'
-import {intro} from './intro.mjs?v=18'
-import {reveal} from './reveal.mjs?v=18'
+import {scoringExample} from './learn.mjs?v=19'
+import {specialDecision} from './decisions.mjs?v=19'
+import {feedLine} from './feed.mjs?v=19'
+import {installReading} from './longpress.mjs?v=19'
+import {finalTable} from './final.mjs?v=19'
+import {animateTable,dealOpening,fanHand,slideSwap,handPositions} from './table-motion.mjs?v=19'
+import {installDrag} from './drag.mjs?v=19'
+import {dreamFace,dreamArt} from './dream-face.mjs?v=19'
+import {audioControls} from './sound.mjs?v=19'
+import {updateTurn} from './turn.mjs?v=19'
+import {guide} from './guide.mjs?v=19'
+import {intro} from './intro.mjs?v=19'
+import {reveal} from './reveal.mjs?v=19'
 const catalog={
  lineup:['Des Dream Team','Party House · UFO 50',10,'Build a six-card team. Double your stars and sabotage rival lineups.','#08695e'],
  deal:['Des Club Deal','Monopoly Deal',12,'Complete three clubs. Collect rent, trade teammates and block a takeover.','#13815f'],
@@ -29,11 +29,16 @@ if(!Object.hasOwn(catalog,key)){
  <div class="games">${Object.entries(catalog).map(([id,[title,ref,art,hook,color]])=>`<a class="cover" href="?game=${id}" style="--accent:${color}">${id==='lineup'?'<img src="'+dreamArt(5)+'" alt="">':'<img src="'+url(art)+'" alt="">'}<div><small>Inspired by ${ref}</small><h3>${title}</h3><p>${hook}</p></div><b>Play</b></a>`).join('')}
  <a class="cover" href="sevens.html"><img src="${url(4)}" alt=""><div><small>Des original</small><h3>Three Sevens</h3><p>Use powers and shared tricks to make three different trios worth seven.</p></div><b>Play</b></a></div>`
 }else{
- const mod=await import('./'+key+'.mjs?v=18')
+ const mod=await import('./'+key+'.mjs?v=19')
  launch(mod)
 }
 function launch(M){
  const {meta}=M
+ const six=key==='lineup'&&new URLSearchParams(location.search).get('limit')==='6'
+ const rules=six?meta.rules.map(line=>line.replace('Keep all extras.',
+  'If all teams are full, score immediately. Otherwise everyone with more than six cards chooses which extras to discard face up. Start with the active player and go clockwise. Discards do not use powers.')):meta.rules
+ let live=new URLSearchParams(location.search).get('scores')==='live'
+ const showScores=(v=state)=>key!=='lineup'||live||!!v?.winners.length
  const sound=key==='lineup'?audioControls($('nav')):null
  document.title=meta.title+' • Des Decisions'
  $('.issue').textContent=meta.title
@@ -67,10 +72,11 @@ function launch(M){
   showingIntro=true
   const first=g?(g.starter+1)%4:0
   g=M.create(Math.random,first);g.starter=first
+  if(six)g.handLimit=6
   g.lines=['','','','']
   stream=M.play(g)
   advance()
-  if(showingIntro)intro(key,()=>{showingIntro=false;if(state.question)sound?.play('turn');schedule()},M.cards,dreamFace)
+  if(showingIntro)intro(key,()=>{showingIntro=false;if(state.question)sound?.play('turn');if(key==='lineup')dealOpening(root,sound,speed);schedule()},M.cards,dreamFace,six)
  }
  // The clock starts when the play animation has landed. Swaps, resets
  // and pace changes redraw the board without extending the deadline.
@@ -169,8 +175,10 @@ function launch(M){
   }
   const apply=(wait=false)=>{
    const old=state
+   const origins=key==='lineup'&&old?handPositions(root,old.hand):null
    state=v;sent=false;render()
-   if(key==='lineup'&&!showingIntro)animateTable(root,old,v,events,sound)
+   if(origins&&events.length)fanHand(root,v,origins)
+   if(key==='lineup'&&!showingIntro)animateTable(root,old,v,events,sound,live)
    if(!wait)announce()
   }
   if(modal.open&&modal.dataset.kind==='act')modal.close()
@@ -179,7 +187,7 @@ function launch(M){
   sound?.action(events)
   if(key==='lineup'){
    const move=events.find(e=>e.msg.startsWith('rearranged '))
-   if(move){
+   if(move&&move.i!==me){
     const row=state.players[move.i].slots
     const shifts=row.map((c,s)=>v.players[move.i].slots[s]?.id!==c?.id?s:-1).filter(s=>s>=0)
     apply()
@@ -205,12 +213,15 @@ function launch(M){
   const {i,card:c,msg}=event
   const discarded=msg.startsWith('discarded ')
   const danger=discarded||/^(removed|stole|replaced) /.test(msg)||/^(crashed|repeated|missed)/.test(msg)
-  const seat=i===me?'.myrow':'.p'+i+' .profile'
+  const backs=key==='lineup'&&$('.p'+i+' .hiddenCards')
+  const seat=i===me?'.myrow':'.p'+i+(backs?.offsetWidth?' .hiddenCards':' .profile')
   const spot=(player,slot)=>$((player?'.p'+player:'.pitch')+' [data-slot="'+slot+'"]')
-  const targetCard=key==='lineup'&&event.target!=null&&spot(event.target,event.slot)?.querySelector('.playing')
+  const targetCard=key==='lineup'&&event.target!=null&&event.gift==null&&spot(event.target,event.slot)?.querySelector('.playing')
   const selected=key==='lineup'&&i===me&&event.hand!=null&&$('.hand [data-hand="'+event.hand+'"]')
-  const source=targetCard||selected|| (simultaneous||/^(flipped|drew|crashed|repeated|blocked a crash|recovered)/.test(msg)?$('.arena'):
+  const departure=key==='lineup'&&(event.gift!=null||event.old!=null)?spot(event.target??i,event.slot)?.querySelector('.playing'):null
+  const source=dropOrigin||targetCard||selected||(key==='lineup'&&msg.startsWith('recovered ')?$('.middleCards .playing'):null)|| (simultaneous||/^(flipped|drew|crashed|repeated|blocked a crash|recovered)/.test(msg)?$('.arena'):
     (i===me&&findCard('.hand',c))||$(seat))
+  dropOrigin=null
   let title=simultaneous?'Everyone reveals':who(i)+(discarded?' · Discard':msg.startsWith('played ')?' · Play':' · '+esc(c.name))
   const hit=key==='lineup'?event.target??-1:-1
   let result=simultaneous?group.map(e=>who(e.i)+' · '+esc(e.card.name)).join(' / '):
@@ -219,7 +230,10 @@ function launch(M){
   if(key==='lineup'){
    const dest=event.gift!=null?hit:i
    const out=M.cards[event.removed??event.old]
-   if(event.blocked!=null){
+   if(discarded){
+    title=whose(i)+' hand → Discard pile'
+    result='Hand limit · '+c.name+' leaves without using a power.'
+   }else if(event.blocked!=null){
     title=who(i)+' · Attack blocked'
     content=(out?transfer(out,'Discard pile','discard'):'')+transfer(c,whose(i)+' team','team')
     result=who(i)+' stopped '+M.cards[event.blocked].name+'. Defender stays on the team.'+(event.blocked===11?' The gift stays in hand.':'')
@@ -230,7 +244,7 @@ function launch(M){
    }else if(hit>=0){
     const steal=event.delta>0
     title=whose(hit)+' team → '+(steal?whose(i)+' hand':'Discard pile')
-    result=who(i)+' '+(steal?'took ':'discarded ')+c.name+'. '+(steal?'No power until played. ':'')+who(hit)+' · '+state.players[hit].score+' → '+v.players[hit].score
+    result=who(i)+' '+(steal?'took ':'discarded ')+c.name+'. '+(steal?'No power until played. ':'')+(live?who(hit)+' · '+state.players[hit].score+' → '+v.players[hit].score:'')
    }else if(msg.startsWith('recovered ')){
     title='Discard pile → '+whose(i)+' hand'
     result=c.name+' can be played later.'
@@ -238,15 +252,15 @@ function launch(M){
     const old=state.players[i],now=v.players[i]
     const detail=changes(old.slots,now.slots)
     const drawn=events.filter(e=>e.i===i&&e.msg.startsWith('drew ')).reduce((n,e)=>n+e.delta,0)
-    title=whose(i)+' team · '+old.score+' → '+now.score
-    result=[detail,drawn?'Draw '+drawn:''].filter(Boolean).join(' · ')||txt(msg)
+    title=live?whose(i)+' team · '+old.score+' → '+now.score:whose(i)+' team · '+c.name
+    result=live?[detail,drawn?'Draw '+drawn:''].filter(Boolean).join(' · ')||txt(msg):effectText(c,i,state.question?.extra)
    }else if(msg.startsWith('asked for ')){
     title='Gluten-free Menu → '+whose(i)+' hand'
     result=txt(who(i)+' '+msg)
 
    }
   }
-  cancelReveal=reveal({content,title,result,source,kind:danger?'danger':'',fast:v.pace==='Fast',pause:v.pace==='Step',
+  cancelReveal=reveal({content,title,result,source,departure,kind:danger?'danger':'',fast:v.pace==='Fast',pause:v.pace==='Step',
    land(){
     if(ticket!==epoch)return
     apply(true)
@@ -256,7 +270,7 @@ function launch(M){
       const incoming=spot(event.gift!=null?hit:i,event.slot)
       return event.old!=null||event.removed!=null?[$('.middleCards'),incoming]:incoming
      }
-     if(msg.startsWith('removed '))return $('.middleCards')
+     if(discarded||msg.startsWith('removed '))return $('.middleCards')
      if(/^(stole|recovered|asked for) /.test(msg)){
       const drawn=events.filter(e=>e.i===i&&e.msg.startsWith('drew ')).reduce((n,e)=>n+e.delta,0)
       return i?$(seat):$('.hand [data-hand="'+(v.hand.length-drawn-1)+'"]')||$('.myrow')
@@ -288,6 +302,10 @@ function launch(M){
  }
  function inspect(c,k,el){
   const actions=state.question?.options.map((o,i)=>o.hand===k&&k>=0?button(o,i):'').join('')
+  if(six&&state.question?.type==='trim'&&actions){
+   open('Discard '+c.name+'?', '<div class="transferCards">'+transfer(c,'Discard pile','discard')+'</div><p>This leaves your hand without using its power.</p>'+actions,'act')
+   return
+  }
   if(key==='lineup'&&state.question?.type==='gift'&&actions){
    open('Give '+c.name+'?', '<div class="transferCards">'+transfer(c,'Rival’s team','team')+'</div><p>'+esc(giftText(c))+' Choose a rival Des to replace.</p>'+actions,'act')
    return
@@ -298,7 +316,7 @@ function launch(M){
     'Use once when you play him from your hand onto your team.'
    const cell=el.closest('[data-slot]')
    let explanation='<p>'+timing+'</p>'
-   if(cell){
+   if(cell&&showScores()){
     const owner=+cell.parentElement.dataset.owner
     const {n,math,source,addedBy}=cardMath(state.players[owner].slots,+cell.dataset.slot)
     const notes=[addedBy,source].filter(Boolean)
@@ -329,7 +347,7 @@ function launch(M){
   return {n:M.localScore(r,s),math,addedBy:added?'+'+added+' from '+names(supporters):'',
    source:boosts.length?'×2 from '+names(boosts)+(boosts.length>1?' · one double':''):''}
  }
- function breakdown(row,audit=0){
+ function breakdown(row){
   const r=ids(row)
   const tiles=row.map((c,s)=>{
    if(!c)return '<li class="openSpace">Empty</li>'
@@ -338,13 +356,12 @@ function launch(M){
   }).join('')
   const sum=M.score(r)
   return '<div class="localScore"><p>Score in any order. Diagonals never count.</p><ol>'+tiles+'</ol>'+
-   '<div class="mathTotal"><span>Team <b>'+sum+'</b></span> + <span>Audit <b>'+audit+'</b></span> = <strong>Total '+(sum+audit)+' ★</strong></div>'+
-   '<p class="hitCount">'+(audit/2)+' correct × 2 = '+audit+' Audit stars</p>'+
+   '<div class="mathTotal"><strong>Total '+sum+' ★</strong></div>'+
    '<div class="mathKey"><p><b>Add first</b> Count every matching neighbor. Check printed stars only.</p>'+
    '<p><b>Double last</b> Double this Des’s subtotal once, even with both Ref and Cruise.</p></div></div>'
  }
  function scoreButton(i){
-  if(!i&&mix)return ''
+  if(!showScores()||!i&&mix)return ''
   const amount=state.players[i].score
   return '<button class="score" data-points="'+i+'" title="See each Des’s score">'+esc(amount)+'</button>'
  }
@@ -363,10 +380,11 @@ function launch(M){
    const location='grid-column:'+(s%3+1)+';grid-row:'+(Math.floor(s/3)+1)
    const label=(blocking&&pick>=0?'Block here':placing&&pick>=0?'Play here':remix?'Swap here':'Empty spot')+' · '+(s<3?'top ':'bottom ')+['left','center','right'][s%3]
    return '<div data-slot="'+s+'" data-point="'+point+'" style="'+location+'" class="position'+(action?' available':'')+(remix&&swapFrom===s?' selected':'')+(threat?' underAttack':'')+'" '+action+'>'+
-    (c?card(c,!remix&&extra[s]?'boosted':'',-1,c.stars+(remix?0:extra[s])):'<button class="vacant" '+(action?'':'tabindex="-1"')+' aria-label="'+label+'">'+(action?'+':'')+'</button>')+'</div>'
+    (c?card(c,showScores()&&!remix&&extra[s]?'boosted':'',-1,c.stars+(remix||!showScores()?0:extra[s])):'<button class="vacant" '+(action?'':'tabindex="-1"')+' aria-label="'+label+'">'+(action?'+':'')+'</button>')+'</div>'
   }).join('')+'</div>'
  }
- function placement(k){
+ let dropOrigin=null
+ function placement(k,origin=null){
   const p=state.question
   if(p?.type==='block'){
    const before=state.players[0].slots,old=before[p.options[k].slot]
@@ -376,7 +394,7 @@ function launch(M){
     button({label:old?'Replace '+old.name+' and block':'Play Defender and block'},k),'act')
    return
   }
-  if(p?.type==='place'&&!state.players[0].slots[p.options[k].slot])submit(k)
+  if(p?.type==='place'&&!state.players[0].slots[p.options[k].slot]){dropOrigin=origin;submit(k);dropOrigin=null}
   else reviewPick(k)
  }
  function selectDes(k){
@@ -401,6 +419,7 @@ function launch(M){
  }
  function cornerHint(){
   const p=state.question
+  if(p?.type==='trim')return 'Keep six. Discards go face up and use no power.'
   if(state.closing)return 'Deck empty. Fill a spot. Only scoring powers apply.'
   if(p?.type==='block')return who(p.attacker)+' attacks with '+M.cards[p.c].name+'. '+(state.players[0].slots.every(Boolean)?'Replace an outlined neighbor with Defender to block.':'Play Defender in an outlined spot to block.')
   if(p?.type==='place'&&p.c===5)return 'Only a Defender held in hand can block.'
@@ -411,6 +430,7 @@ function launch(M){
   if(p?.type==='play'&&p.options.some(o=>o.pass))return p.hint
   if(p?.type==='play'&&state.round===1)return 'Choose a card, then an empty spot.'
   if(p?.type==='play')return 'Play into an empty spot, then draw 1.'
+  if(p?.type==='target'&&p.c===12)return 'All three correct! Choose a rival Des to take into your hand.'
   if(p?.type==='rps')return 'Choose your throw. First to two wins a steal.'
   return p?.hint
  }
@@ -432,7 +452,7 @@ function launch(M){
  function reviewPick(k){
   const p=state.question,o=p.options[k],placing=p.type==='place',j=o.target??0
   const before=state.players[j].slots,outgoing=before[o.slot]
-  const incoming=placing?state.played:M.cards[p.gift],steal=p.c===8&&!placing
+  const incoming=placing?state.played:M.cards[p.gift],steal=(p.c===8||p.c===12)&&!placing
   const title=(incoming?'Replace ':steal?'Steal ':'Discard ')+(j?whose(j)+' ':'')+outgoing.name+'?'
   const show=transfer(outgoing,steal?'Your hand':'Discard pile',steal?'take':'discard')+
    (incoming?transfer(incoming,whose(j)+' team','team'):'')
@@ -447,7 +467,7 @@ function launch(M){
   if(!p)return ''
   const opts=p.options
   if(key==='lineup'){
-   if(p.type==='play'&&!p.extra)return ''
+   if(p.type==='trim'||p.type==='play'&&!p.extra)return ''
    if(p.type==='remix'){
     const k=mixIndex()
     return '<button id="undoMix">Reset positions</button><button class="action" id="lockMix" data-action="'+k+'">Finish Remix</button>'
@@ -468,16 +488,24 @@ function launch(M){
  }
  function player(i){
   const p=state.players[i],active=state.active===i
-  if(key==='lineup')return `<article class="seat p${i} ${active?'lit':''}">
+  const auditing=state.question?.type==='guess'&&state.question.target===i
+  if(key==='lineup')return `<article class="seat p${i} ${active?'lit':''} ${auditing?'counting':''}">
    <div class="profile"><h3><i aria-hidden="true">${who(i)[0]}</i>${who(i)}</h3>
    <span class="teamCount" aria-label="${p.slots.filter(Boolean).length} of 6 played">${p.slots.filter(Boolean).length}/6</span>
-   ${scoreButton(i)}</div>${team(i)}</article>`
+   ${scoreButton(i)}</div><div class="rivalMat"><div class="hiddenCards" aria-hidden="true"><i></i><i></i><i></i></div>${team(i)}</div></article>`
   return `<article class="seat p${i} ${active?'lit':''}"><div class="profile">${key==='lineup'?'':i?'<img src="cards/p'+(i-1)+'.webp" alt="">':'<b class="avatar">H</b>'}<div><h3>${who(i)} <small>${human(i)?'LIVE':'AI'}</small></h3><div class="detail">${txt(p.detail)}</div></div>${p.slots?scoreButton(i):'<strong class="score">'+esc(p.score)+'</strong>'}</div>
   ${p.slots?team(i):p.cards?.length?stack(p.cards,'public'):''}
   <div class="bubble">${human(i)?active?'Making a choice…':'At the table':txt(state.lines[i]||'Waiting for my turn.')}</div></article>`
  }
  function logLine(e){
-  if(key==='lineup')return feedLine(e,who,txt,card)
+  if(key==='lineup'&&e.audit){
+   const {rivals,guess,actual}=e.audit
+   const hits=actual.filter((n,k)=>guess[k]===n).length
+   return '<div class="auditSlip"><b>'+who(e.i)+' · Audit '+hits+'/3</b><span>'+(hits===3?'Perfect count':'No steal')+'</span>'+
+    '<div><strong>Rival</strong><strong>Guess</strong><strong>Hand</strong>'+
+    rivals.map((j,k)=>'<span>'+who(j)+'</span><span>'+guess[k]+'</span><span class="'+(actual[k]===guess[k]?'right':'wrong')+'">'+actual[k]+(actual[k]===guess[k]?' ✓':' ×')+'</span>').join('')+'</div></div>'
+  }
+  if(key==='lineup')return feedLine(live?e:{...e,msg:e.msg.replace(/ [(][+−-]?\d+ ★[)]\.$/,'.')},who,txt,card)
   if(e.quote)return '<div class="line quote"><div><b>'+who(e.i)+'</b> “'+txt(e.msg)+'”</div></div>'
   return `<div class="line">${e.card?card(e.card):''}<div><b>${who(e.i)}</b> ${txt(e.msg)}</div></div>`
  }
@@ -492,14 +520,16 @@ function launch(M){
   const pass=key==='lineup'&&p?.type==='play'&&!p.extra?opts.findIndex(o=>o.pass):-1
   const next=decision(p)
   const step=!won&&!p&&(speed==='Step'||key==='lineup')?'<button id="step" aria-label="Advance one move">Next move <span aria-hidden="true">›</span></button>':''
-  const tip=key==='lineup'&&p?.type==='play'?'Drag or tap to play':key==='lineup'&&p?.type==='place'?'Tap to switch cards':''
+  const tip=six&&p?.type==='trim'?'Tap a card to discard':key==='lineup'&&p?.type==='play'?'Drag or tap to play':key==='lineup'&&p?.type==='place'?'Tap to switch cards':''
+  root.dataset.scoring=showScores()?'live':'end'
   root.dataset.phase=p?.type||(won?'finished':'waiting')
   root.innerHTML=`
-  <div class="mat"><div class="headline"><b>Round ${v.round}</b><strong>${esc(meta.goal)}</strong>
+  <div class="mat"><div class="headline"><b>Round ${v.round}${six?'<small class="limitFlag">6 max</small>':''}</b><strong>${esc(meta.goal)}</strong>
+  ${key==='lineup'&&!won?'<label class="paces scoring">Score <select id="scoring" aria-label="When to show scores"><option value="end">At end</option><option value="live" '+(live?'selected':'')+'>Live</option></select></label>':''}
   ${'<label class="paces">Pace <select id="speed">'+['Normal','Learn','Fast','Step'].map(x=>'<option '+(speed===x?'selected':'')+'>'+x+'</option>').join('')+'</select></label>'}</div>
   <div class="rivals">${[1,2,3].map(i=>player(i)).join('')}</div>
   ${key==='lineup'?`<div class="arena pitch">
-   <div class="lineupHome"><div class="myrow"><h3>Your team <small>${my.slots.filter(Boolean).length}/6</small> ${scoreButton(0)}</h3><span>${mix?'Score after Remix':my.audit?(my.audit/2)+' Audit ✓':''}</span></div>${team(0)}</div>
+   <div class="lineupHome"><div class="myrow"><h3>Your team <small>${my.slots.filter(Boolean).length}/6</small> ${scoreButton(0)}</h3><span>${mix&&live?'Score after Remix':''}</span></div>${team(0)}</div>
    <div class="pile"><div class="backcard dreamBack" aria-hidden="true"></div><span>Deck · ${g.deck.length}</span></div>
    <div class="pile middleCards">${v.center.length?card(v.center[0]):'<div class="emptyPile"></div>'}<button id="deckView">Discard · ${g.trash.length}</button></div>
    </div>`:`<div class="arena">
@@ -516,9 +546,16 @@ function launch(M){
   <div class="handarea">${key==='lineup'? `<div class="handHeading"><h2>Your hand <small>${v.hand.length}</small></h2><span>${tip}</span><span class="touchHint">Hold to read</span></div>`:''}<div class="rail"><h2>Your hand</h2><p>${discarding()?'Pick a card to discard, then confirm.':key==='lineup'&&p?.type==='place'?'Tap another card to switch.':handOpts?'Choose a highlighted card.':'Tap a card to read it.'}</p></div>
   <div class="stack hand">${v.hand.map((c,k)=>card(c,key==='lineup'&&p?.type==='block'?(c.id===5?'selectable':'dim'):key==='lineup'&&p?.type==='place'&&p.hand===k?'held':opts.some(o=>o.hand===k)?'selectable':handOpts?'dim':'',k)).join('')||'<span>No cards in hand</span>'}</div></div>
   </div><aside><div class="section"><h2>Game feed</h2><button id="morelog">History</button></div>
-  <div class="feed" aria-live="polite">${v.log.slice(0,24).map(logLine).join('')||(key==='lineup'?(p?.type==='place'?'Tap an outlined spot to play. Neighbors share an edge.':'Tap a team score to see how each Des earns stars.'):'Tap a highlighted card to preview your move. Rivals explain their plays here.')}</div></aside>
+  <div class="feed" aria-live="polite">${v.log.slice(0,24).map(logLine).join('')||(key==='lineup'?(p?.type==='place'?'Tap an outlined spot to play. Neighbors share an edge.':live?'Tap a score for the math.':'Only printed stars show until the final count.'):'Tap a highlighted card to preview your move. Rivals explain their plays here.')}</div></aside>
   <div class="foot">${esc(meta.title)} · Solo · Inspired by ${esc(meta.inspiration)}</div>`
   if(key==='lineup'){
+   const hand=[...root.querySelectorAll('.hand .playing')]
+   const n=hand.length
+   hand.forEach((el,k)=>{
+    const pos=(2*k-n+1)/Math.max(2,n-1)
+    el.style.setProperty('--lean',pos*3.3+'deg')
+    el.style.setProperty('--arc',Math.round(pos**2*5)+'px')
+   })
    if(won)root.querySelector('.handarea').innerHTML=finalTable(v,who,scoreButton,total)
    const full=v.players.filter(x=>x.slots.every(Boolean)).length
    root.querySelector('.headline strong').textContent=won?'All teams complete':v.closing?'Deck empty · Fill the gaps':full?full+' of 4 teams full':'Highest score wins'
@@ -529,13 +566,13 @@ function launch(M){
   if($('#deckView'))$('#deckView').onclick=()=>{
    open('Discard pile',stack(g.trash.slice().reverse().map(id=>M.cards[id]),'gallery')||'No discards yet.')
   }
+  $('#scoring')?.addEventListener('change',e=>{live=e.target.value==='live';render();schedule()})
   $('#speed')?.addEventListener('change',e=>{speed=e.target.value;if(key==='lineup')try{localStorage.setItem('des.pace',speed)}catch{}render();schedule()})
   $('#step')?.addEventListener('click',botStep)
   $('#again')?.addEventListener('click',start)
   $('#morelog').onclick=historyLog
   if(key==='lineup'){
    updateTurn(state)
-
   }
  }
  function historyLog(){open('Play log',state.log.map(logLine).join('')||'No plays yet.')}
@@ -544,9 +581,9 @@ function launch(M){
   if(showingIntro||cancelReveal)return
   clearTimeout(timer)
   showingIntro=true
-  intro(key,()=>{showingIntro=false;schedule()},M.cards,dreamFace)
+  intro(key,()=>{showingIntro=false;schedule()},M.cards,dreamFace,six)
  }
- $('#rules').onclick=()=>open(meta.title,guide(key,'<div class="rules"><b>'+esc(meta.goal)+'</b>'+meta.rules.map(t=>'<p>'+esc(t)+'</p>').join('')+'</div><details><summary>Card guide</summary>'+stack(meta.guide,'gallery')+'</details>',key==='lineup'?scoringExample(M.cards,dreamArt):''))
+ $('#rules').onclick=()=>open(meta.title,guide(key,'<div class="rules"><b>'+esc(meta.goal)+'</b>'+rules.map(t=>'<p>'+esc(t)+'</p>').join('')+'</div><details><summary>Card guide</summary>'+stack(meta.guide,'gallery')+'</details>',key==='lineup'?scoringExample(M.cards,dreamArt):'',six))
  $('#reset').onclick=()=>{
   open('Deal again?','<p>Start a fresh game at this table.</p><button id="deal" class="gold">New game</button>')
   $('#deal').onclick=start
@@ -557,7 +594,7 @@ function launch(M){
   if(b.matches('.close'))modal.close()
   if(b.dataset.points!=null){
    const i=+b.dataset.points
-   open(i?who(i)+'’s score':'Your score',breakdown(state.players[i].slots,state.players[i].audit))
+   open(i?who(i)+'’s score':'Your score',breakdown(state.players[i].slots))
    return
   }
   const pick=b.closest('[data-pick]'),swap=b.closest('[data-mix]')
@@ -579,9 +616,14 @@ function launch(M){
 
  function swapSpot(s,startOnly=false){
   if(!mix||lockExpiredMix())return
+  const prior=swapFrom
   if(startOnly||swapFrom==null)swapFrom=s
   else{[mix[s],mix[swapFrom]]=[mix[swapFrom],mix[s]];swapFrom=null}
   render()
+  if(!startOnly&&prior!=null&&s!==prior){
+   slideSwap(root,s,prior)
+   sound?.play('pass')
+  }
  }
  const isDragging=key==='lineup'?installDrag(root,{
   getState:()=>state,selectDes,placement,swap:swapSpot,clearPeek,
@@ -596,7 +638,7 @@ function launch(M){
   peek=document.createElement('div');peek.className='zoom preview'
   peek.innerHTML=cardHTML(refs[el.dataset.ref])
   const cell=key==='lineup'&&el.closest('[data-slot]')
-  if(cell&&!cell.hasAttribute('data-mix')){
+  if(cell&&showScores()&&!cell.hasAttribute('data-mix')){
    const {n,math,source,addedBy}=cardMath(state.players[+cell.parentElement.dataset.owner].slots,+cell.dataset.slot)
    if(addedBy||source)peek.insertAdjacentHTML('beforeend','<div class="peekMath"><b>'+math+' = '+n+' ★</b><br>'+esc([addedBy,source].filter(Boolean).join(' · '))+'</div>')
   }

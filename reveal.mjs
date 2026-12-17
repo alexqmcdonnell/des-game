@@ -22,7 +22,7 @@ function landCards(veil,destinations,starts,speed){
   if(to?.width&&to.height){
    // A rival's hidden hand is represented by a wide profile, not a card.
    // Shrink into its center without stretching the artwork or hiding the name.
-   const hidden=face.matches('.profile,.myrow')
+   const hidden=face.matches('.profile,.myrow,.hiddenCards')
    const width=to.height*from.width/from.height
    const end=fit(from,hidden?{left:to.x+(to.width-width)/2,top:to.y,width,height:to.height}:to)
    // Keep the faces apart. When swapping sides, separate them vertically
@@ -42,6 +42,9 @@ function landCards(veil,destinations,starts,speed){
      frames.push({transform:fit(from,{left,top,width,height}),offset:.5})
     }
    }
+   if(!hidden){
+    frames.push({transform:end+' scale(1.055) rotate(1deg)',offset:.85})
+   }
    frames.push({transform:end,opacity:hidden?0:1,offset:1})
    // The updated board is already in place. Uncover the destination just
    // as the moving face arrives, then settle it without changing its layout.
@@ -55,7 +58,7 @@ function landCards(veil,destinations,starts,speed){
 
 // Reveal a public play over the old table. Move it into the updated table
 // before allowing another choice. A tap skips the hold, never the play.
-export function reveal({content,title,result,source,land,kind='',pause=false,fast=false,finish}){
+export function reveal({content,title,result,source,departure,land,kind='',pause=false,fast=false,finish}){
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
  const lineup=!!document.querySelector('#board.lineup')
  const veil=document.createElement('div')
@@ -73,7 +76,19 @@ export function reveal({content,title,result,source,land,kind='',pause=false,fas
  let wait,ended=false,entrance,cancelled=false
  if(!reduce){
   veil.animate([{opacity:0},{opacity:1}],{duration:150*speed})
-  entrance=block.animate([{transform:offset(source)+(lineup?'':' rotate(-9deg)')},{transform:lineup?'scale(1.02)':'scale(1.045)',offset:.77},{transform:'none'}],{duration:320*speed,easing:'ease-out'})
+  if(lineup){
+   const faces=[...block.querySelectorAll('.zoom')]
+   const flights=faces.map((card,k)=>{
+    const origin=(k===0&&faces.length===2?departure:source)
+    const from=origin?.getBoundingClientRect(),to=card.getBoundingClientRect()
+    const narrow=origin?.matches('.profile,.myrow,.arena')
+    const start=from?.height?fit(to,narrow?{left:from.left+(from.width-from.height*5/7)/2,top:from.top,width:from.height*5/7,height:from.height}:from):'scale(.6)'
+    return card.animate([{transform:start,opacity:from?.height?1:0},
+     {transform:'scale(1.025) rotate('+(k?1:-1)+'deg)',offset:.79,opacity:1},
+     {transform:'none',opacity:1}],{duration:350*speed,easing:'cubic-bezier(.22,.72,.26,1)'})
+   })
+   entrance={cancel:()=>flights.forEach(a=>a.cancel())}
+  }else entrance=block.animate([{transform:offset(source)+(lineup?'':' rotate(-9deg)')},{transform:lineup?'scale(1.02)':'scale(1.045)',offset:.77},{transform:'none'}],{duration:320*speed,easing:'ease-out'})
  }
  function exit(){
   if(ended)return

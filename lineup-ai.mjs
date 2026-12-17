@@ -1,5 +1,5 @@
 // Evaluate the fixed 3×2 team layout using the same geometry as the rules.
-import {cards,score,bonuses,blockSpots,around,vertical,doubles,builds,seats,names,legalSpots,put} from './lineup-cards.mjs?v=18'
+import {cards,score,bonuses,blockSpots,around,vertical,doubles,builds,seats,names,legalSpots,put} from './lineup-cards.mjs?v=19'
 const slots=[0,1,2,3,4,5]
 function maxIndex(options,rate,rand){
  let best=-Infinity,index=0
@@ -32,7 +32,7 @@ function remixScore(row){
  return best
 }
 // Reuse each hypothetical placement across all cards in hand.
-function nextGain(row,hand,extraPlay=false){
+function nextGain(row,hand){
  if(!hand.length)return 0
  const base=score(row)
  let best=0
@@ -40,7 +40,7 @@ function nextGain(row,hand,extraPlay=false){
   const next=put(row,slot,hand[0],point)
   for(const id of hand){
    next[slot]=id
-   best=Math.max(best,score(next)-base+(extraPlay&&id===12?6:0))
+   best=Math.max(best,score(next)-base)
   }
  }
  return best
@@ -48,7 +48,7 @@ function nextGain(row,hand,extraPlay=false){
 // Recall only a short window of public table events for an Audit. If a
 // previous reveal is outside that window, assume three cards at its start.
 // This misses old steals and extra draws without looking up the true count.
-const recall={rush:6,attack:9,balanced:12,engine:18}
+const recall={rush:9,attack:16,balanced:20,engine:26}
 function estimate(g,j,limit=g.log.length){
  let delta=0
  for(let index=0;index<Math.min(limit,g.log.length);index++){
@@ -67,12 +67,12 @@ function knownCard(g,j){
  }
 }
 function power(id){
- if([3,6,12].includes(id))return 4
- if([5,10,13,15].includes(id))return 2
+ if([3,6].includes(id))return 4
+ if([5,10,12,13,15].includes(id))return 2
  return 0
 }
-const raid=id=>id===10||id===11
-const steals=id=>id===8
+const raid=id=>id===10||id===11||id===12
+const steals=id=>id===8||id===12
 export function bot(g,q,style='balanced'){
  const {i,options}=q
  if(options.length<2)return 0
@@ -80,7 +80,7 @@ export function bot(g,q,style='balanced'){
  if(q.type==='rps'||style==='random')return Math.floor(g.rand()*options.length)
  const r=g.rows[i],hand=g.hands[i]
  const rivals=seats.filter(j=>j!==i)
- const total=j=>score(g.rows[j])+g.audit[j]
+ const total=j=>score(g.rows[j])
  const lead=Math.max(...rivals.map(total))
  const close=rivals.every(j=>!g.rows[j].includes(null))
  // All teams must still be full after the chain of powers. Know when
@@ -91,8 +91,18 @@ export function bot(g,q,style='balanced'){
  const ahead=remaining?(style==='engine'?.64:style==='rush'?0:.43):0
  const pick=rate=>maxIndex(options,rate,g.rand)
  if(q.type==='guess'){
-  const n=estimate(g,q.target,recall[style]??recall.balanced)
+  const n=Math.min(g.handLimit??Infinity,estimate(g,q.target,recall[style]??recall.balanced))
   return Math.max(0,options.findIndex(o=>o.n===n))
+ }
+ if(q.type==='trim'){
+  // Prefer immediate scoring fits, useful powers and one copy of each role.
+  const weights=[1,1,0,4,1,4,0,2,1,0,2,1,2,0,1,0]
+  const current=score(r),spots=legalSpots(r)
+  const worth=options.map(({id})=>{
+   const gain=Math.max(0,...spots.map(({slot,point})=>score(put(r,slot,id,point))-current))
+   return gain+weights[id]-(hand.filter(c=>c===id).length>1?2:0)
+  })
+  return worth.indexOf(Math.min(...worth))
  }
  function want(id){
   return nextGain(r,[id])+power(id)+(id===5&&!hand.includes(5)?3:0)
@@ -103,7 +113,7 @@ export function bot(g,q,style='balanced'){
   const row=g.rows[j],after=put(row,s,gift??null)
   return score(row)-score(after)
  }
- function threat(j,s,gift){
+ function threat(j,s,gift,c=q.c){
   const victim=g.rows[j]
   const cost=damage(j,s,gift)
   // Only public geometry and a previously revealed card affect our
@@ -112,7 +122,7 @@ export function bot(g,q,style='balanced'){
   const chance=!spots.length?0:knownCard(g,j)===5?1:.23
   let blocked=cost
   for(const k of spots)blocked=Math.min(blocked,damage(j,k,5))
-  const steal=steals(q.c)&&remaining?want(victim[s])*.3:0
+  const steal=steals(c)&&remaining?want(victim[s])*.3:0
   return (1-chance)*(cost+steal)+chance*blocked-Math.min(10,lead-total(j))*(remaining?.42:1)
  }
  if(q.type==='target')return pick(o=>threat(o.target,o.slot,q.gift))
@@ -120,7 +130,7 @@ export function bot(g,q,style='balanced'){
   return pick(o=>{
    const pass=o.block==='pass'
    const after=pass?put(r,q.slot,q.gift??null):put(r,o.slot,5)
-   const stars=score(after)+g.audit[i]
+   const stars=score(after)
    // Placing Defender can fill the final gap or break an existing combo.
    if(close&&!after.includes(null))return stars+(stars>lead?100:stars===lead?35:-60)
    // Blocking spends a card and may take the best position for our next
@@ -156,7 +166,13 @@ export function bot(g,q,style='balanced'){
  if(q.type==='gift')return pick(o=>giftRating(o.id))
  if(q.type==='remix')return pick(o=>score(o.row)+(o.pass?.05:0))
  const attacks=raid(q.c)||options.some(o=>raid(o.id))
- const exposed=attacks?Math.max(0,...rivals.flatMap(j=>slots.filter(s=>g.rows[j][s]!=null).map(s=>threat(j,s)))):0
+ const exposure=c=>Math.max(0,...rivals.flatMap(j=>slots.filter(s=>g.rows[j][s]!=null).map(s=>threat(j,s,null,c))))
+ const exposed=attacks?exposure(10):0
+ // An Audit is reliable only if our memory covers setup or fresh public
+ // reveals for all three rivals. Price in the risk of missing any one.
+ const memory=recall[style]??recall.balanced
+ const confident=g.log.length<memory||rivals.every(j=>g.log.slice(0,memory-1).some(e=>e.audit?.rivals.includes(j)))
+ const prize=attacks&&hand.includes(12)?exposure(12):0
  let trade
  function place(id,{slot,point}){
   const row=put(r,slot,id,point)
@@ -166,11 +182,10 @@ export function bot(g,q,style='balanced'){
   let val=id===1?remixScore(row):score(row)
   const finishes=close&&!row.includes(null)
   if(finishes&&!raid(id)&&id!==8){
-   // Disney may pass. An Audit can only add stars, never subtract them.
-   const margin=val+g.audit[i]-lead
+   // Disney may pass if the extra play would cost us the lead.
+   const margin=val-lead
    if(margin>=0)return val+(margin>0?100:35)
-   if(id===12)return margin>=-6?val+8:val-30
-   if(id===3&&!q.extra&&rest.length)return val+nextGain(row,rest,true)
+   if(id===3&&!q.extra&&rest.length)return val+nextGain(row,rest)
    return val-30
   }
   if(id===11&&rest.length&&rivals.some(j=>g.rows[j].some(x=>x!=null))){
@@ -184,9 +199,13 @@ export function bot(g,q,style='balanced'){
   }
   if(id===3&&!q.extra&&rest.length){
    // The bonus play can't chain another Disney.
-   val+=nextGain(row,rest,true)
+   val+=nextGain(row,rest)
   }else if(ahead)val+=ahead*nextGain(row,rest)
-  if(id===12)val+=6
+  if(id===12){
+   const odds=confident?1:.42
+   val+=pressure*prize*odds
+   if(finishes&&val<lead)val-=30*(1-odds)
+  }
   if(id===5&&!rest.includes(5))val-=1.2
   if(id===10&&g.round>1)val+=pressure*exposed*(remaining?.55:.88)
   if(remaining&&[0,2,7].includes(id))val+=.85
@@ -217,8 +236,9 @@ function pairing(row,s){
 }
 export function speech(g,q,index){
  const o=q.options[index],r=g.rows[q.i],id=o.id??q.c
+ if(q.type==='trim')return 'I’ll discard '+role(id)+' and keep my best fits.'
  if(q.type==='rps')return 'I’m locking in my throw. First to two!'
- if(q.type==='guess')return 'I’m counting the plays and draws I remember.'
+ if(q.type==='guess')return 'I count '+o.n+' for '+(q.target?names[q.target]:'you')+'.'
  if(q.type==='play'){
   if(o.pass)return q.extra?'I’ll skip the extra play.':'I’ll keep my lineup and draw for next turn.'
   if(g.closing)return 'I’ll fill a gap with '+role(id)+' for the stars.'
@@ -235,7 +255,7 @@ export function speech(g,q,index){
    'I’ll ask for a missing teammate.',
    'I want to break a rival’s best setup.',
    'I’ll try to replace a rival’s high scorer.',
-   'I’ll try an Audit while I remember the draws.',
+   'If I get all three hand sizes right, I can steal a teammate.',
    'I’m looking for a spot beside a low-value Des.',
    'I want Cruise above or below a big scorer.',
    'I want Hiker beside a stronger teammate.'
@@ -272,7 +292,7 @@ export function speech(g,q,index){
   const broken=before.findIndex((n,s)=>s!==o.slot&&n>now[s])
   if(broken!==-1)return 'I’ll target '+spot+' to break up the pairing with '+role(victim[broken])+'.'
   if(q.gift!=null)return 'I’ll try to replace '+spot+' with '+role(q.gift)+'.'
-  return q.c===8?'I’ll try to steal '+spot+'.':'I want to knock out '+spot+'.'
+  return steals(q.c)?'I’ll try to steal '+spot+'.':'I want to knock out '+spot+'.'
  }
  if(q.type==='rival'){
   const who=o.target?names[o.target]:'you'

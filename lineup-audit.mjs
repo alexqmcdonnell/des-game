@@ -15,9 +15,9 @@ for(let k=0;k<games;k++){
  const phases=new Map()
  let step=it.next()
  while(!step.done){
-  const q=step.value,{rows,trash,round,turn,first,log,audit}=g
+  const q=step.value,{rows,trash,round,turn,first,log}=g
   const hands=seats.map(j=>q.i===j?g.hands[j]:null)
-  const index=bot({rows,trash,round,turn,first,log,audit,hands,rand,closing:g.closing},q)
+  const index=bot({rows,trash,round,turn,first,log,hands,rand,closing:g.closing},q)
   const previous=log[0]
   step=it.next(index)
   if(q.type==='guess'&&log[0]!==previous){
@@ -25,12 +25,11 @@ for(let k=0;k<games;k++){
    phases.set(event,round)
   }
  }
- const total=seats.map(()=>0),counts=seats.map(()=>3)
+ const counts=seats.map(()=>3)
  for(const e of g.log.slice().reverse()){
   if(e.audit){
    const {actual,guess,rivals}=e.audit
    const hits=actual.filter((n,j)=>guess[j]===n).length
-   total[e.i]+=2*hits
    const round=phases.get(e)
    assert(round>=1)
    const phase=round<=3?'1–3':round<=6?'4–6':'7+'
@@ -44,10 +43,9 @@ for(let k=0;k<games;k++){
   }
   if(e.delta)counts[e.i]+=e.delta
  }
- assert.deepEqual(total,g.audit)
 }
 console.log({games})
 for(const [rounds,s] of Object.entries(groups)){
- const meanStars=h=>+(h.reduce((v,n,i)=>v+n*i*2,0)/s.audits).toFixed(3)
- console.log(JSON.stringify({rounds,...s,stars:[s.alwaysThree,s.balanced,s.fullMemory].map(meanStars)}))
+ const percent=h=>s.audits?+(100*h[3]/s.audits).toFixed(2):null
+ console.log(JSON.stringify({rounds,...s,unlockPct:[s.alwaysThree,s.balanced,s.fullMemory].map(percent)}))
 }

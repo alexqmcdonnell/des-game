@@ -4,19 +4,21 @@
 
 Eight four-player card games share the same cast of Deses. Pick a game to start with three cards against Ruby, Miles and Vera. Read the short introduction and select **Start playing**. Each game has its own deck, so check **Rules** to see what a familiar face does this time.
 
-## Des Dream Team · v18
+## Des Dream Team · v19
 
-[Play against three bots](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=18) · [Browse all 16 Deses](https://alexqmcdonnell.github.io/des-game/cards.html) · [Compare boxes and backs](https://alexqmcdonnell.github.io/des-game/packaging.html) · [Read the family rules](lineup.md) · [Print the deck](design/lineup/cards.pdf) · [Print the scorepad](design/lineup/scorepad.pdf)
+[Play with unlimited hands](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=19) · [Try a six-card hand limit](https://alexqmcdonnell.github.io/des-game/?game=lineup&limit=6&ui=19) · [Browse all 16 Deses](https://alexqmcdonnell.github.io/des-game/cards.html) · [Compare boxes and backs](https://alexqmcdonnell.github.io/des-game/packaging.html) · [Read the family rules](lineup.md) · [Print the deck](design/lineup/cards.pdf) · [Print the scorepad](design/lineup/scorepad.pdf)
 
-Dream Team is designed for a physical table. Pick a spot using the stars and powers printed on the cards. The digital table highlights legal moves and shows the score change **after you play**. You can check the current team score at any time.
+Dream Team is designed for a physical table. Pick a spot using the stars and powers printed on the cards. The default **physical scoring** mode highlights legal moves and keeps totals hidden until the end. Switch to **live scoring** to see current totals and score changes as you play.
 
-The live gallery uses the same card faces as the game. Switch between **Cards**, **Hand** and **Board** to check readability at each size. Tap a card to enlarge it and use the arrows to browse the deck.
+**Try both hand rules.** In the standard game you keep every extra card. In the trial, after the end draw, anyone over six chooses discards if the game continues. Even a rival who won a Rally may have to discard. Watch how this changes what Doctor can recover and how easy it is to track hands for Spreadsheet.
+
+The live gallery uses the same card faces as the game. Switch between **Cards**, **Hand** and **Board** to check readability at each size. Tap a card to see its power and copy count. Use the arrows to browse the deck.
 
 ## Pick a game
 
 | Play online | What you're trying to do | Rules and bot results |
 | --- | --- | --- |
-| [Des Dream Team](https://alexqmcdonnell.github.io/des-game/?game=lineup) | Fill two rows of three. With a full team, replace a teammate or pass. Draw one either way. When a turn ends with all four teams full, the highest score wins. | [Rules](lineup.md) · [Matchups](LINEUP-MATRIX.md) · [Simulations](LINEUP-BALANCE.md) |
+| [Des Dream Team](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=19) | Fill two rows of three. With a full team, replace a teammate or pass. Draw one either way. When a turn ends with all four teams full, the highest score wins. | [Rules](lineup.md) · [Matchups](LINEUP-MATRIX.md) · [Simulations](LINEUP-BALANCE.md) |
 | [Des Club Deal](https://alexqmcdonnell.github.io/des-game/?game=deal) | Complete three different clubs by pairing teammates. Collect rent, protect your pairs and raid a rival’s loose cards. | [Club Deal](deal.md) |
 | [Des Double Trouble](https://alexqmcdonnell.github.io/des-game/?game=match) | Empty your hand twice. Match a color or number on either pile, then decide whether to reverse a rally or end it. | [Double Trouble](match.md) |
 | [Des Double Dare](https://alexqmcdonnell.github.io/des-game/?game=flip) | Bank the most points over four heats. Flip for a bonus duo, or stop before a repeat role wipes out your run. | [Double Dare](flip.md) |
@@ -33,11 +35,12 @@ Bank **1 + 2 + 4**, **1 + 3 + 3** and **2 + 2 + 3** once each. Play a Des to joi
 ## At the digital table
 
 - In Dream Team, tap a Des and then a legal spot, or drag him into place. Fill empty spots first. On a regular turn with all six spots filled, replace a teammate or choose **Pass**. Passing keeps your team unchanged, triggers no powers and gives you the usual one-card draw.
-- You can always skip Disney’s optional **FastPass** play, even with empty spots. Skipping it gives no extra draw. DJ gives you 30 seconds to swap teammates. Choose **Finish Remix** early or keep the layout showing when time runs out. Tap a score to check which bonuses are active.
-- **Score each Des in any order.** Add the card’s own neighbor bonuses to its printed stars. Double that subtotal last, at most once. Always check neighbors by their printed stars. Sum the six card scores and add two stars per Audit check. In the [worked example](lineup.md#scorepad-example), all 720 scoring orders give 22. Two checks bring it to 26.
+- You can always skip Disney’s optional **FastPass** play, even with empty spots. Skipping it gives no extra draw. DJ gives you 30 seconds to swap teammates. Choose **Finish Remix** early or keep the layout showing when time runs out. With live scoring on, tap a score to check which bonuses are active.
+- **Score each Des in any order.** Add the card’s own neighbor bonuses to its printed stars. Double that subtotal last, at most once. Always check neighbors by their printed stars. Sum the six card scores. In the [worked example](lineup.md#scorepad-example), all 720 scoring orders give 21.
+- **Spreadsheet’s Audit.** Guess all three rivals’ hand sizes before they reveal the counts. Get all three right and choose one rival teammate to take into your hand. Defender can block the theft. Guesses never score stars.
 - **Play powers trigger only when you play a Des from your hand onto your own team.** Bartender’s gifts score normally. A gifted Disney gives no extra play, and a gifted Defender cannot block. Moving a teammate with DJ or taking a card into hand never triggers a play power.
 - **Block from hand.** Play Defender into an empty spot sharing an edge with the target. Only a full team may replace a neighbor instead. Defender stays on the team with zero printed stars. Each new block needs another Defender from hand.
-- After you play, follow the card to its destination and watch which scores change. Short sounds mark draws, plays, passes, blocks and scoring. The **Sound** button saves your preference on this device. Open **Rules** and expand **Card guide** to read any of the 16 Deses.
+- After you play, follow the card to its destination. Short sounds mark draws, plays, passes and blocks. Live scoring also calls attention to score changes. The **Sound** button saves your preference on this device. Open **Rules** and expand **Card guide** to read any of the 16 Deses.
 - Hover over a card or tap it to read it. Choose a highlighted hand card to see the available plays. Other choices appear below the turn prompt.
 - When asked to discard, select a card and confirm. Close the confirmation to reconsider. A discarded card leaves your hand without using its power.
 - Watch the reveal to see the card and its effect. Tap to skip ahead. Read the game feed for the bots’ intentions and open **Log** to review moves. Dream Team runs locally. Its [bot code](lineup-ai.mjs) chooses a move, then builds a line from the game situation and the chosen action. There are no language model calls.
@@ -46,7 +49,9 @@ Bank **1 + 2 + 4**, **1 + 3 + 3** and **2 + 2 + 3** once each. Play a Des to joi
 
 ## Play at a physical table
 
-Print five copies of the two-page [Dream Team playtest proof](design/lineup/cards.pdf) at 100% on US Letter, single-sided. Cut out the 16 Deses in each copy for **80 playing cards**. Set aside the scoring helpers on page 2 of each copy. Keep them beside the scorepad, out of the deck. Each card trims to **2½ × 3½ inches**. The sheets are trimmed playtest proofs with no extra bleed. Leave space for two rows of three in front of each player. [Print the scorepad](design/lineup/scorepad.pdf) and mark one check per correct Audit guess. Each check adds two stars. Bring a pencil and a 30-second timer for DJ. Follow the [starter pile instructions](lineup.md#set-up-the-table) to deal three cards each. The remaining **68 cards** form the shared draw pile.
+Print **one copy** of the nine-page [Dream Team deck](design/lineup/cards.pdf) at 100% on US Letter. The 80 Des cards include the right number of copies of every role. Keep the last scoring helper out of the deck. The 4 × 4 [gallery](cards.html) and contact sheet show one example of each of the 16 designs.
+
+Trim each card to **2½ × 3½ inches**. Use opaque sleeves for single-sided prints or print the same [back](design/lineup/backs.pdf) behind every page. [Print the scorepad](design/lineup/scorepad.pdf) and bring a pencil and a 30-second timer for DJ. Leave space for two rows of three per player. Follow the [starter pile instructions](lineup.md#set-up-the-table) to deal three cards each. The remaining **68 cards** form the shared draw pile.
 
 Each game’s report above lists its setup and deck requirements. The [printable Three Sevens deck](design/sevens/current.pdf) uses 11 US Letter sheets. Print at actual size and check that each card trims to **2½ × 3½ inches**. Des After Hours uses just the 72 numbered cards on pages 1–8 with [different scoring](draft.md). Other games have their own card lists.
 
@@ -67,6 +72,7 @@ Run any of these commands from the repository root with Node.js. The reports lin
 ```sh
 node --test lineup-scenarios.mjs
 node lineup-test.mjs 192
+node lineup-limit.mjs 768
 node lineup-audit.mjs 960
 node lineup-matrix.mjs
 node deal-test.mjs 5008
@@ -78,15 +84,17 @@ node draft-test.mjs 6000
 node seven-test.mjs 12000
 ```
 
+The hand-limit comparison plays each of 768 seeded deals twice with the same bot policy, once with unlimited hands and once with the six-card limit. Compare the number of turns, discards and successful Audits.
+
 In [After Hours](draft.md), watch whether players give up points to keep a useful card away from their neighbor. In [Three Sevens](SEVEN-BALANCE.md), the last seat won more often than the first. Try switching seats between games.
 
-Run `python3 build-lineup.py` to create a standalone, full-art `Dream-Team.html` in the parent folder.
+Run `python3 build-lineup.py` to create a standalone, full-art `Dream-Team.html` in the parent folder. Add `--six` for `Dream-Team-Six.html` with the hand limit enabled.
 
 Open [the local card gallery](http://localhost:4173/cards.html) to review card faces without starting a match. Run `python3 build-gallery.py` to export the standalone gallery and 4 × 4 contact sheet.
 
 Run `python3 bundle.py` to create one self-contained HTML file in the parent folder. All eight games run offline.
 
-To regenerate the two-page Dream Team proof with Playwright and Chromium installed, run `node print-dream.cjs` with the local server running on port 4173. Set `CHROMIUM_PATH` to use a system Chromium binary. The [source illustrations](artwork/tall/) are packed as WebP textures by `sh dream/export.sh` with ImageMagick. The browser sets the live type and 5∶7 frame.
+To regenerate the full nine-page Dream Team deck with Node.js 22+, Playwright and Chromium installed, run `node print-dream.cjs` with the local server running on port 4173. Set `CHROMIUM_PATH` to use a system Chromium binary. The [source illustrations](artwork/tall/) are packed as WebP textures by `sh dream/export.sh` with ImageMagick. The browser sets the live type and 5∶7 frame.
 
 ## Repository guide
 
@@ -97,12 +105,12 @@ To regenerate the two-page Dream Team proof with Playwright and Chromium install
 
 ### Packaging and printing
 
-[Compare the six designs](packaging.html). The [box templates](design/lineup/boxes.pdf) and [card backs](design/lineup/backs.pdf) use matching page numbers. For a double-sided deck, use the same back page behind **both** sheets of Deses on every copy. Print a single test sheet first to check alignment. Print one box page at 100%. The box is designed for a stack of 80 unsleeved cards, approximately 66 × 92 × 29 mm. Check cardstock thickness before cutting the box.
+[Compare the six designs](packaging.html). The [box templates](design/lineup/boxes.pdf) and [card backs](design/lineup/backs.pdf) use matching page numbers. For a double-sided deck, print one chosen back page nine times, once behind each sheet of Deses. Print a single test sheet first to check alignment. Print one box page at 100%. The box is designed for a stack of 80 unsleeved cards, approximately 66 × 92 × 29 mm. Check cardstock thickness before cutting the box.
 
-The game uses Double Take for its deck. Play on desktop with hover, touch and hold to read on a phone, or tap a played Des. The small board face always shows the current score. The enlarged card shows its printed value. During a timed Remix the board shows printed stars only until you lock the layout. The interactive example in Rules explains the distinction.
+The game uses Double Take for its deck. Play on desktop with hover, touch and hold to read on a phone, or tap a played Des. With live scoring on, the small board face shows the current score. The enlarged card shows its printed value. During a timed Remix the board shows printed stars only until you lock the layout. The interactive example in Rules explains the distinction.
 
 ### Export the physical playtest pack
 
-Run the gallery and print builds above. Copy `design/lineup/cards.pdf` and `design/lineup/scorepad.pdf` to the parent folder as `Dream-Team-Cards.pdf` and `Dream-Team-Scorepad.pdf`. With the same local server running, use `node export-cards.cjs --url http://localhost:4173/cards.html`. It packages the two proofs, offline card gallery, contact sheet and the individual 750 × 1050 PNGs, including a card back. The safe area is ⅛ inch inside the trim on every edge.
+Run the gallery and print builds above. Copy `design/lineup/cards.pdf` and `design/lineup/scorepad.pdf` to the parent folder as `Dream-Team-Cards.pdf` and `Dream-Team-Scorepad.pdf`. With the same local server running, use `node export-cards.cjs --url http://localhost:4173/cards.html`. It packages the deck, scorepad, offline card gallery, contact sheet and the individual 750 × 1050 PNGs, including a card back. The safe area is ⅛ inch inside the trim on every edge.
 
 With the server on port 4175, run `node packaging/tuck.cjs`, `node packaging/backs.cjs` and `node packaging/sheet.cjs` to regenerate the packaging assets before running `node export-cards.cjs`. Set `CHROMIUM_PATH` for a custom Chromium install.

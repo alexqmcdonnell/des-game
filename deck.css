@@ -1,6 +1,6 @@
 body{min-height:100vh;background:#eff4f3}
 header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:24px max(4%,(100vw - 1420px)/2);gap:18px;background:transparent;border:none}
-header h1{font:44px/1 comic,sans-serif;letter-spacing:0;color:#132637}
+header h1{font:44px/1 DesTitle,sans-serif;letter-spacing:0;color:#132637}
 header p{margin:6px 0 0;color:#415964;font-size:14px}
 .modes,.controls{display:flex;gap:4px;background:#dfe8e7;padding:4px;border-radius:11px}
 .modes button{background:transparent;border-color:transparent;color:#3b515c}
@@ -11,7 +11,7 @@ main#deck.public{grid-template-columns:repeat(6,minmax(0,54px));gap:10px;padding
 #deck .playing,#detail,.back{position:relative;aspect-ratio:5/7;width:100%;container-type:inline-size;margin:0;box-shadow:none}
 #deck .playing{transition:transform .15s ease}
 #deck .playing:hover{transform:translateY(-3px);box-shadow:0 7px 14px #14293220}
-#reader{padding:0;overflow:visible;background:transparent;border:0;width:min(80vw,51vh,440px)}
+#reader{padding:0;overflow:visible;background:transparent;border:0;width:min(80vw,51vh,calc((100dvh - 116px) / 1.4),440px)}
 #reader::backdrop{background:#061727da;backdrop-filter:blur(5px)}
 .controls{margin-top:18px;background:none;justify-content:center;gap:10px}
 .controls button{font-weight:650;background:white;border:none;color:#17394b;min-width:52px}
@@ -22,3 +22,4 @@ main#deck.public{grid-template-columns:repeat(6,minmax(0,54px));gap:10px;padding
 
 .back{background:url(dream/back.svg) center/cover no-repeat;border-radius:5.4%;overflow:hidden}
 .boxLink{display:flex;align-items:center;padding:0 8px;color:#164c44;font-weight:600;font-size:14px;text-decoration:none}.boxLink:hover{text-decoration:underline}
+#copies{color:white;text-align:center;margin-top:10px;font-size:15px;font-weight:650}#reader .controls{margin-top:6px}

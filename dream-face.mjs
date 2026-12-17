@@ -1,6 +1,6 @@
 // All card lettering, emblems and frames stay separate from the art.
 import {icon} from './icons.mjs?v=18'
-export const dreamArt=id=>window.artURL?.('dream/'+id+'.webp')??'dream/'+id+'.webp?v=18'
+export const dreamArt=id=>window.artURL?.('dream/'+id+'.webp')??'dream/'+id+'.webp?v=19'
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 export function dreamFace(c,points=c.stars){
  const title=esc(c.name.slice(0,-4))+'<small> Des</small>'

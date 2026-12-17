@@ -108,7 +108,7 @@ dialog.dreamWelcome::backdrop {background:#0f2635a6;backdrop-filter:blur(8px)}
 .dreamWelcome .spark.two {right:16%;bottom:10%;width:4%}
 .dreamWelcome .dreamHead,.dreamWelcome .dreamBody {padding-inline:clamp(22px,4vw,46px)}
 .dreamWelcome .dreamHead {grid-area:head; padding-top:42px}
-.dreamWelcome h2 {font:400 clamp(44px,6.1vw,66px)/1 comic,Impact,sans-serif;
+.dreamWelcome h2 {font:400 clamp(36px,5vw,52px)/1.18 DesTitle,Impact,sans-serif;
   letter-spacing:.01em; margin:0; color:var(--navy)}
 .dreamWelcome .dreamHead p {color:var(--navy); font-size:18px; line-height:1.38; margin:12px 0 0; text-wrap:pretty}
 .dreamWelcome .dreamBody {grid-area:body; padding-bottom:38px}
@@ -132,7 +132,7 @@ dialog.dreamWelcome::backdrop {background:#0f2635a6;backdrop-filter:blur(8px)}
   .dreamWelcome .spark.two {right:9%;bottom:12%}
   .dreamWelcome .dreamHead {padding-top:22px}
   .dreamWelcome .dreamBody {padding-bottom:22px}
-  .dreamWelcome h2 {font-size:clamp(38px,11.8vw,54px)}
+  .dreamWelcome h2 {font-size:clamp(32px,9.7vw,44px)}
   .dreamWelcome .dreamHead p {font-size:16px;margin-top:8px}
   .dreamWelcome .dreamTurn {padding:13px 0;margin:14px 0}
   .dreamWelcome figure {gap:14px;margin-bottom:19px}
@@ -175,7 +175,7 @@ dialog.dreamWelcome::backdrop {background:#0f2635a6;backdrop-filter:blur(8px)}
 }
 `
 
-function welcome(title,cards,dreamFace){
+function welcome(title,cards,dreamFace,six){
   const face=id=>'<div class="fanCard">'+dreamFace(cards[id])+'</div>'
   const spark=cls=>'<svg class="spark '+cls+'" viewBox="0 0 32 32"><path d="M16 0Q18 14 32 16Q18 18 16 32Q14 18 0 16Q14 14 16 0"/></svg>'
   return `<style>${dreamStyle}</style>
@@ -186,19 +186,19 @@ function welcome(title,cards,dreamFace){
     </div>
     <div class="dreamBody">
       <div class="dreamTurn"><h3>On your turn</h3>
-        <p>Start with 3 cards. Fill an empty spot, use the power, then draw one. Team full? Replace a Des or pass.</p>
+        <p>Start with 3 cards. Fill an empty spot, use the power, then draw one. Team full? Replace a Des or pass.${six?' After each turn, everyone discards down to six.':''}</p>
       </div>
       <figure>
-        <div class="neighbors" aria-hidden="true"><i>+1</i><i>2★</i><i>+1</i><i></i><i>+1</i><i></i></div>
+        <div class="neighbors" aria-hidden="true"><i>+1</i><i>${cards[6].stars}★</i><i>+1</i><i></i><i>+1</i><i></i></div>
         <figcaption><h3>Edges count. Diagonals don’t.</h3>
-          <p>Jockey scores 5 here. He gets 2 stars plus 1 for each neighbor.</p>
+          <p>Jockey scores ${cards[6].stars+3} here. He starts at ${cards[6].stars} and adds 1 per neighbor.</p>
         </figcaption>
       </figure>
       <button type="button" class="qsStart" autofocus>Start playing<svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></button>
     </div>`
 }
 
-export function intro(id, done, cards, dreamFace) {
+export function intro(id, done, cards, dreamFace, six=false) {
   const [title,art,goal,...steps]=guides[id]
   const image='faces/art'+art+'.webp'
   const dlg=document.createElement('dialog')
@@ -209,7 +209,7 @@ export function intro(id, done, cards, dreamFace) {
   if(id==='lineup'){
     dlg.classList.add('dreamWelcome')
     dlg.setAttribute('aria-describedby','dreamGoal')
-    dlg.innerHTML=`<style>${style}</style>${welcome(title,cards,dreamFace)}`
+    dlg.innerHTML=`<style>${style}</style>${welcome(title,cards,dreamFace,six)}`
   }else dlg.innerHTML=`<style>${style}</style>
     <div class="qsHeading">
       ${hero}

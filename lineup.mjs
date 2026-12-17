@@ -1,21 +1,21 @@
-import {cards,score,localScore,bonuses,seats,names,slots,edges,neighbors,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical} from './lineup-cards.mjs?v=18'
-import {bot,speech} from './lineup-ai.mjs?v=18'
+import {cards,score,localScore,bonuses,seats,names,slots,edges,neighbors,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical} from './lineup-cards.mjs?v=19'
+import {bot,speech} from './lineup-ai.mjs?v=19'
 export {cards,score,localScore,bonuses,seats,names,slots,edges,neighbors,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical,bot,speech}
 
 export const meta={
  title:'Des Dream Team',inspiration:'Family card game',
  goal:'When every team has six, the highest score wins.',
  rules:[
- 'Use five copies of each Des. Make three starter piles. The first has Costco, Defender and Doctor. The second has Ref, Jockey and Pancake. The third has Cruise and Hiker. Shuffle each pile and deal everyone one from each. Shuffle all remaining cards together for the shared deck.',
+ 'Use the 80-card deck with six copies each of DJ, Ref, Bartender and Hiker, four each of Costco and Pancake, three copies of Spreadsheet and five of each remaining Des. Make three starter piles. The first has Costco, Defender and Doctor. The second has Ref, Jockey and Pancake. The third has Cruise and Hiker. Shuffle each pile and deal everyone one from each. Shuffle all remaining cards together for the shared deck.',
  'Choose a starting player and take turns clockwise. If your hand is empty, draw one. Play one Des, resolve his power, then draw one card. Keep all extras.',
  'Your team has two rows of three. Fill an empty spot whenever you can, even on an extra play. With six Deses, replace a teammate or pass. To replace, discard the outgoing Des first. To pass, keep your team, draw one and end your turn. Bartender can replace a rival teammate even if that team has empty spots.',
  'A play power fires once when you play a Des from your hand onto your own team, including a FastPass play. Moving or receiving a Des never fires his play power. After the last effect, block and end draw, check the teams. If all four are full, the game ends immediately. Highest score wins. Tied leaders share the win.',
  'Score each Des separately, in any order. Always read printed stars, never a teammate’s total. Ref’s Official Ruling doubles adjacent Jockey, Pickleball and Curling. Cruise doubles the teammate directly above or below. Apply one double at most, even with several doublers.',
  'Start with printed stars and add every matching neighbor bonus. Adjacent means sharing an edge. Diagonals never count. Jockey gets 1 star per neighbor. Pancake gets 2 per neighbor with 0 or 1 printed star. Hiker gets 2 per neighbor with 3 printed stars. These bonuses stack. Double this subtotal last if Ref or Cruise applies. Recount when the team changes.',
  'Doctor takes any discard, or draws one if there are none. Costco draws three extra cards. Disney lets you play one more Des immediately, including his power. An extra Disney cannot grant another play. When you play DJ, start a 30-second timer. Swap any two spots as often as you like, including empty spots. Keep your layout when time runs out or finish early.',
- 'Home Inspector privately sees one rival’s hand and takes a card. Dinner asks one rival for a specific Des by name. They give you one copy if they have it. Spreadsheet guesses each rival’s hand size, then reveals all three counts. Mark one ✓ per correct guess. Each check adds 2 permanent stars, even if Spreadsheet leaves.',
+ 'Home Inspector privately sees one rival’s hand and takes a card. Dinner asks one rival for a specific Des by name. They give you one copy if they have it. Spreadsheet guesses each rival’s hand size, then reveals all three counts. Get all three right to steal any one rival teammate into your hand.',
  'Curling discards a rival teammate. Bartender replaces a rival teammate with a card from your hand. Discard the displaced Des. Gifts score normally but never activate a play power. A gifted Disney grants no extra play. Pickleball challenges a rival to Rock, Paper, Scissors. Ties replay. The first to two wins chooses one Des from the loser’s team to steal into hand.',
- 'To block Curling, Bartender or a Rally theft, play a Defender from hand into an empty spot sharing an edge with the target. If none is adjacent, you can only block with a full team. In that case discard an adjacent teammate and put Defender there. Never replace the target. Defender stays for 0 printed stars. You get no draw or extra play. Defenders already on a team cannot block. Blocked gifts stay in hand. Hand effects cannot be blocked. If a power has no legal target, skip it.',
+ 'To block Curling, Bartender, Rally or Audit, play a Defender from hand into an empty spot sharing an edge with the target. If none is adjacent, you can only block with a full team. In that case discard an adjacent teammate and put Defender there. Never replace the target. Defender stays for 0 printed stars. You get no draw or extra play. Defenders already on a team cannot block. Blocked gifts stay in hand. Hand effects cannot be blocked. If a power has no legal target, skip it.',
  'If the deck runs out, finish that turn and draw as many as you can. Then go clockwise filling empty spots. Skip full teams. Scoring still applies, but skip play powers and end draws. Only if a player needs a card to play, draw one, shuffling the discards into a new deck if needed. If both piles are empty, take a random card from the largest hand.'
  ],guide:cards
 }
@@ -31,7 +31,7 @@ export function create(rand=Math.random,first=0){
  const starters=[[2,5,0],[4,6,13],[14,15]]
  const hands=seats.map(()=>starters.map(ids=>deck.splice(deck.findIndex(id=>ids.includes(id)),1)[0]))
  shuffle(deck,rand)
- return {rand,first,deck,hands,trash:[],tray:[],audit:seats.map(()=>0),
+ return {rand,first,deck,hands,trash:[],tray:[],
   rows:seats.map(()=>Object.assign(Array(6).fill(null),{spots:[0,1,2,100,101,102]})),log:[],winners:[],round:1,turn:first,played:null,closing:false}
 }
 const sign=x=>(x>0?'+':'')+x+' ★'
@@ -44,7 +44,7 @@ function direction(row,from,to){
  return ({'-1':'left',1:'right','-100':'above',100:'below'})[points[to]-points[from]]
 }
 const choice=id=>({id,card:card(id),label:name(id),desc:cards[id].condition})
-const total=(g,i)=>score(g.rows[i])+g.audit[i]
+const total=(g,i)=>score(g.rows[i])
 
 // Enumerate distinct arrangements once. The original layout is always first.
 function arrangements(row){
@@ -67,11 +67,11 @@ export function view(g,me){
  return {round:g.round,closing:g.closing,played:card(g.played),
   players:seats.map(i=>{
    const row=g.rows[i],extra=bonuses(row),points=extra.reduce((a,b)=>a+b,0)
-   return {score:total(g,i)+' ★',detail:[points?'+'+points+' position':'',g.audit[i]?(g.audit[i]/2)+' ✓ (+'+g.audit[i]+' ★)':''].filter(Boolean).join(' · '),
-    cards:[],slots:Object.assign(row.map(card),{spots:layout(row)}),bonuses:extra,audit:g.audit[i]}
+   return {score:total(g,i)+' ★',detail:points?'+'+points+' position':'',
+    cards:[],slots:Object.assign(row.map(card),{spots:layout(row)}),bonuses:extra}
   }),hand:g.hands[me].map(card),center:g.trash.slice(-3).reverse().map(card),
   caption:'Latest discards',status:g.deck.length+' in deck · '+g.trash.length+' discarded',
-  note:'Neighbors share an edge. Printed stars, position bonuses and audit points all count.'}
+  note:'Neighbors share an edge. Count printed stars and position bonuses.'}
 }
 export function* play(g){
  const {rows,hands,trash,deck}=g
@@ -92,7 +92,7 @@ export function* play(g){
   return options[idx]
  }
  function* raid(i,c,rival){
-  const steal=c===8,replace=c===11,verb=steal?'Steal':replace?'Replace':'Remove'
+  const steal=c===8||c===12,replace=c===11,verb=steal?'Steal':replace?'Replace':'Remove'
   const targets=[]
   for(const j of seats)if(j!==i&&(rival==null||j===rival))rows[j].forEach((id,slot)=>{
    if(id!=null)targets.push({id,slot,target:j,card:cards[id],label:name(id),desc:names[j]})
@@ -179,16 +179,17 @@ export function* play(g){
  }
  function* audit(i){
   const rivals=seats.filter(j=>j!==i),guess=[]
-  const options=Array.from({length:cards.reduce((n,c)=>n+c.count,0)+1},(_,n)=>({n,label:String(n)}))
+  const maximum=g.handLimit??cards.reduce((n,c)=>n+c.count,0)
+  const options=Array.from({length:maximum+1},(_,n)=>({n,label:String(n)}))
   for(const target of rivals){
    const {n}=yield* ask(i,'guess','Audit · '+names[target],'How many cards are in '+owner(target)+' hand?',options,{c:12,target})
    guess.push(n)
   }
   const actual=rivals.map(j=>hands[j].length)
-  const gain=2*actual.filter((size,k)=>size===guess[k]).length
-  g.audit[i]+=gain
+  const hit=actual.every((size,k)=>size===guess[k])
   const report=rivals.map((j,k)=>names[j]+' '+guess[k]+' vs '+actual[k]).join(', ')
-  log(i,'audited hands for +'+gain+' ★. Guesses vs actuals — '+report+'.',undefined,0,{audit:{rivals,guess,actual}})
+  log(i,(hit?'guessed all three hand sizes correctly.':'missed the Audit.')+' Guesses vs actuals — '+report+'.',undefined,0,{audit:{rivals,guess,actual}})
+  if(hit)yield* raid(i,12)
  }
  function* playOne(i,extra=false){
   const h=hands[i]
@@ -266,6 +267,18 @@ export function* play(g){
   yield* playOne(i)
   if(!g.closing)draw(i,1)
   if(rows.every(team=>!team.includes(null)))break
+  // The optional limit applies after every effect, including an off-turn Rally win.
+  if(!g.closing&&g.handLimit===6)for(const offset of seats){
+   const j=(i+offset)%seats.length,h=hands[j]
+   while(h.length>g.handLimit){
+    const n=h.length-g.handLimit
+    const {id,hand}=yield* ask(j,'trim','Discard '+n+' card'+(n===1?'':'s'),
+     'Choose a card to discard. Keep 6.',h.map((id,hand)=>({id,card:card(id),hand,label:name(id)})))
+    h.splice(hand,1)
+    trash.push(id)
+    log(j,'discarded '+name(id)+'.',id,-1,{hand})
+   }
+  }
   if(!g.closing&&!deck.length){
    g.closing=true
    log(i,'finished the last regular turn. Fill empty spots clockwise using scoring only.')

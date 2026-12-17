@@ -1,3 +1,5 @@
+@font-face{font-family:DesTitle;src:url(anton.ttf) format("truetype");font-style:normal;font-weight:400}
+@font-face{font-family:DesText;src:url(BarlowCondensed-SemiBold.ttf) format("truetype");font-style:normal;font-weight:600}
 /* At trim, 5 units = ⅛ inch. Type shares one baseline across all 16 roles.
    Keep the action between the title and translucent rules panel. */
 .fullArt{position:absolute;inset:0;isolation:isolate;pointer-events:none;overflow:hidden;
@@ -11,23 +13,23 @@
 .fullArt:after{z-index:-1;background:linear-gradient(180deg,#071423e8,#07142381 11%,transparent 23%,transparent 62%,#0714236b)}
 .fullArt .topline{position:absolute;inset:5.8cqw 6cqw auto 6.5cqw;text-shadow:0 .65cqw .55cqw #051422de;height:12cqw;display:flex;align-items:center;justify-content:space-between}
 .fullArt .topline i{display:none}
-.fullArt .topline span{-webkit-text-stroke:1.12cqw #071524;paint-order:stroke fill;font:13cqw/1 comic,Impact,sans-serif;letter-spacing:.16cqw;white-space:nowrap;transform-origin:left center;flex:none}
+.fullArt .topline span{-webkit-text-stroke:1.12cqw #071524;paint-order:stroke fill;font:11.4cqw/1 DesTitle,Impact,sans-serif;letter-spacing:.07cqw;white-space:nowrap;transform-origin:left center;flex:none}
 .fullArt .topline small{font:inherit;letter-spacing:inherit}
-.fullArt .topline b{-webkit-text-stroke:1cqw #071524;paint-order:stroke fill;font:11.8cqw/1 bar,sans-serif;font-variant-numeric:tabular-nums;
+.fullArt .topline b{-webkit-text-stroke:1cqw #071524;paint-order:stroke fill;font:11.4cqw/1 DesTitle,Impact,sans-serif;font-variant-numeric:tabular-nums;
  display:flex;align-items:center;justify-content:center;gap:.8cqw;color:white;flex:none;margin-left:auto}
 .fullArt .topline b svg{filter:drop-shadow(0 .55cqw .45cqw #081523);width:8.2cqw;height:8.2cqw;flex:none}
 .fullArt .ability{position:absolute;inset:99.6cqw 3.8cqw 3.8cqw;background:linear-gradient(125deg,#071524e8,#081321c9);border-radius:3.4cqw;
  box-shadow:0 .4cqw 1.4cqw #05132680,inset 0 0 0 .35cqw #ffffff45;text-shadow:0 .35cqw .5cqw #041222;
  display:grid;grid-template-rows:13.8cqw 22.8cqw}
-.fullArt .ability b{font:8.75cqw/1.1 bar,sans-serif;color:white;padding-top:1.8cqw;
+.fullArt .ability b{font:7.8cqw/1.2 DesTitle,sans-serif;letter-spacing:.13cqw;color:white;padding-top:1.7cqw;
  display:flex;align-items:center;justify-content:center;gap:2cqw;white-space:nowrap}
 .fullArt .ability b svg{width:8cqw;height:8cqw;flex:none;stroke-width:2.25}
 .fullArt .ability span{display:grid;place-items:center;color:#fff;border-radius:inherit;
- font:7.2cqw/1.13 bar,sans-serif;letter-spacing:0;text-wrap:balance;text-align:center;padding:0 2.8cqw 1.8cqw}
+ font:600 7.25cqw/1.13 DesText,sans-serif;letter-spacing:.01cqw;text-wrap:balance;text-align:center;padding:0 2.8cqw 1.8cqw}
 /* Only the width of the two longest titles changes. Keep cap height,
    name baseline and right-aligned score consistent. */
-.fullArt:is(.art7,.art12) .topline span{position:absolute;left:0;transform:scaleX(.89)}
-.fullArt.art7 .topline span{transform:scaleX(.735)}
+.fullArt:is(.art7,.art12) .topline span{position:absolute;left:0;transform:scaleX(.84)}
+.fullArt.art7 .topline span{transform:scaleX(.708)}
 body:has(.lineup) .spot>b{color:#b1f8de}
 body:has(.lineup) .spot strong{color:white}
 /* One readout per board card. The expanded face always shows printed stars. */
@@ -37,17 +39,17 @@ body:has(.lineup) .spot strong{color:white}
 :is(.public,.line,.pile) .fullArt:after{background:linear-gradient(transparent 62%,#04101dec 85%)}
 :is(.public,.line,.pile) .fullArt .topline{inset:99cqw 0 0;height:auto;justify-content:center;text-shadow:none}
 :is(.public,.line,.pile) .fullArt .topline b{
- margin:0;color:white;font-size:30cqw;gap:4cqw;letter-spacing:0;-webkit-text-stroke:0}
+ margin:0;color:white;font-size:25cqw;gap:3cqw;letter-spacing:0;-webkit-text-stroke:0}
 :is(.public,.line,.pile) .fullArt .topline b svg{width:19cqw;height:19cqw;filter:none}
 .public .boosted .fullArt .topline b{color:#9cffdb}
 .lineup .pitch .public .fullArt:after{background:linear-gradient(#051424dc,transparent 24%,transparent 65%,#041223f2 88%)}
 .lineup .pitch .public .fullArt .topline span{
  display:block;position:absolute;bottom:114cqw;left:0;width:100cqw;transform:none;
- text-align:center;font-size:17.5cqw;line-height:24cqw;letter-spacing:.1cqw;
+ text-align:center;font-size:15cqw;line-height:24cqw;letter-spacing:.1cqw;
  text-shadow:0 .8cqw 1cqw #000;paint-order:stroke fill;-webkit-text-stroke:1.7cqw #071524}
 .lineup .pitch .public .fullArt .topline small{display:none}
-.lineup .pitch .public .art7 .topline span{font-size:14cqw}
-.lineup .pitch .public .art12 .topline span{font-size:16cqw}
+.lineup .pitch .public .art7 .topline span{font-size:12.1cqw}
+.lineup .pitch .public .art12 .topline span{font-size:14cqw}
 #modal .cardPoints{margin:12px auto 2px;color:#07574c;font-size:18px;font-weight:700}
 #modal .cardReason{font-weight:500;margin:2px auto 8px;color:#3b5754}
 
@@ -178,3 +180,5 @@ body:has(.lineup) .spot strong{color:white}
 .lineup #mixClock{font:750 20px/1 system-ui;font-variant-numeric:tabular-nums;background:white;color:#07574c;border-radius:7px;padding:6px 9px}
 .lineup #mixClock.urgent{background:#ffe2e2;color:#9b1835}
 @media(max-width:460px){.lineup .headline strong{max-width:41%;text-align:center;line-height:1.2}}
+/* One extra line for Official Ruling, with the same type size and padding. */
+.fullArt.art4 .ability{top:91.5cqw;grid-template-rows:13.8cqw 30.9cqw}

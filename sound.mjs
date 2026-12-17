@@ -76,6 +76,9 @@ export function audioControls(nav){
   switch(effect){
    case 'turn':bell(587.33,0);bell(880,.115);break
    case 'respond':bell(740,0);bell(587.33,.1);break
+   case 'shuffle':
+    for(const t of [0,.065,.128,.194,.255,.32])brush(1950,5400,.07,.08,t)
+    break
    case 'draw':brush(1500,6800,.12,.14);brush(4700,2900,.048,.056,.04);break
    case 'pickup':brush(3100,7600,.063,.10);note(295,.008,.06,.052,510);break
    case 'pass':brush(1300,530,.14,.12);note(265,0,.084,.055,178);break

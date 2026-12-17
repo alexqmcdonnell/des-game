@@ -1,6 +1,6 @@
 """Build the portable, full-art Dream Team game.
 
-Run python3 build-lineup.py [output.html] from any directory. No dependencies.
+Run python3 build-lineup.py [output.html] [--six] from any directory. No dependencies.
 """
 from pathlib import Path
 import re
@@ -16,6 +16,8 @@ def client():
     js = read("arcade.mjs")
     # Preserve the client's art helpers. Only replace game selection and routing.
     js = re.sub(r"^const key=new URLSearchParams\(location\.search\).*", "const key='lineup'", js, flags=re.M)
+    if "--six" in sys.argv:
+        js = re.sub(r"^ const six=.*", " const six=true", js, flags=re.M)
     start = js.index("if(!Object.hasOwn(catalog,key))")
     launch = js.index("function launch(", start)
     return js[:start] + "import * as game from './lineup.mjs'\nlaunch(game)\n" + js[launch:]
@@ -74,4 +76,6 @@ import(urls.arcade)
 
 
 if __name__ == "__main__":
-    build(Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT.parent / "Dream-Team.html")
+    paths = [arg for arg in sys.argv[1:] if arg != "--six"]
+    filename = "Dream-Team-Six.html" if "--six" in sys.argv else "Dream-Team.html"
+    build(Path(paths[0]) if paths else ROOT.parent / filename)

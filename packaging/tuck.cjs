@@ -74,7 +74,7 @@ function sheet({front,spine,back,color,name},i) {
    <p><b>Start with 3 cards.</b> Build two rows of three Deses.</p>
    <p><b>On your turn,</b> fill a gap and use your Des’s power. If full, replace a Des or pass. Always draw 1.</p>
    <p><b>All teams full after a turn?</b> Score each Des. Add bonuses before doubling, at most once. Neighbors share an edge.</p>
-   <p>Add 2 per Audit hit. <b>Highest score wins!</b></p>
+   <p>Add all six scores. <b>Highest score wins!</b></p>
   </div>
   <svg class="die" viewBox="0 0 215.9 279.4" xmlns="http://www.w3.org/2000/svg">
    <path d="M18 94L8 99V181L18 186" fill="#e4ebef"/>

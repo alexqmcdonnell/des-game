@@ -2,7 +2,106 @@
 
 [Play this edition](https://alexqmcdonnell.github.io/des-game/?game=lineup) · [Rules](lineup.md) · [Earlier editions](design/lineup/previous-playtests.md)
 
-## v18 · 16 roles, 80 cards
+## v19 · mixed deck and Spreadsheet theft
+
+**Four Balanced bots averaged 29.36 turns.** Half the games finished by turn 29 and 95% by turn 37. The first player to place a sixth teammate earned 22.74% of shared wins. The final score comes from the six cards and their position bonuses. These tournaments use uncapped hands.
+
+Run `node lineup-test.mjs 960` for three tournaments of 960 games. The starting seat and all 24 assignments of opponents rotate, and ties split the credit. Bots receive their own cards and public information, plus any private choices allowed by a card. The harness verifies placements, blocks, transfers, card counts and scores independently of the bot strategy.
+
+| Strategy | Win share | Mean stars | Position stars | Attacks per player | Perfect Audits |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Balanced | 23.69% | 14.85 | 5.29 | 1.75 | 84 / 294 |
+| Rush | 27.13% | 15.28 | 5.56 | 1.56 | 8 / 181 |
+| Engine | 25.36% | 15.07 | 5.43 | 1.84 | 128 / 297 |
+| Attack | 23.83% | 15.06 | 5.4 | 1.93 | 85 / 309 |
+
+The second table included two simpler policies. Balanced earned 35.28%, Rush 35.56%, highest printed stars first 25.83% and random choices 3.33%. The highest-star bot still uses Balanced tactics to place cards and resolve powers.
+
+### Four Balanced bots
+
+- **Seats.** Players in clockwise order from the starting seat earned 24.13%, 24.2%, 26.48%, 25.19%. Ties occurred in 20.63% of games.
+- **Placement.** Removing all position bonuses from the same final teams changed at least one winner in 75.21% of games, including changes to ties.
+- **Passing.** Players passed 63 times in 3,293 regular turns with a full team (1.91%). Skipping an extra Disney play is separate.
+- **Defense.** Of 6,897 attacks, 1,380 offered a legal Defender play. Players filled 806 empty spots, replaced 476 teammates and declined 98 blocks. Another 950 attacks found a Defender in hand but no legal adjacent spot.
+- **Transfers.** 1,756 Bartender gifts landed. Rally winners stole 1,894 teammates. Gifts and steals never fire play powers.
+
+### Why change the deck?
+
+The goal was to give players more reasons to choose utility cards and reduce the pull of Curling and Jockey. Run `node lineup-tune.mjs baseline 2048` and `node lineup-tune.mjs plus 2048` separately to compare five copies of each role against the current 80-card mix. Both runs used four Balanced bots and the six-card limit. Each percentage counts how often a bot selected the role when it was in hand at a play prompt, including FastPass.
+
+| Role | Previous printed stars | Current printed stars | Previous pick rate | Current pick rate |
+| --- | ---: | ---: | ---: | ---: |
+| Curling | 3 | 2 | 93.45% | 74.38% |
+| Jockey | 2 | 1 | 64.31% | 37.88% |
+| Dinner | 2 | 3 | 20.61% | 46.79% |
+| Costco | 0 | 1 | 8.48% | 24.90% |
+| Spreadsheet | 0 | 1 | 52.11% | 52.55% |
+
+Curling still led when offered. Dinner became a three-star neighbor for Hiker, and Costco gained a permanent point even when the draw was less useful. Spreadsheet dropped to three copies to keep hand-counting interruptions infrequent. Average attacks per game went from 7.19 to 7.13 and blocks held at 1.33. Discards for the hand limit rose from 0.31 to 0.69 per game. These trials changed several values and copy counts together, so they cannot isolate any single card’s effect.
+
+### Role mix and results
+
+The table returns to the uncapped tournament of 960 games with four Balanced bots. Each final team counts once per role, even with duplicates. A play means a card chosen from hand on a normal or FastPass play. Blocking with Defender, moving teammates and receiving gifts are separate actions. A dash indicates a role outside the starter piles.
+
+| Des | Copies | Printed stars | Plays | Final teams | Win share if retained | Previous share if retained | Win share if dealt |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Doctor | 5 | 1 | 1773 | 1365 | 18.5% | 18.0% | 22.4% |
+| DJ | 6 | 2 | 1593 | 1302 | 21.5% | 19.1% | — |
+| Costco | 4 | 1 | 1367 | 1077 | 20.7% | 14.5% | 24.9% |
+| Disney | 5 | 1 | 1670 | 1069 | 18.1% | 18.8% | — |
+| Ref | 6 | 1 | 1835 | 1505 | 28.5% | 28.6% | 22.1% |
+| Defender | 5 | 0 | 53 | 780 | 19.7% | 23.2% | 27.7% |
+| Jockey | 5 | 1 | 2920 | 1432 | 37.3% | 39.7% | 29.1% |
+| Home Inspector | 5 | 1 | 897 | 791 | 16.2% | 19.6% | — |
+| Pickleball | 5 | 3 | 2337 | 1101 | 34.7% | 30.3% | — |
+| Dinner | 5 | 3 | 1821 | 1160 | 32.8% | 19.0% | — |
+| Curling | 5 | 2 | 2087 | 1514 | 24.4% | 35.9% | — |
+| Bartender | 6 | 2 | 2187 | 1647 | 20.9% | 18.2% | — |
+| Spreadsheet | 3 | 1 | 1130 | 822 | 15.7% | 12.5% | — |
+| Pancake | 4 | 1 | 2265 | 1081 | 32.2% | 32.9% | 24.5% |
+| Cruise | 5 | 2 | 3067 | 2014 | 27.1% | 25.2% | 26.6% |
+| Hiker | 6 | 2 | 2700 | 1730 | 24.6% | 25.4% | 23.7% |
+
+The previous column uses the same seed schedule with five copies of each role. Win share here is conditional. A card can be useful even when its owner would prefer to replace it before scoring. Successful teams may also have protected their strongest scorers.
+
+### Spreadsheet · all three guesses must match
+
+At the Balanced table, 330 of 1,130 Audits (29.2%) unlocked a steal. Players targeted 330 cards. Defender blocked 109, leaving **221 successful steals** (19.56% of all Audits). A partial match earns nothing.
+
+Run `node lineup-audit.mjs 960` to replay the same Balanced games. The table measures how often all three guesses matched, before any block. The alternative guesses are evaluated afterward so they cannot change subsequent play. Trips count turns around the table, including the last partial trip.
+
+| Trips | Audits | Always guess three | Balanced | Perfect public recall |
+| --- | ---: | ---: | ---: | ---: |
+| 1–3 | 348 | 7.76% | 69.83% | 100% |
+| 4–6 | 551 | 2.18% | 12.16% | 100% |
+| 7+ | 231 | 0.87% | 8.66% | 100% |
+| All | 1,130 | 3.63% | 29.2% | 100% |
+
+Balanced counts the most recent public events and uses recent reveals. Counting from three and applying every public hand change reconstructed all three counts in every observed Audit. Watch whether visible hand sizes make this too easy in physical play.
+
+### Trial · six cards in hand
+
+Run `node lineup-limit.mjs 768` for 768 paired deals, or 1,536 games. The same four Balanced bots play each opening deal twice with the same starting seat. In the trial, after the active player draws, everyone above six discards face up until they hold six. The game skips cleanup if everyone has finished. Bots prefer scoring opportunities, useful powers and keeping different roles.
+
+| Measure | Uncapped | Six-card limit |
+| --- | ---: | ---: |
+| Regular turns | 22,480 | 22,501 |
+| Turns starting above six | 700 (3.11%) | 0 |
+| Games with a turn starting above six | 250 (32.55%) | 0 |
+| Largest starting hand on a turn | 9 | 6 |
+| Games requiring cleanup | 0 | 333 (43.36%) |
+| Mean turns per game | 29.271 | 29.298 |
+| Mean winning score | 18.352 | 18.296 |
+| Audits unlocking a steal | 276 / 881 (31.33%) | 278 / 880 (31.59%) |
+| Audit steals after blocks | 184 | 184 |
+
+The limit added 488 hand cleanups, including 93 by someone other than the active player. Players discarded 532 cards in total. Only 37 cleanups involved multiple cards. The limit kept normal turn starts at six or fewer with little change in average game length. These simulations count choices, so human playtests are still needed to measure how long those choices take.
+
+## Earlier trial · five copies of each role with Audit theft
+
+Before changing the mix of cards, four Balanced bots averaged 29.86 turns across 960 games. They unlocked 665 steals in 1,755 Audits (37.89%) and completed 509. The mixed table gave Balanced 24.95%, Rush 27.48%, Engine 24.72% and Attack 22.85%. These runs used the same seed schedule. Changing the deck changes later draws and choices.
+
+## Historical · v18 with permanent Audit stars
 
 **Four Balanced bots averaged 28.97 turns.** Half the games ended by turn 28 and 95% by turn 37. The shortest took 21 turns and the longest took 49. The first team to fill its sixth spot did so around turn 19 and earned 26.82% of shared wins.
 
@@ -25,7 +124,7 @@ At the Balanced table, players passed 87 times in 3,020 normal turns on a full t
 
 ### Strategy and seat checks
 
-Run `node lineup-test.mjs 960` for three tournaments of 960 games each. Each rotates the starting seat and all 24 strategy assignments. Tied winners split the credit. The mixed table produced these results.
+The previous version ran three tournaments of 960 games each. Each rotates the starting seat and all 24 strategy assignments. Tied winners split the credit. The mixed table produced these results.
 
 | Strategy | Win share | Mean stars | Position stars | Audit stars | Attacks attempted |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -56,7 +155,7 @@ Bots see their own hand, public events and the choices the rules permit, includi
 
 ### Spreadsheet
 
-Run `node lineup-audit.mjs 960` to replay the third table. Its games overlap the tournament above. Alternative guesses are scored afterward, without changing subsequent play. The groups below count trips around the table, including the last partial trip.
+The previous simulator replayed the third table. Its games overlap the tournament above. Alternative guesses are scored afterward, without changing subsequent play. The groups below count trips around the table, including the last partial trip.
 
 | Trips | Audits | Mean stars guessing three | Mean stars with Balanced memory |
 | --- | ---: | ---: | ---: |
@@ -66,6 +165,25 @@ Run `node lineup-audit.mjs 960` to replay the third table. Its games overlap the
 | All | 1,992 | 2.33 | 3.22 |
 
 Guessing three for every rival earned zero in 521 Audits and all six stars in 159. Balanced remembers 12 public events. Perfect recall of public hand changes reconstructed all 5,976 counts, a potential advantage for dedicated counters at a physical table.
+
+### Trial · six cards in hand
+
+The earlier trial used 768 paired deals, or 1,536 games. Four Balanced bots replay each opening deal with the same starting player. One game has no cap. In the other, after the active player draws, everyone above six chooses discards face up until they have six. A game that has already ended skips cleanup. The bots favor scoring opportunities, useful powers and keeping different roles.
+
+| Measure | Uncapped | Six-card limit |
+| --- | ---: | ---: |
+| Regular turns | 22,041 | 22,003 |
+| Turns starting above six | 279 (1.27%) | 0 |
+| Games with a turn starting above six | 129 (16.8%) | 0 |
+| Largest starting hand on a turn | 9 | 6 |
+| Games requiring a discard for the limit | 0 | 161 (21.0%) |
+| Mean turns per game | 28.70 | 28.65 |
+| Mean winning score | 20.16 | 20.16 |
+| Mean stars per Audit | 3.33 | 3.35 |
+
+The cap removed occasional large choices with little change to average game length or winning score. It added 201 hand cleanups across 768 games. Players discarded one card in 192 cleanups and two or three in the other nine. Of the 201 cleanups, 48 belonged to someone other than the active player. A rival can gain a card by winning a Rally, so checking only the active hand would leave some oversized hands.
+
+Hand sizes were measured at normal turn starts after any empty-hand draw. Players may temporarily hold more than six while resolving powers. The simulation counts decisions, not how long a person needs to make them.
 
 ## Earlier experiments · different deck and rules
 

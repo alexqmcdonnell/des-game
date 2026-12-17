@@ -99,10 +99,11 @@ export function installDrag(root,{getState,selectDes,placement,swap,clearPeek,bu
   if(!d.ghost||busy()||getState()!==d.state)return cancel()
   d.x=e.clientX;d.y=e.clientY
   const target=targetAt(d)
+  const rect=d.ghost.firstElementChild.getBoundingClientRect()
   cancel()
   if(!target)return
   if(d.remix)swap(+target.dataset.mix)
-  else placement(+target.dataset.pick)
+  else placement(+target.dataset.pick,{getBoundingClientRect:()=>rect,matches:()=>false})
  },true)
  window.addEventListener('pointercancel',e=>{if(drag?.pointer===e.pointerId)cancel()},true)
  root.addEventListener('lostpointercapture',e=>{

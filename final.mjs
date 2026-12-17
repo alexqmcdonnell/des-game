@@ -3,16 +3,16 @@
 export function finalTable(v,who,scoreButton,total){
  const rows=v.players.map((player,i)=>{
   const team=total(player.slots)
-  return {i,team,audit:player.audit,points:team+player.audit}
+  return {i,points:team}
  }).sort((a,b)=>b.points-a.points)
 
  let rank=0
- const standings=rows.map(({i,team,audit,points},index)=>{
+ const standings=rows.map(({i,points},index)=>{
   if(index===0||rows[index-1].points!==points)rank=index+1
   const won=v.winners.includes(i)
   return `<tr${won?' class="victor"':''}>
    <td><span class="finalRank">${rank}</span>${who(i)}${won?'<svg class="finalCup" role="img" aria-label="Winner" viewBox="0 0 20 20"><path d="M5 3h10v4c0 4-2 6-5 6s-5-2-5-6zm0 2H2c0 4 2 5 4 5m9-5h3c0 4-2 5-4 5m-4 3v4m-4 0h8"/></svg>':''}</td>
-   <td>${team}</td><td>+${audit}</td><td>${scoreButton(i)}</td>
+   <td>${scoreButton(i)}</td>
   </tr>`
  }).join('')
 
@@ -25,7 +25,7 @@ export function finalTable(v,who,scoreButton,total){
 
  return `<section class="matchFinal" aria-label="Final standings">
   <table class="results" aria-label="Final scores">
-   <thead><tr><th scope="col">Standings</th><th scope="col">Team</th><th scope="col">Audit</th><th scope="col">Total</th></tr></thead>
+   <thead><tr><th scope="col">Standings</th><th scope="col">Total</th></tr></thead>
    <tbody>${standings}</tbody>
   </table>
   ${best?highlight(best,who):''}

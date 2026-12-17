@@ -1,6 +1,6 @@
 // All motion is attached to this render. A new decision can replace it at
 // any time, without waiting for a transition or changing the game state.
-export function animateTable(root,oldState,v,events,sound){
+export function animateTable(root,oldState,v,events,sound,live=true){
  if(!oldState||!events.length||document.hidden)return
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
  const speed=v.pace==='Fast'?.32:1
@@ -13,7 +13,7 @@ export function animateTable(root,oldState,v,events,sound){
   else sound.play(name)
  }
  let gain=false
- v.players.forEach((p,i)=>{
+ if(live)v.players.forEach((p,i)=>{
   const old=oldState.players[i]
   const from=parseInt(old.score,10),to=parseInt(p.score,10)
   if(to>from)gain=true
@@ -55,7 +55,8 @@ export function animateTable(root,oldState,v,events,sound){
  const origin=deck.getBoundingClientRect()
  draws.forEach(({i,index},k)=>{
   const card=i===0?root.querySelector('.hand [data-hand="'+index+'"]'):null
-  const target=card||root.querySelector(i?'.p'+i+' .profile':'.myrow')
+  const hidden=root.querySelector('.p'+i+' .hiddenCards')
+  const target=card||(hidden?.offsetWidth?hidden:null)||root.querySelector(i?'.p'+i+' .profile':'.myrow')
   if(!target)return
   const wait=delay+(start+70*k)*speed,flight=340*speed
   deal(root,deck,origin,target.getBoundingClientRect(),!!card,wait,flight)
@@ -129,4 +130,62 @@ function deal(root,deck,from,to,personal,delay,duration){
   {transform:'translate('+dx+'px,'+dy+'px) scale('+scale+')',opacity:0}
  ],{delay,duration,easing:'cubic-bezier(.25,.65,.4,1)'})
  flight.onfinish=flight.oncancel=()=>back.remove()
+}
+
+const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches
+export function handPositions(root,hand){
+ if(reduced())return
+ return [...root.querySelectorAll('.hand [data-hand]')].map((el,i)=>({id:hand[i].id,rect:el.getBoundingClientRect()}))
+}
+export function fanHand(root,v,origins){
+ if(reduced())return
+ const cards=root.querySelectorAll('.hand [data-hand]')
+ cards.forEach((card,k)=>{
+  const index=origins.findIndex(x=>x.id===v.hand[k].id)
+  if(index<0)return
+  const from=origins.splice(index,1)[0].rect,to=card.getBoundingClientRect()
+  const dx=from.left-to.left,dy=from.top-to.top
+  if(Math.abs(dx)+Math.abs(dy)<4)return
+  card.animate([{translate:dx+'px '+dy+'px'},{translate:'0px 0px'}],
+   {duration:v.pace==='Fast'?95:300,easing:'cubic-bezier(.18,.7,.28,1)'})
+ })
+}
+
+export function dealOpening(root,sound,pace){
+ sound?.play('shuffle')
+ if(reduced())return
+ const deck=root.querySelector('.pitch .backcard')
+ if(!deck)return
+ const from=deck.getBoundingClientRect(),speed=pace==='Fast'?.45:1
+ const cards=[...root.querySelectorAll('.hand [data-hand]')]
+ for(let round=0;round<3;round++){
+  for(let j=1;j<4;j++){
+   const to=root.querySelector('.p'+j+' .hiddenCards')
+   if(to?.offsetWidth)deal(root,deck,from,to.getBoundingClientRect(),false,(round*140+j*30)*speed,270*speed)
+  }
+  const card=cards[round]
+  if(!card)continue
+  const start=round*140*speed,flight=275*speed
+  deal(root,deck,from,card.getBoundingClientRect(),true,start,flight)
+  card.querySelector('.fullArt').animate([
+   {opacity:0,transform:'perspective(550px) rotateY(-82deg)'},
+   {opacity:1,transform:'perspective(550px) rotateY(0)'}
+  ],{fill:'backwards',delay:start+flight*.64,duration:205*speed,easing:'ease-out'})
+ }
+}
+
+export function slideSwap(root,a,b){
+ if(reduced())return
+ const slot=s=>root.querySelector('.pitch [data-mix="'+s+'"]')
+ const first=slot(a),second=slot(b)
+ if(!first||!second)return
+ const A=first.getBoundingClientRect(),B=second.getBoundingClientRect()
+ for(const [el,dir] of [[first,1],[second,-1]]){
+  const x=(B.x-A.x)*dir,y=(B.y-A.y)*dir
+  el.querySelector('.playing')?.animate([
+   {transform:'translate('+x+'px,'+y+'px)'},
+   {transform:'translate('+(x/2+dir*12)+'px,'+(y/2-dir*16)+'px) rotate('+dir*6+'deg)',boxShadow:'0 12px 18px #03131560'},
+   {transform:'none'}
+  ],{duration:340,easing:'cubic-bezier(.24,.68,.4,1)'})
+ }
 }

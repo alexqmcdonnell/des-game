@@ -64,9 +64,9 @@ html,body{margin:0!important;padding:0!important;width:1540px!important;min-heig
  background:#f3f6f5!important;color:#142638!important}
 body>*:not(#deck):not(.sheetTitle){display:none!important}
 body .sheetTitle{display:flex;align-items:center;gap:26px;margin:0 35px;height:112px}
-.sheetTitle strong{font:normal 57px/1 comic,sans-serif;letter-spacing:.3px}
+.sheetTitle strong{font:normal 57px/1 DesTitle,sans-serif;letter-spacing:.3px}
 .sheetTitle em{color:#08695e}
-.sheetTitle span{font:normal 25px/1 bar,sans-serif;color:#08695e;letter-spacing:1px;text-transform:uppercase}
+.sheetTitle span{font:600 25px/1 DesText,sans-serif;color:#08695e;letter-spacing:1px;text-transform:uppercase}
 .sheetTitle i{height:2px;flex:1;background:#b5cdca}
 body main#deck{width:1470px!important;max-width:none!important;margin:0 auto!important;
  padding:0 0 35px!important;display:grid!important;grid-template-columns:repeat(4,345px)!important;
@@ -84,7 +84,7 @@ def sheet(html, output):
     with sync_playwright() as api:
         browser = api.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH') or shutil.which('chromium'))
         page = browser.new_page(viewport={'width':1540, 'height':2169}, offline=True, reduced_motion='reduce')
-        page.set_default_timeout(8000)
+        page.set_default_timeout(45000)
         page.on('pageerror', lambda e: errors.append(str(e)))
         url = 'http://localhost/Des-Card-Gallery.html'
         page.route(url, lambda route: route.fulfill(path=str(html), content_type='text/html; charset=utf-8'))
@@ -95,7 +95,7 @@ def sheet(html, output):
         page.evaluate("""async () => {
           const h = document.createElement('div')
           h.className='sheetTitle'
-          h.innerHTML='<strong>Des <em>Dream Team</em></strong><i></i><span>16 Deses</span>'
+          h.innerHTML='<strong>Des <em>Dream Team</em></strong><i></i><span>16 Deses · 80 cards</span>'
           document.body.prepend(h)
           const images = [...document.querySelectorAll('#deck img')]
           if (images.length !== 16) throw Error('Expected 16 illustrations')
