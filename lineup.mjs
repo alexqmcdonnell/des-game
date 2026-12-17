@@ -6,7 +6,7 @@ export const meta={
  title:'Des of All Trades',inspiration:'Family card game',
  goal:'Fill every team, then make one optional swap each. Highest score wins.',
  rules:[
- 'For 2–6 players, use 72 cards. Include nine Chefs, seven Defenders, five each of Disney, Jockey and Pickle, three Bartenders, two Spreadsheets and four of every other Des. Shuffle all 72 together. Deal one at a time clockwise, starting with the first player, until everyone has three. Leave the rest face down as the draw pile.',
+ 'For 2–6 players, use 72 cards. Use eight Chefs, seven Defenders, six Pickles, five each of Disney, Jockey, Contractor and Skipper, three each of Doctor, DJ and Costco, two Spreadsheets and four of every other Des. Shuffle all 72 together. Deal one at a time clockwise, starting with the first player, until everyone has three. Leave the rest face down as the draw pile.',
  'Take turns clockwise. Draw one card at the start of every regular turn, including the first. Then play one Des and resolve his power. Keep all extras. There is no end draw.',
  'Your team has two rows of three. Fill an empty spot whenever you can, even on an extra play, unless adding to a Chef stack. With six Deses, replace a teammate or pass. To replace, discard the outgoing Des first. To pass, keep your team and end your turn. Bartender can replace a rival teammate even if that team has empty spots.',
  'During a regular turn a play power fires once when you play a Des from your hand onto your own team, including a FastPass play. Moving or receiving a Des never fires his play power. After all powers and blocks resolve, check the teams. If all teams are full, move to the final swap.',
@@ -267,7 +267,7 @@ export function* play(g){
    if(!rows[i].includes(null))continue
    if(!hands[i].length&&!deck.length)deck.push(...shuffle(trash.splice(0),g.rand))
    if(!hands[i].length&&!deck.length){
-    // Even with six seats and all nine Chefs stacked, an unfinished table holds at most 43 cards.
+    // Even with six seats and all eight Chefs stacked, an unfinished table holds at most 42 cards.
     const donor=seats.reduce((a,b)=>hands[b].length>hands[a].length?b:a)
     const k=Math.floor(g.rand()*hands[donor].length)
     hands[i].push(hands[donor].splice(k,1)[0])

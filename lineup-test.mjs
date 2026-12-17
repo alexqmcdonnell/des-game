@@ -1,8 +1,8 @@
 // node lineup-test.mjs [games per table] [optional 2–6 comma-separated styles]
 import assert from 'node:assert/strict'
-import {create,play,view} from './lineup.mjs?v=27'
-import {cards,score,getCard,unwrap,baseId,stackSize,bonuses,blockSpots,layout} from './lineup-cards.mjs?v=27'
-import {bot,speech} from './lineup-ai.mjs?v=27'
+import {create,play,view} from './lineup.mjs?v=28'
+import {cards,score,getCard,unwrap,baseId,stackSize,bonuses,blockSpots,layout,isProtected} from './lineup-cards.mjs?v=28'
+import {bot,speech} from './lineup-ai.mjs?v=28'
 
 const n=Number(process.argv[2]||1152)
 assert(Number.isSafeInteger(n)&&n>0)
@@ -31,7 +31,7 @@ const pct=a=>a.map(x=>fmt(x,100))
 const mean=a=>a.map(x=>fmt(x))
 const copies=cards.map(c=>c.count)
 assert.equal(copies.length,16)
-assert.deepEqual(copies,[4,4,4,5,4,7,5,4,5,4,4,3,2,9,4,4])
+assert.deepEqual(copies,[3,3,3,5,4,7,5,5,6,4,5,4,2,8,4,4])
 assert.deepEqual(cards.map(c=>c.stars),[1,2,1,2,1,0,0,1,3,3,2,2,1,2,2,1])
 assert.equal(sum(copies),72)
 assert(copies.every(n=>Number.isInteger(n)&&n>0))
@@ -46,6 +46,8 @@ function count(g){
 // Score independently, using literal slot adjacencies. A neighbor can
 // contribute to several powers, but each Des doubles at most once, after his own bonuses.
 const adjacent=[[1,3],[0,2,4],[1,5],[0,4],[1,3,5],[2,4]]
+// Use a literal adjacency table to check the entire target menu independently.
+const shielded=(row,s)=>row[s]!=null&&row[s]!==5&&adjacent[s].some(k=>row[k]===5)
 const defenses=(row,target)=>[0,1,2,3,4,5].filter(k=>k!==target&&(row[k]==null||!row.includes(null)))
 function tally(row){
  const stars=sum(row.map(id=>id==null?0:getCard(id).stars))
@@ -90,8 +92,10 @@ function checkState(g,q,state,j){
   assert.equal(score(r),independent.total)
   assert.deepEqual(bonuses(r),independent.extra)
   assert.equal(parseInt(ui.players[i].score,10),independent.total)
-  for(const s of [0,1,2,3,4,5])if(r[s]!=null)
-   assert.deepEqual(blockSpots(r,s).slice().sort(),defenses(r,s))
+  for(const s of [0,1,2,3,4,5]){
+   assert.equal(isProtected(r,s),shielded(r,s))
+   if(r[s]!=null)assert.deepEqual(blockSpots(r,s).slice().sort(),defenses(r,s))
+  }
  }
 }
 // Cancelling a preview cannot change the game.
@@ -289,13 +293,15 @@ function tournament(styles){
     assert([8,10,11,12].includes(q.c))
     if(q.c===12){
      assert.equal(q.j,auditTargets.shift())
-     const legal=g.rows[q.j].flatMap((id,s)=>id==null?[]:[q.j*6+s])
-     assert.deepEqual(q.options.map(a=>a.target*6+a.slot).sort(),legal.sort())
     }
     if(q.c===8){
      assert.equal(i,rally.players[rally.wins.indexOf(2)])
      assert(rally.players.includes(o.target))
     }
+    const victims=q.c===8?rally.players.filter(j=>j!==i):q.c===12?[q.j]:seats.filter(j=>j!==i)
+    const legal=victims.flatMap(j=>g.rows[j].flatMap((id,s)=>id==null||shielded(g.rows[j],s)?[]:[j*6+s]))
+    assert.deepEqual(q.options.map(a=>a.target*6+a.slot).sort(),legal.sort())
+    for(const a of q.options)assert.equal(g.rows[a.target][a.slot],a.id)
     assert.notEqual(o.target,i)
     assert.equal(g.rows[o.target][o.slot],o.id)
     attempts[q.c]++

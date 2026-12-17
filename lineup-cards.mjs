@@ -4,7 +4,7 @@ export const slots=['A1','A2','A3','B1','B2','B3']
 export const edges=[[0,1],[1,2],[3,4],[4,5],[0,3],[1,4],[2,5]]
 export const neighbors=slots.map((_,s)=>edges.flatMap(([a,b])=>s===a?[b]:s===b?[a]:[]))
 const colors=['#ad1633','#7822a9','#9b3921','#3d51af','#282b34','#006b62','#aa4700','#61447c','#507100','#731836','#0c5486','#b12b71','#08703f','#864016','#00717f','#465f27']
-const copies=[4,4,4,5,4,7,5,4,5,4,4,3,2,9,4,4]
+const copies=[3,3,3,5,4,7,5,5,6,4,5,4,2,8,4,4]
 const data=[
  ['Doctor',1,'Resuscitate','Take any card from the Discard pile. If none available, draw 1 card.'],
  ['DJ',2,'Remix','Rearrange your team. Don’t take all night.'],
@@ -28,7 +28,7 @@ export const cards=data.map(([name,stars,power,condition],id)=>({
  timing:id===5?'guard':[4,6,13,14,15].includes(id)?'score':'play',
  text:power,condition,count:copies[id]
 }))
-// The deck has 16 roles. Board-only ids 16–23 encode piles of two to nine
+// The deck has 16 roles. Board-only ids 16–22 encode piles of two to eight
 // Chefs so a DJ rearrangement or an attack always moves the whole pile.
 const pancake=13
 export function pancakeId(n){

@@ -1,6 +1,6 @@
-# Des of All Trades · v27 matchup guide
+# Des of All Trades · v28 matchup guide
 
-[Unlimited hands](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=27) · [Six-card trial](https://alexqmcdonnell.github.io/des-game/?game=lineup&limit=6&ui=27) · [Rules](lineup.md) · [Scoring engine](lineup-cards.mjs) · [Generate this report](lineup-matrix.mjs)
+[Unlimited hands](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=28) · [Six-card trial](https://alexqmcdonnell.github.io/des-game/?game=lineup&limit=6&ui=28) · [Rules](lineup.md) · [Scoring engine](lineup-cards.mjs) · [Generate this report](lineup-matrix.mjs)
 
 The deck has **16 types and 72 cards**. The pair tables use one card per spot and cover all 256 ordered pairs.
 
@@ -35,7 +35,7 @@ The generator checks all **720** scoring orders for this layout. Every order giv
 | Three Chefs stacked above Captain | The stack scores (2 + 2 + 2) × 2 = 12. Add Captain’s two. | 14 |
 | Hiker between Doctor and Costco, with Captain below Hiker | Hiker scores (1 + 2 + 2) × 2 = 10. Doctor and Costco add one each, Captain two. | 14 |
 
-**Play powers trigger when you play a Des on your own team during a regular turn, including FastPass.** A card taken into hand waits for that play. A gift scores normally. A gifted Defender cannot block. Moving Costco with DJ gives no extra draw. If Doctor later recovers Costco and you play him onto your own team, draw two extra cards. Each correct Audit guess lets you take one teammate into hand from that rival if they have a teammate and do not block. No guesses score stars. After the last draw, finish the turn normally. Fill remaining gaps without stacking or play powers.
+**Play powers trigger when you play a Des on your own team during a regular turn, including FastPass.** A card taken into hand waits for that play. A gift scores normally. A gifted Defender protects his new neighbors. Moving Costco with DJ gives no extra draw. If Doctor later recovers Costco and you play him onto your own team, draw two extra cards. Each correct Audit guess lets you take one teammate into hand from that rival if they have a teammate and do not block. No guesses score stars. After the last draw, finish the turn normally. Fill remaining gaps without stacking or play powers.
 
 **Final swap.** When a turn ends with every team full, start to the left of the player whose turn just ended. Go clockwise once. Each player can swap two of their teammates, replace one with a card from hand or keep their layout. Swap stacks intact. A replacement discards the entire outgoing spot. No stacking, draws or play powers. Apply scoring effects after everyone decides.
 
@@ -47,6 +47,7 @@ The generator checks all **720** scoring orders for this layout. Every order giv
 - **Make a gift count.** With Ref, Jockey and Hiker around the target, replacing Jockey with Costco costs the rival 5 stars. Costco gives them no draw. Skipper removes 9 stars and opens a spot.
 - **Choose between Skipper and Pickle.** Skipper discards the target, so Doctor can recover it. Pickle puts the prize into the winner’s hand, but a lost Rally exposes your own team. Block Skipper when the target is named. Block Rally before the first throw or accept the result.
 - **Time your Audit.** Track how Costco, FastPass, Defender and passes change hands. Guess each rival’s hand size, then reveal all counts together. Resolve hits in guess order using those original counts. Take one Des from each correctly guessed rival’s team. Skip empty teams. Each rival can block independently. A miss affects only that rival.
+- **Protect a key teammate.** Play Defender normally or use him to block. Rivals must choose an unprotected teammate for Skipper, Bartender, Rally thefts and Audit thefts. Defenders can always be targeted. Remove one to open a path to a valuable neighbor.
 - **Use a block to improve your team.** Play Defender into any gap beside Hiker for two extra stars before doubling. On a full team, keep the target and replace a low scorer.
 
 ## Full teams
@@ -74,9 +75,8 @@ The generator checks all **720** scoring orders for this layout. Every order giv
 | 6 | 46 | Chf×6 Hik Hik / Cap Hik Hik |
 | 7 | 50 | Chf×7 Hik Hik / Cap Hik Hik |
 | 8 | 54 | Chf×8 Hik Hik / Cap Hik Hik |
-| 9 | 58 | Chf×9 Hik Hik / Cap Hik Hik |
 
-The first table uses one card per spot. The second allows stacks. Both start with all 16,701,962 layouts allowed by the copy counts below. Left-right and top-bottom reflections share a score. The script checks one representative of each of the 4,193,432 reflection classes. A quarter-turn would change Captain, so vertical and horizontal pairs stay distinct.
+The first table uses one card per spot. The second allows stacks. Both start with all 16,695,393 layouts allowed by the copy counts below. Left-right and top-bottom reflections share a score. The script checks one representative of each of the 4,191,633 reflection classes. A quarter-turn would change Captain, so vertical and horizontal pairs stay distinct.
 
 These ceilings measure scoring potential only. Getting these exact cards while rivals compete for them is a separate problem. Run [the simulation script](lineup-test.mjs) for bot game outcomes.
 
@@ -84,20 +84,20 @@ These ceilings measure scoring potential only. Getting these exact cards while r
 
 | Key | Des | Copies | ★ | Ability | Effect |
 | --- | --- | --- | --- | --- | --- |
-| Doc | Doctor | 4 | 1 | Resuscitate | Take any card from the Discard pile. If none available, draw 1 card. |
-| DJ | DJ | 4 | 2 | Remix | Rearrange your team. Don’t take all night. |
-| Cos | Costco | 4 | 1 | Buy in Bulk | Draw 2 cards. |
+| Doc | Doctor | 3 | 1 | Resuscitate | Take any card from the Discard pile. If none available, draw 1 card. |
+| DJ | DJ | 3 | 2 | Remix | Rearrange your team. Don’t take all night. |
+| Cos | Costco | 3 | 1 | Buy in Bulk | Draw 2 cards. |
 | Dis | Disney | 5 | 2 | FastPass | Play another Des. |
 | Ref | Ref | 4 | 1 | Official Ruling | Double ★ for adjacent Pickle, Skipper, and Jockey.<br><small>(Apply multiplication last.)</small> |
-| Def | Defender | 7 | 0 | Maximum Security | Deny an attack on your team or hand. Play when the attack is attempted. |
+| Def | Defender | 7 | 0 | Maximum Security | Play when attacked to block it. Protect adjacent teammates, except Defenders. |
 | Joc | Jockey | 5 | 0 | Photo Finish | +1★ per neighbor. |
-| Con | Contractor | 4 | 1 | Home Inspection | See a rival’s full hand. Take 1 card. |
-| Pic | Pickle | 5 | 3 | Rally | Challenge a rival to rock, paper, scissors. Winner steals 1 card from loser’s team. Best 2 out of 3. |
+| Con | Contractor | 5 | 1 | Home Inspection | See a rival’s full hand. Take 1 card. |
+| Pic | Pickle | 6 | 3 | Rally | Challenge a rival to rock, paper, scissors. Winner steals 1 card from loser’s team. Best 2 out of 3. |
 | Din | Dinner | 4 | 3 | Gluten-free Menu | Ask a rival for a specific Des from their hand. If they have it, you take it. |
-| Cur | Skipper | 4 | 2 | Takeout | Send 1 rival card to Discard pile. |
-| Bar | Bartender | 3 | 2 | On the House | Send 1 rival card to Discard. Replace it with a card from your hand. |
+| Cur | Skipper | 5 | 2 | Takeout | Send 1 rival card to Discard pile. |
+| Bar | Bartender | 4 | 2 | On the House | Send 1 rival card to Discard. Replace it with a card from your hand. |
 | Aud | Spreadsheet | 2 | 1 | Audit | Guess each rival’s hand size. For each correct guess, steal 1 Des from their team into your hand. |
-| Chf | Chef | 9 | 2 | Pancake Stack | +2★ for each extra Chef stacked in this spot. Stays together. |
+| Chf | Chef | 8 | 2 | Pancake Stack | +2★ for each extra Chef stacked in this spot. Stays together. |
 | Cap | Captain | 4 | 2 | All Aboard | Double ★ for the Des directly above or below.<br><small>(Apply multiplication last.)</small> |
 | Hik | Hiker | 4 | 1 | Summit | +2★ per neighbour with 0★ or 1★ on card. |
 
@@ -110,17 +110,17 @@ For example, Jockey → Ref earns +1 for an occupied edge. Ref → Jockey adds t
 | ↓ / → | Doc | DJ | Cos | Dis | Ref | Def | Joc | Con | Pic | Din | Cur | Bar | Aud | Chf | Cap | Hik |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Doc | revive | revive | revive | revive | revive | revive | revive | revive | revive | revive | revive | revive | revive | revive | revive | revive |
-| DJ | · | · | · | · | move | · | move | · | move | · | move | · | · | move | move | move |
+| DJ | · | · | · | · | move | move | move | · | move | · | move | · | · | move | move | move |
 | Cos | dig | dig | dig | dig | dig | dig | dig | dig | dig | dig | dig | supply | dig | dig | dig | dig |
 | Dis | play | play | play | cap | play | play | play | play | play | play | play | play | play | play | play | play |
 | Ref | · | · | · | · | · | · | +1 | · | +3 | · | +2 | · | · | · | · | · |
-| Def | hand | hand | hand | hand | hand | hand | hand | hand | hand | hand | hand | hand | hand | hand | hand | hand |
+| Def | hand guard | hand guard | hand guard | hand guard | hand guard | hand | hand guard | hand guard | hand guard | hand guard | hand guard | hand guard | hand guard | hand guard | hand guard | hand guard |
 | Joc | +1 | +1 | +1 | +1 | +1 | +1 | +1 | +1 | +1 | +1 | +1 | +1 | +1 | +1 | +1 | +1 |
 | Con | · | · | · | · | · | · | · | · | · | scout | · | · | count | · | · | · |
 | Pic | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | Din | · | · | · | · | · | · | · | · | · | · | · | · | track | · | · | · |
 | Cur | seed | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
-| Bar | seed skip | skip | skip | skip | live | skip | live | skip | skip | skip | skip | skip | skip | live | live | live |
+| Bar | seed skip | skip | skip | skip | live | live | live | skip | skip | skip | skip | skip | skip | live | live | live |
 | Aud | repeat | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | Chf | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | Cap | ↕+1 | ↕+2 | ↕+1 | ↕+2 | ↕+1 | · | ↕+1 | ↕+1 | ↕+3 | ↕+3 | ↕+2 | ↕+2 | ↕+1 | ↕+2 | ↕+2 | ↕+1 |
@@ -128,10 +128,11 @@ For example, Jockey → Ref earns +1 for an occupied edge. Ref → Jockey adds t
 
 The words describe timing and options. A sequence can take several turns.
 
+- **guard** means a Defender on the team keeps rivals from targeting the column teammate while they share an edge. This also applies to a gifted Defender. Two Defenders cannot protect each other.
 - **hand** means a Defender kept in hand can protect the column teammate against a targeted attack. Decide whether to block a Rally before anyone throws.
 - **revive** takes that Des from discard into hand. **seed** means a displaced card can become Doctor’s next pickup. **repeat** means Doctor can reclaim a discarded Spreadsheet and playing it again allows another attempt at every guess.
-- **move** lets DJ reposition a scorer, multiplier or recipient without triggering a play power. **play** lets Disney play that teammate immediately from hand. **cap** means a second Disney cannot authorize a third play.
-- **dig** draws two extra chances to find that Des. **supply** gives Bartender more gift options. In Bartender’s row, **live** marks gifts with ongoing scoring bonuses. **skip** means the gift cannot activate a play power or block an attack. Every gift contributes its printed stars and counts as a neighbor. Check the gift table before choosing.
+- **move** lets DJ reposition Defender, a scorer, multiplier or recipient without triggering a play power. **play** lets Disney play that teammate immediately from hand. **cap** means a second Disney cannot authorize a third play.
+- **dig** draws two extra chances to find that Des. **supply** gives Bartender more gift options. In Bartender’s row, **live** marks gifts with ongoing scoring bonuses or protection. **skip** means the gift cannot activate a play power or block an attack. Every gift contributes its printed stars and counts as a neighbor. Check the gift table before choosing.
 - **scout** lets Contractor identify a second card for Dinner to request later. **count** gives an exact snapshot for a future Audit. **track** requires adjusting the count after a transfer. Intervening plays can spoil both plans.
 
 ## 2 · Rivals
@@ -141,7 +142,7 @@ Read the **row as your Des** and the **column as a rival’s Des**. A move may n
 - **see** and **ask** target a card in hand. Block Contractor before revealing your hand. Otherwise Contractor sees the whole hand and chooses one card. Block Dinner after the request, before answering whether you have the named card.
 - **cut** discards the column teammate. **duel** requires winning Rally first and sends the target to hand. Losing lets the rival choose one of yours. **audit** takes one teammate into hand from a rival whose hand size you guessed correctly. Other guesses have no effect on that theft. Each number here measures one team’s loss. **swap** discards the target and places the gift there. The gift scores normally without triggering a play power.
 - The number after these verbs is the **largest removal loss in the neighborhood test below**, before blocks or a replacement. **↓** shows the reverse exposure if the rival attacks your row card. Two labels describe different plays. Never add them. A theft also gives its winner a card to use later.
-- **block** means play Defender from hand into any empty spot. On a full team, replace any teammate except the target. Stop Rally before the first throw. Neither player may block the result. Stop Skipper or an Audit theft when the attacker chooses a teammate. For Bartender, wait until the attacker names the target and shows the replacement, then block before either card moves. Defender stays for zero printed stars without a replacement draw. **placed** means the targeted Defender is already on the team and cannot block.
+- **block** means play Defender from hand into any empty spot. On a full team, replace any teammate except the target. Stop Rally before the first throw. Neither player may block the result. Stop Skipper or an Audit theft when the attacker chooses a teammate. For Bartender, wait until the attacker names the target and shows the replacement, then block before either card moves. Defender stays for zero printed stars without a replacement draw. **placed** means the targeted Defender is already on the team. He can always be targeted. Only a different Defender from hand can block.
 - **recover** points to Doctor reclaiming a discard left by a block or attack. **track** marks a power that can alter hand counts beyond the usual draw and play.
 
 | ↓ / → | Doc | DJ | Cos | Dis | Ref | Def | Joc | Con | Pic | Din | Cur | Bar | Aud | Chf | Cap | Hik |
@@ -165,26 +166,26 @@ Read the **row as your Des** and the **column as a rival’s Des**. A move may n
 
 ### How much can a target cost?
 
-Use one card per spot. Put the target at top center. Fill both top corners and the spot directly below the target, leaving both lower corners empty. Compare the engine score before and after clearing the target across every legal neighborhood, folding left-right mirrors and respecting the deck’s copy counts. The examples hit the high end. The low end applies only to this test with three occupied neighbors. A lone Jockey is worth 0. Extra support elsewhere can make a removed multiplier redundant.
+Use one card per spot. Put the target at top center. Fill both top corners and the spot directly below the target, leaving both lower corners empty. Compare the engine score before and after clearing the target across every legal neighborhood with an unprotected target, folding left-right mirrors and respecting the deck’s copy counts. The examples hit the high end. The low end applies only to this test with three occupied neighbors. A lone Jockey is worth 0. Extra support elsewhere can make a removed multiplier redundant.
 
 | Target | Layouts | Alone | Low | High | Left, right and below at high |
 | --- | --- | --- | --- | --- | --- |
-| Doctor | 2,175 | 1 | 1 | 7 | Hik Hik Hik |
-| DJ | 2,175 | 2 | 2 | 6 | Joc Joc Cap |
-| Costco | 2,175 | 1 | 1 | 7 | Hik Hik Hik |
-| Disney | 2,175 | 2 | 2 | 6 | Joc Joc Cap |
-| Ref | 2,175 | 1 | 1 | 10 | Pic Pic Pic |
+| Doctor | 1,798 | 1 | 1 | 7 | Hik Hik Hik |
+| DJ | 1,798 | 2 | 2 | 6 | Joc Joc Cap |
+| Costco | 1,798 | 1 | 1 | 7 | Hik Hik Hik |
+| Disney | 1,799 | 2 | 2 | 6 | Joc Joc Cap |
+| Ref | 1,799 | 1 | 1 | 10 | Pic Pic Pic |
 | Defender | 2,175 | 0 | 0 | 6 | Hik Hik Hik |
-| Jockey | 2,175 | 0 | 3 | 10 | Ref Hik Hik |
-| Contractor | 2,175 | 1 | 1 | 7 | Hik Hik Hik |
-| Pickle | 2,175 | 3 | 3 | 8 | Ref Joc Joc |
-| Dinner | 2,175 | 3 | 3 | 8 | Joc Joc Cap |
-| Skipper | 2,175 | 2 | 2 | 6 | Ref Joc Joc |
-| Bartender | 2,174 | 2 | 2 | 6 | Joc Joc Cap |
-| Spreadsheet | 2,145 | 1 | 1 | 7 | Hik Hik Hik |
-| Chef | 2,175 | 2 | 2 | 6 | Joc Joc Cap |
-| Captain | 2,175 | 2 | 2 | 8 | Joc Joc Cap |
-| Hiker | 2,175 | 1 | 1 | 14 | Hik Hik Cap |
+| Jockey | 1,799 | 0 | 3 | 10 | Ref Hik Hik |
+| Contractor | 1,799 | 1 | 1 | 7 | Hik Hik Hik |
+| Pickle | 1,799 | 3 | 3 | 8 | Ref Joc Joc |
+| Dinner | 1,799 | 3 | 3 | 8 | Joc Joc Cap |
+| Skipper | 1,799 | 2 | 2 | 6 | Ref Joc Joc |
+| Bartender | 1,799 | 2 | 2 | 6 | Joc Joc Cap |
+| Spreadsheet | 1,771 | 1 | 1 | 7 | Hik Hik Hik |
+| Chef | 1,799 | 2 | 2 | 6 | Joc Joc Cap |
+| Captain | 1,799 | 2 | 3 | 8 | Joc Joc Cap |
+| Hiker | 1,799 | 1 | 1 | 14 | Hik Hik Cap |
 
 ## 3 · Bartender’s gift table
 
@@ -224,7 +225,7 @@ Giving Ref instead of Costco costs the rival 1 fewer stars here. Ref doubles the
 | Costco | No extra draw. Check for Hiker nearby. |
 | Disney | No extra play. |
 | Ref | Double each eligible neighbor once, even if Ref arrives as a gift. |
-| Defender | Zero printed stars. A Defender already on the team cannot block. |
+| Defender | Zero printed stars. Protect adjacent teammates except Defenders. |
 | Jockey | Count every occupied neighbor. With three neighbors, Jockey earns three bonus stars. |
 | Contractor | No inspection or hand transfer. |
 | Pickle | No Rally. Three printed stars can still benefit from Ref. |
@@ -237,7 +238,7 @@ Giving Ref instead of Costco costs the rival 1 fewer stars here. Ref doubles the
 | Hiker | Gain two stars per neighbor showing zero or one. Use printed values, even beside a doubled card. |
 
 - **A gift can help two neighbors.** In this position, gifted Spreadsheet cannot steal a teammate. Jockey gains one for the occupied spot and Hiker gains two for a low neighbor. The rival loses 5 stars if Spreadsheet replaces Jockey.
-- **A gifted Defender cannot block.** In this layout Defender and Costco both count as neighbors for Jockey and Hiker. Only a Defender kept in hand can stop an attack.
+- **A gifted Defender protects all three neighbors.** In this layout he shields Ref, Jockey and Hiker immediately. Rivals can still target Defender himself.
 - **Steal now, play later.** Taking a gifted Costco into hand after a Rally or Audit grants no draw. Playing Costco on a later regular turn grants two extra cards. A final replacement grants none.
 
 ## 4 · Reproduce at the table
@@ -256,8 +257,9 @@ Read each row left to right, top row first. A slash separates the rows. A dash m
 | Unblocked Rally theft | Ref Joc Hik / – – – | Ref – Hik / – – – | 8 → 2 (−6) | Jockey goes to the Rally winner’s hand. Doctor cannot retrieve him there. The winner must play him later to score him. |
 | Final replacement | Ref Joc Chf×2 / Pic Cap Hik | Ref Joc Cos / Pic Cap Hik | 20 → 19 (−1) | Discard both Chefs to put Costco in their spot. Costco gives no draw. His one printed star adds two to Hiker. |
 | Pass with a full team | Ref Joc Doc / Hik Cap Aud | Ref Joc Doc / Hik Cap Aud | 14 → 14 (0) | Keep all six teammates and the card you drew at the start of your turn. You can pass even if a card in your hand could replace a teammate. |
-| Block from a corner | Def Joc Ref / – Def – | Def Joc Ref / Def Def – | 7 → 7 (0) | Skipper targets Jockey. Play a fresh Defender from hand in either open corner, even diagonally. Neither Defender already on the team can block. |
-| Block into a gap | Ref Joc Doc / – – – | Ref Joc Doc / – Def – | 6 → 8 (+2) | Play Defender from hand below Jockey. Defender scores zero but gives doubled Jockey another neighbor. |
+| Open a path | Joc Def Def / Chf Hik Cap | Joc – Def / Chf Hik Cap | 9 → 6 (−3) | Skipper can target the middle Defender even beside another Defender. Removing him exposes Jockey and Hiker. Captain stays protected. |
+| Block from a corner | Doc Joc Ref / – Cos – | Doc Joc Ref / Def Cos – | 9 → 9 (0) | Skipper targets Jockey. Play a fresh Defender from hand in either open corner, even diagonally. This stops the attack, but Jockey is still a legal target next time. |
+| Block into a gap | Ref Joc Doc / – – – | Ref Joc Doc / – Def – | 6 → 8 (+2) | Play Defender from hand below Jockey. Defender now protects Jockey and adds a neighbor to his doubled score. |
 | Full team • replace Doctor | Ref Joc Doc / Hik Cap Aud | Ref Joc Def / Hik Cap Aud | 14 → 13 (−1) | To save Jockey, discard Doctor and play Defender from hand in the same spot. |
 | Full team • replace Ref | Ref Joc Doc / Hik Cap Aud | Def Joc Doc / Hik Cap Aud | 14 → 13 (−1) | Hiker still counts Defender after he replaces Ref. Captain still doubles Jockey. |
 | Expensive gift | Ref Cos Joc / – Hik – | Ref Joc Joc / – Hik – | 6 → 11 (+5) | Giving away Jockey beside Ref can hand the game to a rival. |

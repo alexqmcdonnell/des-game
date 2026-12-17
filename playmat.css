@@ -334,3 +334,17 @@ body:has(#board.lineup) .transferCard>b {font-family:var(--heading);font-weight:
 }
 @keyframes matWake{from{background:#e0e6ed}to{background:#fff}}
 @keyframes cardsWake{from{filter:brightness(.86) saturate(.83)}to{filter:none}}
+
+/* Only occupied neighbors that a rival cannot target carry the lock. */
+.lineup .position:has(.protectedCard){position:relative}
+.lineup .position .protectedCard{
+ position:absolute;left:-3px;bottom:6%;z-index:2;display:grid;place-items:center;
+ width:clamp(17px,29%,24px);aspect-ratio:1;border-radius:50%;pointer-events:none;
+ color:white;background:#124579;border:1.5px solid white;box-shadow:0 1px 3px #071d3666
+}
+.lineup .protectedCard svg{display:block;width:77%;height:77%;stroke-width:2.25}
+.peekProtection{
+ position:absolute;top:0;left:50%;transform:translate(-50%,-50%);white-space:nowrap;
+ padding:4px 9px;border:1px solid white;background:#124579;color:white;
+ font:600 13px/1.2 system-ui,sans-serif;border-radius:7px
+}

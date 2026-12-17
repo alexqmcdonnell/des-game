@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {countSteps} from './score-count.mjs'
-import {create,view} from './lineup.mjs?v=27'
-import {getCard,localScore,pancakeId,score,tally} from './lineup-cards.mjs?v=27'
+import {create,view} from './lineup.mjs?v=28'
+import {getCard,localScore,pancakeId,score,tally,isProtected} from './lineup-cards.mjs?v=28'
 
 const disney=3,ref=4,defender=5,jockey=6,pickle=8,skipper=10,captain=14,hiker=15
 const steps=row=>countSteps(row.map(getCard))
@@ -28,7 +28,7 @@ test('two Refs and Captain boost Jockey once, after counting all three neighbors
 })
 
 test('Hiker uses printed stars and excludes every size of Chef stack',()=>{
- for(let n=1;n<=9;n++){
+ for(let n=1;n<=8;n++){
   const result=steps([captain,defender,captain,pancakeId(n),hiker,jockey])
   assert.deepEqual(result[3],{slot:3,base:2,add:2*(n-1),double:true,sources:[],boosters:[0],points:4*n})
   assert.deepEqual(result[4],{slot:4,base:1,add:4,double:false,sources:[1,5],boosters:[],points:5})
@@ -54,8 +54,8 @@ test('view snapshots match per-card, team and phase totals across 4096 boards',(
  for(let n=0;n<4096;n++){
   const row=Array.from({length:6},()=>{
    seed=(Math.imul(1664525,seed)+1013904223)>>>0
-   const id=seed%25
-   return id===24?null:id
+   const id=Math.floor((seed/4294967296)*24)
+   return id===23?null:id
   })
   g.rows[0]=row
   const player=view(g,0).players[0]
@@ -80,4 +80,15 @@ test('replacing a Chef stack with a single Chef clears every extra layer before 
  assert.deepEqual(after[0],{slot:0,base:2,add:0,double:true,sources:[],boosters:[3],points:4})
  assert.deepEqual(after.slice(1),before.slice(1))
  assert.equal(after.reduce((sum,x)=>sum+x.points,0),score(row))
+})
+
+test('Defender protection neither adds points nor suppresses adjacent scoring',()=>{
+ const row=[hiker,defender,jockey,ref,captain,ref]
+ assert.deepEqual(row.map((_,s)=>isProtected(row,s)),[true,false,true,false,true,false])
+ const result=steps(row)
+ assert.deepEqual(result.map(x=>x.points),[5,0,4,1,2,1])
+ assert.deepEqual(result[0].sources,[1,3])
+ assert.deepEqual(result[2].sources,[1,5])
+ assert.deepEqual(result[2].boosters,[5])
+ assert.equal(result.reduce((sum,x)=>sum+x.points,0),score(row))
 })

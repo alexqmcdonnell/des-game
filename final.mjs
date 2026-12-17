@@ -1,4 +1,4 @@
-import {dreamArt} from './dream-face.mjs?v=27'
+import {dreamArt} from './dream-face.mjs?v=28'
 // The results panel summarizes committed cards only. Bonuses include any
 // multiplier, so the featured card and the full score sheet always agree.
 export function finalTable(v,who,scoreButton,total){

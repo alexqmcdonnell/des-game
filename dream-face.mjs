@@ -1,6 +1,6 @@
 // All card lettering, emblems and frames stay separate from the art.
 import {icon} from './icons.mjs?v=27'
-import {baseId} from './lineup-cards.mjs?v=26'
+import {baseId} from './lineup-cards.mjs?v=28'
 export function dreamArt(id){
  const art=baseId(id),path='dream/'+art+'.webp'
  return window.artURL?.(path)??path+(art===11?'?v=27':'?v=24')

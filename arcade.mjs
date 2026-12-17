@@ -1,13 +1,14 @@
-import {browseCards} from './fan.mjs?v=27'
-import {showCount} from './count-show.mjs?v=27'
+import {icon} from './icons.mjs?v=27'
+import {browseCards} from './fan.mjs?v=28'
+import {showCount} from './count-show.mjs?v=28'
 import {scoringExample} from './learn.mjs?v=26'
 import {specialDecision} from './decisions.mjs?v=23'
 import {feedLine} from './feed.mjs?v=23'
 import {installReading} from './longpress.mjs?v=23'
-import {finalTable} from './final.mjs?v=27'
+import {finalTable} from './final.mjs?v=28'
 import {drawGroups,animateTable,dealOpening,fanHand,slideSwap,handPositions} from './table-motion.mjs?v=24'
 import {installDrag} from './drag.mjs?v=27'
-import {dreamFace,dreamArt} from './dream-face.mjs?v=27'
+import {dreamFace,dreamArt} from './dream-face.mjs?v=28'
 import {audioControls} from './sound.mjs?v=25'
 import {updateTurn} from './turn.mjs?v=24'
 import {guide} from './guide.mjs?v=24'
@@ -34,7 +35,7 @@ if(!Object.hasOwn(catalog,key)){
  <div class="games">${Object.entries(catalog).map(([id,[title,ref,art,hook,color]])=>`<a class="cover" href="?game=${id}" style="--accent:${color}">${id==='lineup'?'<img src="'+(window.artURL?.('packaging/posters/premiere.webp')??'packaging/posters/premiere.webp')+'" alt="">':'<img src="'+url(art)+'" alt="">'}<div><small>Inspired by ${ref}</small><h3>${title}</h3><p>${[hook].flat().join('</p><p>')}</p></div><b>Play</b></a>`).join('')}
  <a class="cover" href="sevens.html"><img src="${url(4)}" alt=""><div><small>Des original</small><h3>Three Sevens</h3><p>Use powers and shared tricks to make three different trios worth seven.</p></div><b>Play</b></a></div>`
 }else{
- const mod=await import('./'+key+'.mjs?v=27')
+ const mod=await import('./'+key+'.mjs?v=28')
  launch(mod)
 }
 function launch(M){
@@ -231,7 +232,7 @@ function launch(M){
    }else if(event.blocked!=null){
     title=who(i)+' · Attack blocked'
     content=(out?transfer(out,'Discard pile','discard'):'')+transfer(c,whose(i)+' team','team')
-    result=who(i)+' stopped '+M.cards[event.blocked].name+'. Defender stays on the team.'+(event.blocked===11?' The gift stays in hand.':'')
+    result=who(i)+' stopped '+M.cards[event.blocked].name+'. Defender now protects adjacent teammates.'+(event.blocked===11?' The gift stays in hand.':'')
    }else if(out){
     title=event.gift!=null?who(i)+' · On the House':who(i)+' · Replace'
     content=transfer(out,'Discard pile','discard')+transfer(played,whose(dest)+' team','team')
@@ -312,10 +313,11 @@ function launch(M){
   }
   if(key==='lineup'){
    const timing=c.timing==='score'?'Score from the current layout. Check printed stars only.':
-    c.timing==='guard'?'Play Defender from your hand when your team or hand is attacked. He stays on your team and can’t block again.':
+    c.timing==='guard'?'Play from hand when attacked to block once. On your team, he protects edge neighbors. Defenders can always be targeted.':
     'Use once when you play him from your hand onto your team.'
    const cell=el.closest('[data-slot]')
    let explanation='<p>'+timing+'</p>'
+   if(cell?.querySelector('.protectedCard'))explanation='<p>Protected by Defender. Rivals can’t target this teammate.</p>'+explanation
    if(cell&&!(mix&&cell.closest('.yours'))&&showScores()){
     const owner=+cell.parentElement.dataset.owner
     const {n,math,source,addedBy}=cardMath(state.players[owner].slots,+cell.dataset.slot)
@@ -370,6 +372,8 @@ function launch(M){
   const remix=!i&&!!mix,placing=!i&&p?.type==='place',blocking=!i&&p?.type==='block'
   return '<div data-owner="'+i+'" class="formation public '+(i?'':'yours')+'">'+M.positions(r).map(({slot:s,point})=>{
    const c=row[s]
+   const lock=!state.winners.length&&state.phase!=='finalSwap'&&!state.closing&&M.isProtected(r,s)
+    ?'<i class="protectedCard" role="img" aria-label="Protected by Defender">'+icon(5)+'</i>':''
    let pick=-1
    if(blocking)pick=p.options.findIndex(o=>o.block==='place'&&o.slot===s)
    if(remix&&finalHand!=null)pick=p.options.findIndex(o=>o.hand===finalHand&&o.slot===s)
@@ -381,7 +385,7 @@ function launch(M){
    const location='grid-column:'+(s%3+1)+';grid-row:'+(Math.floor(s/3)+1)
    const label=(blocking&&pick>=0?'Block here':placing&&pick>=0?'Play here':remix?'Swap here':'Empty spot')+' · '+(s<3?'top ':'bottom ')+['left','center','right'][s%3]
    return '<div data-slot="'+s+'" data-point="'+point+'" style="'+location+'" class="position'+(action?' available':'')+(remix&&(swapFrom===s||finalPair?.includes(s))?' selected':'')+(threat?' underAttack':'')+'" '+action+'>'+
-    (c?card(c,showScores()&&!remix&&extra[s]?'boosted':'',-1,c.stars+(remix||!showScores()?0:extra[s])):'<button class="vacant" '+(action?'':'tabindex="-1"')+' aria-label="'+label+'">'+(action?'+':'')+'</button>')+'</div>'
+    (c?card(c,showScores()&&!remix&&extra[s]?'boosted':'',-1,c.stars+(remix||!showScores()?0:extra[s])):'<button class="vacant" '+(action?'':'tabindex="-1"')+' aria-label="'+label+'">'+(action?'+':'')+'</button>')+lock+'</div>'
   }).join('')+'</div>'
  }
  let dropOrigin=null
@@ -398,7 +402,7 @@ function launch(M){
    const before=state.players[0].slots,old=before[p.options[k].slot]
    const protectedName=before[p.slot]?.name??(p.c===8?'your team':'your hand')
    const show=(old?transfer(old,'Discard pile','discard'):'')+transfer(M.cards[5],'Your team','team')
-   open('Save '+protectedName+'?', '<div class="transferCards">'+show+'</div><p class="transferHint">Defender takes this spot. He can’t block again.</p>'+
+   open('Save '+protectedName+'?', '<div class="transferCards">'+show+'</div><p class="transferHint">Block now. Defender stays here and protects adjacent teammates, except other Defenders.</p>'+
     button({label:old?'Replace '+old.name+' and block':'Play Defender and block'},k),'act')
    return
   }
@@ -448,9 +452,9 @@ function launch(M){
    return state.hand.length?'Swap two teammates or replace one from hand. Scoring only.':'Swap two teammates or keep your team.'
   }
   if(state.closing)return 'Deck empty. Fill a spot. Only scoring powers apply.'
-  if(p?.type==='block')return p.hint+' '+(state.players[0].slots.every(Boolean)?'Replace a highlighted teammate to block.':'Place Defender in an empty spot to block.')
+  if(p?.type==='block')return p.hint+' Place Defender to block now and guard his neighbors.'
   if(p?.type==='place'&&p.c===13)return p.hint
-  if(p?.type==='place'&&p.c===5)return 'Only a Defender held in hand can block.'
+  if(p?.type==='place'&&p.c===5)return 'Guard adjacent teammates. Defenders stay open to attack.'
   if(p?.type==='place'&&state.players[0].slots.every(Boolean))return 'Choose a teammate to discard and replace.'
   if(p?.type==='place')return p.extra&&p.c===3?'No more extra plays this turn.':state.played.condition
   if(p?.type==='remix')return swapFrom==null?'Swap any two spots. Finish when ready.':'Swap with '+(mix[swapFrom]?.name||'the empty spot')+'.'
@@ -460,20 +464,24 @@ function launch(M){
    return stackable?'Replace, stack a Chef or pass.':p.hint
   }
   if(p?.type==='play')return 'You drew 1. Choose a Des, then an empty spot.'
-  if(p?.type==='target'&&p.c===12)return 'Correct guess! Take one Des from '+whose(p.j)+' team into your hand.'
+  if(p?.type==='target'){
+   const hint=p.c===12?'Correct guess! Steal from '+whose(p.j)+' team into your hand.':p.hint
+   const guarded=state.players.some((player,i)=>i&&(p.j==null||p.j===i)&&player.slots.some((c,s)=>c&&M.isProtected(ids(player.slots),s)))
+   return hint+(guarded?' Locked cards are protected.':'')
+  }
   if(p?.type==='rps')return 'Choose your throw. First to two wins a steal.'
   return p?.hint
  }
  function whose(i){return i?who(i)+'’s':'Your'}
  function giftText(c){
-  if(c.timing==='guard')return 'A gifted Defender scores 0 stars and can’t block.'
+  if(c.timing==='guard')return 'A gifted Defender scores 0 stars but guards adjacent teammates.'
   if(c.timing==='score')return 'The gift still scores. '+c.condition
   return 'Gifts score stars. '+c.power+' won’t activate.'
  }
  function effectText(c,i,extra=false){
   if(c.id===3&&extra)return 'FastPass already used. No extra play.'
   if(c.timing==='score')return c.power+' now scores for '+(i?who(i):'you')+'.'
-  if(c.id===5)return 'Defender scores 0 stars. Only a Defender in hand can block.'
+  if(c.id===5)return 'Defender guards adjacent teammates. He and other Defenders can still be targeted.'
   return state.closing?'Deck empty. Skip play powers.':who(i)+(i?' uses ':' use ')+c.power+' now.'
  }
  function transfer(c,destination,kind){
@@ -709,6 +717,7 @@ function launch(M){
   peek=document.createElement('div');peek.className='zoom preview'
   peek.innerHTML=cardHTML(refs[el.dataset.ref])
   const cell=key==='lineup'&&el.closest('[data-slot]')
+  if(cell?.querySelector('.protectedCard'))peek.insertAdjacentHTML('beforeend','<div class="peekProtection">Protected by Defender</div>')
   if(cell&&!(mix&&cell.closest('.yours'))&&showScores()&&!cell.hasAttribute('data-mix')){
    const {n,math,source,addedBy}=cardMath(state.players[+cell.parentElement.dataset.owner].slots,+cell.dataset.slot)
    if(addedBy||source)peek.insertAdjacentHTML('beforeend','<div class="peekMath"><b>'+math+' = '+n+' ★</b><br>'+esc([addedBy,source].filter(Boolean).join(' · '))+'</div>')
