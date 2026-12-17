@@ -10,7 +10,7 @@ function best(options,score){
  return pick
 }
 function attackOptions(g,i,c){
- // Curling is already in the collection when selecting a victim.
+ // Curling is already in the team when selecting a victim.
  return targets(g,i,c,g.rows[i].length).filter(o=>c!==10||o.x!==10)
 }
 export function choose(g,q,style='balance'){
