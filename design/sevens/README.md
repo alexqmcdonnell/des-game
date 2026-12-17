@@ -1,19 +1,26 @@
-# Des Decisions • Three Sevens
+# Three Sevens playtest materials
 
-[Design and rules](Des-Sevens.pdf) · [Print the deck](Des-Sevens-Cards.pdf) · [Four pocket references](Des-Sevens-Reference.pdf) · [Card list](kit.json)
+[Play online](https://alexqmcdonnell.github.io/des-game/) · [Current rules and card list](../../DESIGN.md) · [Current print deck](current.pdf)
 
-This is a tabletop proposal. The browser game still uses its earlier rules. Use this folder alone for the Sevens test.
+Print all **11 US Letter sheets** of the current deck at **100%** or **Actual size**. Pages 1–8 hold 72 Deses, page 9 holds nine Food cards, and pages 10–11 hold 18 Tricks. Check that a cut card measures **2½ × 3½ inches**. Keep the numbered Deses and the Tricks in separate decks. Sleeve each deck with opaque, identical backs so nobody can identify a card from the reverse.
 
-Start each player with **exactly three Des cards**. Reveal three Tricks in the middle. Play one Des and optionally use one shared Trick on either side of the play. At turn end you can bank one trio. Bank 1+2+4, 1+3+3 and 2+2+3 once each. Banked cards are safe. Defender can be spent from hand or from the live team, never from a banked trio.
+## Historical proposal
 
-Print the card PDF at actual size, US Letter. Sleeve over opaque cards. Each entry in kit.json lists illustration ID, name, number (zero for a Trick), quantity, power and text.
+These files preserve the first tabletop proposal. Some card powers and rules have since changed. Use the current deck and current rules together for playtesting.
 
-## Reproduce the design comparisons
+| Historical file | Contents |
+| --- | --- |
+| [Original proposal](Des-Sevens.pdf) · [HTML](Des-Sevens.html) | Early rules, examples, sources and design comparisons |
+| [Original deck](Des-Sevens-Cards.pdf) | 72 Deses and 18 Tricks in their first printing |
+| [Pocket references](Des-Sevens-Reference.pdf) | Four copies of the original turn summary |
+| [Original card list](kit.json) | Illustration ID, name, number, quantity, power and instruction for each early design |
 
-Run the following with Node.js from this directory. Each script uses a fixed seed. The five-card starts are historical comparisons only.
+## Historical experiments
 
-- `node seven.mjs` tests any three sums of seven with a sudden finish.
-- `node seven-distinct.mjs` tests three different sums, finishing the round.
-- `node seven-three.mjs` tests the latter with the required three-card starting hand.
+Run these scripts with Node.js from this folder. They use fixed seeds and model the numbers alone. They omit powers, Tricks, defenses, the round cap and discard recycling.
 
-These are number-only experiments. They omit card powers, Tricks, defenses, the round cap and discard recycling. Do not infer final game balance from their results.
+- `node seven.mjs` allows any three sums of seven and ends on the first finish.
+- `node seven-distinct.mjs` requires three different sums and finishes the round.
+- `node seven-three.mjs` adds the three-card starting hand.
+
+The first two experiments used five-card starting hands. All three measure the ease of making sets under simplified rules. Use a full game to evaluate the effects of sabotage and defense.

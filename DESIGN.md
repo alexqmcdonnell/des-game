@@ -1,79 +1,111 @@
-# Des Decisions — game design bible
+# Des Decisions • Three Sevens
 
-[Play the prototype](https://alexqmcdonnell.github.io/des-game/) · [Balance tests](BALANCE.md) · [Implementation](engine.mjs)
+[Play online](https://alexqmcdonnell.github.io/des-game/) · [Print the cards](design/sevens/current.pdf) · [Card data](roles.mjs) · [Rules engine](seven-engine.mjs)
 
-**Four seats · 70 cards · 12 types · first to six unique Des types in play**
+**Four players. Three Deses each. Bank each of these three trios once.**
 
-Assemble your team of Deses, one man in increasingly unlikely jobs. The tension is whether to grab another type now, replay a useful power, or slow down the person about to win. Play a Des and his power fires immediately. He stays on your team.
-
-## Set up a physical game
-
-1. Make the deck using the quantities below. Use identical opaque backs. Leave space for a shared draw pile, a face-up discard pile and a row of six cards in front of each player.
-2. Pick a starting player at random. Play clockwise. Rotate the start between test games.
-3. Shuffle the commons separately. Deal everyone two **different** commons face down. If the second matches the first, set it aside, keep dealing until the types differ, then shuffle the set-aside cards back into the commons.
-4. Shuffle the remaining commons with all the uncommons and rares. Give the four players another 1, 1, 2 and 3 cards respectively. These can be repeats. Starting hands now contain **3, 3, 4 and 5** cards in play order. Leave the remaining 55 cards face down. Everyone starts with no Deses in play.
-
-The two guaranteed commons work on an empty table. The extra cards give later players more choices before their first turn. The digital dealer finds two different commons for each seat inside a shuffled deck. The separate common pile is a convenient tabletop approximation.
-
-## Teach the turn
-
-1. **Play one Des.** Put it face up at the right end of your row. If you already have that type, discard your old copy first. The replacement is now your newest Des. It counts once.
-2. **Use its power immediately.** Make the choices on the card, including any bonus play. There is no draw at the start of a turn.
-3. **Finish with four cards in hand.** Discard down to four or draw up to four. Other players keep any extra cards they gained until the end of their own turns.
-4. **Check for six or more unique types in play.** If you have them, you win. Otherwise pass play clockwise. There is no final response or equalizing round.
-
-Cards in hand are private. Hand sizes, teams, shields and the entire discard pile are public. Keep each team in play order. Close gaps when cards leave. If you need to draw from an empty deck, shuffle the discards into a fresh draw pile and continue.
-
-## Deck and powers
-
-Each common has nine copies, each uncommon five and each rare three. That makes **36 commons + 25 uncommons + 9 rares**. Rarity changes frequency. Every type counts equally toward victory.
-
-| Des | Copies | Power | Resolution |
-| --- | ---: | --- | --- |
-| DJ | 9 | Remix | Discard your remaining hand. Draw five. |
-| Costco | 9 | Buy in Bulk | Draw three. |
-| Jockey | 9 | Photo Finish | Reveal the top card and take it into hand. If it’s common, draw two more. |
-| Dinner | 9 | Gluten-free Menu | Draw two, or four if your team was empty immediately before this play. |
-| Doctor | 5 | Resuscitate | Take any one discard into hand. If the pile is empty, draw two. |
-| Officer | 5 | Security System | Block the next attack on you. Turn Officer sideways when used. He still counts. |
-| Home Inspector | 5 | Just a Quick Look | Privately inspect one rival’s whole hand and take one card. They draw a replacement. |
-| Pickleball | 5 | Kitchen Violation | Return one rival’s newest Des to their hand. You can’t target a row ending in Pickleball. |
-| Bartender | 5 | Soft Drink Special | Reveal three from the deck. Choose a rival to take one into hand. Take the remaining two and draw one more. |
-| Disney | 3 | FastPass | If you have a common in hand, play one now and resolve its power. If you have none, the bonus ends. |
-| Ref | 3 | Flag on the Play | Discard any one card on a rival’s team. |
-| Curling | 3 | Takeout | Pick a rival who led you by at least two types **before** this play. Move a type you still lack from their team to the end of yours. |
-
-### Attacks and shields
-
-Only **Home Inspector, Pickleball, Ref and Curling** attack. If there is a legal target, choose one. If there is none, draw two instead. A rival with a ready Officer is a legal target. Their shield automatically cancels the attack, including any look at their cards. The attacker keeps the Des they just played. A block grants no replacement draw and no second target.
-
-A replacement Officer restores the shield. You cannot store two shields. If Curling moves a spent Officer, keep him sideways. Moving a card between teams never activates it. Returning a card to hand lets its owner activate it later by playing it again.
-
-## Examples worth trying
-
-- **Dinner or DJ?** If you have Dinner, DJ and Disney, Dinner gives you four draws while preserving Disney. DJ would discard Disney with the rest of your hand. If all your other cards are repeats, Remix looks much better.
-- **When is Doctor useful?** Ruby plays Costco with four cards in hand, draws three and discards two to return to four. One is Disney. Play Doctor to claim Disney for next turn. Replacements, Remix and Ref also feed the discard pile.
-- **Who gets a drink?** Bartender reveals Officer, Dinner and Jockey. You need Officer. Give first choice to someone with Officer in play and missing both commons. They may still take Officer to refresh a shield. Avoid giving the leader an easy sixth type.
-- **What does Pickleball buy?** Bouncing Dinner costs a rival one type, but they can play him again. Bouncing Disney could give them another bonus play. Pickleball cannot bounce Pickleball, which prevents endless returns.
-- **How does Curling count the lead?** You have two types and Miles has four. Play Curling as your third, then take a type you lack. Now you have four and Miles has three. If Miles had a ready shield, the score would instead be three to four.
-- **Can Disney finish a game?** With four types, play Disney as your fifth and a new common as your sixth. Resolve that common, tidy your hand and claim the win. A repeat common still fires but adds no type.
-
-## Playtest priorities
-
-The six-type finish is provisional. Keep it fixed while comparing individual powers. The [tournament report](BALANCE.md) measures the current bots. Human tests should record things the scripts cannot observe.
-
-| Question | What to record |
+| Trio | Example |
 | --- | --- |
-| Is there an interesting first choice? | Opening cards, first play and whether the player considered a second option |
-| Is defense too reliable? | Turns when Officer changed the target, blocks and whether replaying Officer felt automatic |
-| Is Bartender worth helping a rival? | The reveal, invited rival, who gained a missing type and which cards were eventually played |
-| Do attacks create a comeback? | Score before and after the attack and whether the target spent the next turn repeating a move |
-| Does six feel right? | Number of rounds, winning seat, final scores, time and whether each player felt they had a chance |
+| 1 + 2 + 4 | Doctor, Jockey, Ref |
+| 1 + 3 + 3 | Dinner, DJ, DJ |
+| 2 + 2 + 3 | Costco, Defender, Bartender |
 
-Change one rule or quantity at a time. Compare the same matchups, rotate seats, then test with people. A strong win rate among games containing a particular card can simply mean the winner played more new types.
+Your **live team** is the row of Deses you have on the table. Play one Des, add him to the row and use his power straight away. At the end of your turn, you may move three live cards into your **bank** to lock in a new trio. Banked cards are safe forever. They no longer provide powers, can’t block and can’t score twice.
+
+Repeated names are fine. What matters is the combination of numbers. Once you have banked 1 + 2 + 4, your next trio must be 1 + 3 + 3 or 2 + 2 + 3.
+
+## Set up the table
+
+1. Separate the **72 numbered Deses**, **9 Food cards** and **18 Tricks**. Shuffle the Deses and deal exactly three to each player, face down. There are no guaranteed roles.
+2. Shuffle the nine Food cards into the remaining 60 Deses. This is the **main deck**. Leave room for a face-up discard pile.
+3. Shuffle the Tricks separately. Turn three face up between the players. These are shared. Put the rest in a stack nearby with its own discard pile.
+4. Leave room in front of each player for a live team and three banked trios. Keep the numbers visible. Pick a starting player and go clockwise. Each player takes one turn per round.
+
+Keep hands private, including their sizes. Spreadsheet Des rewards tracking what other players have drawn and played. Keep the two discard piles and all live and banked cards public.
+
+## Take a turn
+
+1. **Start.** If your hand is empty, draw three. If you already have Costco live, draw one more, even if you have several Costcos.
+2. **Play one Des** from your hand if you can. Put him face up on your live team and resolve his full power.
+3. **Fit in two optional actions.** You may use one Food card from your hand and one shared Trick. Each can go before or after the Des, in either order. Finish each effect before starting another. Double Shift only works after your normal play. A Trick is used immediately and goes to the Trick discard pile. Food goes to the main discard pile after its effect resolves.
+4. **Bank at most one new trio.** Choose the exact live cards to set aside. If you could bank two different trios, pick one. You can also decline to bank.
+5. **Refill.** Draw from the main deck until you have at least three cards. Keep all extras. Replace any missing shared Trick from the Trick deck. Pass clockwise.
+
+**Two Deses per turn is the limit.** Disney can grant the second play. If Disney goes second, he cannot grant a third. If he goes first and you have no 1 or 2 in hand, draw one instead.
+
+If you have no Des to play, you can still use a legal Trick or Food. When a deck runs out, reshuffle its own discards. If there still aren’t enough cards, take what is available. A Des with no legal attack target stays live and draws one card instead. A blocked attack gets no consolation draw.
+
+**Winning.** When someone banks all three trios, finish the round. Players who have finished are safe from further targeting. Everyone with all three wins. If nobody finishes by the end of round 15, the player with the most banked trios wins, sharing any tie. Record these games separately so the round limit doesn’t hide stalled finishes.
+
+## Attacks and blocks
+
+First name the target and any public choices, including both cards for a swap or the number for Party Crash. The target decides whether to discard a **Defender** from hand or from their live team. They may even spend the Defender being targeted. One Defender cancels one whole attack, before any hand inspection, trade or Rally. A second attack needs a second Defender.
+
+The attacking Des stays live. An attacking Trick is spent even when blocked. Discarding a Defender gives no immediate refill. If the target passes, finish the attack. Trading or stealing a live Des moves him without triggering his play power. A card taken into hand can be played normally later.
+
+**Rally.** Pickleball challenges a rival with at least one live Des. After the chance to block, play Rock, Paper, Scissors. Reveal simultaneously. Rock beats Scissors, Scissors beats Paper, Paper beats Rock. Ties score nothing. The first player to win two throws chooses one live Des from the loser’s team and moves him to their own. The target can win and take Pickleball himself.
+
+## Card list
+
+### Numbered Deses
+
+| Value | Des | Copies | Power | Effect |
+| ---: | --- | ---: | --- | --- |
+| 1 | Doctor | 5 | Resuscitate | Take a discarded Des into hand. If there’s none, draw two. |
+| 1 | Dinner | 6 | Gluten-free Menu | Attack a rival to take all their Food from hand. If they have none, draw one. |
+| 1 | Spreadsheet | 5 | Audit | Guess each rival’s hand size, including Food, before anyone answers. Draw one card per correct guess. |
+| 2 | Costco | 9 | Buy in Bulk | Draw one now. Draw one at the start of each turn while you have at least one live Costco. |
+| 2 | Jockey | 8 | Photo Finish | Reveal two. If the numbers differ, keep one and discard the other. Otherwise discard both. |
+| 2 | Defender | 7 | Not Today! | Play normally as a 2, or spend from hand or live team to block one attack against you. |
+| 3 | DJ | 5 | Remix | Shuffle all active hands and main discards into the main deck. Deal each active player three. |
+| 3 | Home Inspector | 7 | Just a Quick Look | Attack. Privately inspect a rival’s whole hand. Take one card. They draw one. |
+| 3 | Pickleball | 7 | Rally | Attack. Win two throws of Rock, Paper, Scissors before your rival to steal a live Des. |
+| 3 | Bartender | 5 | Soft Drink Special | Give a rival one card from your hand, then draw two. If you have nothing to give, draw one instead. |
+| 4 | Ref | 3 | Flag on the Play | Attack. Discard one live Des from a rival’s team. |
+| 4 | Curling | 3 | Takeout | Attack. Choose one of your live Deses and one of a rival’s and trade them. |
+| 4 | Disney | 2 | FastPass | Immediately play a 1 or 2 from hand and use its power. |
+
+### Food and shared Tricks
+
+| Card | Copies | Effect |
+| --- | ---: | --- |
+| Gluten-free Pizza | 5 | Extra Slice. Draw two cards. |
+| Gluten-free Carrot Cake | 4 | Second Helping. Take a discarded Des into hand. If none is available, the Food is spent. |
+| Switcheroo | 4 | Attack. Choose one live Des on each side and trade them. |
+| Rain Check | 4 | Attack. Return one rival’s live Des to their hand. |
+| Double Shift | 3 | After playing your normal Des, play another Des and use its power. |
+| Party Crash | 3 | Attack. Name a number. Your rival chooses one matching Des from hand to give you. If they have none, they show you their whole hand. |
+| One More! | 4 | Reveal up to three main cards one at a time. Stop to keep all revealed cards. Repeating a number discards the entire draw. |
+
+For Jockey and One More!, both kinds of Food count as zero. Food can never join a trio.
+
+## Plays to try
+
+- **Keep a useful 2.** You have Doctor, Jockey and Costco live. Play Ref and bank Doctor, Jockey and Ref. Costco stays live to draw again on your next turn. Banking him instead would shut off the draw.
+- **Make them choose.** Ruby has Costco and Defender live. She needs 2 + 2 + 3. Target Costco with Ref. If she passes, she loses Costco. If she blocks from the table, she loses Defender. A second Defender hidden in hand lets her save both.
+- **Rescue the victim.** Use Ref to discard a rival’s Dinner. Take Double Shift and play Doctor, recovering Dinner into hand. Doctor supplies a 1 on the table right now, while Dinner can supply the other 1 later.
+- **Watch the shared row.** Suppose you need a 4, have an extra 3 live and see a rival’s Ref. Switcheroo can get the 4 without spending your normal play. Check whether the rival has a visible Defender before trusting that plan.
+
+## Design and playtest notes
+
+A complete bank needs two 1s, three 2s, three 3s and one 4. The deck contains 16, 24, 24 and 8 respectively, enough for eight complete banks. The 4 is rare but only one recipe needs it. After banking 1 + 2 + 4, another 4 is still worth playing for its effect or offering in a trade.
+
+The opening deal excludes Food so everyone starts with three possible recruits. Banking makes progress permanent while leaving a choice about which teammates to protect. Using a shared Trick changes the options for the next player. Keep these decisions in view when comparing builds.
+
+| Question | Record during a game |
+| --- | --- |
+| Does the opening make sense? | First Des played, alternative considered and any rule needing explanation |
+| Is disruption fun? | Which attacks drew blocks and how many turns the target needed to recover |
+| Are players stuck on a number? | Missing values, first bank round, finishing round and any round-15 stop |
+| Are turns moving? | Total minutes, longest turn, Rally length and whether anyone lost track of the next action |
+| Do players get a fair shot? | Starting seat, finishing seats, trios banked by everyone and shared wins |
+
+The [full rules tournament](SEVEN-BALANCE.md) found that seating mattered more than the tested bot strategies. Rotate the first player between physical games and record the starting order to help separate player skill from seat advantage.
+
+The [historical proposal](design/sevens/) includes earlier number-only experiments. Their results do not measure this card mix or these powers.
 
 ## Art and production
 
-The visual anchor is Des with rectangular glasses, grey stubble and a different hat for every role. Use heroic comic art with expressive poses, complete hats, readable props and varied sightlines. Keep the name, rarity, named power and short instruction easy to scan. The rules must work without a color key, app or referee.
+Use rectangular glasses, grey stubble and a different hat for every Des. Keep the whole head in frame. Pose the hands, props and gaze around what the character is doing. Use heroic comic art, a strong name, a named ability and short readable rules. Players should recognize the number across the table without relying on color.
 
-Every finished face uses **2.5 × 3.5 inches** at trim, a 5:7 ratio. The [card PNGs](cards/) are 750 × 1050 pixels at 300 dpi. Print test copies at actual size. Use WebPs for screen play. The [source illustrations](artwork/) include historical concepts with superseded text. Use the current faces for play. Confirm safe margins, bleed and backing with the printer before production.
+Design every card for **2.5 × 3.5 inches at trim**. At 300 dpi that is **750 × 1050 pixels**. Keep critical lettering and subjects inside the print border. Print the [current deck](design/sevens/current.pdf) at actual size, measure a test card, then sleeve with opaque backs. Confirm bleed and cut tolerances with the printer before a production run.
