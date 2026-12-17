@@ -1,4 +1,4 @@
-import {cardSounds} from './sound.mjs?v=23'
+import {cardSounds} from './sound.mjs?v=25'
 let context,sounds
 import {cards} from './lineup-cards.mjs?v=24'
 import {dreamFace} from './dream-face.mjs?v=24'

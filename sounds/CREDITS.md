@@ -7,7 +7,7 @@ Each number matches the card ID and MP3 filename. We trimmed, faded, levelled an
 | 0 | Doctor | [Heartbeat Sounds](https://opengameart.org/content/heartbeat-sounds) by bart, fast heartbeat | [CC0 1.0][cc0] |
 | 1 | DJ | [Scratch 4x.wav](https://freesound.org/people/LiftPizzas/sounds/610676/) by LiftPizzas | [CC0 1.0][cc0] |
 | 2 | Costco | [WWS Electroniccashregister](https://commons.wikimedia.org/wiki/File:WWS_Electroniccashregister.ogg) by Work With Sounds / Werstas | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
-| 3 | Disney | [Firework2](https://freesound.org/people/lezaarth/sounds/260665/) by lezaarth | [CC0 1.0][cc0] |
+| 3 | Disney | [FastPass flourish](sparkle.py), original synthesized celesta and marimba cue for Des of All Trades | Royalty-free original |
 | 4 | Ref | [Whistles](https://opengameart.org/content/whistles) by dklon, fourth whistle pitched up 25%, repeated with a gap and slowed slightly | [CC BY 3.0][by] |
 | 5 | Defender | [Short Alarm](https://opengameart.org/content/short-alarm) by yd | [CC0 1.0][cc0] |
 | 6 | Jockey | [horse neigh shortened.wav](https://freesound.org/people/shadoWisp/sounds/269571/) by shadoWisp, edited from [Horse_Whinny.wav](https://freesound.org/people/foxen10/sounds/149024/) by foxen10 | [CC0 1.0][cc0] |

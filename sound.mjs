@@ -9,7 +9,7 @@ export function cardSounds(ctx,bus){
    const embedded=window.artURL?.(path)
    // Self-contained HTML builds prohibit fetch, including data URLs.
    const bytes=embedded?Promise.resolve(Uint8Array.from(atob(embedded.split(',')[1]),c=>c.charCodeAt(0)).buffer)
-    :fetch(path).then(r=>{if(!r.ok)throw Error(path);return r.arrayBuffer()})
+    :fetch(id===3?path+'?v=25':path).then(r=>{if(!r.ok)throw Error(path);return r.arrayBuffer()})
    clips.set(id,bytes.then(data=>ctx.decodeAudioData(data)).catch(()=>{clips.delete(id);return null}))
   }
   return clips.get(id)

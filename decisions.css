@@ -58,3 +58,44 @@
   .auditProgress span{gap:6px}
   .auditControls .action{font-size:13px;padding-inline:6px}
 }
+
+/* Full-size face, tactile fan, and a direct jump to any card in the pile. */
+#modal:has(.cardFan){
+ --card:min(292px,62vw,max(155px,calc((97dvh - 248px) / 1.4)));
+ width:min(730px,97vw);max-width:97vw;max-height:97dvh;overflow-x:hidden;
+ background:#f9f8f3;padding:21px 0 16px;color:#122a44;
+}
+#modal:has(.cardFan)::backdrop{background:#07182dc7;backdrop-filter:blur(5px)}
+#modal:has(.cardFan) h2{margin:0 38px 4px;font-size:clamp(18px,4.7vw,24px)}
+#modal:has(.cardFan) .close{z-index:8;top:10px;right:10px;background:transparent;color:#14314e}
+.fanHint{font-size:14px;line-height:1.4;padding:0 15px;color:#405776;text-wrap:balance}
+.cardFan{position:relative;isolation:isolate;overflow:hidden;touch-action:pan-y;user-select:none;height:calc(1.4 * var(--card) + 39px)}
+.cardFan .fanCard{
+ position:absolute;top:18px;left:50%;margin:0 0 0 calc(var(--card) * -.5);width:var(--card);
+ container-type:inline-size;aspect-ratio:5/7;padding:0;border:none;border-radius:6%;background:transparent;
+ transform:translate(calc(var(--offset) + var(--slide,0px)),var(--fall)) rotate(var(--lean)) scale(.84);
+ box-shadow:0 4px 12px #08173350;filter:brightness(.75);cursor:grab;-webkit-tap-highlight-color:transparent
+}
+.cardFan .fanCard.current{transform:translateX(var(--slide,0px));box-shadow:0 6px 16px #08173345;filter:none}
+.cardFan .fanCard:not(.current):hover{filter:brightness(.96)}
+.cardFan .fanCard.offstage{opacity:0;pointer-events:none}
+.fanNav,.fanFoot{display:flex;justify-content:center;align-items:center;gap:10px;padding:0 16px}
+.fanNav{margin-top:2px}
+.fanStrip{position:relative;overflow:auto;display:flex;gap:6px;padding:5px;scrollbar-width:none;overscroll-behavior:contain}
+.fanStrip button{flex:none;padding:0;width:35px;height:49px;border:0;background:#102139;border-radius:5px}
+.fanStrip img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.fanStrip [aria-pressed=true]{outline:3px solid #265e99;outline-offset:2px}
+.fanPrev,.fanNext{display:grid;place-items:center;padding:0;width:40px;height:40px;flex:none;border-radius:50%;border:1px solid #a2b4c7;background:white}
+.fanPrev svg{transform:rotate(180deg)}
+.fanNav button:disabled{opacity:.35;cursor:default}
+.fanFoot{margin-top:12px;gap:16px}
+.fanFoot span{font-size:13px;font-weight:600;color:#425b77;font-variant-numeric:tabular-nums;white-space:nowrap}
+#browseChoices,.fanConfirm{background:#163958;color:white;border:0;font-size:16px;font-weight:650;padding:12px 21px;border-radius:11px}
+#browseChoices:hover,.fanConfirm:hover{color:white;background:#265a8b}
+@media(max-width:540px){
+ .fanNav,.fanFoot{padding:0 9px;gap:8px}
+ .fanHint{font-size:13px}.fanConfirm{padding-inline:13px;font-size:15px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .cardFan:not(.sliding) .fanCard{transition:transform .27s cubic-bezier(.23,.74,.23,1),filter .22s,opacity .2s}
+}

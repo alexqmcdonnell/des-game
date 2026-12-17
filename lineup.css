@@ -78,7 +78,6 @@ body:has(.lineup) .spot strong{color:white}
 #modal .cardPoints{margin:12px auto 2px;color:#07574c;font-size:18px;font-weight:700}
 #modal .cardReason{font-weight:500;margin:2px auto 8px;color:#3b5754}
 
-.lineup .rolePicker img{width:32px;height:36px;border-radius:5px;object-fit:cover;object-position:50% 42%}
 .lineup .underAttack button{outline:3px solid #cb304c;outline-offset:3px}
 .lineup .position>span{pointer-events:none}
 .lineup .position.selected button{outline-color:#006557;background:#e4fff0}
@@ -89,9 +88,6 @@ body:has(.lineup) .spot strong{color:white}
 .lineup .hand:has(:nth-child(6)) .playing{width:min(142px,14%)}
 .lineup .hand .playing:hover{z-index:4}
 .lineup .hand .playing.held{box-shadow:0 0 0 5px #b2e6da}
-.lineup .rolePicker{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(45%,181px),1fr));width:100%;gap:6px}
-.lineup .rolePicker button{display:flex;align-items:center;gap:6px;padding:9px;text-align:left;font-size:14px}
-.rolePicker b{margin-left:auto;white-space:nowrap}
 #guessForm{display:flex;gap:8px}
 #guessForm input{width:85px;font-size:20px}
 #lockMix{font-weight:650}
@@ -100,7 +96,6 @@ body:has(.lineup) .spot strong{color:white}
  .lineup .hand{gap:9px}
  .lineup .hand .playing,.lineup .hand:has(:nth-child(6)) .playing{width:30%}
  .lineup .hand:has(:nth-child(4)) .playing{width:22%}
- .lineup .rolePicker button{font-size:12px;padding:7px}
 }
 .lineup .formation.public .position .playing{width:100%;height:auto;margin:0}
 .lineup .hand .playing{max-width:166px}

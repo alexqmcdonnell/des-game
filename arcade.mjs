@@ -1,3 +1,4 @@
+import {browseCards} from './fan.mjs?v=25'
 import {showCount} from './count-show.mjs?v=24'
 import {scoringExample} from './learn.mjs?v=23'
 import {specialDecision} from './decisions.mjs?v=23'
@@ -7,7 +8,7 @@ import {finalTable} from './final.mjs?v=24'
 import {drawGroups,animateTable,dealOpening,fanHand,slideSwap,handPositions} from './table-motion.mjs?v=24'
 import {installDrag} from './drag.mjs?v=24'
 import {dreamFace,dreamArt} from './dream-face.mjs?v=24'
-import {audioControls} from './sound.mjs?v=24'
+import {audioControls} from './sound.mjs?v=25'
 import {updateTurn} from './turn.mjs?v=24'
 import {guide} from './guide.mjs?v=24'
 import {intro} from './intro.mjs?v=24'
@@ -157,7 +158,9 @@ function launch(M){
   const ticket=epoch
   const arriving=v.question&&(!state?.question||state.round!==v.round||state.turn!==v.turn)
   function announce(){
-   if(showingIntro||!sound)return
+   if(showingIntro)return
+   if(key==='lineup'&&$('#browseChoices')&&!modal.open)showFan(v.question)
+   if(!sound)return
    if(v.winners.length)sound.play(v.winners.includes(me)?'win':'finish')
    else if(arriving)sound.play($('.cue').dataset.signal==='move'?'respond':'turn')
   }
@@ -477,6 +480,11 @@ function launch(M){
     (placing||p.c===8?'':room?'<p>A Defender from hand could block here.</p>':'<p>No room for Defender. This attack can’t be blocked.</p>')+button({label:confirm},k),'act')
   modal.classList.toggle('danger',!incoming&&!steal)
  }
+ const fanIndex=new WeakMap()
+ function showFan(p){
+  browseCards({p,trash:g.trash,cards:M.cards,who,modal,open,sound,initial:fanIndex.get(p)??0,
+   remember:p?i=>fanIndex.set(p,i):null})
+ }
  function decision(p){
   if(!p)return ''
   const opts=p.options
@@ -488,7 +496,7 @@ function launch(M){
    }
    if(p.type==='guess'||p.type==='rps')return specialDecision({...p,rivals:players-1},who)
    if(['request','inspect','recover'].includes(p.type)){
-    return '<div class="rolePicker">'+opts.map((o,k)=>'<button data-choice="'+k+'"><img src="'+dreamArt(o.id)+'" alt="">'+'<span>'+o.card.name+'</span><b>'+o.card.stars+' ★</b></button>').join('')+'</div>'
+    return '<button id="browseChoices">'+(p.type==='request'?'Choose a Des':p.type==='recover'?'Browse discard pile':'View '+whose(p.j)+' hand')+'</button>'
    }
    if(p.type==='target'||p.type==='place')return ''
    if(p.type==='block'){
@@ -602,9 +610,8 @@ function launch(M){
   if($('#undoMix'))$('#undoMix').onclick=()=>{mix=M.clone(my.slots);swapFrom=null;finalPair=null;render()}
   if($('#guessForm'))$('#guessForm').onsubmit=e=>{e.preventDefault();submit($('#guessForm input').valueAsNumber)}
   if($('#changeDes'))$('#changeDes').onclick=()=>{if(!cancelReveal)advance(-1)}
-  if($('#deckView'))$('#deckView').onclick=()=>{
-   open('Discard pile',stack(g.trash.slice().reverse().map(id=>M.cards[id]),'gallery')||'No discards yet.')
-  }
+  $('#browseChoices')?.addEventListener('click',()=>{if(!cancelReveal)showFan(p)})
+  $('#deckView')?.addEventListener('click',()=>{if(!cancelReveal)showFan(p?.type==='recover'?p:null)})
   $('#scoring')?.addEventListener('change',e=>{live=e.target.value==='live';render();schedule()})
   $('#speed')?.addEventListener('change',e=>{speed=e.target.value;if(key==='lineup')try{localStorage.setItem('des.pace',speed)}catch{}render();schedule()})
   $('#step')?.addEventListener('click',botStep)
@@ -646,13 +653,6 @@ function launch(M){
    const s=+swap.dataset.mix
    swapSpot(s)
    if(e.detail===0)(finalPair?$('#lockMix'):$('[data-mix="'+s+'"] button'))?.focus({preventScroll:true})
-   return
-  }
-  if(b.dataset.choice!=null){
-   const k=+b.dataset.choice,p=state.question,o=p.options[k]
-   const verb={recover:'Recover ',inspect:'Take ',request:'Ask for '}[p.type]
-   const note=p.type==='request'?'If they have it, you get it in hand.':'Play it later to use its power.'
-   open(verb+o.card.name+'?', '<div class="transferCards">'+transfer(o.card,'Your hand','take')+'</div><p>'+note+'</p>'+button({label:verb+o.card.name},k),'act')
    return
   }
   if(b.dataset.ref!=null)inspect(refs[b.dataset.ref],+b.dataset.hand,b)
