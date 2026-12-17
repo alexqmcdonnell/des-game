@@ -4,10 +4,10 @@
 
 ## Start a game
 
-1. **Host** — Choose **Host a table**, enter a nickname and tap **Create table**. Tap **Copy link** and send it privately to your friends, or choose **Show QR code** for players nearby.
+1. **Host** — Choose **Host a table**, enter a nickname and tap **Create table**. Tap **Copy link** and send it privately to your friends, or choose **QR code** for players nearby.
 2. **Guests** — Open the invite or scan the QR code, enter a nickname and tap **Join table**. If you only have the ten-character code, choose **Join a table** in the lobby and enter it there.
 3. **Deal** — Anyone with the invite link or code can join a waiting table. Check the names and remove unexpected guests before tapping **Deal the cards**. That locks the seats.
-4. **Play** — Drag a Des into place or tap a card and an empty spot. Watch for reactions between turns. After scoring, the host can open **Table** and choose **Deal again**. The opening player rotates.
+4. **Play** — Drag a Des from your hand onto your team. To look first, tap a card, then tap **Play** and choose a spot. You can also drag from the close-up or tap **×** to cancel. Watch for reactions between turns. After scoring, the host can open **Table** and choose **Deal again**. The opening player rotates.
 
 ## Get back to your seat
 
