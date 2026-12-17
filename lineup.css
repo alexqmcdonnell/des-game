@@ -16,8 +16,8 @@
 .fullArt:after{z-index:-1;background:linear-gradient(180deg,#071423e8,#07142381 11%,transparent 23%,transparent 62%,#0714236b)}
 .fullArt .topline{position:absolute;inset:6.8cqw 6.9cqw auto 7.1cqw;text-shadow:0 .65cqw .55cqw #051422de;height:12cqw;display:flex;align-items:center;justify-content:space-between}
 .fullArt .topline i{display:none}
-.fullArt .topline span{-webkit-text-stroke:1.12cqw #071524;paint-order:stroke fill;font:10.1cqw/1 Bungee,Impact,sans-serif;letter-spacing:-.13cqw;white-space:nowrap;transform-origin:left center;flex:none}
-.fullArt .topline small{font:inherit;letter-spacing:inherit}
+.fullArt .topline span{color:#fff;-webkit-text-stroke:1.12cqw #071524;paint-order:stroke fill;font:10.1cqw/1 Bungee,Impact,sans-serif;letter-spacing:-.13cqw;white-space:nowrap;transform-origin:left center;flex:none}
+.fullArt .topline small{color:inherit;text-shadow:inherit;font:inherit;letter-spacing:inherit}
 .fullArt .topline b{-webkit-text-stroke:1cqw #071524;paint-order:stroke fill;font:10.1cqw/1 Bungee,Impact,sans-serif;font-variant-numeric:tabular-nums;
  display:flex;align-items:center;justify-content:center;gap:.8cqw;color:white;flex:none;margin-left:auto}
 .fullArt .topline b svg{filter:drop-shadow(0 .55cqw .45cqw #081523);width:8.2cqw;height:8.2cqw;flex:none}

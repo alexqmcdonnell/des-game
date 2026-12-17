@@ -3,7 +3,7 @@
 .spotlight .spot{position:relative;display:grid;justify-items:center;gap:15px;background:none;border:none;padding:10px;max-width:98vw;outline:none;filter:none}
 .spot>b{font:clamp(27px,4vw,50px)/1 comic;letter-spacing:1px;color:#ffda45;text-shadow:3px 4px #070c21}
 .spot strong{font:clamp(19px,2.2vw,27px)/1.1 bar;color:#fff6dc;text-wrap:balance;max-width:600px}
-.spot small{color:#cbdeed;text-transform:uppercase;font-size:13px;letter-spacing:1.6px}
+.spot>small{color:#cbdeed;text-transform:uppercase;font-size:13px;letter-spacing:1.6px}
 .focusCards{display:flex;justify-content:center;gap:10px;filter:drop-shadow(0 12px 14px #04081899)}
 .focusCards>img,.focusCards>.zoom{width:min(39vh,64vw);aspect-ratio:5/7;border-radius:5%;margin:0}
 .focusCards:has(>:nth-child(2))>*{width:min(28vw,27vh)}
@@ -28,9 +28,9 @@
 .spotlight,.spotlight.good{background:#102626bc;backdrop-filter:blur(6px)}
 .spotlight:before{display:none}
 .spotlight .spot{box-shadow:none}
-.spot>b,.spot strong,.spot small,.danger .spot>b{font:600 clamp(21px,3vw,32px)/1.2 system-ui;letter-spacing:-.02em;color:#fff;text-shadow:none;text-transform:none;transform:none}
+.spot>b,.spot strong,.spot>small,.danger .spot>b{font:600 clamp(21px,3vw,32px)/1.2 system-ui;letter-spacing:-.02em;color:#fff;text-shadow:none;text-transform:none;transform:none}
 .spot strong{font-size:clamp(16px,2vw,21px);font-weight:450}
-.spot small{font-size:14px;font-weight:400;color:#dae8e6}
+.spot>small{font-size:14px;font-weight:400;color:#dae8e6}
 #modal.danger{border:none;background:white}
 #modal.danger h2,.discarding .cue h2{color:#ad1c2b}
 .discarding .cue{background:#ffefe9;border:1px solid #efc7bb;border-radius:12px;padding:10px}
