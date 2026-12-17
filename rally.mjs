@@ -1,4 +1,4 @@
-import {throwGlyph} from './decisions.mjs?v=38'
+import {throwGlyph} from './decisions.mjs?v=39.1'
 import {dreamArt} from './dream-face.mjs?v=35'
 
 const signs=['Rock','Paper','Scissors']

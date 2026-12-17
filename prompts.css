@@ -36,8 +36,6 @@
  #board .personal:has(.chooseHand) .selectable{animation:decisionIn .25s ease-out}
  @keyframes decisionIn{from{opacity:.6;translate:0 4px}}
 }
-#board.lineup .personal .cue.abilityPrompt .skipTrade{background:white;color:#11263f;border:1px solid #a7bbcf;font:650 14px/1 system-ui;min-height:38px;box-shadow:none}
-#board.lineup .personal .cue.abilityPrompt .skipTrade:hover{background:#11263f;color:white}
 #board.lineup .personal .cue.abilityPrompt[data-signal=move] .turnTag:before{color:currentColor}
 #board.lineup .personal .options{scroll-margin-block-end:10px}
 #board.lineup .handarea{scroll-margin-block-end:10px}

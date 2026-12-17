@@ -69,7 +69,7 @@ function trade(p){
   const selecting=p.type==='tradeOut'
   const step=selecting?'Offer a card from hand':'Choose a rival teammate'
   const result=selecting?'Your offer joins their team.':'Their Des goes into your hand.'
-  const control=selecting?'data-action="'+p.options.findIndex(o=>o.pass)+'"':'id="changeOffer"'
+  const control=selecting?'class="skipAction" data-skip="'+p.options.findIndex(o=>o.pass)+'"':'id="changeOffer"'
   return `<div class="tradeChoice">
     <div>${selecting?glyph('swap'):portrait(p.gift)}<span><b>${step}</b><small>${result}</small></span></div>
     <button type="button" ${control}>${selecting?'Skip trade':'Change offer'}</button>

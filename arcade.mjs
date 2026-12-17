@@ -15,7 +15,7 @@ import {icon} from './icons.mjs?v=32'
 import {browseCards} from './fan.mjs?v=37'
 import {showCount} from './count-show.mjs?v=35'
 import {scoringExample} from './learn.mjs?v=32'
-import {specialDecision} from './decisions.mjs?v=38'
+import {specialDecision} from './decisions.mjs?v=39.1'
 import {feedLine} from './feed.mjs?v=32'
 import {installReading,readCard} from './longpress.mjs?v=39'
 import {finalTable,teamOrigins,slideTeam} from './final.mjs?v=39'
@@ -500,6 +500,21 @@ function launch(M){
   return `<button data-action="${i}" class="action"><span><b>${t&&!alias(o.label).includes(t)?t+' · ':''}${txt(o.label)}</b>${o.desc?'<small>'+txt(o.desc)+'</small>':''}</span></button>`
  }
 
+ // Skipping a card's power is never a primary choice. It is a quiet grey
+ // button that asks for confirmation before anything is submitted.
+ function skip(k,label){
+  return k<0?'':'<button type="button" class="skipAction" data-skip="'+k+'">'+esc(label)+'</button>'
+ }
+ const skipCopy={
+  'Skip trade':['Skip DJ’s trade?','Your Remix stays. You won’t trade a card with a rival this turn.'],
+  'Skip extra play':['Skip the extra play?','Disney’s FastPass ends. You won’t play another Des or draw 1.']
+ }
+ function confirmSkip(k){
+  const label=state.question?.options[k]?.label??'Skip'
+  const [title,body]=skipCopy[label]??[label+'?','This power ends without its effect.']
+  open(title,'<p>'+esc(body)+'</p><div class="skipConfirm"><button type="button" class="gold" id="skipBack">Go back</button><button type="button" class="skipAction" data-action="'+k+'">Yes, '+esc(label.toLowerCase())+'</button></div>','act')
+ }
+
  const ids=row=>Object.assign(row.map(x=>x?.id??null),{spots:M.layout(row)})
  const total=row=>M.score(ids(row))
  function cardMath(row,s){
@@ -738,7 +753,7 @@ function launch(M){
   if(tailored)return tailored
   {
    if(p.type==='target'&&p.trade)return '<button id="changeOffer">Change offer</button>'
-   if(p.type==='tradeOut')return button({label:'Skip trade'},opts.findIndex(o=>o.pass))
+   if(p.type==='tradeOut')return skip(opts.findIndex(o=>o.pass),'Skip trade')
    if(p.type==='recoverTo')return button({label:'Take into hand'},opts.findIndex(o=>o.hand===true))
    if(p.type==='offer'||p.type==='rival')return ''
    if(p.type==='trim'||p.type==='play'&&!p.extra)return ''
@@ -761,7 +776,7 @@ function launch(M){
     return detail+button({label:'Let it through',desc:opts[k].desc},k)
    }
   }
-  return opts.map((o,i)=>Number.isInteger(o.hand)?'':button(o,i)).join('')
+  return opts.map((o,i)=>Number.isInteger(o.hand)?'':o.pass&&p.type==='play'&&p.extra?skip(i,o.label):button(o,i)).join('')
  }
  function player(i){
   const p=state.players[i],active=state.active===i
@@ -870,7 +885,7 @@ function launch(M){
    <div class="lineupHome"><div class="myrow"><h3>Your team <small>${my.slots.filter(Boolean).length}/6</small> ${scoreButton(0)}</h3><span>${mix&&live&&!finale?'Score after Remix':''}</span></div>${team(0)}</div>
    </div>
   <div class="cue ${p||won?'yours':''}">${watch||'<h2>'+title+'</h2>'}${won||hint?'<span>'+(won?'Every team has six full spots.':hint)+'</span>':''}
-  ${p?.type==='tradeOut'?'<button class="skipTrade" data-action="'+opts.findIndex(o=>o.pass)+'">Skip trade</button>':''}
+  ${p?.type==='tradeOut'?skip(opts.findIndex(o=>o.pass),'Skip trade'):''}
   ${finalControls(p)}
   ${pass>=0?'<button id="passTurn" data-action="'+pass+'">Pass</button>':''}
   ${p?.type==='place'?'<button title="Change card" aria-label="Change card" id="changeDes">Change card</button>':''}
@@ -1014,6 +1029,8 @@ function launch(M){
    return
   }
   if(b.matches('.close'))modal.close()
+  if(b.id==='skipBack'){modal.close();return}
+  if(b.dataset.skip!=null){if(!cancelReveal&&!sent&&!showingIntro)confirmSkip(+b.dataset.skip);return}
   if(b.dataset.points!=null){
    const i=+b.dataset.points
    open(i?who(i)+'’s score':'Your score',breakdown(state.players[i].slots))

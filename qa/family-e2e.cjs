@@ -154,7 +154,13 @@ async function test(browser,scenario){
    switch(phase){
     case 'play':
      if(state.pass)await hit('#passTurn')
-     else if(!state.hand)await hit('.options [data-action]')
+     else if(!state.hand){
+      // Skipping a power is a grey button that always asks first.
+      if(await loc('.options .skipAction[data-skip]').count()){
+       await hit('.options .skipAction[data-skip]')
+       await hit('#modal[open] .skipConfirm [data-action]')
+      }else await hit('.options [data-action]')
+     }
      else{
       await hit('.hand .selectable')
       if(!keyboard)await hit('dialog[open][data-kind=read] [data-play-card]')
@@ -182,6 +188,15 @@ async function test(browser,scenario){
     case 'block':await hit('[data-pick] button.vacant');break
     case 'remix':await hit('#lockMix');break
     case 'tradeOut':
+     if(events.tradeOut===1){
+      await hit('.skipAction[data-skip]')
+      assert.match(await loc('#modal[open]').getAttribute('aria-label'),/^Skip /)
+      if(process.env.SHOTS)await page.screenshot({path:path.join(out,tag+'-skip-confirm.png')})
+      await hit('#skipBack')
+      assert.equal(await loc('#modal[open]').count(),0)
+      if(process.env.SHOTS)await page.screenshot({path:path.join(out,tag+'-skip-button.png')})
+     }
+     await hit('.hand .selectable');break
     case 'gift':
     case 'trim':
     case 'offer':await hit('.hand .selectable');break
