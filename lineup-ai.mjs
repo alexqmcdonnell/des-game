@@ -4,6 +4,13 @@ const slots=[0,1,2,3,4,5]
 // Duel Rally preferences, measured in bot rating points only (RALLY.md).
 // A stronger tactical play can still win, and printed scores never change.
 const duelRepeatCost=1.5,duelPrizeCost=1
+// At larger tables, favor fresh opponents after an actual Rally. A blocked
+// challenge never starts the clock. These preferences never limit legal moves.
+function replaying(g,i,j){
+ const n=g.seats?.length||g.rows.length
+ const now=(g.round-1)*n+(g.turn-g.first+n)%n
+ return g.log.some(({rally})=>rally&&now-rally.at<=n&&rally.pair.includes(i)&&rally.pair.includes(j))
+}
 function recentPickle(log,i){
  const played=e=>e.count===1&&e.placed!=null
  return log.find(played)?.placed===8||log.find(e=>e.i===i&&played(e))?.placed===8
@@ -90,7 +97,7 @@ function power(id){
 }
 const raid=id=>id===10||id===11||id===12
 const steals=id=>id===8||id===12
-export function bot(g,q,style='balanced'){
+export function bot(g,q,style='balanced',policy=2){
  const {i,options}=q
  if(options.length<2)return 0
  if(q.type==='finalSwap'){
@@ -237,7 +244,8 @@ export function bot(g,q,style='balanced'){
   const j=o.target
   if(q.c===8){
    const prizes=exposedSlots(g.rows[j]).map(s=>threat(j,s))
-   return prizes.length?Math.max(...prizes):-100
+   const rematch=policy>=2&&rivals.length>1&&replaying(g,i,j)
+   return prizes.length?Math.max(...prizes)-(rematch?3.5:0):-100
   }
   const known=knownCard(g,j)
   return estimate(g,j)+total(j)*.15+(known!=null?want(known):0)
@@ -357,10 +365,11 @@ export function bot(g,q,style='balanced'){
    if(o.pass&&!q.extra)return score(r)+ahead*nextGain(r,hand)+(remaining?cover(r):0)+.05
    if(o.pass)return score(r)+(allFull?(total(i)>lead?100:total(i)===lead?35:-60):0)+.05
    if(!ratings.has(o.id))ratings.set(o.id,Math.max(...places(r,o.id,g.closing).map(s=>place(o.id,s))))
-   // Avoid a repeat when either the last table play or our last play
-   // was Pickle. Score-only closing turns cannot trigger a Rally.
-   const repeat=o.id===8&&!g.closing&&rivals.length===1&&recentPickle(g.log,i)
-   return ratings.get(o.id)-(repeat?duelRepeatCost:0)
+   // In a duel also remember our own last play. At a larger table
+   // use only the last card played by anyone, then spread the targets.
+   const repeat=o.id===8&&!g.closing&&(rivals.length===1?recentPickle(g.log,i):
+    policy>=2&&g.log.find(e=>e.count===1&&e.placed!=null)?.placed===8)
+   return ratings.get(o.id)-(repeat?(policy>=2?3.5:duelRepeatCost):0)
   })
  }
  return 0
@@ -499,7 +508,10 @@ export function speech(g,q,index){
  if(q.type==='request')return 'I’ll ask '+rivalName(q.j)+' for '+role(id)+'.'
  if(q.type==='inspect')return 'I’ll take the best fit for my lineup.'
  if(q.type==='recover')return 'I’ll bring back '+role(id)+' from the discards.'
- if(q.type==='recoverTo')return o.hand?'I’ll save '+role(id)+' in my hand.':'I’ll fill a gap with '+role(id)+' for the stars.'
+ if(q.type==='recoverTo'){
+  if(o.hand)return 'I’ll save '+role(id)+' in my hand.'
+  return pairing(put(r,o.slot,id),o.slot)||'I’ll fill a gap with '+role(id)+' for the stars.'
+ }
  if(q.type==='gift'){
   const team=g.rows[q.j],after=put(team,q.slot,id)
   const before=bonuses(team),now=bonuses(after)

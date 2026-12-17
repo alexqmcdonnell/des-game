@@ -36,7 +36,7 @@ test('only a committed human play saves, and a new welcome deal leaves it alone'
  s.advance(0)
  const saved=JSON.parse(storage.raw)
  assert.deepEqual(saved.moves,[0,-1,0,0])
- assert.deepEqual(Object.keys(saved).sort(),['check','first','moves','players','seed','six','time','v'])
+ assert.deepEqual(Object.keys(saved).sort(),['check','first','moves','players','policy','seed','six','time','v'])
  newGame(M,{players:6})
  assert.equal(resumeGame(M,{players:6}),null)
  assert.equal(resumeGame(M,{six:true}),null)
@@ -275,5 +275,25 @@ test('masked planning replays the simulation policy with identical draws, moves 
    expected.advance(idx)
   }
   assert.deepEqual(snapshot(actual),snapshot(expected))
+ }
+})
+
+test('mixed tables keep priorities across refreshes and re-deals without changing the shuffle',t=>{
+ memory(t)
+ for(const players of [2,4,6]){
+  const seed=35
+  const mixed=newGame(M,{players,seed,mixed:true})
+  const standard=newGame(M,{players,seed})
+  assert.deepEqual(mixed.g.deck,standard.g.deck)
+  assert.deepEqual(mixed.g.hands,standard.g.hands)
+  assert.deepEqual(mixed.g.styles,[null,'attack','rush','engine','attack','rush'].slice(0,players))
+  let turns=0
+  while(mixed.q&&turns<3){
+   if(!mixed.q.i&&mixed.q.type==='play')turns++
+   mixed.advance(mixed.q.i?mixed.pending:0)
+  }
+  const saved=resumeGame(M,{players})
+  assert.deepEqual(snapshot(saved),snapshot(mixed))
+  assert.equal(saved.lastStart,mixed.lastStart)
  }
 })

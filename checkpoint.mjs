@@ -1,3 +1,4 @@
+import {historyRecorder} from './match-history.mjs?v=31.4'
 // One local table. Bump VERSION if a rule, bot, option ordering or RNG change
 // would give an old sequence of choices a different meaning.
 const VERSION=1, KEY='des.lineup.resume.v'+VERSION
@@ -56,6 +57,7 @@ function botView(g,i){
    event.placed=e.placed
    event.count=1
   }
+  if(e.rally)event.rally={at:e.rally.at,pair:e.rally.pair.slice()}
   if(e.audit){
    const {rivals,actual}=e.audit
    event.audit={rivals:rivals.slice(),actual:actual.slice()}
@@ -66,12 +68,12 @@ function botView(g,i){
   hands:seats.map(j=>i===j?g.hands[j].slice():null)}
 }
 
-function plan(M,g,q){
+function plan(M,g,q,policy){
  if(!q||q.i===0)return
  // Planning a bot consumes randomness even if the app closes before its
  // move. Rebuild the same pending choice and public quote exactly once.
  const view=botView(g,q.i)
- const pending=M.bot(view,q)
+ const pending=M.bot(view,q,g.styles?.[q.i]||'balanced',policy)
  // Passing with a Defender is private. Do not ask for dialogue, append a
  // quote, or expose a waiting bot turn that would give its hand away.
  if(hiddenPass(q,pending))return pending
@@ -86,15 +88,21 @@ function plan(M,g,q){
 }
 
 function table(M,config,saved=null){
- const {seed,first,players,six}=config
+ // Preserve the policy of pre-upgrade saves. Their checksums depend on
+ // the same opponent making the same move on every step of the replay.
+ const {seed,first,players,six,mixed=false,policy=1}=config
  const g=M.create(random(seed),first,players)
  g.starter=first
+ // Assign styles without drawing from the game RNG. Rebuilding the same
+ // mixed table restores both the seats and their exact decision sequence.
+ if(mixed)g.styles=g.seats.map(i=>i?['rush','engine','attack'][(seed+i-1)%3]:null)
  g.lines=Array(players).fill('')
  if(six)g.handLimit=6
  const stream=M.play(g),moves=[]
  let played=false
- const session={g,dealt:g.hands[0].length,q:stream.next().value,advance}
- session.pending=plan(M,g,session.q)
+ const history=historyRecorder()
+ const session={g,frames:history.frames,lastStart:0,dealt:g.hands[0].length,q:stream.next().value,advance}
+ session.pending=plan(M,g,session.q,policy)
 
  function step(index){
   const {q,pending}=session
@@ -104,10 +112,16 @@ function table(M,config,saved=null){
    throw new RangeError('Move does not match this turn')
   if(q.i===0&&!cancel&&(q.type==='place'||q.type==='block'&&q.options[index].block==='place'))played=true
   const before=g.log.length
+  // An ordinary commitment starts a fresh recap. Reconstruct the same
+  // boundary during replay without storing identities or logs.
+  if(!q.i&&!q.extra&&!cancel&&(q.type==='place'||q.type==='play'&&q.options[index].pass))
+   session.lastStart=before
+  const {turn,round}=g
   const next=stream.next(index)
+  history.step(g,turn,round,q.type==='finalSwap',next.value,cancel)
   const events=g.log.length-before
   session.q=next.done?null:next.value
-  session.pending=plan(M,g,session.q)
+  session.pending=plan(M,g,session.q,policy)
   if(moves.length<=MAX_MOVES)moves.push(index)
   return events
  }
@@ -120,7 +134,7 @@ function table(M,config,saved=null){
   if(!session.q||moves.length>MAX_MOVES){
    if(saved)release(saved)
   }else if(played){
-   const data={v:VERSION,time:Date.now(),seed,players,first,six,moves}
+   const data={v:VERSION,time:Date.now(),seed,players,first,six,moves,...(mixed?{mixed:true}:{}),...(policy===2?{policy}:{})}
    try{
     if(!saved||localStorage.getItem(KEY)===saved){
      const raw=JSON.stringify({...data,check:checksum(data,session)})
@@ -142,8 +156,8 @@ function table(M,config,saved=null){
 
 // Creating a welcome-screen deal leaves the old save alone. The caller
 // clears it on a deliberate new deal, or continues the existing session.
-export function newGame(M,{players=4,first=0,six=false,seed=Math.floor(Math.random()*4294967296)}={}){
- return table(M,{players,first,six,seed})
+export function newGame(M,{players=4,first=0,six=false,mixed=false,seed=Math.floor(Math.random()*4294967296)}={}){
+ return table(M,{players,first,six,seed,mixed,policy:2})
 }
 
 export function resumeGame(M,{players,six=false}={}){
@@ -157,8 +171,8 @@ export function resumeGame(M,{players,six=false}={}){
   const age=Date.now()-data.time
   if(data.v!==VERSION||!integer(age,0,WEEK)||!Number.isSafeInteger(data.time)||
      !integer(data.seed,0,0xffffffff)||!integer(data.players,2,6)||
-     !integer(data.first,0,data.players-1)||typeof data.six!=='boolean'||
-     !integer(data.check,0,0xffffffff)||!Array.isArray(data.moves)||
+     !integer(data.first,0,data.players-1)||typeof data.six!=='boolean'||(data.mixed!=null&&data.mixed!==true)||
+     (data.policy!==undefined&&data.policy!==2)||!integer(data.check,0,0xffffffff)||!Array.isArray(data.moves)||
      !integer(data.moves.length,1,MAX_MOVES))throw new Error('Invalid save')
   // An explicit URL for a different mode should not erase a valid save.
   if(data.six!==six||(players!=null&&players!==data.players))return null

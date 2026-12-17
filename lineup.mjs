@@ -190,7 +190,8 @@ export function* play(g){
    log(i,'threw '+options[a].label+' against '+owner(j)+' '+options[b].label+'. '+(victor==null?'Tie.':names[[i,j][victor]]+' won the point.')+' '+(j===0?wins.slice().reverse():wins).join('–')+'.')
   }
   const winner=wins[0]===2?i:j
-  log(winner,'won the Rally.')
+  const at=(g.round-1)*seats.length+(g.turn-g.first+seats.length)%seats.length
+  log(winner,'won the Rally.',undefined,0,{rally:{at,pair:[i,j]}})
   yield* raid(winner,8,winner===i?j:i)
  }
  function* handPower(i,c){
