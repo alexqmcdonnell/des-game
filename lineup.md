@@ -140,7 +140,7 @@ For example, with four cards in hand after your opening draw, play Disney and th
 | Bartender | 4 | 2 | On the House | Choose a rival teammate to discard, then choose a replacement from your hand. If unblocked, discard the target, then place the gift in that spot. The gift scores normally without using its power. |
 | Pickle | 6 | 3 | Rally | Challenge a rival to rock, paper, scissors. The winner chooses one Des from the loser’s team to take into hand. |
 | Spreadsheet | 2 | 1 | Audit | Guess each rival’s hand size. For each correct guess, steal 1 Des from their team into your hand. |
-| Defender | 7 | 0 | Maximum Security | When attacked, play Defender in an empty spot to block the attack. He then protects adjacent teammates, except other Defenders. |
+| Defender | 7 | 0 | Maximum Security | When attacked, play into an empty spot to block. Adjacent teammates are now protected. |
 
 **Dinner.** Ask someone with at least one card in hand. Name the Des you want. Unless they block, you get one card even if you guessed wrong.
 

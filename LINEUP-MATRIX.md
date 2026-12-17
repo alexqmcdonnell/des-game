@@ -96,7 +96,7 @@ These ceilings measure scoring potential only. Getting these exact cards while r
 | Cos | Costco | 3 | 1 | Buy in Bulk | Draw 2 cards. |
 | Dis | Disney | 5 | 2 | FastPass | Play another Des, then draw 1 card. Once per turn. |
 | Ref | Ref | 4 | 1 | Official Ruling | Double ★ for adjacent Pickle, Skipper, and Jockey.<br><small>(Apply multiplication last.)</small> |
-| Def | Defender | 7 | 0 | Maximum Security | When attacked, play Defender in an empty spot to block the attack. He then protects adjacent teammates, except other Defenders. |
+| Def | Defender | 7 | 0 | Maximum Security | When attacked, play into an empty spot to block. Adjacent teammates are now protected. |
 | Joc | Jockey | 5 | 0 | Photo Finish | +1★ per neighbor. |
 | Con | Contractor | 5 | 1 | Home Inspection | See a rival’s full hand. Take 1 card. |
 | Pic | Pickle | 6 | 3 | Rally | Challenge a rival to rock, paper, scissors. Winner steals 1 card from loser’s team. Best 2 out of 3. |
