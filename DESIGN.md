@@ -33,7 +33,7 @@ Each common has nine copies, each uncommon five and each rare three. That makes 
 | DJ | 9 | Remix | Discard your remaining hand. Draw five. |
 | Costco | 9 | Buy in Bulk | Draw three. |
 | Jockey | 9 | Photo Finish | Reveal the top card and take it into hand. If it’s common, draw two more. |
-| Dinner | 9 | Anything Gluten-Free? | Draw two, or four if your team was empty immediately before this play. |
+| Dinner | 9 | Gluten-free Menu | Draw two, or four if your team was empty immediately before this play. |
 | Doctor | 5 | Resuscitate | Take any one discard into hand. If the pile is empty, draw two. |
 | Officer | 5 | Security System | Block the next attack on you. Turn Officer sideways when used. He still counts. |
 | Home Inspector | 5 | Just a Quick Look | Privately inspect one rival’s whole hand and take one card. They draw a replacement. |

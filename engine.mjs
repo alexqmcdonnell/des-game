@@ -13,7 +13,7 @@ export const cards=[
  ['Bartender',1,'Reveal 3 cards. Choose a rival to keep 1. Keep 2 and draw 1.']
 ].map(([name,tier,text],id)=>({name:name+' Des',tier,text,id,count:[9,5,3][tier],rarity:['Common','Uncommon','Rare'][tier]}))
 export const seats=[0,1,2,3], names=['You','Ruby','Miles','Vera']
-const powers=['Resuscitate','Remix','Buy in Bulk','FastPass','Flag on the Play','Security System','Photo Finish','Just a Quick Look','Kitchen Violation','Anything Gluten-Free?','Takeout','Soft Drink Special']
+const powers=['Resuscitate','Remix','Buy in Bulk','FastPass','Flag on the Play','Security System','Photo Finish','Just a Quick Look','Kitchen Violation','Gluten-free Menu','Takeout','Soft Drink Special']
 cards.forEach((card,i)=>card.power=powers[i])
 const unique=a=>[...new Set(a)],remove=(a,c)=>a.splice(a.indexOf(c),1)[0]
 export function create(rand=Math.random){
