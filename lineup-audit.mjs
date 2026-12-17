@@ -1,6 +1,6 @@
 // Score alternative guesses on exactly the same Audits, without influencing play.
 import assert from 'node:assert/strict'
-import {create,play,bot,cards} from './lineup.mjs?v=22'
+import {create,play,bot,cards} from './lineup.mjs?v=23'
 
 // Optional arguments are game count followed by player count.
 const players=Number(process.argv[3]??4)
@@ -50,6 +50,13 @@ for(let k=0;k<games;k++){
 }
 console.log({games,players,deckSize:cards.reduce((n,c)=>n+c.count,0)})
 for(const [rounds,s] of Object.entries(groups)){
- const percent=h=>s.audits?+(100*h[players-1]/s.audits).toFixed(2):null
- console.log(JSON.stringify({rounds,...s,unlockPct:[s.alwaysThree,s.balanced,s.fullMemory].map(percent)}))
+ // Histograms count correct rivals. unlockPct retains its historical
+ // meaning of a perfect Audit. A correct guess can hit an empty team.
+ const pct=x=>s.audits?+(100*x/s.audits).toFixed(2):null
+ const policies=[s.alwaysThree,s.balanced,s.fullMemory]
+ for(const hist of policies)assert.equal(hist.reduce((a,b)=>a+b,0),s.audits)
+ const perfectPct=policies.map(hist=>pct(hist[players-1]))
+ const anyCorrectPct=policies.map(hist=>pct(s.audits-hist[0]))
+ const correctPct=policies.map(hist=>pct(hist.reduce((total,n,k)=>total+n*k,0)/(players-1)))
+ console.log(JSON.stringify({rounds,...s,unlockPct:perfectPct,perfectPct,anyCorrectPct,correctPct}))
 }

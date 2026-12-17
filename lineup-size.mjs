@@ -3,8 +3,8 @@
 // Each limit replays the same seeds, opening leader and clockwise mix of styles.
 // A complete 288-game block balances seats, pairings and styles at 2, 4 and 6 players.
 import assert from 'node:assert/strict'
-import {create,play,bot,score} from './lineup.mjs?v=22'
-import {cards,unwrap,stackSize} from './lineup-cards.mjs?v=22'
+import {create,play,bot,score} from './lineup.mjs?v=23'
+import {cards,unwrap,stackSize} from './lineup-cards.mjs?v=23'
 
 const [count='288',sizes='2,4,6',limits='unlimited,6',mode='mixed']=process.argv.slice(2)
 const games=Number(count)
@@ -51,6 +51,7 @@ function simulate(n,limit){
  assert(['unlimited','6'].includes(limit))
  const position=Array(n).fill(0),lengths=[],styles={}
  let attacks=0,blocks=0,blockOffers=0,guesses=0,audits=0,hits=0,auditTargets=0,auditBlocks=0
+ let anyCorrect=0,correctGuesses=0,emptyMatches=0
  let closures=0,closingTurns=0,empty=0,left=0,trim=0,borrow=0,passes=0
  let stackGames=0,finalStacks=0,tallest=0,ties=0,winning=0,team=0
  for(let k=0;k<games;k++){
@@ -60,6 +61,7 @@ function simulate(n,limit){
   const {seats}=g,policy=assignments(k,n)
   assert.equal(g.deck.length,sum(copies)-3*n)
   assert(g.hands.every(h=>h.length===3))
+  let pending=[]
   let turns=0,maxStack=0,closingGaps=null
   const iter=play(g)
   for(let step=iter.next();!step.done;){
@@ -82,7 +84,11 @@ function simulate(n,limit){
    }
    if(q.type==='target'){
     attacks++
-    if(q.c===12)auditTargets++
+    if(q.c===12){
+     assert.equal(q.j,pending.shift())
+     assert.equal(choice.target,q.j)
+     auditTargets++
+    }
    }
    if(q.type==='block'){
     blockOffers++
@@ -93,10 +99,20 @@ function simulate(n,limit){
    }
    if(q.type==='trim')trim++
    if(q.type==='guess')guesses++
+   const previous=g.log[0]
    step=iter.next(index)
+   if(q.type==='guess'&&g.log[0]!==previous){
+    const {audit:{rivals,guess,actual},eligible}=g.log.find(e=>e.audit)
+    assert.equal(pending.length,0)
+    const matches=rivals.filter((j,k)=>guess[k]===actual[k])
+    pending=matches.filter(j=>g.rows[j].some(id=>id!=null))
+    emptyMatches+=matches.length-pending.length
+    assert.equal(eligible,pending.length)
+   }
    if(q.type==='place'||q.type==='stack')
     for(const id of g.rows[i])maxStack=Math.max(maxStack,stackSize(id))
   }
+  assert.equal(pending.length,0)
   if(g.closing)assert.equal(closingGaps,0)
   assert.equal(gaps(g),0)
   lengths.push(turns)
@@ -109,7 +125,10 @@ function simulate(n,limit){
    const {guess,actual}=e.audit
    assert.equal(guess.length,n-1)
    audits++
-   if(guess.every((v,i)=>v===actual[i]))hits++
+   const matched=guess.filter((v,i)=>v===actual[i]).length
+   correctGuesses+=matched
+   if(matched)anyCorrect++
+   if(matched===n-1)hits++ // Legacy hits and hitPct track perfect Audits.
   }
   if(maxStack>1)stackGames++
   tallest=Math.max(tallest,maxStack)
@@ -132,13 +151,17 @@ function simulate(n,limit){
   }
  }
  assert.equal(guesses,audits*(n-1))
+ assert.equal(auditTargets,correctGuesses-emptyMatches)
+ assert(hits<=anyCorrect&&anyCorrect<=audits&&auditBlocks<=auditTargets)
  assert(Math.abs(sum(position)-games)<1e-6)
  lengths.sort((a,b)=>a-b)
  const avg=x=>format(x/games)
  return {n,limit,mode,games,turns:avg(sum(lengths)),p95:lengths[Math.ceil(.95*games)-1],passes:avg(passes),
   // Team targets include won Rallies. Defender can also stop a hand attack or prevent a Rally.
   teamTargets:avg(attacks),blockOffers:avg(blockOffers),blocks:avg(blocks),trims:avg(trim),
-  audits,hits,hitPct:percent(hits,audits),auditTargets,auditBlocks,
+  audits,hits,hitPct:percent(hits,audits),perfectAudits:hits,perfectPct:percent(hits,audits),
+  anyCorrect,anyCorrectPct:percent(anyCorrect,audits),correctGuesses,correctPct:percent(correctGuesses,guesses),
+  emptyMatches,auditTargets,auditBlocks,auditSteals:auditTargets-auditBlocks,
   stackGamePct:percent(stackGames,games),finalStacks:avg(finalStacks),tallest,
   exhausted:empty,closing:closures,closingPct:percent(closures,games),
   closingTurns:closures?format(closingTurns/closures):0,borrow,meanDeckLeft:avg(left),

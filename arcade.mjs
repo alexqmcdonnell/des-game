@@ -1,16 +1,16 @@
-import {scoringExample} from './learn.mjs?v=22'
-import {specialDecision} from './decisions.mjs?v=22'
-import {feedLine} from './feed.mjs?v=22'
-import {installReading} from './longpress.mjs?v=22'
-import {finalTable} from './final.mjs?v=22'
-import {animateTable,dealOpening,fanHand,slideSwap,handPositions} from './table-motion.mjs?v=22'
-import {installDrag} from './drag.mjs?v=22'
-import {dreamFace,dreamArt} from './dream-face.mjs?v=22'
-import {audioControls} from './sound.mjs?v=22'
-import {updateTurn} from './turn.mjs?v=22'
-import {guide} from './guide.mjs?v=22'
-import {intro} from './intro.mjs?v=22'
-import {reveal} from './reveal.mjs?v=22'
+import {scoringExample} from './learn.mjs?v=23'
+import {specialDecision} from './decisions.mjs?v=23'
+import {feedLine} from './feed.mjs?v=23'
+import {installReading} from './longpress.mjs?v=23'
+import {finalTable} from './final.mjs?v=23'
+import {animateTable,dealOpening,fanHand,slideSwap,handPositions} from './table-motion.mjs?v=23'
+import {installDrag} from './drag.mjs?v=23'
+import {dreamFace,dreamArt} from './dream-face.mjs?v=23'
+import {audioControls} from './sound.mjs?v=23'
+import {updateTurn} from './turn.mjs?v=23'
+import {guide} from './guide.mjs?v=23'
+import {intro} from './intro.mjs?v=23'
+import {reveal} from './reveal.mjs?v=23'
 const catalog={
  lineup:['Des of All Trades','Party House · UFO 50',10,'Build a six-card team. Double your stars and sabotage rival lineups.','#17385d'],
  deal:['Des Club Deal','Monopoly Deal',12,'Complete three clubs. Collect rent, trade teammates and block a takeover.','#13815f'],
@@ -29,7 +29,7 @@ if(!Object.hasOwn(catalog,key)){
  <div class="games">${Object.entries(catalog).map(([id,[title,ref,art,hook,color]])=>`<a class="cover" href="?game=${id}" style="--accent:${color}">${id==='lineup'?'<img src="'+(window.artURL?.('packaging/posters/premiere.webp')??'packaging/posters/premiere.webp')+'" alt="">':'<img src="'+url(art)+'" alt="">'}<div><small>Inspired by ${ref}</small><h3>${title}</h3><p>${hook}</p></div><b>Play</b></a>`).join('')}
  <a class="cover" href="sevens.html"><img src="${url(4)}" alt=""><div><small>Des original</small><h3>Three Sevens</h3><p>Use powers and shared tricks to make three different trios worth seven.</p></div><b>Play</b></a></div>`
 }else{
- const mod=await import('./'+key+'.mjs?v=22')
+ const mod=await import('./'+key+'.mjs?v=23')
  launch(mod)
 }
 function launch(M){
@@ -416,7 +416,7 @@ function launch(M){
   if(p?.type==='play'&&p.options.some(o=>o.pass))return p.hint
   if(p?.type==='play'&&state.round===1)return 'Choose a card, then an empty spot.'
   if(p?.type==='play')return 'Play into an empty spot, then draw 1.'
-  if(p?.type==='target'&&p.c===12)return 'Perfect count! Take one Des from '+whose(p.j)+' team into your hand.'
+  if(p?.type==='target'&&p.c===12)return 'Correct guess! Take one Des from '+whose(p.j)+' team into your hand.'
   if(p?.type==='rps')return 'Choose your throw. First to two wins a steal.'
   return p?.hint
  }
@@ -491,7 +491,7 @@ function launch(M){
   if(key==='lineup'&&e.audit){
    const {rivals,guess,actual}=e.audit
    const hits=actual.filter((n,k)=>guess[k]===n).length
-   return '<div class="auditSlip"><b>'+who(e.i)+' · Audit '+hits+'/'+rivals.length+'</b><span>'+(hits===rivals.length?'Perfect count':'No steal')+'</span>'+
+   return '<div class="auditSlip"><b>'+who(e.i)+' · Audit '+hits+'/'+rivals.length+'</b><span>'+(e.eligible?e.eligible+(e.eligible===1?' target':' targets'):hits?'No team cards':'No matches')+'</span>'+
     '<div><strong>Rival</strong><strong>Guess</strong><strong>Hand</strong>'+
     rivals.map((j,k)=>'<span>'+who(j)+'</span><span>'+guess[k]+'</span><span class="'+(actual[k]===guess[k]?'right':'wrong')+'">'+actual[k]+(actual[k]===guess[k]?' ✓':' ×')+'</span>').join('')+'</div></div>'
   }

@@ -1,4 +1,4 @@
-import {editions,names,front,spine,reverses,matches} from './ensemble.mjs?v=22'
+import {editions,names,front,spine,reverses,matches} from './ensemble.mjs?v=23'
 const $=selector=>document.querySelector(selector)
 const number=i=>String(i+1).padStart(2,'0')
 const pretty=slug=>slug[0].toUpperCase()+slug.slice(1)

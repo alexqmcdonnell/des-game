@@ -1,5 +1,5 @@
-import {cards,getCard,baseId,stackSize,pancakeId,unwrap,places,pile,score,localScore,bonuses,seats,names,slots,edges,neighbors,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical} from './lineup-cards.mjs?v=22'
-import {bot,speech} from './lineup-ai.mjs?v=22'
+import {cards,getCard,baseId,stackSize,pancakeId,unwrap,places,pile,score,localScore,bonuses,seats,names,slots,edges,neighbors,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical} from './lineup-cards.mjs?v=23'
+import {bot,speech} from './lineup-ai.mjs?v=23'
 export {cards,getCard,baseId,stackSize,pancakeId,unwrap,places,pile,score,localScore,bonuses,seats,names,slots,edges,neighbors,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical,bot,speech}
 
 export const meta={
@@ -14,7 +14,7 @@ export const meta={
  'Start with printed stars and add every matching neighbor bonus. Adjacent means sharing an edge. Diagonals never count. Jockey gets 1 star per neighbor. Hiker gets 2 per neighbor with 0 or 1 printed star. A stack counts as one neighbor with 1 printed star. These bonuses stack. Double this subtotal last if Ref or Captain applies. Recount when the team changes.',
  'Chef’s Pancake Stack starts at 1 star. When starting a stack, you may play several Chefs from hand together. On a later play, add one Chef to a stack instead of filling a spot. Each extra Chef adds 2 stars. Captain doubles the whole stack. A stack fills one spot and moves together. If stolen or discarded, all its Chefs go to the same destination as individual cards.',
  'Doctor takes any discard, or draws one if there are none. Costco draws three extra cards. Disney lets you play one more Des immediately, including his power. An extra Disney cannot grant another play. DJ lets you rearrange your team, including empty spots. Finish when you’re happy with the layout.',
- 'Contractor privately sees one rival’s hand and takes a card. Dinner asks one rival for a specific Des by name. They give you one copy if they have it. Spreadsheet guesses every rival’s hand size. Reveal the counts together. Get them all right to steal one Des from each rival’s team into your hand.',
+ 'Contractor privately sees one rival’s hand and takes a card. Dinner asks one rival for a specific Des by name. They give you one copy if they have it. Spreadsheet guesses every rival’s hand size. Reveal the counts together. For each correct guess, steal one Des from that rival’s team into your hand. Skip empty teams.',
  'Skipper discards a rival teammate. Bartender replaces a rival teammate with a card from your hand. Discard the displaced Des. Gifts score normally but never activate a play power. A gifted Disney grants no extra play. Pickle challenges a rival to Rock, Paper, Scissors. Ties replay. The first to two wins chooses one Des from the loser’s team to steal into hand.',
  'Play Defender from hand to block an attack on your hand or team. Fill any empty spot. If full, replace any teammate except the target. Defender stays for 0 stars, cannot block again and gives no draw. Block before an inspection, after Dinner names a Des, before a Rally or when a team card is targeted. Each Audit target can block separately. Blocked gifts stay in hand. Skip a power with no legal target.',
  'If the deck runs out, finish that turn and draw as many as you can. Then go clockwise filling empty spots. Skip full teams. Play just one card into an empty spot. Scoring still applies, but skip stacking, play powers and end draws. Only if a player needs a card to play, draw one, shuffling the discards into a new deck if needed. If both piles are empty, take a random card from the largest hand.'
@@ -192,10 +192,12 @@ export function* play(g){
    guess.push(n)
   }
   const actual=rivals.map(j=>hands[j].length)
-  const hit=actual.every((size,k)=>size===guess[k])
+  // Lock the results before the first block or transfer changes a hand.
+  const correct=rivals.filter((j,k)=>guess[k]===actual[k])
+  const targets=correct.filter(j=>rows[j].some(id=>id!=null))
   const report=rivals.map((j,k)=>names[j]+' '+guess[k]+' vs '+actual[k]).join(', ')
-  log(i,(hit?'guessed every hand size correctly.':'missed the Audit.')+' Guesses vs actuals — '+report+'.',undefined,0,{audit:{rivals,guess,actual}})
-  if(hit)for(const j of rivals)if(rows[j].some(id=>id!=null))yield* raid(i,12,j)
+  log(i,'guessed '+correct.length+' of '+rivals.length+' hand sizes correctly. Guesses vs actuals — '+report+'.',undefined,0,{audit:{rivals,guess,actual},eligible:targets.length})
+  for(const j of targets)yield* raid(i,12,j)
  }
  function* playOne(i,extra=false){
   const h=hands[i]

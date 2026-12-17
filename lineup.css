@@ -30,6 +30,7 @@
 .fullArt .ability b svg{width:8cqw;height:8cqw;flex:none;stroke-width:2.25}
 .fullArt .ability span{display:grid;place-items:center;color:#fff;border-radius:inherit;
  font:400 6.0cqw/1.21 Bitter,serif;letter-spacing:0;text-wrap:balance;text-align:center;padding:1.6cqw 2.8cqw 3.4cqw}
+.fullArt .ability span>small{display:block;margin-top:1.5cqw;font:400 5.1cqw/1.22 Bitter,serif;color:#dceeff}
 /* The shared suffix gives the longest role names a little extra room. */
 .fullArt .topline span{position:absolute;left:0}
 .fullArt:is(.art5,.art7,.art10,.art11,.art12,.art14) .topline span{font-size:9.4cqw}

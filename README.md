@@ -4,11 +4,11 @@
 
 Eight card games share the same cast of Deses. Des of All Trades seats 2–6 players. The other games seat four. Pick a game to start with three cards against the bots. Read the short introduction and select **Start playing**. Each game has its own deck, so check **Rules** to see what a familiar face does this time.
 
-## Des of All Trades · v22
+## Des of All Trades · v23
 
-[Play with unlimited hands](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=22) · [Try a six-card hand limit](https://alexqmcdonnell.github.io/des-game/?game=lineup&limit=6&ui=22) · [Browse all 16 Deses](https://alexqmcdonnell.github.io/des-game/cards.html) · [Compare type specimens](https://alexqmcdonnell.github.io/des-game/type.html) · [Compare boxes and backs](https://alexqmcdonnell.github.io/des-game/packaging.html?ui=22) · [Read the family rules](lineup.md) · [Print the deck](design/lineup/cards.pdf) · [Print the scorepad](design/lineup/scorepad.pdf)
+[Play with unlimited hands](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=23) · [Try a six-card hand limit](https://alexqmcdonnell.github.io/des-game/?game=lineup&limit=6&ui=23) · [Browse all 16 Deses](https://alexqmcdonnell.github.io/des-game/cards.html) · [Compare type specimens](https://alexqmcdonnell.github.io/des-game/type.html) · [Compare boxes and backs](https://alexqmcdonnell.github.io/des-game/packaging.html?ui=23) · [Read the family rules](lineup.md) · [Print the deck](design/lineup/cards.pdf) · [Print the scorepad](design/lineup/scorepad.pdf)
 
-Choose [2](https://alexqmcdonnell.github.io/des-game/?game=lineup&players=2&ui=22), [4](https://alexqmcdonnell.github.io/des-game/?game=lineup&players=4&ui=22) or [6](https://alexqmcdonnell.github.io/des-game/?game=lineup&players=6&ui=22) players on the welcome screen. Three and five also work. Rematches rotate the starting player. See [how the number of Chefs affects stacks](CHEF-TEST.md) and [balance at different table sizes](LINEUP-BALANCE.md).
+Choose [2](https://alexqmcdonnell.github.io/des-game/?game=lineup&players=2&ui=23), [4](https://alexqmcdonnell.github.io/des-game/?game=lineup&players=4&ui=23) or [6](https://alexqmcdonnell.github.io/des-game/?game=lineup&players=6&ui=23) players on the welcome screen. Three and five also work. Rematches rotate the starting player. See [how the number of Chefs affects stacks](CHEF-TEST.md) and [v22 balance at different table sizes](LINEUP-BALANCE.md).
 
 Des of All Trades is designed for a physical table. Pick a spot using the stars and powers printed on the cards. The default **physical scoring** mode highlights legal moves and keeps totals hidden until the end. Switch to **live scoring** to see current totals and score changes as you play.
 
@@ -20,7 +20,7 @@ The live gallery uses the same card faces as the game. Bungee sets the names and
 
 | Play online | What you're trying to do | Rules and bot results |
 | --- | --- | --- |
-| [Des of All Trades](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=22) | Fill two rows of three. With a full team, replace a teammate, stack a Chef or pass. Draw one either way. When a turn ends with every team full, the highest score wins. | [Rules](lineup.md) · [Matchups](LINEUP-MATRIX.md) · [Simulations](LINEUP-BALANCE.md) |
+| [Des of All Trades](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=23) | Fill two rows of three. With a full team, replace a teammate, stack a Chef or pass. Draw one either way. When a turn ends with every team full, the highest score wins. | [Rules](lineup.md) · [Matchups](LINEUP-MATRIX.md) · [v22 simulations](LINEUP-BALANCE.md) |
 | [Des Club Deal](https://alexqmcdonnell.github.io/des-game/?game=deal) | Complete three different clubs by pairing teammates. Collect rent, protect your pairs and raid a rival’s loose cards. | [Club Deal](deal.md) |
 | [Des Double Trouble](https://alexqmcdonnell.github.io/des-game/?game=match) | Empty your hand twice. Match a color or number on either pile, then decide whether to reverse a rally or end it. | [Double Trouble](match.md) |
 | [Des Double Dare](https://alexqmcdonnell.github.io/des-game/?game=flip) | Bank the most points over four heats. Flip for a bonus duo, or stop before a repeat role wipes out your run. | [Double Dare](flip.md) |
@@ -40,9 +40,9 @@ Bank **1 + 2 + 4**, **1 + 3 + 3** and **2 + 2 + 3** once each. Play a Des to joi
 - You can always skip Disney’s optional **FastPass** play, even with empty spots. Skipping it gives no extra draw. DJ lets you rearrange your team without a timer. Choose **Finish Remix** when you’re happy with the layout. With live scoring on, tap a score to check which bonuses are active.
 - **Chef’s Pancake Stack.** When starting a stack, include any extra Chefs from hand for free. On a future play, add one Chef on top. Each stack scores 1 plus 2 per extra Chef. It counts as one neighbor with 1 printed star. Hiker earns 2 per neighbor showing 0 or 1. Move a stack together, then separate the cards if they reach a hand or the discard pile.
 - **Score each spot in any order.** Add its neighbor or stack bonus to its printed stars. Double that subtotal last, at most once. Always check neighbors by their printed stars. Sum the six spot scores. In the [worked example](lineup.md#scorepad-example), all 720 scoring orders give 23.
-- **Spreadsheet’s Audit.** Guess every rival’s hand size before they reveal the counts. Get every count right and take one Des from each rival’s team into your hand in the same order as your guesses. Each rival can block their own theft independently. Guesses never score stars.
+- **Spreadsheet’s Audit.** Guess each rival’s hand size, then reveal all counts together. Resolve correct guesses in order. For each hit, choose one Des from that rival’s team to take into your hand. Skip empty teams. Each rival can block separately. A miss only protects that rival.
 - **Play powers trigger only when you play a Des from your hand onto your own team.** Bartender’s gifts score normally. A gifted Disney gives no extra play, and a gifted Defender cannot block. Moving a teammate with DJ or taking a card into hand never triggers a play power.
-- **Block from hand.** Play Defender in any empty spot to stop an attack on your hand or team. If your team is full, replace any teammate except the target. Block Contractor before showing your hand, Dinner before answering and Pickle before the first throw. For Skipper, Bartender and a perfect Audit, block when the target is named. Defender stays on the team with zero printed stars. Each new block needs another Defender from hand.
+- **Block from hand.** Play Defender in any empty spot to stop an attack on your hand or team. If your team is full, replace any teammate except the target. Block Contractor before showing your hand, Dinner before answering and Pickle before the first throw. For Skipper, Bartender and each Audit theft, block when the target is named. Defender stays on the team with zero printed stars. Each new block needs another Defender from hand.
 - After you play, follow the card to its destination. Short sounds mark draws, plays, passes and blocks. Live scoring also calls attention to score changes. The **Sound** button saves your preference on this device. Open **Rules** and expand **Card guide** to read any of the 16 Deses.
 - Hover over a card or tap it to read it. Choose a highlighted hand card to see the available plays. Other choices appear below the turn prompt.
 - When asked to discard, select a card and confirm. Close the confirmation to reconsider. A discarded card leaves your hand without using its power.
@@ -72,7 +72,7 @@ The browser loads JavaScript modules directly. No build step is required. GitHub
 
 ## Reproduce the simulations
 
-Run any of these commands from the repository root with Node.js. The reports linked above describe the matchups, scoring and tradeoffs. The tests use seeded deals to compare bot policies and check rules. A strong result against these particular bots doesn’t predict how a person will play.
+Run any of these commands from the repository root with Node.js. The [v22 playtests](LINEUP-BALANCE.md) used an all-or-nothing Audit. The v23 rules resolve each guess independently, so new simulations can produce different results. The reports linked above describe the matchups, scoring and tradeoffs. The tests use seeded deals to compare bot policies and check rules. A strong result against these particular bots doesn’t predict how a person will play.
 
 ```sh
 node --test lineup-scenarios.mjs
@@ -91,7 +91,7 @@ node draft-test.mjs 6000
 node seven-test.mjs 12000
 ```
 
-The hand-limit comparison plays each of 768 seeded deals twice with the same bot policy, once with unlimited hands and once with the six-card limit. Compare the number of turns, discards and successful Audits.
+The hand-limit comparison plays each of 768 seeded deals twice with the same bot policy, once with unlimited hands and once with the six-card limit. Compare the number of turns, discards and Audit thefts.
 
 In [After Hours](draft.md), watch whether players give up points to keep a useful card away from their neighbor. In [Three Sevens](SEVEN-BALANCE.md), the last seat won more often than the first. Try switching seats between games.
 
@@ -117,7 +117,7 @@ To regenerate the full eight-page Des of All Trades deck with Node.js 22+, Playw
 
 ### Packaging and printing
 
-[Compare the ensemble covers](https://alexqmcdonnell.github.io/des-game/packaging.html?ui=22). Try 11 illustrations, three reversible backs and 16 alternate names alongside the working title, Des of All Trades. The [earlier packaging gallery](packaging-archive.html) and [type specimens](type.html) remain available for comparison.
+[Compare the ensemble covers](https://alexqmcdonnell.github.io/des-game/packaging.html?ui=23). Try 11 illustrations, three reversible backs and 16 alternate names alongside the working title, Des of All Trades. The [earlier packaging gallery](packaging-archive.html) and [type specimens](type.html) remain available for comparison.
 
 For home printing, use the earlier gallery’s designs. The [box templates](design/lineup/boxes.pdf) and [card backs](design/lineup/backs.pdf) use matching page numbers. For a double-sided deck, print one chosen back page eight times, once behind each sheet of Deses. Print a single test sheet first to check alignment. Print one box page at 100%. Check the thickness of your stack of 72 unsleeved cards before cutting the box.
 

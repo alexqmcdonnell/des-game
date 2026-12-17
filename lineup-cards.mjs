@@ -10,7 +10,7 @@ const data=[
  ['DJ',2,'Remix','Rearrange your team. Don’t take all night.'],
  ['Costco',1,'Buy in Bulk','Draw 3 cards.'],
  ['Disney',1,'FastPass','Play another Des.'],
- ['Ref',1,'Official Ruling','Double adjacent Pickle, Skipper and Jockey. Apply multiplication last.'],
+ ['Ref',1,'Official Ruling','Double ★ for adjacent Pickle, Skipper, and Jockey. (Apply multiplication last.)'],
  ['Defender',0,'Not Today','Deny an attack on your team or hand. Play when the attack is attempted.'],
  ['Jockey',1,'Photo Finish','+1★ per neighbor.'],
  ['Contractor',1,'Home Inspection','See a rival’s full hand. Take 1 card.'],
@@ -18,10 +18,10 @@ const data=[
  ['Dinner',3,'Gluten-free Menu','Ask a rival for a specific Des from their hand. If they have it, you take it.'],
  ['Skipper',2,'Takeout','Send 1 rival card to Discard pile.'],
  ['Bartender',2,'On the House','Replace a rival’s card with one from your hand. Swapped cards do not trigger effects.'],
- ['Spreadsheet',1,'Audit','Guess rivals’ hand sizes. Steal 1 card from each team if correct.'],
+ ['Spreadsheet',1,'Audit','Guess each rival’s hand size. Steal 1 card from their team for each correct answer.'],
  ['Chef',1,'Pancake Stack','+2★ for each extra Chef stacked in this spot. Stays together.'],
- ['Captain',2,'All Aboard','Double the Des directly above or below. Apply multiplication last.'],
- ['Hiker',1,'Summit','+2★ per neighbour with 0★ or 1★ printed.']
+ ['Captain',2,'All Aboard','Double the Des directly above or below. (Apply multiplication last.)'],
+ ['Hiker',1,'Summit','+2★ per neighbour with 0★ or 1★ on card.']
 ]
 export const cards=data.map(([name,stars,power,condition],id)=>({
  id,art:id>=13?id+2:id,name:name+' Des',stars,power,badge:'★'+stars,color:colors[id],

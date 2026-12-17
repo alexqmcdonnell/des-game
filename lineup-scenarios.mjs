@@ -1,8 +1,8 @@
 // Run with node --test lineup-scenarios.mjs. No bots or UI needed.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {create,play,view} from './lineup.mjs?v=22'
-import {cards,pancakeId,unwrap,score,localScore,bonuses,blockSpots,positions,legalSpots,around,layout} from './lineup-cards.mjs?v=22'
+import {create,play,view} from './lineup.mjs?v=23'
+import {cards,pancakeId,unwrap,score,localScore,bonuses,blockSpots,positions,legalSpots,around,layout} from './lineup-cards.mjs?v=23'
 
 const [doctor,dj,costco,disney,ref,defender,jockey,contractor,pickle,dinner,skipper,bartender,sheet,chef,captain,hiker]=cards.map(c=>c.id)
 const blank=()=>Array(6).fill(null)
@@ -320,8 +320,9 @@ test('Contractor skips empty hands, and an empty seat draws one before playing',
  assert.deepEqual(s.g.hands[1],[doctor])
 })
 
-test('Audit hides hand counts and waits for all three guesses and awards nothing for two hits',()=>{
- const s=setup([sheet],{rival:[doctor]})
+test('Audit hides counts until all guesses are in, then steals only from correct occupied teams',()=>{
+ const s=setup([sheet],{rival:[doctor],draws:[chef,hiker]})
+ s.g.rows[2][2]=s.g.deck.splice(s.g.deck.indexOf(disney),1)[0]
  const before=view(s.g,0).players
  s.g.hands[1].push(s.g.deck.pop())
  assert.deepEqual(view(s.g,0).players,before)
@@ -333,12 +334,73 @@ test('Audit hides hand counts and waits for all three guesses and awards nothing
   assert(!s.g.log.some(e=>e.audit))
   s.pick('guess',o=>o.n===n)
  }
- s.next()
  assert.deepEqual(s.g.log.find(e=>e.audit).audit,{rivals:[1,2,3],guess:[4,0,3],actual:[4,3,3]})
- assert.equal(s.g.rows[1][0],doctor)
+ assert.equal(s.g.log.find(e=>e.audit).eligible,1)
+ assert.deepEqual(s.q.options.map(o=>o.target),[1])
+ s.pick('target')
+ s.next()
+ assert.equal(s.g.rows[1][0],null)
+ assert.equal(s.g.rows[2][2],disney)
+ assert.deepEqual(s.g.hands[0],[doctor,hiker])
  const me=view(s.g,0).players[0]
  assert(!('audit' in me))
  assert.equal(parseInt(me.score),1)
+})
+
+test('a complete Audit miss reveals counts without targeting anyone or spending a Defender',()=>{
+ const s=setup([sheet],{rival:[jockey],other:[defender]})
+ s.place()
+ for(const n of [0,2,4])s.pick('guess',o=>o.n===n)
+ s.next()
+ assert.deepEqual(s.g.log.find(e=>e.audit).audit,{rivals:[1,2,3],guess:[0,2,4],actual:[1,3,3]})
+ assert.equal(s.g.log.find(e=>e.audit).eligible,0)
+ assert.deepEqual(s.g.hands[0],[hiker])
+ assert.deepEqual(s.g.hands[1],[defender])
+ assert.deepEqual(s.g.rows[1],pad([jockey]))
+})
+
+test('six-player Audit skips misses between hits and resolves each block independently',()=>{
+ const g=create(()=>.36,5,6)
+ const take=id=>{
+  const k=g.deck.indexOf(id)
+  assert.notEqual(k,-1)
+  return g.deck.splice(k,1)[0]
+ }
+ const targets=[costco,jockey,disney,skipper,dj]
+ targets.forEach((id,i)=>{g.rows[i][2]=take(id)})
+ for(const i of [0,2])g.hands[i].push(take(defender))
+ g.hands[5].push(take(sheet))
+ const hand=g.hands[5].slice(0,3),draw=g.deck.at(-1)
+ const it=play(g)
+ assert.equal(it.next().value.i,5)
+ assert.equal(it.next(3).value.type,'place')
+ let q=it.next(0).value
+ const guess=[4,1,4,0,3]
+ for(const [i,n] of guess.entries()){
+  assert.equal(q.type,'guess')
+  assert.equal(q.target,i)
+  assert(!g.log.some(e=>e.audit))
+  q=it.next(n).value
+ }
+ const audit=g.log.find(e=>e.audit).audit
+ assert.equal(g.log.find(e=>e.audit).eligible,3)
+ assert.deepEqual(audit,{rivals:[0,1,2,3,4],guess,actual:[4,3,4,3,3]})
+ for(const j of [0,2,4]){
+  assert.equal(q.type,'target')
+  assert.deepEqual(q.options.map(o=>o.target),[j])
+  q=it.next(0).value
+  if(j===4)continue
+  assert.equal(q.type,'block')
+  assert.equal(q.i,j)
+  q=it.next(q.options.findIndex(o=>j===0?o.slot===0:o.block==='pass')).value
+ }
+ assert.equal(q.type,'play')
+ assert.equal(q.i,0)
+ assert.deepEqual(g.rows.slice(0,5).map(row=>row[2]),[costco,jockey,null,skipper,null])
+ assert.equal(g.rows[0][0],defender)
+ assert.deepEqual(audit.actual,[4,3,4,3,3])
+ assert.deepEqual(g.hands[5],[...hand,disney,dj,draw])
+ intact(g)
 })
 
 test('perfect Audit steals once per occupied rival team without activating their powers',()=>{

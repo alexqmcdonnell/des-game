@@ -36,7 +36,7 @@ export function finalTable(v,who,scoreButton,total){
 
 function highlight({i,card,bonus,stars},who){
  const path='dream/'+(card.height?13:card.id)+'.webp'
- const image=globalThis.artURL?.(path)??path+'?v=22'
+ const image=globalThis.artURL?.(path)??path+'?v=23'
  return `<div class="finalHighlight">
   <img src="${image}" alt="">
   <div><small>${i?who(i)+'’s':'Your'} top scorer</small>

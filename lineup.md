@@ -1,8 +1,8 @@
 # Des of All Trades
 
-[Play v22 · Unlimited hand](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=22) · [Six-card hand trial](https://alexqmcdonnell.github.io/des-game/?game=lineup&limit=6&ui=22) · 2–6 players · [Live card gallery](https://alexqmcdonnell.github.io/des-game/cards.html) · [Print cards](design/lineup/cards.pdf) · [Scorepad](design/lineup/scorepad.pdf) · [Matchup guide](LINEUP-MATRIX.md)
+[Play v23 · Unlimited hand](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=23) · [Six-card hand trial](https://alexqmcdonnell.github.io/des-game/?game=lineup&limit=6&ui=23) · 2–6 players · [Live card gallery](https://alexqmcdonnell.github.io/des-game/cards.html) · [Print cards](design/lineup/cards.pdf) · [Scorepad](design/lineup/scorepad.pdf) · [Matchup guide](LINEUP-MATRIX.md)
 
-**Des of All Trades** is the working title. [Compare the cover illustrations and 16 alternate names](https://alexqmcdonnell.github.io/des-game/packaging.html?ui=22).
+**Des of All Trades** is the working title. [Compare the cover illustrations and 16 alternate names](https://alexqmcdonnell.github.io/des-game/packaging.html?ui=23).
 
 ## Read aloud
 
@@ -52,7 +52,7 @@ Choose who goes first and keep playing clockwise. There’s no round limit.
 
 ### Six-card hand trial
 
-Compare [unlimited hands](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=22) with the [six-card trial](https://alexqmcdonnell.github.io/des-game/?game=lineup&limit=6&ui=22). Use the same deck, starter piles and turn order. The trial changes only what you keep between turns.
+Compare [unlimited hands](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=23) with the [six-card trial](https://alexqmcdonnell.github.io/des-game/?game=lineup&limit=6&ui=23). Use the same deck, starter piles and turn order. The trial changes only what you keep between turns.
 
 If the game continues after a regular turn, check hands after all powers and the end draw. Start with the active player and go clockwise. Anyone holding more than six chooses cards to discard face up, one at a time, until they have six. Discarding never triggers a power. A player who won a Rally on someone else’s turn may also have to discard.
 
@@ -73,10 +73,10 @@ You only need to add up team scores once, at the end. During play, leave gaps wh
 | Des | Copies | Stars | Power | How to score |
 | --- | ---: | ---: | --- | --- |
 | Jockey | 5 | 1 | Photo Finish | +1 for every occupied neighboring spot. |
-| Ref | 4 | 1 | Official Ruling | Double each adjacent Pickle, Skipper and Jockey. Apply multiplication last. |
+| Ref | 4 | 1 | Official Ruling | Double ★ for adjacent Pickle, Skipper, and Jockey.<br><small>(Apply multiplication last.)</small> |
 | Chef | 9 | 1 | Pancake Stack | +2 for each extra Chef in this stack. |
-| Captain | 4 | 2 | All Aboard | Double the subtotal of the Des directly above or below Captain. |
-| Hiker | 4 | 1 | Summit | +2 for each neighbor with 0 or 1 printed star. |
+| Captain | 4 | 2 | All Aboard | Double the Des directly above or below.<br><small>(Apply multiplication last.)</small> |
+| Hiker | 4 | 1 | Summit | +2★ per neighbour with 0★ or 1★ on card. |
 
 ### Scorepad example
 
@@ -113,14 +113,14 @@ One Ref can double several eligible Deses. Two Captains in the same column can e
 | Skipper | 4 | 2 | Takeout | Discard one Des from a rival’s team. |
 | Bartender | 5 | 2 | On the House | Choose a gift from your hand to replace a rival teammate, even if the rival has empty spots. If unblocked, discard the target, then place the gift in that spot. The gift scores normally without using its power. |
 | Pickle | 5 | 3 | Rally | Challenge a rival to rock, paper, scissors. The winner chooses one Des from the loser’s team to take into hand. |
-| Spreadsheet | 3 | 1 | Audit | Guess every rival’s hand size correctly to take one Des from each rival’s team into your hand. |
+| Spreadsheet | 3 | 1 | Audit | Guess each rival’s hand size. For each correct guess, take one Des from that rival’s team into your hand. |
 | Defender | 5 | 0 | Not Today | Play Defender from hand to stop one attack on your hand or team. He stays on your team. |
 
 **Rally.** The challenged rival may block before the first throw. If they accept, choose secretly and reveal together. Rock beats scissors, scissors beat paper and paper beats rock. Replay ties. The first player to win twice chooses the target. Neither player can block after the Rally starts. If the loser has no teammates, nobody takes a card.
 
-**Audit.** Name a count for each rival before anyone reveals their hand size. Reveal counts together and keep the cards themselves hidden. Get every count right and choose one Des from each rival’s team to take into your hand. Resolve each theft in the same order as your guesses. Skip empty teams. Each rival can play Defender to protect their own teammate without protecting any other team. One wrong guess ends the Audit. No stars are awarded for guesses.
+**Audit.** Guess each rival’s hand size before anyone reveals a count. Reveal all counts together, keeping the cards themselves hidden. Check each guess against those counts, in order. For each correct guess, choose one Des from that rival’s team to take into your hand. Skip empty teams and incorrect guesses. Each targeted rival may play Defender independently. Guesses earn no stars.
 
-For example, at a four-player table, guess Ruby has three cards, Miles has four and Vera has two. If the counts are 3, 4 and 2, choose Ruby’s Jockey, Miles’s Hiker and Vera’s Captain. If only Miles blocks, he keeps Hiker and you take Jockey and Captain into your hand. If Miles had five cards instead of four, you would take nothing from anyone. Watch for extra draws from Costco, cards spent on Defender and discards in the six-card trial.
+For example, guess Ruby has three cards, Miles four and Vera two. They reveal **3, 5 and 2**. You can target Ruby’s Jockey and Vera’s Captain. Miles keeps his whole team. If Vera blocks and Ruby doesn’t, you take only Jockey. Vera’s hand size changed when she played Defender, but the original counts still stand.
 
 ### Defender handles home security
 
@@ -132,7 +132,7 @@ You may play **one Defender from hand** to stop an attack on you. Decide at the 
 | Dinner | After the request, before saying whether you have the card. |
 | Pickle | When challenged, before the first throw. A block cancels the entire Rally. |
 | Skipper or Bartender | After the attacker names your teammate, before moving any cards. |
-| Spreadsheet | After a perfect Audit, when the attacker names your teammate. You must still reveal your hand size. |
+| Spreadsheet | After a correct guess about your hand, when the attacker names your teammate. Everyone reveals their count before any block. |
 
 Place Defender in **any empty spot**. If your team is full, discard any teammate except the target and put Defender there. For an attack with no specific teammate targeted, you may replace anyone on a full team.
 
@@ -152,8 +152,8 @@ Otherwise discard the target and place the gift in the same spot. The rival take
 
 ## Trying the digital table
 
-The [v22 gallery](https://alexqmcdonnell.github.io/des-game/cards.html) shows all 16 Deses at card, hand and board sizes. Tap a card to read its power and copy count. Bungee sets names and star values. Bitter Bold identifies each power, with regular Bitter for its instructions. It also works as a reference during a physical game.
+The [v23 gallery](https://alexqmcdonnell.github.io/des-game/cards.html) shows all 16 Deses at card, hand and board sizes. Tap a card to read its power and copy count. Bungee sets names and star values. Bitter Bold identifies each power, with regular Bitter for its instructions. It also works as a reference during a physical game.
 
-In [the game](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=22), tap a card and a highlighted spot or drag the card there. Choose your move from the visible cards, just as you would at the table. Physical scoring hides totals until the end. Switch to live scoring to see score changes after you commit and tap a team score to check the arithmetic. Follow card movements and listen for play and draw cues, or mute them with **Sound**.
+In [the game](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=23), tap a card and a highlighted spot or drag the card there. Choose your move from the visible cards, just as you would at the table. Physical scoring hides totals until the end. Switch to live scoring to see score changes after you commit and tap a team score to check the arithmetic. Follow card movements and listen for play and draw cues, or mute them with **Sound**.
 
 When your team is full, **Pass** keeps it intact. **Skip extra play** declines FastPass, even if you have an empty spot. In either case, draw exactly one card to end the turn.

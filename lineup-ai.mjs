@@ -1,5 +1,5 @@
 // Evaluate the fixed 3×2 team layout using the same geometry as the rules.
-import {cards,score,bonuses,blockSpots,around,vertical,doubles,builds,names,places,put,pile,stackSize,getCard,pancakeId,unwrap} from './lineup-cards.mjs?v=22'
+import {cards,score,bonuses,blockSpots,around,vertical,doubles,builds,names,places,put,pile,stackSize,getCard,pancakeId,unwrap} from './lineup-cards.mjs?v=23'
 const slots=[0,1,2,3,4,5]
 function maxIndex(options,rate,rand){
  let best=-Infinity,index=0
@@ -119,13 +119,17 @@ export function bot(g,q,style='balanced'){
   const row=g.rows[j],after=put(row,s,gift??null)
   return score(row)-score(after)
  }
+ function blockChance(j,spots){
+  if(!spots.length)return 0
+  return knownCard(g,j)===5?1:.23
+ }
  function threat(j,s,gift,c=q.c){
   const victim=g.rows[j]
   const cost=damage(j,s,gift)
   // Only public geometry and a previously revealed card affect our
   // estimate of a block. A Defender already on the team cannot react.
   const spots=c===8?[]:blockSpots(victim,s)
-  const chance=!spots.length?0:knownCard(g,j)===5?1:.23
+  const chance=blockChance(j,spots)
   let blocked=cost
   for(const k of spots)blocked=Math.min(blocked,damage(j,k,5))
   const steal=steals(c)&&remaining?want(victim[s])*.3:0
@@ -189,15 +193,26 @@ export function bot(g,q,style='balanced'){
  const attacks=raid(q.c)||options.some(o=>raid(o.id))
  const exposure=c=>Math.max(0,...rivals.flatMap(j=>slots.filter(s=>g.rows[j][s]!=null).map(s=>threat(j,s,null,c))))
  const exposed=attacks?exposure(10):0
- // An Audit is reliable only if our memory covers setup or fresh public
- // reveals for every rival. Price in the risk of missing any one.
- const memory=recall[style]??recall.balanced
- const confident=g.log.length<memory||rivals.every(j=>g.log.slice(0,memory-1).some(e=>e.audit?.rivals.includes(j)))
- // Audit now threatens one teammate from each occupied rival team.
- const prize=attacks&&hand.includes(12)?rivals.reduce((value,j)=>{
-  const options=slots.filter(s=>g.rows[j][s]!=null).map(s=>threat(j,s,null,12))
-  return value+Math.max(0,...options)
- },0):0
+ // Each correct count earns its own attempt. An Audit reveals rivals’
+ // counts but never the auditor’s own, so confidence can differ by rival.
+ let prize=0,noSteal=1
+ if(!g.closing&&hand.includes(12)&&(q.c===12||options.some(o=>o.id===12))){
+  // Allow for the public play event that precedes our first guess.
+  const memory=(recall[style]??recall.balanced)-1
+  const recent=g.log.slice(0,memory)
+  for(const j of rivals){
+   const targets=slots.filter(s=>g.rows[j][s]!=null)
+   if(!targets.length)continue
+   const fresh=g.log.length<=memory||recent.some(e=>e.audit?.rivals.includes(j))
+   const hit=fresh?1:.42
+   // threat already prices in the block for this particular spot.
+   const values=targets.map(s=>threat(j,s,null,12))
+   const best=Math.max(...values)
+   prize+=hit*Math.max(0,best)
+   const spots=blockSpots(g.rows[j],targets[values.indexOf(best)])
+   noSteal*=1-hit*(1-blockChance(j,spots))
+  }
+ }
  let trade
  function place(id,{slot,point}){
   const count=bundle(r,slot,id,hand,g.closing)
@@ -228,9 +243,9 @@ export function bot(g,q,style='balanced'){
    val+=nextGain(row,rest)
   }else if(ahead)val+=ahead*nextGain(row,rest)
   if(id===12){
-   const odds=confident?1:.42
-   val+=pressure*prize*odds
-   if(finishes&&val<lead)val-=30*(1-odds)
+   // One unblocked theft is enough to prevent a losing finish.
+   if(finishes&&val<lead)val-=30*noSteal
+   val+=pressure*prize
   }
   if(id===5&&!rest.includes(5))val-=1.2
   if(id===10&&g.round>1)val+=pressure*exposed*(remaining?.55:.88)
@@ -282,7 +297,7 @@ export function speech(g,q,index){
    'I’ll ask for a missing teammate.',
    'I want to break a rival’s best setup.',
    'I’ll try to replace a rival’s high scorer.',
-   'If every count is right, I can steal from each rival.',
+   'Each count I get right lets me steal from that rival’s team.',
    'I want a stack I can build on.',
    'I want Captain above or below a big scorer.',
    'I want Hiker beside low-star teammates.'
@@ -321,6 +336,7 @@ export function speech(g,q,index){
   const spot=(o.target?names[o.target]+'’s':'your')+' '+role(victim[o.slot])
   const before=bonuses(victim),now=bonuses(after)
   const broken=before.findIndex((n,s)=>s!==o.slot&&n>now[s])
+  if(q.c===12)return 'I got that count right. I’ll try to steal '+spot+'.'
   if(broken!==-1)return 'I’ll target '+spot+' to break up the pairing with '+role(victim[broken])+'.'
   if(q.gift!=null)return 'I’ll try to replace '+spot+' with '+role(q.gift)+'.'
   return steals(q.c)?'I’ll try to steal '+spot+'.':'I want to knock out '+spot+'.'

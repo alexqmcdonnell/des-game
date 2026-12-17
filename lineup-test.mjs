@@ -1,8 +1,8 @@
 // node lineup-test.mjs [games per table] [optional 2–6 comma-separated styles]
 import assert from 'node:assert/strict'
-import {create,play,view} from './lineup.mjs?v=22'
-import {cards,score,getCard,unwrap,baseId,stackSize,bonuses,blockSpots,layout} from './lineup-cards.mjs?v=22'
-import {bot,speech} from './lineup-ai.mjs?v=22'
+import {create,play,view} from './lineup.mjs?v=23'
+import {cards,score,getCard,unwrap,baseId,stackSize,bonuses,blockSpots,layout} from './lineup-cards.mjs?v=23'
+import {bot,speech} from './lineup-ai.mjs?v=23'
 
 const n=Number(process.argv[2]||1152)
 assert(Number.isSafeInteger(n)&&n>0)
@@ -101,7 +101,7 @@ function checkState(g,q,state,j){
  assert.equal(JSON.stringify(g),before)
 }
 function tournament(styles){
- const wins=zeros(),opening=zeros(),scores=zeros(),full=zeros(),position=zeros(),audits=zeros(),unlocks=zeros()
+ const wins=zeros(),opening=zeros(),scores=zeros(),full=zeros(),position=zeros(),audits=zeros(),unlocks=zeros(),anyCorrect=zeros(),correctGuesses=zeros(),emptyMatches=zeros()
  const attacks=zeros(),finish=zeros(),finishingScores=zeros(),damage=zeros()
  const present=byRole(),credits=byRole(),dealt=byRole(),startWins=byRole()
  const triggered=byRole(),onTeam=byRole(),played=byRole(),created=byRole()
@@ -330,14 +330,19 @@ function tournament(styles){
      assert.deepEqual(event.audit.guess,guesses)
      assert.deepEqual(event.audit.actual,actual)
      assert.deepEqual(event.audit.rivals,rivals)
-     const perfect=guesses.every((n,k)=>n===actual[k])
-     audits[order[i]]++
-     if(perfect){
-      unlocks[order[i]]++
-      auditTargets=rivals.filter(k=>g.rows[k].some(id=>id!=null))
-     }
-     assert.equal(step.value?.type==='target'&&step.value.c===12,
-      perfect&&rivals.some(k=>g.rows[k].some(id=>id!=null)))
+     // Keep the historical unlocks column as perfect Audits, even
+     // though a partial match now earns its own target choices.
+     const correct=rivals.filter((r,k)=>guesses[k]===actual[k])
+     const style=order[i]
+     audits[style]++
+     anyCorrect[style]+=Number(correct.length>0)
+     unlocks[style]+=Number(correct.length===rivals.length)
+     correctGuesses[style]+=correct.length
+     assert.equal(auditTargets.length,0)
+     auditTargets=correct.filter(j=>g.rows[j].some(id=>id!=null))
+     emptyMatches[style]+=correct.length-auditTargets.length
+     assert.equal(event.eligible,auditTargets.length)
+     assert.equal(step.value?.type==='target'&&step.value.c===12,auditTargets.length>0)
      guesses=[]
     }
    }
@@ -403,7 +408,7 @@ function tournament(styles){
      if(c===8||c===12)assert(g.hands[attacker].filter(c=>c===baseId(id)).length>=unwrap(id).length)
      hits[c]++
     }
-    if(c===12)assert.equal(step.value?.type==='target',!!auditTargets.length)
+    if(c===12)assert.equal(step.value?.type==='target'&&step.value.c===12,!!auditTargets.length)
     damage[order[attacker]]+=before-score(g.rows[victim])
     raid=null
    }
@@ -428,6 +433,7 @@ function tournament(styles){
   const without=result.map(r=>r.total-sum(r.extra))
   changed+=+seats.some(i=>top.includes(i)!==(without[i]===Math.max(...without)))
   assert.equal(guesses.length,0)
+  assert.equal(auditTargets.length,0)
   ties+=+(top.length>1)
   maxMoves=Math.max(maxMoves,moves)
   for(const i of seats){
@@ -454,14 +460,15 @@ function tournament(styles){
  assert.equal(events.remix??0,played[1]-closingCards[1])
  assert.equal(events.guess??0,(players-1)*(played[12]-closingCards[12]))
  assert.equal(sum(audits)*(players-1),events.guess??0)
- assert(attempts[12]<=(players-1)*sum(unlocks))
+ assert.equal(attempts[12],sum(correctGuesses)-sum(emptyMatches))
+ assert(sum(unlocks)<=sum(anyCorrect)&&sum(anyCorrect)<=sum(audits))
  assert.equal(sum(gifts),hits[11])
  assert.equal(sum(attempts),sum(hits)+denied.empty+denied.replace)
  assert.equal(totalTurns+bonusPlays,sum(played)+sum(passes.taken))
  passes.total=sum(passes.taken)
  passes.eligible=sum(passes.opportunities)
  passes.rate=passes.eligible?+(100*passes.total/passes.eligible).toFixed(2):0
- console.log(JSON.stringify({n,styles,copies,passes,duration,turnHistogram,turns:fmt(totalTurns),firstFullTurn:fmt(firstFullTurn),firstFullWin:fmt(firstFullWins,100),closings,closingCards,rounds:fmt(roundCount),wins:pct(wins),score:mean(scores),bonus:mean(position),audits,unlocks,changed:fmt(changed,100),full:pct(full),opening:pct(opening),tiePct:fmt(ties,100),damage:mean(damage),played,gifts,earlyOffers,earlyBlocks,attempts,hits,attacks:mean(attacks),finalOrder:pct(finish),finalScore:mean(finishingScores),denied,events,maxMoves,checks,bonusPlays,swaps,gain,rallies}))
+ console.log(JSON.stringify({n,styles,copies,passes,duration,turnHistogram,turns:fmt(totalTurns),firstFullTurn:fmt(firstFullTurn),firstFullWin:fmt(firstFullWins,100),closings,closingCards,rounds:fmt(roundCount),wins:pct(wins),score:mean(scores),bonus:mean(position),audits,unlocks,perfectAudits:unlocks,anyCorrect,correctGuesses,emptyMatches,changed:fmt(changed,100),full:pct(full),opening:pct(opening),tiePct:fmt(ties,100),damage:mean(damage),played,gifts,earlyOffers,earlyBlocks,attempts,hits,attacks:mean(attacks),finalOrder:pct(finish),finalScore:mean(finishingScores),denied,events,maxMoves,checks,bonusPlays,swaps,gain,rallies}))
  if(styles.every(s=>s==='balanced')){
   console.table(cards.map(({name},id)=>({
    name,played:played[id],onTeam:onTeam[id],triggered:triggered[id],extra:created[id],
