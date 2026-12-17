@@ -57,6 +57,9 @@ const entry='https://offline.invalid/'
   await p.locator('[data-out="1"]').tap()
   assert.match(await p.locator('#subResult h3').innerText(),/Ruby 23/)
   assert((await p.locator('[data-out="1"] img').getAttribute('src')).startsWith('data:image/'))
+  await p.locator('#defender-study summary').tap()
+  assert.equal(await p.locator('#defender-study tbody tr').count(),6)
+  assert.match(await p.locator('#defender-study tbody').innerText(),/34.2%/)
   await p.addInitScript(()=>{
     const rng=Math.random
     Math.random=()=>{Math.random=rng;return .315}

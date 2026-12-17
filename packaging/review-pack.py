@@ -139,7 +139,7 @@ def collect(stage):
     for name in ('lineup.md', 'NIGHT-DECK.md', 'PLAYNOTES.md', 'FAMILY-MIX.md', 'LINEUP-MATRIX.md', 'TABLE-DIARY.md', 'FAIR-START.md', 'ATTACKS.md', 'RALLY.md'):
         files[f'{NOTES}/{name}'] = staged(ROOT / name)
     for study in ('swings.mjs','swings.jsonl','swings-v31.jsonl','full-teams.md','full-teams.mjs','mixed-table.md','mixed-table.mjs',
-                  'slide','late-swap','targeting','swing-decks','rally-cooldown.mjs','RALLY-COOLDOWN.md','rally-three.mjs','count-confirmation','standings'):
+                  'slide','late-swap','targeting','swing-decks','rally-cooldown.mjs','RALLY-COOLDOWN.md','rally-three.mjs','count-confirmation','standings','defender'):
         file=ROOT/'simulations'/study
         for sub in sorted(file.rglob('*')) if file.is_dir() else (file,):
             if sub.is_file() and sub.suffix in {'.md','.mjs','.json','.jsonl','.csv'}:

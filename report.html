@@ -118,6 +118,24 @@
    <p>When four-player bots ignored a rival’s standing for the first four rounds, the lead changed hands 7.98 times per game, down from 8.31. The round-four leader still had about a 27% win share in both tests. Chasing the leader early adds drama without deciding the game.</p>
    <h3>Look past the printed stars</h3>
    <p>On 14,400 matched four-player deals, choosing a random target on the same rival’s team earned an 18.5% win share. Picking the biggest printed number won 21.3%. Looking for the biggest drop across the whole layout won <b>24.4%</b>. Tied players split the win. These tests used the previous bots and the same card mix.</p>
+   <h3>Save a block for a bad trade</h3>
+   <div>At four seats, stopping a late Bartender raised the defender’s win share by <b>8.4 percentage points</b>. Blocking Pickle cost 6.9 points. If a Rally gives you a shot at stealing a great card, consider taking the challenge.
+    <details id="defender-study"><summary>Would you block? See all six attacks</summary>
+     <p>We replayed the first chance to use Defender from round five onward in each of 15,826 four-player games. One version blocked, the other let the attack through. Compare the same deals across each row.</p>
+     <div class="metricTable"><table aria-label="Win share for the player under attack, with ties split">
+      <thead><tr><th scope="col">Attack</th><th scope="col">Block</th><th scope="col">Let through</th></tr></thead>
+      <tbody>
+       <tr><th scope="row">Bartender</th><td>34.2%</td><td>25.7%</td></tr>
+       <tr><th scope="row">DJ</th><td>28.2%</td><td>22.5%</td></tr>
+       <tr><th scope="row">Skipper</th><td>28.6%</td><td>30.8%</td></tr>
+       <tr><th scope="row">Contractor</th><td>27.1%</td><td>30.7%</td></tr>
+       <tr><th scope="row">Dinner</th><td>23.0%</td><td>29.7%</td></tr>
+       <tr><th scope="row">Pickle</th><td>25.2%</td><td>32.1%</td></tr>
+      </tbody>
+     </table></div>
+     <p>Each number is the defending player’s win share. Tied wins split evenly. We rounded after calculating the differences. Rally throws were random. A win at rock paper scissors can turn an attack into a steal of your own.</p>
+    </details>
+   </div>
    <h3>One Audit, four DJs</h3>
    <p>Moving a copy from Spreadsheet to DJ cut six-player reshuffles from <b>31.3% to 18.2%</b> and saved about three turns. The price was a 0.6 percentage point drop in turns dealing at least three stars of damage. That comparison used mixed strategies before the latest bot update. With the new Balanced bots, 16.9% of six-player games needed a reshuffle. Just 33 out of 24,000 needed the emergency finish.</p>
    <h3>One double per spot</h3>
@@ -161,6 +179,7 @@
   <a href="https://github.com/alexqmcdonnell/des-game/blob/main/simulations/standings/README.md">144,000 games · Who came back?</a>
   <a href="https://github.com/alexqmcdonnell/des-game/blob/main/simulations/count-confirmation/README.md">Two-card experiment</a>
   <a href="https://github.com/alexqmcdonnell/des-game/blob/main/simulations/swing-decks/README.md">Placement and pressure</a>
+  <a href="https://github.com/alexqmcdonnell/des-game/blob/main/simulations/defender/README.md">Defender · block or let it through?</a>
   <a href="https://github.com/alexqmcdonnell/des-game/blob/main/simulations/targeting/README.md">Target selection</a>
   <a href="https://github.com/alexqmcdonnell/des-game/blob/main/simulations/RALLY-COOLDOWN.md">Rally adjustments</a>
   <a href="https://github.com/alexqmcdonnell/des-game/blob/main/simulations/late-swap/README.md">Regular swaps</a>
@@ -219,8 +238,8 @@
  })
  undo.onclick=()=>{trySub(null);swaps[0].focus()}
  function openLinkedPuzzle(){
-  if(location.hash!=='#final-puzzle')return
-  const puzzle=document.getElementById('final-puzzle')
+  if(!['#final-puzzle','#defender-study'].includes(location.hash))return
+  const puzzle=document.getElementById(location.hash.slice(1))
   puzzle.open=true
   puzzle.scrollIntoView({block:'start'})
  }

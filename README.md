@@ -6,7 +6,7 @@ DJ, diagnose, and defend your way to total Des optimization.
 
 **2–6 players · 72 cards · 16 Deses**
 
-[**Play against the bots**](https://alexqmcdonnell.github.io/des-game/?ui=32) · [Review the family edition](https://alexqmcdonnell.github.io/des-game/review.html?ui=32) · [Browse the cards](https://alexqmcdonnell.github.io/des-game/cards.html) · [Rotate the box](https://alexqmcdonnell.github.io/des-game/boxes.html?box=premiere&ui=32)
+[**Play against the bots**](https://alexqmcdonnell.github.io/des-game/?ui=32) · [Review the family edition](https://alexqmcdonnell.github.io/des-game/review.html?ui=32.1) · [Browse the cards](https://alexqmcdonnell.github.io/des-game/cards.html) · [Rotate the box](https://alexqmcdonnell.github.io/des-game/boxes.html?box=premiere&ui=32)
 
 Give Jockey three neighbors and he earns three stars. Make one of them Ref and he earns six. Find the best combination of six Deses before everyone fills their team.
 
@@ -14,7 +14,7 @@ Give Jockey three neighbors and he earns three stars. Make one of them Ref and h
 
 ## Family edition · v32
 
-[**Open the complete set**](https://alexqmcdonnell.github.io/des-game/review.html?ui=32) · [Flip the guide](https://alexqmcdonnell.github.io/des-game/guide.html?ui=32) · [Playtest report and puzzles](https://alexqmcdonnell.github.io/des-game/report.html?ui=32) · [Two-page report](design/lineup/playtest-report.pdf) · [Offline ZIP](https://github.com/alexqmcdonnell/des-game/archive/refs/tags/family-kit-v32.zip)
+[**Open the complete set**](https://alexqmcdonnell.github.io/des-game/review.html?ui=32.1) · [Flip the guide](https://alexqmcdonnell.github.io/des-game/guide.html?ui=32) · [Playtest report and puzzles](https://alexqmcdonnell.github.io/des-game/report.html?ui=32.1) · [Two-page report](design/lineup/playtest-report.pdf) · [Offline ZIP](https://github.com/alexqmcdonnell/des-game/archive/refs/tags/family-kit-v32.1.zip)
 
 Choose Balanced bots or mix rival strategies. **To my move** fast-forwards the table and stops at your next decision, including a chance to block. Open **Recap** to see what happened while you waited. After the count, open **Match replay** and tap a card to see how it scored on any turn. A resumed game keeps its original bot behaviour.
 
@@ -61,6 +61,7 @@ The [72-card deck](design/lineup/deck-72.pdf) alternates each face with its back
 ## Design and playtesting
 
 - [Lead changes](simulations/swings.mjs) measures rival contact, upsets and comebacks over [72,000 games](simulations/swings.jsonl). The [round-by-round study](simulations/standings/README.md) follows early leaders and losing positions.
+- [When to use Defender](simulations/defender/README.md) compares blocking and letting each attack through on the same deal.
 - [Rally testing](simulations/RALLY-COOLDOWN.md) explains why bots vary their challenges. [Target choice](simulations/targeting/README.md) compares three ways to pick a prize.
 - [Testing two card changes](simulations/count-confirmation/README.md) compares the family deck with a more aggressive mix. The [optional sleeve sheet](design/lineup/test-pair.pdf) stays separate from the 72-card print book.
 
