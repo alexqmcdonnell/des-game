@@ -147,6 +147,7 @@ const cases=[
  example('Remix with blanks',[6,null,4,1,null,8],[6,4,8,1,null,null],'Use DJ to place Ref between two athletes. No play powers repeat.'),
  example('One Audit hit',center(6,4,15),center(null,4,15),'This rival’s count was right and they did not block. Take Jockey into hand even if you missed another count.'),
  example('Unblocked Rally theft',center(6,4,15),center(null,4,15),'Jockey goes to the Rally winner’s hand. Doctor cannot retrieve him there. The winner must play him later to score him.'),
+ example('Final replacement',[4,6,pancakeId(2),8,14,15],[4,6,2,8,14,15],'Discard both Chefs to put Costco in their spot. Costco gives no draw. His one printed star adds two to Hiker.'),
  example('Pass with a full team',fullTeam,fullTeam,'Keep all six teammates and the card you drew at the start of your turn. You can pass even if a card in your hand could replace a teammate.'),
  example('Block from a corner',boxedIn,block(boxedIn,1,3),'Skipper targets Jockey. Play a fresh Defender from hand in either open corner, even diagonally. Neither Defender already on the team can block.'),
  example('Block into a gap',openTeam,block(openTeam,1,4),'Play Defender from hand below Jockey. Defender scores zero but gives doubled Jockey another neighbor.'),
@@ -248,9 +249,9 @@ function checkOrders(left,sum=0){
 }
 const orders=checkOrders(pad.map((_,k)=>k))
 assert.equal(orders,720)
-const document=`# Des of All Trades · v26 matchup guide
+const document=`# Des of All Trades · v27 matchup guide
 
-[Unlimited hands](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=26) · [Six-card trial](https://alexqmcdonnell.github.io/des-game/?game=lineup&limit=6&ui=26) · [Rules](lineup.md) · [Scoring engine](lineup-cards.mjs) · [Generate this report](lineup-matrix.mjs)
+[Unlimited hands](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=27) · [Six-card trial](https://alexqmcdonnell.github.io/des-game/?game=lineup&limit=6&ui=27) · [Rules](lineup.md) · [Scoring engine](lineup-cards.mjs) · [Generate this report](lineup-matrix.mjs)
 
 The deck has **${n} types and ${copies} cards**. The pair tables use one card per spot and cover all ${n*n} ordered pairs.
 
@@ -285,7 +286,9 @@ The generator checks all **${orders}** scoring orders for this layout. Every ord
 | Three Chefs stacked above Captain | The stack scores (${pancake} + 2 + 2) × 2 = ${(pancake+4)*2}. Add Captain’s two. | ${pancakes} |
 | Hiker between Doctor and Costco, with Captain below Hiker | Hiker scores (${hiker} + 2 + 2) × 2 = ${summit}. Doctor and Costco add one each, Captain two. | ${hikers} |
 
-**Play powers only trigger when you play a Des from your hand onto your own team.** A card taken into hand waits for that play. A gift scores normally. A gifted Defender cannot block. Moving Costco with DJ gives no extra draw. If Doctor later recovers Costco and you play him onto your own team, draw two extra cards. Each correct Audit guess lets you take one teammate into hand from that rival if they have a teammate and do not block. No guesses score stars. After the last draw, finish the turn normally. Fill remaining gaps without stacking or play powers. Once all teams are full, each player gets one optional Final swap before scoring. Stacks move intact.
+**Play powers trigger when you play a Des on your own team during a regular turn, including FastPass.** A card taken into hand waits for that play. A gift scores normally. A gifted Defender cannot block. Moving Costco with DJ gives no extra draw. If Doctor later recovers Costco and you play him onto your own team, draw two extra cards. Each correct Audit guess lets you take one teammate into hand from that rival if they have a teammate and do not block. No guesses score stars. After the last draw, finish the turn normally. Fill remaining gaps without stacking or play powers.
+
+**Final swap.** When a turn ends with every team full, start to the left of the player whose turn just ended. Go clockwise once. Each player can swap two of their teammates, replace one with a card from hand or keep their layout. Swap stacks intact. A replacement discards the entire outgoing spot. No stacking, draws or play powers. Apply scoring effects after everyone decides.
 
 ## How to use the 3 × 2 layout
 
@@ -361,7 +364,7 @@ ${table(['Gift','Effect on the rival team'],ids.map(i=>[name(i),gifts[i]]))}
 
 - **A gift can help two neighbors.** In this position, gifted Spreadsheet cannot steal a teammate. Jockey gains one for the occupied spot and Hiker gains two for a low neighbor. The rival loses ${costs[6]-costs[12]} stars if Spreadsheet replaces Jockey.
 - **A gifted Defender cannot block.** In this layout Defender and Costco both count as neighbors for Jockey and Hiker. Only a Defender kept in hand can stop an attack.
-- **Steal now, play later.** Taking a gifted Costco into hand after a Rally or Audit grants no draw. Playing that Costco from your hand onto your team later grants two extra cards.
+- **Steal now, play later.** Taking a gifted Costco into hand after a Rally or Audit grants no draw. Playing Costco on a later regular turn grants two extra cards. A final replacement grants none.
 
 ## 4 · Reproduce at the table
 

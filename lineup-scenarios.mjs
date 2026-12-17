@@ -1,8 +1,8 @@
 // Run with node --test lineup-scenarios.mjs. No bots or UI needed.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {create,play,view} from './lineup.mjs?v=26'
-import {cards,pancakeId,unwrap,score,localScore,bonuses,blockSpots,positions,legalSpots,around,layout} from './lineup-cards.mjs?v=26'
+import {create,play,view} from './lineup.mjs?v=27'
+import {cards,pancakeId,unwrap,score,localScore,bonuses,blockSpots,positions,legalSpots,around,layout} from './lineup-cards.mjs?v=27'
 
 const [doctor,dj,costco,disney,ref,defender,jockey,contractor,pickle,dinner,skipper,bartender,sheet,chef,captain,hiker]=cards.map(c=>c.id)
 const blank=()=>Array(6).fill(null)
@@ -1298,7 +1298,7 @@ test('a final swap moves a complete stack under Captain, changes the winner and 
  intact(g)
 })
 
-test('every player gets keep and all 15 unordered swaps once, even with identical cards',()=>{
+test('keep and 15 unordered swaps precede all hand choices, even with identical cards or empty hands',()=>{
  for(const n of [2,3,4,5,6]){
   const last=n-2,g=create(()=>.3,last,n)
   g.deck=pack()
@@ -1315,11 +1315,11 @@ test('every player gets keep and all 15 unordered swaps once, even with identica
    assert.equal(type,'finalSwap')
    assert.equal(i,(last+1+offset)%n)
    assert.equal(g.turn,i)
-   assert.equal(options.length,16)
+   assert.equal(options.length,16+6*g.hands[i].length)
    assert(options[0].pass)
    assert.deepEqual(options[0].row.slice(),initial[i])
    const pairs=new Set()
-   for(const {a,b,row,label} of options.slice(1)){
+   for(const {a,b,row,label} of options.slice(1,16)){
     assert(Number.isInteger(a)&&Number.isInteger(b)&&a>=0&&a<b&&b<6)
     assert(label)
     pairs.add(a*6+b)
@@ -1329,6 +1329,11 @@ test('every player gets keep and all 15 unordered swaps once, even with identica
     assert.deepEqual(row.slice(),expected)
    }
    assert.equal(pairs.size,15)
+   assert.equal(g.hands[i].length,i===last?1:0)
+   if(i===last){
+    const slots=options.slice(16).map(o=>o.slot)
+    assert.deepEqual(slots.sort(),[0,1,2,3,4,5])
+   }
    assert.deepEqual(g.winners,[])
    step=it.next(0)
   }
@@ -1361,5 +1366,89 @@ test('an empty deck still permits a final swap without recycling or firing play 
  assert.deepEqual(g.trash,trash)
  assert.deepEqual(g.deck,[])
  assert(g.winners.length)
+ intact(g)
+})
+
+
+test('each hand index can replace any teammate once, discarding the whole stack and skipping powers',()=>{
+ for(const {id} of cards){
+  // Identical hand cards are distinct choices. The middle card reveals which copy was spent.
+  const middle=id===dinner?pickle:dinner
+  const s=setup([chef],{team:[ref,jockey,doctor,hiker,defender],rival:[pancakeId(3),captain],
+   other:[id,middle,id],trash:[skipper],draws:[bartender,hiker]})
+  const {g}=s
+  fillRivals(g)
+  s.place(5)
+  assert.equal(s.q.type,'finalSwap')
+  assert.equal(s.q.i,1)
+  const before=g.rows[1].slice(),deck=g.deck.slice()
+  const choices=s.q.options.slice(16)
+  assert.equal(choices.length,18)
+  for(const [hand,card] of g.hands[1].entries()){
+   for(let slot=0;slot<6;slot++){
+    const o=choices.find(o=>o.hand===hand&&o.slot===slot)
+    assert(o?.label)
+    assert.equal(o.old,before[slot])
+    assert.equal(o.id,card)
+    const row=before.slice()
+    row[slot]=card
+    assert.deepEqual(o.row.slice(),row)
+   }
+  }
+  s.pick('finalSwap',o=>o.hand===2&&o.slot===0)
+  assert.equal(s.q.type,'finalSwap')
+  assert.equal(s.q.i,2)
+  assert.deepEqual(g.rows[1].slice(),[id,...before.slice(1)])
+  assert.deepEqual(g.hands[1],[id,middle])
+  const event=g.log[0]
+  assert.deepEqual([event.i,event.final,event.old,event.slot,event.hand,event.placed,event.delta],
+   [1,true,pancakeId(3),0,2,id,-1])
+  assert.deepEqual(g.trash,[skipper,chef,chef,chef])
+  assert.deepEqual(g.deck,deck)
+  assert.deepEqual(g.winners,[])
+  for(const i of [2,3,0]){
+   assert.equal(s.q.i,i)
+   s.pick('finalSwap',o=>o.pass)
+  }
+  assert(!s.q)
+  const totals=g.rows.map(score)
+  assert.deepEqual(g.winners,g.seats.filter(i=>totals[i]===Math.max(...totals)))
+  intact(g)
+ }
+})
+
+test('a hand replacement after deck exhaustion can change the winner without drawing or recycling',()=>{
+ const g=create(()=>.5,0,2)
+ g.rows=[pad([doctor,disney,skipper,costco,ref]),[defender,dj,disney,captain,doctor,ref]]
+ g.hands=[[chef],[pickle]]
+ const pool=pack()
+ for(const id of [...g.rows.flat(),...g.hands.flat(),hiker].filter(id=>id!==null)){
+  const index=pool.indexOf(id)
+  assert.notEqual(index,-1)
+  pool.splice(index,1)
+ }
+ g.trash=pool
+ g.deck=[hiker]
+ intact(g)
+ const it=play(g)
+ assert.equal(it.next().value.type,'play')
+ assert.equal(it.next(0).value.type,'place')
+ const q=it.next(0).value
+ assert.equal(q.type,'finalSwap')
+ assert.equal(q.i,1)
+ assert.deepEqual(g.rows.map(score),[9,8])
+ const choice=q.options.findIndex(o=>o.hand===0&&o.slot===0)
+ assert(choice>=16)
+ const trash=g.trash.slice()
+ const last=it.next(choice).value
+ assert.equal(last.type,'finalSwap')
+ assert.equal(last.i,0)
+ assert.deepEqual(g.hands,[[hiker],[]])
+ assert.deepEqual(g.deck,[])
+ assert.deepEqual(g.trash,[...trash,defender])
+ assert.deepEqual(g.winners,[])
+ assert(it.next(0).done)
+ assert.deepEqual(g.rows.map(score),[9,14])
+ assert.deepEqual(g.winners,[1])
  intact(g)
 })

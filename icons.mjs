@@ -22,8 +22,8 @@ const paths = [
   'M2 17h20M4 20h16M3 17a9 9 0 0 1 18 0M12 8V4m-2 0h4M7 14q.5-1.6 2-2.5',
   // Skipper · stone and handle
   'M7 5h6q3 0 3 3v1M8 9h8a6 6 0 0 1 0 12H8A6 6 0 0 1 8 9ZM2 15h20M5 18h14',
-  // Bartender · cocktail
-  'M2 5h20L12 15ZM12 15v6m-5 0h10M7 10h10M14 9l5-7',
+  // Bartender · soda cup
+  'M4 7h16M6 7l1.5 15h9L18 7M12 7l1-4 5-1M6.7 13q2.5-2 5.3 0t5.3 0',
   // Spreadsheet · grid
   'M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2ZM3 9h18M3 15h18M9 9v12m6-12v12',
   // Pancake · short stack

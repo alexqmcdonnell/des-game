@@ -1,5 +1,5 @@
 import {cards,getCard,baseId,stackSize,pancakeId,unwrap,places,pile,score,localScore,bonuses,seats,names,slots,edges,neighbors,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical} from './lineup-cards.mjs?v=26'
-import {bot,speech} from './lineup-ai.mjs?v=26'
+import {bot,speech} from './lineup-ai.mjs?v=27'
 export {cards,getCard,baseId,stackSize,pancakeId,unwrap,places,pile,score,localScore,bonuses,seats,names,slots,edges,neighbors,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical,bot,speech}
 
 export const meta={
@@ -9,8 +9,8 @@ export const meta={
  'For 2–6 players, use 72 cards. Include nine Chefs, seven Defenders, five each of Disney, Jockey and Pickle, three Bartenders, two Spreadsheets and four of every other Des. Shuffle all 72 together. Deal one at a time clockwise, starting with the first player, until everyone has three. Leave the rest face down as the draw pile.',
  'Take turns clockwise. Draw one card at the start of every regular turn, including the first. Then play one Des and resolve his power. Keep all extras. There is no end draw.',
  'Your team has two rows of three. Fill an empty spot whenever you can, even on an extra play, unless adding to a Chef stack. With six Deses, replace a teammate or pass. To replace, discard the outgoing Des first. To pass, keep your team and end your turn. Bartender can replace a rival teammate even if that team has empty spots.',
- 'A play power fires once when you play a Des from your hand onto your own team, including a FastPass play. Moving or receiving a Des never fires his play power. After all powers and blocks resolve, check the teams. If all teams are full, move to the final swap.',
- 'Starting with the next player clockwise, each player may swap two teammates on their own team or pass. The player who finished the last turn goes last. Move a Chef stack as one unit. No powers fire and nobody draws. Then score every team. Highest score wins. Tied leaders share the win.',
+ 'During a regular turn a play power fires once when you play a Des from your hand onto your own team, including a FastPass play. Moving or receiving a Des never fires his play power. After all powers and blocks resolve, check the teams. If all teams are full, move to the final swap.',
+ 'Starting with the next player clockwise, each player may swap two teammates, replace one teammate from hand, or pass. Discard the teammate you replace, including any stack. No stacking, draws or play powers during the final swap. Scoring abilities still count. Then score every team. Highest score wins. Tied leaders share the win.',
  'Score each occupied spot separately, in any order. Always read printed stars, never a teammate’s total. Ref’s Official Ruling doubles adjacent Jockey, Pickle and Skipper. Captain doubles the teammate directly above or below. Apply one double at most, even with several doublers.',
  'Start with printed stars and add every matching neighbor bonus. Adjacent means sharing an edge. Diagonals never count. Jockey gets 1 star per neighbor. Hiker gets 2 per neighbor with 0 or 1 printed star. A Chef stack counts as one neighbor with 2 printed stars. These bonuses stack. Double this subtotal last if Ref or Captain applies. Recount when the team changes.',
  'Play one Chef to start a Pancake Stack worth 2 stars. On a later turn, you may add one Chef to a stack instead of filling a spot. Even with FastPass, play only one Chef per turn. Each extra Chef adds 2 stars. Captain doubles the whole stack. A stack fills one spot and moves together. If stolen or discarded, all its Chefs go to the same destination as individual cards.',
@@ -308,8 +308,21 @@ export function* play(g){
    row[b]=team[a]
    options.push({a,b,row,label:'Swap '+name(team[a])+' and '+name(team[b])})
   }
-  const pick=yield* ask(i,'finalSwap','Final swap','Choose two teammates to trade places, or keep your team as it is.',options,{finalIndex:offset})
+  // Score only. No play power can reopen a gap after everyone has filled.
+  hands[i].forEach((id,hand)=>team.forEach((old,slot)=>{
+   const row=clone(team)
+   row[slot]=id
+   options.push({hand,id,slot,old,row,label:'Replace '+name(old)+' with '+name(id)})
+  }))
+  const pick=yield* ask(i,'finalSwap','Final swap','Swap two teammates, replace one from hand or keep your team.',options,{finalIndex:offset})
   if(pick.pass)log(i,'kept the team in place.')
+  else if(pick.hand!=null){
+   const {old,slot,hand,id}=pick
+   hands[i].splice(hand,1)
+   trash.push(...unwrap(old))
+   rows[i]=clone(pick.row)
+   log(i,'replaced '+name(old)+' with '+name(id)+'. '+name(old)+' went to discard. Scoring only.',id,-1,{old,slot,hand,placed:id,final:true})
+  }
   else{
    const {a,b}=pick
    rows[i]=clone(pick.row)

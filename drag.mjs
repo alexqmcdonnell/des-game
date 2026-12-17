@@ -58,9 +58,9 @@ export function installDrag(root,{getState,selectDes,placement,swap,clearPeek,bu
   ghost.style.width=Math.min(d.source.getBoundingClientRect().width,120)+'px'
   ghost.append(d.source.firstElementChild.cloneNode(true))
   if(d.remix)swap(d.index,true)
-  else if(!d.block)selectDes(d.index)
+  else if(!d.block)selectDes(d.index,true)
   d.state=getState()
-  if(busy()||d.state.question?.type!==(d.remix?d.type:d.block?'block':'place'))return cancel()
+  if(busy()||d.state.question?.type!==(d.remix||d.type==='finalSwap'?d.type:d.block?'block':'place'))return cancel()
   d.team=root.querySelector('.lineupHome .formation')
   d.origin=root.querySelector(d.remix?'[data-mix="'+d.index+'"] .playing':'.hand [data-hand="'+d.index+'"]')
   d.origin?.classList.add('dragOrigin')
@@ -74,8 +74,9 @@ export function installDrag(root,{getState,selectDes,placement,swap,clearPeek,bu
   suppressClick=false
   if(drag)cancel()
   if(!root.contains(e.target)||busy())return
-  const type=getState()?.question?.type,remix=type==='remix'||type==='finalSwap',block=type==='block'
-  if(!remix&&!block&&type!=='play'&&type!=='place')return
+  const type=getState()?.question?.type,block=type==='block'
+  const remix=type==='remix'||(type==='finalSwap'&&!e.target.closest('.hand'))
+  if(!remix&&!block&&type!=='finalSwap'&&type!=='play'&&type!=='place')return
   const source=e.target.closest(remix?'.lineupHome [data-mix] .playing':'.hand .playing[data-hand]')
   if(!source)return
   const index=remix?+source.closest('[data-mix]').dataset.mix:+source.dataset.hand

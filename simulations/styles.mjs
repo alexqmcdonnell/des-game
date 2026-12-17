@@ -1,5 +1,5 @@
-// node simulations/styles.mjs 6 4320 > /tmp/styles-6.json
-// Every run uses an isolated v25 module tree so the AI cannot share cached
+// node simulations/styles.mjs 6 2160 > /tmp/styles-6.json
+// Every run uses an isolated v26 module tree so the AI cannot share cached
 // layout scores with a different printing of the same numbered cards.
 import assert from 'node:assert/strict'
 import {execFileSync} from 'node:child_process'
@@ -9,7 +9,7 @@ import {join} from 'node:path'
 import {fileURLToPath,pathToFileURL} from 'node:url'
 import * as current from '../lineup.mjs'
 
-const n=Number(process.argv[2]),games=Number(process.argv[3]||4320)
+const n=Number(process.argv[2]),games=Number(process.argv[3]||2160)
 const styles=['balanced','rush','attack','engine'],orders=[]
 assert([2,4,6].includes(n))
 function enumerate(order=[]){
@@ -30,13 +30,23 @@ const dir=mkdtempSync(join(tmpdir(),'des-styles-'))
 try{
  for(const file of ['lineup.mjs','lineup-ai.mjs','lineup-cards.mjs']){
   const cwd=fileURLToPath(new URL('../',import.meta.url))
-  writeFileSync(join(dir,file),execFileSync('git',['show','1e2e4b2:'+file],{cwd}))
+  writeFileSync(join(dir,file),execFileSync('git',['show','0cd6a9d:'+file],{cwd}))
  }
  const old=await import(pathToFileURL(join(dir,'lineup.mjs')))
  const rows=[]
  for(let k=0;k<games;k++){
   const order=orders[k%orders.length]
-  rows.push([run(old,k,order),run(current,k,order)])
+  const pair=[run(old,k,order),run(current,k,order)]
+  // The two policies and decks should reach exactly the same final boards
+  // and hands, even if the extra choice changes what happens next.
+  for(let i=0;i<n;i++){
+   const before=pair[0].table[i],after=pair[1].table[i]
+   assert.equal(before.state,after.state)
+   assert.equal(before.stars,after.bestSwap)
+   assert(after.stars>=before.stars)
+   assert.equal(after.stars>before.stars,!!after.replace)
+  }
+  rows.push(pair)
  }
  console.log(JSON.stringify(report(rows),null,2))
 }finally{rmSync(dir,{recursive:true,force:true})}
@@ -52,6 +62,14 @@ function run(M,k,order){
   const view={...g,hands:{[i]:g.hands[i]}}
   const prior=seed,index=M.bot(view,q,a.style),opt=q.options[index]
   assert(opt,'Missing move for '+a.style+' at '+q.type)
+  if(q.type==='finalSwap'){
+   a.state=JSON.stringify([g.rows[i],g.hands[i]])
+   a.held=g.hands[i].length
+   a.bestSwap=Math.max(...q.options.slice(0,16).map(o=>M.score(o.row)))
+   a.replace=+(index>=16)
+   a.keep=+!!opt.pass
+   a.gain=M.score(opt.row)-a.bestSwap
+  }
   if(q.type==='play'&&!q.extra){
    a.turns++
    if(g.round===3)a.early=M.score(g.rows[i])
@@ -106,14 +124,16 @@ function report(rows){
    const width=1.96*Math.sqrt(games/(games-1)*sum(residual.map(x=>x*x)))
    return [v,v-width,v+width].map(x=>r(x*100))
   }
-  return {seats:denominators[0],v25:interval(avg[0],errors.map(e=>e[0])),v26:interval(avg[1],errors.map(e=>e[1])),
+  return {seats:denominators[0],v26:interval(avg[0],errors.map(e=>e[0])),v27:interval(avg[1],errors.map(e=>e[1])),
    change:interval(avg[1]-avg[0],errors.map(e=>e[1]-e[0]))}
  }
  function behavior(s,j){
   const group=rows.flatMap(pair=>pair[j].table.filter(a=>a.style===s))
   const total=key=>sum(group.map(a=>a[key]))
   const pct=(x,y)=>total(y)?r(100*total(x)/total(y)):null
-  return {raidWhenOffered:pct('raid','offered'),raidsPerSeat:r(total('raid')/group.length),
+  return {replacePct:r(100*total('replace')/group.length),passPct:r(100*total('keep')/group.length),
+   gain:r(total('gain')/group.length),hand:r(total('held')/group.length),
+   raidWhenOffered:pct('raid','offered'),raidsPerSeat:r(total('raid')/group.length),
    auditAccuracy:pct('hits','checks'),auditGuesses:total('checks'),changedChoice:pct('different','choices'),
    fastPassPct:pct('disney','plays'),earlyScore:r(total('early')/group.length),stars:r(total('stars')/group.length)}
  }
@@ -129,6 +149,13 @@ function report(rows){
  result.firstMinusLast=estimate(t=>[{win:t[0].win-t[n-1].win}])
  result.table=[0,1].map(j=>({meanTurns:r(sum(rows.map(pair=>sum(pair[j].table.map(a=>a.turns))))/games),
   closingPct:r(100*sum(rows.map(p=>p[j].closing))/games),tiePct:r(100*sum(rows.map(p=>p[j].tie))/games)}))
+ const freq=f=>r(100*rows.filter(([a,b])=>f(a.table,b.table)).length/games)
+ result.finale={
+  anyReplacementPct:freq((a,b)=>b.some(s=>s.replace)),
+  winnersChangedPct:freq((a,b)=>b.some((s,i)=>s.win!==a[i].win)),
+  allWinnersNewPct:freq((a,b)=>!b.some((s,i)=>s.win&&a[i].win)),
+  replacePct:r(100*sum(rows.map(([a,b])=>sum(b.table.map(s=>s.replace))))/(games*n))
+ }
  result.printing=current.cards.map(c=>[c.stars,c.count])
  return result
 }

@@ -1,8 +1,8 @@
 // node lineup-test.mjs [games per table] [optional 2–6 comma-separated styles]
 import assert from 'node:assert/strict'
-import {create,play,view} from './lineup.mjs?v=26'
-import {cards,score,getCard,unwrap,baseId,stackSize,bonuses,blockSpots,layout} from './lineup-cards.mjs?v=26'
-import {bot,speech} from './lineup-ai.mjs?v=26'
+import {create,play,view} from './lineup.mjs?v=27'
+import {cards,score,getCard,unwrap,baseId,stackSize,bonuses,blockSpots,layout} from './lineup-cards.mjs?v=27'
+import {bot,speech} from './lineup-ai.mjs?v=27'
 
 const n=Number(process.argv[2]||1152)
 assert(Number.isSafeInteger(n)&&n>0)
@@ -149,11 +149,11 @@ function tournament(styles){
     assert.equal(g.turn,i)
     assert(g.rows.every(row=>!row.includes(null)))
     assert.equal(g.winners.length,0)
-    assert.equal(q.options.length,16)
+    assert.equal(q.options.length,16+6*g.hands[i].length)
     assert(q.options[0].pass)
     assert.deepEqual(q.options[0].row,g.rows[i])
     const pairs=new Set()
-    for(const {a,b,row,pass} of q.options.slice(1)){
+    for(const {a,b,row,pass} of q.options.slice(1,16)){
      assert(!pass&&Number.isInteger(a)&&Number.isInteger(b)&&0<=a&&a<b&&b<6)
      pairs.add(6*a+b)
      const expected=g.rows[i].slice()
@@ -162,12 +162,35 @@ function tournament(styles){
      assert.deepEqual(row.slice(),expected)
     }
     assert.equal(pairs.size,15)
+    const replacements=new Set()
+    for(const {hand,id,slot,old,row,label} of q.options.slice(16)){
+     assert(Number.isInteger(hand)&&hand>=0&&hand<g.hands[i].length)
+     assert(Number.isInteger(slot)&&slot>=0&&slot<6)
+     assert.equal(id,g.hands[i][hand])
+     assert.equal(old,g.rows[i][slot])
+     assert(label)
+     assert.doesNotMatch(label,/★|[+−-]\d|\d+ stars?/i)
+     replacements.add(hand*6+slot)
+     const projected=g.rows[i].slice()
+     projected[slot]=id
+     assert.deepEqual(row.slice(),projected)
+    }
+    assert.equal(replacements.size,6*g.hands[i].length)
     const values=q.options.map(opt=>tally(opt.row).total)
     assert.equal(j,values.indexOf(Math.max(...values)))
     if(check){checks++;checkState(g,q,state,j)}
     const expected=g.rows.map((row,k)=>(i===k?o.row:row).slice())
+    const hands=g.hands.map(h=>h.slice()),trash=g.trash.slice(),deck=g.deck.slice()
+    if(Number.isInteger(o.hand)){
+     hands[i].splice(o.hand,1)
+     trash.push(...unwrap(o.old))
+    }
     step=it.next(j)
     assert.deepEqual(g.rows.map(row=>row.slice()),expected)
+    assert.deepEqual(g.hands,hands)
+    assert.deepEqual(g.trash,trash)
+    assert.deepEqual(g.deck,deck)
+    count(g)
     assert.equal(step.done,++adjustments===players)
     continue
    }

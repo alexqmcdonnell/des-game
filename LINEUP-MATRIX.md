@@ -1,6 +1,6 @@
-# Des of All Trades · v26 matchup guide
+# Des of All Trades · v27 matchup guide
 
-[Unlimited hands](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=26) · [Six-card trial](https://alexqmcdonnell.github.io/des-game/?game=lineup&limit=6&ui=26) · [Rules](lineup.md) · [Scoring engine](lineup-cards.mjs) · [Generate this report](lineup-matrix.mjs)
+[Unlimited hands](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=27) · [Six-card trial](https://alexqmcdonnell.github.io/des-game/?game=lineup&limit=6&ui=27) · [Rules](lineup.md) · [Scoring engine](lineup-cards.mjs) · [Generate this report](lineup-matrix.mjs)
 
 The deck has **16 types and 72 cards**. The pair tables use one card per spot and cover all 256 ordered pairs.
 
@@ -35,7 +35,9 @@ The generator checks all **720** scoring orders for this layout. Every order giv
 | Three Chefs stacked above Captain | The stack scores (2 + 2 + 2) × 2 = 12. Add Captain’s two. | 14 |
 | Hiker between Doctor and Costco, with Captain below Hiker | Hiker scores (1 + 2 + 2) × 2 = 10. Doctor and Costco add one each, Captain two. | 14 |
 
-**Play powers only trigger when you play a Des from your hand onto your own team.** A card taken into hand waits for that play. A gift scores normally. A gifted Defender cannot block. Moving Costco with DJ gives no extra draw. If Doctor later recovers Costco and you play him onto your own team, draw two extra cards. Each correct Audit guess lets you take one teammate into hand from that rival if they have a teammate and do not block. No guesses score stars. After the last draw, finish the turn normally. Fill remaining gaps without stacking or play powers. Once all teams are full, each player gets one optional Final swap before scoring. Stacks move intact.
+**Play powers trigger when you play a Des on your own team during a regular turn, including FastPass.** A card taken into hand waits for that play. A gift scores normally. A gifted Defender cannot block. Moving Costco with DJ gives no extra draw. If Doctor later recovers Costco and you play him onto your own team, draw two extra cards. Each correct Audit guess lets you take one teammate into hand from that rival if they have a teammate and do not block. No guesses score stars. After the last draw, finish the turn normally. Fill remaining gaps without stacking or play powers.
+
+**Final swap.** When a turn ends with every team full, start to the left of the player whose turn just ended. Go clockwise once. Each player can swap two of their teammates, replace one with a card from hand or keep their layout. Swap stacks intact. A replacement discards the entire outgoing spot. No stacking, draws or play powers. Apply scoring effects after everyone decides.
 
 ## How to use the 3 × 2 layout
 
@@ -236,7 +238,7 @@ Giving Ref instead of Costco costs the rival 1 fewer stars here. Ref doubles the
 
 - **A gift can help two neighbors.** In this position, gifted Spreadsheet cannot steal a teammate. Jockey gains one for the occupied spot and Hiker gains two for a low neighbor. The rival loses 5 stars if Spreadsheet replaces Jockey.
 - **A gifted Defender cannot block.** In this layout Defender and Costco both count as neighbors for Jockey and Hiker. Only a Defender kept in hand can stop an attack.
-- **Steal now, play later.** Taking a gifted Costco into hand after a Rally or Audit grants no draw. Playing that Costco from your hand onto your team later grants two extra cards.
+- **Steal now, play later.** Taking a gifted Costco into hand after a Rally or Audit grants no draw. Playing Costco on a later regular turn grants two extra cards. A final replacement grants none.
 
 ## 4 · Reproduce at the table
 
@@ -252,6 +254,7 @@ Read each row left to right, top row first. A slash separates the rows. A dash m
 | Remix with blanks | Joc – Ref / DJ – Pic | Joc Ref Pic / DJ – – | 10 → 13 (+3) | Use DJ to place Ref between two athletes. No play powers repeat. |
 | One Audit hit | Ref Joc Hik / – – – | Ref – Hik / – – – | 8 → 2 (−6) | This rival’s count was right and they did not block. Take Jockey into hand even if you missed another count. |
 | Unblocked Rally theft | Ref Joc Hik / – – – | Ref – Hik / – – – | 8 → 2 (−6) | Jockey goes to the Rally winner’s hand. Doctor cannot retrieve him there. The winner must play him later to score him. |
+| Final replacement | Ref Joc Chf×2 / Pic Cap Hik | Ref Joc Cos / Pic Cap Hik | 20 → 19 (−1) | Discard both Chefs to put Costco in their spot. Costco gives no draw. His one printed star adds two to Hiker. |
 | Pass with a full team | Ref Joc Doc / Hik Cap Aud | Ref Joc Doc / Hik Cap Aud | 14 → 14 (0) | Keep all six teammates and the card you drew at the start of your turn. You can pass even if a card in your hand could replace a teammate. |
 | Block from a corner | Def Joc Ref / – Def – | Def Joc Ref / Def Def – | 7 → 7 (0) | Skipper targets Jockey. Play a fresh Defender from hand in either open corner, even diagonally. Neither Defender already on the team can block. |
 | Block into a gap | Ref Joc Doc / – – – | Ref Joc Doc / – Def – | 6 → 8 (+2) | Play Defender from hand below Jockey. Defender scores zero but gives doubled Jockey another neighbor. |

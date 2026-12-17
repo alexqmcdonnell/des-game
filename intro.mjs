@@ -3,7 +3,7 @@ export const guides = {
   lineup: ['Des of All Trades', 6, 'Build the ultimate team of Deses. Highest score wins.',
     ['Deal 3, then draw 1', 'Draw 1 at the start of every regular turn. The first player now has 4 cards. Play one Des and use his power. Keep extras.'],
     ['Build two rows of three', 'Fill an empty spot or add one Chef to a stack. Once full, you can also replace or pass. Gifts and moves never trigger play powers.'],
-    ['Final swap', 'When a turn ends with every team full, each player may swap two of their own Deses once or keep their layout. Then count the stars.']],
+    ['Final swap', 'Once every team is full, swap two teammates, replace one from hand or keep your team. Only scoring abilities count.']],
   sevens: ['Three Sevens', 4, 'Make three different sets of three cards that add up to seven.',
     ['Build your team', 'Play one Des and use his power. A Food and a shared Trick are optional.'],
     ['Make a seven', 'Bank one trio per turn. Make 1 + 2 + 4, 1 + 3 + 3 and 2 + 2 + 3 once each.'],
@@ -190,7 +190,7 @@ function welcome(title,cards,dreamFace,six,players){
     <div class="fan" aria-hidden="true">${face(1)}${face(14)}${face(6)}</div>
     <div class="dreamHead">
       <h2 id="quickStartTitle">${title}</h2>
-      <p id="dreamGoal">Build a team of six. When all teams are full, you may swap two teammates. Highest score wins.</p>
+      <p id="dreamGoal">Build a team of six. Once all teams are full, you may swap two teammates or replace one from hand. Highest score wins.</p>
     </div>
     <div class="dreamBody">
       <div class="dreamTurn"><h3>Shuffle once. Deal 3 each.</h3>

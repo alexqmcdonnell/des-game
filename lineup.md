@@ -4,13 +4,13 @@ Des is a man of many talents. But what is the most optimal combination of his sk
 
 DJ, diagnose, and defend your way to Des domination. Minutes to learn, a lifetime to optimize.
 
-[Play v26 · Unlimited hand](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=26) · [Six-card hand trial](https://alexqmcdonnell.github.io/des-game/?game=lineup&limit=6&ui=26) · 2–6 players · [Live card gallery](https://alexqmcdonnell.github.io/des-game/cards.html) · [Print cards](design/lineup/cards.pdf) · [Scorepad](design/lineup/scorepad.pdf) · [Matchup guide](LINEUP-MATRIX.md)
+[Play v27 · Unlimited hand](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=27) · [Six-card hand trial](https://alexqmcdonnell.github.io/des-game/?game=lineup&limit=6&ui=27) · 2–6 players · [Live card gallery](https://alexqmcdonnell.github.io/des-game/cards.html) · [Print cards](design/lineup/cards.pdf) · [Scorepad](design/lineup/scorepad.pdf) · [Matchup guide](LINEUP-MATRIX.md)
 
-**Des of All Trades** is the working title. [Compare the cover illustrations and 16 alternate names](https://alexqmcdonnell.github.io/des-game/packaging.html?ui=26).
+**Des of All Trades** is the working title. [Compare the cover illustrations and 16 alternate names](https://alexqmcdonnell.github.io/des-game/packaging.html?ui=27).
 
 ## Read aloud
 
-> We’re each building two rows of three Deses. Draw one card at the start of every regular turn, including your first. Then fill an empty spot or add to a Chef stack and use your Des’s power. Keep any extras. Once your team is full, replace someone, stack or pass. Passing lets you keep the card you drew. Neighbors share an edge. When a turn ends with every team full, each of us may swap two teammates once. Then score each spot in any order. Add its bonuses before doubling. Add those six spot scores. Highest score wins!
+> We’re each building two rows of three Deses. Draw one card at the start of every regular turn, including your first. Then fill an empty spot or add to a Chef stack and use your Des’s power. Keep any extras. Once your team is full, replace someone, stack or pass. Passing lets you keep the card you drew. Neighbors share an edge. When a turn ends with every team full, each of us can swap two teammates, replace one from hand or keep our team. Then score each spot in any order. Add its bonuses before doubling. Add those six spot scores. Highest score wins!
 
 ## Set up the table
 
@@ -54,7 +54,7 @@ There’s no draw at the end of a turn, even if you pass. FastPass grants an ext
 
 ### Six-card hand trial
 
-Compare [unlimited hands](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=26) with the [six-card trial](https://alexqmcdonnell.github.io/des-game/?game=lineup&limit=6&ui=26). Use the same deck, deal and turn order. The trial changes only what you keep between turns.
+Compare [unlimited hands](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=27) with the [six-card trial](https://alexqmcdonnell.github.io/des-game/?game=lineup&limit=6&ui=27). Use the same deck, deal and turn order. The trial changes only what you keep between turns.
 
 If the game continues after a regular turn, check hands after all powers resolve. Start with the active player and go clockwise. Anyone holding more than six chooses cards to discard face up, one at a time, until they have six. Discarding never triggers a power. A player who won a Rally on someone else’s turn may also have to discard.
 
@@ -64,7 +64,13 @@ For example, start with five cards and draw one to reach six. Play Costco, leavi
 
 When a turn ends with every team full, even after the draw pile runs out, start with the player to the left of the player whose turn just ended. Go clockwise once. The player who took that turn goes last.
 
-Each player may **swap any two Deses on their own team** or keep their layout. Move a Chef stack as one unit. Only scoring effects apply. No draws or play powers. After everyone decides, tally the teams.
+Choose **one** option for your own team.
+
+- **Swap** any two teammates. Move each Chef stack intact.
+- **Replace** one teammate with one Des from your hand. Discard everything in the chosen spot, even a whole Chef stack. Put the new Des there by himself.
+- **Keep** your team as it is.
+
+No draws, stacking or play powers. For example, replacing a teammate with Costco gives you his printed star without drawing two cards. Scoring effects still count. Tally the teams after everyone decides.
 
 ## Scoring
 
@@ -157,12 +163,12 @@ Otherwise discard the target and place the gift in the same spot. The rival take
 - **Defender** scores zero printed stars and cannot block from the team. **Ref** still doubles eligible neighbors.
 - **Doctor** cannot recover the displaced card. **Disney** gives no extra play. A second **Bartender** cannot send another gift.
 
-**Taking a Des into hand** through Doctor, Rally, Audit, Dinner or Contractor never activates him. If you later play him from your hand onto your own team, use his play power normally. DJ can move teammates without triggering their play powers.
+**Taking a Des into hand** through Doctor, Rally, Audit, Dinner or Contractor never activates him. If you later play him on your team during a regular turn, use his play power normally. DJ can move teammates without triggering their play powers.
 
 ## Trying the digital table
 
-The [v26 gallery](https://alexqmcdonnell.github.io/des-game/cards.html) shows all 16 Deses at card, hand and board sizes. Tap a card to read its power and copy count. Bungee sets names and star values. Bitter Bold identifies each power, with regular Bitter for its instructions. It also works as a reference during a physical game.
+The [v27 gallery](https://alexqmcdonnell.github.io/des-game/cards.html) shows all 16 Deses at card, hand and board sizes. Tap a card to read its power and copy count. Bungee sets names and star values. Bitter Bold identifies each power, with regular Bitter for its instructions. It also works as a reference during a physical game.
 
-In [the game](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=26), tap a card and a highlighted spot or drag the card there. Choose your move from the visible cards, just as you would at the table. Physical scoring hides totals until the end. Switch to live scoring to see score changes after you commit and tap a team score to check the arithmetic. Follow card movements and listen for play and draw cues, or mute them with **Sound**.
+In [the game](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=27), tap a card and a highlighted spot or drag the card there. Choose your move from the visible cards, just as you would at the table. Physical scoring hides totals until the end. Switch to live scoring to see score changes after you commit and tap a team score to check the arithmetic. Follow card movements and listen for play and draw cues, or mute them with **Sound**.
 
 When your team is full, **Pass** keeps it intact. **Skip extra play** declines FastPass, even if you have an empty spot. Neither choice gives another draw.

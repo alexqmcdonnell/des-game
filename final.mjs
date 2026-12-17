@@ -1,3 +1,4 @@
+import {dreamArt} from './dream-face.mjs?v=27'
 // The results panel summarizes committed cards only. Bonuses include any
 // multiplier, so the featured card and the full score sheet always agree.
 export function finalTable(v,who,scoreButton,total){
@@ -42,8 +43,7 @@ export function finalTable(v,who,scoreButton,total){
 }
 
 function highlight({i,card,bonus,stars},who){
- const path='dream/'+(card.height?13:card.id)+'.webp'
- const image=globalThis.artURL?.(path)??path+'?v=24'
+ const image=dreamArt(card.id)
  return `<div class="finalHighlight">
   <img src="${image}" alt="">
   <div><small>${i?who(i)+'’s':'Your'} top scorer</small>

@@ -284,7 +284,8 @@ function pairing(row,s){
 export function speech(g,q,index){
  const o=q.options[index],r=g.rows[q.i],id=o.id??q.c
  if(q.type==='finalSwap'){
-  if(o.pass)return 'No single swap helps. I’ll keep my team.'
+  if(o.pass)return 'I’ll keep my team as it is.'
+  if(o.hand!=null)return 'I’ll replace '+role(o.old)+' with '+role(o.id)+' for a stronger finish.'
   const before=bonuses(r),after=bonuses(o.row)
   const gains=after.map((bonus,s)=>bonus-before[s===o.a?o.b:s===o.b?o.a:s])
   const k=gains.indexOf(Math.max(...gains))

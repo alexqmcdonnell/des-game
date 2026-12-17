@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {countSteps} from './score-count.mjs'
-import {create,view} from './lineup.mjs?v=26'
-import {getCard,localScore,pancakeId,score,tally} from './lineup-cards.mjs?v=26'
+import {create,view} from './lineup.mjs?v=27'
+import {getCard,localScore,pancakeId,score,tally} from './lineup-cards.mjs?v=27'
 
 const disney=3,ref=4,defender=5,jockey=6,pickle=8,skipper=10,captain=14,hiker=15
 const steps=row=>countSteps(row.map(getCard))
@@ -69,4 +69,15 @@ test('view snapshots match per-card, team and phase totals across 4096 boards',(
   assert.equal(sum(x=>x.points),parseInt(player.score))
   for(const x of result)assert.equal(x.points,localScore(row,x.slot))
  }
+})
+
+test('replacing a Chef stack with a single Chef clears every extra layer before doubling',()=>{
+ const row=[pancakeId(3),hiker,jockey,captain,defender,disney]
+ const before=steps(row)
+ row[0]=pancakeId(1)
+ const after=steps(row)
+ assert.equal(before[0].points,12)
+ assert.deepEqual(after[0],{slot:0,base:2,add:0,double:true,sources:[],boosters:[3],points:4})
+ assert.deepEqual(after.slice(1),before.slice(1))
+ assert.equal(after.reduce((sum,x)=>sum+x.points,0),score(row))
 })
