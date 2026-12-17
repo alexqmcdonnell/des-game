@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 500 700" width="750" height="1050">
+ <defs>
+  <pattern id="dot" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="1.65" fill="#72e2d8"/></pattern>
+  <path id="star" d="M0-20L5-6L20-6L8 4L12 17L0 9L-12 17L-8 4L-20-6L-5-6Z"/>
+  <path id="bolt" d="M0 0L61 36L28 32L88 84L15 49L40 51Z"/>
+  <g id="corner">
+   <path d="M28 165V49Q28 28 49 28H205L161 41H80L41 80V132Z" fill="#6be5d8"/>
+   <path d="M47 149L47 193L118 252L59 182L59 141Z" fill="#1a8b9f"/>
+   <use xlink:href="#bolt" transform="translate(65 85) rotate(13)" fill="#ff6556"/>
+   <use xlink:href="#star" transform="translate(54 54) scale(.7)" fill="#fff4d6"/>
+   <path d="M94 50H177L119 62Z" fill="#fff4d6"/>
+  </g>
+  <g id="half">
+   <use xlink:href="#corner"/><use xlink:href="#corner" transform="translate(500) scale(-1 1)"/>
+   <use xlink:href="#star" transform="translate(250 43) scale(.85)" fill="#ff6556"/>
+   <use xlink:href="#star" transform="translate(212 48) scale(.45)" fill="#fff4d6"/>
+   <use xlink:href="#star" transform="translate(288 48) scale(.45)" fill="#fff4d6"/>
+   <path fill="#148697" d="M248 337L170 72L145 87ZM252 337L330 72L355 87ZM238 345L36 237L41 205ZM262 345L464 237L459 205ZM240 309L68 115L118 122ZM260 309L432 115L382 122Z"/>
+   <g transform="rotate(-7 250 125) translate(155 80) skewX(-12)" color="#fff4d6">
+    <path id="des" fill-rule="evenodd" d="M4 0H52L67 14V80L50 97H4ZM29 21V76H37L42 71V26L37 21ZM75 0H132V21H99V37H125V57H99V76H132V97H75ZM155 0H205V21H165V35L204 50V82L190 97H140V76H179V63L140 47V15Z" fill="currentColor" color="inherit" stroke="#051629" stroke-width="14" paint-order="stroke"/>
+    <use xlink:href="#des" transform="translate(4 7)" color="#ff6556"/>
+    <use xlink:href="#des"/>
+   </g>
+   <path d="M117 303L124 227Q161 169 250 169Q339 169 376 227L383 303L250 350Z" fill="#065871" stroke="#051629" stroke-width="10"/>
+   <path d="M147 281Q158 207 189 190Q230 169 297 184Q333 195 354 281Z" fill="#19acb3"/>
+   <path d="M153 252Q197 185 297 186Q171 164 153 252" fill="#a2fff1"/>
+   <use xlink:href="#star" transform="translate(250 226) scale(1.35)" fill="#fff4d6"/>
+   <path d="M103 299Q250 227 397 299L367 327H133Z" fill="#0b2137" stroke="#061529" stroke-width="10"/>
+   <path d="M103 299Q250 227 397 299Q250 254 103 299Z" fill="#68f4df"/>
+   <path d="M35 293L99 318L116 341L33 310ZM465 293L401 318L384 341L467 310Z" fill="#ff6556"/>
+  </g>
+  <g id="lens">
+   <path d="M104 312L127 305H219L234 318L232 373L216 391H135L113 376Z" fill="#051629" stroke="#fff4d6" stroke-width="8"/>
+   <path d="M120 322L134 316H187L135 371L128 368Z" fill="#148697"/>
+   <path d="M147 379L203 319H214L159 379Z" fill="#70eadd"/>
+  </g>
+ </defs>
+ <rect width="500" height="700" rx="27" fill="#061629"/>
+ <rect x="15" y="15" width="470" height="670" rx="17" fill="#0b3047" stroke="#6be5d8" stroke-width="4"/>
+ <rect x="21" y="21" width="458" height="658" rx="12" fill="url(#dot)" opacity=".29"/>
+ <use xlink:href="#half"/><use xlink:href="#half" transform="rotate(180 250 350)"/>
+ <path d="M38 350H462" stroke="#051629" stroke-width="24"/><path d="M38 350H462" stroke="#fff4d6" stroke-width="8"/>
+ <use xlink:href="#lens"/><use xlink:href="#lens" transform="rotate(180 250 350)"/>
+</svg>

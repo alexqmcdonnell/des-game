@@ -697,3 +697,21 @@ test('a Rally winner takes Costco into hand without triggering his draw power',(
  assert.deepEqual(s.g.hands[0],[costco,hiker])
  assert.deepEqual(s.g.trash,[])
 })
+
+test('all six spots use shared edges only for scoring and Defender',()=>{
+ for(let s=0;s<6;s++){
+  const adjacent=Array.from({length:6},(_,n)=>n).filter(n=>
+   Math.abs(n%3-s%3)+Math.abs(Math.floor(n/3)-Math.floor(s/3))===1)
+  const row=blank()
+  row[s]=jockey
+  assert.deepEqual(blockSpots(row,s).sort(),adjacent)
+  for(let n=0;n<6;n++)if(n!==s){
+   row[n]=ref
+   assert.equal(localScore(row,s),adjacent.includes(n)?6:2)
+   row[n]=null
+  }
+  row.fill(doctor);row[s]=jockey
+  assert.deepEqual(around(row,s).sort(),adjacent)
+  assert.deepEqual(blockSpots(row,s).sort(),adjacent)
+ }
+})

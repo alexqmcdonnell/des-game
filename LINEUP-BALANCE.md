@@ -2,7 +2,7 @@
 
 [Play this edition](https://alexqmcdonnell.github.io/des-game/?game=lineup) · [Rules](lineup.md) · [Earlier editions](design/lineup/previous-playtests.md)
 
-## v17 · 16 roles, 80 cards
+## v18 · 16 roles, 80 cards
 
 **Four Balanced bots averaged 28.97 turns.** Half the games ended by turn 28 and 95% by turn 37. The shortest took 21 turns and the longest took 49. The first team to fill its sixth spot did so around turn 19 and earned 26.82% of shared wins.
 
@@ -69,7 +69,7 @@ Guessing three for every rival earned zero in 521 Audits and all six stars in 15
 
 ## Earlier experiments · different deck and rules
 
-The previous four-Balanced tournament of 960 games averaged 31.09 turns, with a median of 30 and 95% completed by turn 40. The first team to reach six earned 28.35% of shared wins. The same seed schedule was used in v17. Rule and strategy changes alter subsequent draws and choices, so the comparison does not isolate the effect of passing alone.
+The previous four-Balanced tournament of 960 games averaged 31.09 turns, with a median of 30 and 95% completed by turn 40. The first team to reach six earned 28.35% of shared wins. The same seed schedule was used in v18. Rule and strategy changes alter subsequent draws and choices, so the comparison does not isolate the effect of passing alone.
 
 ### Experiments behind the rule change
 

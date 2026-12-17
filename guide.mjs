@@ -1,8 +1,8 @@
-import {guides} from './intro.mjs?v=17'
+import {guides} from './intro.mjs?v=18'
 
 // The card gallery is a separate disclosure so a player looking up one card
 // doesn't have to open and scroll through the whole rulebook.
-export function guide(id, fullHtml) {
+export function guide(id, fullHtml, example) {
   const [, , goal, ...steps] = guides[id]
   const boundary = fullHtml.indexOf('<details><summary>Card guide')
   const rules = boundary < 0 ? fullHtml : fullHtml.slice(0, boundary)
@@ -33,10 +33,7 @@ export function guide(id, fullHtml) {
       ${id==='lineup'?`<details><summary>How do I score my team?</summary>
       <p>Score one Des at a time in any order. Start with his printed stars. Add his bonus for each matching neighbor. Check printed stars only. Diagonals don’t count.</p>
       <p>Double that subtotal once if Ref or Cruise applies. Then move on to the next Des. Add 2 per correct Audit guess at the end.</p>
-      <div class="scoreDemo"><span>Ref</span><b>Jockey</b><span>Curling</span><span>Pancake</span><span>Cruise</span><span>Hiker</span></div>
-      <p>Jockey starts at 2. His three neighbors add 3. Ref and Cruise both reach him, so double once.</p>
-      <b>Jockey scores (2 + 3) × 2 = 10</b>
-      <p>Cruise still scores 2. If two Cruises face each other, each scores 2 × 2 = 4. Their scores never feed back into each other.</p></details>`:''}
+      ${example}</details>`:''}
       <details><summary>Full rules</summary>${rules}</details>
       ${gallery}
     </div>`

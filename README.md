@@ -4,9 +4,9 @@
 
 Eight four-player card games share the same cast of Deses. Pick a game to start with three cards against Ruby, Miles and Vera. Read the short introduction and select **Start playing**. Each game has its own deck, so check **Rules** to see what a familiar face does this time.
 
-## Des Dream Team · v17
+## Des Dream Team · v18
 
-[Play against three bots](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=17) · [Browse all 16 Deses](https://alexqmcdonnell.github.io/des-game/cards.html) · [Read the family rules](lineup.md) · [Print the deck](design/lineup/cards.pdf) · [Print the scorepad](design/lineup/scorepad.pdf)
+[Play against three bots](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=18) · [Browse all 16 Deses](https://alexqmcdonnell.github.io/des-game/cards.html) · [Compare boxes and backs](https://alexqmcdonnell.github.io/des-game/packaging.html) · [Read the family rules](lineup.md) · [Print the deck](design/lineup/cards.pdf) · [Print the scorepad](design/lineup/scorepad.pdf)
 
 Dream Team is designed for a physical table. Pick a spot using the stars and powers printed on the cards. The digital table highlights legal moves and shows the score change **after you play**. You can check the current team score at any time.
 
@@ -86,7 +86,7 @@ Open [the local card gallery](http://localhost:4173/cards.html) to review card f
 
 Run `python3 bundle.py` to create one self-contained HTML file in the parent folder. All eight games run offline.
 
-To regenerate the two-page Dream Team proof with Playwright and Chromium installed, run `node print-dream.cjs` with the local server running on port 4173. Set `CHROMIUM_PATH` to use a system Chromium binary. The [source illustrations](artwork/dream/) are packed as WebP textures by `sh dream/export.sh` with ImageMagick. The browser sets the live type and 5∶7 frame.
+To regenerate the two-page Dream Team proof with Playwright and Chromium installed, run `node print-dream.cjs` with the local server running on port 4173. Set `CHROMIUM_PATH` to use a system Chromium binary. The [source illustrations](artwork/tall/) are packed as WebP textures by `sh dream/export.sh` with ImageMagick. The browser sets the live type and 5∶7 frame.
 
 ## Repository guide
 
@@ -95,6 +95,14 @@ To regenerate the two-page Dream Team proof with Playwright and Chromium install
 - Three Sevens has a separate [table](table.mjs), [card list](roles.mjs), [rules engine](seven-engine.mjs) and [bot policies](seven-ai.mjs).
 - [Artwork](artwork/), [rendered faces](faces/) and [the print generator](faces.py) support physical prototyping. [Earlier Three Sevens proposals](design/sevens/) are retained for comparison.
 
+### Packaging and printing
+
+[Compare the six designs](packaging.html). The [box templates](design/lineup/boxes.pdf) and [card backs](design/lineup/backs.pdf) use matching page numbers. For a double-sided deck, use the same back page behind **both** sheets of Deses on every copy. Print a single test sheet first to check alignment. Print one box page at 100%. The box is designed for a stack of 80 unsleeved cards, approximately 66 × 92 × 29 mm. Check cardstock thickness before cutting the box.
+
+The game uses Double Take for its deck. Play on desktop with hover, touch and hold to read on a phone, or tap a played Des. The small board face always shows the current score. The enlarged card shows its printed value. During a timed Remix the board shows printed stars only until you lock the layout. The interactive example in Rules explains the distinction.
+
 ### Export the physical playtest pack
 
 Run the gallery and print builds above. Copy `design/lineup/cards.pdf` and `design/lineup/scorepad.pdf` to the parent folder as `Dream-Team-Cards.pdf` and `Dream-Team-Scorepad.pdf`. With the same local server running, use `node export-cards.cjs --url http://localhost:4173/cards.html`. It packages the two proofs, offline card gallery, contact sheet and the individual 750 × 1050 PNGs, including a card back. The safe area is ⅛ inch inside the trim on every edge.
+
+With the server on port 4175, run `node packaging/tuck.cjs`, `node packaging/backs.cjs` and `node packaging/sheet.cjs` to regenerate the packaging assets before running `node export-cards.cjs`. Set `CHROMIUM_PATH` for a custom Chromium install.

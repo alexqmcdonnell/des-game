@@ -1,5 +1,5 @@
-import {cards} from './lineup-cards.mjs?v=17'
-import {dreamFace} from './dream-face.mjs?v=17'
+import {cards} from './lineup-cards.mjs?v=18'
+import {dreamFace} from './dream-face.mjs?v=18'
 const byId=id=>document.getElementById(id)
 const deck=byId('deck'),reader=byId('reader')
 let current=0
@@ -19,7 +19,7 @@ for(const c of cards){
  b.onclick=()=>show(c.id)
  deck.append(b)
 }
-deck.insertAdjacentHTML('beforeend','<div class="back" aria-label="Card back"><span>Des<br><em>Dream</em><br>Team</span></div>')
+deck.insertAdjacentHTML('beforeend','<div class="back" aria-label="Card back"></div>')
 for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>{
  for(const x of document.querySelectorAll('[data-mode]'))x.setAttribute('aria-pressed',String(b===x))
  deck.className=b.dataset.mode

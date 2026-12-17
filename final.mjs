@@ -1,0 +1,46 @@
+// The results panel summarizes committed cards only. Bonuses include any
+// multiplier, so the featured card and the full score sheet always agree.
+export function finalTable(v,who,scoreButton,total){
+ const rows=v.players.map((player,i)=>{
+  const team=total(player.slots)
+  return {i,team,audit:player.audit,points:team+player.audit}
+ }).sort((a,b)=>b.points-a.points)
+
+ let rank=0
+ const standings=rows.map(({i,team,audit,points},index)=>{
+  if(index===0||rows[index-1].points!==points)rank=index+1
+  const won=v.winners.includes(i)
+  return `<tr${won?' class="victor"':''}>
+   <td><span class="finalRank">${rank}</span>${who(i)}${won?'<svg class="finalCup" role="img" aria-label="Winner" viewBox="0 0 20 20"><path d="M5 3h10v4c0 4-2 6-5 6s-5-2-5-6zm0 2H2c0 4 2 5 4 5m9-5h3c0 4-2 5-4 5m-4 3v4m-4 0h8"/></svg>':''}</td>
+   <td>${team}</td><td>+${audit}</td><td>${scoreButton(i)}</td>
+  </tr>`
+ }).join('')
+
+ // On shared wins, feature the strongest individual card across the leaders.
+ const best=v.winners.flatMap(i=>v.players[i].slots.flatMap((card,s)=>{
+  if(!card)return []
+  const bonus=v.players[i].bonuses[s]
+  return [{i,card,bonus,stars:card.stars+bonus}]
+ })).sort((a,b)=>b.stars-a.stars||b.bonus-a.bonus)[0]
+
+ return `<section class="matchFinal" aria-label="Final standings">
+  <table class="results" aria-label="Final scores">
+   <thead><tr><th scope="col">Standings</th><th scope="col">Team</th><th scope="col">Audit</th><th scope="col">Total</th></tr></thead>
+   <tbody>${standings}</tbody>
+  </table>
+  ${best?highlight(best,who):''}
+ </section>`
+}
+
+function highlight({i,card,bonus,stars},who){
+ const path='dream/'+card.id+'.webp'
+ const image=globalThis.artURL?.(path)??path+'?v=18'
+ return `<div class="finalHighlight">
+  <img src="${image}" alt="">
+  <div><small>${i?who(i)+'’s':'Your'} top scorer</small>
+   <h3>${card.name}</h3>
+   <strong>${stars} ★</strong>
+   ${bonus?'<span>'+card.stars+' printed + '+bonus+' bonus</span>':''}
+  </div>
+ </div>`
+}

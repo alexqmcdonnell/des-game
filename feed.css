@@ -1,0 +1,74 @@
+/* The same entries render in the table rail and in the full play log. */
+.seatFeed0{--seat:#08695e}
+.seatFeed1{--seat:#af3957}
+.seatFeed2{--seat:#385caa}
+.seatFeed3{--seat:#75499b}
+
+.lineup aside{padding:0;overflow:hidden}
+.lineup aside .section{padding:14px 16px;border-bottom:1px solid #dfe7e6}
+.lineup #morelog{font-size:13px;font-weight:650;padding:4px 7px}
+.lineup .feed{
+ margin:0;min-width:0;padding:0 15px 12px;line-height:1.45;
+ color:#4b605f;scrollbar-color:#c8d7d4 transparent;overscroll-behavior:contain
+}
+.lineup .feed:not(:has(.feedEntry)){padding:16px}
+
+.feedEntry.line{
+ --initial:25px;
+ display:grid;grid-template-columns:var(--initial) minmax(0,1fr) auto;
+ align-items:start;gap:0 9px;position:relative;margin:0;
+ padding:13px 0 0;border:0;text-align:left;color:#233337;
+ font:400 14px/1.44 system-ui,sans-serif;letter-spacing:-.008em
+}
+.feedEntry+.feedEntry{margin-top:13px;border-top:1px solid #e5ebea}
+.feedEntry .feedMark{
+ display:grid;place-items:center;position:relative;
+ width:var(--initial);height:var(--initial);border-radius:50%;
+ background:var(--seat);color:white;font-size:12px;font-weight:750
+}
+.feedEntry .feedCopy{min-width:0;align-self:center}
+.feedEntry:not(:has(.playing)) .feedCopy{grid-column:2/-1}
+.feedEntry b.feedBy{font-weight:720;color:var(--seat)}
+.feedEntry .feedText strong{color:#152628;font-weight:670}
+.feedEntry .feedPoints{
+ display:inline-block;white-space:nowrap;font-variant-numeric:tabular-nums;
+ font-weight:720;font-size:13px;line-height:1.5;letter-spacing:0;color:#08634f
+}
+.feedEntry .feedPoints.negative{color:#a32842}
+.feedNote.line{color:#526664;font-size:13px}
+.feedEntry.line .playing{width:35px;align-self:center;box-shadow:none}
+.feedEntry.line .playing:hover{outline:2px solid var(--seat);outline-offset:2px}
+.feedQuote .feedText{
+ display:block;padding:8px 10px;border-radius:3px 11px 11px 11px;
+ background:color-mix(in srgb,var(--seat) 6%,white);
+ color:#203034;line-height:1.45
+}
+.feedQuote .feedBy{display:block;margin:2px 0 5px}
+
+/* Consecutive actions share a heading. Preserve the name for screen readers. */
+:is(.seatFeed0+.seatFeed0,.seatFeed1+.seatFeed1,.seatFeed2+.seatFeed2,.seatFeed3+.seatFeed3){
+ border-top:0;margin-top:0;padding-top:7px
+}
+:is(.seatFeed0+.seatFeed0,.seatFeed1+.seatFeed1,.seatFeed2+.seatFeed2,.seatFeed3+.seatFeed3) .feedMark{
+ align-self:stretch;height:auto;font-size:0;background:none
+}
+:is(.seatFeed0+.seatFeed0,.seatFeed1+.seatFeed1,.seatFeed2+.seatFeed2,.seatFeed3+.seatFeed3) .feedMark::before{
+ content:"";position:absolute;inset:-7px auto 0;width:2px;
+ background:color-mix(in srgb,var(--seat) 20%,white)
+}
+:is(.seatFeed0+.seatFeed0,.seatFeed1+.seatFeed1,.seatFeed2+.seatFeed2,.seatFeed3+.seatFeed3) .feedBy{
+ position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;margin:0
+}
+.feedEntry+.feedEntry .feedText::first-letter{text-transform:uppercase}
+.feedEntry .feedCopy::first-letter{text-transform:uppercase}
+#modal>.feedEntry:last-child{padding-bottom:3px}
+@media(max-width:970px){
+ .lineup aside{background:#fff;border-radius:10px}
+ .lineup .feed,.lineup .feed:not(:has(.feedEntry)){padding:0;overflow:visible}
+ .lineup .feed:not(:has(.feedEntry)){padding:9px 12px;font-size:13px}
+ .lineup .feed .feedEntry{--initial:22px;align-items:center;min-height:42px;font-size:13px;padding:7px 10px;gap:8px}
+ .lineup .feed .feedEntry:not(:first-child){display:none}
+ .lineup .feed .feedEntry .playing{width:25px}
+ .lineup .feed .feedQuote{background:color-mix(in srgb,var(--seat) 6%,white)}
+ .lineup .feed .feedQuote .feedBy,.lineup .feed .feedQuote .feedText{display:inline;background:none;margin:0;padding:0}
+}

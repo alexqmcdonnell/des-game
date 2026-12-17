@@ -109,6 +109,7 @@ export function installDrag(root,{getState,selectDes,placement,swap,clearPeek,bu
   if(e.target===root&&drag?.pointer===e.pointerId)cancel()
  })
  window.addEventListener('blur',cancel)
+ root.addEventListener('cardread',cancel)
  window.addEventListener('keydown',e=>{if(e.key==='Escape')cancel()})
  window.addEventListener('click',e=>{
   if(!suppressClick||e.detail===0)return

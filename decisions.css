@@ -1,0 +1,60 @@
+/* Compact Dream Team choices. The table cue above supplies the question. */
+.rallyChoice,#guessForm.auditChoice {
+  --spruce:#08695e;
+  --navy:#132b3b;
+  color:var(--navy);
+  line-height:1.25;
+  min-width:0;
+  width:min(100%,540px);
+}
+:is(.rallyChoice,.auditChoice) svg{display:block;flex:none;width:27px;height:27px;color:var(--spruce)}
+:is(.rallyChoice,.auditChoice) small{display:block;font-size:12px;font-weight:450;color:#425d60}
+:is(.rallyChoice,.auditChoice) b{font-size:15px;font-weight:670}
+.rallyPoints,.rallyPoints>span,.winDots,.rallyThrows button,.auditProgress,.auditControls,.auditNumber {
+  display:flex;align-items:center;justify-content:center;gap:8px
+}
+.rallyPoints{justify-content:space-between;padding:2px 6px 7px;font-size:13px;font-weight:650}
+.rallyPoints>span:last-child{flex-direction:row-reverse}
+.winDots{gap:4px}
+.winDots i{width:11px;height:11px;border:1.5px solid #5a8582;border-radius:50%;background:white}
+.winDots .won{background:var(--spruce);border-color:var(--spruce)}
+.rallyThrows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rallyThrows button,.auditNumber{background:white;border:1px solid #afcac3;border-radius:10px}
+.rallyThrows button{padding:10px 5px;text-align:left;min-width:0}
+.rallyThrows button:hover,.auditNumber button:hover{box-shadow:none;background:#f1fcf9;border-color:var(--spruce)}
+.rallyThrows button:active,.auditNumber button:active{background:#ccede5}
+#guessForm.auditChoice{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:3px}
+.auditProgress{text-align:left}
+.auditNumber{gap:0}
+.auditNumber button{background:transparent;border:0;padding:0;width:43px;height:44px;display:grid;place-items:center}
+.auditNumber button svg{width:20px;height:20px;stroke-width:2}
+#guessForm.auditChoice input {
+  appearance:textfield;border:0;border-radius:0;border-inline:1px solid #dbe8e6;
+  text-align:center;padding:0;width:48px;height:34px;color:var(--navy);font:650 21px/1 system-ui;
+  font-variant-numeric:tabular-nums
+}
+.auditNumber input::-webkit-inner-spin-button,.auditNumber input::-webkit-outer-spin-button{appearance:none;margin:0}
+.auditControls .action{min-height:46px;padding:8px 13px;font-size:14px;white-space:nowrap}
+@media(max-width:920px){
+  #guessForm.auditChoice{justify-content:center}
+  .auditProgress{flex-basis:100%}
+  .auditProgress svg{width:20px;height:20px}
+  .auditProgress span{display:flex;align-items:baseline;gap:10px}
+  .auditProgress b{font-size:13px}
+}
+@media(max-width:560px){
+  .rallyThrows{gap:5px}
+  .rallyThrows button{flex-direction:column;gap:3px;text-align:center;padding:7px 0}
+  .rallyThrows b{font-size:14px}
+  .rallyThrows small{font-size:11px}
+  .rallyPoints{padding-inline:1px}
+  .auditControls{gap:6px}
+  .auditControls .action{padding-inline:9px}
+}
+@media(max-width:355px){
+  .auditNumber button{width:36px}
+  #guessForm.auditChoice input{width:37px}
+  .auditProgress svg{display:none}
+  .auditProgress span{gap:6px}
+  .auditControls .action{font-size:13px;padding-inline:6px}
+}

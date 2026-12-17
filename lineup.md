@@ -1,6 +1,6 @@
 # Des Dream Team
 
-[Play v17](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=17) · Four players · [Live card gallery](https://alexqmcdonnell.github.io/des-game/cards.html) · [Print cards](design/lineup/cards.pdf) · [Scorepad](design/lineup/scorepad.pdf) · [Matchup guide](LINEUP-MATRIX.md)
+[Play v18](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=18) · Four players · [Live card gallery](https://alexqmcdonnell.github.io/des-game/cards.html) · [Print cards](design/lineup/cards.pdf) · [Scorepad](design/lineup/scorepad.pdf) · [Matchup guide](LINEUP-MATRIX.md)
 
 ## Read aloud
 
@@ -120,8 +120,8 @@ Otherwise discard the target and place the gift in the same spot. The rival take
 
 ## Trying the digital table
 
-The [v17 gallery](https://alexqmcdonnell.github.io/des-game/cards.html) shows all 16 Deses at card, hand and board sizes. Tap a card to read its power. It also works as a reference during a physical game.
+The [v18 gallery](https://alexqmcdonnell.github.io/des-game/cards.html) shows all 16 Deses at card, hand and board sizes. Tap a card to read its power. It also works as a reference during a physical game.
 
-In [the game](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=17), tap a card and a highlighted spot or drag the card there. Choose your move from the visible cards, just as you would at the table. The game shows score changes after you commit. Follow the card movement and listen for the play, draw and scoring cues, or mute them with **Sound**. Tap a team score to check the current arithmetic.
+In [the game](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=18), tap a card and a highlighted spot or drag the card there. Choose your move from the visible cards, just as you would at the table. The game shows score changes after you commit. Follow the card movement and listen for the play, draw and scoring cues, or mute them with **Sound**. Tap a team score to check the current arithmetic.
 
 When your team is full, **Pass** keeps it intact. **Skip extra play** declines FastPass, even if you have an empty spot. In either case, draw exactly one card to end the turn.

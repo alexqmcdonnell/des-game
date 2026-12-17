@@ -38,7 +38,7 @@ def sources():
 def build(output):
     # Leave the viewer's markup and event handlers intact. Only dependency
     # locations change when launching the downloaded file.
-    html = STYLE.sub(lambda m: '<style>' + css(m[1]) + '</style>', read('cards.html'))
+    html = STYLE.sub(lambda m: '<style>' + css(m[1]) + '</style>', read('cards.html').replace('href="packaging.html"','href="https://alexqmcdonnell.github.io/des-game/packaging.html"'))
     faces = [f'dream/{i}.webp' for i in range(16)]
     script = '<script type="module">\nconst art = ' + inline({p: uri(p) for p in faces}) + """
 window.artURL = path => art[path]

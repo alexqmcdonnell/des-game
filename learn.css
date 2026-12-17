@@ -1,0 +1,43 @@
+/* Interactive scorepad in the rules panel. */
+.scoreLesson{--spruce:#08695e;--mint:#c9f3e6;--ink:#122944;color:var(--ink);font:400 14px/1.4 system-ui,sans-serif;margin:14px auto 6px;max-width:430px}
+.scoreLesson .lessonHint{margin-bottom:10px;text-align:center}
+.scoreLesson .lessonHint strong,.scoreLesson .lessonSum b{background:var(--mint);padding:1px 4px;border-radius:4px}
+.scoreLesson .lessonGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.scoreLesson label{display:grid;grid-template-rows:auto auto;cursor:pointer;position:relative;margin:0;padding:3px 3px 4px;border-radius:10px;background:#f1f4f7;box-shadow:inset 0 0 0 1px #d5e0e5}
+.scoreLesson input{position:absolute;width:1px;height:1px;margin:0;padding:0;border:none;clip-path:inset(50%);overflow:hidden}
+.scoreLesson label img{display:block;border-radius:7px;width:100%;height:clamp(46px,8vh,66px);object-fit:cover;object-position:50% 15%}
+.scoreLesson label span{display:flex;align-items:center;justify-content:space-between;gap:2px;margin:4px 4px 0;font-size:13px;font-weight:600}
+.scoreLesson label b{white-space:nowrap}
+.scoreLesson label:has(:focus-visible){outline:3px solid var(--ink);outline-offset:2px}
+.scoreLesson label:hover{outline:2px solid var(--spruce);outline-offset:1px}
+/* Highlight each shared edge. Slots 0–2 are the top row, 3–5 the bottom. */
+.scoreLesson .lessonGrid:has([value="0"]:checked) label:is(:nth-child(2),:nth-child(4)),
+.scoreLesson .lessonGrid:has([value="1"]:checked) label:is(:nth-child(1),:nth-child(3),:nth-child(5)),
+.scoreLesson .lessonGrid:has([value="2"]:checked) label:is(:nth-child(2),:nth-child(6)),
+.scoreLesson .lessonGrid:has([value="3"]:checked) label:is(:nth-child(1),:nth-child(5)),
+.scoreLesson .lessonGrid:has([value="4"]:checked) label:is(:nth-child(2),:nth-child(4),:nth-child(6)),
+.scoreLesson .lessonGrid:has([value="5"]:checked) label:is(:nth-child(3),:nth-child(5)){
+ background:var(--mint);box-shadow:inset 0 0 0 1px #53b498
+}
+.scoreLesson label:has(:checked){background:var(--spruce);color:white;box-shadow:0 0 0 2px var(--spruce)}
+.scoreLesson label:has(:checked)::after{content:'✓';position:absolute;top:5px;right:5px;background:var(--spruce);color:white;border-radius:50%;width:20px;line-height:20px;font-weight:800;text-align:center}
+.scoreLesson .lessonMath{border-radius:10px;background:#eef8f5;margin:10px 0 8px;padding:10px 12px;display:grid}
+.scoreLesson .lessonMath>div{grid-area:1/1;visibility:hidden}
+.scoreLesson .lessonMath>div>div,.scoreLesson .lessonSum{display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap}
+.scoreLesson .lessonMath>div>div{margin-bottom:4px;font-size:16px;color:var(--spruce)}
+.scoreLesson .lessonSum{font-size:15px;font-variant-numeric:tabular-nums}
+.scoreLesson .lessonSum b{font-weight:500;padding:1px 2px;background:transparent}
+.scoreLesson .lessonSum strong,.scoreLesson .lessonAudit strong{color:var(--spruce)}
+.scoreLesson .lessonAudit{margin-top:4px}
+.scoreLesson:has([value="0"]:checked) :is(#scoreFor0,[data-score="0"]),
+.scoreLesson:has([value="1"]:checked) :is(#scoreFor1,[data-score="1"]),
+.scoreLesson:has([value="2"]:checked) :is(#scoreFor2,[data-score="2"]),
+.scoreLesson:has([value="3"]:checked) :is(#scoreFor3,[data-score="3"]),
+.scoreLesson:has([value="4"]:checked) :is(#scoreFor4,[data-score="4"]),
+.scoreLesson:has([value="5"]:checked) :is(#scoreFor5,[data-score="5"]){visibility:visible;--chosen:var(--mint)}
+.scoreLesson .lessonSum [data-score]{background:var(--chosen,transparent)}
+@media(max-width:420px){
+ .scoreLesson .lessonGrid{gap:6px}
+ .scoreLesson label span{font-size:12px;margin-inline:1px}
+ .scoreLesson .lessonSum{font-size:14px}
+}

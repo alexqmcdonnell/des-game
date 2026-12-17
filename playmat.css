@@ -1,0 +1,112 @@
+/* Dream Team table. Let the art carry the color. */
+body:has(#board.lineup){background:#f5f6f2;--ink:#13293a;--muted:#506467;--green:#076559}
+body:has(.lineup) header{border-bottom-color:#dae2de}
+body:has(.lineup) .bar{min-height:52px}
+body:has(.lineup) .bar h1{font:27px/1 comic;letter-spacing:.3px;display:flex;align-items:center;gap:5px}
+.bar .brandCards{display:grid;place-items:center;margin:0 6px 0 4px;color:#e0fff2;background:#08695e;border:1.6px solid white;
+ border-radius:4px;font:13px system-ui;width:21px;height:28px;transform:rotate(9deg);box-shadow:-4px 1px 0 #112744}
+body:has(.lineup) .issue{display:none}
+body:has(.lineup) nav button:hover,body:has(.lineup) nav a:hover{color:#054e46;background:#eaf5ef}
+main.lineup:not(.shelf){width:min(96%,1280px);padding:10px 0 12px;column-gap:16px}
+.lineup .headline{font-weight:550;color:#41575e}
+.lineup .headline b{color:var(--ink);font-size:15px}
+.lineup .headline strong{font-weight:550}
+.lineup .paces select{padding:4px 9px;background:#fff;border:1px solid #cad7d4;color:#17383c}
+.lineup .rivals{gap:9px}
+.lineup .p1{--accent:#af3957}.lineup .p2{--accent:#385caa}.lineup .p3{--accent:#75499b}
+.lineup .seat{padding:7px 11px 10px;border-color:#dce3e1;box-shadow:0 2px 3px #14263606}
+.lineup .seat.lit{background:color-mix(in srgb,var(--accent) 5%,white);border-color:var(--accent);box-shadow:0 0 0 .5px var(--accent)}
+.lineup .profile h3{display:flex;align-items:center;gap:7px;font-size:15px;letter-spacing:-.3px}
+.lineup .profile i{display:grid;place-items:center;background:var(--accent);color:white;width:23px;height:23px;border-radius:50%;font:700 12px/1 system-ui}
+.lineup .profile .teamCount{margin-right:auto;padding-left:6px;font-size:12px;color:#607476;font-variant-numeric:tabular-nums}
+.lineup .profile button.score,.lineup .myrow button.score{background:#edf4f2;color:#0b524a;text-decoration:none;padding:3px 9px;border-radius:7px;line-height:1.22;font-weight:700;letter-spacing:0;font-size:15px}
+.lineup .profile button.score:hover,.lineup .myrow button.score:hover{box-shadow:0 0 0 2px #1c9b89}
+.lineup .seat .formation.public{margin:6px auto 0;--gap:5px;--limit:clamp(89px,13.7dvh,154px);--max:54px}
+.lineup .pitch,.lineup .pitch.turnFocus{position:relative;border-radius:16px;isolation:isolate;
+ background:radial-gradient(ellipse at 48% 30%,#1b685f 0,#0c524e 70%,#0c4849 100%);color:white;
+ padding:10px 5%;min-height:0;flex:0 0 auto;box-shadow:inset 0 1px 5px #00232540}
+.lineup .pitch::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;opacity:.2;
+ background:repeating-linear-gradient(120deg,transparent 0 2px,#fff1 2px 3px),repeating-linear-gradient(50deg,transparent 0 2px,#001d161c 2px 3px)}
+.lineup .pitch .myrow{gap:8px}
+.lineup .pitch .myrow h3{display:flex;gap:10px;align-items:center;color:#fff;font-size:16px}
+.lineup .myrow>span:empty{display:none}
+.lineup .pitch .myrow small,.lineup .myrow>span{color:#cbede5;font-weight:500;letter-spacing:0;font-size:13px}
+.lineup .myrow button.score{background:#e5fff4}
+.lineup .pitch .formation.public{--limit:clamp(162px,24dvh,310px);--max:116px;margin:9px auto 0;--gap:8px}
+.lineup .pitch .formation .vacant{border:1.25px dashed #a7cfc58a;background:#06312d45;box-shadow:inset 0 2px 5px #041f1914}
+.lineup .pitch .available .vacant{border:1.5px solid #91eacc;box-shadow:none;background:#c8ffed22;color:#d4ffed}
+.lineup .pitch .available:hover .vacant,.lineup.draggingCard .pitch .dragTarget .vacant{color:#115148;background:#dcfff3}
+.lineup .pitch .available .playing{outline-color:#a9ebdb}
+.lineup .pitch .position.selected button{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 12px #6dffcd}
+.lineup .pitch .underAttack button{outline:3px solid #ff866f}
+.lineup .pitch .pile{gap:9px;color:#dbf0eb;font-size:13px;font-weight:600;white-space:nowrap}
+.lineup .emptyPile{border:1.5px dashed #b8e0d480}
+.lineup .dreamBack{background:#071c32 url(dream/back.svg) center/cover no-repeat;border-radius:6%;border:0;
+ box-shadow:0 1px 0 1px #d3e0d4,0 3px 0 1px #102b36,0 5px 0 #d3e0d4,0 8px 10px #061c2377}
+.lineup .pitch .pile #deckView{background:#03393370;color:#e7fff5;border-color:#97dace5c;font-weight:600}
+.lineup .pitch .pile #deckView:hover{background:#effff5;color:#0a413e}
+.lineup .cue[data-signal=bot]{background:white;border:1px solid #dae4df}
+.lineup .cue #step{background:#e4f3ee;color:#09584d;border:0}
+.lineup .cue #step:hover{color:white;background:#08695e}
+.lineup .handarea,.lineup .handarea.turnFocus{padding:0 3px 5px;background:none;box-shadow:none}
+.lineup .handHeading{display:flex;align-items:center;gap:10px;justify-content:center;margin:0 0 8px;font-size:12px;color:var(--muted)}
+.lineup .handHeading h2{font-size:14px}
+.lineup .handHeading h2 small{margin-left:3px;color:var(--green)}
+.lineup .touchHint{display:none}
+.lineup .hand .playing,.lineup .hand .playing.selectable{outline:none;box-shadow:0 3px 5px #06101d2e}
+.lineup .hand .playing.selectable:hover,.lineup .hand .playing.selectable:focus-visible{outline:3px solid #148e78;outline-offset:2px;transform:translateY(-4px)}
+.lineup .hand .playing.held{box-shadow:0 0 0 2px #fff,0 0 0 5px #068168;transform:translateY(-3px)}
+.lineup .hand .playing{width:min(17.9dvh,174px,28%)}
+.lineup .hand:has(:nth-child(5)) .playing{width:min(17.4dvh,17%)}
+.lineup .hand:has(:nth-child(7)) .playing{width:min(15.3dvh,12%)}
+.lineup .formation .playing{box-shadow:0 2px 4px #00101c40}
+.lineup .position:not(.available) .vacant{pointer-events:none}
+.lineup .myrow .scoreCount{font-size:inherit}
+.peekMath{position:absolute;top:102%;width:100%;padding:8px;background:#082c34f5;color:white;border-radius:9px;font:14px/1.3 system-ui;text-align:center}
+.peekMath b{font-size:17px;color:#b9f5e0}
+@media(pointer:coarse){.lineup .touchHint{display:inline}}
+@media(min-width:971px){
+ .lineup aside{top:8px;height:calc(100dvh - 77px)}
+ .lineup aside .section{justify-content:space-between}
+ .lineup .mat{gap:8px}
+}
+@media(min-width:681px) and (max-height:820px){
+ .lineup .mat{gap:6px}
+ .lineup .pitch{padding-block:7px}
+ .lineup .pitch .formation.public{--limit:22.8dvh}
+ .lineup .seat .formation.public{--limit:12.8dvh}
+ .lineup .hand .playing{width:min(17.7dvh,26%)}
+ .lineup .handHeading{margin-bottom:6px}
+}
+@media(max-width:680px){
+ body:has(.lineup) .bar{gap:6px;min-height:0;padding:7px 0}
+ body:has(.lineup) .bar h1{font-size:21px}
+ body:has(.lineup) .bar .brandCards{width:15px;height:21px;font-size:10px}
+ body:has(.lineup) nav{width:100%;gap:1px}
+ body:has(.lineup) nav button,body:has(.lineup) nav .nav{font-size:12px;padding:5px 6px}
+ body:has(.lineup) #reset{margin-left:0}
+ main.lineup:not(.shelf){width:96%;padding:5px 0 12px}
+ .lineup .headline b,.lineup .headline strong{font-size:12px}
+ .lineup .headline,.lineup .rivals,.lineup .arena{margin-bottom:6px}
+ .lineup .rivals{gap:4px}
+ .lineup .seat{padding:6px 3px;border-radius:10px}
+ .lineup .seat .profile{gap:1px;justify-content:space-around}
+ .lineup .profile h3{font-size:13px;gap:4px}
+ .lineup .profile i{width:16px;height:16px;font-size:10px}
+ .lineup .profile .teamCount{display:none}
+ .lineup .profile button.score{font-size:12px;padding:2px 4px;margin:0}
+ .lineup .seat .formation.public{--gap:3px;--max:35px;--limit:12.2dvh}
+ .lineup .pitch,.lineup .pitch.turnFocus{padding:7px 3px;gap:0;border-radius:12px}
+ .lineup .pitch .formation.public{--gap:7px;--max:clamp(46px,7.5dvh,76px);margin:6px auto 4px}
+ .lineup .pitch .myrow h3{font-size:14px;gap:7px}
+ .lineup .pitch .myrow button.score{font-size:14px;padding:3px 6px}
+ .lineup .pitch .pile{font-size:11px;gap:5px}
+ .lineup .cue,.lineup .options,.lineup .handarea{margin-top:6px}
+ .lineup .handHeading{gap:8px;margin:0 0 6px;font-size:11px}
+ .lineup .handHeading h2{font-size:12px}
+ .lineup .hand{gap:8px}
+ .lineup .hand .playing,.lineup .hand:has(:nth-child(4)) .playing{width:min(30.5%,19dvh)}
+ .lineup .hand:has(:nth-child(4)):not(:has(:nth-child(5))) .playing{width:22.5%}
+ .lineup .rivals:has(.available) .seat .profile{display:grid;justify-items:center;gap:6px}
+}
+@media(max-width:360px){.lineup .profile i{display:none}body:has(.lineup) nav button,body:has(.lineup) nav .nav{padding-inline:4px}}

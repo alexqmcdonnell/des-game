@@ -12,12 +12,13 @@ const {values: args} = parseArgs({options: {
   url: {type:'string', default:'http://localhost:4175/cards.html'},
   dir: {type:'string', default:path.resolve(__dirname, '..')},
   zip: {type:'string'},
+  'check-only': {type:'boolean'},
   'png-only': {type:'boolean'},
   help: {type:'boolean', short:'h'}
 }})
 const dir = path.resolve(args.dir)
 const output = args.zip ? path.resolve(args.zip) : path.join(dir, 'Dream-Team-Card-Pack.zip')
-const extras = ['Dream-Team-Cards.pdf', 'Dream-Team-Scorepad.pdf', 'Des-Card-Gallery.html', 'Des-Card-Sheet.png']
+const extras = ['Dream-Team-Cards.pdf', 'Dream-Team-Scorepad.pdf', 'Des-Card-Gallery.html', 'Des-Card-Sheet.png', 'Des-Packaging.png', 'Dream-Team-Boxes.pdf', 'Dream-Team-Backs.pdf']
 
 // PNG density is pixels per meter. Set 300 dpi without resampling the artwork.
 function printPNG(png) {
@@ -38,6 +39,63 @@ function printPNG(png) {
     pos = end
   }
   return Buffer.concat(chunks)
+}
+
+// Runs inside Chromium, after the gallery's fonts and portraits have loaded.
+// Measure the rendered text as well as its container. A fixed-height grid
+// cell can still look the right size when an extra line spills out of it.
+function validateFaces(expected) {
+  const buttons = document.querySelectorAll('#deck > button.playing')
+  const errors = []
+  let minPower = Infinity, minDescription = Infinity
+  for (const [i, button] of buttons.entries()) {
+    const {name, stars, power, condition} = expected[i]
+    const get = selector => button.querySelector(selector)
+    const title = get('.topline span'), score = get('.topline b')
+    const ability = get('.ability b'), description = get('.ability span')
+    const face = get('.fullArt').getBoundingClientRect()
+    const panel = get('.ability').getBoundingClientRect()
+    const problems = []
+    if (face.width !== 240 || face.height !== 336) problems.push('expected 2.5 × 3.5 inches')
+    const range = document.createRange()
+    for (const [label, el, content] of [
+      ['name',title,name], ['stars',score,String(stars)],
+      ['ability',ability,power], ['description',description,condition]
+    ]) {
+      if (!el.checkVisibility({opacityProperty:true, visibilityProperty:true}) ||
+          el.innerText.replace(/\s+/g,' ').trim() !== content) {
+        problems.push(label+' missing or different from lineup-cards.mjs')
+        continue
+      }
+      range.selectNodeContents(el)
+      const ink = range.getBoundingClientRect(), box = el.getBoundingClientRect()
+      const header = el === title || el === score
+      const bounds = header ? face : panel
+      const bottom = header ? face.top+face.height*.16 : bounds.bottom
+      // Chromium text ranges include font leading outside tight line boxes.
+      if (ink.width <= 0 || ink.height <= 0 ||
+          ink.left < bounds.left - .5 || ink.right > bounds.right + .5 ||
+          ink.top < bounds.top - 1 || ink.bottom > bottom + 1 ||
+          (!header && (ink.left < box.left - .5 || ink.right > box.right + .5 ||
+                       ink.top < box.top - 2 || ink.bottom > box.bottom + 2))) {
+        problems.push(label+' overflows its print area')
+      }
+      if (el === title && Math.max(ink.right,box.right) > score.getBoundingClientRect().left - 2)
+        problems.push('name too close to stars')
+    }
+    if (ability.getBoundingClientRect().bottom > description.getBoundingClientRect().top + .5)
+      problems.push('ability and description overlap')
+    const size = el => parseFloat(getComputedStyle(el).fontSize)
+    const a = size(title)/size(ability), d = size(title)/size(description)
+    minPower = Math.min(minPower,a)
+    minDescription = Math.min(minDescription,d)
+    if (a < 1.30 - 1e-5 || d < 1.55 - 1e-5)
+      problems.push('name is '+a.toFixed(3)+'× ability and '+d.toFixed(3)+'× description, expected at least 1.30× and 1.55×')
+    if (problems.length) errors.push(name+' — '+problems.join(', '))
+  }
+  if (errors.length) throw Error('Card print checks failed\n'+errors.join('\n'))
+  return buttons.length+' faces verified at poker trim. Minimum name size ratios: '+
+    minPower.toFixed(3)+'× ability, '+minDescription.toFixed(3)+'× description.'
 }
 
 async function render(cards, files) {
@@ -76,21 +134,9 @@ async function render(cards, files) {
         return img.decode()
       }))
       await document.fonts.ready
-      for (const [i, button] of buttons.entries()) {
-        const {name, stars, power, condition} = expected[i]
-        const text = selector => button.querySelector(selector).innerText.replace(/\s+/g,' ').trim()
-        if (text('.topline span') !== name || text('.topline b') !== String(stars) ||
-            text('.ability b') !== power || text('.ability span') !== condition)
-          throw Error('Gallery does not match lineup-cards.mjs for '+name)
-        const rect = selector => button.querySelector(selector).getBoundingClientRect()
-        const ability = button.querySelector('.ability')
-        if (rect('.topline span').right > rect('.topline b').left ||
-            rect('.ability span').bottom > rect('.ability').bottom + 0.5 ||
-            rect('.ability span').top < rect('.ability b').bottom - 1 ||
-            ability.scrollWidth > ability.clientWidth)
-          throw Error('Card text overflows on '+name)
-      }
     }, cards)
+    console.log(await page.evaluate(validateFaces,cards))
+    if (args['check-only']) return
     // Keep only the first face painted, including at its transparent corners.
     await page.addStyleTag({content:'#deck > :not(:first-child) {display:none!important}'})
     const deck = page.locator('#deck')
@@ -108,11 +154,12 @@ async function render(cards, files) {
 
 async function main() {
   if (args.help) {
-    console.log(`node export-cards.cjs [--url URL] [--dir PATH] [--zip FILE] [--png-only]
+    console.log(`node export-cards.cjs [--url URL] [--dir PATH] [--zip FILE] [--png-only | --check-only]
   --url       Gallery URL, default http://localhost:4175/cards.html
   --dir       Input and output directory, default the repository's parent
   --zip       Archive path, default Dream-Team-Card-Pack.zip under --dir
   --png-only  Write just the Cards folder. Skip the ZIP and companion files.
+  --check-only  Verify text, fit and font sizes without writing files.
   CHROMIUM_PATH overrides the Playwright browser executable.
 The ZIP includes the Cards folder plus these files from --dir:
   ${extras.join('\n  ')}`)
@@ -122,9 +169,9 @@ The ZIP includes the Cards folder plus these files from --dir:
   const files = cards.map(c => path.join('Cards', c.name+'.png'))
   assert.equal(new Set(files).size,16,'Expected 16 distinct card names')
   files.push(path.join('Cards','Card Back.png'))
-  fs.mkdirSync(path.join(dir,'Cards'),{recursive:true})
+  if (!args['check-only']) fs.mkdirSync(path.join(dir,'Cards'),{recursive:true})
   await render(cards,files)
-  if (args['png-only']) return
+  if (args['check-only'] || args['png-only']) return
   for (const file of extras) {
     if (!fs.statSync(path.join(dir,file),{throwIfNoEntry:false})?.size)
       throw Error('Missing companion file '+path.join(dir,file)+'. Use --png-only to export individual cards.')
@@ -134,7 +181,7 @@ The ZIP includes the Cards folder plus these files from --dir:
   const tmp = fs.mkdtempSync(path.join(path.dirname(output),'.card-pack-'))
   try {
     const archive = path.join(tmp,'cards.zip')
-    execFileSync('zip',['-q',archive,...extras,...files],{cwd:dir})
+    execFileSync('zip',['-q',archive,...extras,...files,...fs.readdirSync(path.join(dir,'Backs')).filter(n=>n.endsWith('.png')).map(n=>path.join('Backs',n))],{cwd:dir})
     fs.renameSync(archive,output)
     console.log(output)
   } finally {
