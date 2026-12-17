@@ -142,7 +142,17 @@ export function installDrag(root,{getState,selectDes,placement,swap,clearPeek,bu
   if(busy()||getState()!==d.state)return cancel()
   d.x=e.clientX;d.y=e.clientY
   if(!d.ghost){
-   if(Math.hypot(d.x-d.startX,d.y-d.startY)<(d.touch?9:4))return
+   const dx=Math.abs(d.x-d.startX),dy=Math.abs(d.y-d.startY)
+   if(Math.hypot(dx,dy)<(d.touch?9:4))return
+   // Decide before capturing the pointer or replacing the hand DOM.
+   // A horizontal swipe stays with the native scroller, even at its ends.
+   if(d.touch&&!d.remix&&dx>dy){
+    const hand=d.source.closest('.hand')
+    if(hand.scrollWidth>hand.clientWidth){
+     suppressClick=true
+     return cancel()
+    }
+   }
    begin(d)
   }else if(!frame)frame=requestAnimationFrame(paint)
  },true)

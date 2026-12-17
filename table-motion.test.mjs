@@ -1,7 +1,7 @@
 // node --test table-motion.test.mjs
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {drawGroups} from './table-motion.mjs'
+import {drawGroups,handOrigins,backFlights} from './table-motion.mjs'
 
 const draw=(i,delta)=>({i,delta,msg:'drew '+delta+' card'+(delta===1?'':'s')+'.'})
 
@@ -39,4 +39,57 @@ test('only positive integer deltas count, even when the message says drew',()=>{
  const invalid=[0,-1,1.5,NaN,Infinity,'2',null,undefined]
  const events=invalid.map(delta=>({...draw(1,2),delta}))
  assert.deepEqual(drawGroups([...events,draw(0,1)]),[{i:0,count:1}])
+})
+
+
+const hand=(...ids)=>ids.map(id=>({id}))
+
+test('opening deal and Costco draws land left to right, even if a rival draws next',()=>{
+ assert.deepEqual(backFlights([draw(0,1)],4),[{i:0,index:3}])
+ const events=[{i:0,hand:1,delta:-1},draw(0,2),draw(1,1)]
+ assert.deepEqual(handOrigins(hand(6,2,6),hand(6,6,2,6),events),[0,2,null,null])
+ assert.deepEqual(backFlights(events,4),[{i:0,index:2},{i:0,index:3},{i:1,index:null}])
+})
+
+test('an exact physical copy leaves hand, even between identical roles',()=>{
+ assert.deepEqual(handOrigins(hand(6,6,6),hand(6,6),[{i:0,hand:1,delta:-1}]),[0,2])
+ assert.deepEqual(handOrigins(hand(6,5,5),hand(6,5),[{i:0,card:{id:5},blocked:7,delta:-1}]),[0,2])
+})
+
+test('DJ puts a stack in the offer slot without moving the later copy or treating the stack as a draw',()=>{
+ const events=[{i:0,hand:1,trade:true,delta:2,target:1},draw(0,1)]
+ assert.deepEqual(handOrigins(hand(13,6,13),hand(13,13,13,13,13,6),events),[0,null,null,null,2,null])
+ assert.deepEqual(backFlights(events,6),[{i:0,index:5}])
+ const single=[{i:0,hand:0,trade:true,delta:0,target:3}]
+ assert.deepEqual(handOrigins(hand(4,4),hand(4,4),single),[null,1])
+ assert.deepEqual(backFlights(single,2),[])
+})
+
+test('private transfers travel from donor to recipient without identity or a second public reveal',()=>{
+ const events=[
+  {i:2,delta:-1,msg:'lost a hand card to Home Inspection.'},
+  {i:0,delta:1,msg:'inspected Miles’s hand and took a card into your hand.'},
+  draw(0,1),draw(1,1)
+ ]
+ assert.deepEqual(backFlights(events,5),[{from:2,i:0,index:3},{i:0,index:4},{i:1,index:null}])
+ assert.deepEqual(backFlights([{...events[0],i:0},{...events[1],i:1}],2),[{from:0,i:1,index:null}])
+ assert.deepEqual(backFlights([{...events[0],i:1},{...events[1],i:2}],3),[{from:1,i:2,index:null}])
+ assert.deepEqual(backFlights([events[0],{...events[1],card:{id:0},offer:true}],4),[])
+ assert.deepEqual(backFlights([events[0],draw(0,1)],4),[{i:0,index:3}])
+})
+
+test('a private loss followed by an identical draw keeps the new card distinct',()=>{
+ const events=[{i:0,delta:-1},{i:1,delta:1,msg:'inspected your hand.'},draw(0,1)]
+ assert.deepEqual(handOrigins(hand(1,8,6),hand(1,6,3),events),[0,2,null])
+ assert.deepEqual(handOrigins(hand(1,8,6),hand(1,8,6),events),[0,1,null])
+})
+
+test('public stack theft, Doctor and gifts do not generate face-down flights',()=>{
+ const events=[
+  {i:0,card:{id:16},delta:2,target:1},
+  {i:0,card:{id:6},delta:1},
+  {i:1,card:{id:15},gift:15,delta:-1}
+ ]
+ assert.deepEqual(backFlights(events,5),[])
+ assert.deepEqual(handOrigins(hand(6,1),hand(6,1,13,13,6),events),[0,1,null,null,null])
 })

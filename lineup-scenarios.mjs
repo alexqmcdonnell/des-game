@@ -1,13 +1,13 @@
 // Run with node --test lineup-scenarios.mjs. No bots or UI needed.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {create,play,view} from './lineup.mjs?v=30'
-import {cards,pancakeId,unwrap,score,localScore,bonuses,blockSpots,positions,legalSpots,around,layout,isProtected} from './lineup-cards.mjs?v=30'
+import {create,play,view} from './lineup.mjs?v=31.4'
+import {cards,pancakeId,unwrap,score,localScore,bonuses,blockSpots,positions,legalSpots,around,layout,isProtected} from './lineup-cards.mjs?v=31.4'
 
 const [doctor,dj,costco,disney,ref,defender,jockey,contractor,pickle,dinner,skipper,bartender,sheet,chef,captain,hiker]=cards.map(c=>c.id)
 const blank=()=>Array(6).fill(null)
 const counts=ids=>cards.map(({id})=>ids.filter(c=>c===id).length)
-const copies=[3,3,3,5,4,7,5,5,6,4,5,4,2,8,4,4]
+const copies=[3,4,3,5,4,7,5,5,6,4,5,4,1,8,4,4]
 const pack=()=>cards.flatMap(c=>Array(copies[c.id]).fill(c.id))
 const all=g=>[...g.deck,...g.trash,...g.tray,...g.hands.flat(),...g.rows.flat().flatMap(unwrap)].filter(c=>c!==null)
 const intact=g=>assert.deepEqual(counts(all(g)),copies,'all 72 cards accounted for')
@@ -15,7 +15,7 @@ const pad=a=>Object.assign(blank(),a)
 
 // Set up a reachable decision, with the first element of draws on top.
 // Build from a whole pack so tests catch duplicates and lost cards as well.
-function setup(hand,{team=[],rival=[],other=[doctor,dj,sheet],trash=[],draws=[hiker,chef],first=0,exhaust=false}={}){
+function setup(hand,{team=[],rival=[],other=[doctor,dj,contractor],trash=[],draws=[hiker,chef],first=0,exhaust=false}={}){
  const g=create(()=>.45,first)
  g.hands=[hand,other,[chef,captain,ref],[doctor,costco,jockey]].map(h=>h.slice())
  g.rows=[pad(team),pad(rival),blank(),blank()]
@@ -85,7 +85,7 @@ test('any role can be dealt first, including attacks and duplicates',()=>{
 
 test('three cards are dealt, then only the starting seat draws a fourth before choosing',()=>{
  for(const n of [2,3,4,5,6]){
-  const first=n-1,g=create(()=>.36,first,n)
+  const first=n-1,g=create(()=>.15,first,n)
   const before=g.hands.map(h=>h.slice()),top=g.deck.at(-1)
   assert(before.every(h=>h.length===3))
   const it=play(g)
@@ -113,7 +113,7 @@ test('Disney can play the opening draw immediately and draws again only after th
  s.place(1)
  s.next()
  assert.deepEqual(s.g.hands[0],[doctor])
- assert.deepEqual(s.g.hands[1],[doctor,dj,sheet,ref])
+ assert.deepEqual(s.g.hands[1],[doctor,dj,contractor,ref])
  assert.equal(s.g.deck.at(-1),skipper)
  assert.deepEqual(s.g.log.filter(e=>e.delta>0).map(e=>[e.i,e.delta]),[[1,1],[0,1],[0,1]])
 })
@@ -572,7 +572,7 @@ test('a complete Audit miss reveals counts without targeting anyone or spending 
 })
 
 test('six-player Audit skips misses and ignores Defenders in hand',()=>{
- const g=create(()=>.01,5,6)
+ const g=create(()=>.25,5,6)
  const take=id=>{
   const k=g.deck.indexOf(id)
   assert.notEqual(k,-1)
@@ -929,7 +929,7 @@ test('Costco draws short without recycling and the next player begins scoring-on
  assert(s.g.closing&&s.q.closing)
  s.place()
  assert.equal(s.q.i,2)
- assert.deepEqual(s.g.hands[1],[dj,sheet])
+ assert.deepEqual(s.g.hands[1],[dj,contractor])
  assert.deepEqual(s.g.trash,[dj,disney])
 })
 
@@ -1284,7 +1284,7 @@ test('last draw resolves the hand limit before scoring-only play begins',()=>{
 
 test('each table size deals three cards each and Audits exactly its rivals',()=>{
  for(const n of [2,3,4,5,6]){
-  const g=create(()=>.01,n-1,n)
+  const g=create(()=>.25,n-1,n)
   assert.deepEqual(g.seats,Array.from({length:n},(_,i)=>i))
   assert.equal(g.deck.length,72-3*n)
   assert(g.hands.every(h=>h.length===3))
@@ -1560,9 +1560,10 @@ test('an empty deck still permits a final swap without recycling or firing play 
 test('each eligible hand index can replace any teammate once, discarding the whole stack and skipping powers',()=>{
  for(const {id} of cards){
   // Identical hand cards are distinct choices. The middle card reveals which copy was spent.
+  const first=id===sheet?dj:id // The single Spreadsheet cannot be duplicated.
   const middle=id===dinner?pickle:dinner
   const s=setup([chef],{team:[ref,jockey,contractor,hiker,defender],rival:[pancakeId(3),captain],
-   other:[id,middle,id],trash:[skipper],draws:[bartender,hiker]})
+   other:[first,middle,id],trash:[skipper],draws:[bartender,hiker]})
   const {g}=s
   fillRivals(g)
   s.place(5)
@@ -1591,7 +1592,7 @@ test('each eligible hand index can replace any teammate once, discarding the who
   assert.equal(s.q.type,'finalSwap')
   assert.equal(s.q.i,2)
   assert.deepEqual(g.rows[1].slice(),[id,...before.slice(1)])
-  assert.deepEqual(g.hands[1],[id,middle])
+  assert.deepEqual(g.hands[1],[first,middle])
   const event=g.log[0]
   assert.deepEqual([event.i,event.final,event.old,event.slot,event.hand,event.placed,event.delta],
    [1,true,pancakeId(3),0,2,id,-1])

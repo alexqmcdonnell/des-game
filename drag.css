@@ -3,8 +3,20 @@
 .lineup .hand .playing.selectable,
 .lineup:has(#changeDes) .hand .playing,
 .lineup .lineupHome [data-mix] .playing{
- touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;
+ touch-action:var(--card-gesture,none);cursor:grab;user-select:none;-webkit-user-select:none;
  -webkit-touch-callout:none;-webkit-user-drag:none
+}
+/* Match the scrollable hand sizes in family.css. Native horizontal swipes
+   reveal the rest of the hand. Vertical gestures still lift a card. */
+.lineup .hand:has(> :nth-child(8)){
+ --card-gesture:pan-x pinch-zoom;
+ overscroll-behavior-x:contain
+}
+@media(max-width:680px){
+ .lineup .hand:has(> :nth-child(5)){
+  --card-gesture:pan-x pinch-zoom;
+  overscroll-behavior-x:contain
+ }
 }
 .lineup.draggingCard,.lineup.draggingCard *{cursor:grabbing;user-select:none;-webkit-user-select:none}
 .lineup.draggingCard .playing.dragOrigin{opacity:.32;transform:none}

@@ -165,3 +165,29 @@ header{background:#102139;border:0}
  .mast .brand b{font-size:10px}
  .mast .brand svg{width:24px;height:24px}
 }
+
+.reverses{background:#dcf2ee}
+.reverses .eyebrow{color:#115351}
+#explore{gap:16px;grid-template-columns:repeat(3,minmax(0,1fr));padding-bottom:42px}
+#explore .feature{padding:24px 20px}
+#explore .feature h2{font-size:clamp(21px,7.45cqw,30px)}
+#explore .feature p:not(.eyebrow){font-size:15px}
+#explore .feature .eyebrow{font-size:11px;letter-spacing:.08em}
+#explore .feature>div:first-child{width:60%}
+.allPrint{display:flex;gap:20px;align-items:center;margin-top:24px;padding:18px 22px;border-radius:14px;background:var(--ink);color:white;font-size:15px}
+.allPrint b{color:#8be6e9;font-size:19px}
+.allPrint:hover b{text-decoration:underline}
+.allPrint small{margin-left:auto;background:#d3effe;color:var(--ink);white-space:nowrap}
+@media(max-width:960px){
+ #explore{grid-template-columns:1fr}
+ #explore .feature h2{font-size:27px}
+ #explore .fan{width:min(22%,105px)}
+ #explore .package{width:min(27%,130px)}
+}
+@media(max-width:625px){
+ .allPrint{flex-wrap:wrap;gap:10px;padding:16px}
+ .allPrint img{display:none}
+ .allPrint small{margin:0}
+ #explore .feature{padding:20px 16px}
+ #explore .feature h2{font-size:clamp(18px,7cqw,26px)}
+}

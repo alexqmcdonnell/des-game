@@ -24,9 +24,9 @@ for font, file in [('Bold','barlow'),('Clear','atkinsonhyperlegible')]:
 pdfmetrics.registerFont(TTFont('Body',str(Path(reportlab.__file__).parent/'fonts'/'Vera.ttf')))
 page = Canvas(str(Path(__file__).with_suffix('.pdf')),pagesize=letter, pageCompression=1)
 page.setTitle('Des of All Trades · Family scorepad')
-page.setAuthor('Des Decisions')
+page.setAuthor('Des of All Trades')
 H = letter[1]
-ink, teal, mint, fog, muted, line = '#101F36','#1B4F78','#DDF2FD','#F7F6EF','#455568','#9CAEC5'
+ink, teal, mint, fog, muted, line = '#081C34','#13596A','#DAF6F5','#F7F6EF','#455568','#9CAEC5'
 
 def text(x,y,s,size=11,font='Body',color=ink,center=False):
     if font=='Body':
@@ -55,7 +55,14 @@ def star(x,y,r,color):
     page.setFillColor(HexColor(color))
     page.drawPath(p,fill=1,stroke=0)
 
-star(51,49,21,teal)
+# Use the role motif for decoration. Reserve stars for scoring.
+page.setStrokeColor(HexColor(teal))
+page.setLineWidth(2)
+page.roundRect(32,H-56,16,12,3,fill=0)
+page.roundRect(52,H-56,16,12,3,fill=0)
+rule(48,49,52,49,teal,2)
+rule(35,41,65,41,teal,2)
+rule(42,37,58,37,teal,2)
 text(79,59,'Des of All Trades',24,'Bungee')
 text(344,58,'SCOREPAD',17,'Bold',teal)
 text(455,55,'DATE',10,'Bold',muted)
@@ -63,7 +70,7 @@ rule(484,57,578,57)
 text(34,88,'Score your six spots in any order.',15,'Clear',teal)
 text(292,87,'Write each score in its matching box. Empty = 0.',11)
 box(34,100,544,32,mint)
-text(306,121,'Spot score = (printed stars + neighbor or stack bonus) × (1 or 2)',14,'Bold',ink,True)
+text(306,121,'Spot score = (printed stars + neighbour or stack bonus) × (1 or 2)',14,'Bold',ink,True)
 text(34,150,'Add the two rows. Highest score wins. For five or six players, print a second sheet.',11)
 
 # Players copy the layout in front of them. No counters or marks on the cards.
@@ -84,17 +91,17 @@ for i in range(4):
     rule(x+56,385,x+119,385,teal)
 
 text(34,429,'Who scores extra?',17,'Bitter')
-text(213,428,'Neighbors share an edge. Diagonals never count.',11)
+text(213,428,'Neighbours share an edge. Diagonals never count.',11)
 rule(34,440,578,440)
 text(34,462,'ADD THIS SPOT’S BONUS',14,'Bold',teal)
 text(316,462,'THEN CHECK FOR A DOUBLE',14,'Bold',teal)
 rule(302,451,302,540)
-for i,(name,tip) in enumerate([('Jockey','+1 per neighbor.'),('Chef','+2 per extra card in this stack.'),('Hiker','+2 per 0- or 1-star neighbor.')]):
+for i,(name,tip) in enumerate([('Jockey','+1 per neighbour.'),('Chef','+2 per extra card in this stack.'),('Hiker','+2 per 0- or 1-star neighbour.')]):
     text(34,480+i*16,name,12,'Bold')
     text(91,480+i*16,tip,11)
-text(34,534,'Each stack is one neighbor with 2 printed stars.',11,'Clear',teal)
+text(34,534,'Each stack is one neighbour with 2 printed stars.',11,'Clear',teal)
 text(316,480,'Ref',12,'Bold')
-text(361,480,'Doubles each neighboring Jockey,',11)
+text(361,480,'Doubles each adjacent Jockey,',11)
 text(361,494,'Pickle or Skipper.',11)
 text(316,511,'Captain',12,'Bold')
 text(361,511,'Doubles the Des above or below.',11)
@@ -111,13 +118,13 @@ def tile(x,y,name,base,total):
     box(x,y+24,82,40,mint if total!=base else fog)
     text(x+41,y+53,str(total),25,'Bold',teal if total!=base else ink,True)
 
-for i,card in enumerate([('Ref',1,1),('Jockey',0,6),('Chef ×2',2,4),('Pickle',3,6),('Captain',2,2),('Hiker',1,1)]):
+for i,card in enumerate([('Ref',1,1),('Jockey',0,6),('2 Chefs',2,4),('Pickle',3,6),('Captain',2,2),('Hiker',1,1)]):
     tile(34+i%3*86,599+i//3*68,*card)
 text(161,748,'White = printed stars. Large number = score.',10.5,'Body',muted,True)
 text(308,610,'Jockey',12,'Bold',teal)
-text(366,610,'(0 + 3 neighbors) × 2 = 6',11)
+text(366,610,'(0 + 3 neighbours) × 2 = 6',11)
 text(308,629,'Hiker',12,'Bold',teal)
-text(366,629,'1 + 0 qualifying neighbors = 1',11)
+text(366,629,'1 + 0 qualifying neighbours = 1',11)
 text(308,648,'Chef',12,'Bold',teal)
 text(366,648,'2 + 2 for the extra Chef = 4',11)
 rule(308,661,578,661)

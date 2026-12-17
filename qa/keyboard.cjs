@@ -1,0 +1,83 @@
+// node qa/keyboard.cjs [base URL]
+// Uses Chromium and Playwright. All navigation is via real keypresses.
+// Never move focus via JS or choose a game action through an app hook.
+const assert=require('node:assert/strict')
+const {existsSync}=require('node:fs')
+const {chromium}=require('playwright')
+
+async function test(browser){
+ const p=await browser.newPage({viewport:{width:1366,height:800},reducedMotion:'reduce'})
+ const errors=[]
+ p.on('pageerror',e=>errors.push(e.message))
+ p.setDefaultTimeout(6000)
+ await p.addInitScript(()=>{
+  // Contractor, Disney, Ref, Jockey. FastPass lets us test a second placement
+  // and its score without any intervening bot move.
+  const original=Math.random
+  Math.random=()=>{Math.random=original;return 2372/4294967296}
+  localStorage.setItem('des.pace','Step')
+ })
+ const url=new URL(process.argv[2]||'http://127.0.0.1:4180/')
+ url.searchParams.set('players','2')
+ await p.goto(url.href)
+ const press=k=>p.keyboard.press(k)
+ const active=s=>p.waitForFunction(selector=>document.activeElement.matches(selector),s)
+ const move=async(k,s)=>{await press(k);await active(s)}
+ const tabTo=async(s,back=false)=>{
+  for(let i=0;i<30;i++){
+   if(await p.evaluate(selector=>document.activeElement.matches(selector),s))return
+   await press(back?'Shift+Tab':'Tab')
+  }
+  assert.fail('Unreachable using Tab: '+s)
+ }
+ const spot=i=>'.yours [data-slot="'+i+'"] button'
+ const hand=i=>'.hand [data-hand="'+i+'"]'
+ try{
+  await active('.qsStart')
+  await move('Enter',hand(0))
+  await move('ArrowRight',hand(1))
+  await move('Enter',spot(0))
+  await move('ArrowRight',spot(1))
+  await move('ArrowDown',spot(4))
+  await move('ArrowLeft',spot(3))
+  await move('ArrowUp',spot(0))
+  await move('Escape',hand(0))
+  assert.equal(await p.locator('.yours .playing').count(),0)
+  await move('2',spot(0))
+  await move('Enter','.spotlight button')
+  await move('Tab','.spotlight button')
+  await move('Enter',hand(0))
+  await move('3',spot(1))
+  await move('Enter','.spotlight button')
+  await move('Enter','#step')
+  const label=()=>p.locator(spot(1)).getAttribute('aria-label')
+  assert.match(await label(),/Your team, top center.*Jockey Des.*0 printed stars/)
+  assert.doesNotMatch(await label(),/stars? now/)
+  await tabTo('#scoring',true)
+  await move('End','#scoring')
+  await p.waitForFunction(()=>document.querySelector('#scoring').value==='live')
+  assert.match(await label(),/1 stars? now.*0 printed stars/)
+  await tabTo(spot(0))
+  await move('ArrowRight',spot(1))
+  await move('Enter','#modal .close')
+  assert.equal(await p.locator('#modal').getAttribute('aria-label'),'Jockey Des')
+  await move('Escape',spot(1))
+  await tabTo('.rivalName',true)
+  await move('Enter','#modal .close')
+  assert.match(await p.locator('#modal').getAttribute('aria-label'),/Ruby.*team/)
+  await move('Escape','.rivalName')
+  await tabTo('#step')
+  await press('Enter')
+  await p.waitForFunction(()=>!!document.querySelector('.spotlight')||document.activeElement.id==='step')
+  assert.deepEqual(errors,[])
+  console.log('PASS keyboard navigation, Step, score privacy, card and rival dialogs')
+ }catch(e){
+  console.error(await p.evaluate(()=>[document.querySelector('#board').dataset.phase,document.activeElement.outerHTML.slice(0,240)]),errors)
+  throw e
+ }
+}
+;(async()=>{
+ const executablePath=process.env.CHROMIUM_PATH||(existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined)
+ const browser=await chromium.launch({executablePath})
+ try{await test(browser)}finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

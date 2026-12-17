@@ -1,8 +1,8 @@
-# Des of All Trades · v30 matchup guide
+# Des of All Trades · v31 matchup guide
 
-[Unlimited hands](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=30) · [Six-card trial](https://alexqmcdonnell.github.io/des-game/?game=lineup&limit=6&ui=30) · [Rules](lineup.md) · [Scoring engine](lineup-cards.mjs) · [Generate this report](lineup-matrix.mjs)
+[Unlimited hands](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=31) · [Six-card trial](https://alexqmcdonnell.github.io/des-game/?game=lineup&limit=6&ui=31) · [Rules](lineup.md) · [Scoring engine](lineup-cards.mjs) · [Generate this report](lineup-matrix.mjs)
 
-The deck has **16 types and 72 cards**. The pair tables use one card per spot and cover all 256 ordered pairs.
+The deck has **16 types and 72 cards**. The pair tables use one card per spot and cover all 256 ordered pairs. N/A marks the impossible Spreadsheet pair, as the deck contains just one.
 
 ## Which bonuses stack?
 
@@ -83,7 +83,7 @@ The generator checks all **720** scoring orders for this layout. Every order giv
 | 7 | 50 | Chf×7 Hik Hik / Cap Hik Hik |
 | 8 | 54 | Chf×8 Hik Hik / Cap Hik Hik |
 
-The first table uses one card per spot. The second allows stacks. Both start with all 16,695,393 layouts allowed by the copy counts below. Left-right and top-bottom reflections share a score. The script checks one representative of each of the 4,191,633 reflection classes. A quarter-turn would change Captain, so vertical and horizontal pairs stay distinct.
+The first table uses one card per spot. The second allows stacks. Both start with all 15,939,423 layouts allowed by the copy counts below. Left-right and top-bottom reflections share a score. The script checks one representative of each of the 4,000,650 reflection classes. A quarter-turn would change Captain, so vertical and horizontal pairs stay distinct.
 
 These ceilings measure scoring potential only. Getting these exact cards while rivals compete for them is a separate problem. The [historical v29 balance report](BALANCE-29.md) predates the changes to DJ, Doctor, Disney and Spreadsheet.
 
@@ -92,7 +92,7 @@ These ceilings measure scoring potential only. Getting these exact cards while r
 | Key | Des | Copies | ★ | Ability | Effect |
 | --- | --- | --- | --- | --- | --- |
 | Doc | Doctor | 3 | 1 | Resuscitate | Add any card from the Discard pile to your hand or team. |
-| DJ | DJ | 3 | 2 | Remix | Rearrange your team. Attack: Swap 1 card in your hand for 1 Des on a rival’s team. |
+| DJ | DJ | 4 | 2 | Remix | Rearrange your team however you wish. Then Attack: Swap 1 card in your hand for 1 on a rival's team. |
 | Cos | Costco | 3 | 1 | Buy in Bulk | Draw 2 cards. |
 | Dis | Disney | 5 | 2 | FastPass | Play another Des, then draw 1 card. |
 | Ref | Ref | 4 | 1 | Official Ruling | Double ★ for adjacent Pickle, Skipper, and Jockey.<br><small>(Apply multiplication last.)</small> |
@@ -101,9 +101,9 @@ These ceilings measure scoring potential only. Getting these exact cards while r
 | Con | Contractor | 5 | 1 | Home Inspection | Attack: See a rival’s full hand. Take any 1 card. |
 | Pic | Pickle | 6 | 3 | Rally | Attack: Challenge a rival to rock paper scissors. Winner takes 1 card from loser’s team and adds to their hand. |
 | Din | Dinner | 4 | 3 | Gluten-free Menu | Attack: Ask a rival for a Des by name. If they have it, take it. If not, they give you a card of their choice. |
-| Cur | Skipper | 5 | 2 | Takeout | Attack: Discard 1 Des from a rival’s team. |
+| Ski | Skipper | 5 | 2 | Takeout | Attack: Discard 1 Des from a rival’s team. |
 | Bar | Bartender | 4 | 2 | On the House | Attack: Send 1 rival card to Discard. Replace it with a card from your hand. |
-| Aud | Spreadsheet | 2 | 1 | Audit | Guess each rival’s hand size. For each hit, take 1 Des from their team into your hand. (Cannot be blocked.) |
+| Aud | Spreadsheet | 1 | 1 | Audit | Guess each rival’s hand size. For each hit, take 1 Des from their team into your hand. (Cannot be blocked.) |
 | Chf | Chef | 8 | 2 | Pancake Stack | +2★ for each extra Chef stacked in this spot. Stack stays together. |
 | Cap | Captain | 4 | 2 | All Aboard | Double ★ for the card directly above or below.<br><small>(Apply multiplication last.)</small> |
 | Hik | Hiker | 4 | 1 | Summit | +2★ per neighbour with 0★ or 1★ on card. |
@@ -114,7 +114,7 @@ Read from the **row ability** toward the **column teammate**. A number is the ex
 
 For example, Jockey → Ref earns +1 for an occupied edge. Ref → Jockey adds the same subtotal again, +1. Their pair scores 3. With more neighbors, recompute the whole subtotal before applying one double. Pair bonuses cannot simply be summed across a full team. The generator checks both orientations of every pair against the live scorer.
 
-| ↓ / → | Doc | DJ | Cos | Dis | Ref | Def | Joc | Con | Pic | Din | Cur | Bar | Aud | Chf | Cap | Hik |
+| ↓ / → | Doc | DJ | Cos | Dis | Ref | Def | Joc | Con | Pic | Din | Ski | Bar | Aud | Chf | Cap | Hik |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Doc | revive | revive | revive | revive | revive | revive | revive | revive | revive | revive | revive | revive | revive | revive | revive | revive |
 | DJ | offer move | offer move | offer move | offer move | offer move | offer move | offer move | offer move | offer move | offer move | offer move | offer move | offer move | offer move | offer move | offer move |
@@ -126,9 +126,9 @@ For example, Jockey → Ref earns +1 for an occupied edge. Ref → Jockey adds t
 | Con | · | · | · | · | · | · | · | · | · | scout | · | · | count | · | · | · |
 | Pic | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | Din | · | · | · | · | · | · | · | · | · | · | · | · | track | · | · | · |
-| Cur | seed | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| Ski | seed | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | Bar | seed skip | skip | skip | skip | live | live | live | skip | skip | skip | skip | skip | skip | live | live | live |
-| Aud | repeat | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| Aud | repeat | · | · | · | · | · | · | · | · | · | · | · | N/A | · | · | · |
 | Chf | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | Cap | ↕+1 | ↕+2 | ↕+1 | ↕+2 | ↕+1 | · | ↕+1 | ↕+1 | ↕+3 | ↕+3 | ↕+2 | ↕+2 | ↕+1 | ↕+2 | ↕+2 | ↕+1 |
 | Hik | +2 | · | +2 | · | +2 | +2 | +2 | +2 | · | · | · | · | +2 | · | · | +2 |
@@ -154,7 +154,7 @@ Read the **row as your Des** and the **column as a rival’s Des**. A move may n
 - **block** means play Defender from hand into any empty spot. Full teams cannot block. Stop Rally before the first throw. Neither player may block the result. Stop DJ’s trade before the exchange. The rearrangement stands. Stop Skipper when the attacker chooses a teammate. For Bartender, wait until the attacker names the target and shows the replacement, then block before either card moves. Defender stays for zero printed stars without a replacement draw. **placed** means the targeted Defender is already on the team. He can always be targeted. Only a different Defender from hand can block.
 - **recover** points to Doctor reclaiming a discard left by Skipper or Bartender. **track** marks a power that can alter hand counts beyond the usual draw and play.
 
-| ↓ / → | Doc | DJ | Cos | Dis | Ref | Def | Joc | Con | Pic | Din | Cur | Bar | Aud | Chf | Cap | Hik |
+| ↓ / → | Doc | DJ | Cos | Dis | Ref | Def | Joc | Con | Pic | Din | Ski | Bar | Aud | Chf | Cap | Hik |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Doc | · | ↓7 | · | · | · | · | · | · | ↓7 | · | recover ↓7 | recover ↓7 | ↓7 | · | · | · |
 | DJ | trade7 | trade6 ↓6 | trade7 | trade6 | trade10 | trade6 placed | trade10 | trade7 | trade8 ↓6 | trade8 | trade6 ↓6 | trade6 ↓6 | trade7 ↓6 | trade6 | trade8 | trade14 |
@@ -166,9 +166,9 @@ Read the **row as your Des** and the **column as a rival’s Des**. A move may n
 | Con | see | see ↓7 | see | see | see | see | see | see | see ↓7 | see | see ↓7 | see ↓7 | see ↓7 | see | see | see |
 | Pic | duel7 | duel6 ↓8 | duel7 | duel6 | duel10 | duel6 placed | duel10 | duel7 | duel8 ↓8 | duel8 | duel6 ↓8 | duel6 ↓8 | duel7 ↓8 | duel6 | duel8 | duel14 |
 | Din | ask | ask ↓8 | ask | ask | ask | ask | ask | ask | ask ↓8 | ask | ask ↓8 | ask ↓8 | ask ↓8 | ask | ask | ask |
-| Cur | cut7 | cut6 ↓6 | cut7 | cut6 | cut10 | cut6 placed | cut10 | cut7 | cut8 ↓6 | cut8 | cut6 ↓6 | cut6 ↓6 | cut7 ↓6 | cut6 | cut8 | cut14 |
+| Ski | cut7 | cut6 ↓6 | cut7 | cut6 | cut10 | cut6 placed | cut10 | cut7 | cut8 ↓6 | cut8 | cut6 ↓6 | cut6 ↓6 | cut7 ↓6 | cut6 | cut8 | cut14 |
 | Bar | swap7 | swap6 ↓6 | swap7 | swap6 | swap10 | swap6 placed | swap10 | swap7 | swap8 ↓6 | swap8 | swap6 ↓6 | swap6 ↓6 | swap7 ↓6 | swap6 | swap8 | swap14 |
-| Aud | audit7 track | audit6 track ↓7 | audit7 track | audit6 track | audit10 | audit6 track | audit10 | audit7 track | audit8 track ↓7 | audit8 track | audit6 ↓7 | audit6 track ↓7 | audit7 track ↓7 | audit6 | audit8 | audit14 |
+| Aud | audit7 track | audit6 track ↓7 | audit7 track | audit6 track | audit10 | audit6 track | audit10 | audit7 track | audit8 track ↓7 | audit8 track | audit6 ↓7 | audit6 track ↓7 | N/A | audit6 | audit8 | audit14 |
 | Chf | · | ↓6 | · | · | · | · | · | · | ↓6 | · | ↓6 | ↓6 | ↓6 | · | · | · |
 | Cap | · | ↓8 | · | · | · | · | · | · | ↓8 | · | ↓8 | ↓8 | ↓8 | · | · | · |
 | Hik | · | ↓14 | · | · | · | · | · | · | ↓14 | · | ↓14 | ↓14 | ↓14 | · | · | · |
@@ -179,22 +179,22 @@ Use one card per spot. Put the target at top center. Fill both top corners and t
 
 | Target | Layouts | Alone | Low | High | Left, right and below at high | Audit high |
 | --- | --- | --- | --- | --- | --- | --- |
-| Doctor | 1,798 | 1 | 1 | 7 | Hik Hik Hik | 7 |
-| DJ | 1,798 | 2 | 2 | 6 | Joc Joc Cap | 6 |
-| Costco | 1,798 | 1 | 1 | 7 | Hik Hik Hik | 7 |
-| Disney | 1,799 | 2 | 2 | 6 | Joc Joc Cap | 6 |
-| Ref | 1,799 | 1 | 1 | 10 | Pic Pic Pic | 10 |
-| Defender | 2,175 | 0 | 0 | 6 | Hik Hik Hik | 6 |
-| Jockey | 1,799 | 0 | 3 | 10 | Ref Hik Hik | 10 |
-| Contractor | 1,799 | 1 | 1 | 7 | Hik Hik Hik | 7 |
-| Pickle | 1,799 | 3 | 3 | 8 | Ref Joc Joc | 8 |
-| Dinner | 1,799 | 3 | 3 | 8 | Joc Joc Cap | 8 |
-| Skipper | 1,799 | 2 | 2 | 6 | Ref Joc Joc | 6 |
-| Bartender | 1,799 | 2 | 2 | 6 | Joc Joc Cap | 6 |
-| Spreadsheet | 1,771 | 1 | 1 | 7 | Hik Hik Hik | 7 |
-| Chef | 1,799 | 2 | 2 | 6 | Joc Joc Cap | 6 |
-| Captain | 1,799 | 2 | 3 | 8 | Joc Joc Cap | 8 |
-| Hiker | 1,799 | 1 | 1 | 14 | Hik Hik Cap | 14 |
+| Doctor | 1,770 | 1 | 1 | 7 | Hik Hik Hik | 7 |
+| DJ | 1,771 | 2 | 2 | 6 | Joc Joc Cap | 6 |
+| Costco | 1,770 | 1 | 1 | 7 | Hik Hik Hik | 7 |
+| Disney | 1,771 | 2 | 2 | 6 | Joc Joc Cap | 6 |
+| Ref | 1,771 | 1 | 1 | 10 | Pic Pic Pic | 10 |
+| Defender | 2,145 | 0 | 0 | 6 | Hik Hik Hik | 6 |
+| Jockey | 1,771 | 0 | 3 | 10 | Ref Hik Hik | 10 |
+| Contractor | 1,771 | 1 | 1 | 7 | Hik Hik Hik | 7 |
+| Pickle | 1,771 | 3 | 3 | 8 | Ref Joc Joc | 8 |
+| Dinner | 1,771 | 3 | 3 | 8 | Joc Joc Cap | 8 |
+| Skipper | 1,771 | 2 | 2 | 6 | Ref Joc Joc | 6 |
+| Bartender | 1,771 | 2 | 2 | 6 | Joc Joc Cap | 6 |
+| Spreadsheet | 1,470 | 1 | 1 | 7 | Hik Hik Hik | 7 |
+| Chef | 1,771 | 2 | 2 | 6 | Joc Joc Cap | 6 |
+| Captain | 1,771 | 2 | 3 | 8 | Joc Joc Cap | 8 |
+| Hiker | 1,771 | 1 | 1 | 14 | Hik Hik Cap | 14 |
 
 ## 3 · Bartender’s gift table
 
@@ -204,7 +204,7 @@ The **row is your gift**. The **column is their displaced teammate**. The target
 
 **Resolve in order.** Choose a rival teammate to discard, then show the replacement from your hand. Let the rival block before moving either card. A block places Defender on their team, leaves the target in place and keeps the gift in the giver’s hand. Otherwise discard the target and place the gift there. Recount the team. A gifted Bartender cannot start a second exchange.
 
-| ↓ / → | Doc | DJ | Cos | Dis | Ref | Def | Joc | Con | Pic | Din | Cur | Bar | Aud | Chf | Cap | Hik |
+| ↓ / → | Doc | DJ | Cos | Dis | Ref | Def | Joc | Con | Pic | Din | Ski | Bar | Aud | Chf | Cap | Hik |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Doc | 0 | −1 | 0 | −1 | +1 | −1 | +5 | 0 | +3 | 0 | +1 | −1 | 0 | −1 | 0 | +6 |
 | DJ | +1 | 0 | +1 | 0 | +2 | 0 | +6 | +1 | +4 | +1 | +2 | 0 | +1 | 0 | +1 | +7 |
@@ -216,9 +216,9 @@ The **row is your gift**. The **column is their displaced teammate**. The target
 | Con | 0 | −1 | 0 | −1 | +1 | −1 | +5 | 0 | +3 | 0 | +1 | −1 | 0 | −1 | 0 | +6 |
 | Pic | −3 | −4 | −3 | −4 | −2 | −4 | +2 | −3 | 0 | −3 | −2 | −4 | −3 | −4 | −3 | +3 |
 | Din | 0 | −1 | 0 | −1 | +1 | −1 | +5 | 0 | +3 | 0 | +1 | −1 | 0 | −1 | 0 | +6 |
-| Cur | −1 | −2 | −1 | −2 | 0 | −2 | +4 | −1 | +2 | −1 | 0 | −2 | −1 | −2 | −1 | +5 |
+| Ski | −1 | −2 | −1 | −2 | 0 | −2 | +4 | −1 | +2 | −1 | 0 | −2 | −1 | −2 | −1 | +5 |
 | Bar | +1 | 0 | +1 | 0 | +2 | 0 | +6 | +1 | +4 | +1 | +2 | 0 | +1 | 0 | +1 | +7 |
-| Aud | 0 | −1 | 0 | −1 | +1 | −1 | +5 | 0 | +3 | 0 | +1 | −1 | 0 | −1 | 0 | +6 |
+| Aud | 0 | −1 | 0 | −1 | +1 | −1 | +5 | 0 | +3 | 0 | +1 | −1 | N/A | −1 | 0 | +6 |
 | Chf | +1 | 0 | +1 | 0 | +2 | 0 | +6 | +1 | +4 | +1 | +2 | 0 | +1 | 0 | +1 | +7 |
 | Cap | 0 | −1 | 0 | −1 | +1 | −1 | +5 | 0 | +3 | 0 | +1 | −1 | 0 | −1 | 0 | +6 |
 | Hik | −6 | −7 | −6 | −7 | −5 | −7 | −1 | −6 | −3 | −6 | −5 | −7 | −6 | −7 | −6 | 0 |
@@ -256,7 +256,7 @@ Read each row left to right, top row first. A slash separates the rows. A dash m
 
 | Situation | Before | After | Team ★ | Why |
 | --- | --- | --- | --- | --- |
-| Ref at the hub | Joc – Pic / – Cur – | Joc Ref Pic / – Cur – | 5 → 13 (+8) | One new body feeds Jockey. Ref doubles three local subtotals. |
+| Ref at the hub | Joc – Pic / – Ski – | Joc Ref Pic / – Ski – | 5 → 13 (+8) | One new body feeds Jockey. Ref doubles three local subtotals. |
 | Second whistle | Ref Joc – / – – – | Ref Joc Ref / – – – | 3 → 6 (+3) | Another occupied neighbor matters to Jockey. Another multiplier does not. |
 | Two Captains | – Cap – / – – – | – Cap – / – Cap – | 2 → 8 (+6) | Facing Captains double one another. Put them side by side instead and both stay at two. |
 | Chef stack | Hik Chf – / – Cap – | Hik Chf×2 – / – Cap – | 7 → 11 (+4) | On a later turn, add one Chef for two more stars, doubled by Captain. Chef has two printed stars, so Hiker gets no bonus. |

@@ -5,7 +5,7 @@ import {snapshot} from './snapshot.mjs'
 const {cards,create,play,bot,baseId,localScore,score,tally,put,isProtected}=await snapshot('release28')
 const n=Number(process.argv[2]),games=Number(process.argv[3]||2160)
 assert([2,4,6].includes(n))
-assert.deepEqual(cards.map(c=>c.count),[3,3,3,5,4,7,5,5,6,4,5,4,2,8,4,4])
+assert.deepEqual(cards.map(c=>c.count),[3,4,3,5,4,7,5,5,6,4,5,4,1,8,4,4])
 assert.equal(isProtected([5,3,null,null,null,null],1),true)
 const styles=['balanced','rush','attack','engine'],orders=[]
 function enumerate(order=[]){

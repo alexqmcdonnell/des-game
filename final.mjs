@@ -1,6 +1,6 @@
-import {countSteps} from './score-count.mjs?v=30.2'
-import {getCard} from './lineup-cards.mjs?v=30.2'
-import {dreamArt} from './dream-face.mjs?v=30.2'
+import {countSteps,scoreFormula,scoreReason} from './score-count.mjs?v=31.4'
+import {getCard} from './lineup-cards.mjs?v=31.4'
+import {dreamArt} from './dream-face.mjs?v=31.4'
 // The results panel summarizes committed cards only. Bonuses include any
 // multiplier, so the featured card and the full score sheet always agree.
 export function finalTable(v,who,scoreButton,total){
@@ -41,24 +41,25 @@ export function finalTable(v,who,scoreButton,total){
 
  return `<section class="matchFinal" aria-label="Final standings">
   <table class="results" aria-label="Final scores">
-   <thead><tr><th scope="col">Standings</th><th scope="col">Final swap</th><th scope="col">Total</th></tr></thead>
+   <thead><tr><th scope="col">Standings</th><th scope="col">Final move</th><th scope="col">Total</th></tr></thead>
    <tbody>${standings}</tbody>
   </table>
-  ${best?highlight(best,who,countSteps(v.players[best.i].slots)[best.s]):''}
+  ${best?highlight(best,who,v.players[best.i].slots):''}
  </section>`
 }
 
-function highlight({i,card,stars},who,{base,add,double}){
+function highlight({i,s,card,stars},who,slots){
  const label=card.height>1?card.height+' Chefs':card.name
- const adding=add?base+' + '+add:String(base)
- const expression=double?(add?'('+adding+')':adding)+' × 2':adding
+ const steps=countSteps(slots),step=steps[s]
+ const explanation=scoreReason(step,steps,slots)
  const image=dreamArt(card.id)
  return `<div class="finalHighlight">
   <img src="${image}" alt="">
   <div><small>${i?who(i)+'’s':'Your'} top scorer</small>
    <h3>${label}</h3>
    <strong>${stars} ★</strong>
-   ${add||double?'<span>'+expression+' = '+stars+' ★</span>':''}
+   ${step.add||step.double?'<span>'+scoreFormula(step)+'</span>':''}
+   ${explanation==='Printed stars'?'':'<span class="scoreReason">'+explanation+'</span>'}
   </div>
  </div>`
 }

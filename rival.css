@@ -1,0 +1,107 @@
+/* Keep the narrow profile's intrinsic width, with a larger touch area. */
+.lineup .profile button.rivalName{
+ position:relative;display:inline-flex;align-items:center;gap:inherit;padding:0;border:0;
+ color:inherit;font:inherit;letter-spacing:inherit;line-height:inherit;background:none;box-shadow:none;
+ text-decoration:underline dotted;text-underline-offset:.22em;text-decoration-color:currentColor
+}
+.lineup .profile button.rivalName::before{content:"";position:absolute;inset:-6px -2px}
+.lineup .profile button.rivalName:hover{text-decoration-style:solid}
+#modal:has(>.rivalView){
+ width:min(830px,96vw);max-width:96vw;max-height:96dvh;background:#faf8f1;
+ padding:12px 16px 16px;color:#102139;overscroll-behavior:contain
+}
+#modal:has(>.rivalView) .close{top:12px;right:12px;width:42px;height:42px;padding:0}
+.rivalView .rvBar{
+ display:flex;align-items:center;justify-content:center;padding-right:44px;gap:14px;
+ min-height:42px;margin-bottom:10px
+}
+.rivalView .rvBar h2{margin:0;font:700 clamp(18px,4.6vw,24px)/1.15 Bitter,serif}
+.rivalView [data-rv-step]{
+ display:grid;place-items:center;width:42px;height:42px;padding:0;color:#102139;
+ background:white;border:1px solid #cbd3d8;border-radius:50%;box-shadow:0 2px 0 #10213914
+}
+.rivalView [data-rv-step] svg{width:22px}
+.rvLayout{display:grid;align-items:center;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:18px}
+.rvBoard{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;
+ padding:12px;background:#102139;border-radius:14px
+}
+.rvBoard .rvSlot,.rvBoard .rvEmpty{
+ display:grid;place-items:center;width:100%;aspect-ratio:5/7;min-width:0;position:relative;
+ container-type:inline-size;border-radius:8px;background:#1c3450;padding:0;
+ border:0;box-shadow:0 0 0 1px #ffffff40
+}
+.rvBoard .rvEmpty{
+ box-shadow:none;
+ border:1px dashed #ffffff42
+}
+.rvBoard .rvSlot.rvLegal{box-shadow:0 0 0 2px #89edf9}
+.rvBoard .rvSlot[aria-pressed=true]{box-shadow:0 0 0 3px #ffda69}
+.rvBoard .rvSlot:focus-visible{outline:2px solid white;outline-offset:4px}
+.rvBoard .fullArt .ability,.rvBoard .topline small{display:none}
+.rvBoard .fullArt:after{background:linear-gradient(#071423f0,transparent 27% 62%,#071423ea)}
+.rvBoard .fullArt .topline{
+ inset:0;height:auto;flex-direction:column;justify-content:space-between;
+ padding:7cqw 0;align-items:center
+}
+.rvBoard .fullArt .topline span{position:static;font-size:12.5cqw;transform-origin:center}
+.rvBoard .fullArt.art12 .topline span{font-size:11.6cqw}
+.rvBoard .fullArt .topline b{font-size:18cqw;gap:2cqw;margin-left:0}
+.rvBoard .fullArt .topline b svg{width:15cqw;height:15cqw}
+.rvBoard .rvLock,.rvBoard .fullArt .chefCount{
+ display:grid;place-items:center;position:absolute;border:1.4cqw solid #102139;
+ border-radius:50%;width:26cqw;aspect-ratio:1;top:auto;bottom:29cqw;
+ box-shadow:0 .8cqw 2cqw #0008;font-size:15cqw
+}
+.rvBoard .rvLock{left:5cqw;background:#9ef4e0;color:#072942}
+.rvBoard .rvLock svg{width:74%;stroke-width:2.5}
+.rvReader{min-width:0;text-align:left;padding-right:8px}
+.rvDetail h3{margin:0 0 6px;font:400 clamp(18px,3vw,25px)/1.2 Bungee,Impact,sans-serif}
+.rvDetail>b,.rvDetail .rvNote{display:flex;align-items:center;gap:6px;font:700 17px/1.25 Bitter,serif}
+.rvDetail>b svg,.rvNote svg{width:1.25em;flex:none;stroke-width:2.3}
+.rvDetail p{color:#192d46;font:400 17px/1.4 Bitter,serif;margin:10px 0}
+.rvDetail p small{font:inherit}
+.rvDetail :is(.attackTerm,.attackRef){color:#9b2e38;font-weight:700}
+.rvDetail .rvNote{color:#125953;font:700 14px/1.4 system-ui,sans-serif;margin-top:5px}
+.rvHint{display:block;color:#485c72;font:500 13px/1.4 system-ui,sans-serif;margin-top:12px}
+.rvReader .rvChoice{
+ width:100%;margin-top:15px;min-height:46px;border:0;background:#08695e;color:white;
+ font:700 16px/1.2 system-ui,sans-serif;box-shadow:0 2px 0 #033f38
+}
+@media (hover:hover){
+ .rivalView [data-rv-step]:hover{background:#e1f2ed}
+ .rvBoard .rvSlot:hover{outline:2px solid white;outline-offset:2px}
+ .rvReader .rvChoice:hover{background:#034d44}
+}
+@media (max-width:730px){
+ #modal:has(>.rivalView){padding:10px}
+ #modal:has(>.rivalView) .close{top:10px;right:8px}
+ .rvLayout{gap:12px}
+ .rivalView .rvBar{margin-bottom:8px}
+ .rvBoard{gap:8px;padding:9px}
+ .rvReader{padding:0 4px}
+ .rvDetail h3{margin-bottom:4px}
+ .rvDetail>b,.rvDetail p{font-size:15px}
+ .rvDetail p{margin:6px 0}
+ .rvHint{font-size:12px;margin-top:6px}
+ .rvReader .rvChoice{margin-top:9px}
+}
+@media (max-width:560px),(max-width:730px) and (orientation:portrait){
+ #modal:has(>.rivalView){width:min(455px,96vw)}
+ .rvLayout{grid-template-columns:1fr}
+ .rivalView .rvBar{gap:8px}
+ .rvReader{padding:0 5px 5px;min-height:min(31dvh,225px)}
+ .rivalView:not(.rvChoosing) .rvReader{min-height:min(25dvh,168px)}
+}
+@media (max-height:550px) and (min-width:561px){
+ #modal:has(>.rivalView){padding:8px 12px 12px}
+ #modal:has(>.rivalView) .close{top:8px}
+ .rvLayout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+ .rvBoard{width:min(100%,85dvh);margin:auto}
+ .rvHint{display:none}
+ .rvDetail p{font-size:15px}
+}
+@media (max-width:560px) and (max-height:660px){
+ .rvHint{display:none}
+ .rvBoard{width:min(100%,48dvh);margin:auto}
+}

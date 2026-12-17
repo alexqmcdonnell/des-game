@@ -1,4 +1,4 @@
-.lineup .tableDeal {
+.lineup .dreamBack.tableDeal {
  position:fixed;
  z-index:20;
  margin:0;
@@ -57,24 +57,25 @@
  to {opacity:0;transform:translate(-50%,-12px)}
 }
 
-.lineup .shared .pile:first-child{position:relative}
-.lineup .shared .drawCount{
- position:absolute;
- left:50%;
- bottom:calc(100% - 17px);
- translate:-50% 0;
- z-index:21;
- background:#102139;
- color:#fff;
- border:1.5px solid #aadfff;
- border-radius:9px;
- box-shadow:0 3px 10px #0c234045;
- padding:5px 9px;
- font:650 13px/1.35 system-ui,sans-serif;
- text-align:center;
- white-space:pre;
- pointer-events:none;
+/* Announce a draw where the card lands, leaving the printed deck count clear. */
+.lineup .seat,.lineup .handHeading h2{position:relative}
+.lineup .motionNote{
+ position:absolute;z-index:6;pointer-events:none;
+ display:flex;align-items:center;gap:5px;padding:3px 7px;
+ color:#fff;background:#102139;border:1px solid #95c6ee;
+ border-radius:7px;box-shadow:0 2px 5px #1021393d;
+ font:700 12px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums
 }
+.lineup .motionNote::before{
+ content:"";display:block;width:7px;height:10px;
+ border:1px solid #fff;border-radius:2px;background:#4481b6;
+ box-shadow:-2px 1px 0 #b7e3ff;rotate:7deg
+}
+.lineup .seat>.motionNote{right:3px;top:-8px}
+.lineup .handHeading .motionNote{right:calc(100% + 7px);top:50%;translate:0 -50%}
+.lineup[data-scoring=live] .seat>.motionNote{right:auto;left:2px}
+.lineup .tableDeal.tableTransfer{outline:2px solid #ffce87;outline-offset:1px}
 @media(max-width:680px){
- .lineup .shared .drawCount{bottom:50%;translate:-50% 50%;font-size:12px;padding:3px 6px;line-height:1.22}
+ .lineup .motionNote{font-size:11px;padding:2px 5px}
+ .lineup .seat>.motionNote{top:-9px;right:0}
 }

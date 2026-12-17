@@ -2,13 +2,11 @@
 
 <a href="https://alexqmcdonnell.github.io/des-game/boxes.html"><img align="right" width="155" src="packaging/posters/premiere.webp" alt="Des and his many talents on the Premiere cover"></a>
 
-Des is a man of many talents. But what is the most optimal combination of his skills?
-
-DJ, diagnose, and defend your way to Des domination. Minutes to learn, a lifetime to optimize.
+DJ, diagnose, and defend your way to total Des optimization.
 
 **2–6 players · 72 cards · 16 Deses**
 
-[**Play against the bots**](https://alexqmcdonnell.github.io/des-game/) · [Review the family edition](https://alexqmcdonnell.github.io/des-game/review.html) · [Browse the cards](https://alexqmcdonnell.github.io/des-game/cards.html) · [Rotate the box](https://alexqmcdonnell.github.io/des-game/boxes.html)
+[**Play against the bots**](https://alexqmcdonnell.github.io/des-game/) · [Review the family edition](https://alexqmcdonnell.github.io/des-game/review.html?ui=31.4) · [Browse the cards](https://alexqmcdonnell.github.io/des-game/cards.html) · [Rotate the box](https://alexqmcdonnell.github.io/des-game/boxes.html?box=premiere&ui=31.4)
 
 Give Jockey three neighbors and he earns three stars. Make one of them Ref and he earns six. Find the best combination of six Deses before everyone fills their team.
 
@@ -26,21 +24,36 @@ To try a round on screen, choose a table size. Hover over a played card or tap i
 
 ## Print a family copy
 
+[**Full print book**](design/lineup/print-all.pdf) · [Compare card backs](https://alexqmcdonnell.github.io/des-game/backs.html) · [All seven box designs](design/lineup/cover-book.pdf)
+
+Premiere pairs the six-person cast with Lattice. Turn the card back upside down and its sixteen role symbols line up again.
+
+The [book](design/lineup/print-all.pdf) mixes page sizes. Pick the pages for your printer.
+
+| Pages | Contents |
+| --- | --- |
+| 1–144 | One card per page with its matching reverse on the next page |
+| 145 | Clean Premiere wrap on the PrintVie 72-card template |
+| 146–147 | Foldable guide and scorepad |
+| 148–163 | The same deck on eight double-sided US Letter sheets. Flip on the long edge. |
+
+
 Use US Letter paper at **100% actual size**. Test one sheet before printing the full set.
 
 | File | What to print |
 | --- | --- |
 | [Card fronts](design/lineup/cards.pdf) | One set of eight sheets, nine cards per sheet. Trim each to 2½ × 3½ inches. |
-| [Matching backs](design/lineup/home-backs.pdf) | Use the same Six Stars design behind every sheet of fronts. For single-sided prints, use opaque sleeves. |
+| [Matching backs](design/lineup/home-backs.pdf) | Use the same reversible Lattice design behind every sheet of fronts. For single-sided prints, use opaque sleeves. |
 | [Family guide](design/lineup/family-guide.pdf) | One sheet. Trim the outside edge and fold along the dotted lines to tuck it into the box. |
 | [Scorepad](design/lineup/scorepad.pdf) | One sheet for up to four players, two for five or six. Bring a pencil. |
 
 ### For a print shop
 
-The [72-card deck](design/lineup/deck-72.pdf) alternates each face with its back across 144 poker-size pages at trim, without added bleed. The [PrintVie box artwork](design/lineup/printvie-72.pdf) uses a 19 × 13-inch sheet for a 26.5 mm stack. Check the [box proof](design/lineup/printvie-proof.pdf) for cut, fold and bleed lines. Send only the clean artwork and deck for production.
+The [72-card deck](design/lineup/deck-72.pdf) alternates each face with its back across 144 poker-size pages at trim, without added bleed. The [PrintVie box artwork](design/lineup/printvie-72.pdf) uses a 19 × 13-inch sheet for a 26.5 mm stack. Check the [box proof](design/lineup/printvie-proof.pdf) for cut, fold and bleed lines. Ask the printer to confirm the extra horizontal guide near the top of the front panel and their bleed requirements before ordering. Send the clean artwork and deck for production.
 
 ## Design and playtesting
 
+- [Deck comparison](NIGHT-DECK.md) covers 290,736 simulated games. Moving one copy from Spreadsheet to DJ cut the six-player reshuffle rate from 31.3% to 18.2% with mixed bots. Roughly 52% of turns still involved another player. See [seat order and repeated attacks](FAIR-START.md) and the [table diary](TABLE-DIARY.md).
 - [Play notes](PLAYNOTES.md) walk through decisions at the table. [Attack simulations](ATTACKS.md) report results for v30. Bot results describe the strategies tested and may differ from family play.
 - The [matchup guide](LINEUP-MATRIX.md) lists copy counts, scoring combinations, tradeoffs and worked examples. [All 16 faces](design/lineup/card-lineup.png) fit on one reference image.
 - [Cards and scoring](lineup-cards.mjs), [turn rules](lineup.mjs) and [bot decisions](lineup-ai.mjs) drive the digital game. See [sound credits](sounds/CREDITS.md) for sources and licenses.
@@ -52,8 +65,8 @@ From the repository root, run `python3 -m http.server 4173` and open [localhost:
 With Node.js 22 or newer, run the rules and interface tests, then reproduce the seeded simulation at tables of two, four and six.
 
 ```sh
-node --test lineup-scenarios.mjs final.test.mjs score-count.test.mjs table-motion.test.mjs
-node simulations/attack-check.mjs 1152
+node --test lineup-scenarios.mjs *.test.mjs
+node simulations/attack-check.mjs 2304
 ```
 
-Run `node lineup-matrix.mjs` to regenerate the matchup guide. With the local server running and Playwright and Chromium installed, `node print-dream.cjs` regenerates the eight sheets of card fronts. The [family guide generator](packaging/family-guide.py) lists its Python dependencies.
+Run `node lineup-matrix.mjs` to regenerate the matchup guide. See the [browser playtests](qa/README.md) for drag, touch, keyboard, recovery and full-game checks.

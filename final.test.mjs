@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {finalTable} from './final.mjs'
-import {getCard,pancakeId,score} from './lineup-cards.mjs?v=30'
+import {getCard,pancakeId,score} from './lineup-cards.mjs?v=31.4'
 
 test('final standings distinguish hand changes, swaps and keeping the team',()=>{
  const slots=[4,8,0,1,3,9].map(getCard) // Ref doubles Pickle.
@@ -31,4 +31,17 @@ test('a tie keeps both trophies and features the highest local score with exact 
  assert.match(html,/Your top scorer/)
  assert.match(html,/Jockey Des/)
  assert.match(html,/\(0 \+ 3\) × 2 = 6 ★/)
+})
+
+test('a winning stack explains its layers and the Captain multiplier',t=>{
+ globalThis.window={}
+ t.after(()=>{delete globalThis.window})
+ const slots=[pancakeId(3),0,4,14,1,2].map(getCard)
+ const player={slots,bonuses:[10,0,0,0,0,0]}
+ const v={players:[player],winners:[0],log:[]}
+ const html=finalTable(v,()=>'You',()=>'',row=>score(row.map(c=>c.id)))
+ assert.match(html,/3 Chefs/)
+ assert.match(html,/\(2 \+ 4\) × 2 = 12 ★/)
+ assert.match(html,/2 extra Chefs · Captain doubles it/)
+ assert.equal(html.match(/class="finalCup"/g).length,1)
 })

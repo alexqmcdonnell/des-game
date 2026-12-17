@@ -1,0 +1,210 @@
+// Serve the repository using python3 -m http.server 4180. Requires Playwright + Chromium.
+// node qa/family-e2e.cjs [base URL] [mouse:2 touch:6 keyboard:4 ...]
+// Other profiles: small:2, landscape:5, tablet:3. Screenshots on failure go to the system temp folder.
+// Reproduce deals via SEED=0. Set REDUCE=1 for reduced motion, LIVE=1 to test live scoring.
+// PACE=Fast (default), Normal or Learn. TRACE=1 logs every choice.
+// No app hooks. Actions and assertions use the same visible controls as players.
+const assert=require('node:assert/strict')
+const fs=require('node:fs')
+const path=require('node:path')
+const os=require('node:os')
+const {chromium,devices}=require('playwright')
+const [base='http://127.0.0.1:4180/',...cases]=process.argv.slice(2)
+const reduce=process.env.REDUCE==='1',live=process.env.LIVE==='1'
+const pace=process.env.PACE||'Fast'
+assert(['Fast','Normal','Learn'].includes(pace),'PACE must be Fast, Normal or Learn')
+const seed=Number(process.env.SEED??0)
+assert(Number.isInteger(seed)&&seed>=0&&seed<4294967296,'SEED must be an unsigned 32-bit integer')
+const out=process.env.ARTIFACTS||os.tmpdir()
+const devicesByName={touch:'iPhone 13',small:'iPhone SE',tablet:'iPad Mini',landscape:'iPhone 13 landscape'}
+async function test(browser,scenario){
+ const [device,n]=scenario.split(':'),players=Number(n)
+ assert(Number.isInteger(players)&&players>=2&&players<=6)
+ const preset=devices[devicesByName[device]]
+ const touch=!!preset,keyboard=device==='keyboard'
+ assert(touch||keyboard||device==='mouse','Unknown device '+device)
+ const tag=scenario.replace(':','-')+'-'+seed+'-'+pace
+ const viewport=preset?.viewport??{width:1366,height:800}
+ const page=await browser.newPage({...preset,viewport,deviceScaleFactor:1,reducedMotion:reduce?'reduce':'no-preference'})
+ const errors=[],events={}
+ page.setDefaultTimeout(12000)
+ page.on('pageerror',e=>errors.push(e.stack))
+ page.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url())})
+ await page.addInitScript(({seed,pace})=>{
+  // Control only the initial game seed, never the later UI or bot choices.
+  const original=Math.random
+  Math.random=()=>{Math.random=original;return seed/4294967296}
+  localStorage.setItem('des.pace',pace)
+ },{seed,pace})
+ const loc=s=>page.locator(s).first()
+ let last,phase,hovered=false
+ async function hit(s,k=0){
+  const item=page.locator(s).nth(k)
+  last=s+' #'+k
+  if(keyboard){
+   await item.focus()
+   await page.keyboard.press('Enter')
+  }else if(touch)await item.tap()
+  else await item.click()
+ }
+ const ready=async()=>page.waitForFunction(()=>{
+  const d=document.querySelector('#board')
+  return d?.dataset.phase&&d.dataset.phase!=='waiting'&&!document.querySelector('.quickStart,.spotlight')
+ },null,{timeout:{Fast:90000,Normal:240000,Learn:420000}[pace]})
+ try{
+  const url=new URL(base)
+  url.searchParams.set('players',n)
+  await page.goto(url.href)
+  await loc('.qsStart').waitFor()
+  const seats='.tableSize input[value="'+players+'"]'
+  if(keyboard){
+   await loc(seats).focus()
+   await page.keyboard.press('Space')
+  }else await hit(seats)
+  assert.equal(await loc('.tableSize input:checked').inputValue(),n)
+  await hit('.qsStart')
+  await ready()
+  assert.equal(await loc('#speed').inputValue(),pace)
+  assert.equal(await page.locator('.formation').count(),players)
+  assert.equal(await page.locator('.hand .playing').count(),4)
+  if(live)await page.selectOption('#scoring','live')
+  for(let turns=0;turns<200;turns++){
+   await ready()
+   const state=await page.evaluate(()=>{
+    const b=document.querySelector('#board')
+    return {
+     phase:b.dataset.phase,
+     overflow:document.documentElement.scrollWidth-innerWidth,
+     scores:b.querySelectorAll('[data-points],.feedPoints,.peekMath,.cardPoints').length,
+     // The three illustrated card backs are decorative. Their count must
+     // never communicate a rival's actual hand size during an Audit.
+     rivals:[...b.querySelectorAll('.rivals .hiddenCards')].map(el=>[el.children.length,el.getAttribute('aria-hidden')]),
+     hand:b.querySelectorAll('.hand .selectable').length,
+     pass:b.querySelector('#passTurn')!=null,
+     vacant:b.querySelector('[data-pick] button.vacant')!=null,
+     text:b.querySelector('.cue h2').innerText
+    }
+   })
+   phase=state.phase
+   if(process.env.TRACE)console.log(tag,phase,state.text)
+   assert(state.overflow<=1,'Horizontal page overflow '+state.overflow)
+   assert.deepEqual(errors,[])
+   if(phase==='finished')break
+   if(!live)assert.equal(state.scores,0,'Hidden score revealed')
+   if(device==='mouse'&&!hovered&&phase==='play'&&await loc('.yours .playing').isVisible()&&await loc('.rivals .playing').isVisible()){
+    for(const area of ['.yours','.rivals']){
+     const card=loc(area+' .playing')
+     await card.hover()
+     const reader=loc('.zoom.preview')
+     await reader.waitFor()
+     assert.equal(await reader.locator('.topline span').textContent(),await card.locator('.topline span').textContent())
+     if(!live)assert.equal(await reader.locator('.peekMath').count(),0)
+     await page.mouse.move(1,1)
+     await reader.waitFor({state:'detached'})
+    }
+    hovered=true
+   }
+   assert.deepEqual(state.rivals,Array(players-1).fill([3,'true']))
+   events[phase]=(events[phase]||0)+1
+   switch(phase){
+    case 'play':
+     if(state.pass)await hit('#passTurn')
+     else if(!state.hand)await hit('.options [data-action]')
+     else await hit('.hand .selectable')
+     break
+    case 'place':await hit(state.vacant?'[data-pick] button.vacant':'[data-pick] button');break
+    case 'target':
+     if(events.target===1){
+      // Choose the same first legal slot via the enlarged team reader.
+      const seat=await loc('[data-pick]').evaluate(e=>e.parentElement.dataset.owner)
+      const slot=await loc('[data-pick]').getAttribute('data-slot')
+      await hit('.rivalName[data-rival="'+seat+'"]')
+      const title=await loc('#modal').getAttribute('aria-label')
+      if(players>2){
+       await hit('[data-rv-step="1"]')
+       assert.notEqual(await loc('#modal').getAttribute('aria-label'),title)
+       await hit('[data-rv-step="-1"]')
+       assert.equal(await loc('#modal').getAttribute('aria-label'),title)
+      }
+      await hit('.rvLegal[data-rv-slot="'+slot+'"]')
+      await hit('.rvChoice')
+     }else await hit('[data-pick] button')
+     break
+    case 'block':await hit('[data-pick] button.vacant');break
+    case 'remix':await hit('#lockMix');break
+    case 'tradeOut':
+    case 'gift':
+    case 'trim':
+    case 'offer':await hit('.hand .selectable');break
+    case 'rps':await hit('.rallyThrows button',events.rps%3);break
+    case 'guess':await hit('#guessForm button[type=submit]');break
+    case 'recoverTo':await hit(state.vacant?'[data-pick] button.vacant':'.options [data-action]');break
+    case 'rival':await hit('.options [data-action]');break
+    case 'recover':
+    case 'inspect':
+    case 'request':
+     if(!await loc('#modal[open] .fanConfirm').isVisible())await hit('#browseChoices')
+     await hit('#modal[open] .fanConfirm')
+     break
+    case 'finalSwap':
+     assert.equal(await page.locator('.yours .playing').count(),6)
+     await hit('[data-mix="0"] button')
+     await hit('[data-mix="1"] button')
+     await hit('#undoMix')
+     await hit('#lockMix')
+     break
+    default:throw Error('Unknown phase '+phase)
+   }
+   if(await loc('#modal[open][data-kind=act] [data-action]:not(.fanConfirm)').isVisible())await hit('#modal[open] [data-action]')
+  }
+  assert.equal(phase,'finished')
+  assert.equal(events.finalSwap,1)
+  if(!reduce){
+   await loc('.scoreShow[open]').waitFor()
+   await loc('.scoreShow').waitFor({state:'detached',timeout:players*25000})
+  }
+  const scores=page.locator('.results [data-points]')
+  assert.equal(await scores.count(),players)
+  const totals=(await scores.allTextContents()).map(Number.parseFloat)
+  assert.deepEqual(totals,totals.slice().sort((a,b)=>b-a))
+  for(let i=0;i<players;i++){
+   await hit('.results [data-points]',i)
+   const points=(await page.locator('.localScore li strong').allTextContents()).map(Number.parseFloat)
+   assert.equal(points.length,6)
+   assert.equal(points.reduce((a,b)=>a+b),totals[i])
+   await hit('#modal .close')
+  }
+  await hit('#replayCount')
+  await hit('.countPause')
+  assert.equal(await loc('.countPause').getAttribute('aria-label'),'Resume count')
+  await hit('.countTile',5)
+  const first=await loc('.countTotal strong').innerText()
+  await page.keyboard.press('ArrowLeft')
+  await page.keyboard.press('ArrowRight')
+  assert.equal(await loc('.countTotal strong').innerText(),first,'Replay changed a banked score')
+  await hit('.countSkip')
+  await hit('#again')
+  assert.deepEqual(errors,[])
+  assert.equal(await loc('.tableSize input:checked').inputValue(),n)
+  await hit('.qsStart')
+  await ready()
+  assert.equal(await page.locator('.matchFinal,.scoreShow,#replayCount').count(),0)
+  await hit('#reset')
+  await hit('#deal')
+  assert.deepEqual(errors,[])
+  await loc('.qsStart').waitFor()
+  assert.equal(await loc('.tableSize input:checked').inputValue(),n)
+  console.log('PASS',tag,JSON.stringify({totals,events}))
+ }catch(e){
+  await page.screenshot({path:path.join(out,'family-'+tag+'.png'),fullPage:true}).catch(()=>{})
+  console.error('FAIL',tag,phase,last,JSON.stringify(events),errors,e.stack.slice(0,850))
+  process.exitCode=1
+ }finally{await page.close()}
+}
+;(async()=>{
+ const executablePath=process.env.CHROMIUM_PATH||(fs.existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined)
+ const browser=await chromium.launch({executablePath})
+ try{
+  await Promise.all((cases.length?cases:['mouse:2','touch:4','keyboard:6']).map(s=>test(browser,s)))
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

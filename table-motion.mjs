@@ -1,4 +1,4 @@
-const isDraw=e=>Number.isInteger(e.delta)&&e.delta>0&&e.msg.startsWith('drew ')
+const isDraw=e=>Number.isInteger(e.delta)&&e.delta>0&&e.msg?.startsWith('drew ')
 
 // A single move can draw for more than one player, or draw twice for one.
 export function drawGroups(events){
@@ -7,24 +7,63 @@ export function drawGroups(events){
  return Array.from(totals,([i,count])=>({i,count}))
 }
 
-function showDrawCount(deck,text,pace,delay=0){
- if(!deck||!text)return
- const badge=document.createElement('div')
- badge.className='drawCount'
+// Match physical copies, not just names. If the middle of three identical
+// cards is played, only the cards to its right should close the gap.
+export function handOrigins(before,after,events){
+ const slots=before.map((_,k)=>k)
+ for(const e of events){
+  if(e.i!==0||!Number.isInteger(e.delta))continue
+  if(e.trade){
+   // A DJ offer stays in its original position until the exchange resolves.
+   slots.splice(e.hand,1,...Array(1+e.delta).fill(null))
+  }else if(e.delta<0){
+   // Defender is the first copy in hand. For an undisclosed removal use
+   // the first differing slot. Never infer a card from an opponent's hand.
+   const index=e.hand??slots.findIndex((old,k)=>old!=null&&
+    (e.card?before[old].id===e.card.id:before[old].id!==after[k]?.id))
+   // A private loss followed by drawing the same role leaves all IDs equal.
+   slots.splice(index<0?slots.length-1:index,-e.delta)
+  }else if(e.delta)slots.push(...Array(e.delta).fill(null))
+ }
+ return after.map((card,k)=>before[slots[k]]?.id===card.id?slots[k]:null)
+}
+
+// Only deck draws and undisclosed hand-to-hand transfers travel face down.
+// Everything announced publicly has its own reveal, including Dinner.
+export function backFlights(events,handSize){
+ const flights=[]
+ let end=handSize
+ for(let k=events.length-1;k>=0;k--){
+  const e=events[k],loss=events[k-1]
+  if(!Number.isInteger(e.delta)||e.delta<=0)continue
+  if(e.i===0)end-=e.delta
+  if(isDraw(e)){
+   for(let j=e.delta-1;j>=0;j--)flights.unshift({i:e.i,index:e.i===0?end+j:null})
+  }else if(!e.card&&!e.trade&&e.delta===1&&loss?.delta===-1&&!loss.card&&loss.i!==e.i){
+   flights.unshift({i:e.i,index:e.i===0?end:null,from:loss.i})
+  }
+ }
+ return flights
+}
+
+function arrivalCount(anchor,count,label,fast,delay){
+ if(!anchor)return
+ const badge=document.createElement('span')
+ badge.className='motionNote'
  badge.setAttribute('role','status')
- badge.textContent=text
- deck.parentElement.querySelector('.drawCount')?.remove()
- deck.parentElement.append(badge)
- const duration=pace==='Fast'?850:pace==='Learn'?2100:1600
+ badge.setAttribute('aria-label',label)
+ badge.textContent='+'+count
+ anchor.append(badge)
+ const duration=fast?650:1320
  if(reduced()){
   setTimeout(()=>badge.remove(),duration)
   return
  }
  const pop=badge.animate([
-  {opacity:0,transform:'translateY(6px) scale(.94)'},
-  {opacity:1,transform:'none',offset:.1},
-  {opacity:1,transform:'none',offset:.83},
-  {opacity:0,transform:'translateY(-4px)'}
+  {opacity:0,transform:'translateY(3px) scale(.93)'},
+  {opacity:1,transform:'none',offset:.12},
+  {opacity:1,transform:'none',offset:.78},
+  {opacity:0,transform:'none'}
  ],{duration,delay,fill:'both',easing:'ease-out'})
  pop.onfinish=pop.oncancel=()=>badge.remove()
 }
@@ -33,7 +72,7 @@ function showDrawCount(deck,text,pace,delay=0){
 // any time, without waiting for a transition or changing the game state.
 export function animateTable(root,oldState,v,events,sound,live,who){
  if(!oldState||!events.length||document.hidden)return
- const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
+ const reduce=reduced()
  const speed=v.pace==='Fast'?.32:1
  const delay=root.ownerDocument.querySelector('.spotlight')?285*speed:0
  const deck=root.querySelector('.shared .backcard')
@@ -67,45 +106,59 @@ export function animateTable(root,oldState,v,events,sound,live,who){
   })
  })
  if(gain)cue('score')
- // Draws append to the hand, even if they duplicate an earlier card.
- // Walk backwards past other pickups so only actual draws are highlighted.
- const draws=[]
- let end=v.hand.length
- for(let k=events.length-1;k>=0;k--){
-  const {i,delta}=events[k]
-  if(!(delta>0))continue
-  if(isDraw(events[k])){
-   for(let j=1;j<=delta;j++)draws.unshift({i,index:i===0?end-j:null})
-  }
-  if(i===0)end-=delta
+ if(!reduce&&delay)spreadStack(root,oldState.hand.length,events,delay,speed)
+ const flights=backFlights(events,v.hand.length)
+ if(!flights.length||!deck)return
+ const start=delay+(gain?100:0)*speed
+ if(flights.some(f=>f.from==null))cue('draw',gain?100:0)
+ // Stagger the next turn's draw behind a transfer or a multi-card power.
+ let wait=start
+ const notes=new Map()
+ for(const [k,f] of flights.entries()){
+  if(k)wait+=(f.i===flights[k-1].i?78:165)*speed
+  const {i,index,from}=f
+  const anchor=root.querySelector(i?'.p'+i:'.handHeading h2')
+  const target=recipient(root,i,index)
+  const transfer=from!=null
+  const duration=(transfer?355:310)*speed
+  const note=notes.get(i)??{count:0,anchor,when:wait+duration*.72,from}
+  note.count++
+  notes.set(i,note)
+  if(reduce||!target)continue
+  const source=transfer?recipient(root,from,null):deck
+  const origin=from===0?departures.get(events):null
+  const visible=origin&&origin.right>0&&origin.left<innerWidth
+  deal(root,deck,visible?origin:source?.getBoundingClientRect(),target,wait,duration,transfer)
  }
- if(!draws.length)return
- const start=gain?135:0
- cue('draw',start)
- const label=drawGroups(events).map(({i,count})=>who(i)+' drew '+count).join('\n')
- showDrawCount(deck,label,v.pace,delay+start*speed)
- if(reduce||!deck)return
- const origin=deck.getBoundingClientRect()
- draws.forEach(({i,index},k)=>{
-  const card=i===0?root.querySelector('.hand [data-hand="'+index+'"]'):null
-  const hidden=root.querySelector('.p'+i+' .hiddenCards')
-  const target=card||(hidden?.offsetWidth?hidden:null)||root.querySelector(i?'.p'+i+' .profile':'.myrow')
-  if(!target)return
-  const wait=delay+(start+70*k)*speed,flight=340*speed
-  deal(root,deck,origin,target.getBoundingClientRect(),!!card,wait,flight)
-  if(card){
-   // Keep the real button in place and responsive throughout the reveal.
-   card.querySelector('.fullArt')?.animate([
-    {opacity:.22,transform:'perspective(460px) rotateY(68deg)'},
-    {opacity:1,transform:'perspective(460px) rotateY(0)'}
-   ],{delay:wait+flight*.8,duration:200*speed,fill:'backwards',easing:'ease-out'})
-   card.animate([
-    {boxShadow:'0 0 0 0 transparent'},
-    {boxShadow:'0 0 0 3px #69bff5, 0 0 18px #3a95ed66',offset:.25},
-    {boxShadow:getComputedStyle(card).boxShadow}
-   ],{delay:wait+flight,duration:740*speed,easing:'ease-out'})
-  }
- })
+ for(const [i,{count,anchor,when,from}] of notes){
+  const label=from==null?who(i)+' drew '+count:
+   who(i)+' received a card from '+who(from)+(count>1?' and drew '+(count-1):'')
+  arrivalCount(anchor,count,label,v.pace==='Fast',when)
+ }
+}
+
+// A public steal or exchange moves one stack to the hand, where each Chef
+// becomes a playable copy. Spread the extras only when that stack lands.
+function spreadStack(root,oldSize,events,delay,speed){
+ const take=events.find(e=>e.i===0&&e.target!=null&&e.delta>(e.trade?0:1))
+ if(!take)return
+ const first=take.trade?take.hand:oldSize
+ const last=first+take.delta-(take.trade?0:1)
+ const center=take.trade?first:last
+ const cards=root.querySelectorAll('.hand [data-hand]')
+ if(!cards[center])return
+ const origin=cards[center].getBoundingClientRect()
+ for(let k=first;k<=last;k++){
+  if(k===center||!cards[k])continue
+  const card=cards[k],rect=card.getBoundingClientRect()
+  const dx=origin.left-rect.left
+  const split=card.animate([
+   {opacity:0,transform:'translateX('+dx+'px) scale(.92)'},
+   {opacity:1,offset:.25},
+   {opacity:1,transform:'none'}
+  ],{delay:delay*.84,duration:220*speed,fill:'backwards',easing:'ease-out'})
+  finishOnInput(card,split,()=>split.finish())
+ }
 }
 
 function points(player,s){
@@ -144,83 +197,162 @@ function countScore(button,from,to,delay,speed){
  else run()
 }
 
-function deal(root,deck,from,to,personal,delay,duration){
- if(!from.width||!to.width)return
- // Clone only the public back, never an opponent's card.
- const back=deck.cloneNode(false)
- back.textContent=deck.textContent
- back.classList.add('tableDeal')
- back.setAttribute('aria-hidden','true')
- const dx=to.left+to.width/2-from.left-from.width/2
- const dy=to.top+to.height/2-from.top-from.height/2
- const scale=personal?Math.min(to.width/from.width,5):Math.min(1,to.height/from.height)
- const lift=Math.min(27,Math.hypot(dx,dy)*.12)
+const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches
+const departures=new WeakMap()
+
+function recipient(root,i,index){
+ if(i===0)return index!=null&&root.querySelector('.hand [data-hand="'+index+'"]')||
+  root.querySelector('.handHeading h2')||root.querySelector('.myrow')
+ const seat=root.querySelector('.p'+i)
+ const hidden=seat?.querySelector('.hiddenCards')
+ return hidden?.offsetWidth?hidden:seat?.querySelector('.profile h3')
+}
+
+// Hide the entire card, including any Defender badge, until its back
+// arrives. A player may still inspect, tap, drag or focus it immediately.
+function turnUp(card,delay,duration,back){
+ const edges=card.animate([{opacity:0},{opacity:1}],
+  {delay,duration:duration*.52,fill:'backwards',easing:'ease-out'})
+ const face=card.querySelector('.fullArt')
+ const flip=face?.animate([
+  {transform:'perspective(580px) rotateY(-78deg)'},
+  {transform:'perspective(580px) rotateY(3deg)',offset:.82},
+  {transform:'none'}
+ ],{delay,duration,easing:'ease-out'})
+ const glint=card.animate([
+  {boxShadow:'0 0 0 0 transparent'},
+  {boxShadow:'0 0 0 2px #67aeec,0 4px 13px #17446e42',offset:.25},
+  {boxShadow:getComputedStyle(card).boxShadow}
+ ],{delay:delay+duration*.52,duration:duration*2.7,easing:'ease-out'})
+ finishOnInput(card,flip||edges,()=>{
+  edges.finish()
+  flip?.finish()
+  glint.cancel()
+  back?.remove()
+ })
+}
+
+function finishOnInput(card,animation,finish){
+ const controller=new AbortController()
+ for(const name of ['pointermove','pointerdown','focus']){
+  card.addEventListener(name,()=>{
+   controller.abort()
+   finish()
+  },{signal:controller.signal})
+ }
+ animation.oncancel=animation.onfinish=()=>controller.abort()
+}
+
+function deal(root,deck,origin,target,delay,duration,transfer=false){
+ if(!origin?.width||!target?.offsetWidth)return
+ const personal=target.matches('.hand [data-hand]')
+ const to=target.getBoundingClientRect()
+ const fromHeight=Math.min(origin.height,origin.width*1.4)
+ const fromWidth=fromHeight/1.4
+ const x=origin.left+origin.width/2,y=origin.top+origin.height/2
+ const dx=to.left+to.width/2-x,dy=to.top+to.height/2-y
+ const width=personal?target.offsetWidth:Math.min(to.height/1.4,to.width)
+ const scale=width/fromWidth
+ const lift=Math.min(29,Math.hypot(dx,dy)*.12)
  const turn=dx<0?-1:1
- Object.assign(back.style,{width:from.width+'px',height:from.height+'px',
-  left:from.left+'px',top:from.top+'px',fontSize:from.width*.46+'px'})
+ // Clone just the public back. Neither hidden role nor hand count is used.
+ const back=deck.cloneNode(false)
+ back.classList.add('tableDeal')
+ if(transfer)back.classList.add('tableTransfer')
+ back.setAttribute('aria-hidden','true')
+ Object.assign(back.style,{width:fromWidth+'px',height:fromHeight+'px',
+  left:x-fromWidth/2+'px',top:y-fromHeight/2+'px'})
  root.append(back)
  const flight=back.animate([
   {transform:'none',opacity:1},
   {transform:'translate('+dx*.54+'px,'+(dy*.54-lift)+'px) rotate('+turn*8+'deg) scale('+(1+scale)*.55+')',opacity:1,offset:.5},
-  {transform:'translate('+dx*.94+'px,'+(dy*.94-lift*.25)+'px) rotate('+turn*2+'deg) scale('+scale+')',opacity:.94,offset:.86},
-  {transform:'translate('+dx+'px,'+dy+'px) scale('+scale+')',opacity:0}
+  {transform:'translate('+dx*.94+'px,'+(dy*.94-lift*.25)+'px) rotate('+turn*2+'deg) scale('+scale+')',opacity:.98,offset:.83},
+  {transform:'translate('+dx+'px,'+dy+'px) scale('+scale+')'+(personal?' perspective(580px) rotateY(80deg)':''),opacity:0}
  ],{delay,duration,easing:'cubic-bezier(.26,.42,.42,1)'})
  flight.onfinish=flight.oncancel=()=>back.remove()
+ if(personal)turnUp(target,delay+duration*.76,duration*.55,back)
 }
 
-const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches
 export function handPositions(root,hand){
- if(reduced())return
- return [...root.querySelectorAll('.hand [data-hand]')].map((el,i)=>({id:hand[i].id,rect:el.getBoundingClientRect()}))
+ const row=root.querySelector('.hand')
+ const origins=[...root.querySelectorAll('.hand [data-hand]')].map((el,i)=>({
+  id:hand[i].id,rect:el.getBoundingClientRect()
+ }))
+ origins.scroll=row?.scrollLeft||0
+ // A change of prompt (e.g. selecting a card) also replaces the hand.
+ // Retain the scroll position without moving the document or a dialog.
+ if(origins.scroll)queueMicrotask(()=>{
+  if(origins.updated)return
+  const next=root.querySelector('.hand')
+  if(next&&row!==next)next.scrollLeft=origins.scroll
+ })
+ return origins
 }
-export function fanHand(root,v,origins){
+
+export function fanHand(root,v,origins,events=[]){
+ origins.updated=true
+ const row=root.querySelector('.hand')
+ if(!row)return
+ const cards=row.querySelectorAll('[data-hand]')
+ const slots=handOrigins(origins,v.hand,events)
+ if(row.scrollWidth>row.clientWidth+2){
+  row.scrollLeft=origins.scroll
+  // Bring new cards inside the horizontal hand viewport before aiming the
+  // flight. Do not scroll the page or fight a gesture after the deal.
+  // A DJ trade unfolds from the offered card's original position. A
+  // large stack can be wider than the hand, so keep that position visible.
+  const trade=events.find(e=>e.i===0&&e.trade)
+  const card=cards[trade?.hand??slots.lastIndexOf(null)]
+  if(card){
+   const a=card.getBoundingClientRect(),b=row.getBoundingClientRect()
+   if(a.right>b.right)row.scrollLeft+=a.right-b.right+7
+   else if(a.left<b.left)row.scrollLeft-=b.left-a.left+7
+  }
+ }
  if(reduced())return
- const cards=root.querySelectorAll('.hand [data-hand]')
+ const lost=origins.findIndex((_,i)=>!slots.includes(i))
+ if(lost>=0)departures.set(events,origins[lost].rect)
  cards.forEach((card,k)=>{
-  const index=origins.findIndex(x=>x.id===v.hand[k].id)
-  if(index<0)return
-  const from=origins.splice(index,1)[0].rect,to=card.getBoundingClientRect()
-  const dx=from.left-to.left,dy=from.top-to.top
+  const origin=origins[slots[k]]
+  if(!origin)return
+  const from=origin.rect,to=card.getBoundingClientRect()
+  // A choice panel may have just closed. Reflow the hand sideways without
+  // making buttons fly in from below the screen when the layout shrinks.
+  const dx=from.left-to.left,dy=Math.max(-12,Math.min(12,from.top-to.top))
   if(Math.abs(dx)+Math.abs(dy)<4)return
   card.animate([{translate:dx+'px '+dy+'px'},{translate:'0px 0px'}],
-   {duration:v.pace==='Fast'?95:300,easing:'cubic-bezier(.18,.7,.28,1)'})
+   {composite:'add',duration:v.pace==='Fast'?85:245,easing:'cubic-bezier(.18,.7,.28,1)'})
  })
 }
 
 export function dealOpening(root,sound,pace,dealt,v,who){
  sound?.play('shuffle')
  const deck=root.querySelector('.shared .backcard')
- if(!deck)return
- const from=deck.getBoundingClientRect(),speed=pace==='Fast'?.45:1
- const cards=[...root.querySelectorAll('.hand [data-hand]')]
- // Separate the initial deal from the first player's ordinary draw.
- const opening=v.log.filter(isDraw)
- showDrawCount(deck,dealt+' each',pace)
- const start=()=>{
-  if(!deck.isConnected)return
-  animateTable(root,v,v,opening,sound,false,who)
- }
- const delay=pace==='Fast'?400:900
- setTimeout(start,delay)
- if(reduced())return
- for(const extra of cards.slice(dealt)){
-  extra.querySelector('.fullArt')?.animate([{opacity:0},{opacity:0}],{duration:delay})
- }
- for(let round=0;round<dealt;round++){
-  for(let j=1;j<Number(root.dataset.players);j++){
-   let to=root.querySelector('.p'+j+' .hiddenCards')
-   if(!to?.offsetWidth)to=root.querySelector('.p'+j+' .profile')
-   if(to?.offsetWidth)deal(root,deck,from,to.getBoundingClientRect(),false,(round*140+j*30)*speed,270*speed)
+ if(!deck||document.hidden)return
+ const fast=pace==='Fast'
+ const speed=fast?.45:1
+ const n=Number(root.dataset.players)
+ const interval=Math.min(74,240/n)*speed
+ const origin=deck.getBoundingClientRect()
+ const reduce=reduced()
+ if(!reduce){
+  for(let round=0;round<dealt;round++){
+   for(let k=0;k<n;k++){
+    const seat=(v.turn+k)%n
+    const target=recipient(root,seat,round)
+    deal(root,deck,origin,target,(round*n+k)*interval,266*speed)
+   }
   }
-  const card=cards[round]
-  if(!card)continue
-  const start=round*140*speed,flight=275*speed
-  deal(root,deck,from,card.getBoundingClientRect(),true,start,flight)
-  card.querySelector('.fullArt').animate([
-   {opacity:0,transform:'perspective(550px) rotateY(-82deg)'},
-   {opacity:1,transform:'perspective(550px) rotateY(0)'}
-  ],{fill:'backwards',delay:start+flight*.64,duration:205*speed,easing:'ease-out'})
  }
+ // Deal clockwise before sending the starter's single regular draw.
+ const opening=v.log.filter(isDraw)
+ const delay=(dealt*n-1)*interval+252*speed
+ const flights=backFlights(opening,v.hand.length)
+ for(const {i,index} of flights){
+  if(!reduce)deal(root,deck,origin,recipient(root,i,index),delay,285*speed)
+  arrivalCount(root.querySelector(i?'.p'+i:'.handHeading h2'),1,who(i)+' drew 1',fast,delay+180*speed)
+ }
+ if(flights.length)setTimeout(()=>{if(deck.isConnected)sound?.play('draw')},reduce?0:delay)
 }
 
 export function slideSwap(root,a,b){

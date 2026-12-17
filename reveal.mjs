@@ -8,7 +8,35 @@ function fit(from,to){
 function landingFaces(destinations,count){
  const targets=Array.isArray(destinations)?destinations:
   count===2?[document.querySelector('.middleCards'),destinations]:[destinations]
- return targets.map(el=>el?.matches('.position,.middleCards')?el.querySelector('.playing')||el:el)
+ return targets.map(el=>{
+  if(el?.matches('.position,.middleCards'))return el.querySelector('.playing,.emptyPile')||el
+  // The hand backs disappear as the rival grid grows during targeting.
+  if(el?.matches('.hiddenCards')&&!el.offsetWidth)return el.closest('.seat')?.querySelector('.profile')
+  return el
+ })
+}
+
+const hiddenHand=el=>el?.matches('.profile,.myrow,.hiddenCards,.arena')
+function cardBounds(el){
+ const box=el?.getBoundingClientRect()
+ if(!box?.width||!hiddenHand(el))return box
+ const anchor=el.querySelector?.('h3')?.getBoundingClientRect()||box
+ const height=Math.min(anchor.height,anchor.width*1.4,64),width=height*5/7
+ return {left:anchor.left+(anchor.width-width)/2,top:anchor.top+(anchor.height-height)/2,width,height}
+}
+
+// Keep a short cue at the point of departure even as the rest of the table
+// dims. No cloned hand card or private metadata goes into the overlay.
+function originEdge(veil,box,speed){
+ if(!box?.width)return
+ const edge=document.createElement('i')
+ edge.className='originEdge'
+ edge.setAttribute('aria-hidden','true')
+ Object.assign(edge.style,{left:box.left+'px',top:box.top+'px',width:box.width+'px',height:box.height+'px'})
+ veil.append(edge)
+ const glow=edge.animate([{opacity:.95},{opacity:.7,offset:.55},{opacity:0}],
+  {duration:265*speed,easing:'ease-out'})
+ glow.oncancel=glow.onfinish=()=>edge.remove()
 }
 
 // Give the receiving slot a short-lived paper edge. Keep the actual button's
@@ -26,10 +54,10 @@ function markLanding(face,delay,fast){
 function landCards(veil,destinations,starts,speed){
  const cards=[...veil.querySelectorAll('.focusCards .zoom')]
  const faces=landingFaces(destinations,cards.length)
- const rects=faces.map(el=>el?.getBoundingClientRect())
- const cross=rects[0]?.right>rects[1]?.left
+ const rects=faces.map(cardBounds)
+ const cross=rects[0]?.left>rects[1]?.left
  const duration=280*speed
- veil.style.setProperty('--depart',130*speed+'ms')
+ veil.style.setProperty('--depart',105*speed+'ms')
  veil.classList.add('landing')
  return cards.map((card,i)=>{
   const face=faces[i],from=card.getBoundingClientRect(),to=rects[i]
@@ -38,12 +66,17 @@ function landCards(veil,destinations,starts,speed){
   if(to?.width&&to.height){
    // A rival's hidden hand is represented by a wide profile, not a card.
    // Shrink into its center without stretching the artwork or hiding the name.
-   const hidden=face.matches('.profile,.myrow,.hiddenCards')
-   const width=to.height*from.width/from.height
-   const end=fit(from,hidden?{left:to.x+(to.width-width)/2,top:to.y,width,height:to.height}:to)
+   const hidden=hiddenHand(face)
+   const end=fit(from,to)
    // Keep the faces apart. When swapping sides, separate them vertically
    // before crossing, then align with the destination columns before landing.
-   if(cards.length===2){
+   if(cards.length===1){
+    const a=starts[i],dx=to.left+to.width/2-a.left-a.width/2
+    const arc=Math.min(20,Math.abs(dx)*.09)
+    const half={left:(a.left+to.left)/2,top:(a.top+to.top)/2-arc,
+     width:(a.width+to.width)/2,height:(a.height+to.height)/2}
+    frames.push({transform:fit(from,half)+' rotate('+Math.sign(dx)*2+'deg)',offset:.48})
+   }else if(cards.length===2){
     const a=starts[i],direction=to.top>=rects[1-i]?.top?1:-1
     const sign=rects[0]?.top===rects[1]?.top?(i?-1:1):direction
     if(cross){
@@ -83,6 +116,23 @@ export function reveal({content,title,result,source,departure,land,kind='',pause
  veil.innerHTML='<button class="spot" aria-label="Continue"><b>'+title+'</b><div class="focusCards">'+content+'</div><strong>'+result+'</strong><small>'+(pause?'Tap to continue':'Tap to skip')+'</small></button>'
  document.body.append(veil)
  const block=veil.querySelector('.focusCards')
+ const button=veil.querySelector('button')
+ if(lineup){
+  const label=[button.querySelector(':scope>b').textContent]
+  for(const face of block.querySelectorAll('.zoom')){
+   const name=face.querySelector('.topline span')?.textContent
+   const destination=face.closest('.transferCard')?.querySelector(':scope>b')?.textContent
+   if(name&&!label[0].includes(name))label.push(name+(destination?' '+destination:''))
+  }
+  label.push(button.querySelector(':scope>strong').textContent,'Continue')
+  button.setAttribute('aria-label',label.filter(Boolean).map(s=>s.replace(/[.]$/,'')).join('. '))
+  // This is a one-button modal. Keep keyboard input off the old table while
+  // the public play is paused, especially in Step mode.
+  veil.addEventListener('keydown',e=>{
+   if(e.key==='Tab')e.preventDefault()
+   if(e.key==='Escape'){e.preventDefault();e.stopPropagation();exit()}
+  })
+ }
  const offset=el=>{
   const r=el?.getBoundingClientRect()
   if(!r||r.height===0)return 'translateY(30px) scale(.52)'
@@ -92,20 +142,25 @@ export function reveal({content,title,result,source,departure,land,kind='',pause
  const speed=fast?0.28:1
  let wait,ended=false,entrance,cancelled=false
  if(!reduce){
-  veil.animate([{opacity:0},{opacity:1}],{duration:150*speed})
   if(lineup){
+   // Let the card start moving immediately. Fade the background separately
+   // so the player can see the source during the first few frames.
+   veil.style.setProperty('--lift',235*speed+'ms')
    const faces=[...block.querySelectorAll('.zoom')]
    const flights=faces.map((card,k)=>{
     const origin=(k===0&&faces.length===2?departure:source)
-    const from=origin?.getBoundingClientRect(),to=card.getBoundingClientRect()
-    const narrow=origin?.matches('.profile,.myrow,.arena')
-    const start=from?.height?fit(to,narrow?{left:from.left+(from.width-from.height*5/7)/2,top:from.top,width:from.height*5/7,height:from.height}:from):'scale(.6)'
+    const from=cardBounds(origin),to=card.getBoundingClientRect()
+    originEdge(veil,from,speed)
+    const start=from?.height?fit(to,from):'scale(.6)'
     return card.animate([{transform:start,opacity:from?.height?1:0},
      {transform:'scale(1.025) rotate('+(k?1:-1)+'deg)',offset:.79,opacity:1},
-     {transform:'none',opacity:1}],{duration:350*speed,easing:'cubic-bezier(.22,.72,.26,1)'})
+     {transform:'none',opacity:1}],{duration:320*speed,easing:'cubic-bezier(.32,.45,.24,1)'})
    })
    entrance={cancel:()=>flights.forEach(a=>a.cancel())}
-  }else entrance=block.animate([{transform:offset(source)+(lineup?'':' rotate(-9deg)')},{transform:lineup?'scale(1.02)':'scale(1.045)',offset:.77},{transform:'none'}],{duration:320*speed,easing:'ease-out'})
+  }else{
+   veil.animate([{opacity:0},{opacity:1}],{duration:150*speed})
+   entrance=block.animate([{transform:offset(source)+(lineup?'':' rotate(-9deg)')},{transform:lineup?'scale(1.02)':'scale(1.045)',offset:.77},{transform:'none'}],{duration:320*speed,easing:'ease-out'})
+  }
  }
  function exit(){
   if(ended)return
@@ -140,6 +195,6 @@ export function reveal({content,title,result,source,departure,land,kind='',pause
   if(e.cancelable)e.preventDefault()
   exit()
  },{passive:false})
- veil.querySelector('button').focus({preventScroll:true})
+ button.focus({preventScroll:true})
  return ()=>{clearTimeout(wait);ended=true;cancelled=true;veil.remove()}
 }

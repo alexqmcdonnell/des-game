@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#102139">
 <title>Des of All Trades · Box gallery</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="./boxes.css">
+<link rel="stylesheet" href="./boxes.css?v=31.4">
 </head>
 <body>
 <header>
@@ -24,6 +24,17 @@
   </div>
 </header>
 <main>
+  <section id="compare" aria-labelledby="compareTitle" hidden>
+    <div class="comparisonHeading">
+      <div>
+        <h1 id="compareTitle">Compare covers</h1>
+        <p>Seven roles, six Deses per cover. Pick a team to see the whole box.</p>
+      </div>
+      <a class="browseAll" href="boxes.html">Spin a box <span aria-hidden="true">→</span></a>
+    </div>
+    <div id="covers"></div>
+    <p id="coverStatus" role="status">Loading covers…</p>
+  </section>
   <section class="stage" aria-label="Interactive 3D box">
     <div id="scene" role="group" tabindex="0" aria-label="Rotate the box" aria-describedby="help">
       <div id="shadow"></div>
@@ -66,17 +77,23 @@
       </div>
     </div>
     <div class="collection">
-      <h2>Featured editions</h2>
-      <div id="featured" class="samples" role="group" aria-label="Featured editions"></div>
-      <h2>More covers</h2>
-      <div id="more" class="samples" role="group" aria-label="More covers"></div>
+      <div class="featureTitle">
+        <h2>All seven teams</h2>
+        <a href="boxes.html?compare=1" id="compareLink">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="8" height="16" rx="1"/><rect x="14" y="4" width="8" height="16" rx="1"/></svg>
+          Compare
+        </a>
+      </div>
+      <div id="featured" class="samples" role="group" aria-label="All seven teams"></div>
+
     </div>
     <div class="footer">
       <a id="download" download><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>3D model <small>GLB</small></a>
+      <a id="printWrap" target="_blank" rel="noopener">Box <small>PDF</small></a>
       <button id="share"><svg viewBox="0 0 24 24"><path d="m9 15 6-6m-8.5 2L5 12.5a4.6 4.6 0 1 0 6.5 6.5l2-2M10.5 7l2-2a4.6 4.6 0 0 1 6.5 6.5L17 13"/></svg><span>Copy link</span></button>
     </div>
   </section>
 </main>
-<script type="module" src="boxes.mjs"></script>
+<script type="module" src="boxes.mjs?v=31.4"></script>
 </body>
 </html>

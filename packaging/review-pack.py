@@ -34,6 +34,7 @@ PDFS = {
     'cards.pdf': (HOME, 8, LETTER),
     'home-backs.pdf': (HOME, 1, LETTER),
     'family-guide.pdf': (HOME, 1, LETTER),
+    'cover-book.pdf': (ART, 2, (1160, 620)),
     'scorepad.pdf': (HOME, 1, LETTER),
     'deck-72.pdf': (PRESS, 144, (180, 252)),
     'printvie-72.pdf': (PRESS, 1, WRAP),
@@ -57,10 +58,12 @@ sheet. Check alignment on one sheet before printing the rest. Trim to
 
 03  PRODUCTION
 deck-72.pdf contains 144 poker-size pages, alternating front and back.
-printvie-72.pdf is the clean box wrap. Use printvie-proof.pdf only to
+printvie-72.pdf is the clean Premiere box wrap. The six other print
+wraps are in Other-boxes. Use printvie-proof.pdf only to
 check the fold and cut positions. Confirm printer specifications first.
 
 04  ARTWORK
+cover-book.pdf compares the seven teams and links to the live 3D boxes.
 card-lineup.png shows all 16 roles. Cards contains one 300 ppi PNG per
 design and a common back. Use the print sheets for playable quantities.
 
@@ -97,10 +100,17 @@ def collect(stage):
             f'Expected 16 Des faces and Card Back.png in {stage / "Cards"}')
     for card in cards:
         files[f'{ART}/Cards/{card.name}'] = card
-    models = sorted(BOXES.glob('*/*.glb'))
+    # Include only the current seven teams, even when testing in an older checkout.
     listed = json.loads((BOXES / 'manifest.json').read_text(encoding='utf8'))
-    require(models and models == sorted(BOXES / item['glb'] for item in listed),
-            'GLB files and design/boxes/manifest.json disagree')
+    models = sorted(BOXES / item['glb'] for item in listed)
+    require(len(models) == 7 and len({frozenset(i['cast']) for i in listed}) == 7,
+            'Expected seven different six-person casts')
+    for entry in listed:
+        if entry['id'] == 'premiere':
+            continue
+        slug = entry['id'] + '.pdf'
+        files[f'{PRESS}/Other-boxes/{slug}'] = PRINT / 'wraps' / slug
+        PDFS[slug] = (PRESS, 1, WRAP)
     for model in models:
         files[f'{MODELS}/{model.name}'] = model
     require(len({p.name.casefold() for p in models}) == len(models), 'Duplicate model name')

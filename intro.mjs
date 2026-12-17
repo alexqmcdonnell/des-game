@@ -1,4 +1,4 @@
-import {sword} from './dream-face.mjs?v=30.2'
+import {sword} from './dream-face.mjs?v=31.4'
 export const guides = {
   lineup: ['Des of All Trades', 6, 'Build the ultimate team of Deses. Highest score wins.',
     ['Deal 3, then draw 1', 'Draw 1 at the start of your turn. Skip this draw only with a full team and 2+ cards in hand. Play one Des and use his power. Keep extras.'],
@@ -6,35 +6,45 @@ export const guides = {
     ['Final swap', 'Once every team is full, swap two teammates, replace one from hand or keep your team. Only scoring abilities count.']],
 }
 
-export function intro(id,done,cards,dreamFace,six=false,players=null){
+export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound=null){
  const dlg=document.createElement('dialog')
  dlg.className='quickStart dreamWelcome'
  dlg.setAttribute('aria-labelledby','quickStartTitle')
  const poster='packaging/posters/premiere.webp'
  const seats=[2,3,4,5,6]
  dlg.innerHTML=`
- <div class="boxPoster"><img src="${window.artURL?.(poster)??poster}" alt="Des as a doctor, DJ, referee, chef, jockey and curling skipper">
+ <div class="boxPoster"><img src="${window.artURL?.(poster)??poster+'?v=31.4'}" alt="Des as a DJ, doctor, referee, chef, contractor and pickleball player">
  <div><strong>For Des</strong><span>And everyone trying to keep up.</span></div></div>
  <section class="teach">
   <h2 id="quickStartTitle">Des <em>of</em> All Trades</h2>
   <p class="purpose">Build the best team of six Deses. Most stars wins.</p>
   <ol>
-   <li><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m5 26-3-18 7-1m2 17V4h8v3"/><rect x="16" y="6" width="13" height="21" rx="2" transform="rotate(10 22 16)"/></svg><div><b>Start with 3 cards</b>Draw 1 each turn and play a Des. Use his power right away.${six?' End with 6 cards or fewer.':''}</div></li>
-   <li><svg viewBox="0 0 32 32" aria-hidden="true">${[0,1,2,3,4,5].map(n=>'<rect x="'+(2+n%3*10)+'" y="'+(4+Math.floor(n/3)*13)+'" width="7" height="10" rx="1" '+(n===1?'fill="currentColor"':'')+'/>').join('')}</svg><div><b>Make neighbours count</b>Build two rows of three. Neighbours share an edge. Diagonals don’t count.</div></li>
-   <li>${sword}<div><b>Watch for Attacks</b>When you see the sword, play Defender into an empty spot to block.</div></li>
+   <li><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m5 26-3-18 7-1m2 17V4h8v3"/><rect x="16" y="6" width="13" height="21" rx="2" transform="rotate(10 22 16)"/></svg><div><b>Start with 3 cards</b>Draw 1 and play a Des. Skip the draw if your team is full and you hold 2 or more cards.${six?' End with 6 cards or fewer.':''}</div></li>
+   <li><svg viewBox="0 0 32 32" aria-hidden="true">${[0,1,2,3,4,5].map(n=>'<rect x="'+(2+n%3*10)+'" y="'+(4+Math.floor(n/3)*13)+'" width="7" height="10" rx="1" '+(n===1?'fill="currentColor"':'')+'/>').join('')}</svg><div><b>Make neighbours count</b>Build two rows of three. Use each Des’s power as you play him. Neighbours share an edge.</div></li>
+   <li>${sword}<div><b>Watch for Attacks</b>Save Defender for a sword attack. Play him into an empty spot to block it.</div></li>
   </ol>
   <p class="lastTurn"><b>Finale</b> Once all teams are full, swap two teammates, replace one from hand or pass. Add bonuses, then double once.</p>
   ${players?`<fieldset class="tableSize"><legend>Players <small>including you</small></legend><div>${seats.map(n=>'<label><input type="radio" name="size" value="'+n+'" '+(n===players?'checked':'')+'><span>'+n+'</span></label>').join('')}</div></fieldset>`:''}
-  <button class="qsStart" autofocus>${players?'Deal me in':'Back to the table'} <span aria-hidden="true">→</span></button>
+  ${resumeRound?`<button class="resumeTable" autofocus>Resume round ${resumeRound}<small>${players} players · Saved on this device</small></button>`:''}
+  <button class="qsStart" ${resumeRound?'':'autofocus'}>${resumeRound?'New deal':players?'Deal me in':'Back to the table'} <span aria-hidden="true">→</span></button>
   <nav><a href="cards.html" target="_blank" rel="noopener">Cards</a><a href="boxes.html" target="_blank" rel="noopener">3D boxes</a><a href="design/lineup/family-guide.pdf" target="_blank" rel="noopener">Family guide</a></nav>
  </section>`
  if(window.artURL)dlg.querySelector('nav').remove()
  dlg.addEventListener('close',()=>{
   const count=Number(dlg.querySelector('[name=size]:checked')?.value)
   dlg.remove()
-  done(count)
+  done(count,Boolean(resumeRound)&&dlg.returnValue!=='new')
  },{once:true})
- dlg.querySelector('.qsStart').onclick=()=>dlg.close()
+ dlg.querySelector('.qsStart').onclick=()=>dlg.close('new')
+ const back=dlg.querySelector('.resumeTable')
+ if(back)back.onclick=()=>dlg.close('resume')
  document.body.append(dlg)
+ if(matchMedia('(max-height:700px)').matches){
+  dlg.querySelector('[autofocus]')?.removeAttribute('autofocus')
+  const heading=dlg.querySelector('h2')
+  heading.tabIndex=-1
+  heading.autofocus=true
+ }
  dlg.showModal()
+ dlg.scrollTop=0
 }

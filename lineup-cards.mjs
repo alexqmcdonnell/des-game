@@ -4,10 +4,10 @@ export const slots=['A1','A2','A3','B1','B2','B3']
 export const edges=[[0,1],[1,2],[3,4],[4,5],[0,3],[1,4],[2,5]]
 export const neighbors=slots.map((_,s)=>edges.flatMap(([a,b])=>s===a?[b]:s===b?[a]:[]))
 const colors=['#ad1633','#7822a9','#9b3921','#3d51af','#282b34','#006b62','#aa4700','#61447c','#507100','#731836','#0c5486','#b12b71','#08703f','#864016','#00717f','#465f27']
-const copies=[3,3,3,5,4,7,5,5,6,4,5,4,2,8,4,4]
+const copies=[3,4,3,5,4,7,5,5,6,4,5,4,1,8,4,4]
 const data=[
  ['Doctor',1,'Resuscitate','Add any card from the Discard pile to your hand or team.'],
- ['DJ',2,'Remix','Rearrange your team. Attack: Swap 1 card in your hand for 1 Des on a rival’s team.'],
+ ['DJ',2,'Remix',"Rearrange your team however you wish. Then Attack: Swap 1 card in your hand for 1 on a rival's team."],
  ['Costco',1,'Buy in Bulk','Draw 2 cards.'],
  ['Disney',2,'FastPass','Play another Des, then draw 1 card.'],
  ['Ref',1,'Official Ruling','Double ★ for adjacent Pickle, Skipper, and Jockey. (Apply multiplication last.)'],

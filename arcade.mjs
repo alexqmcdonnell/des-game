@@ -1,20 +1,23 @@
-import {icon} from './icons.mjs?v=30.2'
-import {browseCards} from './fan.mjs?v=30.2'
-import {showCount} from './count-show.mjs?v=30.2'
-import {scoringExample} from './learn.mjs?v=30.2'
-import {specialDecision} from './decisions.mjs?v=30.2'
-import {feedLine} from './feed.mjs?v=30.2'
-import {installReading} from './longpress.mjs?v=30.2'
-import {finalTable} from './final.mjs?v=30.2'
-import {drawGroups,animateTable,dealOpening,fanHand,slideSwap,handPositions} from './table-motion.mjs?v=30.2'
-import {installDrag} from './drag.mjs?v=30.2'
-import {dreamFace,dreamArt,ruleHTML} from './dream-face.mjs?v=30.2'
-import {audioControls} from './sound.mjs?v=30.2'
-import {updateTurn} from './turn.mjs?v=30.2'
-import {guide} from './guide.mjs?v=30.2'
-import {intro} from './intro.mjs?v=30.2'
-import {reveal} from './reveal.mjs?v=30.2'
-import * as game from './lineup.mjs?v=30.2'
+import {openRival} from './rival.mjs?v=31.4'
+import {setupNavigation} from './navigation.mjs?v=31.4'
+import {newGame,resumeGame,clearGame} from './checkpoint.mjs?v=31.4'
+import {icon} from './icons.mjs?v=31.4'
+import {browseCards} from './fan.mjs?v=31.4'
+import {showCount} from './count-show.mjs?v=31.4'
+import {scoringExample} from './learn.mjs?v=31.4'
+import {specialDecision} from './decisions.mjs?v=31.4'
+import {feedLine} from './feed.mjs?v=31.4'
+import {installReading} from './longpress.mjs?v=31.4'
+import {finalTable} from './final.mjs?v=31.4'
+import {drawGroups,animateTable,dealOpening,fanHand,slideSwap,handPositions} from './table-motion.mjs?v=31.4'
+import {installDrag} from './drag.mjs?v=31.4'
+import {dreamFace,dreamArt,ruleHTML} from './dream-face.mjs?v=31.4'
+import {audioControls} from './sound.mjs?v=31.4'
+import {updateTurn} from './turn.mjs?v=31.4'
+import {guide} from './guide.mjs?v=31.4'
+import {intro} from './intro.mjs?v=31.4'
+import {reveal} from './reveal.mjs?v=31.4'
+import * as game from './lineup.mjs?v=31.4'
 const $=s=>document.querySelector(s),root=$('#board'),modal=$('#modal')
 const key='lineup'
 if(location.protocol.startsWith('http')){
@@ -24,6 +27,7 @@ if(location.protocol.startsWith('http')){
 launch(game)
 function launch(M){
  const {meta}=M
+ const focusChoice=setupNavigation(root)
  const six=new URLSearchParams(location.search).get('limit')==='6'
  const rules=six?meta.rules.map(line=>line.replace('Keep all extras.',
   'If all teams are full, go straight to the final swap. Otherwise everyone with more than six cards chooses which extras to discard face up. Start with the active player and go clockwise. Discards do not use powers.')):meta.rules
@@ -33,7 +37,7 @@ function launch(M){
  document.title=meta.title
  $('nav').hidden=false
  root.className='game lineup'
- let g,stream,q,pending,timer,state,dealt,speed='Normal',sent=false,refs=[],peek
+ let g,session,q,pending,timer,state,dealt,speed='Normal',sent=false,refs=[],peek
  let mix=null,swapFrom=null,finalHand=null,finalPair=null,showingIntro=false,cancelReveal,epoch=0
  {
   try{
@@ -49,33 +53,36 @@ function launch(M){
  const alias=s=>String(s??'').replace(/\bHost\b/g,'you')
  const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
  const txt=s=>esc(alias(s))
- function start(welcome=true){
-  clearTimeout(timer);modal.close()
+ function start(){
+  clearTimeout(timer)
+  modal.close()
   stopReveal()
-  showingIntro=welcome!==false
-  const first=g?(g.starter+1)%players:0
-  state=null
-  g=M.create(Math.random,first,players)
-  dealt=g.hands[0].length
-  g.starter=first
-  root.dataset.players=players
-  root.style.setProperty('--rivals',players-1)
-  if(six)g.handLimit=6
-  g.lines=Array(players).fill('')
-  stream=M.play(g)
-  advance()
-  if(showingIntro)intro(key,n=>{
-   if(n&&n!==players){
-    players=n
-    if(location.protocol.startsWith('http')){
-     const path=new URL(location.href)
-     path.searchParams.set('players',n)
-     history.replaceState(null,'',path)
-    }
-    g=null;showingIntro=false
-    start(false)
+  showingIntro=true
+  const saved=session?null:resumeGame(M,{six,players:requested>=2&&requested<=6?requested:undefined})
+  if(saved)players=saved.g.seats.length
+  intro(key,(n,keep)=>{
+   const resuming=keep&&saved
+   const first=g&&n===players?(g.starter+1)%players:0
+   players=resuming?saved.g.seats.length:n
+   if(location.protocol.startsWith('http')){
+    const path=new URL(location.href)
+    path.searchParams.set('players',players)
+    history.replaceState(null,'',path)
    }
-   showingIntro=false;if(state.question)sound?.play('turn');dealOpening(root,sound,speed,dealt,state,who);schedule()},M.cards,dreamFace,six,players)
+   if(!resuming)clearGame()
+   session=resuming?saved:newGame(M,{players,first,six})
+   ;({g,dealt}=session)
+   root.dataset.players=players
+   root.style.setProperty('--rivals',players-1)
+   state=null
+   mix=null;swapFrom=null;finalHand=null;finalPair=null
+   plan()
+   showingIntro=false
+   if(state.question)sound?.play('turn')
+   if(!resuming)dealOpening(root,sound,speed,dealt,state,who)
+   else if($('#browseChoices'))showFan(state.question)
+   schedule()
+  },M.cards,dreamFace,six,players,saved?.g.round)
  }
  function mixIndex(){
   return state.question.options.findIndex(o=>o.row.every((id,s)=>id===(mix[s]?.id??null)))
@@ -83,29 +90,24 @@ function launch(M){
  function advance(idx){
   mix=null;swapFrom=null;finalHand=null;finalPair=null
   clearTimeout(timer)
-  const before=g.log.length
-  const n=stream.next(idx)
-  q=n.done?null:n.value
-  plan(idx===undefined?0:g.log.length-before)
+  plan(session.advance(idx))
  }
  function plan(newEvents=0){
-  if(q&&!human(q.i)){
-   pending=M.bot({...g,log:g.log.filter(e=>!e.quote)},q)
-   const say=M.speech?.(g,q,pending)
-   g.lines[q.i]=say||q.title
-   const silent=['rps','guess'].includes(q.type)&&
-    (q.type==='guess'?q.target!==g.seats.find(i=>i!==q.i):q.i!==g.turn||g.log[0]?.msg.includes('threw '))
-   if(!silent)g.log.unshift({i:q.i,msg:g.lines[q.i],quote:true})
-  }
+  ;({q,pending}=session)
+  // No extra pause or tell when a rival secretly keeps a Defender.
+  const hidden=e=>e.i!==me&&e.msg==='let the attack through.'
+  if(newEvents)newEvents-=g.log.filter(e=>!e.quote).slice(0,newEvents).filter(hidden).length
   receive({...M.view(g,me),turn:g.turn,phase:q?.type,finalIndex:q?.finalIndex,active:q?.i,question:q?.i===me?q:null,winners:g.winners,
-   newEvents,pace:speed,log:g.log.slice(0,75),lines:g.lines})
+   newEvents,pace:speed,log:g.log.filter(e=>!hidden(e)).slice(0,75),lines:g.lines})
   schedule()
  }
  function schedule(){
   clearTimeout(timer)
-  if(!showingIntro&&!cancelReveal&&q&&!human(q.i)&&speed!=='Step')
-   timer=setTimeout(botStep,speed==='Fast'?270:speed==='Learn'?5500:
-     q.type==='rps'?850:q.type==='guess'?1100:3400)
+  if(showingIntro||cancelReveal||!q||human(q.i)||speed==='Step')return
+  // Let people read strategic decisions. Advance bookkeeping promptly.
+  const delay=q.type==='rps'?850:q.type==='guess'?1100:!g.lines[q.i]?520:
+    q.type==='place'?1900:q.type==='play'?2850:3100
+  timer=setTimeout(botStep,speed==='Fast'?250:speed==='Learn'?Math.round(delay*1.65):delay)
  }
  function botStep(){
   if(showingIntro||cancelReveal||!q||human(q.i))return
@@ -136,6 +138,7 @@ function launch(M){
   function announce(){
    if(showingIntro)return
    if($('#browseChoices')&&!modal.open)showFan(v.question)
+   if(v.question||v.pace==='Step')focusChoice(v)
    if(!sound)return
    if(v.winners.length)sound.play(v.winners.includes(me)?'win':'finish')
    else if(arriving)sound.play($('.cue').dataset.signal==='move'?'respond':'turn')
@@ -144,7 +147,7 @@ function launch(M){
    const old=state
    const origins=old?handPositions(root,old.hand):null
    state=v;sent=false;render()
-   if(origins&&events.length)fanHand(root,v,origins)
+   if(origins&&events.length)fanHand(root,v,origins,events)
    if(!showingIntro)animateTable(root,old,v,events,sound,live,who)
    if(v.winners.length&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
     showCount(v,who,sound,()=>{render();announce();$('.cue').scrollIntoView({block:'nearest'})})
@@ -192,7 +195,11 @@ function launch(M){
   const targetCard=event.target!=null&&event.gift==null&&spot(event.target,event.slot)?.querySelector('.playing')
   const selected=i===me&&event.hand!=null&&$('.hand [data-hand="'+event.hand+'"]')
   const departure=(event.gift!=null||event.old!=null)?spot(event.target??i,event.slot)?.querySelector('.playing'):null
-  const source=dropOrigin||targetCard||selected||((event.recovered||msg.startsWith('recovered '))?$('.middleCards .playing'):null)|| (simultaneous||/^(flipped|drew|crashed|repeated|blocked a crash|recovered)/.test(msg)?$('.arena'):
+  const donor=msg.startsWith('asked for ')&&events.find(e=>e.delta===-1)
+  const fromHand=donor&&(donor.i===me
+   ? (donor.hand!=null&&$('.hand [data-hand="'+donor.hand+'"]'))||findCard('.hand',c)||$('.myrow')
+   : $('.p'+donor.i+' .hiddenCards')?.offsetWidth?$('.p'+donor.i+' .hiddenCards'):$('.p'+donor.i+' .profile'))
+  const source=dropOrigin||fromHand||targetCard||selected||((event.recovered||msg.startsWith('recovered '))?$('.middleCards .playing'):null)|| (simultaneous||/^(flipped|drew|crashed|repeated|blocked a crash|recovered)/.test(msg)?$('.arena'):
     (i===me&&findCard('.hand',c))||$(seat))
   dropOrigin=null
   let title=simultaneous?'Everyone reveals':who(i)+(discarded?' · Discard':msg.startsWith('played ')?' · Play':' · '+esc(c.name))
@@ -281,19 +288,20 @@ function launch(M){
   clearPeek()
   modal.classList.toggle('danger',kind==='act'&&discarding())
   modal.dataset.kind=kind
+  modal.setAttribute('aria-label',alias(title))
   modal.innerHTML='<button class="close" aria-label="Close">×</button><h2>'+txt(title)+'</h2>'+html
   if(!modal.open)modal.showModal()
   modal.scrollTop=0
  }
  function inspect(c,k,el){
-  const actions=state.question?.options.map((o,i)=>o.hand===k&&k>=0?button(o,i):'').join('')
+  const actions=state.question?.options.map((o,i)=>o.hand===k&&k>=0?button({...o,desc:null},i):'').join('')
   if(six&&state.question?.type==='trim'&&actions){
    open('Discard '+c.name+'?', '<div class="transferCards">'+transfer(c,'Discard pile','discard')+'</div><p>This leaves your hand without using its power.</p>'+actions,'act')
    return
   }
   if(state.question?.type==='offer'&&actions){
    const dest=whose(state.question.j)+' hand'
-   open('Give '+c.name+'?', '<div class="transferCards">'+transfer(c,dest,'take')+'</div><p>They can play it on a later turn.</p>'+actions,'act')
+   open('Give '+c.name+'?', '<div class="transferCards">'+transfer(c,dest,'take')+'</div>'+actions,'act')
    return
   }
   if(state.question?.type==='gift'&&actions){
@@ -537,6 +545,8 @@ function launch(M){
  function decision(p){
   if(!p)return ''
   const opts=p.options
+  const tailored=specialDecision({...p,rivals:players-1},who,state)
+  if(tailored)return tailored
   {
    if(p.type==='target'&&p.trade)return '<button id="changeOffer">Change offer</button>'
    if(p.type==='tradeOut')return button({label:'Skip trade'},opts.findIndex(o=>o.pass))
@@ -547,7 +557,6 @@ function launch(M){
     const k=mixIndex()
     return '<button id="undoMix">Reset positions</button><button class="action" id="lockMix" data-action="'+k+'">Finish Remix</button>'
    }
-   if(p.type==='guess'||p.type==='rps')return specialDecision({...p,rivals:players-1},who)
    if(['request','inspect','recover'].includes(p.type)){
     return '<button id="browseChoices">'+(p.type==='request'?'Choose a Des':p.type==='recover'?'Browse discard pile':'View '+whose(p.j)+' hand')+'</button>'
    }
@@ -569,7 +578,7 @@ function launch(M){
   const p=state.players[i],active=state.active===i
   const auditing=state.question?.type==='guess'&&state.question.target===i
   return `<article class="seat p${i} ${active?'lit':''} ${auditing?'counting':''}">
-   <div class="profile"><h3><i aria-hidden="true">${who(i)[0]}</i>${who(i)}</h3>
+   <div class="profile"><h3><button type="button" class="rivalName" data-rival="${i}" aria-label="View ${who(i)}’s team" title="View ${who(i)}’s team"><i aria-hidden="true">${who(i)[0]}</i>${who(i)}</button></h3>
    <span class="teamCount" aria-label="${p.slots.filter(Boolean).length} of 6 played">${p.slots.filter(Boolean).length}/6</span>
    ${scoreButton(i)}</div><div class="rivalMat"><div class="hiddenCards" aria-hidden="true"><i></i><i></i><i></i></div>${team(i)}</div></article>`
  }
@@ -600,6 +609,12 @@ function launch(M){
   return '<ol class="swapOrder" aria-label="Final swap order">'+order.join('')+'</ol>'
  }
  function render(){
+  // The controls rerender between a hand tap and a placement. Keep the
+  // same group of cards in reach when the hand is wider than the table.
+  const focusId=document.activeElement.id
+  const oldHand=$('.personal .hand')
+  const scrollX=oldHand?.scrollLeft||0
+  const oldOrder=oldHand?.dataset.order
   root.classList.toggle('discarding',discarding())
   clearPeek()
   if(!modal.open)refs=[]
@@ -611,7 +626,7 @@ function launch(M){
   const pass=p?.type==='play'&&!p.extra?opts.findIndex(o=>o.pass):-1
   const next=finale?'':decision(p)
   const step=!won&&!p?'<button id="step" aria-label="Advance one move">Next move <span aria-hidden="true">›</span></button>':''
-  const tip=!v.closing&&v.hand.length&&v.hand.every(c=>c.id===5)&&['play','finalSwap'].includes(p?.type)?'Defend only':p?.type==='finalSwap'?'Tap or drag to replace':six&&p?.type==='trim'?'Tap a card to discard':p?.type==='play'?'Drag or tap to play':p?.type==='place'?'Tap to switch cards':''
+  const tip=!v.closing&&v.hand.length&&v.hand.every(c=>c.id===5)&&['play','finalSwap'].includes(p?.type)?'Defend only':p?.type==='finalSwap'?'Tap or drag to replace':six&&p?.type==='trim'?'Tap a card to discard':p?.type==='play'?'<span class="dragLead">Drag or </span>tap to play':p?.type==='place'?'Tap to switch cards':''
   const showRule=p?.type==='place'&&!state.closing&&p.c!==13&&!my.slots.every(Boolean)
   const hint=showRule?placementHint(v.played,v):p?txt(cornerHint()):''
   root.dataset.scoring=showScores()?'live':'end'
@@ -623,7 +638,7 @@ function launch(M){
   ${!won?'<label class="paces scoring">Score <select id="scoring" aria-label="When to show scores"><option value="end">At end</option><option value="live" '+(live?'selected':'')+'>Live</option></select></label>':''}
   ${won?'<button id="replayCount">Replay count</button>':'<label class="paces">Pace <select id="speed">'+['Normal','Learn','Fast','Step'].map(x=>'<option '+(speed===x?'selected':'')+'>'+x+'</option>').join('')+'</select></label>'}</div>
   ${v.closing&&!won&&!finale?'<div class="closingNote" role="status">Final turns · Fill one gap at a time. Only scoring powers apply.</div>':''}
-  <div class="rivals">${v.players.slice(1).map((_,k)=>player(k+1)).join('')}</div>
+  <h2 class="accessibleLabel">Teams</h2><div class="rivals">${v.players.slice(1).map((_,k)=>player(k+1)).join('')}</div>
   <div class="zones"><section class="shared" aria-label="Shared piles">
    <div class="pile"><div class="backcard dreamBack" aria-hidden="true"></div><span title="${g.refilled?'Discards reshuffled once. If this deck runs out, fill gaps without powers.':'Draw pile'}">${g.refilled?'Reshuffled':'Deck'} · ${g.deck.length}</span></div>
    <div class="pile middleCards">${v.center.length?card(v.center[0]):'<div class="emptyPile"></div>'}<button id="deckView">Discard · ${g.trash.length}</button></div>
@@ -644,6 +659,9 @@ function launch(M){
   <div class="feed" aria-live="polite">${v.log.slice(0,24).map(logLine).join('')||(p?.type==='place'?'Tap an outlined spot to play. Neighbors share an edge.':live?'Tap a score for the math.':'Only printed stars show until the final count.')}</div></aside>
   `
   {
+   const strip=$('.personal .hand')
+   strip.dataset.order=v.hand.map(c=>c.id).join(',')
+   if(scrollX&&oldOrder===strip.dataset.order)strip.scrollLeft=scrollX
    const hand=[...root.querySelectorAll('.hand .playing')]
    const n=hand.length
    hand.forEach((el,k)=>{
@@ -653,6 +671,18 @@ function launch(M){
    })
    if(finale&&(!p||!v.hand.length||finalPair))root.querySelector('.handarea').innerHTML=finalOrder(v)
    if(won)root.querySelector('.handarea').innerHTML=finalTable(v,who,scoreButton,total)
+   for(const slot of root.querySelectorAll('.position .playing')){
+    const cell=slot.parentElement
+    const owner=Number(cell.parentElement.dataset.owner),index=Number(cell.dataset.slot)
+    const c=(owner===0&&mix?mix:v.players[owner].slots)[index]
+    const location=(index<3?'top ':'bottom ')+['left','center','right'][index%3]
+    const target=cell.hasAttribute('data-pick')?(owner?'Target. ':'Choose spot. '):''
+    const locked=cell.querySelector('.protectedCard')?'Protected by Defender. ':''
+    const value=showScores()&&(owner||!mix)?cardMath(v.players[owner].slots,index).n:null
+    const pts=value===null?'':value+' stars now. '
+    slot.setAttribute('aria-label',target+whose(owner)+' team, '+location+'. '+locked+c.name+'. '+
+     (c.height>1?c.height+' Chefs. ':'')+pts+c.stars+' printed stars. '+c.power+'. '+c.condition)
+   }
    const full=v.players.filter(x=>x.slots.every(Boolean)).length
    root.querySelector('.headline strong').textContent=won?'All teams complete':finale?'All teams full · One swap each':v.closing?'Deck empty · Fill the gaps':full?full+' of '+players+' teams full':'Highest score wins'
   }
@@ -670,6 +700,7 @@ function launch(M){
   $('#morelog').onclick=historyLog
   {
    updateTurn(state)
+   focusChoice(v,focusId)
    // Make a reserve card identifiable without covering the illustration.
    if(!v.closing&&['play','place','finalSwap'].includes(p?.type)){
     root.querySelectorAll('.hand .playing').forEach((el,k)=>{
@@ -697,6 +728,21 @@ function launch(M){
  document.addEventListener('click',e=>{
   const b=e.target.closest('button')
   if(!b)return
+  if(b.dataset.rival!=null){
+   if(cancelReveal||sent||showingIntro)return
+   const before=state.question
+   openRival({
+    index:+b.dataset.rival,rows:state.players.map(p=>p.slots.map(c=>c?.id??null)),
+    who,modal,open,question:['target','rival'].includes(before?.type)?before:null,
+    guards:!state.winners.length&&!state.closing&&state.phase!=='finalSwap',
+    onPick:k=>{
+     if(before!==state.question||cancelReveal||sent)return
+     if(before.type==='target')placement(k)
+     else submit(k)
+    }
+   })
+   return
+  }
   if(b.matches('.close'))modal.close()
   if(b.dataset.points!=null){
    const i=+b.dataset.points
@@ -781,7 +827,7 @@ function launch(M){
     const card=root.querySelector('.hand [data-hand="'+(+e.key-1)+'"]')
     if(card&&!card.classList.contains('dim'))card.click()
    }
-   if(e.key==='ArrowRight'&&!state.question&&speed==='Step')botStep()
+   if(e.key==='ArrowRight'&&!e.defaultPrevented&&!e.target.closest('.hand [data-hand],[data-slot]')&&!state.question&&speed==='Step')botStep()
   }
   if(e.key==='Escape'&&!modal.open&&!showingIntro&&!cancelReveal&&!isDragging()){
    if(state.question?.type==='place'||state.question?.type==='target'&&state.question.trade)advance(-1)

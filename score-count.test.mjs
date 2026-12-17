@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {countSteps,bonusReason,doubleReason} from './score-count.mjs'
-import {create,view} from './lineup.mjs?v=30'
-import {getCard,localScore,pancakeId,score,tally,isProtected} from './lineup-cards.mjs?v=30'
+import {countSteps,bonusReason,doubleReason,countFrames,scoreFormula,scoreReason} from './score-count.mjs'
+import {create,view} from './lineup.mjs?v=31.4'
+import {getCard,localScore,pancakeId,score,tally,isProtected} from './lineup-cards.mjs?v=31.4'
 
 const disney=3,ref=4,defender=5,jockey=6,pickle=8,skipper=10,captain=14,hiker=15
 const steps=row=>countSteps(row.map(getCard))
@@ -111,4 +111,52 @@ test('the count explains printed-value bonuses, stacks, and non-stacking doubles
  assert.equal(bonusReason(board[3]),'2 extra Chefs')
  assert.equal(doubleReason(steps([ref,pickle,disney])[1],[getCard(ref)]),'Ref doubles it')
  assert.equal(bonusReason(board[0]),'')
+})
+
+test('seeking across cards reconstructs the same running score, including zero',()=>{
+ const row=[ref,jockey,ref,pickle,captain,defender]
+ const entries=steps(row)
+ const timeline=countFrames(entries)
+ assert.equal(timeline[0].total,0)
+ assert.equal(timeline.at(-1).total,score(row))
+ assert.deepEqual(timeline.filter(x=>x.slot===1).map(x=>[x.phase,x.total]),[
+  ['base',1],['add',1],['double',1],['bank',7]
+ ])
+ const checkpoints=timeline.filter(x=>x.phase==='bank')
+ assert.equal(checkpoints.length,6)
+ for(const k of [5,1,3,0,1,0,4,2,5]){
+  assert.equal(checkpoints[k].total,entries.slice(0,k+1).reduce((sum,s)=>sum+s.points,0))
+ }
+ assert.deepEqual(countFrames(entries),timeline)
+})
+
+test('the count shows every additive and doubling operation in order',()=>{
+ const team=[ref,jockey,hiker,pancakeId(3),captain,disney].map(getCard)
+ const data=countSteps(team)
+ assert.equal(scoreFormula(data[0]),'1 ★')
+ assert.equal(scoreReason(data[0],data,team),'Doubles 1 teammate')
+ assert.equal(scoreFormula(data[1]),'(0 + 3) × 2 = 6 ★')
+ assert.equal(scoreReason(data[1],data,team),'+1 per neighbor · Doubles only once')
+ assert.equal(scoreFormula(data[2]),'1 + 2 = 3 ★')
+ assert.equal(scoreFormula(data[3]),'2 + 4 = 6 ★')
+ assert.equal(scoreReason(data[3],data,team),'2 extra Chefs')
+ assert.equal(scoreReason(data[5],data,team),'Printed stars')
+})
+
+test('zero can double and an eight-layer stack reaches 32 without changing its neighbors',()=>{
+ const row=[defender,ref,pancakeId(8),captain,hiker,captain]
+ const team=row.map(getCard)
+ const data=countSteps(team)
+ assert.equal(scoreFormula(data[0]),'0 × 2 = 0 ★')
+ assert.equal(scoreFormula(data[2]),'(2 + 14) × 2 = 32 ★')
+ assert.equal(scoreReason(data[2],data,team),'7 extra Chefs · Captain doubles it')
+ assert.equal(scoreFormula(data[4]),'1 + 2 = 3 ★')
+ assert.equal(countFrames(data).at(-1).total,score(row))
+})
+
+test('the final count never opens while a player can still act',async()=>{
+ const {showCount}=await import('./count-show.mjs?v=31.4')
+ const fail=()=>assert.fail('A live game cannot enter the score presentation')
+ showCount({winners:[],phase:'finalSwap'},fail,{},fail)
+ showCount({phase:'play'},fail,{},fail)
 })

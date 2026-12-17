@@ -1,4 +1,4 @@
-import {slots as cells, around, builds, doubles, getCard, plus, vertical} from './lineup-cards.mjs?v=30.2'
+import {slots as cells, around, builds, doubles, getCard, plus, vertical} from './lineup-cards.mjs?v=31.4'
 
 // Keep one step per board spot, including empty spots. A stack's extra layers
 // contribute to add, while sources only identifies neighboring cards.
@@ -29,4 +29,43 @@ export function doubleReason(step,slots){
  if(!step.double)return ''
  if(step.boosters.length>1)return 'Doubles only once'
  return slots[step.boosters[0]].name.replace(/ Des$/,'')+' doubles it'
+}
+
+// One canonical calculation for the count, manual inspection and the results.
+export function scoreFormula({base,add,double,points}){
+ const subtotal=add?base+' + '+add:String(base)
+ if(!double&&!add)return points+' ★'
+ const equation=double?(add?'('+subtotal+')':subtotal)+' × 2':subtotal
+ return equation+' = '+points+' ★'
+}
+
+// A card can help other scores without receiving any bonus of its own.
+export function scoreReason(step,steps,slots){
+ const card=slots[step.slot]
+ const why=[bonusReason(step),doubleReason(step,slots)].filter(Boolean)
+ if(!step.add&&card?.id===15)why.unshift('No 0–1 star neighbors')
+ if(card?.id===4||card?.id===14){
+  const n=steps.filter(s=>s.boosters.includes(step.slot)).length
+  if(n)why.push('Doubles '+n+' teammate'+(n===1?'':'s'))
+  else if(card.id===4)why.push('No adjacent Jockey, Pickle or Skipper')
+ }
+ return why.join(' · ')||'Printed stars'
+}
+
+// Each checkpoint owns its running total. Seeking backward, switching teams
+// and replaying never add points to a previous pass through the sequence.
+export function countFrames(steps){
+ const frames=[]
+ let total=0
+ const record=(phase,slot,ms)=>frames.push({phase,slot,ms,total})
+ record('intro',-1,520)
+ for(const {slot,add,double,points} of steps){
+  record('base',slot,add||double?385:460)
+  if(add)record('add',slot,900)
+  if(double)record('double',slot,960)
+  total+=points
+  record('bank',slot,290)
+ }
+ record('total',-1,1150)
+ return frames
 }

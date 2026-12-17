@@ -1,10 +1,8 @@
-"""Generate the turntable textures and fully embedded glTF 2.0 models.
+"""Rebuild the seven current embedded 3D models.
 
-python3 packaging/build-models.py
-    Repack all models from the checked-in JPEGs, no print masters needed.
-python3 packaging/build-models.py --print-dir ../output/posters --premiere ../output/v24/premiere-PrintVie.pdf --variants ../box-variations
-    Refresh textures from the clean PrintVie wraps and six upright PNGs
-    per alternate edition. See packaging/poster-print.py for wrap creation.
+Run node packaging/edition.cjs ../box-variations then
+python3 packaging/build-models.py --variants ../box-variations.
+Without --variants the existing manifest and JPEGs are repacked.
 """
 import argparse
 import json
@@ -15,8 +13,7 @@ from struct import pack
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
 
 OUT = Path(__file__).resolve().parents[1] / 'design/boxes'
-POSTERS = 'premiere heist sunset orbit expedition rush smash encore impact midnight breakfast'.split()
-VARIANTS = 'feature passport marquee'.split()
+EDITIONS = 'premiere shortstack headliner finishline spotlight overtime grandstand'.split()
 # 150 dpi template coordinates. Fold-to-fold sizes differ by a few pixels
 # for fold allowances. Map both spines and both caps to the cap depth.
 DIMS = (387, 536, 155)
@@ -30,36 +27,6 @@ FACES = {
     'top': ((694,115,1076,270), (0,1,0), (1,0,0), (0,0,1)),
     'bottom': ((151,808,530,963), (0,-1,0), (1,0,0), (0,0,-1)),
 }
-
-
-def extract(path, folder):
-    import fitz
-    with fitz.open(path) as doc:
-        page = doc[0]
-        assert page.rect == fitz.Rect(0,0,1368,936) and len(doc) == 1
-        assert 'POSITION PROOF' not in page.get_text()
-        # Crop the press art at 300 dpi, at integer raster coordinates.
-        # Stay one pixel inside the folds to avoid a neighboring panel.
-        for face, ((x,y,r,b), *_) in FACES.items():
-            rect = fitz.Rect(780+x,436+y,780+r,436+b) * .48
-            pix = page.get_pixmap(dpi=300, clip=rect, colorspace=fitz.csRGB)
-            image = Image.frombytes('RGB', (pix.width,pix.height), pix.samples)
-            box = (2*(780+x)-pix.x+1,2*(436+y)-pix.y+1,
-                   2*(780+r)-pix.x-1,2*(436+b)-pix.y-1)
-            image = image.crop(box)
-            if face == 'back':
-                # The semicircular thumb cut reveals the folded top tongue.
-                # Composite its actual artwork behind the die-cut rear.
-                tongue = fitz.Rect(1474,481,1854,551)*.48
-                t = page.get_pixmap(dpi=300, clip=tongue, colorspace=fitz.csRGB)
-                tab = Image.frombytes('RGB',(t.width,t.height),t.samples)
-                tab = tab.transpose(Image.Transpose.ROTATE_180)
-                tab = ImageEnhance.Brightness(tab).enhance(.74)
-                mask = Image.new('L',tab.size)
-                mid = tab.width//2
-                ImageDraw.Draw(mask).ellipse((mid-82,-85,mid+82,83),fill=255)
-                image.paste(tab,((image.width-tab.width)//2,0),mask.filter(ImageFilter.GaussianBlur(1)))
-            save_panel(image, folder, face)
 
 
 def save_panel(image, folder, face):
@@ -154,26 +121,25 @@ def glb(folder, name):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--print-dir',type=Path)
-    parser.add_argument('--premiere',type=Path)
     parser.add_argument('--variants',type=Path)
-    parser.add_argument('--posters-only',action='store_true')
     args = parser.parse_args()
+    index = OUT/'manifest.json'
+    existing = {item['id']:item for item in json.loads(index.read_text())} if index.exists() else {}
     manifest = []
-    for slug in POSTERS + ([] if args.posters_only else VARIANTS):
+    for slug in EDITIONS:
         folder = OUT / slug
         folder.mkdir(parents=True,exist_ok=True)
-        if slug == 'premiere' and args.premiere:
-            extract(args.premiere,folder)
-        elif slug in POSTERS and args.print_dir:
-            extract(args.print_dir/(slug+'-PrintVie.pdf'),folder)
-        elif slug in VARIANTS and args.variants:
+        if args.variants:
             for face in FACES:
                 with Image.open(args.variants/slug/(face+'.png')) as source:
                     save_panel(source,folder,face)
         paths = {face:f'{slug}/{face}.jpg' for face in [*FACES,'thumb']}
         file = glb(folder,slug.title())
-        manifest.append(dict(id=slug,name=slug.title(),width=MM[0],height=MM[1],depth=MM[2],
+        cast = (json.loads((args.variants/slug/'cast.json').read_text())
+                if args.variants else existing[slug]['cast'])
+        if len(cast) != 6 or len(set(cast) & {0,1,4,6,7,8,13}) != 6:
+            raise ValueError('Invalid ensemble for '+slug)
+        manifest.append(dict(id=slug,name=slug.title(),width=MM[0],height=MM[1],depth=MM[2],cast=cast,
                              glb=file.relative_to(OUT).as_posix(),**paths))
         print(slug,file.stat().st_size,'bytes')
-    (OUT/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
+    index.write_text(json.dumps(manifest,indent=2)+'\n')

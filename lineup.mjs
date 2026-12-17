@@ -1,12 +1,12 @@
-import {cards,getCard,baseId,stackSize,pancakeId,unwrap,places,pile,score,localScore,bonuses,seats,names,slots,edges,neighbors,isProtected,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical} from './lineup-cards.mjs?v=30.2'
-import {bot,speech} from './lineup-ai.mjs?v=30.2'
+import {cards,getCard,baseId,stackSize,pancakeId,unwrap,places,pile,score,localScore,bonuses,seats,names,slots,edges,neighbors,isProtected,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical} from './lineup-cards.mjs?v=31.4'
+import {bot,speech} from './lineup-ai.mjs?v=31.4'
 export {cards,getCard,baseId,stackSize,pancakeId,unwrap,places,pile,score,localScore,bonuses,seats,names,slots,edges,neighbors,isProtected,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical,bot,speech}
 
 export const meta={
  title:'Des of All Trades',inspiration:'Family card game',
  goal:'Fill every team, then make one optional swap each. Highest score wins.',
  rules:[
- 'For 2–6 players, use 72 cards. Use eight Chefs, seven Defenders, six Pickles, five each of Disney, Jockey, Contractor and Skipper, three each of Doctor, DJ and Costco, two Spreadsheets and four of every other Des. Shuffle all 72 together. Deal one at a time clockwise, starting with the first player, until everyone has three. Leave the rest face down as the draw pile.',
+ 'For 2–6 players, use 72 cards. Use eight Chefs, seven Defenders, six Pickles, five each of Disney, Jockey, Contractor and Skipper, three each of Doctor and Costco, one Spreadsheet and four of every other Des. Shuffle all 72 together. Deal one at a time clockwise, starting with the first player, until everyone has three. Leave the rest face down as the draw pile.',
  'Take turns clockwise. Start your turn by drawing one card. Skip this draw only if your team is full and you already hold at least two cards. Then play one Des and resolve his power. Keep all extras. There is no end draw.',
  'Your team has two rows of three. Fill an empty spot whenever you can, even on an extra play, unless adding to a Chef stack. With six Deses, replace a teammate or pass. To replace, discard the outgoing Des first. To pass, keep your team and end your turn. Bartender can replace a rival teammate even if that team has empty spots.',
  'During a regular turn a play power fires once when you play a Des from your hand onto your own team, including a FastPass play. Moving or receiving a Des never fires his play power. After all powers and blocks resolve, check the teams. If all teams are full, move to the final swap.',
@@ -104,12 +104,12 @@ export function* play(g){
  }
  function* block(i,j,c,slot=null,{gift,verb,request}={}){
   if(!cards[c].attack||!hands[j].includes(5))return false
-  const id=rows[j][slot],goal=c===1?'trade '+name(gift)+' for your '+name(id):c===7?'inspect your hand and take a card':c===8?'challenge you to a Rally':c===9?'ask for '+name(request):verb.toLowerCase()+' '+name(id)+(c===11?' with '+name(gift):'')
+  const id=rows[j][slot],goal=c===1?'trade '+name(gift)+' for your '+name(id):c===7?'inspect your hand and take a card':c===8?'challenge you to a Rally':c===9?'ask for '+name(request):verb.toLowerCase()+' your '+name(id)+(c===11?' with '+name(gift):'')
   const options=blockSpots(rows[j],slot).map(k=>({block:'place',slot:k,label:'Block here',desc:'Play Defender'}))
   if(!options.length)return false
   const desc=c===1?'Trade '+name(id)+' for '+name(gift)+'. No play powers fire.':c===7?'Show your hand and give up one card.':c===8?'Play the Rally. Winner steals from the loser.':c===9?'Give '+name(request)+' if you have it. Otherwise choose another card to give.':c===11?'Replace '+name(id)+' with '+name(gift)+'. No play power fires.':'Discard '+name(id)+'.'
   options.push({block:'pass',label:'Let it through',desc})
-  const defense=yield* ask(j,'block',c===8?'Block the Rally?':slot==null?'Protect your hand?':'Defend '+name(id)+'?',names[i]+' wants to '+goal+'.',options,{c,j,slot,attacker:i,gift,request,...(c===1?{trade:true}:{})})
+  const defense=yield* ask(j,'block',c===8?'Block the Rally?':slot==null?'Protect your hand?':'Defend '+name(id)+'?',names[i]+(i===0?' want to ':' wants to ')+goal+'.',options,{c,j,slot,attacker:i,gift,request,...(c===1?{trade:true}:{})})
   if(defense.block==='pass'){
    log(j,'let the attack through.')
    return false
@@ -181,13 +181,13 @@ export function* play(g){
    const throws=[]
    for(const actor of [i,j]){
     const opponent=actor===i?j:i,record=actor===i?wins.slice():wins.slice().reverse()
-    const o=yield* ask(actor,'rps','Rally · '+record.join('–'),'Against '+names[opponent]+'. First to two wins.',options,{j:opponent,c:8,wins:record})
+    const o=yield* ask(actor,'rps','Rally · '+record.join('–'),'Win two throws to steal a Des from the other team.',options,{j:opponent,c:8,wins:record})
     throws.push(options.indexOf(o))
    }
    const [a,b]=throws
    const victor=a===b?null:(a-b+3)%3===1?0:1
    if(victor!=null)wins[victor]++
-   log(i,'threw '+options[a].label+' against '+owner(j)+' '+options[b].label+'. '+(victor==null?'Tie.':names[[i,j][victor]]+' won the point.')+' '+wins.join('–')+'.')
+   log(i,'threw '+options[a].label+' against '+owner(j)+' '+options[b].label+'. '+(victor==null?'Tie.':names[[i,j][victor]]+' won the point.')+' '+(j===0?wins.slice().reverse():wins).join('–')+'.')
   }
   const winner=wins[0]===2?i:j
   log(winner,'won the Rally.')
@@ -206,7 +206,7 @@ export function* play(g){
    log(i,'inspected '+owner(j)+' hand and took a card into '+owner(i)+' hand.',undefined,1)
    return
   }
-  const {id}=yield* ask(i,'request','Gluten-free Menu','Which Des should '+names[j]+' give you?',cards.map(x=>choice(x.id)),{c,j})
+  const {id}=yield* ask(i,'request','Gluten-free Menu','Name the Des you want. If they don’t have it, they choose what to give.',cards.map(x=>choice(x.id)),{c,j})
   if(yield* block(i,j,c,null,{request:id}))return
   const k=hands[j].indexOf(id)
   if(k<0){
@@ -237,7 +237,7 @@ export function* play(g){
   log(i,'guessed '+correct.length+' of '+rivals.length+' hand sizes correctly. Guesses vs actuals — '+report+'.',undefined,0,{audit:{rivals,guess,actual},eligible:targets.length})
   for(const j of targets)yield* raid(i,12,j)
  }
- function* playOne(i,extra=false){
+ function* playOne(i,extra=false,skippedDraw=false){
   const h=hands[i]
   if(!h.length)return
   const row=rows[i],options=h.flatMap((id,hand)=>id===5&&!g.closing?[]:[{...choice(id),hand,label:'Place '+name(id)}])
@@ -250,8 +250,12 @@ export function* play(g){
   do{
    g.played=null
    const title=g.closing?'Fill one empty spot':extra?'FastPass · Extra play':guardsOnly?'Only Defenders':canPass?'Team full':'Add a Des to your team'
-   const prompt=g.closing?'Only scoring applies. Skip play powers and stacking.':guardsOnly?'Defender can only block an attack. '+(extra?'Skip this extra play.':'Pass this turn.'):extra?'Play a Des, then draw 1. Skip both if you pass.':canPass?'Full team with 2+ cards in hand skips the draw. Replace or pass.':''
-   const pick=yield* ask(i,'play',title,prompt,options,{extra})
+   const prompt=g.closing?'Only scoring applies. Skip play powers and stacking.':
+    guardsOnly?'Defender can only block an attack. '+(extra?'Skip this extra play.':'Pass this turn.'):
+    extra?'Play a Des and use his power, then draw 1. Or skip both.':
+    skippedDraw?'You already had 2+ cards, so you skipped the draw. Replace a teammate or pass.':
+    canPass?'You drew 1 card. Replace a teammate or pass.':''
+   const pick=yield* ask(i,'play',title,prompt,options,{extra,skippedDraw})
    if(pick.pass){log(i,extra?'skipped the extra play.':'passed and kept the team intact.');return}
    c=pick.id;hand=pick.hand;g.played=c
    const canStack=!g.closing&&c===13&&row.some(stackSize)
@@ -325,8 +329,12 @@ export function* play(g){
   }
   g.turn=i
   g.round=1+Math.floor(turn/seats.length)
+  // The normal draw can bring a full team up to two cards. Remember the
+  // decision before drawing so a cancelled placement keeps the right hint.
+  let skippedDraw=false
   if(!hands[i].length||(!g.closing&&(rows[i].includes(null)||hands[i].length<2)))draw(i,1)
-  yield* playOne(i)
+  else skippedDraw=!g.closing
+  yield* playOne(i,false,skippedDraw)
   if(rows.every(team=>!team.includes(null)))break
   // The optional limit applies after every effect, including an off-turn Rally win.
   if(!g.closing&&g.handLimit===6)for(const offset of seats){

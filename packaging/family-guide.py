@@ -68,13 +68,13 @@ def photo(src,x,y,width,height,focus=0):
 def panel(i,title='',accent=blue):
     if i: pdf.restoreState()
     pdf.saveState()
-    pdf.translate(45+w*(i%3),516-h*(i//3))
+    pdf.translate(45+w*(i%3),396-h*(i//3))
     if title:
         box(10,202,24,24,accent)
         label(22,209,str(i),14,white)
         label(40,208,title,15,ink,limit=124,center=False)
 
-def block(*paras,top=192,bottom=12,sz=9.8):
+def block(*paras,top=192,bottom=12,sz=10.2):
     while sz>=8:
         style=ParagraphStyle('p',fontName='Body',fontSize=sz,textColor=HexColor(ink),leading=sz*1.26)
         lines=[Paragraph(t,style) for t in paras]
@@ -121,19 +121,19 @@ def steps(titles,y=172):
         label(x,y-19,title,8,blue,limit=43)
 
 panel(1,'Setup')
-block('<b>Win with the most stars!</b> Build two rows of three Deses.',bottom=159)
+block('<b>Highest score wins.</b> Build a team of six Deses in two rows of three.',bottom=156)
 steps(['Shuffle 72','Deal 3','Fill 6'],136)
 for k in range(3):
     card(32+2*k,137+2*k)
-for k in range(3):
     card(78+k*9,139-(k-1)**2*3)
 for col in range(3):
     for row in range(2):
         box(126+10*col,128+12*row,8,10,blue)
-block('Choose who starts. Shuffle all <b>72 cards</b>. Starting with that player, deal one at a time clockwise until everyone has <b>3 cards</b>.',
-      'Keep hands and counts secret. Put the deck in the middle. Leave room for face-up discards.',top=104)
+block('Deal <b>3 each</b>. Hide your hand and its size. Pick a starter and go clockwise.',
+      'Deck face down. Discards face up.',
+      '<b>Deck empty?</b> Shuffle discards once. Empty again? Fill gaps in turn with any card, even Defender. Skip powers.',top=104,bottom=9)
 
-panel(2,'Main gameplay')
+panel(2,'On your turn')
 steps(['Draw','Play','Power'])
 card(23,175)
 arrow(35,175)
@@ -144,83 +144,58 @@ for col in range(3):
 photo('dream/6.webp',83,176,9,11)
 polygon(140,175,[(0,11),(8,11),(2,2),(9,2),(-5,-12),(-1,-2),(-8,-2)],red)
 for x in (61,114): arrow(x,168)
-block('<b>Draw 1.</b> Skip only with a full team AND at least 2 cards in hand.',
-      '<b>Play 1</b> face up in a gap. Full? Discard a teammate to replace him or pass. Only Defenders in hand? Pass.',
-      '<b>Use his power.</b> No target? Skip it. Keep extra cards. No end draw.',
-      '<b>All teams full?</b> Start the finale. Otherwise go clockwise.',top=142)
+block('<b>Draw 1.</b> Skip if your team is full and you hold 2+ cards.',
+      '<b>Play 1 Des.</b> Fill a gap or stack a Chef. Team full? You can also replace a Des or pass. Discard anyone replaced.',
+      '<b>Use his power</b> if you can. DJ’s trade and Disney’s extra play are optional.',top=142)
 
-panel(3,'Power plays',red)
-block('<b>Chef</b> can stack on a Chef, one per turn. Move stacks together. Split in hand or discard.',
-      '<b>Doctor</b> takes a discard into hand or a gap. No stacking.',
-      '<b>Disney</b> lets you play again, even another Disney. Draw 1 after each extra play.',
-      '<b>Gifts, moves and rescues</b> never trigger play powers.',bottom=72)
-box(7,9,160,57,ice)
-block('<b>Deck empty?</b> Shuffle discards once for a draw or at turn end if gaps remain. Still empty? Finish the turn. Fill gaps clockwise with any card. No stacking or powers.',top=64,bottom=10,sz=8.6)
+panel(3,'Key rules',red)
+sword(12,179,15)
+label(33,182,'Attacks',13,ink,'Title',125,False)
+block('Pause for <b>Defender.</b> Play him into a gap to block. He guards neighbours, except other Defenders. Only Defenders in hand? Pass on your turn.',
+      '<b>Rally.</b> First to win two throws. Replay ties.',
+      '<b>Play powers</b> only trigger from your hand to your team. Moving a card never triggers one.',
+      '<b>Stacks</b> grow by one per turn and move together.',top=168,bottom=12)
 
-panel(4,'Defender',red)
-sword(12,182,14)
-label(32,185,'A sword marks an Attack.',10,ink,'Strong',132,False)
-block('To block, play Defender from hand into an empty spot. Full team? No block. Save him for attacks.',top=178,bottom=136)
-for k in range(6):
-    x,y=12+16*(k%3),110-19*(k//3)
-    box(x,y,14,17,blue if k in (0,2,4) else ice)
-    if k in (0,2,4):polygon(x+7,y+8,[(0,6),(-5,4),(-4,-2),(0,-5),(4,-2),(5,4)],white)
-photo('dream/5.webp',28,110,14,17)
-for k,word in enumerate(['He shields cards','sharing an edge,','except other','Defenders.']):
-    label(67,124-k*11.5,word,9,ink,'Strong',95,False)
-block('<b>Spreadsheet</b> ignores both defenses. Guess all rival hand sizes before revealing counts together. For each hit, take any one of that rival’s teammates into hand.',top=79)
-
-panel(5,'Attacks',red)
-block('<b>DJ</b> rearranges your team. Then you may trade a hand card for a rival teammate. Put yours in his spot. Take his into hand. Only the trade can be blocked.',
-      'Block <b>Pickle</b> before the first throw. Replay ties. Win twice to take a rival teammate into hand.',
-      'Block <b>Dinner</b> after he names a Des and <b>Contractor</b> before showing your hand.',
-      '<b>Skipper</b> names a target. <b>Bartender</b> names a target and shows the gift. Allow a block before moving cards.')
-
-panel(6,'Finale')
-block('<b>All teams full at turn end?</b> Start left of the last player. Go clockwise once. Each chooses one move.',bottom=151)
-steps(['Swap 2','Replace 1','Keep'],130)
-card(22,133,6)
-card(46,133,8)
-arrow(34,137)
-arrow(34,129,-1)
-card(75,133)
-arrow(87,133)
-card(99,133,8)
+panel(4,'Finale')
+block('When a turn ends with <b>all teams full</b>, go clockwise once, starting with the next player.',bottom=149)
+steps(['Swap 2','Replace 1','Keep'],128)
+card(22,131,6)
+card(46,131,8)
+arrow(34,135)
+arrow(34,127,-1)
+card(75,131)
+arrow(87,131)
+card(99,131,8)
 for col in range(3):
     for row in range(2):
-        box(126+10*col,122+12*row,8,10,blue)
-block('Swap teammates, replace one from hand (no Defender), or keep your team. Discard every card you replace. No draws, stacking or play powers.',top=101,bottom=47)
-box(10,10,154,31,ink)
-label(87,28,'Time to score!',11,white)
-label(87,16,'Highest wins. Tied leaders share it.',8,cyan,'Strong',143)
+        box(126+10*col,120+12*row,8,10,blue)
+block('<b>Choose one.</b> Swap two teammates, replace one from hand, or leave your team as it is.',
+      'No draws, stacking or play powers. Defender stays in hand.',top=96,bottom=12)
 
-panel(7,'Count stars')
-box(10,168,154,25,ice)
-label(87,177,'(Stars + bonus) × 1 or 2',10.5,blue,limit=149)
-block('<b>Score each spot.</b> Start with printed stars. Ignore diagonals.',
-      '<b>Add first.</b> Jockey gains 1 per neighbor. Hiker gains 2 per neighbor printed 0 or 1. Chef gains 2 per extra Chef in his stack.',
-      '<b>Double last, just once.</b> Ref doubles adjacent Jockey, Skipper and Pickle. Captain doubles the Des directly above or below him.',
-      '<b>Add all six scores.</b>',top=159)
-
-panel(8,'Try this team')
-for idx,(art,title,val) in enumerate([(4,'Ref','1'),(6,'Jockey','6'),(13,'2 Chefs','4'),(8,'Pickle','6'),(14,'Captain','2'),(15,'Hiker','1')]):
-    x,y=13+50*(idx%3),141-58*(idx//3)
-    photo(f'dream/{art}.webp',x,y+11,47,44)
-    box(x,y,47,11,ink)
-    label(x+23.5,y+2.8,title,7.6,white,'Strong')
-    box(x+32,y+11,15,15,red)
-    label(x+39.5,y+15,val,10,white)
-block('Badges show final scores. Jockey has 3 neighbors. Ref and Captain both help, but he doubles once. <b>3 × 2 = 6</b>.',top=77,bottom=33,sz=9)
-box(10,10,154,21,ink)
-label(87,16.5,'11 + 9 = 20 stars',11,white)
+panel(5,'Scoring')
+block('Score each spot. <b>Add bonuses first, then double at most once.</b> Neighbours share an edge.',bottom=149)
+# A single local example. The labelled centre spot is the one being scored.
+for k in range(6):
+    x,y=11+23*(k%3),113-28*(k//3)
+    box(x,y,21,26,ice)
+    if k in (0,1,2,4):
+        if k!=1: box(x,y,21,26,blue)
+        photo(f'dream/{[4,6,3,0,2,0][k]}.webp',x+1,y+1,19,24)
+        if k==1:
+            pdf.setStrokeColor(HexColor(red));pdf.setLineWidth(1.8);pdf.rect(x,y,21,26,fill=0,stroke=1)
+for k,word in enumerate(['Jockey gets','3 stars for his','3 neighbours.','Ref doubles it.']):
+    label(84,132-k*12,word,9.3,ink,'Strong',82,False)
+box(10,53,154,22,ink)
+label(87,60,'3 × 2 = 6 stars',11,white)
+block('<b>Add all six scores.</b> Highest total wins. Tied leaders share the win.',top=43,bottom=8,sz=10.1)
 pdf.restoreState()
 pdf.setLineWidth(.4)
 pdf.setStrokeColor(HexColor('#8094A6'))
-pdf.rect(45,36,522,720,stroke=1,fill=0)
+pdf.rect(45,156,522,480,stroke=1,fill=0)
 pdf.setDash(2,3)
 for i in [1,2]:
-    pdf.line(45+i*w,36,45+i*w,756)
-    pdf.line(45,36+i*h,567,36+i*h)
-label(306,22,'Trim the outside edge. Fold the bottom row behind the middle, then behind the top. Repeat from the right.',8,blue,'Strong',530)
+    pdf.line(45+i*w,156,45+i*w,636)
+pdf.line(45,396,567,396)
+label(306,139,'Trim the outside edge. Fold the bottom row behind the top. Fold from the right, keeping the cover in front.',8,blue,'Strong',530)
 pdf.showPage()
 pdf.save()

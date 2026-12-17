@@ -111,7 +111,8 @@ body:has(#board.lineup) header .bar{justify-content:space-between;gap:10px}
 @media(max-width:450px){
  body:has(#board.lineup) header .nav{display:none}
  .lineup .headline b{font-size:12px}
- .lineup .personal .handHeading .touchHint{display:none}
+ .lineup .handHeading .dragLead{display:none}
+ .lineup .handHeading>span:first-of-type::first-letter{text-transform:uppercase}
  .lineup:is([data-players="5"],[data-players="6"]) .rivals:not(:has(.available)) .seat{padding-block:4px}
  .lineup:is([data-players="5"],[data-players="6"]) .personal .pitch .formation.public{--max:5.6dvh}
  body:has(#board.lineup) header .bar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px}
@@ -153,3 +154,25 @@ body:has(#board.lineup) .lineup .personal .cue[data-signal=turn] h2{max-width:10
  body:has(#board.lineup) header .bar>a svg{display:none}
  body:has(#board.lineup) header :is(button,.nav){padding-inline:4px}
 }
+
+.dreamWelcome #quickStartTitle:focus{outline:none}
+.lineup .handHeading>span:first-of-type::first-letter{text-transform:uppercase}
+@media(pointer:coarse) and (max-width:680px){
+ .lineup .handHeading .touchHint{white-space:nowrap}
+ .lineup .handHeading span:not(:empty)+.touchHint:before{content:'·';margin-right:6px}
+ .lineup .handHeading>span:first-of-type{display:block}
+ .lineup .handHeading>span:first-of-type:not(:empty){text-align:center}
+ .lineup .personal .handHeading{flex-wrap:wrap}
+}
+.accessibleLabel{position:absolute;clip-path:inset(50%);white-space:nowrap;width:1px;height:1px;overflow:hidden}
+.dreamWelcome .resumeTable{border:0;border-radius:11px;background:#102139;color:#fff;text-align:center;font:18px/1.25 Bungee,sans-serif;width:100%;padding:11px 10px;margin-bottom:9px}
+.dreamWelcome .resumeTable:hover{background:#193961}
+.dreamWelcome .resumeTable small{display:block;color:#dbeaff;font:400 12px/1.25 Bitter,serif;margin:2px auto 0}
+.dreamWelcome .resumeTable:focus-visible{outline:2px solid #2878ac;outline-offset:2px}
+body:has(#board.lineup) .dreamWelcome .resumeTable+.qsStart{background:transparent;color:#214362;font:700 14px/1 Bitter,serif;padding:5px;box-shadow:none}
+.dreamWelcome .resumeTable+.qsStart span{font-size:15px}
+.lineup .position:has(>button:focus-visible),.lineup .personal .hand button:focus-visible{
+ outline:3px solid #f68c56;outline-offset:2px;border-radius:6px;
+ box-shadow:0 0 0 6px #112744;z-index:4
+}
+.lineup .position>button:focus-visible{outline:0}

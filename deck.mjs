@@ -1,7 +1,7 @@
-import {cardSounds} from './sound.mjs?v=30.2'
+import {cardSounds} from './sound.mjs?v=31.4'
 let context,sounds
-import {cards} from './lineup-cards.mjs?v=30.2'
-import {dreamFace,sword} from './dream-face.mjs?v=30.2'
+import {cards} from './lineup-cards.mjs?v=31.4'
+import {dreamFace,sword} from './dream-face.mjs?v=31.4'
 const byId=id=>document.getElementById(id)
 const deck=byId('deck'),reader=byId('reader')
 const toggle=byId('attacks')

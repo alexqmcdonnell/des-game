@@ -10,6 +10,9 @@ const {execFileSync}=require('node:child_process')
 function capture(cards) {
  // Reuse the validated 300 ppi gallery export, so a changed power or portrait
  // cannot diverge between the standalone PNGs and the full deck.
+ if(process.env.EXPORTED_CARDS){
+  return cards.map(c=>'data:image/png;base64,'+fs.readFileSync(path.join(process.env.EXPORTED_CARDS,c.name+'.png'),'base64'))
+ }
  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'des-proof-'))
  try {
   const url=new URL('/cards.html',process.env.GAME_URL||'http://localhost:4173/')

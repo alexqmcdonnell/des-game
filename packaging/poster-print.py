@@ -40,10 +40,9 @@ EDITIONS = {
     'premiere': (
         '#06152c', '#71edff', '#ff4145', '#fff6de',
         (3, 12, 11, 7),
-        ('Des is a man of many talents.',
-         'But what is the most optimal combination of his skills?',
-         'DJ, diagnose, and defend your way to Des domination.',
-         'Minutes to learn, a lifetime to optimize.')),
+        ('DJ, diagnose, and defend',
+         'your way to total',
+         'Des optimization.')),
     'heist': (
         '#111928', '#fff1cf', '#f23927', '#fff1cf',
         ('Contractor', 'Defender', 'Bartender'),

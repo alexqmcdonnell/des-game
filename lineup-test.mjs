@@ -1,8 +1,8 @@
 // node lineup-test.mjs [games per table] [optional 2–6 comma-separated styles]
 import assert from 'node:assert/strict'
-import {create,play,view} from './lineup.mjs?v=30'
-import {cards,score,getCard,unwrap,baseId,stackSize,bonuses,blockSpots,layout,isProtected} from './lineup-cards.mjs?v=30'
-import {bot,speech} from './lineup-ai.mjs?v=30'
+import {create,play,view} from './lineup.mjs?v=31.4'
+import {cards,score,getCard,unwrap,baseId,stackSize,bonuses,blockSpots,layout,isProtected} from './lineup-cards.mjs?v=31.4'
+import {bot,speech} from './lineup-ai.mjs?v=31.4'
 
 const n=Number(process.argv[2]||1152)
 assert(Number.isSafeInteger(n)&&n>0)
@@ -31,7 +31,7 @@ const pct=a=>a.map(x=>fmt(x,100))
 const mean=a=>a.map(x=>fmt(x))
 const copies=cards.map(c=>c.count)
 assert.equal(copies.length,16)
-assert.deepEqual(copies,[3,3,3,5,4,7,5,5,6,4,5,4,2,8,4,4])
+assert.deepEqual(copies,[3,4,3,5,4,7,5,5,6,4,5,4,1,8,4,4])
 assert.deepEqual(cards.map(c=>c.stars),[1,2,1,2,1,0,0,1,3,3,2,2,1,2,2,1])
 assert.equal(sum(copies),72)
 assert(copies.every(n=>Number.isInteger(n)&&n>0))

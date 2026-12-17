@@ -1,14 +1,28 @@
+import {cards} from './lineup-cards.mjs?v=31.4'
 const byId=id=>document.getElementById(id)
 const scene=byId('scene'),box=byId('box'),shadow=byId('shadow'),status=byId('status')
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
-const manifest=new URL('./design/boxes/manifest.json',import.meta.url)
-const asset=path=>new URL(path,manifest).href
-const featured=['premiere','feature','passport','marquee']
+const manifest=new URL('./design/boxes/manifest.json?v=31.4',import.meta.url)
+const asset=path=>new URL(path+'?v=31.4',manifest).href
+const featured=['premiere','shortstack','headliner','finishline','spotlight','overtime','grandstand']
 const views={angle:[-12,29],front:[0,0],back:[0,180],left:[0,90],right:[0,-90],top:[-90,0],bottom:[90,180]}
 const sides=[...document.querySelectorAll('[data-side]')]
 const normals={front:[0,0,1],back:[0,0,-1],left:[-1,0,0],right:[1,0,0],top:[0,-1,0],bottom:[0,1,0]}
 const clamp=(x,min,max)=>Math.min(max,Math.max(min,x))
 const path=new URL(location.href)
+// Retired cover bookmarks may outlive both the manifest and the artwork.
+// Resolve them before loading the gallery so a failed fetch cannot leave a stale link.
+if(path.searchParams.has('box')&&!featured.includes(path.searchParams.get('box'))){
+ path.searchParams.set('box','premiere')
+ path.searchParams.delete('side')
+ history.replaceState(null,'',path)
+}
+const compare=path.searchParams.get('compare')==='1'
+if(compare){
+ document.querySelector('main').classList.add('comparing')
+ byId('compare').hidden=false
+ document.title='Compare covers · Des of All Trades'
+}
 let selected=Object.hasOwn(views,path.searchParams.get('side'))?path.searchParams.get('side'):'angle'
 let [pitch,yaw]=views[selected]
 let zoom=1,dx=0,dy=0,w=0,h=0,d=0,pan=false,spin=false
@@ -53,8 +67,8 @@ function paint(){
 function size(){
  const b=boxes[index]
  if(!b||!faces.length)return
- const narrow=innerWidth<=800
- h=Math.min(scene.clientHeight-(narrow?203:279),scene.clientWidth*1.04,680)
+ const controls=parseFloat(getComputedStyle(scene).getPropertyValue('--controls-room'))
+ h=Math.min(scene.clientHeight-controls,scene.clientWidth*1.04,680)
  w=h*b.width/b.height
  d=h*b.depth/b.height
  scene.style.perspective=(h*3.4)+'px'
@@ -213,7 +227,9 @@ async function show(i){
  status.hidden=true
  notice=setTimeout(()=>{status.hidden=false;status.textContent='Loading '+b.name+'…'},250)
  byId('name').textContent=b.name
- byId('number').textContent='Box '+String(i+1).padStart(2,'0')+' / '+boxes.length+(b.id==='premiere'?'  ·  Official cover':featured.includes(b.id)?'  ·  New edition':'')
+ byId('number').textContent='Box '+String(i+1).padStart(2,'0')+' / '+boxes.length+(b.id==='premiere'?'  ·  Official cover':'  ·  New edition')
+ byId('printWrap').href='design/lineup/'+(b.id==='premiere'?'printvie-72':'wraps/'+b.id)+'.pdf?v=31.4'
+ byId('printWrap').setAttribute('aria-label','Print '+b.name+' box (PDF)')
  byId('download').href=asset(b.glb)
  byId('download').download=b.id+'.glb'
  byId('download').setAttribute('aria-label','Download '+b.name+' 3D model (GLB)')
@@ -259,38 +275,66 @@ byId('share').onclick=async()=>{
   sharing=setTimeout(()=>label.textContent='Copy link',1600)
  }catch{window.prompt('Copy this edition link',path.href)}
 }
+function compareCovers(){
+ const container=byId('covers')
+ for(const b of boxes){
+  const cast=b.cast
+  const card=document.createElement('a')
+  card.href='boxes.html?box='+encodeURIComponent(b.id)
+  card.className='cover'
+  const img=new Image()
+  img.alt=''
+  img.src=asset(b.front)
+  const title=document.createElement('h2')
+  title.textContent=b.name
+  const names=document.createElement('ul')
+  for(const id of cast){
+   const item=document.createElement('li')
+   item.textContent=cards[id].name.replace(/ Des$/,'')
+   names.append(item)
+  }
+  const open=document.createElement('div')
+  open.className='openBox'
+  open.append(document.querySelector('[data-side=angle] svg').cloneNode(true),'View in 3D')
+  card.append(img,title,names,open)
+  container.append(card)
+ }
+ byId('coverStatus').hidden=true
+}
 try{
  const result=await fetch(manifest,{cache:'no-cache'})
  if(!result.ok)throw Error()
  const list=await result.json()
- const priority=b=>featured.includes(b.id)?featured.indexOf(b.id):featured.length
- boxes=list.sort((a,b)=>priority(a)-priority(b))
+ // A stale manifest can contain removed models. Only show the current seven.
+ boxes=featured.map(id=>list.find(b=>b.id===id)).filter(Boolean)
  if(!boxes.length)throw Error()
- boxes.forEach((b,i)=>{
-  const button=document.createElement('button'),img=new Image()
-  button.className='sample'
-  button.dataset.id=b.id
-  button.title=b.name
-  button.setAttribute('aria-label',b.name)
-  img.alt=''
-  img.src=asset(b.thumb||b.front)
-  button.append(img)
-  if(featured.includes(b.id)){
+ if(compare)compareCovers()
+ else{
+  boxes.forEach((b,i)=>{
+   const button=document.createElement('button'),img=new Image()
+   button.className='sample'
+   button.dataset.id=b.id
+   button.title=b.name
+   button.setAttribute('aria-label',b.name)
+   img.alt=''
+   img.src=asset(b.thumb||b.front)
+   button.append(img)
    const caption=document.createElement('span')
    caption.textContent=b.name
    button.append(caption)
-  }
-  button.onclick=()=>{
-   show(i)
-   if(innerWidth<=800&&scene.getBoundingClientRect().top< -60)scene.scrollIntoView({behavior:reduced.matches?"instant":"smooth",block:"start"})
-  }
-  byId(featured.includes(b.id)?'featured':'more').append(button)
- })
- const i=boxes.findIndex(b=>b.id===path.searchParams.get('box'))
- index=Math.max(0,i)
- setSelected(selected)
- await show(index)
+   button.onclick=()=>{
+    show(i)
+    if(innerWidth<=800&&scene.getBoundingClientRect().top< -60)scene.scrollIntoView({behavior:reduced.matches?"instant":"smooth",block:"start"})
+   }
+   byId('featured').append(button)
+  })
+  const i=boxes.findIndex(b=>b.id===path.searchParams.get('box'))
+  index=Math.max(0,i)
+  setSelected(selected)
+  await show(index)
+ }
 }catch{
- status.hidden=false
- status.textContent='Couldn’t open the gallery. Reload to try again.'
+ const message=compare?byId('coverStatus'):status
+ message.hidden=false
+ message.textContent='Couldn’t open the gallery. Reload to try again.'
 }

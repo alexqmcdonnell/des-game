@@ -1,9 +1,9 @@
 // All card lettering, emblems and frames stay separate from the art.
-import {icon} from './icons.mjs?v=30.2'
-import {baseId} from './lineup-cards.mjs?v=30.2'
+import {icon} from './icons.mjs?v=31.4'
+import {baseId} from './lineup-cards.mjs?v=31.4'
 export function dreamArt(id){
  const art=baseId(id),path='dream/'+art+'.webp'
- return window.artURL?.(path)??path+(art===11?'?v=27':'?v=24')
+ return window.artURL?.(path)??path+'?v=31.4'
 }
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 // A single vector mark survives printing and does not depend on emoji fonts.
@@ -12,7 +12,8 @@ export function ruleHTML(c){
  const text=esc(c.condition).replace(/ (\([^()]+\))$/, ' <small>$1</small>')
  if(c.attack){
   const [normal,attack]=text.split('Attack: ')
-  return (normal?normal+'<br>':'')+'<strong class="attackTerm">'+sword+'Attack:</strong> '+attack
+  const lead=normal.endsWith('Then ')?normal.slice(0,-5).trimEnd()+'<br>Then ':normal
+  return lead+'<strong class="attackTerm">'+sword+'Attack:</strong> '+attack
  }
  if(c.timing==='guard')return text.replace(/\b(attacked|attacks)\b/g,'<em class="attackRef">'+sword+'$1</em>')
  return text

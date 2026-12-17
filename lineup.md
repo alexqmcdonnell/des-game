@@ -1,12 +1,10 @@
 # Des of All Trades
 
-Des is a man of many talents. But what is the most optimal combination of his skills?
+DJ, diagnose, and defend your way to total Des optimization.
 
-DJ, diagnose, and defend your way to Des domination. Minutes to learn, a lifetime to optimize.
+[Play v31 · Unlimited hand](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=31.4) · [Six-card hand trial](https://alexqmcdonnell.github.io/des-game/?game=lineup&limit=6&ui=31.4) · 2–6 players · [Live card gallery](https://alexqmcdonnell.github.io/des-game/cards.html?ui=31.4) · [Print cards](design/lineup/cards.pdf) · [Scorepad](design/lineup/scorepad.pdf) · [Matchup guide](LINEUP-MATRIX.md)
 
-[Play v30 · Unlimited hand](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=30) · [Six-card hand trial](https://alexqmcdonnell.github.io/des-game/?game=lineup&limit=6&ui=30) · 2–6 players · [Live card gallery](https://alexqmcdonnell.github.io/des-game/cards.html?ui=30) · [Print cards](design/lineup/cards.pdf) · [Scorepad](design/lineup/scorepad.pdf) · [Matchup guide](LINEUP-MATRIX.md)
-
-**Des of All Trades** is the working title. [Compare the cover illustrations and 16 alternate names](https://alexqmcdonnell.github.io/des-game/packaging.html?ui=30).
+[Spin the seven boxes](https://alexqmcdonnell.github.io/des-game/boxes.html?compare=1&ui=31.4) · [Compare card backs](https://alexqmcdonnell.github.io/des-game/backs.html) · [Full print book](design/lineup/print-all.pdf)
 
 ## Read aloud
 
@@ -16,7 +14,7 @@ DJ, diagnose, and defend your way to Des domination. Minutes to learn, a lifetim
 
 Print the [full 72-card deck](design/lineup/cards.pdf) **once** on eight US Letter sheets at actual size. Each card trims to 2½ × 3½ inches. The 4 × 4 contact sheet shows one of each design for reference. It does not have enough copies to play.
 
-For single-sided printing, use opaque sleeves. For double-sided printing, select **one** [card back](design/lineup/backs.pdf) and print that same page on the reverse of all eight sheets. Also bring a pencil and a [scorepad](design/lineup/scorepad.pdf).
+For single-sided printing, use opaque sleeves. For double-sided printing, print the same [Lattice back](design/lineup/home-backs.pdf) on the reverse of all eight sheets. Also bring a pencil and a [scorepad](design/lineup/scorepad.pdf).
 
 1. Choose the first player and **shuffle all 72 cards together once**.
 2. Starting with the first player, deal one card face down at a time clockwise until everyone has three. Duplicates are fine.
@@ -60,7 +58,7 @@ There’s no automatic draw at the end of a turn. Disney’s FastPass draw is pa
 
 ### Six-card hand trial
 
-Compare [unlimited hands](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=30) with the [six-card trial](https://alexqmcdonnell.github.io/des-game/?game=lineup&limit=6&ui=30). Use the same deck, deal and turn order. The trial changes only what you keep between turns.
+Compare [unlimited hands](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=31.4) with the [six-card trial](https://alexqmcdonnell.github.io/des-game/?game=lineup&limit=6&ui=31.4). Use the same deck, deal and turn order. The trial changes only what you keep between turns.
 
 If the game continues after a regular turn, check hands after all powers resolve. Start with the active player and go clockwise. Anyone holding more than six chooses cards to discard face up, one at a time, until they have six. Discarding never triggers a power. A player who won a Rally on someone else’s turn may also have to discard.
 
@@ -121,7 +119,7 @@ One Ref can double several eligible Deses. Two Captains in the same column can e
 | --- | ---: | ---: | --- | --- |
 | Doctor | 3 | 1 | Resuscitate | Add any card from the Discard pile to your hand or team. |
 | Costco | 3 | 1 | Buy in Bulk | Draw 2 cards. |
-| DJ | 3 | 2 | Remix | Rearrange your team. 🗡️ **Attack** Swap 1 card in your hand for 1 Des on a rival’s team. |
+| DJ | 4 | 2 | Remix | Rearrange your team however you wish. Then 🗡️ **Attack:** Swap 1 card in your hand for 1 on a rival's team. |
 | Disney | 5 | 2 | FastPass | Play another Des, then draw 1 card. |
 
 **Resuscitate.** Take one discard, even the teammate you just replaced. Choose your hand or an empty spot on your team. A direct placement scores normally without using the play power. A Chef placed this way starts alone. Defender protects adjacent teammates immediately. If there are no discards, Doctor gives you nothing.
@@ -143,7 +141,7 @@ For example, start with four cards after your opening draw. Play Disney, Disney 
 | Skipper | 5 | 2 | Takeout | 🗡️ **Attack** Discard 1 Des from a rival’s team. |
 | Bartender | 4 | 2 | On the House | 🗡️ **Attack** Send 1 rival card to Discard. Replace it with a card from your hand. |
 | Pickle | 6 | 3 | Rally | 🗡️ **Attack** Challenge a rival to rock paper scissors. Winner takes 1 card from loser’s team and adds to their hand. |
-| Spreadsheet | 2 | 1 | Audit | Guess each rival’s hand size. For each hit, take 1 Des from their team into your hand. (Cannot be blocked.) |
+| Spreadsheet | 1 | 1 | Audit | Guess each rival’s hand size. For each hit, take 1 Des from their team into your hand. (Cannot be blocked.) |
 | Defender | 7 | 0 | Maximum Security | When attacked, play into an empty slot to block. Adjacent teammates are safe from attacks. |
 
 **Dinner.** Ask someone with at least one card in hand. Name the Des you want. Unless they block, you get one card even if you guessed wrong.
@@ -189,8 +187,11 @@ Otherwise discard the target and place the gift in the same spot. The rival take
 
 ## Trying the digital table
 
-The [v30 gallery](https://alexqmcdonnell.github.io/des-game/cards.html?ui=30) shows all 16 Deses at card, hand and board sizes. Tap a card to read its power and copy count. Bungee sets names and star values. Bitter Bold identifies each power, with regular Bitter for its instructions. It also works as a reference during a physical game.
+You can resume a game in the same browser for up to seven days. The game saves confirmed choices. If you close the page partway through a move, you may need to choose the target or confirm a swap again. Starting a new game replaces that save. Private browsing or disabled storage can prevent saving.
 
-In [the game](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=30), tap a card and a highlighted spot or drag the card there. Choose your move from the visible cards, just as you would at the table. Physical scoring hides totals until the end. Switch to live scoring to see score changes after you commit and tap a team score to check the arithmetic. Follow card movements and listen for play and draw cues, or mute them with **Sound**.
+
+The [v31 gallery](https://alexqmcdonnell.github.io/des-game/cards.html?ui=31.4) shows all 16 Deses at card, hand and board sizes. Tap a card to read its power and copy count. Bungee sets names and star values. Bitter Bold identifies each power, with regular Bitter for its instructions. It also works as a reference during a physical game.
+
+In [the game](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=31.4), tap a card and a highlighted spot or drag the card there. Choose your move from the visible cards, just as you would at the table. Physical scoring hides totals until the end. Switch to live scoring to see score changes after you commit and tap a team score to check the arithmetic. Follow card movements and listen for play and draw cues, or mute them with **Sound**.
 
 When your team is full, **Pass** keeps it intact. If you hold only Defenders, pass even with open spots. **Skip extra play** declines FastPass, even if you have an empty spot. Neither choice gives another draw.

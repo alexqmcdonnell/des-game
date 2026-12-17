@@ -6,7 +6,7 @@ import {getCard,pancakeId,stackSize,cards, localScore, score, plus, doubles, isP
 const ids=cards.map(c=>c.id)
 const n=ids.length
 const copies=cards.reduce((total,c)=>total+c.count,0)
-assert(cards.every((c,i)=>c.id===i&&Number.isInteger(c.count)&&c.count>=2))
+assert(cards.every((c,i)=>c.id===i&&Number.isInteger(c.count)&&c.count>=1))
 // Count legal layouts independently of the optimizer. Each reflection fixes
 // single cells or swaps pairs, which must then contain identical cards.
 function fixed(singles,pairs){
@@ -29,10 +29,10 @@ function fixed(singles,pairs){
 const assignments=fixed(6,0)
 const classes=(assignments+fixed(2,2)+2*fixed(0,3))/4
 const name=i=>cards[i].name.replace(/ Des$/,'')
-const tags=['Doc','DJ','Cos','Dis','Ref','Def','Joc','Con','Pic','Din','Cur','Bar','Aud','Chf','Cap','Hik']
+const tags=['Doc','DJ','Cos','Dis','Ref','Def','Joc','Con','Pic','Din','Ski','Bar','Aud','Chf','Cap','Hik']
 assert.equal(n,tags.length)
 const table=(head,rows)=>[head,head.map(()=> '---'),...rows].map(row=>'| '+row.join(' | ')+' |').join('\n')
-const matrix=f=>table(['↓ / →',...tags],ids.map(i=>[tags[i],...ids.map(j=>f(i,j))]))
+const matrix=f=>table(['↓ / →',...tags],ids.map(i=>[tags[i],...ids.map(j=>i===j&&cards[i].count===1?'N/A':f(i,j))]))
 const sign=n=>n>0?'+'+n:n<0?'−'+(-n):'0'
 const center=(x,a=null,b=null,c=null)=>[a,x,b,null,c,null]
 const pair=(i,j,v)=>score(v?center(i,null,null,j):center(i,j))-score(center(i))-score(center(j))
@@ -264,11 +264,11 @@ function checkOrders(left,sum=0){
 }
 const orders=checkOrders(pad.map((_,k)=>k))
 assert.equal(orders,720)
-const document=`# Des of All Trades · v30 matchup guide
+const document=`# Des of All Trades · v31 matchup guide
 
-[Unlimited hands](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=30) · [Six-card trial](https://alexqmcdonnell.github.io/des-game/?game=lineup&limit=6&ui=30) · [Rules](lineup.md) · [Scoring engine](lineup-cards.mjs) · [Generate this report](lineup-matrix.mjs)
+[Unlimited hands](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=31) · [Six-card trial](https://alexqmcdonnell.github.io/des-game/?game=lineup&limit=6&ui=31) · [Rules](lineup.md) · [Scoring engine](lineup-cards.mjs) · [Generate this report](lineup-matrix.mjs)
 
-The deck has **${n} types and ${copies} cards**. The pair tables use one card per spot and cover all ${n*n} ordered pairs.
+The deck has **${n} types and ${copies} cards**. The pair tables use one card per spot and cover all ${n*n} ordered pairs. N/A marks the impossible Spreadsheet pair, as the deck contains just one.
 
 ## Which bonuses stack?
 

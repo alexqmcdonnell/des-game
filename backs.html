@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#102139">
+<meta name="description" content="Compare Caps, Roles and Lattice card backs for Des of All Trades. Get the vector art and print sheets.">
+<title>Des of All Trades · Card backs</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="review.css?v=31.2">
+<style>
+main{width:min(1070px,92%);margin:clamp(22px,3.5vw,42px) auto 56px}
+.title,.tools,.modes,.controls,.files,.print{display:flex;align-items:center}
+.title,.print{justify-content:space-between;gap:16px;flex-wrap:wrap}
+main h1{display:block;font-size:clamp(28px,4vw,46px);margin:0;text-shadow:none;letter-spacing:-.025em}
+.title p{margin-top:8px;color:#365370}
+.tools{gap:14px}
+button{font:inherit;color:inherit;padding:0;border:0;background:none;cursor:pointer}
+button:focus-visible{outline:3px solid #008fd0;outline-offset:3px}
+.modes{padding:4px;gap:2px;background:#e1e8ec;border-radius:12px}
+.tools button,.controls button,.files a,.print a{font:700 15px/1.2 system-ui,sans-serif;white-space:nowrap}
+.tools button,.controls button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:0 15px;border-radius:9px}
+.modes button:hover{background:#fff8}
+.modes button[aria-pressed=true]{background:#102139;color:#fff}
+button.rotate,.controls button{min-height:46px;border:1px solid #b3c2ce;background:#fff}
+button.rotate:hover,.controls button:hover{background:#fff1e4}
+button.rotate[aria-pressed=true]{background:#ffbc99;border-color:#ffbc99}
+button svg,.files svg,.print svg{width:19px;height:19px}
+#designs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,2vw,24px);margin:28px auto;text-align:center}
+article h2{font-size:clamp(16px,2.1vw,25px);margin:18px 0 8px;line-height:1.1}
+article h2 svg{display:inline-block;background:#ffbc99;color:#102139;border-radius:50%;width:.97em;height:.97em;vertical-align:top;margin-left:.2em}
+article{display:block;grid-row:auto;min-width:0}
+.preview{display:grid;place-items:center;width:100%;background:#e7edf0;padding:clamp(12px,2vw,25px);border-radius:17px;cursor:zoom-in;overflow:hidden}
+.art{display:block;width:100%;height:auto;aspect-ratio:5/7;border-radius:5.4% / 3.86%;box-shadow:0 2px 1px #071b3138,0 7px 13px -3px #0b203b42}
+.turned .art{transform:rotate(180deg)}
+#designs[data-size=print] .preview{padding-inline:10px}
+#designs[data-size=print] .art{width:2.5in}
+#designs[data-size=thumb]{max-width:800px}
+#designs[data-size=thumb] .art{width:50px;box-shadow:0 2px 4px #0b203b33}
+#designs[data-size=thumb] .preview{padding-block:24px}
+.files{justify-content:center;gap:clamp(10px,1.4vw,19px);color:var(--sea)}
+.files a,.print a{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:44px}
+.files a:hover,.print a:hover{text-decoration:underline;text-underline-offset:4px}
+.print{border-top:1px solid var(--rule);padding-top:24px}
+.print h2{font-size:22px}
+.print p{max-width:670px;margin-top:8px;text-wrap:pretty}
+.print a{padding:12px 18px;border-radius:10px;background:#ffbc99;gap:10px}
+dialog{width:max-content;border:0;padding:0;background:none;max-width:96vw;max-height:98dvh;overflow:visible}
+dialog::backdrop{background:#08162ce8}
+dialog .art{width:min(88vw,calc((96dvh - 74px)*.71428),640px);margin:auto;cursor:zoom-out}
+.controls{justify-content:center;gap:10px;margin-top:14px}
+@media(prefers-reduced-motion:no-preference){
+ .art{transition:transform .34s cubic-bezier(.3,.05,.2,1)}
+ .preview{transition:background .17s}
+}
+@media(hover:hover){.preview:hover{background:#d0e7f4}}
+@media(max-width:940px){
+ .preview{padding:10px}
+ .tools{gap:8px}
+ .tools button{font-size:14px;padding:0 11px}
+ #designs[data-size=print]{grid-template-columns:1fr;max-width:278px;gap:24px}
+ #designs[data-size=print] .preview{padding:16px 0}
+}
+@media(max-width:760px){
+ .title{gap:18px}
+ .title p{font-size:15px}
+ #designs{margin:22px auto}
+ .files{gap:0;flex-direction:column}
+ .files a{width:100%;font-size:14px}
+ .files a+a{border-top:1px solid #153d6422}
+ .files svg{width:16px}
+ .mast nav{gap:12px}
+}
+@media(max-width:540px){
+ .mast nav{gap:10px}
+ .mast nav a{font-size:12px}
+ .mast nav .playLink{padding:10px}
+ .mast .brand svg{display:none}
+ .tools{justify-content:space-between;width:100%;gap:5px}
+ .tools button{font-size:clamp(12px,3.3vw,14px);padding:0 2vw}
+ .tools .rotate{padding:0 10px}
+ .rotate span{display:none}
+ .preview{padding:0;border-radius:5.4% / 3.86%;background:none;box-shadow:0 3px 6px #0b203b2b}
+ #designs:not([data-size=compare]) .preview{background:#e7edf0;border-radius:10px;box-shadow:none}
+ article h2{margin:15px 0 8px}
+ .print{font-size:15px}
+}
+@media(max-width:355px){
+ .mast nav{gap:7px}
+ .mast nav .playLink{padding-inline:7px}
+ .mast .brand b{font-size:9px}
+ .tools button{font-size:12px;padding:0 5px}
+ article h2{font-size:14px}
+}
+</style>
+</head>
+<body>
+<svg class="symbols" aria-hidden="true" width="0" height="0" fill="none" stroke="currentColor">
+ <symbol id="turn" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+<header>
+  <div class="mast">
+    <a class="brand" href="./">
+      <svg viewBox="0 0 48 48" width="40" height="40" aria-hidden="true" fill="none" stroke-width="3">
+        <rect x="6" y="10" width="23" height="32" rx="3" transform="rotate(-17 17 26)" fill="#ffbc99" stroke="#ffbc99"/>
+        <g transform="rotate(9 30 23)"><rect x="17" y="5" width="25" height="36" rx="4" fill="#102139" stroke="#102139" stroke-width="7"/>
+        <rect x="17" y="5" width="25" height="36" rx="4" stroke="#fffbef"/>
+        <path d="M24 16h6q5 0 5 5v4q0 5-5 5h-6z" stroke="#fffbef" stroke-width="4"/></g>
+      </svg>
+      <span>Des <b>of All Trades</b></span>
+    </a>
+    <nav aria-label="Game"><a href="cards.html">Cards</a><a href="boxes.html?compare=1">Boxes</a><a href="review.html">Review</a><a class="playLink" href="./">Play</a></nav>
+  </div>
+</header>
+<main>
+ <div class="title">
+  <div>
+   <h1>Card backs</h1>
+   <p id="hint" aria-live="polite">Select a design to enlarge it. Lattice is the printed back.</p>
+  </div>
+  <div class="tools">
+   <div class="modes" role="group" aria-label="Preview size">
+    <button data-size="compare" aria-pressed="true">Compare</button>
+    <button data-size="print" aria-pressed="false">Print size</button>
+    <button data-size="thumb" aria-pressed="false">Thumbnail</button>
+   </div>
+   <button class="rotate" aria-label="Rotate all designs 180 degrees" aria-pressed="false"><svg aria-hidden="true"><use href="#turn"/></svg><span>Rotate</span> 180°</button>
+  </div>
+ </div>
+ <section id="designs" data-size="compare" aria-label="Card back designs">
+  <article>
+   <button class="preview" aria-label="Enlarge Caps"><img class="art" src="design/backs/caps.svg" alt="Sixteen pairs of glasses, each with a different hat and role symbol." width="500" height="700"></button>
+   <h2>Caps</h2>
+   <div class="files">
+    <a href="design/backs/caps.svg" download="caps.svg" aria-label="Download Caps SVG"><svg aria-hidden="true"><use href="#download"/></svg>SVG</a>
+    <a href="design/backs/caps-letter.pdf" aria-label="Caps on US Letter, PDF">Letter</a>
+    <a href="design/lineup/backs.pdf#page=1" aria-label="Caps at trim size, PDF page 1">Trim</a>
+   </div>
+  </article>
+  <article>
+   <button class="preview" aria-label="Enlarge Roles"><img class="art" src="design/backs/roles.svg" alt="A four-by-four grid of ivory and cyan power icons with coral stars." width="500" height="700"></button>
+   <h2>Roles</h2>
+   <div class="files">
+    <a href="design/backs/roles.svg" download="roles.svg" aria-label="Download Roles SVG"><svg aria-hidden="true"><use href="#download"/></svg>SVG</a>
+    <a href="design/backs/roles-letter.pdf" aria-label="Roles on US Letter, PDF">Letter</a>
+    <a href="design/lineup/backs.pdf#page=2" aria-label="Roles at trim size, PDF page 2">Trim</a>
+   </div>
+  </article>
+  <article>
+   <button class="preview" aria-label="Enlarge Lattice"><img class="art" src="design/backs/lattice.svg" alt="Role symbols woven into a repeating lattice with a decorative border." width="500" height="700"></button>
+   <h2>Lattice<svg role="img" aria-label="Print edition" viewBox="0 0 24 24"><path d="m6 12 4 4 8-8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></h2>
+   <div class="files">
+    <a href="design/backs/lattice.svg" download="lattice.svg" aria-label="Download Lattice SVG"><svg aria-hidden="true"><use href="#download"/></svg>SVG</a>
+    <a href="design/backs/lattice-letter.pdf" aria-label="Lattice on US Letter, PDF">Letter</a>
+    <a href="design/lineup/backs.pdf#page=3" aria-label="Lattice at trim size, PDF page 3">Trim</a>
+   </div>
+  </article>
+ </section>
+ <section class="print">
+  <div>
+   <h2>Print a sample</h2>
+   <p>Use the Letter PDF to print nine backs on one sheet at 100% scale. The trim PDF has one design per page at 2½ × 3½ inches.</p>
+  </div>
+  <a href="design/lineup/backs.pdf">All three at trim size <small>PDF</small></a>
+ </section>
+</main>
+<dialog aria-label="Enlarged card back">
+ <img class="art" width="500" height="700" alt="">
+ <div class="controls">
+  <button class="rotate" aria-label="Rotate all designs 180 degrees" aria-pressed="false"><svg aria-hidden="true"><use href="#turn"/></svg> Rotate 180°</button>
+  <button id="close">Close</button>
+ </div>
+</dialog>
+<script>
+const designs=document.querySelector('#designs'),hint=document.querySelector('#hint')
+const tips={compare:hint.textContent,print:'2½ × 3½ inches on paper. Screen size varies.',thumb:'50 × 70 pixels. Select a design to enlarge it.'}
+for(const button of document.querySelectorAll('.modes button')){
+ button.onclick=()=>{
+  designs.dataset.size=button.dataset.size
+  hint.textContent=tips[button.dataset.size]
+  for(const option of document.querySelectorAll('.modes button'))option.setAttribute('aria-pressed',option===button)
+ }
+}
+const rotate=document.querySelectorAll('.rotate')
+for(const button of rotate)button.onclick=()=>{
+ const turned=document.body.classList.toggle('turned')
+ for(const control of rotate)control.setAttribute('aria-pressed',turned)
+}
+const dialog=document.querySelector('dialog'),large=dialog.querySelector('img')
+for(const button of document.querySelectorAll('.preview'))button.onclick=()=>{
+ const img=button.querySelector('img')
+ large.src=img.src
+ large.alt=img.alt
+ dialog.setAttribute('aria-label',button.nextElementSibling.textContent+' card back')
+ dialog.showModal()
+}
+dialog.onclick=e=>{if(e.target===dialog||e.target===large||e.target.id==='close')dialog.close()}
+</script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-import {dreamFace,dreamArt} from './dream-face.mjs?v=30.2'
+import {dreamFace,dreamArt} from './dream-face.mjs?v=31.4'
 
 // The fan holds physical copies. Recovery options identify a role, while
 // inspection options identify an exact hand index. Keep those indices intact.
@@ -9,7 +9,14 @@ export function browseCards({p,trash,cards,who,modal,open,sound,initial=0,rememb
  const n=entries.length
  if(!n)return open('Discard pile','<p>No discards yet.</p>')
  const title=fromPile?'Discard pile':ask?'Ask '+who(p.j)+' for a Des':who(p.j)+'’s hand'
- const hint=!p?'Most recent discard first':ask?'Choose a name. If they don’t have it, they choose what to give you.':p.type==='inspect'?'Home Inspection · Take one into your hand':'Resuscitate · Choose one discard to recover'
+ const hint=!p?'Most recent discard first.':ask?'Ask by name. If it’s missing, '+who(p.j)+' chooses what to give you.':
+  p.type==='inspect'?'See the whole hand. Take one card for yourself.':
+  'Choose a discard, then add it to your hand or an empty spot.'
+ // Jump directly to a name without rearranging the physical pile. Duplicates
+ // still point to separate positions, even when recovery uses the same action.
+ const jump=n>5?'<select class="fanJump" aria-label="Find a card by name"><option value="">Find card</option>'+
+  entries.map(({card},index)=>({name:card.name,index})).sort((a,b)=>a.name.localeCompare(b.name)).map(({name,index})=>
+   '<option value="'+index+'">'+name+(ask?'':' · '+(index+1))+'</option>').join('')+'</select>':''
  const arrow='<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>'
  open(title,`<div class="fanHint">${hint}</div>
   <div class="cardFan" role="group" aria-label="${title}">
@@ -20,9 +27,15 @@ export function browseCards({p,trash,cards,who,modal,open,sound,initial=0,rememb
    <div class="fanStrip">${entries.map(({card},i)=>`<button data-index="${i}" aria-label="View ${card.name}, ${i+1} of ${n}"><img draggable="false" src="${dreamArt(card.id)}" alt=""></button>`).join('')}</div>
    <button class="fanNext" aria-label="Next card">${arrow}</button>
    </div>`:''}
-  <div class="fanFoot"><span aria-live="polite"></span>${p?'<button class="fanConfirm"></button>':''}</div>`,p?'act':'info')
+  <div class="fanFoot">${jump}<span aria-live="polite" aria-atomic="true"></span>${p?'<button class="fanConfirm"></button>':''}</div>`,p?'act':'info')
  const fan=modal.querySelector('.cardFan'),faces=[...fan.children]
  const strip=modal.querySelector('.fanStrip'),confirm=modal.querySelector('.fanConfirm')
+ const jumpList=modal.querySelector('.fanJump')
+ if(jumpList)jumpList.onchange=()=>{
+  if(jumpList.value==='')return
+  select(Number(jumpList.value))
+  jumpList.value=''
+ }
  let at=initial
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
  function select(index,animate=true){
@@ -40,15 +53,24 @@ export function browseCards({p,trash,cards,who,modal,open,sound,initial=0,rememb
    face.style.setProperty('--lean',side*Math.min(3,d)*8+'deg')
    face.style.setProperty('--fall',Math.min(3,d)*7+'%')
    face.setAttribute('aria-hidden',String(d!==0))
-   if(strip)strip.children[i].setAttribute('aria-pressed',String(!d))
+   if(strip){
+    strip.children[i].setAttribute('aria-pressed',String(!d))
+    strip.children[i].tabIndex=d?-1:0
+   }
   })
   if(strip){
    const thumb=strip.children[at]
+   if(strip.contains(document.activeElement))thumb.focus({preventScroll:true})
    strip.scrollTo({left:thumb.offsetLeft-(strip.clientWidth-thumb.offsetWidth)/2,behavior:animate&&!reduce?'smooth':'instant'})
    modal.querySelector('.fanPrev').disabled=!at
    modal.querySelector('.fanNext').disabled=at===n-1
   }
-  modal.querySelector('.fanFoot span').textContent=n===1?'Only card':(at+1)+' of '+n
+  const status=modal.querySelector('.fanFoot span')
+  status.textContent=n===1?'Only card':(at+1)+' of '+n
+  const description=document.createElement('span')
+  description.className='fanReadout'
+  description.textContent='. '+card.name+'. '+card.power+'. '+card.condition
+  status.append(description)
   if(confirm){
    confirm.dataset.action=action
    confirm.textContent=(ask?'Ask for ':fromPile?'Recover ':'Take ')+card.name
@@ -65,7 +87,7 @@ export function browseCards({p,trash,cards,who,modal,open,sound,initial=0,rememb
   modal.querySelector('.fanNext').onclick=()=>select(at+1)
  }
  modal.onkeydown=e=>{
-  if(!fan.isConnected)return
+  if(!fan.isConnected||e.target===jumpList||e.ctrlKey||e.altKey||e.metaKey)return
   const next={ArrowLeft:at-1,ArrowRight:at+1,Home:0,End:n-1}[e.key]
   if(Number.isInteger(next)){e.preventDefault();select(next)}
  }

@@ -1,64 +1,3 @@
-/* Compact Dream Team choices. The table cue above supplies the question. */
-.rallyChoice,#guessForm.auditChoice {
-  --spruce:#08695e;
-  --navy:#132b3b;
-  color:var(--navy);
-  line-height:1.25;
-  min-width:0;
-  width:min(100%,540px);
-}
-:is(.rallyChoice,.auditChoice) svg{display:block;flex:none;width:27px;height:27px;color:var(--spruce)}
-:is(.rallyChoice,.auditChoice) small{display:block;font-size:12px;font-weight:450;color:#425d60}
-:is(.rallyChoice,.auditChoice) b{font-size:15px;font-weight:670}
-.rallyPoints,.rallyPoints>span,.winDots,.rallyThrows button,.auditProgress,.auditControls,.auditNumber {
-  display:flex;align-items:center;justify-content:center;gap:8px
-}
-.rallyPoints{justify-content:space-between;padding:2px 6px 7px;font-size:13px;font-weight:650}
-.rallyPoints>span:last-child{flex-direction:row-reverse}
-.winDots{gap:4px}
-.winDots i{width:11px;height:11px;border:1.5px solid #5a8582;border-radius:50%;background:white}
-.winDots .won{background:var(--spruce);border-color:var(--spruce)}
-.rallyThrows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.rallyThrows button,.auditNumber{background:white;border:1px solid #afcac3;border-radius:10px}
-.rallyThrows button{padding:10px 5px;text-align:left;min-width:0}
-.rallyThrows button:hover,.auditNumber button:hover{box-shadow:none;background:#f1fcf9;border-color:var(--spruce)}
-.rallyThrows button:active,.auditNumber button:active{background:#ccede5}
-#guessForm.auditChoice{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:3px}
-.auditProgress{text-align:left}
-.auditNumber{gap:0}
-.auditNumber button{background:transparent;border:0;padding:0;width:43px;height:44px;display:grid;place-items:center}
-.auditNumber button svg{width:20px;height:20px;stroke-width:2}
-#guessForm.auditChoice input {
-  appearance:textfield;border:0;border-radius:0;border-inline:1px solid #dbe8e6;
-  text-align:center;padding:0;width:48px;height:34px;color:var(--navy);font:650 21px/1 system-ui;
-  font-variant-numeric:tabular-nums
-}
-.auditNumber input::-webkit-inner-spin-button,.auditNumber input::-webkit-outer-spin-button{appearance:none;margin:0}
-.auditControls .action{min-height:46px;padding:8px 13px;font-size:14px;white-space:nowrap}
-@media(max-width:920px){
-  #guessForm.auditChoice{justify-content:center}
-  .auditProgress{flex-basis:100%}
-  .auditProgress svg{width:20px;height:20px}
-  .auditProgress span{display:flex;align-items:baseline;gap:10px}
-  .auditProgress b{font-size:13px}
-}
-@media(max-width:560px){
-  .rallyThrows{gap:5px}
-  .rallyThrows button{flex-direction:column;gap:3px;text-align:center;padding:7px 0}
-  .rallyThrows b{font-size:14px}
-  .rallyThrows small{font-size:11px}
-  .rallyPoints{padding-inline:1px}
-  .auditControls{gap:6px}
-  .auditControls .action{padding-inline:9px}
-}
-@media(max-width:355px){
-  .auditNumber button{width:36px}
-  #guessForm.auditChoice input{width:37px}
-  .auditProgress svg{display:none}
-  .auditProgress span{gap:6px}
-  .auditControls .action{font-size:13px;padding-inline:6px}
-}
-
 /* Full-size face, tactile fan, and a direct jump to any card in the pile. */
 #modal:has(.cardFan){
  --card:min(292px,62vw,max(155px,calc((97dvh - 248px) / 1.4)));
@@ -98,4 +37,142 @@
 }
 @media(prefers-reduced-motion:no-preference){
  .cardFan:not(.sliding) .fanCard{transition:transform .27s cubic-bezier(.23,.74,.23,1),filter .22s,opacity .2s}
+}
+
+/* Interactive decisions occupy one row under the personal mat. */
+.lineup :is(.rallyChoice,.auditChoice,.defendChoice,.tradeChoice,.rivalChoice){
+ --move-ink:#102139;--move-mute:#3c5671;--move-accent:#1a5082;
+ color:var(--move-ink);line-height:1.25;min-width:0;text-align:center;
+ width:min(100%,620px);font:14px/1.25 system-ui,sans-serif
+}
+.lineup :is(.rallyChoice,.auditChoice,.defendChoice,.tradeChoice,.rivalChoice) button{
+ min-height:44px;color:var(--move-ink);background:#fff;border:1px solid #a4b8cd;
+ font-size:14px;line-height:1.25;min-width:0;border-radius:10px;padding:9px 12px
+}
+.lineup :is(.defendChoice,.tradeChoice,.auditChoice,.rallyChoice) svg{
+ display:block;flex:none;width:29px;height:29px;color:var(--move-accent)
+}
+.lineup :is(.rallyChoice,.auditChoice,.defendChoice,.tradeChoice,.rivalChoice) small{
+ display:block;color:var(--move-mute);font-size:12px;font-weight:500;line-height:1.32
+}
+.lineup :is(.rallyChoice,.auditChoice,.defendChoice,.tradeChoice,.rivalChoice) b{font-size:15px;font-weight:700}
+.lineup :is(.rallyChoice,.auditChoice,.defendChoice,.tradeChoice,.rivalChoice) button:not(:disabled):hover{
+ background:#eff7ff;border-color:#20598c;box-shadow:inset 0 0 0 1px #20598c
+}
+.lineup :is(.rallyChoice,.auditChoice,.defendChoice,.tradeChoice,.rivalChoice) button:not(:disabled):active{
+ background:#d1e8fb
+}
+.rallyPoints,.rallyPoints>span,.winDots,.rallyThrows button,.auditProgress,.auditControls,.auditNumber,
+.defendChoice,.defendChoice>div,.tradeChoice,.tradeChoice>div,.rivalChoice>div,.rivalChoice b{
+ display:flex;align-items:center;justify-content:center;gap:8px
+}
+/* The named point counters sit at opposite ends of the throw tray. */
+.rallyPoints{justify-content:space-between;padding:2px 6px 7px;font-size:14px;font-weight:700}
+.rallyPoints>span:last-child{flex-direction:row-reverse}
+.winDots{gap:4px}
+.winDots i{width:12px;height:12px;border:1.5px solid #34678b;border-radius:50%;background:white}
+.winDots .won{background:#175383;border-color:#175383}
+.rallyThrows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rallyThrows button{text-align:left}
+.rallyPoints small{text-wrap:balance}
+/* The same number control supports direct input and one-step taps. */
+#guessForm.auditChoice{align-items:center;justify-content:center;gap:8px 18px;flex-wrap:wrap;padding:2px}
+.auditProgress{align-items:start;flex-direction:column;gap:2px;text-align:left}
+.auditNumber{gap:0;border:1px solid #adc2d4;background:white;border-radius:10px;overflow:hidden}
+.lineup .auditNumber button{background:transparent;border:0;padding:0;width:44px;display:grid;place-items:center}
+.lineup .auditNumber button:disabled{opacity:.3;cursor:default}
+.lineup .auditNumber button svg{width:19px;height:19px;stroke-width:2.3}
+#guessForm.auditChoice input{
+ appearance:textfield;border:0;border-radius:0;border-inline:1px solid #d9e1eb;
+ text-align:center;padding:0;margin:0;width:48px;height:34px;color:var(--move-ink);
+ font:700 21px/1 system-ui;font-variant-numeric:tabular-nums
+}
+#guessForm.auditChoice .auditNumber :focus-visible{outline:2px solid #165b97;outline-offset:-3px}
+.auditNumber input::-webkit-inner-spin-button,.auditNumber input::-webkit-outer-spin-button{appearance:none;margin:0}
+#guessForm.auditChoice .action{background:#173654;color:white;min-height:46px;font-weight:650;white-space:nowrap;border:0}
+#guessForm.auditChoice .action:hover{background:#235481;color:white}
+/* Use the same colors as the opponents' public seats. */
+.rivalChoice>div{flex-wrap:wrap;gap:6px}
+.rivalChoice strong{display:block;margin:0 0 7px;font-size:13px;text-wrap:balance;font-weight:600}
+.lineup .rivalChoice button{padding:7px 8px;flex:1 1 88px;max-width:156px}
+.rivalChoice i{
+ display:grid;place-items:center;border-radius:50%;background:var(--accent);color:white;
+ font:700 11px/1 system-ui;width:20px;height:20px
+}
+.rivalChoice b{gap:5px}
+.rivalChoice small{margin-top:3px}
+/* Defense is chosen on the board. The alternate action spells out the cost. */
+.defendChoice>div,.tradeChoice>div{text-align:left;gap:10px}
+.lineup .defendChoice{display:grid;grid-template-columns:1fr auto 1.2fr;gap:12px}
+.lineup .defendChoice>div{padding:8px;align-self:stretch}
+.lineup .defendChoice>span{color:#53718c;font-weight:600}
+.lineup .defendChoice button{text-wrap:balance}
+.lineup .defendChoice button b{color:#832e1e}
+.lineup .defendChoice button:not(:disabled):hover{background:#fff3eb;box-shadow:none;border-color:#bc5433}
+.lineup :is(.defendChoice,.tradeChoice) small{margin-top:3px}
+.lineup .tradeChoice{gap:4%}
+.lineup .tradeChoice button{font-weight:650}
+.lineup[data-phase=block] .personal .pitch .available .vacant{
+ color:#102139;background:#e6f3ff;border:2px solid #7cbafa;align-content:center;gap:0
+}
+.lineup[data-phase=block] .personal .pitch .available .vacant::after{content:"Block";font:700 11px/1.1 system-ui}
+.lineup[data-phase=block] .personal .pitch .available .vacant:hover{background:#ffd7bb;border-color:#ffc58c}
+.lineup[data-phase=remix] .personal #lockMix{background:#173654;color:white;padding:11px 16px}
+.lineup[data-phase=remix] .personal #lockMix:hover{background:#28577f}
+.lineup[data-phase=remix] .personal #undoMix{background:white;color:#173654;border:1px solid #a6bad0;min-height:44px}
+.lineup[data-phase=remix] .personal .pitch .position.selected button{outline:3px solid #ffbc99;box-shadow:0 0 0 5px #12273e}
+@media(max-width:1000px){
+ .auditProgress{flex-direction:row;align-items:baseline;gap:8px}
+ .auditProgress b{white-space:nowrap}
+}
+@media(max-width:560px){
+ .rallyThrows{gap:5px}
+ .lineup .rallyThrows button{flex-direction:column;gap:3px;text-align:center;padding:7px 0}
+ .rallyPoints{padding-inline:1px;font-size:13px}
+ .rallyPoints>span{gap:4px}
+ .rallyPoints .winDots i{width:10px;height:10px}
+ .lineup :is(.rallyChoice,.auditChoice,.defendChoice,.tradeChoice,.rivalChoice) b{font-size:14px}
+ .lineup .defendChoice{gap:6px;grid-template-columns:1fr auto 1.2fr}
+ .lineup .defendChoice>div{flex-direction:column;gap:3px;text-align:center;padding:6px}
+ .lineup .defendChoice button{padding:7px}
+ .lineup .defendChoice svg{width:23px;height:23px}
+ .lineup .tradeChoice{gap:8px}
+ .lineup .tradeChoice button{padding:8px}
+ .lineup .tradeChoice>div{gap:6px}
+ .lineup .tradeChoice svg{width:21px}
+ .auditControls{gap:7px}
+ .auditProgress small{text-wrap:balance}
+}
+@media(max-width:355px){
+ .lineup .auditNumber button{width:37px}
+ #guessForm.auditChoice input{width:35px}
+ #guessForm.auditChoice .action{padding-inline:8px;font-size:13px}
+ .lineup .rallyChoice small{font-size:11px}
+ .lineup .tradeChoice svg{display:none}
+ .lineup .defendChoice>div{padding:4px}
+ .lineup .defendChoice{gap:4px}
+}
+
+/* Quick access by name in long hands, the discard pile and Dinner's menu. */
+#modal .fanJump{max-width:128px;min-height:44px;border-color:#adbdcc;font:600 14px system-ui;padding:8px;color:#193b60}
+#modal .fanJump:focus-visible{outline:2px solid #245982;outline-offset:2px}
+#modal .fanFoot .fanReadout{position:absolute;inset:auto;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#modal .fanFoot .fanConfirm{min-height:44px}
+#modal .fanNav :is(.fanPrev,.fanNext){width:44px;height:44px}
+#modal .fanStrip button{width:39px;height:55px}
+#modal .fanStrip button:focus-visible{outline-color:#aa3c18}
+@media(max-width:540px){
+ #modal .fanFoot:has(.fanJump){display:grid;grid-template-columns:minmax(105px,128px) auto minmax(0,1fr);gap:8px}
+ #modal .fanFoot .fanJump{width:100%;font-size:13px}
+ #modal .fanFoot .fanConfirm{font-size:14px;padding:8px 7px;text-wrap:balance;overflow-wrap:anywhere}
+ #modal .fanFoot:has(.fanJump):not(:has(.fanConfirm)){display:flex}
+ #modal .fanStrip button{width:36px;height:50px}
+}
+@media(max-width:355px){
+ #modal .fanFoot:has(.fanJump){grid-template-columns:105px auto minmax(0,1fr);gap:6px}
+ #modal .fanFoot .fanConfirm{font-size:13px;padding-inline:4px}
+}
+@media(max-height:620px){
+ #modal:has(.cardFan){--card:min(275px,53vw,max(130px,calc((97dvh - 235px) / 1.4)));padding-block:10px}
+ #modal .fanFoot{margin-top:5px}
 }

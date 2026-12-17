@@ -69,7 +69,7 @@
  .lineup .feed,.lineup .feed:not(:has(.feedEntry)){padding:0;overflow:visible}
  .lineup .feed:not(:has(.feedEntry)){padding:9px 12px;font-size:13px}
  .lineup .feed .feedEntry{--initial:22px;align-items:center;min-height:42px;font-size:13px;padding:7px 10px;gap:8px}
- .lineup .feed .feedEntry:not(:first-child){display:none}
+ .lineup .feed :is(.feedEntry,.auditSlip):not(:first-child){display:none}
  .lineup .feed .feedEntry .playing{width:25px}
  .lineup .feed .feedQuote{background:color-mix(in srgb,var(--seat) 6%,white)}
  .lineup .feed .feedQuote .feedBy,.lineup .feed .feedQuote .feedText{display:inline;background:none;margin:0;padding:0}
