@@ -1,6 +1,6 @@
-import {cards,getCard,baseId,stackSize,pancakeId,unwrap,places,pile,score,localScore,bonuses,seats,names,slots,edges,neighbors,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical} from './lineup-cards.mjs?v=26'
-import {bot,speech} from './lineup-ai.mjs?v=27'
-export {cards,getCard,baseId,stackSize,pancakeId,unwrap,places,pile,score,localScore,bonuses,seats,names,slots,edges,neighbors,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical,bot,speech}
+import {cards,getCard,baseId,stackSize,pancakeId,unwrap,places,pile,score,localScore,bonuses,seats,names,slots,edges,neighbors,isProtected,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical} from './lineup-cards.mjs?v=28'
+import {bot,speech} from './lineup-ai.mjs?v=28'
+export {cards,getCard,baseId,stackSize,pancakeId,unwrap,places,pile,score,localScore,bonuses,seats,names,slots,edges,neighbors,isProtected,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical,bot,speech}
 
 export const meta={
  title:'Des of All Trades',inspiration:'Family card game',
@@ -17,7 +17,7 @@ export const meta={
  'Doctor takes any discard, or draws one if there are none. Costco draws two extra cards. Disney lets you play one more Des immediately, including his power. An extra Disney cannot grant another play. DJ lets you rearrange your team, including empty spots. Finish when you’re happy with the layout.',
  'Contractor privately sees one rival’s hand and takes a card. Dinner asks one rival for a specific Des by name. They give you one copy if they have it. Spreadsheet guesses every rival’s hand size. Reveal the counts together. For each correct guess, steal one Des from that rival’s team into your hand. Skip empty teams.',
  'Skipper discards a rival teammate. For Bartender, choose a rival teammate first, then choose his replacement from your hand. The rival may block after seeing the gift. If unblocked, discard the target and put the gift in his spot. Gifts score normally but never activate a play power. A gifted Disney grants no extra play. Pickle challenges a rival to Rock, Paper, Scissors. Ties replay. The first to two wins chooses one Des from the loser’s team to steal into hand.',
- 'Play Defender from hand to block an attack on your hand or team. Fill any empty spot. If full, replace any teammate except the target. Defender stays for 0 stars, cannot block again and gives no draw. Block before an inspection, after Dinner names a Des, before a Rally or when a team card is targeted. Each Audit target can block separately. Blocked gifts stay in hand. Skip a power with no legal target.',
+ 'Play Defender from hand to block an attack on your hand or team. Fill any empty spot. If full, replace any teammate except the target. Defender stays for 0 stars. While on a team, he protects adjacent teammates from rival targeting, even after a Rally or Audit. Defenders can always be targeted. This protection moves with him and ends when he leaves. It applies even if he joined as a normal play or a gift. Only a new Defender from hand can block another attack. Block before an inspection, after Dinner names a Des, before a Rally or when a team card is targeted. Each Audit target can block separately. Blocked gifts stay in hand. Skip a power with no legal target.',
  'If you draw the last card, finish your turn normally, including play powers. Draw only as many cards as remain. Then go clockwise filling empty spots. Skip full teams. Play just one card into an empty spot. Scoring still applies, but skip stacking, play powers and regular draws. Only if a player needs a card to play, draw one, shuffling the discards into a new deck if needed. If both piles are empty, take a random card from the largest hand.'
  ],guide:cards
 }
@@ -119,7 +119,7 @@ export function* play(g){
   const steal=c===8||c===12,replace=c===11,verb=steal?'Steal':replace?'Replace':'Remove'
   const targets=[]
   for(const j of seats)if(j!==i&&(rival==null||j===rival))rows[j].forEach((id,slot)=>{
-   if(id!=null)targets.push({id,slot,target:j,card:card(id),label:name(id),desc:names[j]})
+   if(id!=null&&!isProtected(rows[j],slot))targets.push({id,slot,target:j,card:card(id),label:name(id),desc:names[j]})
   })
   if(!targets.length){log(i,'had no rival Des to target.');return}
   if(replace&&!hands[i].length){log(i,'had no card left to give.');return}
