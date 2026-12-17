@@ -6,6 +6,29 @@ const path=require('node:path')
 const names=['Alex','Jo','Ren','Dave','Mia','Zoe']
 const code='ABCDEF2345'
 const base='http://127.0.0.1:4180/online.html#'+code
+// Sweep directly between cards, including across seats and duplicate Deses.
+// Only the hovered card may change its outline. Legal attack targets keep theirs.
+async function checkHover(page,phase){
+ const cards=page.locator('.rivals .position .playing:visible')
+ const outlines=()=>cards.evaluateAll(list=>list.map(el=>getComputedStyle(el).outline))
+ await page.mouse.move(1,1)
+ const original=await outlines()
+ assert(original.length>1)
+ for(let i=0;i<original.length;i++){
+  const card=cards.nth(i)
+  const {x,y,width,height}=await card.boundingBox()
+  await page.mouse.move(x+width/2,y+height/2)
+  const selected=await outlines()
+  const changed=selected.flatMap((value,j)=>value===original[j]?[]:[j])
+  const name=await card.locator('.topline span').textContent()
+  assert.equal(await page.locator('.zoom.preview .topline span').textContent(),name)
+  assert.deepEqual(changed,[i],phase+' · '+name+' · hovered '+i+', outlined '+changed)
+ }
+ await page.mouse.move(1,1)
+ assert.equal(await page.locator('.zoom.preview').count(),0)
+ assert.deepEqual(await outlines(),original)
+ console.log(phase,'hovered',original.length,'rival cards')
+}
 ;(async()=>{
  const {table}=await import('../online/engine.mjs')
  const fixtures={}
@@ -59,6 +82,7 @@ const base='http://127.0.0.1:4180/online.html#'+code
     sizes.push(result.hand+'/'+result.spot)
     if(process.env.ARTIFACTS)await page.screenshot({path:path.join(process.env.ARTIFACTS,phase+width+'.jpg')})
    }
+   if(['play','rival','target'].includes(phase))await checkHover(page,phase)
    console.log(phase,sizes.join('  '))
   }
  }finally{await browser.close()}

@@ -219,6 +219,9 @@ body:not(.atLobby) main#board.lineup:has(.mat){
 #board.lineup.pickingTeam .mat .rivals .canChoose *{cursor:pointer}
 #board.lineup.pickingTeam .mat .rivals .canChoose .profile .rivalName:after{content:'→';display:inline-block;color:#cfe4ff}
 #board.lineup .mat .canChoose .position button{pointer-events:auto}
+#board.lineup .mat .rivals .position>.playing.previewSource{
+ outline:2px solid #fffaf1;outline-offset:0;box-shadow:0 0 0 3px #102139
+}
 #board.lineup .mat .targetBrief button{font:600 13px/1.2 system-ui;background:#e5edf6;color:#14263c;border:none;padding:8px}
 #board.lineup.pickingTeam .mat .rivals .seat .rivalMat .formation.public{--gap:clamp(4px,2.5cqw,10px);--w:min(148px,calc((100cqw - 2 * var(--gap) - 6px)/3),calc((100cqh - var(--gap) - 8px)/2.8))}
 #board.lineup.pickingTeam .mat .rivals .seat .rivalMat .hiddenCards{display:none}

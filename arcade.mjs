@@ -53,7 +53,7 @@ function launch(M){
  document.title=meta.title
  $('nav').hidden=online
  root.className='game lineup'
- let g,session,q,pending,timer,state,dealt,speed='Normal',sent=false,refs=[],peek
+ let g,session,q,pending,timer,state,dealt,speed='Normal',sent=false,refs=[],peek,peekSource=null
  let mix=null,swapFrom=null,finalHand=null,finalPair=null,showingIntro=false,cancelReveal,epoch=0
  {
   try{
@@ -1053,12 +1053,14 @@ function launch(M){
  })
  installReading(root,el=>cardHTML(refs[el.dataset.ref]),()=>!!(showingIntro||cancelReveal||modal.open||sent))
  function clearPeek(){
+  peekSource?.classList.remove('previewSource')
+  peekSource=null
   peek?.remove();peek=null
   for(const cell of root.querySelectorAll('.edgeNeighbour'))cell.classList.remove('edgeNeighbour')
  }
- // Point out shared edges on an existing team, even when scores are hidden.
+ // Only your own team shows adjacent teammates when reading a card.
  function edgesOf(el){
-  const cell=el.closest('.formation [data-slot]')
+  const cell=el.closest('.formation.yours [data-slot]')
   if(!cell||root.dataset.phase==='target'||cell.classList.contains('available'))return
   for(const index of M.neighbors[+cell.dataset.slot]){
    const near=cell.parentNode.querySelector('[data-slot="'+index+'"]')
@@ -1067,11 +1069,17 @@ function launch(M){
  }
  document.addEventListener('pointermove',e=>{
   const el=e.target.closest('[data-ref]')
-  if(peek||isDragging()||cancelReveal||!el||e.pointerType==='touch')return
+  if(el===peekSource||e.pointerType==='touch')return
   clearPeek()
-  edgesOf(el)
+  if(!el||isDragging()||cancelReveal)return
+  peekSource=el
+  if(el.closest('.rivals'))el.classList.add('previewSource')
+  else edgesOf(el)
   peek=document.createElement('div');peek.className='zoom preview'
   peek.innerHTML=cardHTML(refs[el.dataset.ref])
+  // Keep the exact face under the pointer visible while the close-up loads.
+  const thumb=el.querySelector('.portrait')
+  if(thumb?.naturalWidth&&!window.artURL)peek.querySelector('.portrait').style.backgroundImage='url("'+thumb.currentSrc+'")'
   const cell=el.closest('[data-slot]')
   if(cell?.querySelector('.protectedCard'))peek.insertAdjacentHTML('beforeend','<div class="peekProtection">Protected except against Audit</div>')
   if(cell&&!(mix&&cell.closest('.yours'))&&showScores()&&!cell.hasAttribute('data-mix')){
@@ -1081,7 +1089,8 @@ function launch(M){
   ;(el.closest('dialog')||document.body).append(peek)
   const rect=el.getBoundingClientRect(),w=peek.offsetWidth
   peek.style.left=Math.max(6,rect.right+w+12<innerWidth?rect.right+8:rect.left-w-8)+'px'
-  peek.style.top=Math.max(6,Math.min(innerHeight-w*1.4-(cell?78:8),rect.top+rect.height/2-w*.7))+'px'
+  const topPad=6+(peek.querySelector('.peekProtection')?.offsetHeight||0)/2
+  peek.style.top=Math.max(topPad,Math.min(innerHeight-w*1.4-(cell?78:8),rect.top+rect.height/2-w*.7))+'px'
  })
  document.addEventListener('keydown',e=>{
   if(!state||sent||document.body.classList.contains('atLobby'))return
@@ -1098,7 +1107,11 @@ function launch(M){
    else if(finalPair||finalHand!=null||mix&&swapFrom!=null)$('#undoMix')?.click()
   }
  })
- for(const event of ['pointerout','click','scroll','keydown'])document.addEventListener(event,clearPeek,true)
+ document.addEventListener('pointerout',e=>{
+  if(peekSource&&!peekSource.contains(e.relatedTarget))clearPeek()
+ },true)
+ for(const event of ['pointercancel','click','scroll','keydown'])document.addEventListener(event,clearPeek,true)
+ window.addEventListener('blur',clearPeek)
  if(online){
   speed='Normal'
   $('#reset').textContent='Table'
