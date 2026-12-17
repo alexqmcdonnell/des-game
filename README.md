@@ -14,7 +14,7 @@ Give Jockey three neighbors and he earns three stars. Make one of them Ref and h
 
 ## Family edition · v32
 
-[**Open the complete set**](https://alexqmcdonnell.github.io/des-game/review.html?ui=32) · [Flip the guide](https://alexqmcdonnell.github.io/des-game/guide.html?ui=32) · [Playtest report and puzzles](https://alexqmcdonnell.github.io/des-game/report.html?ui=32) · [Two-page report](design/lineup/playtest-report.pdf) · [Offline ZIP](https://github.com/alexqmcdonnell/des-game/releases/download/family-v32/Des-of-All-Trades.zip)
+[**Open the complete set**](https://alexqmcdonnell.github.io/des-game/review.html?ui=32) · [Flip the guide](https://alexqmcdonnell.github.io/des-game/guide.html?ui=32) · [Playtest report and puzzles](https://alexqmcdonnell.github.io/des-game/report.html?ui=32) · [Two-page report](design/lineup/playtest-report.pdf) · [Offline ZIP](https://github.com/alexqmcdonnell/des-game/archive/refs/tags/family-kit-v32.zip)
 
 Choose Balanced bots or mix rival strategies. **To my move** fast-forwards the table and stops at your next decision, including a chance to block. Open **Recap** to see what happened while you waited. After the count, open **Match replay** and tap a card to see how it scored on any turn. A resumed game keeps its original bot behaviour.
 

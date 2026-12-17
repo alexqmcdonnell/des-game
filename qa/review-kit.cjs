@@ -6,13 +6,16 @@ const {execFileSync}=require('node:child_process')
 const fs=require('node:fs')
 const path=require('node:path')
 const work=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'des-kit-'))
-const root=path.join(work,'Des-of-All-Trades')
 const archive=process.argv[2]||'../Des-of-All-Trades.zip'
 const entry='https://offline.invalid/'
 ;(async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium'})
  try{
   execFileSync('unzip',['-q',archive,'-d',work])
+  const dirs=fs.readdirSync(work)
+  assert.equal(dirs.length,1)
+  const root=path.join(work,dirs[0])
+  assert(fs.existsSync(path.join(root,'Start here.html')))
   const p=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true,offline:true,reducedMotion:'reduce'})
   const failures=[]
   const filename=u=>path.resolve(root,'.'+decodeURIComponent(new URL(u).pathname))

@@ -1,6 +1,7 @@
 """Build a two-sided US Letter summary alongside the interactive report."""
 import json
 from pathlib import Path
+from PIL import Image
 from runpy import run_path
 
 from reportlab.lib.colors import HexColor
@@ -110,7 +111,10 @@ for slot,(role,name,n) in enumerate([(14,'Captain',2),(6,'Jockey',6),(15,'Hiker'
     clip=doc.beginPath()
     clip.rect(x,792-y-77,79,77)
     doc.clipPath(clip,stroke=0)
-    img=ImageReader(str(root/f'dream/{role}.webp'))
+    # Embed each report thumbnail at 420 ppi. Preserve the master in the deck.
+    with Image.open(root/f'dream/{role}.webp') as portrait:
+        portrait.thumbnail((462,1000),Image.Resampling.LANCZOS)
+        img=ImageReader(portrait.convert('RGB'))
     w,h=img.getSize()
     size=79*h/w
     doc.drawImage(img,x,792-y-size+(size-77)*.22,79,size)

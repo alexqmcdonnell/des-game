@@ -39,3 +39,20 @@ node qa/review-kit.cjs ../Des-of-All-Trades.zip
 ```
 
 Pass the actual ZIP path if you changed the destination. See [the QA guide](../qa/README.md) for gallery, keyboard and touch checks. Inspect the longest abilities in `design/lineup/card-lineup.png` and the folds on each changed wrap. Print a front and back at actual size with long-edge duplex on US Letter. Check alignment and measure a trimmed card at 2½ × 3½ inches, equivalent to 750 × 1050 pixels at 300 dpi.
+
+## One download for the whole set
+
+The review page links to a GitHub tag archive. Its root contains the contents of the review ZIP so the recipient unzips just once. The source code stays on main. For a new release, use a new kit tag in both the review page and the main README. Build and check the local ZIP first. The following commands create a separate local snapshot without switching branches or staging any changes.
+
+```sh
+tree=$(python3 packaging/kit-tree.py ../Des-of-All-Trades.zip)
+kit=$(git commit-tree "$tree" -m "Family kit built from $(git rev-parse HEAD)")
+git tag family-kit-vNN "$kit"
+```
+
+Once the tag is published, download the link in the review page. GitHub gives the folder a different name. Verify every file inside, then test the extracted version offline.
+
+```sh
+python3 packaging/kit-tree.py ../Des-of-All-Trades.zip --verify /tmp/download.zip
+node qa/review-kit.cjs /tmp/download.zip
+```
