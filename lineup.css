@@ -41,6 +41,10 @@
 .fullArt.art12 .topline span{transform:scaleX(.76)}
 body:has(.lineup) .spot>b{color:#b1f8de}
 body:has(.lineup) .spot strong{color:white}
+/* Keep the cart wheels clear of the short Buy in Bulk panel. */
+.fullArt.art2{background:#162539}
+.fullArt.art2 .portrait{transform:translateY(-6cqw)}
+.fullArt.art2 .ability{grid-template-rows:12cqw auto}
 /* Leave the chef’s hat below the lettering. Fade the sunburst into the header. */
 .fullArt.art13{background:#cc6310}
 .fullArt.art13 .portrait{transform:translateY(9cqw);mask-image:linear-gradient(transparent,#000 8cqw)}

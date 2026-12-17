@@ -1,9 +1,9 @@
 // Per-game quick starts. The longer rules and card guides stay at the table.
 export const guides = {
   lineup: ['Des of All Trades', 6, 'Build the ultimate team of Deses. Highest score wins.',
-    ['Start with 3 cards', 'Play one Des from your hand onto your team. Use his power, then draw 1. Keep extras.'],
-    ['Build two rows of three', 'Fill empty spots first. Once full, replace a teammate or pass. Gifts and moves never trigger play powers.'],
-    ['Finish with six each', 'After each turn, check the teams. When everyone has six, add up the stars.']],
+    ['Start with 3 cards', 'Draw 1 at the start of every regular turn, including your first. Play a Des and use his power. No end draw. Keep extras.'],
+    ['Build two rows of three', 'Fill an empty spot or add one Chef to a stack. Once full, you can also replace or pass. Gifts and moves never trigger play powers.'],
+    ['Final swap', 'When a turn ends with every team full, each player may swap two of their own Deses once or keep their layout. Then count the stars.']],
   sevens: ['Three Sevens', 4, 'Make three different sets of three cards that add up to seven.',
     ['Build your team', 'Play one Des and use his power. A Food and a shared Trick are optional.'],
     ['Make a seven', 'Bank one trio per turn. Make 1 + 2 + 4, 1 + 3 + 3 and 2 + 2 + 3 once each.'],
@@ -190,11 +190,11 @@ function welcome(title,cards,dreamFace,six,players){
     <div class="fan" aria-hidden="true">${face(1)}${face(14)}${face(6)}</div>
     <div class="dreamHead">
       <h2 id="quickStartTitle">${title}</h2>
-      <p id="dreamGoal">When every team fills all six spots, the player with the most stars wins.</p>
+      <p id="dreamGoal">Build a team of six. When all teams are full, you may swap two teammates. Highest score wins.</p>
     </div>
     <div class="dreamBody">
       <div class="dreamTurn"><h3>On your turn</h3>
-        <p>Start with 3 cards. Fill an empty spot, use the power, then draw one. Team full? Replace a Des or pass.${six?' After each turn, everyone discards down to six.':''}</p>
+        <p>Start with 3 cards. Draw 1 first, even on turn one. Fill a spot and use the power. Team full? Replace or pass.${six?' After each turn, everyone discards down to six.':''}</p>
       </div>
       <figure>
         <div class="neighbors" aria-hidden="true"><i>+1</i><i>${cards[6].stars}★</i><i>+1</i><i></i><i>+1</i><i></i></div>

@@ -1,4 +1,4 @@
-import {guides} from './intro.mjs?v=23'
+import {guides} from './intro.mjs?v=24'
 
 // The card gallery is a separate disclosure so a player looking up one card
 // doesn't have to open and scroll through the whole rulebook.
@@ -29,8 +29,9 @@ export function guide(id, fullHtml, example, six=false) {
     <div class="tableGuide">
       <p class="guideGoal">${goal}</p>
       <ol>${steps.map(([lead,body],k)=>`<li><span>${k+1}</span><div><b>${lead}</b>${six?body.replace('Keep extras.','If play continues, everyone discards down to six.'):body}</div></li>`).join('')}</ol>
-      ${id==='lineup'?'<details><summary>When do powers work?</summary><b>From your hand</b><p>Play a Des onto your own team to use his play power once. A stolen card waits in your hand until you play it.</p><b>On your team</b><p>Scoring follows the layout. A gifted Costco keeps his printed star and draws nothing.</p><b>When attacked</b><p>When your hand or team is attacked, play Defender in an empty spot. On a full team, replace any Des except the target. Defender stays and cannot block again.</p></details>':''}
+      ${id==='lineup'?'<details><summary>When do powers work?</summary><b>From your hand</b><p>Play a Des onto your own team to use his play power once. A stolen card waits in your hand until you play it.</p><b>Drawing cards</b><p>An empty hand still gets just 1 card at the start of your turn. Disney grants an extra play without an extra draw. Resolve any draws on the card you play.</p><b>On your team</b><p>Scoring follows the layout. A gifted Costco keeps his printed star and draws nothing.</p><b>Pancake Stack</b><p>Start with one Chef. On a later turn, use your play to add one Chef to that spot, even if you have empty spots.</p><b>When attacked</b><p>When your hand or team is attacked, play Defender in an empty spot. On a full team, replace any Des except the target. Defender stays and cannot block again.</p></details>':''}
       ${id==='lineup'?`<details><summary>How do I score my team?</summary>
+      <p>The final swap also applies if the deck runs out and you fill the last gaps. Move each stack as one. No draws or play powers during the final swap. Score after everyone finishes.</p>
       <p>Score one Des at a time in any order. Start with his printed stars. Add his neighbour or stack bonus. Check printed stars only. Diagonals don’t count.</p>
       <p>Double that subtotal once if Ref or Captain applies. Then move on to the next Des. Add the six scores at the end. Switch to Live during a game to see the running totals.</p>
       ${example}</details>`:''}

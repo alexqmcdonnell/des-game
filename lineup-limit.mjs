@@ -1,6 +1,6 @@
 // Run both versions of each seeded deal using the actual engine and Balanced bots.
 import assert from 'node:assert/strict'
-import {bot,cards,create,play,score,unwrap} from './lineup.mjs?v=23'
+import {bot,cards,create,play,score,unwrap} from './lineup.mjs?v=24'
 
 // Optional arguments are game count followed by player count.
 const players=Number(process.argv[3]??4)
@@ -35,8 +35,8 @@ function trial(limit){
    if(remaining)assert.equal(q.type,'trim')
    if(q.type==='play'&&closing)stats.closingTurns++
    if(q.type==='play'&&!q.extra&&!closing){
-    // Count choices at the start of normal turns, after any empty-hand draw.
-    if(limit)assert(g.hands.every(h=>h.length<=limit))
+    // Count choices at the start of normal turns, after the regular draw.
+    if(limit)assert(g.hands.every((h,j)=>h.length<=limit+Number(i===j)))
     const n=hand.length
     stats.turns++
     stats.sizes[n]=(stats.sizes[n]??0)+1

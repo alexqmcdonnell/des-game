@@ -184,15 +184,26 @@ export function fanHand(root,v,origins){
  })
 }
 
-export function dealOpening(root,sound,pace){
+export function dealOpening(root,sound,pace,dealt,v,who){
  sound?.play('shuffle')
  const deck=root.querySelector('.shared .backcard')
  if(!deck)return
  const from=deck.getBoundingClientRect(),speed=pace==='Fast'?.45:1
  const cards=[...root.querySelectorAll('.hand [data-hand]')]
- if(cards.length)showDrawCount(deck,cards.length+' each',pace)
+ // Separate the initial deal from the first player's ordinary draw.
+ const opening=v.log.filter(isDraw)
+ showDrawCount(deck,dealt+' each',pace)
+ const start=()=>{
+  if(!deck.isConnected)return
+  animateTable(root,v,v,opening,sound,false,who)
+ }
+ const delay=pace==='Fast'?400:900
+ setTimeout(start,delay)
  if(reduced())return
- for(let round=0;round<cards.length;round++){
+ for(const extra of cards.slice(dealt)){
+  extra.querySelector('.fullArt')?.animate([{opacity:0},{opacity:0}],{duration:delay})
+ }
+ for(let round=0;round<dealt;round++){
   for(let j=1;j<Number(root.dataset.players);j++){
    let to=root.querySelector('.p'+j+' .hiddenCards')
    if(!to?.offsetWidth)to=root.querySelector('.p'+j+' .profile')

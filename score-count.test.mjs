@@ -1,0 +1,66 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {countSteps} from './score-count.mjs'
+import {create,view} from './lineup.mjs?v=24'
+import {getCard,localScore,pancakeId,score,tally} from './lineup-cards.mjs?v=24'
+
+const ref=4,defender=5,jockey=6,pickle=8,skipper=10,captain=14,hiker=15
+const steps=row=>countSteps(row.map(getCard))
+
+test('empty spaces keep their indices and Defender can double to zero',()=>{
+ const row=[null,defender,null,null,captain,null]
+ const result=steps(row)
+ assert.equal(result.length,6)
+ for(const slot of [0,2,3,5]){
+  assert.deepEqual(result[slot],{slot,base:0,add:0,double:false,sources:[],boosters:[],points:0})
+ }
+ assert.deepEqual(result[1],{slot:1,base:0,add:0,double:true,sources:[],boosters:[4],points:0})
+ assert.equal(result[4].points,2)
+})
+
+test('two Refs and Captain boost Jockey once, after counting all three neighbors',()=>{
+ const result=steps([ref,jockey,ref,pickle,captain,skipper])
+ assert.deepEqual(result[1],{slot:1,base:1,add:3,double:true,sources:[0,2,4],boosters:[0,2,4],points:8})
+ assert.deepEqual(result[3].boosters,[0])
+ assert.equal(result[3].points,6)
+ assert.deepEqual(result[5].boosters,[2])
+ assert.equal(result[5].points,4)
+})
+
+test('Hiker uses printed stars and counts an entire Chef stack as one neighbor',()=>{
+ for(let n=1;n<=9;n++){
+  const result=steps([captain,defender,captain,pancakeId(n),hiker,jockey])
+  assert.deepEqual(result[3],{slot:3,base:1,add:2*(n-1),double:true,sources:[],boosters:[0],points:4*n-2})
+  assert.deepEqual(result[4],{slot:4,base:1,add:6,double:false,sources:[1,3,5],boosters:[],points:7})
+ }
+})
+
+test('opposing Captains and adjacent Hikers count only their own local bonuses',()=>{
+ const result=steps([captain,hiker,pickle,captain,hiker,defender])
+ assert.deepEqual(result.map(x=>x.points),[4,3,3,4,5,0])
+ assert.deepEqual(result.map(x=>x.sources),[[],[4],[],[],[1,5],[]])
+ assert.deepEqual(result.map(x=>x.boosters),[[3],[],[],[0],[],[]])
+})
+
+test('view snapshots match per-card, team and phase totals across 4096 boards',()=>{
+ const g=create(()=>.45)
+ let seed=104
+ for(let n=0;n<4096;n++){
+  const row=Array.from({length:6},()=>{
+   seed=(Math.imul(1664525,seed)+1013904223)>>>0
+   const id=seed%25
+   return id===24?null:id
+  })
+  g.rows[0]=row
+  const player=view(g,0).players[0]
+  const result=countSteps(Object.freeze(player.slots))
+  const phases=tally(row)
+  const sum=f=>result.reduce((a,x)=>a+f(x),0)
+  assert.equal(sum(x=>x.base),phases.base)
+  assert.equal(sum(x=>x.add),phases.addition)
+  assert.equal(sum(x=>x.double?x.base+x.add:0),phases.boost)
+  assert.equal(sum(x=>x.points),score(row))
+  assert.equal(sum(x=>x.points),parseInt(player.score))
+  for(const x of result)assert.equal(x.points,localScore(row,x.slot))
+ }
+})

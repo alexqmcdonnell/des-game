@@ -3,17 +3,24 @@
 export function finalTable(v,who,scoreButton,total){
  const rows=v.players.map((player,i)=>{
   const team=total(player.slots)
-  return {i,points:team}
+  // Reverse the committed pair only after the last seat has locked in.
+  const pair=v.log.find(e=>e.i===i&&e.swap)?.swap
+  if(!pair)return {i,points:team,change:'Kept'}
+  const [a,b]=pair,before=player.slots.slice()
+  ;[before[a],before[b]]=[before[b],before[a]]
+  const delta=team-total(before)
+  return {i,points:team,change:(delta>0?'+':'')+delta+' ★'}
  }).sort((a,b)=>b.points-a.points)
 
  let rank=0
- const standings=rows.map(({i,points},index)=>{
+ const standings=rows.map(({i,points,change},index)=>{
   if(index===0||rows[index-1].points!==points)rank=index+1
   const won=v.winners.includes(i)
   // Resolve from the bottom up. Equal ranks arrive together, including shared wins.
   const delay=(rows.length-rank)*55
   return `<tr style="--rank-delay:${delay}ms"${won?' class="victor"':''}>
    <td role="rowheader"><span class="finalRank">${rank}</span> ${who(i)}${won?'<svg class="finalCup" role="img" aria-label="Winner" viewBox="0 0 20 20"><path d="M5 3h10v4c0 4-2 6-5 6s-5-2-5-6zm0 2H2c0 4 2 5 4 5m9-5h3c0 4-2 5-4 5m-4 3v4m-4 0h8"/></svg>':''}</td>
+   <td class="swapDelta">${change}</td>
    <td>${scoreButton(i)}</td>
   </tr>`
  }).join('')
@@ -27,7 +34,7 @@ export function finalTable(v,who,scoreButton,total){
 
  return `<section class="matchFinal" aria-label="Final standings">
   <table class="results" aria-label="Final scores">
-   <thead><tr><th scope="col">Standings</th><th scope="col">Total</th></tr></thead>
+   <thead><tr><th scope="col">Standings</th><th scope="col">Final swap</th><th scope="col">Total</th></tr></thead>
    <tbody>${standings}</tbody>
   </table>
   ${best?highlight(best,who):''}
@@ -36,7 +43,7 @@ export function finalTable(v,who,scoreButton,total){
 
 function highlight({i,card,bonus,stars},who){
  const path='dream/'+(card.height?13:card.id)+'.webp'
- const image=globalThis.artURL?.(path)??path+'?v=23'
+ const image=globalThis.artURL?.(path)??path+'?v=24'
  return `<div class="finalHighlight">
   <img src="${image}" alt="">
   <div><small>${i?who(i)+'’s':'Your'} top scorer</small>

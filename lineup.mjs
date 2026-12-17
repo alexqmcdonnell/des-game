@@ -1,23 +1,24 @@
-import {cards,getCard,baseId,stackSize,pancakeId,unwrap,places,pile,score,localScore,bonuses,seats,names,slots,edges,neighbors,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical} from './lineup-cards.mjs?v=23.4'
-import {bot,speech} from './lineup-ai.mjs?v=23.4'
+import {cards,getCard,baseId,stackSize,pancakeId,unwrap,places,pile,score,localScore,bonuses,seats,names,slots,edges,neighbors,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical} from './lineup-cards.mjs?v=24'
+import {bot,speech} from './lineup-ai.mjs?v=24'
 export {cards,getCard,baseId,stackSize,pancakeId,unwrap,places,pile,score,localScore,bonuses,seats,names,slots,edges,neighbors,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical,bot,speech}
 
 export const meta={
  title:'Des of All Trades',inspiration:'Family card game',
- goal:'When every team has six, the highest score wins.',
+ goal:'Fill every team, then make one optional swap each. Highest score wins.',
  rules:[
  'For 2–6 players, use 72 cards. Include nine Chefs, three Spreadsheets, five each of Defender, Jockey, Pickle and Bartender, and four of every other Des. Make three starter piles. The first has Costco, Defender and Doctor. The second has Ref, Jockey and Chef. The third has Captain and Hiker. Shuffle each pile and deal everyone one from each. Shuffle all remaining cards together for the shared deck.',
- 'Choose a starting player and take turns clockwise. If your hand is empty, draw one. Play one Des, resolve his power, then draw one card. Keep all extras.',
- 'Your team has two rows of three. Fill an empty spot whenever you can, even on an extra play, unless adding to a Chef stack. With six Deses, replace a teammate or pass. To replace, discard the outgoing Des first. To pass, keep your team, draw one and end your turn. Bartender can replace a rival teammate even if that team has empty spots.',
- 'A play power fires once when you play a Des from your hand onto your own team, including a FastPass play. Moving or receiving a Des never fires his play power. After the last effect, block and end draw, check the teams. If all teams are full, the game ends immediately. Highest score wins. Tied leaders share the win.',
+ 'Choose a starting player and take turns clockwise. Draw one card at the start of every regular turn, including the first. Then play one Des and resolve his power. Keep all extras. There is no end draw.',
+ 'Your team has two rows of three. Fill an empty spot whenever you can, even on an extra play, unless adding to a Chef stack. With six Deses, replace a teammate or pass. To replace, discard the outgoing Des first. To pass, keep your team and end your turn. Bartender can replace a rival teammate even if that team has empty spots.',
+ 'A play power fires once when you play a Des from your hand onto your own team, including a FastPass play. Moving or receiving a Des never fires his play power. After all powers and blocks resolve, check the teams. If all teams are full, move to the final swap.',
+ 'Starting with the next player clockwise, each player may swap two teammates on their own team or pass. The player who finished the last turn goes last. Move a Chef stack as one unit. No powers fire and nobody draws. Then score every team. Highest score wins. Tied leaders share the win.',
  'Score each occupied spot separately, in any order. Always read printed stars, never a teammate’s total. Ref’s Official Ruling doubles adjacent Jockey, Pickle and Skipper. Captain doubles the teammate directly above or below. Apply one double at most, even with several doublers.',
  'Start with printed stars and add every matching neighbor bonus. Adjacent means sharing an edge. Diagonals never count. Jockey gets 1 star per neighbor. Hiker gets 2 per neighbor with 0 or 1 printed star. A stack counts as one neighbor with 1 printed star. These bonuses stack. Double this subtotal last if Ref or Captain applies. Recount when the team changes.',
- 'Chef’s Pancake Stack starts at 1 star. When starting a stack, you may play several Chefs from hand together. On a later play, add one Chef to a stack instead of filling a spot. Each extra Chef adds 2 stars. Captain doubles the whole stack. A stack fills one spot and moves together. If stolen or discarded, all its Chefs go to the same destination as individual cards.',
- 'Doctor takes any discard, or draws one if there are none. Costco draws three extra cards. Disney lets you play one more Des immediately, including his power. An extra Disney cannot grant another play. DJ lets you rearrange your team, including empty spots. Finish when you’re happy with the layout.',
+ 'Play one Chef to start a Pancake Stack worth 1 star. On a later turn, you may add one Chef to a stack instead of filling a spot. Even with FastPass, play only one Chef per turn. Each extra Chef adds 2 stars. Captain doubles the whole stack. A stack fills one spot and moves together. If stolen or discarded, all its Chefs go to the same destination as individual cards.',
+ 'Doctor takes any discard, or draws one if there are none. Costco draws two extra cards. Disney lets you play one more Des immediately, including his power. An extra Disney cannot grant another play. DJ lets you rearrange your team, including empty spots. Finish when you’re happy with the layout.',
  'Contractor privately sees one rival’s hand and takes a card. Dinner asks one rival for a specific Des by name. They give you one copy if they have it. Spreadsheet guesses every rival’s hand size. Reveal the counts together. For each correct guess, steal one Des from that rival’s team into your hand. Skip empty teams.',
- 'Skipper discards a rival teammate. Bartender replaces a rival teammate with a card from your hand. Discard the displaced Des. Gifts score normally but never activate a play power. A gifted Disney grants no extra play. Pickle challenges a rival to Rock, Paper, Scissors. Ties replay. The first to two wins chooses one Des from the loser’s team to steal into hand.',
+ 'Skipper discards a rival teammate. For Bartender, choose a rival teammate first, then choose his replacement from your hand. The rival may block after seeing the gift. If unblocked, discard the target and put the gift in his spot. Gifts score normally but never activate a play power. A gifted Disney grants no extra play. Pickle challenges a rival to Rock, Paper, Scissors. Ties replay. The first to two wins chooses one Des from the loser’s team to steal into hand.',
  'Play Defender from hand to block an attack on your hand or team. Fill any empty spot. If full, replace any teammate except the target. Defender stays for 0 stars, cannot block again and gives no draw. Block before an inspection, after Dinner names a Des, before a Rally or when a team card is targeted. Each Audit target can block separately. Blocked gifts stay in hand. Skip a power with no legal target.',
- 'If the deck runs out, finish that turn and draw as many as you can. Then go clockwise filling empty spots. Skip full teams. Play just one card into an empty spot. Scoring still applies, but skip stacking, play powers and end draws. Only if a player needs a card to play, draw one, shuffling the discards into a new deck if needed. If both piles are empty, take a random card from the largest hand.'
+ 'If you draw the last card, finish your turn normally, including play powers. Draw only as many cards as remain. Then go clockwise filling empty spots. Skip full teams. Play just one card into an empty spot. Scoring still applies, but skip stacking, play powers and regular draws. Only if a player needs a card to play, draw one, shuffling the discards into a new deck if needed. If both piles are empty, take a random card from the largest hand.'
  ],guide:cards
 }
 function shuffle(a,rand){
@@ -120,15 +121,15 @@ export function* play(g){
    if(id!=null)targets.push({id,slot,target:j,card:card(id),label:name(id),desc:names[j]})
   })
   if(!targets.length){log(i,'had no rival Des to target.');return}
+  if(replace&&!hands[i].length){log(i,'had no card left to give.');return}
+  const hint=steal?'Take the target into your hand for a later play.':replace?'Choose a rival Des to discard. Then select its replacement.':'Send the target to the discard pile.'
+  const {target:j,slot,id}=yield* ask(i,'target',verb+' a rival Des',hint,targets,replace?{c}:{c,j:rival})
   let gift,hand
   if(replace){
-   if(!hands[i].length){log(i,'had no card left to give.');return}
-   const pick=yield* ask(i,'gift','On the House','Choose a gift. Next, discard a rival Des to make room for it.',
-    hands[i].map((id,hand)=>({...choice(id),hand,label:'Give '+name(id)})),{c})
+   const pick=yield* ask(i,'gift','On the House','Choose a card from your hand to replace '+name(id)+' on '+owner(j)+' team.',
+    hands[i].map((id,hand)=>({...choice(id),hand,label:'Give '+name(id)})),{c,j,slot})
    gift=pick.id;hand=pick.hand
   }
-  const hint=steal?'Take the target into your hand for a later play.':replace?'Discard the target. '+name(gift)+' takes its spot and only scores.':'Send the target to the discard pile.'
-  const {target:j,slot,id}=yield* ask(i,'target',verb+' a rival Des',hint,targets,{c,gift,j:rival})
   log(i,'targeted '+owner(j)+' '+name(id)+(replace?' with '+name(gift):'')+'.')
   if(c!==8&&(yield* block(i,j,c,slot,{gift,verb})))return
   rows[j][slot]=gift??null
@@ -211,12 +212,12 @@ export function* play(g){
   do{
    g.played=null
    const title=g.closing?'Fill one empty spot':extra?'FastPass · Extra play':canPass?'Team full':'Play one Des'
-   const prompt=g.closing?'Only scoring applies. Skip play powers and the end draw.':extra?'Use one more power or skip this play.':canPass?'Replace a teammate or pass. Draw 1 either way.':'Choose a Des, then where to play him.'
+   const prompt=g.closing?'Only scoring applies. Skip play powers and stacking.':extra?'Use one more power or skip this play.':canPass?'Replace a teammate or pass to keep your team.':'Choose a Des, then where to play him.'
    const pick=yield* ask(i,'play',title,prompt,options,{extra})
    if(pick.pass){log(i,extra?'skipped the extra play.':'passed and kept the team intact.');return}
    c=pick.id;hand=pick.hand;g.played=c
    const canStack=!g.closing&&c===13&&row.some(stackSize)
-   const hint=canStack?'Choose a spot or add one Chef to a stack.':row.every(id=>id==null)?'Choose any of the six spots.':
+   const hint=canStack?'Choose a spot or add one Chef to a stack.':c===13&&!g.closing?'Play one Chef. Add another on a later turn.':row.every(id=>id==null)?'Choose any of the six spots.':
     row.includes(null)?'Choose an empty spot.':'Your team is full. Choose a teammate to replace.'
    chosen=yield* ask(i,'place','Place '+name(c),hint,
     places(row,c,g.closing).map(({slot,point})=>({
@@ -226,25 +227,13 @@ export function* play(g){
   const {slot,point}=chosen
   const adding=c===13&&stackSize(row[slot])>0
   const old=adding?null:row[slot],before=score(row)
-  let count=1
-  if(c===13&&!adding&&!g.closing){
-   const available=h.filter(id=>id===c).length
-   if(available>1){
-    const amounts=Array.from({length:available},(_,k)=>({
-     count:k+1,label:k===0?'Play 1 Chef':'Play '+(k+1)+' Chefs'
-    }))
-    const pick=yield* ask(i,'stack','Pancake Stack','How many Chefs will you play together?',amounts,{c,slot,hand,extra})
-    count=pick.count
-   }
-  }
-  const id=pile(row,slot,c,count)
+  const id=pile(row,slot,c)
   if(old!=null)trash.push(...unwrap(old))
   h.splice(hand,1)
-  for(let k=1;k<count;k++)h.splice(h.indexOf(c),1)
   const placed=rows[i]=put(row,slot,id,point)
   g.played=null
-  const action=adding?'Chef Des on the stack ('+stackSize(id)+' Chefs)':count>1?count+' Chefs together':name(c)
-  log(i,'played '+action+(old!=null?', replacing '+name(old):'')+' ('+sign(score(placed)-before)+').',c,-count,{old,slot,hand,count,placed:id})
+  const action=adding?'Chef Des on the stack ('+stackSize(id)+' Chefs)':name(c)
+  log(i,'played '+action+(old!=null?', replacing '+name(old):'')+' ('+sign(score(placed)-before)+').',c,-1,{old,slot,hand,count:1,placed:id})
   if(!g.closing)yield* resolve(i,c,extra)
  }
  function* resolve(i,c,extra=false){
@@ -263,7 +252,7 @@ export function* play(g){
    rows[i]=clone(remix.row)
    log(i,remix.pass?'kept the lineup.':'rearranged the team ('+sign(score(rows[i])-score(placed))+').')
   }
-  if(c===2)draw(i,3)
+  if(c===2)draw(i,2)
   if(c===7||c===8||c===9)yield* handPower(i,c)
   if(c===10||c===11)yield* raid(i,c)
   if(c===12)yield* audit(i)
@@ -287,9 +276,8 @@ export function* play(g){
   }
   g.turn=i
   g.round=1+Math.floor(turn/seats.length)
-  if(!hands[i].length)draw(i,1)
+  if(!g.closing||!hands[i].length)draw(i,1)
   yield* playOne(i)
-  if(!g.closing)draw(i,1)
   if(rows.every(team=>!team.includes(null)))break
   // The optional limit applies after every effect, including an off-turn Rally win.
   if(!g.closing&&g.handLimit===6)for(const offset of seats){
@@ -306,6 +294,25 @@ export function* play(g){
   if(!g.closing&&!deck.length){
    g.closing=true
    log(i,'finished the last regular turn. Fill empty spots clockwise using scoring only.')
+  }
+ }
+ // Everyone gets one final adjustment, including after deck exhaustion.
+ const last=g.turn
+ for(const offset of seats){
+  const i=g.turn=(last+1+offset)%seats.length
+  const team=rows[i],options=[{pass:true,row:clone(team),label:'Keep my team'}]
+  for(let a=0;a<team.length;a++)for(let b=a+1;b<team.length;b++){
+   const row=clone(team)
+   row[a]=team[b]
+   row[b]=team[a]
+   options.push({a,b,row,label:'Swap '+name(team[a])+' and '+name(team[b])})
+  }
+  const pick=yield* ask(i,'finalSwap','Final swap','Choose two teammates to trade places, or keep your team as it is.',options,{finalIndex:offset})
+  if(pick.pass)log(i,'kept the team in place.')
+  else{
+   const {a,b}=pick
+   rows[i]=clone(pick.row)
+   log(i,'swapped '+name(team[a])+' and '+name(team[b])+'.',undefined,0,{swap:[a,b]})
   }
  }
  const scores=seats.map(i=>total(g,i))

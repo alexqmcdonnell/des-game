@@ -76,5 +76,5 @@
  pointer-events:none;
 }
 @media(max-width:680px){
- .lineup .shared .drawCount{bottom:calc(100% - 4px);font-size:12px}
+ .lineup .shared .drawCount{bottom:50%;translate:-50% 50%;font-size:12px;padding:3px 6px;line-height:1.22}
 }

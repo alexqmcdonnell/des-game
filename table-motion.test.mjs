@@ -5,10 +5,10 @@ import {drawGroups} from './table-motion.mjs'
 
 const draw=(i,delta)=>({i,delta,msg:'drew '+delta+' card'+(delta===1?'':'s')+'.'})
 
-test('Costco and the normal end draw make one four-card group',()=>{
+test('Costco draws two and the next player draws one separately',()=>{
  assert.deepEqual(drawGroups([
-  {i:1,msg:'played Costco Des.',delta:-1},draw(1,3),draw(1,1)
- ]),[{i:1,count:4}])
+  {i:1,msg:'played Costco Des.',delta:-1},draw(1,2),draw(2,1)
+ ]),[{i:1,count:2},{i:2,count:1}])
 })
 
 test('a short deck gives only the cards actually drawn',()=>{

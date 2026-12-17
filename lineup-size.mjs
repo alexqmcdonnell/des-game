@@ -3,8 +3,8 @@
 // Each limit replays the same seeds, opening leader and clockwise mix of styles.
 // A complete 288-game block balances seats, pairings and styles at 2, 4 and 6 players.
 import assert from 'node:assert/strict'
-import {create,play,bot,score} from './lineup.mjs?v=23'
-import {cards,unwrap,stackSize} from './lineup-cards.mjs?v=23'
+import {create,play,bot,score} from './lineup.mjs?v=24'
+import {cards,unwrap,stackSize} from './lineup-cards.mjs?v=24'
 
 const [count='288',sizes='2,4,6',limits='unlimited,6',mode='mixed']=process.argv.slice(2)
 const games=Number(count)
@@ -43,6 +43,12 @@ function checkClosing(n){
    step=iter.next(0)
    assert.equal(gaps(g),left-1)
   }
+  for(let i=0;i<n;i++){
+   assert.equal(step.value.type,'finalSwap')
+   assert.equal(step.value.i,i)
+   assert(step.value.options[0].pass)
+   step=iter.next(0)
+  }
   assert(step.done&&g.winners.length)
  }
 }
@@ -52,8 +58,9 @@ function simulate(n,limit){
  const position=Array(n).fill(0),lengths=[],styles={}
  let attacks=0,blocks=0,blockOffers=0,guesses=0,audits=0,hits=0,auditTargets=0,auditBlocks=0
  let anyCorrect=0,correctGuesses=0,emptyMatches=0
+ let improved=0,gain=0,improvedGames=0,changedWinners=0,newChampions=0,previousTies=0
  let closures=0,closingTurns=0,empty=0,left=0,trim=0,borrow=0,passes=0
- let stackGames=0,finalStacks=0,tallest=0,ties=0,winning=0,team=0
+ let stackGames=0,stackEnds=0,finalStacks=0,tallest=0,ties=0,winning=0,team=0
  for(let k=0;k<games;k++){
   let seed=Math.imul(0x9e3779b1,k+800813)>>>0
   const g=create(()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296),k%n,n)
@@ -62,11 +69,12 @@ function simulate(n,limit){
   assert.equal(g.deck.length,sum(copies)-3*n)
   assert(g.hands.every(h=>h.length===3))
   let pending=[]
+  let preSwap=null,adjustments=0
   let turns=0,maxStack=0,closingGaps=null
   const iter=play(g)
   for(let step=iter.next();!step.done;){
    const q=step.value,i=q.i
-   if(g.closing){
+   if(g.closing&&q.type!=='finalSwap'){
     assert(q.type==='play'||q.type==='place')
     if(closingGaps===null)closingGaps=gaps(g)
     assert(closingGaps>0)
@@ -77,6 +85,13 @@ function simulate(n,limit){
    const index=bot({...g,hands:g.hands.map((h,j)=>i===j?h:null)},q,policy[i])
    const choice=q.options[index]
    assert(choice,'Illegal bot response to '+q.type)
+   if(q.type==='finalSwap'){
+    assert.equal(gaps(g),0)
+    preSwap??=g.rows.map(score)
+    adjustments++
+    assert.equal(score(choice.row),Math.max(...q.options.map(o=>score(o.row))))
+    assert.equal(!!choice.pass,score(choice.row)===preSwap[i])
+   }else assert.equal(adjustments,0)
    if(q.type==='play'&&!q.extra){
     turns++
     if(g.closing)closingTurns++
@@ -109,7 +124,7 @@ function simulate(n,limit){
     emptyMatches+=matches.length-pending.length
     assert.equal(eligible,pending.length)
    }
-   if(q.type==='place'||q.type==='stack')
+   if(q.type==='place')
     for(const id of g.rows[i])maxStack=Math.max(maxStack,stackSize(id))
   }
   assert.equal(pending.length,0)
@@ -131,8 +146,22 @@ function simulate(n,limit){
    if(matched===n-1)hits++ // Legacy hits and hitPct track perfect Audits.
   }
   if(maxStack>1)stackGames++
+  if(g.rows.some(row=>row.some(id=>stackSize(id)>1)))stackEnds++
   tallest=Math.max(tallest,maxStack)
   const scores=g.rows.map(score)
+  assert.equal(adjustments,n)
+  // Same board before and after the final phase. A tie changing membership
+  // counts separately from an outcome with no former leader left on top.
+  const oldHigh=Math.max(...preSwap),leaders=seats.filter(i=>preSwap[i]===oldHigh)
+  if(leaders.length>1)previousTies++
+  if(seats.some(i=>leaders.includes(i)!==g.winners.includes(i)))changedWinners++
+  if(!leaders.some(i=>g.winners.includes(i)))newChampions++
+  if(scores.some((v,i)=>v>preSwap[i]))improvedGames++
+  for(const i of seats){
+   assert(scores[i]>=preSwap[i])
+   if(scores[i]>preSwap[i])improved++
+   gain+=scores[i]-preSwap[i]
+  }
   const high=Math.max(...scores)
   assert.deepEqual(g.winners,seats.filter(i=>scores[i]===high))
   if(g.winners.length>1)ties++
@@ -162,10 +191,13 @@ function simulate(n,limit){
   audits,hits,hitPct:percent(hits,audits),perfectAudits:hits,perfectPct:percent(hits,audits),
   anyCorrect,anyCorrectPct:percent(anyCorrect,audits),correctGuesses,correctPct:percent(correctGuesses,guesses),
   emptyMatches,auditTargets,auditBlocks,auditSteals:auditTargets-auditBlocks,
-  stackGamePct:percent(stackGames,games),finalStacks:avg(finalStacks),tallest,
+  stackGames,stackGamePct:percent(stackGames,games),stackEnds,stackEndPct:percent(stackEnds,games),finalStacks:avg(finalStacks),tallest,
   exhausted:empty,closing:closures,closingPct:percent(closures,games),
   closingTurns:closures?format(closingTurns/closures):0,borrow,meanDeckLeft:avg(left),
   team:avg(team),winner:avg(winning),tiePct:percent(ties,games),
+  finalSwap:{improved,improvedPct:percent(improved,n*games),improvedGames,gain,
+   meanPerSeat:format(gain/(n*games)),meanPerSwap:improved?format(gain/improved):null,
+   previousTies,changedWinners,newChampions},
   clockwiseWinPct:position.map(v=>percent(v,games)),
   styleWinPct:Object.fromEntries(Object.entries(styles).map(([id,s])=>[id,percent(s.wins,s.games)]))}
 }

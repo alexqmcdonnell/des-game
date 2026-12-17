@@ -10,8 +10,8 @@ const paths = [
   'M3 21V11h5v3h8v-3h5v10ZM2 11l3.5-6L9 11m6 0 3.5-6 3.5 6M9 10V8l3-6 3 6v2M10 21v-2a2 2 0 0 1 4 0v2',
   // Ref · whistle
   'M8 8a6.5 6.5 0 1 0 6.5 6.5L22 12V8h-8v2h-3V8ZM10 14.5a2 2 0 1 1-4 0 2 2 0 1 1 4 0M12.5 5V2M8.5 5 7 3m9.5 2L18 3',
-  // Defender · shield
-  'M12 2 3.5 5.5V11c0 5 3.5 8.5 8.5 11 5-2.5 8.5-6 8.5-11V5.5ZM8 11.5l3 3 5-5.5',
+  // Defender · padlock
+  'M7 10V7a5 5 0 0 1 10 0v3M6 10h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2ZM12 15v2',
   // Jockey · horseshoe
   'M6 3h4C8 7 7 10 7 12.5a5 5 0 0 0 10 0C17 10 16 7 14 3h4c2 3 3 6.5 3 9.5a9 9 0 0 1-18 0C3 9.5 4 6 6 3ZM5.5 9h.1M5 13h.1M7 17h.1M18.4 9h.1M18.9 13h.1M16.9 17h.1',
   // Home Inspector · house and magnifier

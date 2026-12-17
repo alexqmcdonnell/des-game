@@ -1,5 +1,5 @@
 // Evaluate the fixed 3×2 team layout using the same geometry as the rules.
-import {cards,score,bonuses,blockSpots,around,vertical,doubles,builds,names,places,put,pile,stackSize,getCard,pancakeId,unwrap} from './lineup-cards.mjs?v=23.4'
+import {cards,score,bonuses,blockSpots,around,vertical,doubles,builds,names,places,put,pile,stackSize,getCard,pancakeId,unwrap} from './lineup-cards.mjs?v=24'
 const slots=[0,1,2,3,4,5]
 function maxIndex(options,rate,rand){
  let best=-Infinity,index=0
@@ -31,12 +31,6 @@ function remixScore(row){
  remixes.set(key,best)
  return best
 }
-// Extra Chefs are free on a fresh stack. Adding to an existing one
-// consumes the play for a single layer. Keep estimates physical even when
-// Dinner asks about a hypothetical tenth Chef.
-function bundle(row,slot,id,hand,closing=false){
- return id===13&&!closing&&!stackSize(row[slot])?hand.filter(c=>c===13).length:1
-}
 function nextGain(row,hand,closing=false){
  if(!hand.length)return 0
  const base=score(row),next=row.slice()
@@ -44,7 +38,7 @@ function nextGain(row,hand,closing=false){
  for(const id of new Set(hand)){
   for(const {slot} of places(row,id,closing)){
    if(id===13&&stackSize(row[slot])===cards[13].count)continue
-   next[slot]=pile(row,slot,id,bundle(row,slot,id,hand,closing))
+   next[slot]=pile(row,slot,id)
    best=Math.max(best,score(next)-base)
    next[slot]=row[slot]
   }
@@ -82,6 +76,11 @@ const steals=id=>id===8||id===12
 export function bot(g,q,style='balanced'){
  const {i,options}=q
  if(options.length<2)return 0
+ if(q.type==='finalSwap'){
+  // Pass comes first, so only a strict improvement moves a teammate.
+  const scores=options.map(o=>score(o.row))
+  return scores.indexOf(Math.max(...scores))
+ }
  // A fresh independent uniform draw, even if our opponent already chose.
  if(q.type==='rps'||style==='random')return Math.floor(g.rand()*options.length)
  const r=g.rows[i],hand=g.hands[i]
@@ -96,7 +95,6 @@ export function bot(g,q,style='balanced'){
  const pressure=style==='attack'?1.25:style==='rush'?.35:.74
  const ahead=remaining?(style==='engine'?.64:style==='rush'?0:.43):0
  const pick=rate=>maxIndex(options,rate,g.rand)
- if(q.type==='stack')return pick(o=>o.count)
  if(q.type==='guess'){
   const n=Math.min(g.handLimit??Infinity,estimate(g,q.target,recall[style]??recall.balanced))
   return Math.max(0,options.findIndex(o=>o.n===n))
@@ -135,7 +133,19 @@ export function bot(g,q,style='balanced'){
   const steal=steals(c)&&remaining?want(victim[s])*.3:0
   return (1-chance)*(cost+steal)+chance*blocked-Math.min(10,lead-total(j))*(remaining?.42:1)
  }
- if(q.type==='target')return pick(o=>threat(o.target,o.slot,q.gift))
+ // Compare complete Bartender moves before choosing the target. Once
+ // locked in, rate replacements only against that teammate.
+ const giftCosts=new Map()
+ function giftRating(id,j,s){
+  if(!giftCosts.has(id))giftCosts.set(id,remaining?.3*want(id):0)
+  return threat(j,s,id,11)-giftCosts.get(id)
+ }
+ if(q.type==='target'){
+  if(q.c!==11)return pick(o=>threat(o.target,o.slot))
+  const gifts=[...new Set(hand)]
+  return pick(o=>Math.max(...gifts.map(id=>giftRating(id,o.target,o.slot))))
+ }
+ if(q.type==='gift')return pick(o=>giftRating(o.id,q.j,q.slot))
  if(q.type==='block'){
   const rally=q.c===8,inspection=q.c===7,dinner=q.c===9
   const targeted=!rally&&!inspection&&!dinner
@@ -180,15 +190,6 @@ export function bot(g,q,style='balanced'){
   const known=knownCard(g,q.j)
   return pick(o=>o.id===known?100:want(o.id)-2*hand.filter(id=>id===o.id).length)
  }
- // Use the same target search before committing to Bartender and when
- // choosing a gift. Count the cost of giving up a useful card from hand.
- function giftRating(id){
-  let hit=-Infinity
-  for(const j of rivals)for(const s of slots)if(g.rows[j][s]!=null)
-   hit=Math.max(hit,threat(j,s,id))
-  return hit===-Infinity?0:hit-(remaining?.3:0)*want(id)
- }
- if(q.type==='gift')return pick(o=>giftRating(o.id))
  if(q.type==='remix')return pick(o=>score(o.row)+(o.pass?.05:0))
  const attacks=raid(q.c)||options.some(o=>raid(o.id))
  const exposure=c=>Math.max(0,...rivals.flatMap(j=>slots.filter(s=>g.rows[j][s]!=null).map(s=>threat(j,s,null,c))))
@@ -215,10 +216,9 @@ export function bot(g,q,style='balanced'){
  }
  let trade
  function place(id,{slot,point}){
-  const count=bundle(r,slot,id,hand,g.closing)
-  const row=put(r,slot,pile(r,slot,id,count),point)
+  const row=put(r,slot,pile(r,slot,id),point)
   const rest=hand.slice()
-  for(let k=0;k<count;k++)rest.splice(rest.indexOf(id),1)
+  rest.splice(rest.indexOf(id),1)
   if(g.closing)return score(row)+(row.includes(null)?nextGain(row,rest,true):0)
   let val=id===1?remixScore(row):score(row)
   const finishes=close&&!row.includes(null)
@@ -231,7 +231,12 @@ export function bot(g,q,style='balanced'){
   }
   if(id===11&&rest.length&&rivals.some(j=>g.rows[j].some(x=>x!=null))){
    if(!trade){
-    const ratings=rest.map(giftRating)
+    const ratings=rest.map(id=>{
+     let best=-Infinity
+     for(const j of rivals)for(const s of slots)if(g.rows[j][s]!=null)
+      best=Math.max(best,giftRating(id,j,s))
+     return best
+    })
     const value=Math.max(...ratings)
     trade={index:ratings.indexOf(value),value}
    }
@@ -249,7 +254,8 @@ export function bot(g,q,style='balanced'){
   }
   if(id===5&&!rest.includes(5))val-=1.2
   if(id===10&&g.round>1)val+=pressure*exposed*(remaining?.55:.88)
-  if(remaining&&[0,2,7].includes(id))val+=.85
+  if(remaining&&[0,7].includes(id))val+=.85
+  if(remaining&&id===2)val+=.57
   return val
  }
  if(q.type==='place')return pick(o=>place(o.id??q.c,o))
@@ -277,17 +283,23 @@ function pairing(row,s){
 }
 export function speech(g,q,index){
  const o=q.options[index],r=g.rows[q.i],id=o.id??q.c
- if(q.type==='stack')return o.count===1?'I’ll keep the rest for later.':'I’ll stack '+o.count+' Chefs in one play.'
+ if(q.type==='finalSwap'){
+  if(o.pass)return 'No single swap helps. I’ll keep my team.'
+  const before=bonuses(r),after=bonuses(o.row)
+  const gains=after.map((bonus,s)=>bonus-before[s===o.a?o.b:s===o.b?o.a:s])
+  const k=gains.indexOf(Math.max(...gains))
+  return 'I’ll swap '+role(r[o.a])+' and '+role(r[o.b])+' to boost '+role(o.row[k])+'.'
+ }
  if(q.type==='trim')return 'I’ll discard '+role(id)+' and keep my best fits.'
  if(q.type==='rps')return 'I’m locking in my throw. First to two!'
  if(q.type==='guess')return 'I count '+o.n+' for '+(q.target?names[q.target]:'you')+'.'
  if(q.type==='play'){
-  if(o.pass)return q.extra?'I’ll skip the extra play.':'I’ll keep my lineup and draw for next turn.'
+  if(o.pass)return q.extra?'I’ll skip the extra play.':'I’ll pass and keep my lineup.'
   if(g.closing)return 'I’ll fill a gap with '+role(id)+' for the stars.'
   return [
    'I want a second chance at a discard.',
    'I’ll rearrange the team for better bonuses.',
-   'I want three more options in hand.',
+   'I want two more options in hand.',
    q.extra?'I’ll use Disney to fill out the team.':'I want two plays this turn.',
    'Ref can double Jockey, Pickle and Skipper.',
    'I’ll fill a spot with Defender and give up the block.',
@@ -336,9 +348,9 @@ export function speech(g,q,index){
   const spot=(o.target?names[o.target]+'’s':'your')+' '+role(victim[o.slot])
   const before=bonuses(victim),now=bonuses(after)
   const broken=before.findIndex((n,s)=>s!==o.slot&&n>now[s])
+  if(q.c===11)return 'I’ll try to replace '+spot+'.'
   if(q.c===12)return 'I got that count right. I’ll try to steal '+spot+'.'
   if(broken!==-1)return 'I’ll target '+spot+' to break up the pairing with '+role(victim[broken])+'.'
-  if(q.gift!=null)return 'I’ll try to replace '+spot+' with '+role(q.gift)+'.'
   return steals(q.c)?'I’ll try to steal '+spot+'.':'I want to knock out '+spot+'.'
  }
  if(q.type==='rival'){
@@ -351,7 +363,11 @@ export function speech(g,q,index){
  if(q.type==='inspect')return 'I’ll take the best fit for my lineup.'
  if(q.type==='recover')return 'I’ll recover '+role(id)+' for later.'
  if(q.type==='gift'){
-  if(id===13)return 'I’ll give away a single Chef to break up their team.'
+  const team=g.rows[q.j],after=put(team,q.slot,id)
+  const before=bonuses(team),now=bonuses(after)
+  const broken=before.findIndex((n,s)=>s!==q.slot&&n>now[s])
+  if(broken!==-1)return 'I’ll give them '+role(id)+' to weaken '+role(team[broken])+'.'
+  if(id===13)return 'I’ll give them one Chef without a stack.'
   if([4,6,14,15].includes(id))return 'I’ll give away '+role(id)+' where the neighbors help least.'
   if(id===5)return 'I’ll give them Defender where he can’t block.'
   return 'I can give them '+role(id)+' without triggering '+cards[id].power+'.'

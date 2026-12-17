@@ -1,6 +1,6 @@
-// Compare Chef frequencies against the v21 rules. The remix memo uses a
+// Compare Chef frequencies under current rules. The remix memo uses a
 // deck-dependent radix. Run each copy count in a fresh Node process.
-import {cards,create,play,bot,score,stackSize,unwrap,localScore} from './lineup.mjs?v=23'
+import {cards,create,play,bot,score,stackSize,unwrap,localScore} from './lineup.mjs?v=24'
 import assert from 'node:assert/strict'
 const copies=Number(process.argv[2]??9),games=Number(process.argv[3]??1200)
 assert([5,8,9].includes(copies),'Run node lineup-chef.mjs <5|8|9> [games per player count]')
@@ -35,12 +35,12 @@ for(const players of [2,4,6]){
    assert(o)
    if(q.type==='play'){
     if(!q.extra)turns++
-    const held=h.filter(c=>c===13).length
-    if(!g.closing&&(held>1||held&&g.rows[i].some(stackSize)))access.add(i)
+    if(!g.closing&&h.includes(13)&&g.rows[i].some(stackSize))access.add(i)
    }
-   // Non-branching layer additions and free bundles are distinct decisions.
-   const height=q.type==='stack'?o.count:q.type==='place'&&q.c===13?stackSize(g.rows[i][o.slot])+1:0
+   assert.notEqual(q.type,'stack')
+   const height=q.type==='place'&&q.c===13?stackSize(g.rows[i][o.slot])+1:0
    if(height>1){
+    assert(access.has(i)&&!g.closing)
     high=Math.max(high,height)
     built.add(i)
    }

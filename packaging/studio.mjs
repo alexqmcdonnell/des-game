@@ -5,7 +5,7 @@ const pretty=slug=>slug[0].toUpperCase()+slug.slice(1)
 const params=new URLSearchParams(location.search)
 let i=Math.max(0,editions.indexOf(params.get('box')))
 let rear=params.get('side')==='rear'
-const panel=side=>'<img src="design/lineup/premiere-'+side+'.png" alt="">'
+const panel=side=>'<img src="design/lineup/premiere-'+side+'.png?v=24" alt="">'
 let chosen=Object.hasOwn(reverses,params.get('back'))?params.get('back'):null
 const title=$('#title')
 for(const index of [0,11,12,13,14,15,16,1,2,3,4,5,6,7,8,10,9])title.add(new Option(names[index].join(' '),index))

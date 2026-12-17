@@ -1,8 +1,8 @@
 // node lineup-test.mjs [games per table] [optional 2–6 comma-separated styles]
 import assert from 'node:assert/strict'
-import {create,play,view} from './lineup.mjs?v=23'
-import {cards,score,getCard,unwrap,baseId,stackSize,bonuses,blockSpots,layout} from './lineup-cards.mjs?v=23'
-import {bot,speech} from './lineup-ai.mjs?v=23'
+import {create,play,view} from './lineup.mjs?v=24'
+import {cards,score,getCard,unwrap,baseId,stackSize,bonuses,blockSpots,layout} from './lineup-cards.mjs?v=24'
+import {bot,speech} from './lineup-ai.mjs?v=24'
 
 const n=Number(process.argv[2]||1152)
 assert(Number.isSafeInteger(n)&&n>0)
@@ -121,16 +121,44 @@ function tournament(styles){
    assert.equal(h.length,3)
    for(const pool of [[2,5,0],[4,6,13],[14,15]])assert.equal(h.filter(c=>pool.includes(c)).length,1)
   }
-  let step=it.next(),moves=0,raid=null,firstThrow=null,extra=false,rally=null,turn=first
-  let auditTargets=[],guesses=[],giftHand,firstFull=null,turns=0,previous=null,available=false,passed=false
   const starts=g.hands.map(h=>h.slice())
+  let step=it.next(),moves=0,raid=null,firstThrow=null,extra=false,rally=null,turn=first
+  let auditTargets=[],guesses=[],firstFull=null,turns=0,previous=null,available=false,passed=false
+  let adjustments=0
   while(!step.done){
    const q=step.value,i=q.i
    assert(seats.includes(i)&&q.options.length&&++moves<5000)
    const state=masked(g,i),j=decide(state,q,styles[order[i]]),o=q.options[j]
    assert(Number.isInteger(j)&&o,'Illegal '+q.type+' in deal '+k)
    events[q.type]=(events[q.type]||0)+1
-   if(g.round===1)assert(['play','place','recover'].includes(q.type))
+   if(q.type==='finalSwap'){
+    assert.equal(i,(previous+1+adjustments)%players)
+    assert.equal(g.turn,i)
+    assert(g.rows.every(row=>!row.includes(null)))
+    assert.equal(g.winners.length,0)
+    assert.equal(q.options.length,16)
+    assert(q.options[0].pass)
+    assert.deepEqual(q.options[0].row,g.rows[i])
+    const pairs=new Set()
+    for(const {a,b,row,pass} of q.options.slice(1)){
+     assert(!pass&&Number.isInteger(a)&&Number.isInteger(b)&&0<=a&&a<b&&b<6)
+     pairs.add(6*a+b)
+     const expected=g.rows[i].slice()
+     expected[a]=g.rows[i][b]
+     expected[b]=g.rows[i][a]
+     assert.deepEqual(row.slice(),expected)
+    }
+    assert.equal(pairs.size,15)
+    const values=q.options.map(opt=>tally(opt.row).total)
+    assert.equal(j,values.indexOf(Math.max(...values)))
+    if(check){checks++;checkState(g,q,state,j)}
+    const expected=g.rows.map((row,k)=>(i===k?o.row:row).slice())
+    step=it.next(j)
+    assert.deepEqual(g.rows.map(row=>row.slice()),expected)
+    assert.equal(step.done,++adjustments===players)
+    continue
+   }
+   assert.equal(adjustments,0)
    if(g.closing){
     assert(q.closing)
     assert(['play','place'].includes(q.type)&&!q.extra)
@@ -144,7 +172,14 @@ function tournament(styles){
      next=(next+1)%players
     }
     assert.equal(i,next)
-    if(!g.closing)assert.equal(g.round,Math.floor(turns/players)+1)
+    if(!g.closing){
+     assert.equal(g.round,Math.floor(turns/players)+1)
+     const draw=g.log[0]
+     assert.equal(draw.i,i)
+     assert.equal(draw.delta,1)
+     assert.equal(draw.msg,'drew 1 card.')
+     if(turns===0)assert.equal(g.hands[i].length,4)
+    }
     previous=i
     turns++
     turn=i
@@ -229,7 +264,11 @@ function tournament(styles){
     assert.equal(g.rows[o.target][o.slot],o.id)
     attempts[q.c]++
     attacks[order[i]]++
-    raid={logLength:g.log.length,i,id:o.id,c:q.c,j:o.target,slot:o.slot,before:score(g.rows[o.target]),gift:q.gift}
+    raid={logLength:g.log.length,i,id:o.id,c:q.c,j:o.target,slot:o.slot,before:score(g.rows[o.target])}
+    if(q.c===11){
+     assert.equal(q.gift,undefined)
+     raid.pending=structuredClone([g.hands,g.rows,g.trash,g.deck])
+    }
     const row=g.rows[o.target],hasDefender=g.hands[o.target].includes(5)
     raid.legal=defenses(row,o.slot)
     raid.canBlock=q.c!==8&&hasDefender&&raid.legal.length>0
@@ -297,13 +336,20 @@ function tournament(styles){
    }
    if(q.type==='inspect')assert.equal(g.hands[q.j][o.k],o.id)
    if(q.type==='recover')assert(g.trash.includes(o.id))
-   if(q.type==='gift'){giftHand=o.hand;assert.equal(g.hands[i][o.hand],o.id)}
+   if(q.type==='gift'){
+    assert.equal(raid.c,11)
+    assert.deepEqual([i,q.c,q.j,q.slot],[raid.i,11,raid.j,raid.slot])
+    assert.deepEqual(q.options.map(a=>[a.hand,a.id]),g.hands[i].map((id,k)=>[k,id]))
+    raid.giftHand=o.hand
+    raid.gift=o.id
+   }
    if(check){checks++;checkState(g,q,state,j)}
    const matchEnding=q.type==='rps'&&rally.wins.includes(2)
    const beforeLog=g.log.length
    const rivals=q.type==='guess'?seats.filter(j=>j!==i):null
    const actual=rivals?.map(j=>g.hands[j].length)
-   const stackOffer=q.type==='place'&&!g.closing&&q.c===13&&!stackSize(g.rows[i][o.slot])&&g.hands[i].filter(c=>c===13).length>1
+   const costcoDraw=q.type==='place'&&q.c===2&&!g.closing?Math.min(2,g.deck.length):0
+   const chefHeight=q.type==='place'&&q.c===13?stackSize(g.rows[i][o.slot])+1:0
    const challenged=q.type==='request'?q.j:q.type==='rival'&&q.c!==9?o.target:null
    const canBlock=challenged!=null&&g.hands[challenged].includes(5)
    step=it.next(j)
@@ -318,7 +364,7 @@ function tournament(styles){
    if(early&&o.block==='place'){
     assert.equal(g.rows[i][o.slot],5)
     assert(g.log.slice(0,g.log.length-beforeLog).some(e=>e.i===i&&e.blocked===q.c&&e.slot===o.slot&&e.delta===-1))
-    if(!step.done)assert.equal(step.value.type,'play')
+    if(!step.done)assert(['play','finalSwap'].includes(step.value.type))
    }
    if(q.type==='guess'){
     if(guesses.length<players-1){
@@ -347,27 +393,37 @@ function tournament(styles){
     }
    }
    if(q.type==='play'&&!o.pass)assert.equal(step.value.hand,o.hand)
-   if(q.type==='place')assert.equal(step.value?.type==='stack',stackOffer)
-   if((q.type==='place'&&!stackOffer)||q.type==='stack'){
+   if(q.type==='place'){
+    assert.notEqual(step.value?.type,'stack')
     const play=g.log.slice(0,g.log.length-beforeLog).find(e=>e.msg.startsWith('played '))
     assert.equal(play.hand,q.hand)
-    assert.equal(play.slot,q.type==='stack'?q.slot:o.slot)
-    if(q.type==='stack')assert.equal(play.delta,-o.count)
+    assert.equal(play.slot,o.slot)
+    assert.equal(play.delta,-1)
+    if(q.c===2){
+     const draws=g.log.slice(0,g.log.length-beforeLog).filter(e=>e.i===i&&e.msg.startsWith('drew '))
+     assert.deepEqual(draws.map(e=>e.delta),costcoDraw?[costcoDraw]:[])
+    }
+    if(chefHeight)assert.equal(stackSize(g.rows[i][o.slot]),chefHeight)
    }
    if(passState){
     assert.deepEqual(g.rows.map(r=>r.slice()),passState.rows)
-    assert.deepEqual(g.hands[i].slice(0,-1),passState.hand)
+    assert.deepEqual(g.hands[i],passState.hand)
     const events=g.log.slice(0,g.log.length-passState.log).filter(e=>e.i===i)
     assert(events.some(e=>e.msg.startsWith('passed')))
-    assert.equal(sum(events.map(e=>e.delta)),1)
+    assert.equal(sum(events.map(e=>e.delta)),0)
     assert.equal(step.value?.type,'play')
     assert(!step.value.extra)
    }
-   if(q.type==='target')assert.equal(step.value?.type==='block',raid.canBlock)
+   if(q.type==='target'&&q.c===11)assert.equal(step.value?.type,'gift')
+   else if(q.type==='target'||q.type==='gift')assert.equal(step.value?.type==='block',raid.canBlock)
+   if(raid?.c===11&&(step.value?.type==='gift'||step.value?.type==='block')){
+    assert.deepEqual([g.hands,g.rows,g.trash,g.deck],raid.pending)
+    if(step.value.type==='block')assert.equal(step.value.gift,raid.gift)
+   }
    if(matchEnding)assert.notEqual(step.value?.type,'rps')
    if(q.type==='remix')assert.deepEqual(g.rows[i],o.row)
    if(q.type==='recover'||q.type==='inspect')assert(g.hands[i].includes(o.id))
-   if(raid&&step.value?.type!=='block'){
+   if(raid&&step.value?.type!=='block'&&step.value?.type!=='gift'){
     const {i:attacker,id,c,j:victim,slot,before,gift}=raid
     const blocked=q.type==='block'&&o.block!=='pass'
     if(c===11){
@@ -377,7 +433,7 @@ function tournament(styles){
       const event=delivered[0]
       assert.equal(event.i,attacker)
       assert.equal(event.gift,gift)
-      assert.equal(event.hand,giftHand)
+      assert.equal(event.hand,raid.giftHand)
       assert.equal(event.target,victim)
       assert.equal(event.removed,id)
       assert.equal(event.delta,-1)
@@ -394,7 +450,7 @@ function tournament(styles){
      assert.equal(event.old,raid.old)
      assert.equal(event.card.id,5)
      assert.equal(event.delta,-1)
-     if(c===11)assert(g.hands[attacker].includes(gift))
+     if(c===11)assert.deepEqual(g.hands[attacker],raid.pending[0][attacker])
     }else{
      assert.equal(g.rows[victim][slot],c===11?gift:null)
      const result=g.log.slice(0,g.log.length-raid.logLength).find(e=>e.target===victim)
@@ -402,7 +458,7 @@ function tournament(styles){
      if(c===11)gifts[gift]++
      // A transfer cannot start a new play power, even for a gifted Disney.
      if(!step.done&&!auditTargets.length){
-      assert.equal(step.value.type,'play')
+      assert(['play','finalSwap'].includes(step.value.type))
       assert(!step.value.extra)
      }
      if(c===8||c===12)assert(g.hands[attacker].filter(c=>c===baseId(id)).length>=unwrap(id).length)
@@ -415,6 +471,7 @@ function tournament(styles){
   }
   count(g)
   assert(!firstThrow&&!raid)
+  assert.equal(adjustments,players)
   assert.equal(g.turn,previous)
   passes.games+=Number(passed)
   passes.availableGames+=Number(available)
@@ -462,6 +519,7 @@ function tournament(styles){
  assert.equal(sum(audits)*(players-1),events.guess??0)
  assert.equal(attempts[12],sum(correctGuesses)-sum(emptyMatches))
  assert(sum(unlocks)<=sum(anyCorrect)&&sum(anyCorrect)<=sum(audits))
+ assert.equal(events.gift??0,attempts[11])
  assert.equal(sum(gifts),hits[11])
  assert.equal(sum(attempts),sum(hits)+denied.empty+denied.replace)
  assert.equal(totalTurns+bonusPlays,sum(played)+sum(passes.taken))

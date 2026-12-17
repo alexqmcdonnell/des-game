@@ -152,7 +152,7 @@ def marquee(edition, x, y, rotation, width):
 # reveal the other ten illustrations through clipped comic panels.
 # Face centres and frame widths are expressed on a 240 × 336 art grid.
 PORTRAITS = {
-    2: (52, 85, 284), 3: (162, 104, 231), 5: (74, 117, 222),
+    2: (66, 85, 688), 3: (162, 104, 231), 5: (74, 117, 222),
     7: (162, 121, 204), 8: (78, 100, 380), 9: (156, 116, 195),
     11: (144, 105, 216), 12: (139, 126, 184), 14: (90, 120, 196),
     15: (120, 113, 218),

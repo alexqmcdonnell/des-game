@@ -286,3 +286,51 @@ body:has(#board.lineup) .transferCard>b {font-family:var(--heading);font-weight:
  .lineup .personal :is(.handarea,.options){margin:0;padding-top:5px}
  .lineup .handHeading{margin-bottom:5px}
 }
+
+/* At the count, put the team and its one remaining decision in focus. */
+.lineup.finalSwap .personal .pitch .formation.public{--limit:clamp(220px,40dvh,370px)}
+.lineup.finalSwap .personal .pitch .formation .position.selected button{
+ outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 6px #368bc4,0 6px 14px #051326b0
+}
+.lineup.finalSwap .pitch .position.selected{z-index:4;translate:0 -3px}
+.lineup.finalSwap .swapActions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lineup.finalSwap .swapActions button{min-height:40px;padding:8px 14px;border-radius:9px}
+.lineup.finalSwap #lockMix{background:#173654;color:white}
+.lineup.finalSwap #undoMix{background:white;color:#173654;border:1px solid #a6bad0}
+.lineup.finalSwap .swapOrder{
+ display:flex;justify-content:center;align-items:center;flex-wrap:wrap;
+ list-style:none;gap:5px 8px;margin:0;padding:4px 0 0;color:#52667c;
+ font:600 13px/1.2 system-ui,sans-serif
+}
+.swapOrder li{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:7px}
+.swapOrder b{display:grid;place-items:center;background:#e9eef3;color:#425b76;width:21px;height:21px;border-radius:50%;font-size:12px}
+.swapOrder .current{background:#dfedfb;color:#12365a}
+.swapOrder .current b{background:#173654;color:white}
+.swapOrder .done b{color:#145482;background:#dcecf9}
+@media(max-width:680px){
+ .lineup.finalSwap .personal .pitch .formation.public{--max:min(25vw,11dvh);--limit:33dvh;--gap:10px}
+ .lineup.finalSwap .personal .cue[data-signal]{padding:6px 3px;position:static;gap:6px}
+ .lineup.finalSwap .personal .cue[data-signal]>span:not(:empty){flex-basis:100%;max-width:38ch;font-size:14px;text-wrap:balance}
+ .lineup.finalSwap .swapActions{flex-basis:100%;justify-content:center}
+ .lineup.finalSwap .swapActions button{min-height:38px;font-size:14px}
+ .lineup.finalSwap .swapOrder{font-size:12px;gap:4px}
+ .swapOrder li{padding:4px 6px;gap:4px}
+ .swapOrder b{width:18px;height:18px;font-size:11px}
+ .lineup.finalSwap .headline b{font-size:12px}
+}
+@media(max-width:680px){
+ .lineup.finalSwap .shared{display:none}
+ .lineup.finalSwap:is([data-players="5"],[data-players="6"]) .personal .pitch .formation.public{--limit:28dvh;--max:23vw}
+}
+
+/* The personal panel follows who needs to act, including off-turn responses. */
+.lineup .personal:has(> .cue[data-signal=bot]){background:#e0e6ed;border-color:#cbd3de;box-shadow:none}
+.lineup .personal:has(> .cue[data-signal=bot]) :is(.pitch,.hand){filter:brightness(.86) saturate(.83)}
+.lineup .personal:has(> .cue[data-signal=bot]) .handarea{border-color:#c5ced9}
+.lineup .personal .cue[data-signal=bot]{background:inherit}
+@media(prefers-reduced-motion:no-preference){
+ .lineup .personal:has(> .turnArrival){animation:matWake .28s ease-out}
+ .lineup .personal:has(> .turnArrival) :is(.pitch,.hand){animation:cardsWake .28s ease-out}
+}
+@keyframes matWake{from{background:#e0e6ed}to{background:#fff}}
+@keyframes cardsWake{from{filter:brightness(.86) saturate(.83)}to{filter:none}}

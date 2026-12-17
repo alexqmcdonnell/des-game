@@ -29,15 +29,15 @@ export function updateTurn(state) {
 
   // The same question may render repeatedly while the player rearranges
   // slots or changes pace. Pulse only when control passes to the player.
-  if (mine && (previous?.signal !== signal || previous.round !== state.round)) {
+  if (mine && (previous?.signal !== signal || previous.round !== state.round || phase==='finalSwap'&&previous.phase!==phase)) {
     cue.classList.add('turnArrival')
   }
-  previous = {signal, round: state.round}
+  previous = {signal, phase, round: state.round}
 
   if (!mine) return
   const focus = {
     play: '.handarea', gift: '.handarea',
-    place: '.pitch', block: '.pitch, .handarea', remix: '.pitch',
+    place: '.pitch', block: '.pitch, .handarea', remix: '.pitch', finalSwap: '.pitch',
     target: '.seat:has([data-pick])'
   }[phase] ?? '.options'
   for (const el of board.querySelectorAll(focus)) el.classList.add('turnFocus')

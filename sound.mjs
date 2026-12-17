@@ -2,7 +2,7 @@
 // are synthesized independently and never touch the game's RNG.
 export function cardSounds(ctx,bus){
  const clips=new Map()
- let active,serial=0
+ let active,serial=0,counting=false
  function load(id){
   if(!clips.has(id)){
    const path='sounds/'+id+'.mp3'
@@ -16,15 +16,18 @@ export function cardSounds(ctx,bus){
  }
  function stop(){
   serial++
+  counting=false
   if(active){
    const t=ctx.currentTime
+   active.volume.gain.cancelScheduledValues(t)
    active.volume.gain.setTargetAtTime(0,t,.012)
    active.node.stop(t+.05)
    active=null
   }
  }
- async function play(id){
+ async function play(id,count=false){
   stop()
+  counting=count
   const request=serial
   const clip=await load(id)
   if(!clip||document.hidden||serial!==request)return
@@ -33,9 +36,15 @@ export function cardSounds(ctx,bus){
   node.connect(volume).connect(bus)
   active={node,volume}
   node.onended=()=>{if(active?.node===node)active=null}
-  node.start()
+  const t=ctx.currentTime
+  if(count){
+   volume.gain.value=.45
+   volume.gain.setTargetAtTime(0,t+.46,.035)
+  }
+  node.start(t)
+  if(count)node.stop(t+.62)
  }
- return {play,stop,preload:()=>Array.from({length:16},(_,i)=>load(i))}
+ return {play,stop,stopCount(){if(counting)stop()},preload:()=>Array.from({length:16},(_,i)=>load(i))}
 }
 
 export function audioControls(nav){
@@ -126,6 +135,33 @@ export function audioControls(nav){
    case 'discard':brush(5900,520,.15,.15);note(142,.086,.085,.125,72);break
    case 'play':
    case 'card':brush();note(195,.045,.1,.16,77);break
+   // A muted mallet rising through D major pentatonic. Keep each
+   // landing shorter than the fastest 200 ms count interval.
+   case 'count0':case 'count1':case 'count2':
+   case 'count3':case 'count4':case 'count5':{
+    const hz=[293.66,329.63,369.99,440,493.88,587.33][effect[5]]
+    brush(2600,850,.046,.035)
+    note(hz,0,.175,.061)
+    note(hz*2,.002,.077,.016)
+    break
+   }
+   case 'countBonus':
+    note(740,0,.135,.072)
+    note(880,.045,.205,.075)
+    break
+   case 'countDouble':
+    note(293.66,0,.24,.11)
+    note(587.33,0,.18,.082)
+    note(880,.034,.2,.077)
+    note(1174.66,.07,.24,.075)
+    break
+   case 'countBank':
+    note(146.83,0,.36,.12)
+    note(440,0,.245,.085)
+    note(740,.045,.27,.077)
+    note(1174.66,.095,.37,.084)
+    note(2349.32,.095,.116,.015)
+    break
    case 'score':
     note(659.25,0,.24,.071)
     note(987.77,.065,.36,.074)
@@ -149,7 +185,12 @@ export function audioControls(nav){
   if(bus)bus.gain.setTargetAtTime(enabled?.62:0,ctx.currentTime,.008)
   if(enabled)play('turn')
  }
- return {play,action(events){
+ function countCard(id){
+  if(!enabled||!samples||document.hidden||!Number.isInteger(id)||id<0||id>23)return
+  // Board IDs 16–23 are Chef stacks and share Chef’s recording.
+  return samples.play(id>=16?13:id,true)
+ }
+ return {play,countCard,stopCount:()=>samples?.stopCount(),action(events){
   // A gift or stolen card never triggers the sound of its play power.
   const played=events.find(e=>e.card&&(e.msg.startsWith('played ')||e.blocked!=null))
   if(played&&enabled&&samples&&!document.hidden){
@@ -163,7 +204,7 @@ export function audioControls(nav){
   else if(events.some(e=>e.old!=null||e.msg.startsWith('discarded ')))play('discard')
   else if(messages.some(s=>/^(recovered |inspected |asked for |received a card )/.test(s)))play('pickup')
   else if(messages.some(s=>/^(passed |skipped |kept the lineup)/.test(s)))play('pass')
-  else if(messages.some(s=>s.startsWith('rearranged ')))play('card')
+  else if(events.some(e=>e.swap||e.msg.startsWith('rearranged ')))play('card')
   else if(events.some(e=>e.card))play('card')
  }}
 }
