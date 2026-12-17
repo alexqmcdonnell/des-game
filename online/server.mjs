@@ -1,0 +1,175 @@
+import {table} from './engine.mjs'
+
+const DAY=24*60*60*1000
+const allowedSite='https://alexqmcdonnell.github.io'
+const actions=new Set(['create','join','start','move','poll','rematch','leave','remove'])
+class TableError extends Error{
+ constructor(status,message){super(message);this.status=status}
+}
+const fail=(status,message)=>{throw new TableError(status,message)}
+const stale=()=>fail(409,'The table changed. Check the latest move and try again.')
+const gone=()=>fail(404,'That table has closed or expired. Check the invite or start a new table.')
+
+async function digest(value){
+ const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))
+ return [...new Uint8Array(bytes)].map(x=>x.toString(16).padStart(2,'0')).join('')
+}
+function playerName(value){
+ const name=typeof value==='string'?value.normalize('NFC').trim():''
+ if(!/^[\p{L}\p{N}]{1,10}$/u.test(name))fail(400,'Use 1–10 letters or numbers for your name.')
+ if(/^(you|host)$/i.test(name))fail(400,'Please pick a different name.')
+ return name
+}
+
+async function readBody(request){
+ if(request.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase()!=='application/json')
+  fail(415,'Send a JSON request.')
+ // Bound the body even if the browser does not send a Content-Length.
+ const reader=request.body?.getReader()
+ if(!reader)fail(400,'Missing request.')
+ const decoder=new TextDecoder()
+ let size=0,text=''
+ while(true){
+  const {done,value}=await reader.read()
+  if(done)break
+  size+=value.byteLength
+  if(size>2048){await reader.cancel();fail(413,'Request too large.')}
+  text+=decoder.decode(value,{stream:true})
+ }
+ let body
+ try{body=JSON.parse(text+decoder.decode())}catch{fail(400,'Invalid JSON.')}
+ if(!actions.has(body?.action))fail(400,'Unknown table action.')
+ if(typeof body.code!=='string'||!/^[A-Z2-9]{10}$/.test(body.code))
+  fail(400,'Enter the 10-character table code.')
+ if(typeof body.token!=='string'||!/^[a-f0-9]{64}$/.test(body.token))
+  fail(401,'This device has no valid seat key.')
+ return body
+}
+
+// The database stores salted seat-key digests and the inputs for deterministic
+// replay. This allowlist is the only path from the private game to a browser.
+function result(code,rev,room,me,engine){
+ const {game,status,names}=room
+ const out={code,rev,status,names,me,game}
+ if(game)out.snapshot=(engine||table(room)).snapshot(me)
+ return out
+}
+
+async function serve(db,body){
+ const {action,code,token,index,seat}=body
+ const [key,credential]=await Promise.all([digest(code),digest(code+':'+token)])
+ const now=Date.now(),expires=now+DAY
+ if(action==='create'){
+  const room={status:'lobby',game:0,names:[playerName(body.name)],keys:[credential]}
+  // Each new table also clears a bounded number of abandoned ones. Expired
+  // rows never grant access, even if physical cleanup hasn't reached them.
+  const [,insert]=await db.batch([
+   db.prepare('DELETE FROM des_rooms WHERE room_key IN (SELECT room_key FROM des_rooms WHERE expires<=? ORDER BY expires LIMIT 16)').bind(now),
+   db.prepare('INSERT INTO des_rooms(room_key,rev,expires,payload) VALUES(?,1,?,?) ON CONFLICT(room_key) DO NOTHING')
+    .bind(key,expires,JSON.stringify(room))
+  ])
+  if(insert.meta.changes)return result(code,1,room,0)
+ }
+ // Concurrent lobby joins can be retried against the latest roster. A move
+ // may only ever apply to the exact prompt its player saw.
+ for(let attempt=0;attempt<6;attempt++){
+  const row=await db.prepare('SELECT rev,payload FROM des_rooms WHERE room_key=? AND expires>?').bind(key,now).first()
+  if(!row)gone()
+  const {rev,payload}=row
+  const room=JSON.parse(payload)
+  let me=room.keys.indexOf(credential)
+  let engine
+  if(action==='create'){
+   if(me!==0)fail(409,'That code is taken. Please create another table.')
+   return result(code,rev,room,me)
+  }
+  if(action==='join'){
+   if(me>=0)return result(code,rev,room,me)
+   if(room.status!=='lobby')fail(409,'That game has already started. Reopen it on the device you joined with.')
+   if(room.names.length>=6)fail(409,'All six seats are taken.')
+   const name=playerName(body.name)
+   if(room.names.some(n=>n.toLowerCase()===name.toLowerCase()))fail(409,'That name is taken. Pick another one.')
+   me=room.names.length
+   room.keys.push(credential)
+   room.names.push(name)
+  }else{
+   if(me<0)fail(401,'This device no longer has a seat at this table.')
+   if(action==='poll')return body.rev===rev?{unchanged:true}:result(code,rev,room,me)
+   if(action!=='leave'&&body.rev!==rev)stale()
+   if(action==='leave'||action==='remove'){
+    if(room.status!=='lobby')fail(409,'Seats are locked once play begins.')
+    if(action==='remove'){
+     if(me!==0)fail(403,'Only the host can remove a player.')
+     if(!Number.isInteger(seat)||seat<=0||seat>=room.names.length)fail(400,'Choose a guest to remove.')
+    }else if(me===0){
+     const del=await db.prepare('DELETE FROM des_rooms WHERE room_key=? AND rev=? AND payload=?').bind(key,rev,payload).run()
+     if(del.meta.changes)return {left:true}
+     continue
+    }
+    const remove=action==='leave'?me:seat
+    room.names.splice(remove,1)
+    room.keys.splice(remove,1)
+   }else if(action==='start'||action==='rematch'){
+    if(me!==0)fail(403,'Only the host can deal.')
+    if(room.status!==(action==='start'?'lobby':'finished'))fail(409,'The table isn’t ready for a new deal.')
+    if(room.names.length<2)fail(409,'Invite at least one other player first.')
+    room.status='playing'
+    room.seed=crypto.getRandomValues(new Uint32Array(1))[0]
+    room.first=room.game%room.names.length
+    room.game++
+    room.moves=[]
+    engine=table(room)
+   }else if(action==='move'){
+    if(room.status!=='playing')fail(409,'There is no active turn.')
+    engine=table(room)
+    // A hand pick and its placement may arrive together. Never save the
+    // first choice unless both prompts match this player and both are legal.
+    const paired=Array.isArray(index)
+    if(paired&&index.length!==2)fail(400,'Select a card and a spot.')
+    const choices=paired?index:[index]
+    for(const [k,choice] of choices.entries()){
+     const q=engine.q
+     if(!q||q.i!==me)fail(403,'Wait for your turn or a reaction.')
+     if(paired&&q.type!==['play','place'][k])fail(400,'Select a card and a spot.')
+     const cancel=!paired&&choice===-1&&(q.type==='place'||(q.type==='target'&&q.trade))
+     if(!cancel&&(!Number.isInteger(choice)||choice<0||choice>=q.options.length))fail(400,'Choose a valid move.')
+     engine.advance(choice)
+     // A cancelled placement or trade returns to the previous prompt.
+     if(cancel)room.moves.pop()
+     else room.moves.push(choice)
+    }
+    if(!engine.q)room.status='finished'
+   }
+  }
+  // Checking the previous payload too prevents an old request from updating
+  // a replacement room that reused this code and revision.
+  const changed=await db.prepare('UPDATE des_rooms SET rev=rev+1,expires=?,payload=? WHERE room_key=? AND rev=? AND payload=?')
+   .bind(expires,JSON.stringify(room),key,rev,payload).run()
+  if(changed.meta.changes)return action==='leave'?{left:true}:result(code,rev+1,room,me,engine)
+  if(action!=='join'&&action!=='leave')stale()
+ }
+ stale()
+}
+
+export default {
+ async fetch(request,env){
+  const headers=new Headers({'Cache-Control':'no-store','Vary':'Origin','X-Content-Type-Options':'nosniff'})
+  const reply=(body,status=200)=>Response.json(body,{status,headers})
+  const url=new URL(request.url),origin=request.headers.get('Origin')
+  if(url.pathname!=='/api/table')return reply({error:'Not found.'},404)
+  if(origin&&origin!==url.origin&&origin!==allowedSite)return reply({error:'Use the official game site.'},403)
+  if(origin)headers.set('Access-Control-Allow-Origin',origin)
+  if(request.method==='OPTIONS'){
+   headers.set('Access-Control-Allow-Methods','POST, OPTIONS')
+   headers.set('Access-Control-Allow-Headers','Content-Type')
+   headers.set('Access-Control-Max-Age','86400')
+   return new Response(null,{status:204,headers})
+  }
+  if(request.method!=='POST')return reply({error:'Use POST.'},405)
+  try{return reply(await serve(env.DB,await readBody(request)))}
+  catch(error){
+   if(error instanceof TableError)return reply({error:error.message},error.status)
+   return reply({error:'The table is unavailable. Please reconnect.'},503)
+  }
+ }
+}

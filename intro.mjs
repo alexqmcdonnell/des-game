@@ -12,6 +12,7 @@ export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound
  dlg.setAttribute('aria-labelledby','quickStartTitle')
  const poster='packaging/posters/premiere.webp'
  const seats=[2,3,4,5,6]
+ const together=players&&!window.artURL&&(location.hostname!=='alexqmcdonnell.github.io'||new URLSearchParams(location.search).has('tables'))
  dlg.innerHTML=`
  <div class="boxPoster"><img src="${window.artURL?.(poster)??poster+'?v=32'}" alt="Des as a DJ, doctor, referee, chef, contractor and pickleball player">
  <div><strong>For Des</strong><span>And everyone trying to keep up.</span></div></div>
@@ -27,7 +28,9 @@ export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound
   ${players?`<fieldset class="tableSize"><legend>Players <small>including you</small></legend><div>${seats.map(n=>'<label><input type="radio" name="size" value="'+n+'" '+(n===players?'checked':'')+'><span>'+n+'</span></label>').join('')}</div></fieldset>`:''}
   ${players?`<label class="mixRivals"><input type="checkbox" name="mixed" ${mixed?'checked':''}> Mix rival strategies</label>`:''}
   ${resumeRound?`<button class="resumeTable" autofocus>Resume round ${resumeRound}<small>${players} players · Saved on this device</small></button>`:''}
-  <button class="qsStart" ${resumeRound?'':'autofocus'}>${resumeRound?'New deal':players?'Deal me in':'Back to the table'} <span aria-hidden="true">→</span></button>
+  ${together?'<div class="playModes">':''}
+  <button class="qsStart" ${resumeRound?'':'autofocus'}>${resumeRound?'New deal':together?'Play bots':players?'Deal me in':'Back to the table'} <span aria-hidden="true">→</span></button>
+  ${together?'<a href="online.html" class="withFriends">Play with friends</a></div>':''}
   <nav><a href="cards.html" target="_blank" rel="noopener">Cards</a><a href="boxes.html" target="_blank" rel="noopener">3D boxes</a><a href="guide.html" target="_blank" rel="noopener">Family guide</a></nav>
  </section>`
  if(window.artURL)dlg.querySelector('nav').remove()

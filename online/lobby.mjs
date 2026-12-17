@@ -1,0 +1,344 @@
+// Room URLs contain an invitation only. The random key proving ownership
+// of a seat stays in the player's browser and goes only to the table API.
+const $=selector=>document.querySelector(selector)
+const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+const random=n=>crypto.getRandomValues(new Uint8Array(n))
+const newCode=()=>Array.from(random(10),b=>alphabet[b%32]).join('')
+const newKey=()=>Array.from(random(32),b=>b.toString(16).padStart(2,'0')).join('')
+const format=code=>code.slice(0,5)+' '+code.slice(5)
+const clean=s=>s.trim().split('#').at(-1).replace(/[\s-]/g,'').toUpperCase()
+const valid=code=>/^[A-Z2-9]{10}$/.test(code)
+const seatKey=code=>'des.online.seat.'+code
+const lastKey='des.online.last'
+const savedName='des.online.name'
+function get(key){
+ try{return localStorage.getItem(key)}catch{return null}
+}
+function save(key,value){
+ try{
+  if(value)localStorage.setItem(key,value)
+  else localStorage.removeItem(key)
+  return true
+ }catch{return false}
+}
+function invite(code){
+ const url=new URL(location.href)
+ url.hash=code
+ return url.href
+}
+function visit(code){
+ history.replaceState(null,'',invite(code))
+ // Hash-only navigations stay in the same document.
+ location.reload()
+}
+const artwork=`<div class="roomCover">
+ <img src="packaging/posters/premiere.webp" alt="Des as a DJ, doctor, ref, chef, contractor and pickleball player" fetchpriority="high">
+ <div><strong>Des <em>of</em> All&nbsp;Trades</strong><span>2–6 players</span></div></div>`
+const linkIcon='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.6l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.6l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>'
+const shareIcon='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 15V2m-4 4 4-4 4 4M7 10H4v11h16V10h-3"/></svg>'
+
+export function connect({endpoint,onState}){
+ const board=$('#board')
+ const menu=document.createElement('dialog')
+ menu.id='roomMenu'
+ menu.className='roomPanel'
+ menu.setAttribute('aria-labelledby','roomHeading')
+ menu.addEventListener('keydown',e=>e.stopPropagation())
+ const banner=document.createElement('div')
+ banner.id='roomBanner'
+ banner.hidden=true
+ banner.setAttribute('role','status')
+ const message=document.createElement('span')
+ const retry=document.createElement('button')
+ retry.textContent='Retry'
+ retry.onclick=()=>sync()
+ banner.append(message,retry)
+ document.body.append(menu,banner)
+
+ let auth=null,data=null,draft=null,request=null,timer,offline=false,checkMove=false,storageOK=true
+ function show(msg='',recover=false){
+  if(!data||data.status==='lobby'||menu.open){
+   const note=$('#roomNote')
+   if(note)note.textContent=msg
+  }
+  // A non-modal banner leaves the board readable during an interruption.
+  message.textContent=msg
+  retry.hidden=!recover
+  banner.hidden=!msg||!data||data.status==='lobby'||menu.open
+ }
+ menu.onclose=()=>{
+  menu.replaceChildren()
+  if(offline)show(message.textContent,true)
+ }
+ function shell(content){
+  document.body.classList.add('atLobby')
+  $('header nav').hidden=true
+  board.innerHTML='<div class="roomSpread">'+artwork+'<section class="roomPanel">'+content+'</section></div>'
+ }
+ function form(code='',note=''){
+  const last=get(lastKey)
+  const resume=valid(last)&&get(seatKey(last))&&last!==code
+  shell(`<h2 id="roomHeading">Play with friends</h2>
+   <p>Build a team of six Deses. Highest score wins.</p>
+   <form id="roomForm">
+    <div class="roomTabs" role="group" aria-label="How to play">
+     <button id="roomCreateTab" type="button">Host a table</button>
+     <button id="roomJoinTab" type="button">Join a table</button>
+    </div>
+    <label for="roomName">Your name</label>
+    <input id="roomName" required autocomplete="nickname" maxlength="20" placeholder="Up to 10 letters or numbers" spellcheck="false">
+    <div id="roomCodeField">
+     <label for="roomCode">Table code</label>
+     <input id="roomCode" placeholder="Enter a code or paste a link" autocomplete="off" autocapitalize="characters" spellcheck="false">
+    </div>
+    <div id="roomNote" role="status"></div>
+    <button class="roomPrimary" id="roomSubmit"></button>
+   </form>
+   ${resume?'<button class="roomMinor" id="roomResume">Return to '+format(last)+'</button>':''}
+   <a class="roomFoot" href="./">Play against bots</a>`)
+  const name=$('#roomName'),input=$('#roomCode'),submit=$('#roomSubmit')
+  const create=$('#roomCreateTab'),join=$('#roomJoinTab')
+  name.value=get(savedName)||''
+  input.value=valid(code)?format(code):''
+  function mode(joining){
+   create.setAttribute('aria-pressed',!joining)
+   join.setAttribute('aria-pressed',joining)
+   $('#roomCodeField').hidden=!joining
+   input.required=joining
+   submit.textContent=joining?'Join table':'Create table'
+   show()
+  }
+  mode(!!code)
+  create.onclick=()=>mode(false)
+  join.onclick=()=>mode(true)
+  if(resume)$('#roomResume').onclick=()=>visit(last)
+  show(note)
+  $('#roomForm').onsubmit=e=>{
+   e.preventDefault()
+   if(request)return
+   const n=name.value.normalize('NFC').trim(),joining=input.required
+   if(!/^[\p{L}\p{N}]{1,10}$/u.test(n)||/^(you|host)$/i.test(n)){
+    name.focus()
+    return show('Choose 1–10 letters or numbers. “You” and “Host” are reserved.')
+   }
+   const entered=clean(input.value)
+   if(joining&&!valid(entered)){
+    input.focus()
+    return show('Enter all 10 characters of the table code.')
+   }
+   const action=joining?'join':'create'
+   // Preserve both credentials through a timeout, so retrying the same
+   // form cannot occupy two seats if the first response was lost.
+   if(draft?.action!==action||joining&&draft.code!==entered){
+    draft={action,code:joining?entered:newCode(),token:joining&&get(seatKey(entered))||newKey()}
+   }
+   auth={code:draft.code,token:draft.token}
+   send(action,{name:n})
+  }
+ }
+ function busy(value){
+  const form=$('#roomForm')
+  if(form){
+   for(const el of form.elements)el.disabled=value
+   if(value)show($('#roomCode').required?'Joining…':'Creating your table…')
+  }
+  for(const button of document.querySelectorAll('.roomPanel [data-command]')){
+   button.disabled=value||(button.id==='roomStart'&&data.names.length<2)
+  }
+ }
+ function roomView(){
+  const {code,names,me,status}=data
+  const host=me===0,lobby=status==='lobby',finished=status==='finished'
+  const canShare=typeof navigator.share==='function'
+  const content=`<h2 id="roomHeading">${lobby?'Your table':finished?'Play again?':'Table details'}</h2>
+   ${lobby?`<p>Share the link or code so friends can join on their own devices.</p>
+    <div class="roomInviteBar">
+     <div id="roomInvite" aria-label="Table code">${format(code)}</div>
+     <div class="roomTools">
+      <button id="roomCopy">${linkIcon}<span>Copy link</span></button>
+      ${canShare?'<button id="roomShare">'+shareIcon+'Share</button>':''}
+     </div>
+     <input id="roomManual" aria-label="Invite link" readonly hidden>
+    </div>`:`<p>Table ${format(code)} · Game ${data.game}</p>`}
+   <h3>Players <span>${names.length} / 6</span></h3>
+   <ol id="roomSeats"></ol>
+   <div id="roomNote" role="status"></div>
+   ${lobby?host?`<button class="roomPrimary" id="roomStart" data-command ${names.length<2?'disabled':''}>${names.length===1?'Waiting for a player':'Deal the cards'}</button>`:
+    '<p class="roomWait">Waiting for the host to deal.</p>':
+    finished?host?'<button class="roomPrimary" id="roomRematch" data-command>Deal again</button>':'<p class="roomWait">The host can deal another game.</p>':
+    '<p class="roomWait">Your seat stays yours. If you leave, reopen the same link in this browser to continue.</p>'}
+   ${!storageOK?'<p class="roomWarn">This browser can’t save your seat. Keep this tab open.</p>':''}
+   ${lobby?`<button class="roomFoot" id="roomLeave" data-command>${host?'Close table':'Leave table'}</button>`:
+    '<div class="roomTools"><button id="roomBack">Back to game</button><a class="roomFoot" href="./">Exit game</a></div>'}`
+  if(lobby)shell(content)
+  else menu.innerHTML=content
+  const list=$('#roomSeats')
+  names.forEach((name,seat)=>{
+   const li=document.createElement('li')
+   const number=document.createElement('span'),label=document.createElement('b'),detail=document.createElement('small')
+   number.textContent=seat+1
+   label.textContent=name
+   detail.textContent=seat===me?(host?'You · Host':'You'):seat===0?'Host':''
+   li.append(number,label,detail)
+   if(lobby&&host&&seat!==me){
+    const remove=document.createElement('button')
+    remove.setAttribute('aria-label','Remove '+name)
+    remove.dataset.remove=seat
+    remove.dataset.command='remove'
+    remove.textContent='Remove'
+    remove.onclick=()=>send('remove',{seat})
+    li.append(remove)
+   }
+   list.append(li)
+  })
+  if(lobby){
+   const url=invite(code)
+   const copy=$('#roomCopy')
+   copy.onclick=async()=>{
+    try{
+     await navigator.clipboard.writeText(url)
+     copy.querySelector('span').textContent='Copied'
+     setTimeout(()=>{copy.querySelector('span').textContent='Copy link'},2000)
+    }catch{
+     const field=$('#roomManual')
+     if(!field)return
+     field.hidden=false
+     field.value=url
+     field.select()
+     show('Copy this link to invite a player.')
+    }
+   }
+   if(canShare)$('#roomShare').onclick=async()=>{
+    try{await navigator.share({title:'Des of All Trades',text:'Join my table for Des of All Trades.',url})}
+    catch(e){if(e.name!=='AbortError')show('Use Copy link to send the invite.')}
+   }
+   if(host)$('#roomStart').onclick=()=>send('start')
+   $('#roomLeave').onclick=()=>{
+    if(!host||names.length===1||confirm('Close this table for everyone?'))send('leave')
+   }
+  }else{
+   $('#roomBack').onclick=()=>menu.close()
+   if(finished&&host)$('#roomRematch').onclick=()=>send('rematch')
+  }
+ }
+ function room(){
+  if(!data||data.status==='lobby')return
+  roomView()
+  menu.showModal()
+  if(offline)show(message.textContent,true)
+ }
+ function clearSeat(){
+  if(!auth)return
+  if(get(seatKey(auth.code))===auth.token)save(seatKey(auth.code),null)
+  if(get(lastKey)===auth.code)save(lastKey,null)
+  auth=draft=data=null
+  offline=checkMove=false
+  banner.hidden=true
+  for(const dlg of document.querySelectorAll('dialog[open]'))dlg.close()
+  clearTimeout(timer)
+  history.replaceState(null,'',invite(''))
+ }
+ function accept(next){
+  if(!next.unchanged){
+   if(next.code!==auth.code||!Array.isArray(next.names))throw Error('Invalid room')
+   if(!data){
+    storageOK=save(seatKey(auth.code),auth.token)
+    save(lastKey,auth.code)
+    save(savedName,next.names[next.me])
+    history.replaceState(null,'',invite(auth.code))
+   }
+   if(data&&next.rev<data.rev)return
+  }
+  const changed=!next.unchanged&&next.rev!==data?.rev
+  const previous=data
+  if(changed)data=next
+  if(offline||changed)show()
+  offline=false
+  const refresh=checkMove&&!changed
+  checkMove=false
+  if(!changed&&!refresh)return
+  if(data.status==='lobby'){
+   roomView()
+  }else{
+   document.body.classList.remove('atLobby')
+   if(menu.open&&previous?.game!==data.game)menu.close()
+   if(menu.open&&previous?.status!==data.status)roomView()
+   onState(data)
+   if(refresh)show('Your move didn’t arrive. Choose it again.')
+  }
+ }
+ function schedule(){
+  clearTimeout(timer)
+  if(!auth||(!data&&!offline)||document.hidden||request)return
+  timer=setTimeout(sync,offline?3000:1250)
+ }
+ function sync(){
+  if(!request&&auth&&(data||offline))send('poll')
+ }
+ async function send(action,extra={}){
+  const poll=action==='poll',entry=action==='create'||action==='join'
+  if(request){
+   if(request.action!=='poll'||poll)return
+   request.controller.abort()
+  }
+  clearTimeout(timer)
+  const controller=new AbortController()
+  request={action,controller}
+  if(!poll)busy(true)
+  const timeout=setTimeout(()=>controller.abort(),12000)
+  let result
+  try{
+   const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},
+    credentials:'same-origin',cache:'no-store',referrerPolicy:'no-referrer',signal:controller.signal,
+    body:JSON.stringify({action,...auth,rev:data?.rev,...extra})})
+   const body=await response.json()
+   if(!response.ok)throw Object.assign(Error(body.error||'Please try again.'),{status:response.status})
+   result=body
+  }catch(e){
+   if(request?.controller!==controller)return
+   if(e.status===401||e.status===404){
+    const code=action==='join'?auth.code:''
+    clearSeat()
+    form(code,e.message)
+   }else if(!e.status||e.status>=500){
+    if(entry)show('Couldn’t reach the table. Check your connection and try again.')
+    else{
+     offline=true
+     if(action==='move')checkMove=true
+     show('Connection interrupted. Reconnecting…',true)
+    }
+   }else{
+    if(action==='move')checkMove=true
+    show(e.message)
+    if(entry&&e.status===409)draft=null
+   }
+  }finally{
+   clearTimeout(timeout)
+   if(request?.controller===controller){
+    request=null
+    if(!poll)busy(false)
+    if(result?.left){
+     clearSeat()
+     form()
+    }else if(result)accept(result)
+    if(!poll&&checkMove&&!offline)sync()
+    else schedule()
+   }
+  }
+ }
+ document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)clearTimeout(timer)
+  else sync()
+ })
+ window.addEventListener('hashchange',()=>location.reload())
+ window.addEventListener('online',sync)
+ window.addEventListener('pageshow',sync)
+ const code=clean(location.hash)
+ const token=valid(code)&&get(seatKey(code))
+ if(token){
+  auth={code,token}
+  shell('<h2 id="roomHeading">Returning to your table</h2><p id="roomNote" role="status">Checking your seat…</p><a class="roomFoot" href="./">Back to solo play</a>')
+  send('poll')
+ }else form(code,code&&!valid(code)?'Check the code in your invite.':'')
+ return {move(index){if(data?.status==='playing')send('move',{index})},room}
+}

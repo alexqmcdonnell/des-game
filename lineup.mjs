@@ -45,8 +45,6 @@ export function create(rand=Math.random,first=0,playerCount=4){
 const sign=x=>(x>0?'+':'')+x+' ★'
 const card=getCard
 const name=id=>stackSize(id)>1?'stack of '+stackSize(id)+' Chefs':getCard(id).name
-const owner=i=>i===0?'your':names[i]+'’s'
-const whom=i=>i===0?'you':names[i]
 const choice=id=>({id,card:card(id),label:name(id),desc:getCard(id).condition})
 const total=(g,i)=>score(g.rows[i])
 
@@ -77,7 +75,23 @@ export function view(g,me){
   caption:'Latest discards',status:g.deck.length+' in deck · '+g.trash.length+' discarded',
   note:'Neighbors share an edge. Count printed stars and position bonuses.'}
 }
-export function* play(g){
+// The browser can preview a placement using only its own cards. The
+// server rebuilds this same prompt before validating the submitted choice.
+export function placePrompt(row,c,closing,extra,hand){
+ const canStack=!closing&&c===13&&row.some(stackSize)
+ const hint=canStack?'Choose a spot or add one Chef to a stack.':c===13&&!closing?'Play one Chef. Add another on a later turn.':row.every(id=>id==null)?'Choose any of the six spots.':
+  row.includes(null)?'Choose an empty spot.':'Your team is full. Choose a teammate to replace.'
+ return {type:'place',i:0,closing,title:'Place '+name(c),hint,options:
+  places(row,c,closing).map(({slot,point})=>({
+   id:c,slot,point,label:row[slot]==null?'Place '+name(c):canStack&&stackSize(row[slot])?'Add one Chef':'Replace '+name(row[slot])
+  })),c,extra,hand}
+}
+export function* play(g,labels=names){
+ // A solo game speaks to seat zero. Shared games supply table-local labels
+ // so every viewer can read events from their own seat without global state.
+ const local=labels===names?0:null
+ const owner=i=>i===local?'your':labels[i]+'’s'
+ const whom=i=>i===local?'you':labels[i]
  const {rows,hands,trash,deck,seats}=g
  function log(i,msg,id,delta=0,extra={}){
   g.log.unshift({i,msg,card:card(id)??undefined,delta,...(delta>0&&id!=null?{obtained:baseId(id)}:{}),...extra})
@@ -109,7 +123,7 @@ export function* play(g){
   if(!options.length)return false
   const desc=c===1?'Trade '+name(id)+' for '+name(gift)+'. No play powers fire.':c===7?'Show your hand and give up one card.':c===8?'Play the Rally. Winner steals from the loser.':c===9?'Give '+name(request)+' if you have it. Otherwise choose another card to give.':c===11?'Replace '+name(id)+' with '+name(gift)+'. No play power fires.':'Discard '+name(id)+'.'
   options.push({block:'pass',label:'Let it through',desc})
-  const defense=yield* ask(j,'block',c===8?'Block the Rally?':slot==null?'Protect your hand?':'Defend '+name(id)+'?',names[i]+(i===0?' want to ':' wants to ')+goal+'.',options,{c,j,slot,attacker:i,gift,request,...(c===1?{trade:true}:{})})
+  const defense=yield* ask(j,'block',c===8?'Block the Rally?':slot==null?'Protect your hand?':'Defend '+name(id)+'?',labels[i]+(i===local?' want to ':' wants to ')+goal+'.',options,{c,j,slot,attacker:i,gift,request,...(c===1?{trade:true}:{})})
   if(defense.block==='pass'){
    log(j,'let the attack through.')
    return false
@@ -123,7 +137,7 @@ export function* play(g){
  function rivalTargets(i,rival,c){
   const targets=[]
   for(const j of seats)if(j!==i&&(rival==null||j===rival))rows[j].forEach((id,slot)=>{
-   if(id!=null&&(!cards[c].attack||!isProtected(rows[j],slot)))targets.push({id,slot,target:j,card:card(id),label:name(id),desc:names[j]})
+   if(id!=null&&(!cards[c].attack||!isProtected(rows[j],slot)))targets.push({id,slot,target:j,card:card(id),label:name(id),desc:labels[j]})
   })
   return targets
  }
@@ -187,7 +201,7 @@ export function* play(g){
    const [a,b]=throws
    const victor=a===b?null:(a-b+3)%3===1?0:1
    if(victor!=null)wins[victor]++
-   log(i,'threw '+options[a].label+' against '+owner(j)+' '+options[b].label+'. '+(victor==null?'Tie.':names[[i,j][victor]]+' won the point.')+' '+(j===0?wins.slice().reverse():wins).join('–')+'.')
+   log(i,'threw '+options[a].label+' against '+owner(j)+' '+options[b].label+'. '+(victor==null?'Tie.':labels[[i,j][victor]]+' won the point.')+' '+(j===local?wins.slice().reverse():wins).join('–')+'.')
   }
   const winner=wins[0]===2?i:j
   const at=(g.round-1)*seats.length+(g.turn-g.first+seats.length)%seats.length
@@ -195,7 +209,7 @@ export function* play(g){
   yield* raid(winner,8,winner===i?j:i)
  }
  function* handPower(i,c){
-  const options=seats.filter(j=>j!==i&&(c===8||hands[j].length)).map(target=>({target,label:names[target]}))
+  const options=seats.filter(j=>j!==i&&(c===8||hands[j].length)).map(target=>({target,label:labels[target]}))
   if(!options.length){log(i,c===9?'found no rival with a card to give.':'found no cards to inspect.');return}
   const {target:j}=yield* ask(i,'rival',cards[c].power,c===7?'Choose a hand to inspect.':c===8?'Challenge a rival to a Rally.':'Choose a rival. Ask for a specific Des from their hand.',options,{c})
   if(c!==9&&(yield* block(i,j,c)))return
@@ -223,18 +237,21 @@ export function* play(g){
   log(i,'asked for '+name(id)+' and took it from '+whom(j)+' into '+owner(i)+' hand.',id,1)
  }
  function* audit(i){
-  const rivals=seats.filter(j=>j!==i),guess=[]
+  // In a shared room count clockwise from the auditor's seat. Solo games
+  // preserve their original option order for saved games and bot replays.
+  const rivals=local===null?seats.slice(i+1).concat(seats.slice(0,i)):seats.filter(j=>j!==i)
+  const guess=[]
   const maximum=g.handLimit??cards.reduce((n,c)=>n+c.count,0)
   const options=Array.from({length:maximum+1},(_,n)=>({n,label:String(n)}))
   for(const target of rivals){
-   const {n}=yield* ask(i,'guess','Audit · '+names[target],'How many cards are in '+owner(target)+' hand?',options,{c:12,target})
+   const {n}=yield* ask(i,'guess','Audit · '+labels[target],'How many cards are in '+owner(target)+' hand?',options,{c:12,target})
    guess.push(n)
   }
   const actual=rivals.map(j=>hands[j].length)
   // Lock the results before the first transfer changes a hand.
   const correct=rivals.filter((j,k)=>guess[k]===actual[k])
   const targets=correct.filter(j=>rows[j].some(id=>id!=null))
-  const report=rivals.map((j,k)=>names[j]+' '+guess[k]+' vs '+actual[k]).join(', ')
+  const report=rivals.map((j,k)=>labels[j]+' '+guess[k]+' vs '+actual[k]).join(', ')
   log(i,'guessed '+correct.length+' of '+rivals.length+' hand sizes correctly. Guesses vs actuals — '+report+'.',undefined,0,{audit:{rivals,guess,actual},eligible:targets.length})
   for(const j of targets)yield* raid(i,12,j)
  }
@@ -259,13 +276,9 @@ export function* play(g){
    const pick=yield* ask(i,'play',title,prompt,options,{extra,skippedDraw})
    if(pick.pass){log(i,extra?'skipped the extra play.':'passed and kept the team intact.');return}
    c=pick.id;hand=pick.hand;g.played=c
-   const canStack=!g.closing&&c===13&&row.some(stackSize)
-   const hint=canStack?'Choose a spot or add one Chef to a stack.':c===13&&!g.closing?'Play one Chef. Add another on a later turn.':row.every(id=>id==null)?'Choose any of the six spots.':
-    row.includes(null)?'Choose an empty spot.':'Your team is full. Choose a teammate to replace.'
-   chosen=yield* ask(i,'place','Place '+name(c),hint,
-    places(row,c,g.closing).map(({slot,point})=>({
-     id:c,slot,point,label:row[slot]==null?'Place '+name(c):canStack&&stackSize(row[slot])?'Add one Chef':'Replace '+name(row[slot])
-    })),{c,extra,hand})
+   const cursor=placePrompt(row,c,g.closing,extra,hand)
+   const index=yield {...cursor,i}
+   chosen=cursor.options[index]
   }while(!chosen)
   const {slot,point}=chosen
   const adding=c===13&&stackSize(row[slot])>0

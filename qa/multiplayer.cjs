@@ -1,0 +1,204 @@
+// Start the server with node online/local.mjs. Chromium + Playwright, no test hooks.
+// node qa/multiplayer.cjs [http://127.0.0.1:4193/online.html] [2 6]
+// Two seats play to the scores and a rematch. Other sizes test the lobby, deal and first move.
+const assert=require('node:assert/strict')
+const {chromium}=require('playwright')
+const {setTimeout:sleep}=require('node:timers/promises')
+const [base='http://127.0.0.1:4193/online.html',...sizes]=process.argv.slice(2)
+const local=url=>['127.0.0.1','localhost','[::1]'].includes(new URL(url).hostname)
+assert(local(base),'Run these matches against a local server only.')
+const names=['Alex','Jo','Ren','Dave','Mia','Zoe']
+
+async function device(browser,i,errors){
+ const touch=i%2===1
+ const p=await browser.newPage({viewport:touch?{width:390,height:844}:{width:1280,height:800},
+   hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
+ p.setDefaultTimeout(12000)
+ const c={p,name:names[i],data:null,
+  hit:(selector,k=0)=>p.locator(selector).nth(k)[touch?'tap':'click'](),
+  shown:selector=>p.locator(selector).first().isVisible()}
+ p.on('pageerror',e=>errors.push(e.message))
+ await p.route('**/api/table*',route=>{
+  if(local(route.request().url()))return route.continue()
+  errors.push('Non-local table endpoint')
+  return route.abort()
+ })
+ p.on('response',async r=>{
+  if(r.status()>=400)errors.push([r.status(),new URL(r.url()).pathname])
+  if(new URL(r.url()).pathname!=='/api/table'||r.request().method()!=='POST')return
+  try{
+   const data=await r.json()
+   if(data.snapshot&&(!c.data||data.rev>=c.data.rev))c.data=data
+  }catch{ /* Reloading the page can interrupt an in-flight poll. */ }
+ })
+ return c
+}
+
+async function seatPlayers(clients){
+ const [host,...guests]=clients
+ await host.p.goto(base)
+ await host.p.fill('#roomName',host.name)
+ await host.hit('#roomSubmit')
+ await host.p.waitForSelector('#roomInvite')
+ const invitation=host.p.url()
+ assert.match(new URL(invitation).hash,/^#[A-Z2-9]{10}$/)
+ await host.p.context().grantPermissions(['clipboard-read','clipboard-write'])
+ await host.p.bringToFront()
+ await host.hit('#roomCopy')
+ await host.p.waitForFunction(invite=>navigator.clipboard.readText().then(s=>s===invite),invitation)
+ for(const guest of guests){
+  await guest.p.goto(invitation)
+  await guest.p.waitForSelector('#roomCode')
+  assert.equal((await guest.p.inputValue('#roomCode')).replace(/\s/g,''),new URL(invitation).hash.slice(1))
+  await guest.p.fill('#roomName',guest.name)
+  await guest.hit('#roomSubmit')
+  await guest.p.waitForSelector('#roomInvite')
+ }
+ await Promise.all(clients.map(async c=>{
+  await c.p.waitForFunction(n=>document.querySelectorAll('#roomSeats li').length===n,clients.length)
+  const seats=await c.p.locator('#roomSeats').innerText()
+  for(const player of clients)assert(seats.includes(player.name),'Seat missing from roster')
+  assert.equal(await c.shown('#roomStart'),c===host)
+  assert(await c.p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Lobby overflows')
+ }))
+ await host.hit('#roomStart')
+}
+
+// Observe the API only to wait for each device to agree on the same revision
+// and to check privacy. All game choices are made through normal controls.
+async function sync(clients,rev,errors){
+ const deadline=Date.now()+16000
+ while(!clients.every(c=>c.data?.rev>=rev)){
+  assert.deepEqual(errors,[])
+  assert(Date.now()<deadline,'Devices did not sync to '+rev+' (revisions '+clients.map(c=>c.data?.rev)+')')
+  await sleep(45)
+ }
+ const host=clients[0].data
+ assert.deepEqual(errors,[])
+ await Promise.all(clients.map(async({p,data,name},i)=>{
+  assert.equal(data.rev,host.rev)
+  assert.equal(data.names[data.me],name)
+  for(const key of ['seed','moves','keys','deck','hands','token'])assert(!(key in data||key in data.snapshot||key in data.snapshot.v),key+' leaked')
+  const {v}=data.snapshot
+  const phase=v.question?.type||(data.status==='finished'?'finished':'waiting')
+  if(!v.question)assert.equal(v.played,null)
+  assert(v.players.every(player=>!player.cards.length&&!player.hand))
+  assert(v.log.every(e=>e.i===0||e.hand==null))
+  assert.deepEqual(v.players,host.snapshot.v.players.slice(i).concat(host.snapshot.v.players.slice(0,i)))
+  await p.waitForFunction(phase=>{
+   const b=document.querySelector('#board')
+   return b?.dataset.phase===phase&&!document.querySelector('.spotlight,.quickStart')
+  },phase)
+  assert.equal(await p.locator('#jump,#step').count(),0)
+  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Table overflows on '+phase)
+  const teams=await p.locator('.formation[data-owner]').evaluateAll(nodes=>nodes.map(el=>[
+   +el.dataset.owner,[...el.querySelectorAll('[data-slot]')].map(slot=>{
+    const face=slot.querySelector('.fullArt')
+    return face?Number(face.className.match(/\bart(\d+)\b/)[1]):null
+   })
+  ]))
+  assert.equal(teams.length,clients.length)
+  for(const [owner,row] of teams){
+   const expected=v.players[owner].slots.map(card=>card?.height?13:card?.id??null)
+   assert.deepEqual(row,expected,'Public team cards disagree with the shared game')
+  }
+  if(phase!=='finished'&&v.phase!=='finalSwap'){
+   const hand=await p.locator('.hand .playing .fullArt').evaluateAll(nodes=>
+    nodes.map(el=>Number(el.className.match(/\bart(\d+)\b/)[1])))
+   assert.deepEqual(hand,v.hand.map(c=>c.id),'Visible hand disagrees with private view')
+  }
+ }))
+ const active=clients.filter(c=>c.data.snapshot.v.question)
+ assert.equal(active.length,host.status==='finished'?0:1,'Exactly one seat should have controls')
+ return active[0]
+}
+
+async function choose({p,hit,shown,data}){
+ const phase=data.snapshot.v.question.type
+ if(process.env.TRACE)console.log(data.rev,data.me,phase)
+ const vacancy='[data-pick] button.vacant'
+ switch(phase){
+  case 'play':
+   if(await shown('#passTurn'))return hit('#passTurn')
+   if(!await shown('.hand .selectable'))return hit('.options [data-action]')
+   await hit('.hand .selectable')
+   await p.waitForSelector('#board[data-phase="place"]')
+   await hit(await shown(vacancy)?vacancy:'[data-pick] button')
+   break
+  case 'target':await hit('[data-pick] button');break
+  case 'block':await hit(vacancy);break
+  case 'remix':case 'finalSwap':await hit('#lockMix');break
+  case 'tradeOut':case 'gift':case 'trim':case 'offer':await hit('.hand .selectable');break
+  case 'rps':await hit('.rallyThrows button',data.me);break
+  case 'guess':
+   assert.equal(await p.locator('.hiddenCards.spread').count(),0)
+   await hit('#guessForm button[type=submit]');break
+  case 'recoverTo':await hit(await shown(vacancy)?vacancy:'.options [data-action]');break
+  case 'rival':await hit('.options [data-action]');break
+  case 'recover':case 'inspect':case 'request':
+   if(!await shown('#modal[open] .fanConfirm'))await hit('#browseChoices')
+   await hit('#modal[open] .fanConfirm');break
+  default:throw Error('Unknown phase '+phase)
+ }
+ const confirm='#modal[open][data-kind=act] [data-action]:not(.fanConfirm)'
+ if(await shown(confirm))await hit(confirm)
+}
+
+async function exercise(browser,n){
+ assert(Number.isInteger(n)&&n>=2&&n<=6)
+ const errors=[],clients=await Promise.all(Array.from({length:n},(_,i)=>device(browser,i,errors)))
+ const [host,guest]=clients
+ try{
+  await seatPlayers(clients)
+  let active=await sync(clients,1,errors)
+  assert(active===host)
+  assert.deepEqual(clients.map(c=>c.data.snapshot.v.hand.length),[4,...Array(n-1).fill(3)])
+  console.log('PASS',n,'independent browsers, invite, seating, first deal and private hands')
+  if(n!==2){
+   const {rev}=active.data
+   await choose(active)
+   await sync(clients,rev+1,errors)
+   console.log('PASS initial move synchronized on all',n,'devices')
+   return
+  }
+  const events={}
+  let resumed=false
+  for(let i=0;i<180&&active;i++){
+   const {rev,snapshot}=active.data
+   const phase=snapshot.v.question.type
+   if(active===guest&&!resumed){
+    const before=guest.data.snapshot.v
+    guest.data=null
+    await guest.p.reload()
+    active=await sync(clients,rev,errors)
+    assert(active===guest)
+    assert.deepEqual(guest.data.snapshot.v.hand,before.hand)
+    assert.deepEqual(guest.data.snapshot.v.question,before.question)
+    resumed=true
+   }
+   events[phase]=(events[phase]||0)+1
+   await choose(active)
+   active=await sync(clients,rev+1,errors)
+  }
+  assert(!active&&resumed,'Game did not finish after reconnect')
+  assert.equal(events.finalSwap,2)
+  const scores=await Promise.all(clients.map(c=>c.p.locator('.results [data-points]').allTextContents()))
+  assert.equal(scores[0].length,n)
+  assert.deepEqual(scores[0],scores[1])
+  const {rev,game}=host.data
+  await host.hit('#again')
+  await host.hit('#roomRematch')
+  const next=await sync(clients,rev+1,errors)
+  assert(next===guest&&next.data.game===game+1,'Rematch should rotate the opener')
+  assert.deepEqual(errors,[])
+  console.log('PASS reconnect, synchronized choices, both final swaps, scores and rematch',events)
+ }catch(e){
+  console.error('Failure at',clients.map(c=>[c.name,c.data?.rev,c.data?.snapshot.v.question?.type]),errors)
+  throw e
+ }finally{await Promise.all(clients.map(c=>c.p.close()))}
+}
+;(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium'})
+ try{for(const n of sizes.length?sizes.map(Number):[2,6])await exercise(browser,n)}
+ finally{await browser.close()}
+})().catch(e=>{console.error(e.message,e.stack?.split('\n').slice(1,5).join('\n'));process.exitCode=1})

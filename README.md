@@ -14,6 +14,14 @@ Give Jockey three neighbors and he earns three stars. Make one of them Ref and h
 
 <br clear="right">
 
+## Play with friends · v33
+
+[Hosted multiplayer](https://des-of-all-trades-tables.hyperagent-b-3028.chatgpt.site/) requires access to the table service. Host a room and share the invitation with 1–5 friends. Guests use separate browsers. Keep the original browser to reconnect.
+
+[Home Wi-Fi kit](https://github.com/alexqmcdonnell/des-game/archive/refs/tags/home-wifi-v33.zip) · [How to host, join and reconnect](online/README.md)
+
+The Wi-Fi kit works independently of the hosted service. One computer runs Node.js 24. Phones only need a browser.
+
 ## Family edition · v32
 
 [Swipe through the cards](https://alexqmcdonnell.github.io/des-game/swipe.html?v=32.3) · [Two-column mobile grid](https://alexqmcdonnell.github.io/des-game/swipe.html?v=32.3#grid) · [16 fronts PDF](design/lineup/review-16.pdf)

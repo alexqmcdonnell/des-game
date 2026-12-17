@@ -14,7 +14,7 @@ export function spectator(q,who){
  if(q.type==='guess'){
   const total=q.players-1
   // Guesses proceed in seat order, excluding the player running the Audit.
-  const number=q.target+(q.target<q.i?1:0)
+  const number=q.online?(q.target-q.i+q.players)%q.players:q.target+(q.target<q.i?1:0)
   if(!Number.isInteger(total)||total<1||total>5||q.target===q.i||!(number>=1&&number<=total))return ''
   return `<div class="spectator auditWatch">
    <b>${name(q.i)}’s Audit</b>

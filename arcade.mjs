@@ -1,5 +1,5 @@
 import {showReplay} from './match-replay.mjs?v=32.2'
-import {spectator} from './spectator.mjs?v=32'
+import {spectator} from './spectator.mjs?v=33'
 import {recap} from './recap.mjs?v=32'
 import {openRival} from './rival.mjs?v=32.2'
 import {setupNavigation} from './navigation.mjs?v=32'
@@ -18,27 +18,33 @@ import {dreamFace,dreamArt,ruleHTML} from './dream-face.mjs?v=32'
 import {audioControls} from './sound.mjs?v=32'
 import {updateTurn} from './turn.mjs?v=32'
 import {guide} from './guide.mjs?v=32.2'
-import {intro} from './intro.mjs?v=32'
+import {intro} from './intro.mjs?v=33'
 import {reveal} from './reveal.mjs?v=32'
-import * as game from './lineup.mjs?v=32.2'
+import * as game from './lineup.mjs?v=33'
 const $=s=>document.querySelector(s),root=$('#board'),modal=$('#modal')
 const key='lineup'
+// Keep seat keys on one origin even if the invite starts on GitHub Pages.
+const tables='https://des-of-all-trades-tables.hyperagent-b-3028.chatgpt.site/'
+const redirect=document.documentElement.hasAttribute('data-online')&&location.hostname==='alexqmcdonnell.github.io'
+if(redirect)location.replace(tables+location.hash)
 if(location.protocol.startsWith('http')){
  const route=new URL(location.href)
  if(route.searchParams.has('game')){route.searchParams.delete('game');history.replaceState(null,'',route)}
 }
-launch(game)
+if(!redirect)launch(game)
 function launch(M){
  const {meta}=M
  const focusChoice=setupNavigation(root)
- const six=new URLSearchParams(location.search).get('limit')==='6'
+ const online=document.documentElement.hasAttribute('data-online')
+ let room,roomNames,dealNumber,selection,queued,myName
+ const six=!online&&new URLSearchParams(location.search).get('limit')==='6'
  const rules=six?meta.rules.map(line=>line.replace('Keep all extras.',
   'If all teams are full, go straight to the final swap. Otherwise everyone with more than six cards chooses which extras to discard face up. Start with the active player and go clockwise. Discards do not use powers.')):meta.rules
  let live=new URLSearchParams(location.search).get('scores')==='live'
  const showScores=(v=state)=>live||!!v?.winners.length
  const sound=audioControls($('nav'))
  document.title=meta.title
- $('nav').hidden=false
+ $('nav').hidden=online
  root.className='game lineup'
  let g,session,q,pending,timer,state,dealt,speed='Normal',sent=false,refs=[],peek
  let mix=null,swapFrom=null,finalHand=null,finalPair=null,showingIntro=false,cancelReveal,epoch=0
@@ -50,7 +56,7 @@ function launch(M){
   document.addEventListener('visibilitychange',()=>{if(document.hidden)clearTimeout(timer);else schedule()})
  }
  const me=0, human=i=>i===me
- const who=i=>M.names[i]
+ const who=i=>(roomNames||M.names)[i]
  const approach=i=>({rush:'Rush · Plays for points now',engine:'Engine · Builds for later',attack:'Attack · Disrupts other teams'}[g.styles?.[i]]||'')
  let mixed=new URLSearchParams(location.search).get('rivals')==='mixed'
  const requested=Number(new URLSearchParams(location.search).get('players'))
@@ -58,7 +64,61 @@ function launch(M){
  const alias=s=>String(s??'').replace(/\bHost\b/g,'you')
  const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
  const txt=s=>esc(alias(s))
+ // The room only receives committed placements. Previewing a card locally
+ // keeps dragging synchronous and never tells other players what you chose.
+ function networkMove(idx){
+  const p=state.question
+  if(!p)return
+  if(selection&&idx===-1){
+   state=selection.view
+   selection=null
+   sent=false
+   render()
+   return
+  }
+  if(p.type==='play'&&p.options[idx]?.hand!=null){
+   const {id,hand}=p.options[idx]
+   const question=M.placePrompt(ids(state.players[0].slots),id,state.closing,p.extra,hand)
+   selection={view:state,index:idx}
+   state={...state,phase:'place',question,played:state.hand[hand]}
+   sent=false
+   render()
+   return
+  }
+  sent=true
+  root.setAttribute('aria-busy','true')
+  room.move(selection?[selection.index,idx]:idx)
+ }
+ function roomState(data){
+  if(cancelReveal){queued=data;return}
+  const {v,names,trash,deckCount,refilled,watch,frames}=data.snapshot
+  const fresh=$('nav').hidden||dealNumber!==data.game
+  if(fresh){
+   modal.close()
+   state=null
+   dealNumber=data.game
+   players=names.length
+   root.dataset.players=players
+   root.style.setProperty('--rivals',players-1)
+   $('nav').hidden=false
+  }
+  root.removeAttribute('aria-busy')
+  roomNames=names
+  myName=data.names[data.me]
+  selection=mix=swapFrom=finalHand=finalPair=null
+  g={log:v.log,trash,deck:{length:deckCount},refilled}
+  session={frames}
+  q=v.question||watch
+  const newEvents=state?Math.max(0,v.log.length-state.log.length):0
+  receive({...v,newEvents,pace:'Normal'})
+  if(fresh&&v.round===1&&v.log.length===1){
+   const hand=$('.handarea')
+   if(v.question&&hand?.getBoundingClientRect().bottom>innerHeight+4)hand.scrollIntoView({block:'nearest',behavior:'instant'})
+   dealOpening(root,sound,'Normal',3,v,who)
+  }
+ }
  function start(){
+  if(online)return room.room()
   clearTimeout(timer)
   modal.close()
   stopReveal()
@@ -106,6 +166,7 @@ function launch(M){
  function advance(idx){
   mix=null;swapFrom=null;finalHand=null;finalPair=null
   clearTimeout(timer)
+  if(online)return networkMove(idx)
   plan(session.advance(idx))
  }
  function plan(newEvents=0){
@@ -122,6 +183,7 @@ function launch(M){
   schedule()
  }
  function schedule(){
+  if(online)return
   clearTimeout(timer)
   if(showingIntro||cancelReveal||!q||human(q.i)||speed==='Step')return
   // Let people read strategic decisions. Advance bookkeeping promptly.
@@ -132,6 +194,7 @@ function launch(M){
   timer=setTimeout(botStep,speed==='Fast'?250:speed==='Learn'?Math.round(delay*1.65):delay)
  }
  function botStep(){
+  if(online)return
   if(showingIntro||cancelReveal||!q||human(q.i))return
   if(modal.open||(document.hidden||$('.cardReader'))){schedule();return}
   advance(pending)
@@ -330,7 +393,15 @@ function launch(M){
     const row=i===me?'.yours':'.p'+i+' .public'
     return findCard('.middleCards',c)||(!discarded&&findCard(row,c))||findCard('.feed',c)||$(seat)
    },
-   finish(){if(ticket===epoch){cancelReveal=null;announce();schedule()}}
+   finish(){
+    if(ticket!==epoch)return
+    cancelReveal=null
+    if(queued){
+     const next=queued
+     queued=null
+     roomState(next)
+    }else{announce();schedule()}
+   }
   })
  }
  function cardHTML(c){return dreamFace(c)}
@@ -486,7 +557,7 @@ function launch(M){
   return state.closing||state.hand[k]?.id!==5
  }
  function selectDes(k,dragging=false){
-  if(cancelReveal||showingIntro||!canSelectHand(k))return
+  if(sent||cancelReveal||showingIntro||!canSelectHand(k))return
   clearPeek()
   if(state.question?.type==='finalSwap'){
    finalHand=k
@@ -645,7 +716,7 @@ function launch(M){
   const p=state.players[i],active=state.active===i
   const auditing=state.question?.type==='guess'&&state.question.target===i
   return `<article class="seat p${i} ${active?'lit':''} ${auditing?'counting':''}">
-   <div class="profile"><h3><button type="button" class="rivalName" data-rival="${i}" aria-label="View ${who(i)}’s team" title="${approach(i)||'View '+who(i)+'’s team'}"><i aria-hidden="true">${who(i)[0]}</i>${who(i)}</button></h3>
+   <div class="profile"><h3><button type="button" class="rivalName" data-rival="${i}" aria-label="View ${who(i)}’s team" title="${approach(i)||'View '+who(i)+'’s team'}"><i aria-hidden="true">${Array.from(who(i))[0]}</i><span>${who(i)}</span></button></h3>
    <span class="teamCount" aria-label="${p.slots.filter(Boolean).length} of 6 played">${p.slots.filter(Boolean).length}/6</span>
    ${scoreButton(i)}</div><div class="rivalMat">${team(i)}<div class="hiddenCards" aria-hidden="true"></div></div></article>`
  }
@@ -687,18 +758,18 @@ function launch(M){
   if(!modal.open)refs=[]
   const v=state,p=v.question,a=v.active,my=v.players[me],won=v.winners?.length
   const finale=v.phase==='finalSwap'
-  const watch=!p&&!won&&q?spectator({type:q.type,i:q.i,j:q.j,c:q.c,wins:q.wins,target:q.target,turn:v.turn,
+  const watch=!p&&!won&&q?spectator({online,type:q.type,i:q.i,j:q.j,c:q.c,wins:q.wins,target:q.target,turn:v.turn,
    players,lastEvent:v.log.find(e=>!e.quote),lastThrow:v.log.find(e=>!e.quote&&e.msg.startsWith('threw '))},who):''
-  const recent=p&&(p.type==='play'&&!p.extra||p.type==='finalSwap')?
+  const recent=!online&&p&&(p.type==='play'&&!p.extra||p.type==='finalSwap')?
    recap(g.log.slice(0,g.log.length-session.lastStart),who,M.getCard,
     !g.log[0]?.i&&g.log[0]?.msg==='drew 1 card.'?v.hand.at(-1):null):null
   const recapButton=recent?`<button type="button" id="recap"><span>${txt(recent.headline)}${recent.draw?' <b>'+txt(recent.draw)+'</b>':''}</span><em>Recap ›</em></button>`:''
-  const title=won?v.winners.map(who).join(' & ')+(v.winners.length===1&&v.winners[0]!==me?' wins!':' win!'):p?txt(p.title):finale?who(a)+'’s final swap':who(a)+'’s turn'
+  const title=won?v.winners.map(who).join(' & ')+(v.winners.length===1&&v.winners[0]!==me?' wins!':' win!'):p?txt(p.title):online&&a===0?'Waiting for a response':finale?who(a)+'’s final swap':who(a)+'’s turn'
   const opts=p?.options||[], handOpts=!finalPair&&opts.some(o=>Number.isInteger(o.hand))
   if((p?.type==='remix'||p?.type==='finalSwap')&&!mix)mix=M.clone(my.slots)
   const pass=p?.type==='play'&&!p.extra?opts.findIndex(o=>o.pass):-1
   const next=finale?'':decision(p)
-  const step=!won&&!p?`<div class="botMoves">
+  const step=!online&&!won&&!p?`<div class="botMoves">
    <button id="step" title="Advance one move">Next move</button>
    <button id="jump" title="Skip ahead to your next decision, including reactions">To my move</button>
   </div>`:''
@@ -714,7 +785,7 @@ function launch(M){
   root.innerHTML=`
   <div class="mat"><div class="headline"><b>${finale?'Final swap '+(v.finalIndex+1)+'/'+players:'Round '+v.round}${six&&!finale?'<small class="limitFlag">6 max</small>':''}</b><strong>${esc(meta.goal)}</strong>
   ${!won?'<label class="paces scoring">Score <select id="scoring" aria-label="When to show scores"><option value="end">At end</option><option value="live" '+(live?'selected':'')+'>Live</option></select></label>':''}
-  ${won?'<button id="replayCount">Replay count</button>':'<label class="paces">Pace <select id="speed">'+['Normal','Learn','Fast','Step'].map(x=>'<option '+(speed===x?'selected':'')+'>'+x+'</option>').join('')+'</select></label>'}</div>
+  ${won?'<button id="replayCount">Replay count</button>':online?'<button id="tableIdentity">'+esc(myName)+'</button>':'<label class="paces">Pace <select id="speed">'+['Normal','Learn','Fast','Step'].map(x=>'<option '+(speed===x?'selected':'')+'>'+x+'</option>').join('')+'</select></label>'}</div>
   ${v.closing&&!won&&!finale?'<div class="closingNote" role="status">Final turns · Fill one gap at a time. Only scoring powers apply.</div>':''}
   <h2 class="accessibleLabel">Teams</h2><div class="rivals">${v.players.slice(1).map((_,k)=>player(k+1)).join('')}</div>
   <div class="zones"><section class="shared" aria-label="Shared piles">
@@ -773,8 +844,10 @@ function launch(M){
   $('#deckView')?.addEventListener('click',()=>{if(!cancelReveal)showFan(p?.type==='recover'?p:null)})
   $('#scoring')?.addEventListener('change',e=>{live=e.target.value==='live';render();schedule()})
   $('#speed')?.addEventListener('change',e=>{speed=e.target.value;try{localStorage.setItem('des.pace',speed)}catch{}render();schedule()})
+  $('#tableIdentity')?.addEventListener('click',()=>room.room())
   $('#step')?.addEventListener('click',botStep)
   $('#jump')?.addEventListener('click',toMyMove)
+  if(online&&$('#again'))$('#again').textContent='Table menu'
   $('#again')?.addEventListener('click',start)
   $('#matchReplay')?.addEventListener('click',()=>{
    if(state.winners.length)showReplay({frames:session.frames,modal,open,who})
@@ -810,6 +883,7 @@ function launch(M){
  }
  $('#rules').onclick=()=>open(meta.title,guide(key,'<div class="rules"><b>'+esc(meta.goal)+'</b>'+rules.map(t=>'<p>'+esc(t)+'</p>').join('')+'</div><details><summary>Card guide</summary>'+stack(meta.guide,'gallery')+'</details>',scoringExample(M.cards,dreamArt),six))
  $('#reset').onclick=()=>{
+  if(online)return room.room()
   open('Deal again?','<p>Start a fresh game at this table.</p><button id="deal" class="gold">New game</button>')
   $('#deal').onclick=start
  }
@@ -909,6 +983,7 @@ function launch(M){
   peek.style.top=Math.max(6,Math.min(innerHeight-w*1.4-(cell?78:8),rect.top+rect.height/2-w*.7))+'px'
  })
  document.addEventListener('keydown',e=>{
+  if(!state||sent||document.body.classList.contains('atLobby'))return
   if(!e.repeat&&!modal.open&&!showingIntro&&!cancelReveal&&!isDragging()&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&
       !e.target.closest('input,select,textarea,[contenteditable]')){
    if(/^[1-9]$/.test(e.key)&&['play','place','tradeOut','gift'].includes(state.question?.type)){
@@ -923,5 +998,12 @@ function launch(M){
   }
  })
  for(const event of ['pointerout','click','scroll','keydown'])document.addEventListener(event,clearPeek,true)
- start()
+ if(online){
+  speed='Normal'
+  $('#reset').textContent='Table'
+  const endpoint=location.origin+'/api/table'
+  import('./online/lobby.mjs?v=33').then(({connect})=>{
+   room=connect({endpoint,onState:roomState})
+  }).catch(()=>{root.textContent='Could not load the table. Refresh to try again.'})
+ }else start()
 }

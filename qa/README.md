@@ -12,6 +12,10 @@ node simulations/attack-check.mjs 2304
 
 The first command covers card interactions, saves, recaps, motion and scoring. The second runs 24 seeded games per four-player lineup. For a specific table, try `node lineup-test.mjs 120 balanced,rush,attack`. The last command runs 2,304 games each at two, four and six seats.
 
+## Online tables
+
+From the project root, run `node online/local.mjs` in one terminal, then `node qa/multiplayer.cjs` in another. This checks a complete local two-seat game across separate browser contexts, guest recovery, private prompts, final scores, rematch, and a six-seat opening. Use `node --test online/*.test.mjs` for the room protocol and private-view tests. These tests never send data to the live room service.
+
 ## Browser suite
 
 Start `python3 -m http.server 4180`. In another terminal, run the suite against the game at `/` and the review pages. To test another deployment, change the base URL and keep the trailing slash.

@@ -1,0 +1,166 @@
+/* Match the Premiere cover and the cream rules sheet at the solo table. */
+body.atLobby:has(#board.lineup){background:radial-gradient(ellipse at 54% 17%,#15375a,#07182f 74%);color:#102139}
+body.atLobby>header{display:none}
+body.atLobby main#board{
+ width:100%;max-width:none;min-height:100dvh;display:grid;place-items:center;
+ grid-template-columns:minmax(0,1fr);padding:clamp(12px,3.5vw,40px) 12px
+}
+.roomSpread{
+ width:min(868px,100%);display:grid;grid-template-columns:minmax(0,45fr) minmax(0,55fr);
+ border-radius:23px;overflow:hidden;background:#fcf9f1;box-shadow:0 20px 80px #030a1b65
+}
+.roomCover{
+ position:relative;isolation:isolate;display:grid;align-items:end;min-height:520px;
+ background:#05152b;color:#fffaf0
+}
+.roomCover img{
+ position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center top;z-index:-1
+}
+.roomCover div{
+ background:linear-gradient(transparent,#05152bef 52%,#05152b);padding:28% 5% 8%;text-align:center
+}
+.roomCover strong{font:400 clamp(1.56rem,3.5vw,2rem)/1.14 Bungee,sans-serif;letter-spacing:-.03em}
+.roomCover em{font:inherit;color:#ffbc99}
+.roomCover span{display:block;margin-top:6px;color:#f9decf;font:700 1rem/1.4 Bitter,Georgia,serif}
+.roomPanel,dialog#roomMenu{
+ font:400 1rem/1.46 Bitter,Georgia,serif;color:#102139;background:#fcf9f1;text-align:left;
+ align-self:center;padding:clamp(24px,3.1vw,40px)
+}
+.roomPanel h2#roomHeading{
+ font:700 clamp(1.75rem,3.7vw,2.18rem)/1.15 Bitter,Georgia,serif;
+ letter-spacing:-.045em;margin:0
+}
+.roomPanel p{margin:8px 0 20px;color:#364b63;font:400 1rem/1.44 Bitter,Georgia,serif}
+.roomPanel p.roomWait,.roomPanel .roomWarn{
+ padding:12px 14px;border-radius:9px;font:500 .9375rem/1.4 system-ui,sans-serif;
+ color:#23446b;background:#e6eef5;margin:14px 0 0
+}
+.roomPanel .roomWarn{background:#ffecdd;color:#862b1d}
+.roomPanel button,.roomPanel input,#roomBanner button{
+ color:#102139;border:1px solid #b9c8d5;font:600 1rem/1.2 system-ui,sans-serif;min-height:44px;
+ border-radius:10px;padding:10px 14px;background:#fff;box-shadow:none
+}
+.roomPanel button:hover:not(:disabled){color:#102139;background:#e8f1f9}
+.roomPanel button:disabled{cursor:default}
+.roomPanel :is(button,a,input):focus-visible{outline:3px solid #3977b2;outline-offset:2px}
+.roomPanel label{font:700 1rem/1.3 Bitter,Georgia,serif;display:block;margin:17px 0 7px}
+.roomPanel input{cursor:text;font-weight:500;margin:0;width:100%;min-width:0;min-height:48px}
+.roomPanel input::placeholder{color:#52657b;font-weight:400}
+.roomPanel input:disabled,.roomPanel .roomTabs button:disabled{opacity:.8}
+.roomTabs{
+ padding:4px;display:grid;gap:4px;grid-template-columns:repeat(2,minmax(0,1fr));
+ background:#e4e9ee;border-radius:13px;margin-bottom:20px
+}
+.roomTabs button{border:0;padding:8px 4px;font-size:.9375rem;color:#425570;background:transparent}
+.roomTabs button[aria-pressed=true],.roomTabs button[aria-pressed=true]:hover:not(:disabled){
+ color:white;background:#102139;box-shadow:0 2px 4px #10213924
+}
+body:has(#board.lineup) .roomPanel .roomPrimary{
+ margin-top:21px;min-height:51px;width:100%;font:400 1.08rem/1.2 Bungee,sans-serif;
+ color:#102139;background:#ffbc99;box-shadow:0 4px #b84d37;border:0;border-radius:11px
+}
+body:has(#board.lineup) .roomPanel .roomPrimary:hover:not(:disabled){background:#ffceaf}
+body:has(#board.lineup) .roomPanel .roomPrimary:active:not(:disabled){translate:0 2px;box-shadow:0 2px #b84d37}
+body:has(#board.lineup) .roomPanel .roomPrimary:disabled{
+ background:#e4e9ee;color:#425570;box-shadow:none;font:650 1rem/1.3 system-ui,sans-serif
+}
+.roomPanel .roomMinor{margin-top:16px;width:100%}
+.roomPanel .roomFoot,.roomPanel button.roomFoot{
+ display:block;width:fit-content;max-width:100%;padding:10px 8px;margin:12px auto -7px;
+ color:#235682;text-decoration:none;background:none;border:0;font:650 .9375rem/1.4 system-ui,sans-serif
+}
+.roomPanel .roomFoot:hover,.roomPanel button.roomFoot:hover:not(:disabled){background:none;text-decoration:underline}
+.roomInviteBar{padding:16px;background:#102139;border-radius:14px;color:#fcf9f1;text-align:center}
+#roomInvite{
+ font:700 clamp(1.37rem,4vw,1.75rem)/1.15 ui-monospace,monospace;letter-spacing:.1em;
+ white-space:nowrap;user-select:all
+}
+.roomTools{display:flex;align-items:center;gap:10px;margin-top:14px}
+.roomTools button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 6px}
+.roomTools svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.roomTools .roomFoot{margin:0}
+#roomManual{margin-top:12px}
+.roomPanel h3{display:flex;justify-content:space-between;margin:20px 0 6px;font:700 1rem/1.4 Bitter,Georgia,serif}
+.roomPanel h3 span{color:#48617c;font:600 .9375rem/1.45 system-ui,sans-serif}
+#roomSeats{list-style:none;padding:0;margin:0}
+#roomSeats li{
+ display:flex;gap:10px;align-items:center;min-height:46px;padding:3px 0;border-top:1px solid #d5dce2;
+ font:400 1rem/1.3 system-ui,sans-serif
+}
+#roomSeats li>span{
+ display:grid;place-items:center;min-width:27px;height:27px;
+ color:#fffaf0;background:#274769;border-radius:50%;font:400 .875rem/1 Bungee,sans-serif
+}
+#roomSeats li b{overflow-wrap:anywhere;min-width:0}
+#roomSeats li small{margin-left:auto;white-space:nowrap;font-size:.875rem;color:#425570}
+#roomSeats li button{font-size:.875rem;padding:8px 5px;min-height:40px;border:0;background:none;color:#993d2b}
+#roomSeats li button:hover{background:#f9e4d8}
+#roomNote:not(:empty){
+ margin-top:14px;font:600 .9375rem/1.4 system-ui,sans-serif;color:#8d321d;overflow-wrap:anywhere
+}
+#roomForm:has(input:disabled) #roomNote{color:#355574}
+dialog#roomMenu{width:min(425px,95vw);max-height:92dvh;margin:auto;overscroll-behavior:contain}
+dialog#roomMenu::backdrop{background:#061931c7;backdrop-filter:blur(6px)}
+#roomBanner{
+ position:fixed;bottom:max(14px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+ z-index:90;width:max-content;max-width:94vw;display:flex;align-items:center;gap:10px;
+ font:600 .9375rem/1.35 system-ui,sans-serif;padding:10px 14px;
+ border-radius:12px;background:#102139;color:#fff;box-shadow:0 4px 15px #1021394f
+}
+#roomBanner button{font-size:.9375rem;min-height:40px}
+@media(max-width:710px){
+ .roomSpread{grid-template-columns:minmax(0,1fr);max-width:450px;border-radius:17px}
+ .roomCover{min-height:0;height:clamp(102px,20dvh,174px);background:linear-gradient(105deg,#0c2440,#06142c)}
+ .roomCover img{width:46%;height:100%;object-position:0 50%}
+ .roomCover div{margin-left:42%;align-self:center;text-align:left;padding:0 16px 0 0;background:none}
+ .roomCover strong{font-size:clamp(1.3rem,6.5vw,1.88rem)}
+ .roomCover span{font-size:.9375rem}
+ .roomPanel,dialog#roomMenu{padding:22px 20px}
+ .roomPanel h2#roomHeading{font-size:1.7rem}
+ .roomPanel p{margin-bottom:15px}
+ .roomTabs{margin-bottom:15px}
+ .roomPanel label{margin-top:14px}
+ .roomInviteBar{padding:14px}
+ .roomTools button{font-size:.9375rem}
+}
+@media(max-width:370px){
+ .roomPanel,dialog#roomMenu{padding:18px 14px}
+ .roomPanel h2#roomHeading{font-size:1.5rem}
+ .roomTabs button{font-size:.875rem}
+ #roomSeats li{gap:6px}
+}
+
+/* Keep the name and score on a single line, including in a six-seat game.
+   The team reader and table menu always show the full player name. */
+#tableIdentity{
+ flex:0 1 auto;min-width:0;max-width:14rem;line-height:1.35;white-space:nowrap;
+ text-overflow:ellipsis;overflow:hidden;color:#173855;background:#e1ebf3;border:1px solid #c6d7e5;
+ font-size:.875rem;font-weight:700;padding:7px 11px;letter-spacing:0
+}
+#tableIdentity::before{content:"You · ";font-weight:500;color:#36516c}
+#tableIdentity:hover{background:#cbdfee;border-color:#a2c2df}
+html[data-online] .lineup .profile h3,
+html[data-online] .lineup .profile .rivalName{min-width:0}
+html[data-online] .lineup .profile .rivalName span{
+ display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-bottom:2px;margin-bottom:-2px
+}
+html[data-online] .lineup .profile .rivalName i,
+html[data-online] .lineup .profile button.score,
+html[data-online] .lineup .profile .teamCount{flex-shrink:0}
+html[data-online] :is(.rvBar h2,.cue h2,.feed,.rallyChoice,.transferHint,.turnTag){overflow-wrap:anywhere}
+@container (max-width:145px){
+ html[data-online] .lineup .profile:has(.score) .rivalName i{display:none}
+}
+@media(max-width:680px){
+ #tableIdentity{max-width:39vw;font-size:.8125rem;padding:6px 8px}
+ html[data-online] .lineup .rivals:has(.available) .profile .rivalName i{display:none}
+}
+@media(max-height:640px) and (max-width:710px){
+ .roomCover{height:93px}
+ .roomTabs{margin:8px 0 12px}
+ .roomPanel p{margin:6px 0 12px;font-size:.9375rem}
+ .roomPanel label{margin:10px 0 6px}
+ .roomPanel input{min-height:44px}
+ .roomPanel .roomFoot,.roomPanel button.roomFoot{margin-top:8px}
+ body:has(#board.lineup) .roomPanel .roomPrimary{margin-top:16px;min-height:46px}
+}

@@ -1,0 +1,180 @@
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import {table} from './engine.mjs'
+import {placePrompt,score} from '../lineup.mjs'
+
+const names=['Rose','DJ','Kai','Des']
+const open=(seed,first=2)=>table({seed,first,names})
+const wire=(t,me)=>JSON.parse(JSON.stringify(t.snapshot(me)))
+const pick=(t,type,pred=()=>true)=>{
+ assert.equal(t.q.type,type)
+ const index=t.q.options.findIndex(pred)
+ assert.notEqual(index,-1)
+ t.advance(index)
+}
+const play=(t,id)=>{
+ pick(t,'play',o=>o.id===id)
+ pick(t,'place')
+}
+
+test('Reject invalid seats and choices and never mutate caller history',()=>{
+ const moves=[]
+ const t=table({seed:0,names,first:2,moves})
+ for(const me of [-1,4,'0',2.5,null])assert.throws(()=>t.snapshot(me),RangeError)
+ for(const index of [-1,-2,t.q.options.length,'0',null,0.5])assert.throws(()=>t.advance(index),RangeError)
+ for(const roster of [['a'],['a','A'],['Des','<img>'],['DJ','You']])
+  assert.throws(()=>table({seed:0,names:roster}),RangeError)
+ const prev=wire(t,2)
+ t.advance(0)
+ t.advance(-1)
+ assert.deepEqual(wire(t,2),prev)
+ assert.deepEqual(moves,[])
+})
+
+test('A private selection never appears in another player’s wire snapshot',()=>{
+ const a=open(0),b=open(0)
+ a.advance(0)
+ b.advance(1)
+ assert.notDeepEqual(wire(a,2).v.played,wire(b,2).v.played)
+ for(const seat of [0,1,3]){
+  const view=wire(a,seat)
+  assert.deepEqual(view,wire(b,seat))
+  assert.equal(view.v.played,null)
+  assert.equal(view.v.question,null)
+  assert.equal(view.watch,null)
+  assert.equal(view.v.openCount,4)
+  assert.doesNotMatch(JSON.stringify(view),/"(seed|deck|hands|moves|options|pending|handIndex)"|@\d@/)
+ }
+})
+
+test('Contractor sees only the chosen hand, with no public acquisition identity',()=>{
+ const t=open(0)
+ play(t,7)
+ const choice=wire(t,2).v.question.options.find(o=>o.target===2)
+ assert.equal(choice.label,'Rose')
+ pick(t,'rival',o=>o.target===0)
+ const inspect=wire(t,2).v.question
+ assert.equal(inspect.j,2)
+ assert.equal(inspect.title,'Rose’s hand')
+ assert.deepEqual(inspect.options.map(o=>o.id),t.g.hands[0])
+ for(const seat of [0,1,3])assert.equal(wire(t,seat).v.question,null)
+ const bystander=wire(t,3)
+ t.g.hands[0].reverse()
+ assert.deepEqual(wire(t,3),bystander)
+ t.g.hands[0].reverse()
+ pick(t,'inspect',o=>o.k===1)
+ const outcome=wire(t,0).v.log.find(e=>e.msg.startsWith('inspected '))
+ assert.equal(outcome.msg,'inspected your hand and took a card into Kai’s hand.')
+ assert.deepEqual(Object.keys(outcome).sort(),['delta','i','msg'])
+ assert.equal(wire(t,2).v.hand.at(-1).id,8)
+ assert.equal(wire(t,3).v.closingCount,4)
+})
+
+test('Defender reaction is private before committing and passes stay private',()=>{
+ const t=open(13,0)
+ play(t,7)
+ pick(t,'rival',o=>o.target===3)
+ const q=wire(t,3).v.question
+ assert.equal(q.type,'block')
+ assert.equal(q.attacker,1)
+ assert.equal(q.i,0)
+ assert.equal(q.j,0)
+ assert.equal(q.hint,'Rose wants to inspect your hand and take a card.')
+ const passive=wire(t,1)
+ assert.equal(passive.v.active,3)
+ assert.equal(passive.v.question,null)
+ assert.equal(passive.watch,null)
+ pick(t,'block',o=>o.block==='pass')
+ assert.deepEqual(wire(t,1),passive)
+ assert.equal(wire(t,0).v.question.type,'inspect')
+})
+
+test('Rally first throws stay secret even to the other thrower',()=>{
+ const rounds=[0,1,2].map(index=>{
+  const t=open(4)
+  play(t,8)
+  pick(t,'rival',o=>o.target===0)
+  t.advance(index)
+  return t
+ })
+ for(const t of rounds){
+  for(const seat of [0,1,3])assert.deepEqual(wire(t,seat),wire(rounds[0],seat))
+ }
+ const t=rounds[0]
+ assert.equal(wire(t,0).v.question.j,2)
+ assert.deepEqual(wire(t,3).watch,{type:'rps',i:1,j:3,c:8,wins:[0,0]})
+ t.advance(2)
+ assert.match(wire(t,0).v.log[0].msg,/against your Scissors.*Kai won the point. 0–1\./)
+ assert.match(wire(t,1).v.log[0].msg,/against Rose’s Scissors.*Kai won the point. 1–0\./)
+})
+
+test('Audits go clockwise, hide provisional guesses, then publish all results',()=>{
+ const a=open(26),b=open(26)
+ for(const t of [a,b])play(t,12)
+ for(let n=1;n<=3;n++){
+  const q=wire(a,2).v.question
+  assert.equal(q.target,n)
+  assert.equal(q.title,'Audit · '+names[(2+n)%4])
+  a.advance(3)
+  b.advance(4)
+  if(n<3)for(const seat of [0,1,2,3])assert.deepEqual(wire(a,seat),wire(b,seat))
+ }
+ assert.deepEqual(wire(a,0).v.log.find(e=>e.audit).audit,
+  {rivals:[3,0,1],actual:[3,3,3],guess:[3,3,3]})
+})
+
+test('Each seat can finish and replay the same match from its own perspective',()=>{
+ const phases=new Set()
+ for(const n of [2,3,4,5,6]){
+  const moves=[]
+  const roster=['J','Des','Ana','Pat','Jo','Ji'].slice(0,n)
+  const config={seed:187+n,names:roster,first:n-1,moves}
+  const t=table(config)
+  let events=0
+  while(t.q){
+   assert(moves.length<500)
+   const {q,g}=t,me=q.i
+   const {v,names,frames}=wire(t,me)
+   assert.equal(v.question.i,0)
+   assert.equal(v.active,0)
+   assert.equal(v.question.options.length,q.options.length)
+   assert.equal(v.log.length>=events,true)
+   events=v.log.length
+   assert.equal(names[0],'You')
+   assert.equal(names[1],roster[(me+1)%n])
+   assert.equal(v.openCount,g.hands[g.turn].length)
+   assert.deepEqual(v.hand.map(c=>c.id),g.hands[me])
+   assert.deepEqual(frames,[])
+   for(const i of g.seats){
+    assert.deepEqual(v.players[i].slots.map(c=>c?.id??null),g.rows[(i+me)%n].slice())
+   }
+   if(q.type==='place'){
+    const {c,closing,extra,hand}=v.question
+    const row=v.players[0].slots.map(c=>c?.id??null)
+    assert.deepEqual(placePrompt(row,c,closing,extra,hand),v.question)
+   }
+   phases.add(q.type)
+   // Choose options as seen in the browser. Rally players choose different signs.
+   const k=q.type==='rps'&&q.i!==g.turn?1:0
+   moves.push(k)
+   t.advance(k)
+   if(moves.length%11===0)assert.deepEqual(wire(table(config),me),wire(t,me))
+  }
+  assert.throws(()=>t.advance(0),RangeError)
+  const replay=table(config)
+  for(const me of t.g.seats){
+   const result=wire(t,me)
+   assert.deepEqual(wire(replay,me),result)
+   const {v,frames}=result
+   assert.equal(v.question,null)
+   assert.equal(v.active,null)
+   assert.equal(v.openCount,0)
+   assert.equal(frames.filter(f=>f.final).length,n)
+   assert.deepEqual(frames.at(-1).rows.map(score),v.players.map(p=>parseInt(p.score)))
+   assert.deepEqual(v.winners,t.g.winners.map(i=>(i-me+n)%n))
+   assert.doesNotMatch(JSON.stringify(frames),/let the attack through|"hand":|@\d@/)
+   assert(v.log.filter(e=>e.i!==0).every(e=>e.hand==null))
+  }
+ }
+ for(const name of ['play','place','rival','target','finalSwap'])assert(phases.has(name))
+})

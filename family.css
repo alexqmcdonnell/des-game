@@ -201,3 +201,17 @@ body:has(#board.lineup) .dreamWelcome .resumeTable+.qsStart{background:transpare
  .lineup .personal .pitch{padding-block:5px}
  .lineup .personal .cue[data-signal=turn]{margin:0}
 }
+
+.dreamWelcome .playModes{display:grid;grid-template-columns:1fr 1.25fr;gap:10px}
+.dreamWelcome .playModes .withFriends{
+ display:flex;align-items:center;justify-content:center;border-radius:11px;text-align:center;
+ color:#fffaf0;background:#102139;box-shadow:0 4px #06111d;font:700 16px/1.15 Bitter,serif;
+ padding:8px 6px;text-decoration:none
+}
+.dreamWelcome .playModes .withFriends:hover{background:#204268}
+body:has(#board.lineup) .dreamWelcome .playModes .qsStart{font-size:15px;gap:6px}
+.dreamWelcome .playModes .qsStart span{display:none}
+@media(max-width:400px){
+ .dreamWelcome .playModes .withFriends{font-size:14px}
+ body:has(#board.lineup) .dreamWelcome .playModes .qsStart{font-size:13px}
+}
