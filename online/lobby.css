@@ -215,3 +215,148 @@ html[data-online] :is(.rvBar h2,.cue h2,.feed,.rallyChoice,.transferHint,.turnTa
  .roomInviteBar:has(#roomToggleQR[aria-expanded=true]) .roomTools{display:grid;gap:6px}
  #roomQR{margin:0}
 }
+
+/* Fit the invite and all six seats in the same view. Keep the QR beside
+   the share buttons, with room for a full four-module white margin. */
+@media(max-height:960px),(max-width:845px){
+ body.atLobby main#board {padding:clamp(6px,1.5dvh,14px) 8px}
+ .roomSpread:has(.roomInviteBar) .roomPanel{padding:clamp(12px,2.7dvh,23px) clamp(12px,3vw,28px)}
+ .roomPanel:has(.roomInviteBar) h2#roomHeading{font-size:clamp(1.25rem,3.5dvh,1.85rem)}
+ .roomPanel:has(.roomInviteBar) h2+p{margin:6px 0 12px;font-size:.92rem}
+ .roomPanel .roomInviteBar{padding:12px;--button:39px}
+ .roomPanel .roomInviteBar:has([aria-expanded=true]){
+  display:grid;align-items:center;grid-template-columns:minmax(0,1fr) 49%;gap:9px
+ }
+ .roomInviteBar:has([aria-expanded=true]) #roomInvite{font-size:clamp(.99rem,4.65vw,1.25rem);letter-spacing:.045em}
+ .roomInviteBar:has([aria-expanded=true]) .roomTools{display:grid;gap:5px}
+ .roomInviteBar .roomTools{margin-top:8px}
+ .roomPanel .roomInviteBar button{min-height:var(--button);padding:4px 6px}
+ .roomPanel .roomInviteBar #roomToggleQR{margin:4px auto -3px;gap:6px;font-size:.88rem;padding:4px}
+ .roomCodeLabel{font-size:.69rem;margin-bottom:3px}
+ #roomQR{margin:0}
+ .roomPanel h3{margin:10px 0 3px}
+ #roomSeats li{min-height:clamp(34px,5.1dvh,44px);padding:0;font-size:.95rem}
+ #roomSeats li button{min-height:clamp(33px,4.9dvh,43px);padding:2px 5px}
+ #roomSeats li>span{min-width:24px;height:24px;font-size:.8rem}
+ body:has(#board.lineup) .roomPanel #roomStart{margin-top:9px;min-height:44px}
+ .roomPanel #roomLeave{margin-top:6px}
+ .roomPanel p.roomWait{margin-top:8px;padding:10px}
+}
+@media(max-width:710px){
+ .roomSpread:has(.roomInviteBar) .roomCover,
+ .roomSpread:has(#roomForm) .roomCover{
+  height:clamp(68px,16dvh,136px);
+ }
+ .roomCover div{margin-left:calc(clamp(68px,16dvh,136px)*.72 + 16px)}
+ .roomCover strong{font-size:clamp(1.04rem,5.1vw,1.45rem)}
+ .roomPanel:has(.roomInviteBar) h2+p{display:none}
+ .roomPanel:has(.roomInviteBar) h2#roomHeading{margin-bottom:10px}
+ .roomPanel:has(#roomForm){padding:clamp(12px,2.5dvh,22px) 16px}
+}
+@media(max-height:760px){
+ .roomSpread:has(.roomInviteBar) h2+p{display:none}
+ .roomSpread:has(.roomInviteBar) h2#roomHeading{margin-bottom:10px}
+ .roomPanel:has(#roomForm) .roomIntro{margin-bottom:12px;font-size:.94rem}
+ .roomPanel:has(#roomForm) label{margin:10px 0 5px}
+ .roomPanel .roomMinor{margin-top:10px}
+ .roomPanel .roomTabs{margin:9px 0 10px}
+ .roomPanel .roomLinks{margin:6px auto -6px}
+ body:has(#board.lineup) .roomPanel #roomSubmit{margin-top:15px;min-height:44px}
+ .roomPanel #roomNote:not(:empty){margin-top:8px;font-size:.875rem}
+ .roomCover{min-height:0}
+}
+@media(max-height:760px) and (orientation:portrait), (min-height:561px) and (max-height:685px){
+ @media(max-width:710px){
+ .roomSpread:has(.roomInviteBar) .roomCover{height:clamp(58px,12dvh,82px)}
+ .roomSpread:has(.roomInviteBar) .roomCover div{margin-left:calc(8.6dvh + 14px)}
+ }
+ .roomPanel:has(.roomInviteBar) h2#roomHeading,.roomPanel:has(#roomForm) .roomIntro{
+  position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden
+ }
+ .roomSpread:has(.roomInviteBar) .roomPanel{padding:10px 12px}
+ .roomPanel .roomInviteBar{--button:34px;padding:8px}
+ .roomPanel .roomInviteBar button{font-size:.88rem}
+ .roomPanel .roomInviteBar #roomToggleQR{font-size:.82rem}
+ .roomPanel .roomInviteBar #roomToggleQR svg{width:16px}
+ .roomPanel .roomInviteBar #roomInvite{white-space:nowrap}
+ .roomPanel .roomTools{margin-top:6px}
+ .roomPanel h3{margin:7px 0 2px}
+ .roomPanel #roomLeave{min-height:36px;padding:6px}
+ .roomPanel p.roomWait{padding:8px;font-size:.88rem}
+ .roomPanel .roomFoot{font-size:.88rem}
+ #roomSeats li{min-height:32px}
+ #roomSeats li button{min-height:31px}
+ .roomPanel:has(.roomInviteBar) #roomManual{margin-top:4px;min-height:30px;padding:4px}
+}
+@media(max-height:560px) and (orientation:landscape){
+ body.atLobby main#board{padding:6px 8px}
+ .roomSpread{max-width:840px;grid-template-columns:31% minmax(0,1fr);border-radius:15px}
+ .roomCover{height:auto!important;align-self:stretch}
+ .roomCover img{width:100%;height:100%;object-position:center top;mask-image:linear-gradient(black 75%,transparent)}
+ .roomCover div{margin:0;text-align:center;align-self:end;padding:12% 5% 8%;background:linear-gradient(transparent,#061831 50%)}
+ .roomCover strong{font-size:clamp(1rem,2.9vw,1.5rem)}
+ .roomCover span{font-size:.82rem;margin-top:4px}
+ .roomSpread .roomPanel:has(#roomForm){padding:12px 16px}
+ .roomPanel:has(#roomForm) h2#roomHeading,.roomPanel:has(.roomInviteBar) h2#roomHeading,
+ .roomPanel .roomIntro{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+ #roomForm{display:grid;grid-template-columns:minmax(0,1fr);column-gap:12px}
+ #roomForm:has(#roomCodeField:not([hidden])){grid-template-columns:repeat(2,minmax(0,1fr))}
+ #roomForm .roomTabs,#roomForm #roomNote,#roomForm #roomSubmit{grid-column:1/-1}
+ #roomForm .roomTabs{margin:0}
+ #roomForm .roomTabs button{min-height:36px;font-size:.88rem}
+ #roomForm label{font-size:.91rem;margin:8px 0 4px;align-self:end}
+ #roomForm #roomCodeField{grid-column:2;grid-row:2/4;min-width:0}
+ #roomForm input{min-height:40px;padding:7px 9px}
+ #roomForm input::placeholder{font-size:clamp(.75rem,2.1vw,.85rem);letter-spacing:-.01em}
+ #roomForm #roomName{grid-column:1}
+ .roomPanel .roomMinor{min-height:38px;padding:6px}
+ .roomPanel .roomLinks{margin-top:4px}
+ .roomSpread:has(.roomInviteBar){
+  display:grid;grid-template-columns:47% minmax(0,1fr);
+  grid-template-rows:auto auto auto auto auto;column-gap:12px;padding:0 12px 0 0;
+ }
+ .roomSpread:has(.roomInviteBar) .roomPanel{display:contents}
+ .roomSpread:has(.roomInviteBar) .roomCover{grid-column:1;grid-row:1/6;display:block;background:#0a1a2f}
+ .roomSpread:has(.roomInviteBar) .roomCover img{
+  height:clamp(70px,30dvh,126px);width:auto;mask-image:linear-gradient(to right,black 80%,transparent 100%)
+ }
+ .roomSpread:has(.roomInviteBar) .roomCover div{
+  display:flex;flex-direction:column;justify-content:center;text-align:left;background:none;
+  height:clamp(70px,30dvh,126px);margin-left:clamp(60px,24dvh,104px);padding:0 8px
+ }
+ .roomSpread:has(.roomInviteBar) .roomCover span{font-size:.8rem}
+ .roomSpread:has(.roomInviteBar) .roomCover strong{font-size:clamp(.95rem,2.6vw,1.4rem)}
+ .roomPanel .roomInviteBar{
+  grid-column:1;grid-row:1/6;z-index:1;align-self:center;margin-top:clamp(70px,30dvh,126px);
+  padding:8px;--button:36px;border-radius:0;background:transparent
+ }
+ .roomPanel .roomInviteBar #roomToggleQR{font-size:.8rem;padding:3px 1px}
+ .roomPanel .roomInviteBar button{font-size:.87rem}
+ .roomPanel .roomInviteBar:has([aria-expanded=true]) #roomInvite{font-size:clamp(.78rem,2.35vw,1.2rem)}
+ .roomPanel .roomInviteBar #roomManual{min-height:32px;margin:4px 0 0;padding:4px 6px}
+ .roomSpread .roomPanel :is(h3,#roomSeats,#roomNote,#roomStart,.roomWait,#roomLeave){grid-column:2}
+ .roomPanel #roomSeats li{min-height:clamp(31px,9.2dvh,42px);gap:5px;font-size:.875rem}
+ .roomPanel #roomSeats li button{font-size:.8rem;min-height:clamp(30px,9dvh,41px)}
+ .roomPanel #roomSeats li small{font-size:.8rem}
+ .roomSpread .roomPanel h3{margin-top:6px}
+ .roomSpread .roomPanel #roomLeave{min-height:32px;margin:5px auto 1px;padding:5px}
+ body:has(#board.lineup) .roomPanel #roomStart{margin-top:5px;min-height:39px;padding:7px}
+ .roomPanel p.roomWait{margin-top:4px;padding:5px 7px;font-size:.85rem}
+ dialog#roomMenu{padding:12px 16px;width:min(570px,94vw)}
+ dialog#roomMenu #roomSeats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
+ dialog#roomMenu h2#roomHeading{font-size:1.22rem}
+ dialog#roomMenu p{margin:4px 0 6px;font-size:.86rem}
+ dialog#roomMenu h3{margin-top:6px}
+ dialog#roomMenu .roomTools{margin-top:4px}
+}
+@media(max-height:610px) and (orientation:portrait), (min-height:561px) and (max-height:610px) and (max-width:710px){
+ body.atLobby main#board{padding:6px 8px}
+ .roomSpread:has(.roomInviteBar) .roomCover{height:52px}
+ .roomSpread:has(.roomInviteBar) .roomCover div{margin-left:50px}
+ .roomSpread:has(.roomInviteBar) .roomCover span{display:none}
+ .roomPanel:has(.roomInviteBar) h3{margin:4px 0 1px}
+ .roomPanel:has(.roomInviteBar) #roomLeave{margin:3px auto -2px}
+}
+@media(max-height:700px){
+ .roomCodes:has(#roomManual:not([hidden])) #roomCopy{display:none}
+}

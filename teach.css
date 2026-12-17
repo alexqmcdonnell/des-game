@@ -54,9 +54,16 @@ dialog.desTour::backdrop{background:#041020cb;backdrop-filter:blur(7px)}
  .desTour .tourCopy{min-height:134px;padding:16px 16px 6px}
  .desTour .tourControls{padding:6px 16px 16px}
 }
-@media(max-height:440px) and (min-width:580px){
- body dialog.desTour[open]{width:min(94vw,720px);display:grid;grid-template-columns:43% 57%;--unit:.88dvh}
- .desTour .tourTop{grid-column:1;grid-row:1}
+@media(max-height:540px) and (orientation:landscape){
+ body dialog.desTour[open]{width:min(94vw,720px);display:grid;grid-template-columns:44% 56%;--unit:min(.94dvh,.43vw)}
+ .desTour .tourTop{grid-column:1;grid-row:1;padding:4px 8px 0 14px;gap:6px;height:auto;min-height:48px}
+ .desTour .tourCount{gap:8px;white-space:nowrap}
+ .desTour .tourCount span{font-size:clamp(11px,2.3vw,14px)}
+ .desTour .tourSkip{padding:0 7px}
+ .desTour #tourTitle{font-size:clamp(20px,3.8vw,25px)}
+ .desTour #tourText{font-size:clamp(14px,2.5vw,16px)}
+ .desTour .tourControls{padding:8px 14px 14px}
+ .desTour .tourBack,.desTour .tourNext{min-height:44px}
  .desTour .tourStage{grid-column:1;grid-row:2;min-height:100%}
  .desTour .tourCopy{grid-column:2;grid-row:1/3;align-self:center;padding-bottom:80px}
  .desTour .tourControls{grid-column:2;grid-row:2;align-self:end}

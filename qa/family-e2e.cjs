@@ -49,9 +49,17 @@ async function test(browser,scenario){
   }else if(touch)await item.tap()
   else await item.click()
  }
+ async function settings(){
+  await hit('#tableMenu')
+  await loc('#speed').waitFor()
+  assert.equal(await loc('#speed').inputValue(),pace)
+  if(live)await page.selectOption('#scoring','live')
+  if(await loc('#scoring').isVisible())await hit('#tableMenu')
+  await loc('#scoring').waitFor({state:'hidden'})
+ }
  const ready=async()=>page.waitForFunction(()=>{
   const d=document.querySelector('#board')
-  return d?.dataset.phase&&d.dataset.phase!=='waiting'&&!document.querySelector('.quickStart,.spotlight')
+  return d?.dataset.phase&&d.dataset.phase!=='waiting'&&!document.querySelector('.quickStart,.spotlight,.pointShow[open]')
  },null,{timeout:{Fast:90000,Normal:240000,Learn:420000}[pace]})
  try{
   const url=new URL(base)
@@ -75,10 +83,9 @@ async function test(browser,scenario){
    await hit('#modal .close')
   }
   let reviews=0
-  assert.equal(await loc('#speed').inputValue(),pace)
+  await settings()
   assert.equal(await page.locator('.formation').count(),players)
   assert.equal(await page.locator('.hand .playing').count(),4)
-  if(live)await page.selectOption('#scoring','live')
   for(let turns=0;turns<200;turns++){
    await ready()
    const state=await page.evaluate(()=>{
@@ -118,7 +125,7 @@ async function test(browser,scenario){
      await hit('.resumeTable')
      await ready()
      assert.equal(await loc('#recap span').innerText(),headline,'Recap changed after resume')
-     if(live)await page.selectOption('#scoring','live')
+     if(live)await settings()
     }
    }
    if(!live)assert.equal(state.scores,0,'Hidden score revealed')
@@ -175,7 +182,7 @@ async function test(browser,scenario){
     case 'rps':await hit('.rallyThrows button',events.rps%3);break
     case 'guess':await hit('#guessForm button[type=submit]');break
     case 'recoverTo':await hit(state.vacant?'[data-pick] button.vacant':'.options [data-action]');break
-    case 'rival':await hit('.options [data-action]');break
+    case 'rival':await hit('.seat button[data-choose-rival]');break
     case 'recover':
     case 'inspect':
     case 'request':

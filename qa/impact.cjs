@@ -23,7 +23,7 @@ async function run(b,shot,width){
   // the actual second turn so an early click cannot hit the bot's reveal.
   await hit('.hand .selectable .art6')
   await hit('.yours [data-pick] .vacant')
-  await p.waitForFunction(()=>document.querySelector('.headline b')?.textContent.startsWith('Round 2')&&
+  await p.waitForFunction(()=>document.querySelector('.roundInfo b')?.textContent==='Round 2'&&
    document.querySelector('#board')?.dataset.phase==='play'&&!document.querySelector('.spotlight'),null,{timeout:45000})
   assert.equal(await p.locator('.yours .art6').count(),1)
   await hit('.hand .selectable .art'+(shot?14:8))
@@ -38,7 +38,7 @@ async function run(b,shot,width){
    assert.equal(await p.locator('.yours .art14').count(),0)
    assert.equal(await p.locator('.seat .art10').count(),1)
   }else{
-   await hit('.options [data-action]')
+   await hit('.seat button[data-choose-rival]')
    const rock='.rallyThrows [data-action="0"]'
    await p.waitForSelector(rock)
    await proof('duel')

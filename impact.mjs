@@ -1,4 +1,4 @@
-import {throwGlyph} from './decisions.mjs?v=35'
+import {throwGlyph} from './decisions.mjs?v=37'
 
 // A point is public only after both throws. Put the viewer on the left even
 // when another seat issued the challenge. No local guess about the outcome.

@@ -66,21 +66,6 @@ function audit(p,who,state){
   </form>`
 }
 
-function rivals(p,who,state){
-  const noPrize=p.c===8&&p.options.every(({target})=>state.players[target].slots.every(c=>!c))
-  const title=p.c===8?(noPrize?'Empty rival teams. Only you can lose a card.':'Win twice to steal a Des.'):
-    p.c===7?'See their hand and take one card.':'If they don’t have your pick, they choose what to give.'
-  return `<div class="rivalChoice" role="group" aria-label="Choose a rival">
-   <strong><span class="moveAttack">${sword} Attack</span> ${title}</strong>
-   <div>${p.options.map(({target},k)=>{
-     const name=escapeText(who(target)),row=state.players[target].slots
-     // Only describe the public board. Never signal whether Defender is held.
-     const note=p.c===8&&row.every(c=>!c)?'No prize':row.every(Boolean)?'Can’t block':'May block'
-     return `<button class="p${target}" type="button" data-action="${k}"><b><i aria-hidden="true">${Array.from(name)[0]}</i><span>${name}</span></b><small>${note}</small></button>`
-   }).join('')}</div>
-  </div>`
-}
-
 function defend(p,who,state){
   const pass=p.options.findIndex(o=>o.block==='pass')
   const name=who(p.attacker),victim=state.players[p.i].slots[p.slot]
@@ -153,7 +138,6 @@ if(typeof document!=='undefined'){
 export function specialDecision(p,who,state){
   if(p?.type==='rps')return rally(p,who,state)
   if(p?.type==='guess')return audit(p,who,state)
-  if(p?.type==='rival'&&state)return rivals(p,who,state)
   if(p?.type==='block'&&state)return defend(p,who,state)
   if(p?.type==='tradeOut'||(p?.type==='target'&&p.trade))return trade(p)
   return ''

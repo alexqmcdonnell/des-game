@@ -10,8 +10,8 @@ export function browseCards({p,trash,cards,who,modal,open,sound,initial=0,rememb
  if(!n)return open('Discard pile','<p>No discards yet.</p>')
  const title=fromPile?'Discard pile':ask?'Ask '+who(p.j)+' for a Des':who(p.j)+'’s hand'
  const hint=!p?'Newest discard first.':ask?'If they don’t have it, they choose what to give.':
-  p.type==='inspect'?'Choose one card to take into your hand.':
-  'Pick a card, then choose your hand or an empty spot.'
+  p.type==='inspect'?'Take one into your hand.':
+  'Recover to your hand or an empty spot.'
  // Jump directly to a name without rearranging the physical pile. Duplicates
  // still point to separate positions, even when recovery uses the same action.
  const jump=n>5?'<select class="fanJump" aria-label="Find a card by name"><option value="">Find card</option>'+

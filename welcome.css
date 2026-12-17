@@ -226,3 +226,37 @@ body:has(#board.lineup) .dreamWelcome .teach .qsStart:active,
   .dreamWelcome .learnRow {padding:8px 0 12px;margin-bottom:14px}
   .dreamWelcome .mixRivals {margin-bottom:3px}
 }
+
+/* Landscape phones open the box side by side, including saved tables. */
+@media (orientation:landscape) and (max-height:535px) {
+  dialog.dreamWelcome[open] {
+    display:grid;width:min(96vw,820px,205dvh);
+    grid-template-columns:min(33%,65dvh) minmax(0,1fr);border-radius:16px;
+  }
+  .dreamWelcome .boxPoster {
+    display:grid;justify-content:stretch;height:auto;min-height:min(89dvh,44vw);
+  }
+  .dreamWelcome .boxPoster img {
+    width:100%;object-position:center top;
+    mask-image:linear-gradient(#000 76%,transparent 100%);
+  }
+  .dreamWelcome .boxPoster div {
+    width:100%;align-self:end;text-align:center;padding:12% 8% 6%;
+    background:linear-gradient(transparent,#061831 50%);
+  }
+  .dreamWelcome .boxPoster strong {font-size:clamp(18px,5dvh,26px)}
+  .dreamWelcome .boxPoster span {font-size:.77rem;margin-top:4px;text-wrap:balance}
+  .dreamWelcome .teach {padding:clamp(9px,3dvh,16px) clamp(12px,3vw,24px)}
+  .dreamWelcome .teach h2#quickStartTitle {font-size:clamp(19px,6.3dvh,29px)}
+  .dreamWelcome .teach .purpose {font-size:.87rem;margin-top:4px}
+  .dreamWelcome .learnRow {padding:4px 0;margin-bottom:6px;border:0}
+  .dreamWelcome .teach .qsTeach {min-height:36px;padding:4px 10px;font-size:.86rem}
+  .dreamWelcome .tableSize span {height:36px}
+  .dreamWelcome .tableSize legend {font-size:.9rem}
+  .dreamWelcome .mixRivals {min-height:32px;margin:0}
+  .dreamWelcome .resumeTable {padding:5px 10px;margin-bottom:6px;font-size:15px}
+  body:has(#board.lineup) .dreamWelcome .teach .qsStart,
+  .dreamWelcome .playModes .withFriends {font-size:.93rem;padding:6px;min-height:40px}
+  .dreamWelcome .teach nav {margin:7px 0 -5px}
+  .dreamWelcome .teach nav a {font-size:.81rem;padding:5px 0}
+}

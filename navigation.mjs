@@ -34,6 +34,7 @@ export function setupNavigation(root) {
    if(previousId==='scoring'||previousId==='speed')selectors.push('#'+previousId)
    if(winners.length)selectors.push('#replayCount')
    if(!question)selectors.push('#step')
+   if(type==='rival')selectors.push('.seat button[data-choose-rival]')
    if(type==='guess')selectors.push('#guessForm input')
    if(['place','block','recoverTo','target','finalSwap','remix'].includes(type)){
     selectors.push('[data-pick] button','[data-mix] button')

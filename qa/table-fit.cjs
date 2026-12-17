@@ -1,0 +1,66 @@
+// Real six-seat engine snapshots fed through the room protocol on localhost.
+// Verify that every decision control fits, without a page scroll or a clipped card.
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+const path=require('node:path')
+const names=['Alex','Jo','Ren','Dave','Mia','Zoe']
+const code='ABCDEF2345'
+const base='http://127.0.0.1:4180/online.html#'+code
+;(async()=>{
+ const {table}=await import('../online/engine.mjs')
+ const fixtures={}
+ for(let seed=1;seed<24;seed++){
+  const g=table({seed,names,peaceful:true})
+  for(let rev=8;rev<290&&g.q;rev++){
+   const {i,type}=g.q
+   const snapshot=g.snapshot(i)
+   const phase=type==='play'&&g.q.extra?'extra':type
+   if(snapshot.v.round>3&&!fixtures[phase]&&(type!=='target'||new Set(g.q.options.map(o=>o.target)).size===5))
+    fixtures[phase]={code,game:1,rev,names,me:i,status:'playing',snapshot}
+   g.advance(type==='rps'&&snapshot.v.turn!==0?1:0)
+  }
+  if(!g.q&&!fixtures.finished)fixtures.finished={code,game:1,rev:301,names,me:0,status:'finished',snapshot:g.snapshot(0)}
+  if(fixtures.finished&&fixtures.target&&fixtures.tradeOut&&fixtures.gift&&fixtures.offer&&fixtures.block&&fixtures.guess&&fixtures.extra)break
+ }
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium'})
+ const failures=[]
+ try{
+  const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'})
+  page.setDefaultTimeout(10000)
+  page.on('pageerror',e=>failures.push(e.message))
+  let state
+  await page.route('**/api/table*',r=>r.fulfill({json:state}))
+  await page.addInitScript(code=>localStorage.setItem('des.online.seat.'+code,'1'.repeat(64)),code)
+  for(const phase of (process.argv.length>2?process.argv.slice(2):['play','rival','target','block','remix','tradeOut','gift','offer','extra','guess','recoverTo','finalSwap','finished'])){
+   state=fixtures[phase]
+   assert(state,'No fixture '+phase)
+   if(page.url()===base)await page.reload()
+   else await page.goto(base)
+   await page.waitForSelector('#board[data-phase='+(state.snapshot.v.question?.type||'finished')+']')
+   await page.evaluate(()=>document.fonts.ready)
+   const sizes=[]
+   for(const [width,height] of [[320,568],[390,844],[844,390],[1280,720]]){
+    await page.setViewportSize({width,height})
+    await page.waitForTimeout(85)
+    const result=await page.evaluate(()=>{
+     const overflow=document.scrollingElement.scrollHeight-innerHeight
+     const issues=[]
+     if(overflow>1||scrollY>0||document.scrollingElement.scrollWidth>innerWidth+1)issues.push('scroll '+overflow)
+     for(const el of document.querySelectorAll('.seat,.hand .playing,.position.available,.cue button,.options button,#matchReplay,.results,.targetBrief')){
+      const b=el.getBoundingClientRect()
+      if(b.height===0)continue
+      if(b.left< -1||b.right>innerWidth+1||b.top< -1||b.bottom>innerHeight+1)
+       issues.push([el.className,Math.round(b.top),Math.round(b.bottom)])
+     }
+     const size=s=>Math.floor(document.querySelector(s)?.getBoundingClientRect().width||0)
+     return {issues,hand:size('.hand .playing'),spot:size('.yours .position')}
+    })
+    if(result.issues.length)failures.push({phase,width,...result})
+    sizes.push(result.hand+'/'+result.spot)
+    if(process.env.ARTIFACTS)await page.screenshot({path:path.join(process.env.ARTIFACTS,phase+width+'.jpg')})
+   }
+   console.log(phase,sizes.join('  '))
+  }
+ }finally{await browser.close()}
+ assert.deepEqual(failures,[])
+})().catch(e=>{console.error(e);process.exitCode=1})

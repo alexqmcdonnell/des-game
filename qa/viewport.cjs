@@ -4,7 +4,7 @@ const assert=require('node:assert/strict')
 const {chromium}=require('playwright')
 const base=process.argv[2]||'http://localhost:4180/'
 const cases=[[1366,768,4],[1280,720,6],[1440,900,2],[1440,800,6],[1920,1080,4],
- [390,844,4],[320,568,2],[375,667,4],[390,740,6],[768,1024,6],[1024,768,4],[1120,683,4]]
+ [390,844,4],[320,568,2],[320,568,6],[375,667,4],[390,740,6],[768,1024,6],[1024,768,4],[1120,683,4]]
 ;(async()=>{
  const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium'})
  const failures=[]
@@ -33,9 +33,12 @@ const cases=[[1366,768,4],[1280,720,6],[1440,900,2],[1440,800,6],[1920,1080,4],
      }
      return {cards:cards.length,visible:cards.filter(visible).length,
       board:visible(document.querySelector('.yours')),tag:visible(document.querySelector('.cue')),
+      rivals:[...document.querySelectorAll('.rivals .formation')].filter(visible).length,
+      pageY:scrollY,extraHeight:document.scrollingElement.scrollHeight-innerHeight,
       spill:document.body.scrollWidth-innerWidth,bottom:Math.ceil(Math.max(...cards.map(c=>c.getBoundingClientRect().bottom)))}
     })
     assert(v.cards===4&&v.visible===4&&v.board&&v.tag&&v.spill<=1,JSON.stringify(v))
+    if(phone)assert(v.rivals===players-1&&v.pageY===0&&v.extraHeight<=1,'Mobile table requires scrolling: '+JSON.stringify(v))
     console.log('PASS',width,height,players,'seats',height-v.bottom,'px to spare')
    }catch(e){failures.push([width,height,players,e.message])}
    finally{await p.close()}

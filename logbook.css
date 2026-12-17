@@ -1,0 +1,52 @@
+body:has(#modal[open][data-kind=history]){overflow:hidden}
+#modal[data-kind=history]{
+ width:min(540px,95vw);max-width:95vw;max-height:96dvh;overflow:hidden;
+ background:#fffaf1;color:#0a1a2f;border-radius:20px;padding:16px 20px
+}
+#modal[data-kind=history]>h2{
+ margin:0 42px 10px 0;font:400 21px/36px Bungee,sans-serif;
+ text-align:left;letter-spacing:0
+}
+#modal[data-kind=history]>.close{
+ top:12px;right:14px;width:40px;height:40px;padding:0;
+ color:#0a1a2f;border:1px solid #e2dcd3;border-radius:50%;background:white
+}
+#modal .logWindow{
+ --space:min(580px,calc(94dvh - 148px));position:relative;max-height:var(--space);
+ overflow:clip;touch-action:pan-y pinch-zoom;background:white;
+ border-radius:13px;box-shadow:0 0 0 1px #0a1a2f18
+}
+.logWindow:has(.logPage:nth-child(2)){height:var(--space)}
+.logPage[inert]{position:absolute;inset:0;opacity:0;pointer-events:none}
+.logItem{padding:9px 13px;border-bottom:1px solid #0a1a2f12;overflow-wrap:anywhere}
+#modal .logItem .feedEntry{padding:0;margin:0;align-items:center;line-height:1.35}
+#modal .logItem .feedQuote .feedText{line-height:1.35}
+#modal .logItem .auditSlip{margin:0;line-height:1.3}
+#modal .logItem .auditSlip>div{clear:both}
+#modal .logItem .playing{width:31px}
+.logNav{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-top:13px}
+.logNav output{font:700 14px/1.2 Bitter,serif;font-variant-numeric:tabular-nums}
+.logNav button{
+ padding:0 13px;height:44px;display:inline-flex;align-items:center;gap:7px;
+ font:700 14px/1.2 Bitter,serif;color:#fffaf1;background:#0a1a2f;border:0;border-radius:11px
+}
+.logNav button span{font:20px/1 system-ui;color:#72e0cf}
+.logNav button:disabled{cursor:default;color:#596774;background:#e5e7e8;box-shadow:none}
+.logNav button:disabled span{color:inherit}
+.logNav button:enabled:hover{background:#203f59}
+@media(max-width:400px),(max-height:450px){
+ #modal[data-kind=history]{padding:10px 12px;border-radius:15px}
+ #modal[data-kind=history]>h2{margin-bottom:6px;font-size:18px;line-height:32px}
+ #modal[data-kind=history]>.close{width:35px;height:35px;top:8px;right:10px}
+ #modal .logWindow{--space:min(580px,calc(94dvh - 114px))}
+ #modal .logItem{padding:6px 8px}
+ #modal .logItem .feedEntry{--initial:22px;font-size:13px;gap:6px}
+ #modal .logItem .playing{width:26px}
+ #modal .logItem .auditSlip{font-size:12px;padding:5px 8px}
+ .logNav{margin-top:9px}
+ .logNav button{font-size:13px;gap:4px;padding:0 9px;height:41px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .logPage:not([inert]){animation:logTurn .16s ease-out}
+ @keyframes logTurn{from{opacity:.4;transform:translateY(3px)}}
+}

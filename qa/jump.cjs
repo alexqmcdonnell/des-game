@@ -76,7 +76,7 @@ async function test(browser,seed,pace){
    // decision even when Ruby uses Disney for an extra opening play.
    await play(6)
    await jump('play')
-   assert.match(await first('.headline b').innerText(),/^Round 2/)
+   assert.equal(await first('.roundInfo b').innerText(),'Round 2')
   }
   if(seed===59){
    await play(4) // Ruby asks for a card you don't have.
@@ -101,7 +101,7 @@ async function test(browser,seed,pace){
    return
   }
   await ready('rival')
-  await tap('.options [data-action]')
+  await tap('.seat button[data-choose-rival]')
   await ready('rps')
   const rock='.rallyThrows [data-action="0"]'
   await tap(rock)
@@ -130,12 +130,22 @@ async function test(browser,seed,pace){
   await jump('play')
   await play(9)
   await ready('rival')
-  await tap('.options [data-action]')
+  await tap('.seat button[data-choose-rival]')
   await ready('request')
   await tap('#modal[open] .fanConfirm')
   await jump('finalSwap')
+  await tap('#tableMenu')
   await tap('#history')
-  const history=await first('#modal').innerText()
+  const pages=[]
+  const log=first('#modal')
+  const total=await log.locator('.logPage').count()
+  if(!total)pages.push(await log.innerText())
+  for(let n=0;n<total;n++){
+   if(n)await tap('.logOlder')
+   assert.equal(await log.locator('.logNav output').textContent(),(n+1)+' / '+total)
+   pages.push(await log.locator('.logPage:not([inert])').innerText())
+  }
+  const history=pages.join('\n')
   assert.match(history,/Pickle Des/)
   assert.match(history,/Blocked Dinner Des/i)
   assert.match(history,/inspected your hand/i)

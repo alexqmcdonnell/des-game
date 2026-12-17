@@ -112,13 +112,17 @@ async function sync(clients,rev,errors){
     })
    })
   },{phase,expected})
-  assert.equal(await p.locator('.safeStart').isVisible(),v.round===1,'No attacks badge disagrees with the round')
-  if(phase==='target'&&p.viewportSize().width<=680){
+  assert.equal(await p.locator('.roundInfo').getByText('No attacks',{exact:true}).isVisible(),v.round===1,'No attacks badge disagrees with the round')
+  if((phase==='target'||phase==='rival')&&p.viewportSize().width<=680){
    const brief=p.locator('.targetBand .targetBrief')
    assert(await brief.isVisible(),'Mobile target instructions are hidden')
    assert((await brief.innerText()).trim().length>0,'No target instructions')
-   const targets=await p.locator('.targetBand [data-pick] button').count()
-   assert.equal(targets,v.question.options.length,'Not every legal target appears on screen')
+   const targets=p.locator(phase==='target'?'.rivals [data-pick] button':'.seat button[data-choose-rival]:enabled')
+   assert.equal(await targets.count(),v.question.options.length,'Not every legal target is present')
+   assert(await targets.evaluateAll(nodes=>nodes.every(el=>{
+    const {top,left,right,bottom,width,height}=el.getBoundingClientRect()
+    return width>0&&height>0&&top>=-1&&left>=-1&&right<=innerWidth+1&&bottom<=innerHeight+1
+   })),'Mobile choices should be visible without scrolling')
   }
   assert.equal(await p.locator('#jump,#step').count(),0)
   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Table overflows on '+phase)
@@ -150,7 +154,7 @@ async function choose({p,hit,shown,data}){
  // Capture before Playwright scrolls a control into view. That way a choice
  // hidden below the fold on a phone is visible in review, even if the tap succeeds.
  if(process.env.MOBILE_SHOTS&&data.me%2===1){
-  const key=[data.names.length,phase,data.snapshot.v.question.c??'move'].join('-')
+  const key=[data.names.length,phase,data.snapshot.v.question.c??(data.snapshot.v.question.extra?'extra':'move')].join('-')
   if(!captured.has(key)){
    captured.add(key)
    await sleep(350)
@@ -176,7 +180,18 @@ async function choose({p,hit,shown,data}){
    assert.equal(await p.locator('.hiddenCards.spread').count(),0)
    await hit('#guessForm button[type=submit]');break
   case 'recoverTo':await hit(await shown(vacancy)?vacancy:'.options [data-action]');break
-  case 'rival':await hit('.options [data-action]');break
+  case 'rival':{
+   // The choice belongs to the rival's seat, even when board order differs
+   // from the server's option order after rotating a guest's view.
+   const selector='.seat button[data-choose-rival]:enabled:visible'
+   const owners=await p.locator(selector).evaluateAll(buttons=>buttons
+    .sort((a,b)=>a.dataset.chooseRival-b.dataset.chooseRival)
+    .map(b=>Number(b.closest('.seat').querySelector('.formation').dataset.owner)))
+   assert.deepEqual(owners,data.snapshot.v.question.options.map(o=>o.target),
+    'Seat buttons must match the legal rivals')
+   await hit(selector)
+   break
+  }
   case 'recover':case 'inspect':case 'request':
    if(!await shown('#modal[open] .fanConfirm'))await hit('#browseChoices')
    await hit('#modal[open] .fanConfirm');break

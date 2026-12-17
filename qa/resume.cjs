@@ -41,7 +41,7 @@ async function test(browser){
  const snapshot=()=>p.evaluate(()=>{
   const all=selector=>Array.from(document.querySelectorAll(selector))
   return {
-   round:document.querySelector('.headline b').innerText,
+   round:document.querySelector('.roundInfo').innerText,
    prompt:document.querySelector('.cue h2').innerText,
    hand:all('.hand [data-hand]').map(e=>e.getAttribute('aria-label')),
    slots:all('.formation [data-slot]').map(e=>[e.querySelector('button').getAttribute('aria-label'),e.dataset.pick,e.dataset.mix]),
@@ -68,7 +68,7 @@ async function test(browser){
   await p.goto(url.href)
   await tap('.resumeTable')
   await phase('rival')
-  await tap('.options [data-action]')
+  await tap('.seat button[data-choose-rival]')
   await phase('rps')
   const rock='.rallyThrows [data-action="0"]'
   await tap(rock)
@@ -89,7 +89,7 @@ async function test(browser){
   await play(13)
   await play(9)
   await phase('rival')
-  await tap('.options [data-action]')
+  await tap('.seat button[data-choose-rival]')
   await phase('request')
   await p.locator('#modal[open] .fanConfirm').waitFor()
   await resume('request',await snapshot())

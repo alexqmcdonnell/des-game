@@ -1,0 +1,77 @@
+/* Keep destination, consequence and confirmation in one view. */
+#modal:has(>.transferCards,>.zoom){
+ width:min(520px,96vw);max-width:96vw;max-height:96dvh;
+ padding:clamp(12px,3vw,22px);background:#fffaf1;color:#0a1a2f;
+ text-align:center;overscroll-behavior:contain;overflow-wrap:anywhere
+}
+#modal:has(>.transferCards,>.zoom)::backdrop{background:#05172ac7;backdrop-filter:blur(6px)}
+#modal:has(>.transferCards,>.zoom)>.close{
+ inset:7px 7px auto auto;width:42px;height:42px;z-index:2;
+ padding:0;background:#fffaf1;border:1px solid #0a1a2f21;color:#0a1a2f
+}
+#modal:has(>.transferCards)>h2{
+ margin:2px 35px 12px;font:700 clamp(17px,4.5vw,23px)/1.2 Bitter,serif;
+ text-wrap:balance;min-height:32px;align-content:center
+}
+#modal:has(>.transferCards,>.zoom)>p{
+ font:500 clamp(14px,3.6vw,16px)/1.35 system-ui;color:#354961;
+ margin:6px auto;text-wrap:pretty;max-width:42ch
+}
+#modal:has(>.transferCards,>.zoom)>.action{
+ display:flex;justify-content:center;align-items:center;width:100%;margin:12px auto 0;
+ padding:10px;min-height:46px;line-height:1.25;text-align:center
+}
+#modal:has(>.transferCards,>.zoom):not(.danger)>.action{background:#0a1a2f;color:#fffaf1}
+#modal:has(>.transferCards,>.zoom):not(.danger)>.action:hover{background:#173851}
+#modal>.transferCards{
+ display:flex;justify-content:center;gap:clamp(8px,2vw,14px);margin:0 auto 10px;width:100%
+}
+#modal .transferCard{
+ width:min(47%,29dvh,198px);min-width:0;gap:7px;
+ grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr
+}
+#modal .transferCard:only-child{width:min(62vw,calc(66dvh - 159px),250px)}
+body:has(#board.lineup) #modal .transferCard>b{
+ font:700 clamp(13px,3.2vw,15px)/1.25 system-ui;
+ align-content:center;text-wrap:balance;padding:6px 3px
+}
+#modal .transferCard .zoom,#modal>.zoom{box-shadow:0 4px 12px #0a1a2f32}
+#modal:has(>.zoom)>h2{
+ position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0
+}
+#modal:has(>.zoom){width:min(440px,96vw)}
+#modal>.zoom{width:min(66vw,48dvh,330px);margin:4px auto 14px}
+#modal:has(>.zoom)>.cardPoints{font:700 21px/1.2 Bitter,serif;color:#06584e}
+#modal:has(>.zoom)>.cardReason{font-size:14px;margin:0 auto 10px}
+#modal:has(>.zoom)>p:last-child{margin-bottom:0}
+
+/* Reserve the close button's space even with a long player name. */
+#modal:has(.cardFan) h2{overflow-wrap:anywhere}
+@media(max-width:540px){
+ #modal:has(.cardFan) h2{margin-inline:44px}
+ #modal:has(.cardFan):not(:has(.fanNav)){--card:min(74vw,calc((96dvh - 218px)/1.4),305px)}
+ #modal .fanFoot:not(:has(.fanJump)) .fanConfirm{min-width:0}
+}
+@media(max-height:610px) and (max-width:540px){
+ #modal .rvBar .rvApproach{display:none}
+ #modal:has(>.zoom)>.zoom{width:min(64vw,46dvh)}
+ #modal:has(>.transferCards)>h2{margin-bottom:9px}
+ #modal .transferCard{width:min(47%,25dvh)}
+ #modal:has(.cardFan):has(.fanJump){--card:min(58vw,max(132px,calc((96dvh - 324px)/1.4)))}
+}
+@media(max-height:500px) and (min-width:541px){
+ #modal[open]:has(>.transferCards,>.zoom){
+  display:grid;grid-template-columns:52% minmax(0,1fr);gap:0 16px;
+  grid-template-rows:1fr repeat(5,auto) 1fr;
+  align-content:center;align-items:center;width:min(770px,96vw);padding:12px
+ }
+ #modal[open]:has(>.zoom){grid-template-columns:44% minmax(0,1fr);width:min(660px,96vw);padding-right:52px}
+ #modal[open]:has(>.transferCards,>.zoom)::before{content:"";grid-column:2;grid-row:1}
+ #modal>.zoom,#modal>.transferCards{grid-column:1;grid-row:1/-1;margin:0 auto}
+ #modal>.zoom{width:min(100%,60dvh)}
+ #modal .transferCard{width:min(47%,46dvh)}
+ #modal .transferCard:only-child{width:min(100%,54dvh)}
+ #modal:has(>.transferCards)>h2{font-size:18px;margin:0 38px 4px 0}
+ #modal:has(>.transferCards,>.zoom)>p{font-size:14px;margin:4px auto}
+ #modal:has(>.transferCards,>.zoom)>.action{margin:6px auto 0}
+}

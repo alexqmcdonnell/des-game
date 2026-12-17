@@ -1,6 +1,6 @@
 // node qa/hand-gestures.cjs [base URL] [width height]
-// Requires Playwright and Chromium. Use CDP for real touch scrolling, which
-// JavaScript dispatchEvent() cannot simulate. No fixture injection.
+// Use CDP touch input without Playwright auto-scrolling offscreen elements.
+// Real Costco draws exercise both compact and two-row hands.
 const assert=require('node:assert/strict')
 const {existsSync}=require('node:fs')
 const {chromium}=require('playwright')
@@ -13,10 +13,8 @@ async function play(browser){
  const errors=[]
  p.on('pageerror',e=>errors.push(e.message))
  await p.addInitScript(()=>{
-  // With this shuffle, Costco opens a two-seat game and the rival has
-  // only scoring cards. Six hand cards reach past the phone's right edge.
   const original=Math.random
-  Math.random=()=>{Math.random=original;return 9046/4294967296}
+  Math.random=()=>{Math.random=original;return 207/4294967296}
   localStorage.setItem('des.tour.v1','done')
   localStorage.setItem('des.pace','Fast')
  })
@@ -36,9 +34,35 @@ async function play(browser){
  }
  const phase=()=>p.locator('#board').getAttribute('data-phase')
  const hand=p.locator('.hand')
- const scroll=()=>hand.evaluate(el=>el.scrollLeft)
+ const cards=hand.locator('.playing')
+ async function fitted(size){
+  const state=await hand.evaluate(el=>{
+   const items=[...el.querySelectorAll('.playing')]
+   const misses=[]
+   items.forEach((card,i)=>{
+    const r=card.getBoundingClientRect()
+    const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)
+    if(!card.contains(hit)||r.left< -1||r.right>innerWidth+1||r.top< -1||r.bottom>innerHeight+1)
+     misses.push({i,x:r.x,y:r.y,right:r.right,bottom:r.bottom})
+   })
+   return {size:items.length,misses,scrollLeft:el.scrollLeft,scrollTop:el.scrollTop,
+    pageX:scrollX,pageY:scrollY}
+  })
+  assert.deepEqual(state,{size,misses:[],scrollLeft:0,scrollTop:0,pageX:0,pageY:0},'Hand must fit and accept taps: '+JSON.stringify(state))
+ }
+ async function tap(el){
+  const {x,y}=await center(el)
+  await p.touchscreen.tap(x,y)
+ }
+ async function bulk(slot,size){
+  await tap(hand.locator('.art2').first())
+  await p.waitForSelector('#board[data-phase=place]')
+  await tap(p.locator('.yours [data-slot="'+slot+'"] button'))
+  await p.waitForFunction(size=>document.querySelector('#board').dataset.phase==='play'
+   &&document.querySelectorAll('.hand .playing').length===size&&!document.querySelector('.spotlight'),size)
+  await fitted(size)
+ }
  async function hold(card){
-  await card.scrollIntoViewIfNeeded()
   const point=await center(card)
   const name=await card.locator('.topline span').textContent()
   await touch('touchStart',point)
@@ -60,23 +84,10 @@ async function play(browser){
  await p.evaluate(()=>document.fonts.ready)
  assert.equal(await p.locator('.quickStart').evaluate(el=>el.scrollTop),0)
  await p.tap('.qsStart')
- await p.locator('.touchHint').waitFor()
- await p.tap('.hand .art2')
- await p.tap('.yours [data-slot="0"] button')
- await p.waitForFunction(()=>document.querySelector('#board').dataset.phase==='play'
-  &&document.querySelectorAll('.hand .playing').length===6&&!document.querySelector('.spotlight'))
+ await p.waitForSelector('#board[data-phase=play] .hand .selectable')
+ await fitted(4)
+ await bulk(0,6)
  await hold(p.locator('.rivals .playing').first())
- await hand.scrollIntoViewIfNeeded()
- assert(await hand.evaluate(el=>el.scrollWidth>el.clientWidth))
- // Swipe both ways so this works even when newly drawn cards auto-scroll.
- const {x,y}=await center(hand)
- await swipe({x:x-60,y},{x:x+130,y})
- await p.waitForFunction(()=>document.querySelector('.hand').scrollLeft<2)
- assert.equal(await phase(),'play')
- await swipe({x:x+35,y},{x:24,y})
- await p.waitForFunction(()=>document.querySelector('.hand').scrollLeft>40)
- assert.equal(await phase(),'play')
- const cards=hand.locator('.playing')
  await hold(cards.last())
  // An interrupted hold and an OS-cancelled drag must both leave
  // the original hand available. An interrupted drag may keep selection.
@@ -87,7 +98,6 @@ async function play(browser){
  await touch('touchCancel')
  await p.locator('.cardReader').waitFor({state:'detached'})
  assert.equal(await phase(),'play')
- await cards.last().scrollIntoViewIfNeeded()
  const start=await center(cards.last())
  await touch('touchStart',start)
  await touch('touchMove',{x:start.x,y:start.y-52})
@@ -95,21 +105,27 @@ async function play(browser){
  await touch('touchCancel')
  await p.locator('.draggingCard').waitFor({state:'detached'})
  assert.equal(await p.locator('.dragOrigin,.dragTarget').count(),0)
- if(await phase()==='place')await p.tap('#changeDes')
+ if(await phase()==='place')await tap(p.locator('#changeDes'))
  assert.equal(await phase(),'play')
- await cards.last().scrollIntoViewIfNeeded()
- const before=await scroll()
- await cards.last().tap()
+ await tap(cards.last())
  assert.equal(await phase(),'place')
- assert(Math.abs(await scroll()-before)<3,'selecting a card jumped back to the first card')
- await p.tap('#changeDes')
- const first=cards.first()
- await first.scrollIntoViewIfNeeded()
+ assert.equal(await hand.locator('.held .art3').count(),1)
+ await fitted(6)
+ await tap(p.locator('#changeDes'))
+ await bulk(1,8)
+ await bulk(2,10)
+ await hold(cards.last())
  const destination=p.locator('.yours [data-slot="3"] button')
- await swipe(await center(first),await center(destination))
- await p.locator('.yours [data-slot="3"] .art0').waitFor({timeout:6000})
+ await swipe(await center(cards.last()),await center(destination))
+ // Rival selection deliberately takes over the board. The committed card
+ // must be in its slot, even while the player's zone is out of view.
+ await p.locator('#board[data-phase=rival] .yours [data-slot="3"] .art7').waitFor({state:'attached',timeout:10000})
+ await p.locator('.spotlight').waitFor({state:'detached'})
+ await tap(p.locator('.seat button[data-choose-rival]').first())
+ await p.waitForSelector('#board[data-phase=inspect]')
+ assert(await p.locator('.yours [data-slot="3"] .art7').isVisible())
  assert.deepEqual(errors,[])
- console.log('PASS',width+'×'+height,'swipe, hold, release, interruptions, select, cancel and drag')
+ console.log('PASS',width+'×'+height,'4/6/8/10 cards fit, hold, cancel, tap, drag and choose rival')
 }
 
 ;(async()=>{

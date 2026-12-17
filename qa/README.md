@@ -2,6 +2,10 @@
 
 Run commands from the repository root with Node.js 24 or newer. Browser checks use the Playwright Node package and Chromium. Set `CHROMIUM_PATH` if Chromium is outside `/usr/bin/chromium`. Phone and tablet profiles emulate touch in Chromium. Check Safari separately on a device.
 
+## One-screen decisions
+
+Serve the project root on port 4180 with `python3 -m http.server 4180 --bind 127.0.0.1`. In another terminal, run `node qa/table-fit.cjs`. Set `ARTIFACTS=/tmp/des-screens` for screenshots. This uses six-player engine snapshots at four screen sizes to check 13 decisions and results for overflow. The API is stubbed for this layout test. Use the multiplayer suite below to cover the network.
+
 ## Rules and bot games
 
 ```sh

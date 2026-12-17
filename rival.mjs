@@ -41,23 +41,23 @@ export function openRival({index,rows,who,approach,question,guards,modal,open,on
    if(!c)return 'No Des in play yet.'
    if(locked(selected))return 'Protected by Defender. Audit can still take this Des.'
    if(guards&&c.id===5)return 'Guards neighbours. Defender himself can be targeted.'
-   return 'Tap a teammate to read the card. Stars show printed values.'
+   return 'Tap a Des to inspect. Stars show base values.'
   }
   if(!allowed){
    if(target&&c&&locked(selected)&&question.options.some(o=>o.target===index))
-    return 'Protected by Defender. Choose an outlined teammate.'
-   return 'Choose another rival for '+action.power+'.'
+    return 'Protected. Choose an outlined Des.'
+   return 'Choose a different rival.'
   }
   if(rival){
    if(action.id===7)return 'See their hand and take one card.'
-   if(action.id===9)return 'Ask for a Des. If they don’t have it, they choose what to give.'
+   if(action.id===9)return 'Name a Des. If they lack it, they choose what to give.'
    return c?'Win twice to steal a Des from this team.':'No teammates to steal. Only you can lose a card.'
   }
   const subject=c.height>1?'All '+c.height+' Chefs':c.name
   if(question.trade)return subject+' → your hand. '+getCard(question.gift).name+' → their team.'
   if(action.id===10)return subject+' → discard pile. The spot stays empty.'
-  if(action.id===11)return subject+' → discard pile. Replace with a card from your hand.'
-  return subject+' → your hand.'+(action.id===12?' Audit ignores Defender.':'')
+  if(action.id===11)return subject+' → discard pile. Replace it from your hand.'
+  return subject+' → your hand.'+(action.id===12?' Ignores Defender.':'')
  }
  function inspect(slot){
   selected=slot
@@ -89,7 +89,7 @@ export function openRival({index,rows,who,approach,question,guards,modal,open,on
   title.textContent=who(index)+'’s team'
   modal.setAttribute('aria-label',title.textContent)
   const strategy=approach?.(index)
-  if(strategy){
+  if(strategy&&!action){
    const note=document.createElement('small')
    note.className='rvApproach'
    note.textContent=strategy

@@ -77,8 +77,14 @@ async function play(browser,width,players,reduce){
    await assertShut()
    await p.fill('#guessForm input','5')
    await hit('#guessForm button[type=submit]')
-   await p.waitForSelector('.auditSlip')
-   assert.match(await p.locator('.auditSlip').first().innerText(),/Audit 1\/1/)
+   // A hit opens the rival team at full size and hides the personal table.
+   // Check the public result in the same log a player can still open.
+   await p.waitForSelector('[data-phase=target] .seat [data-pick]')
+   await hit('#tableMenu')
+   await hit('#history')
+   const slip=p.locator('#modal .logPage:not([inert]) .auditSlip').first()
+   await slip.waitFor()
+   assert.match(await slip.innerText(),/Audit 1\/1/)
   }
   assert.deepEqual(errors,[])
   console.log('PASS',width,players,'seats',reduce?'reduced motion':'animated')
