@@ -14,7 +14,7 @@ Each number matches the card ID and MP3 filename. We trimmed, faded, levelled an
 | 7 | Contractor | [Fast Hammer SFX](https://opengameart.org/content/fast-hammer-sfx) by themightyglider, derived from [68 Workshop Sounds](https://opengameart.org/content/68-workshop-sounds) by bart | [CC0 1.0][cc0] |
 | 8 | Pickle | [PickleBall.m4a](https://freesound.org/people/fkunze/sounds/547092/) by fkunze, one hit repeated to suggest a rally | [CC0 1.0][cc0] |
 | 9 | Dinner | [Service Bell Ding](https://freesound.org/people/Qvantor/sounds/879808/) by Qvantor | [CC0 1.0][cc0] |
-| 10 | Skipper | [billiard ball clack](https://freesound.org/people/Za-Games/sounds/539854/) by Za-Games, lowered in pitch and repeated to suggest curling stones | [CC0 1.0][cc0] |
+| 10 | Skipper | [Stone on Stone Hit](https://freesound.org/people/xtra1/sounds/858891/) by xtra1, lowered in pitch and repeated to suggest curling stones | [CC0 1.0][cc0] |
 | 11 | Bartender | [Pouring iced tea](https://commons.wikimedia.org/wiki/File:Pouring_iced_tea.ogg) by chocoholic, pdsounds.org | Public domain |
 | 12 | Spreadsheet | [Keyboard Soundpack 1](https://opengameart.org/content/keyboard-soundpack-1-typing-and-single-keystrokes) by unicaegames, Human Typing sample 003 | [CC0 1.0][cc0] |
 | 13 | Chef | [frying_pan_sizzle.WAV](https://freesound.org/people/beehawk5/sounds/620441/) by beehawk5 | [CC0 1.0][cc0] |
