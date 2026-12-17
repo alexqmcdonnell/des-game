@@ -7,14 +7,14 @@ export const meta={
  goal:'Fill every team, then make one optional swap each. Highest score wins.',
  rules:[
  'For 2–6 players, use 72 cards. Use eight Chefs, seven Defenders, six Pickles, five each of Disney, Jockey, Contractor and Skipper, three each of Doctor, DJ and Costco, two Spreadsheets and four of every other Des. Shuffle all 72 together. Deal one at a time clockwise, starting with the first player, until everyone has three. Leave the rest face down as the draw pile.',
- 'Take turns clockwise. Draw one card at the start of every regular turn, including the first. Then play one Des and resolve his power. Keep all extras. There is no end draw.',
+ 'Take turns clockwise. Start your turn by drawing one card. Skip this draw only if your team is full and you already hold at least two cards. Then play one Des and resolve his power. Keep all extras. There is no end draw.',
  'Your team has two rows of three. Fill an empty spot whenever you can, even on an extra play, unless adding to a Chef stack. With six Deses, replace a teammate or pass. To replace, discard the outgoing Des first. To pass, keep your team and end your turn. Bartender can replace a rival teammate even if that team has empty spots.',
  'During a regular turn a play power fires once when you play a Des from your hand onto your own team, including a FastPass play. Moving or receiving a Des never fires his play power. After all powers and blocks resolve, check the teams. If all teams are full, move to the final swap.',
  'Starting with the next player clockwise, each player may swap two teammates, replace one teammate from hand, or pass. Discard the teammate you replace, including any stack. No stacking, draws or play powers during the final swap. Scoring abilities still count. Then score every team. Highest score wins. Tied leaders share the win.',
  'Score each occupied spot separately, in any order. Always read printed stars, never a teammate’s total. Ref’s Official Ruling doubles adjacent Jockey, Pickle and Skipper. Captain doubles the teammate directly above or below. Apply one double at most, even with several doublers.',
  'Start with printed stars and add every matching neighbor bonus. Adjacent means sharing an edge. Diagonals never count. Jockey gets 1 star per neighbor. Hiker gets 2 per neighbor with 0 or 1 printed star. A Chef stack counts as one neighbor with 2 printed stars. These bonuses stack. Double this subtotal last if Ref or Captain applies. Recount when the team changes.',
  'Play one Chef to start a Pancake Stack worth 2 stars. On a later turn, you may add one Chef to a stack instead of filling a spot. Even with FastPass, play only one Chef per turn. Each extra Chef adds 2 stars. Captain doubles the whole stack. A stack fills one spot and moves together. If stolen or discarded, all its Chefs go to the same destination as individual cards.',
- 'Doctor takes any discard, or draws one if there are none. Costco draws two extra cards. Disney lets you play one more Des immediately, including his power. An extra Disney cannot grant another play. DJ lets you trade one teammate, even DJ himself, for an unprotected rival teammate. Exchange whole stacks. No play powers fire. Then rearrange your team, including empty spots, even if you skipped the trade or a Defender blocked it.',
+ 'Doctor takes any discard, or draws one if there are none. Costco draws two extra cards. Disney lets you play one extra Des, resolve his power, then draw one card. Skip the extra play and you skip the draw. FastPass works only once per turn, even if you play a second Disney. DJ lets you trade one teammate, even DJ himself, for an unprotected rival teammate. Exchange whole stacks. No play powers fire. Then rearrange your team, including empty spots, even if you skipped the trade or a Defender blocked it.',
  'Contractor privately sees one rival’s hand and takes a card. Dinner asks a rival with cards in hand for a specific Des by name. They give you one copy if they have it. Otherwise they choose another card to give you. Spreadsheet guesses every rival’s hand size. Reveal the counts together. For each correct guess, steal one Des from that rival’s team into your hand. Skip empty teams.',
  'Skipper discards a rival teammate. For Bartender, choose a rival teammate first, then choose his replacement from your hand. The rival may block after seeing the gift. If unblocked, discard the target and put the gift in his spot. Gifts score normally but never activate a play power. A gifted Disney grants no extra play. Pickle challenges a rival to Rock, Paper, Scissors. Ties replay. The first to two wins chooses one Des from the loser’s team to steal into hand.',
  'Play Defender from hand to block an attack on your hand or team. Fill any empty spot. If full, replace any teammate except the target. Defender stays for 0 stars. While on a team, he protects adjacent teammates from rival targeting, even after a Rally or Audit. Defenders can always be targeted. This protection moves with him and ends when he leaves. It applies even if he joined as a normal play or a gift. Only a new Defender from hand can block another attack. Block before an inspection, after Dinner names a Des, before a Rally or when a team card is targeted. A DJ trade can be blocked after both teammates are chosen. Each Audit target can block separately. Blocked gifts stay in hand. Skip a power with no legal target.',
@@ -243,7 +243,7 @@ export function* play(g){
   do{
    g.played=null
    const title=g.closing?'Fill one empty spot':extra?'FastPass · Extra play':canPass?'Team full':'Play one Des'
-   const prompt=g.closing?'Only scoring applies. Skip play powers and stacking.':extra?'Use one more power or skip this play.':canPass?'Replace a teammate or pass to keep your team.':'Choose a Des, then where to play him.'
+   const prompt=g.closing?'Only scoring applies. Skip play powers and stacking.':extra?'Play a Des, then draw 1. Skip both if you pass.':canPass?'Full team with 2+ cards in hand skips the draw. Replace or pass.':'Choose a Des, then where to play him.'
    const pick=yield* ask(i,'play',title,prompt,options,{extra})
    if(pick.pass){log(i,extra?'skipped the extra play.':'passed and kept the team intact.');return}
    c=pick.id;hand=pick.hand;g.played=c
@@ -266,6 +266,7 @@ export function* play(g){
   const action=adding?'Chef Des on the stack ('+stackSize(id)+' Chefs)':name(c)
   log(i,'played '+action+(old!=null?', replacing '+name(old):'')+' ('+sign(score(placed)-before)+').',c,-1,{old,slot,hand,count:1,placed:id})
   if(!g.closing)yield* resolve(i,c,extra)
+  if(extra)draw(i,1)
  }
  function* resolve(i,c,extra=false){
   if(c===0){
@@ -308,7 +309,7 @@ export function* play(g){
   }
   g.turn=i
   g.round=1+Math.floor(turn/seats.length)
-  if(!g.closing||!hands[i].length)draw(i,1)
+  if(!hands[i].length||(!g.closing&&(rows[i].includes(null)||hands[i].length<2)))draw(i,1)
   yield* playOne(i)
   if(rows.every(team=>!team.includes(null)))break
   // The optional limit applies after every effect, including an off-turn Rally win.

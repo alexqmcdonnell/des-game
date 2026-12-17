@@ -9,7 +9,7 @@ const data=[
  ['Doctor',1,'Resuscitate','Take any card from the Discard pile. If none available, draw 1 card.'],
  ['DJ',2,'Remix','You may trade 1 teammate for a rival’s. Then rearrange your team.'],
  ['Costco',1,'Buy in Bulk','Draw 2 cards.'],
- ['Disney',2,'FastPass','Play another Des.'],
+ ['Disney',2,'FastPass','Play another Des, then draw 1 card. Once per turn.'],
  ['Ref',1,'Official Ruling','Double ★ for adjacent Pickle, Skipper, and Jockey. (Apply multiplication last.)'],
  ['Defender',0,'Maximum Security','Play when attacked to block it. Protect adjacent teammates, except Defenders.'],
  ['Jockey',0,'Photo Finish','+1★ per neighbor.'],

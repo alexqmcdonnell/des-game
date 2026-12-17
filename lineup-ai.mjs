@@ -371,7 +371,7 @@ export function speech(g,q,index){
    'I want a second chance at a discard.',
    'I’ll look for a trade, then rearrange my team.',
    'I want two more options in hand.',
-   q.extra?'I’ll use Disney to fill out the team.':'I want two plays this turn.',
+   q.extra?'I’ll use Disney to fill out the team.':'I can play a second Des and draw a card afterward.',
    'Ref can double Jockey, Pickle and Skipper.',
    'I’ll put Defender on the team to protect his neighbors.',
    'I’ll surround Jockey to earn extra stars.',
