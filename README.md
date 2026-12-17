@@ -8,7 +8,7 @@ Eight four-player card games share the same cast of Deses. Pick a game to start 
 
 | Play online | What you're trying to do | Rules and bot results |
 | --- | --- | --- |
-| [Des Dream Team](https://alexqmcdonnell.github.io/des-game/?game=lineup) | Recruit cards into your own deck. Link different players of the same suit on a six-spot team, and break up rival combinations. | [Dream Team](lineup.md) · [Simulations](LINEUP-BALANCE.md) |
+| [Des Dream Team](https://alexqmcdonnell.github.io/des-game/?game=lineup) | Play one Des each round from a hand of three. Link teammates of the same suit and find the best spot for each power. Most stars wins when all teams are full at round end or after nine rounds. | [Dream Team](lineup.md) · [Simulations](LINEUP-BALANCE.md) |
 | [Des Club Deal](https://alexqmcdonnell.github.io/des-game/?game=deal) | Complete three different clubs by pairing teammates. Collect rent, protect your pairs and raid a rival’s loose cards. | [Club Deal](deal.md) |
 | [Des Double Trouble](https://alexqmcdonnell.github.io/des-game/?game=match) | Empty your hand twice. Match a color or number on either pile, then decide whether to reverse a rally or end it. | [Double Trouble](match.md) |
 | [Des Double Dare](https://alexqmcdonnell.github.io/des-game/?game=flip) | Bank the most points over four heats. Flip for a bonus duo, or stop before a repeat role wipes out your run. | [Double Dare](flip.md) |
@@ -24,6 +24,7 @@ Bank **1 + 2 + 4**, **1 + 3 + 3** and **2 + 2 + 3** once each. Play a Des to joi
 
 ## At the digital table
 
+- In Dream Team, tap a Des and then an open spot, or drag him into place. Occupied spots prompt before replacing a teammate. Tap a score to check which bonuses are active.
 - Hover over a card or tap it to read it. Choose a highlighted hand card to see the available plays. Other choices appear below the turn prompt.
 - When asked to discard, select a card and confirm. Closing the preview lets you reconsider. A discarded card leaves your hand without using its power.
 - Watch the reveal to see the card and its effect. Tap to skip ahead. Read the game feed for the bots’ intentions and open **Log** to review moves.

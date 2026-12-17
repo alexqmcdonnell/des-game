@@ -1,5 +1,5 @@
-import {guide} from './guide.mjs?v=12'
-import {intro} from './intro.mjs?v=12'
+import {guide} from './guide.mjs?v=13'
+import {intro} from './intro.mjs?v=13'
 import {reveal} from './reveal.mjs'
 import {cards} from './roles.mjs'
 import {create,play,trios,seats,names} from './seven-engine.mjs'

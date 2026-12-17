@@ -1,9 +1,9 @@
 // Per-game quick starts. The longer rules and card guides stay at the table.
 export const guides = {
-  lineup: ['Des Dream Team', 10, 'Have the most stars on your team after ten rounds.',
-    ['Place one Des', 'Pick a card and a spot. Different names of the same suit earn +2 stars when they touch horizontally or vertically.'],
-    ['Try a swap', 'From round three, you may swap two spots after playing. Move into an empty spot or trade places.'],
-    ['Recruit for later', 'Gain $3 each turn. Save it or buy one Des. Recruits enter your discard pile for the next shuffle.']],
+  lineup: ['Des Dream Team', 10, 'Score the most stars. Stop when all teams are full at round end, or after nine rounds.',
+    ['Play one Des', 'Choose one of your three cards. Put him in an empty spot or replace a teammate.'],
+    ['Make links', 'Two different Deses of the same suit earn +2 stars for sharing an edge. Diagonals don’t count.'],
+    ['Check his spot', 'The right spot adds two stars or doubles his printed stars. Use any immediate power, then refill your hand to three.']],
   sevens: ['Three Sevens', 4, 'Make three different sets of three cards that add up to seven.',
     ['Build your team', 'Play one Des and use his power. A Food and a shared Trick are optional.'],
     ['Make a seven', 'Bank one trio per turn. Make 1 + 2 + 4, 1 + 3 + 3 and 2 + 2 + 3 once each.'],

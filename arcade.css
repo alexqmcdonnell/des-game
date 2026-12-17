@@ -74,3 +74,32 @@ dialog .action{margin:4px}
 .projection{width:min(100%,334px);margin:auto;text-align:center}
 .swapShow{display:flex;gap:14px;align-items:center;justify-content:center}
 .swapShow>*{width:min(38%,24vh);margin:0}
+.lineup .pitch{grid-template-columns:1fr auto 1fr;gap:10px;justify-items:center}
+.lineupHome{grid-row:1;grid-column:2}
+.pile{display:flex;flex-direction:column;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+.pile .backcard,.lineup .pile .playing,.emptyPile{width:clamp(42px,8vh,86px);aspect-ratio:5/7}
+.emptyPile{border:1px dashed #9eb6ae;border-radius:6%}
+.poker.combo img{height:55cqw}
+.poker.combo span{font-size:6.25cqw!important;line-height:1.02}
+.poker.combo span em{font-style:normal;color:var(--suit);display:block}
+.public .combo img,.line .combo img{height:80cqw}
+.lineup .hand .playing.held{outline:3px solid var(--green);outline-offset:3px;transform:translateY(-6px)}
+.lineup .hand .playing[draggable=true]{cursor:grab}
+.lineup .position.available{cursor:pointer}
+.lineup .position.available:hover button{background:#c7f8ea}
+.keepOption{display:grid;justify-items:center;gap:6px}
+.keepOption .playing{width:min(28vw,122px)}
+.keepOption .action{font-size:14px;padding:8px}
+.lineup .pitch .formation{--w:clamp(54px,9.2vh,88px)}
+.lineup .cue #changeDes{background:transparent;color:var(--green);border-color:#9eb6ae;font-size:13px;padding:6px 10px}
+@media(max-width:680px){
+ .lineup .pitch{gap:4px;padding:8px 3px}
+ .lineup .pitch .formation{--w:min(15vw,62px);--gap:10px}
+ .lineup .myrow{flex-direction:row;flex-wrap:wrap;gap:4px;max-width:54vw}
+ .pile{font-size:11px}.pile .backcard,.lineup .pile .playing,.emptyPile{width:12vw}
+ .lineup .pile #deckView{font-size:10px;padding:3px}
+ .lineup .hand .playing{width:30%}
+}
+.swapShow>div>.zoom{width:100%;margin:6px 0 14px}
+.poker.combo span{align-content:center;gap:2cqw}
+.poker.combo span em{font-weight:600}

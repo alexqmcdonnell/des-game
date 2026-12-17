@@ -1,10 +1,42 @@
 # Des Dream Team playtest
 
-## Version 2 · Position powers and free swaps
+## Current family edition · One deck, up to nine rounds
+
+**3,456 simulations finished.** The four tactical approaches earned between 23.28% and 28.82% of the wins in direct competition. No single strategy dominated. The final move remains valuable, especially when it can break several connections or remove a multiplier.
+
+Run `node lineup-test.mjs` to repeat three seeded tournaments of 1,152 games each. Each rotates all 24 player assignments and the opening seat. A fresh random seat leads each later round. Tied winners share one win equally. The harness hides the deck and rivals’ hands from bots. It checks legal choices, the 60-card inventory, preview cancellation, DJ swaps, Bartender exchanges, blocking, Costco and Dinner draws, and winner selection. A separate scoring calculation covers seven edges and all twelve position conditions, including the three multipliers.
+
+### Opening deal
+
+Every one of the 13,824 opening hands contained one Crew, one Nightlife and one Sports card. The harness checked all 13,824 first turns. Each player chose a Des and a slot. Nobody needed a target, a defensive response, a swap or a draw choice in the first round. Dinner can safely open because the discard pile starts empty. The first attack is possible in round two.
+
+### Competition
+
+| Approach | Win share | Mean stars | Links | Position stars | Attack attempts |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Balanced | 24.12% | 28.59 | 3.20 | 9.54 | 1.47 |
+| Rush | 23.28% | 28.45 | 3.19 | 9.29 | 1.43 |
+| Engine | 28.82% | 28.90 | 3.31 | 9.67 | 1.52 |
+| Attack | 23.78% | 28.53 | 3.20 | 9.49 | 1.59 |
+
+Engine led the table with the most links and position stars. In a separate tournament, Balanced won 41.70%, Rush 33.71%, a bot that led with its highest printed stars 24.46%, and random play 0.13%. The highest-star bot still used Balanced tactics for placement and defense.
+
+### Four identical Balanced bots
+
+Games averaged 7.98 rounds. 31 finished in round six, 341 in round seven, 398 in round eight and 382 in round nine. About 67% ended before the cap. About 13.9% ended in a tie.
+
+- **Attacks.** Of 6,934 attempts, Defender blocked 2,342 from hand and 109 from the team. Ref removed 2,259 teammates and Curling stole 2,224. That makes 3.89 successful hits per game.
+- **Swaps.** Players used DJ to move cards about 1.90 times per game, gaining about three immediate stars per completed swap. Bartender triggered 2,241 random exchanges, or 1.95 per game.
+- **Position.** Players averaged 3.27 links and 9.59 position stars. Removing positional points from the same final boards changed at least one winner in 47.83% of games, counting ties. This measures how many results depended on the bonuses. Players might choose other placements under different rules.
+- **Turn order.** Opening positions earned 24.12%, 25.07%, 25.15% and 25.66%. In the final round the shares were 23.23%, 21.14%, 25.56% and 30.07%. The last mover can attack after everyone else has finished. In a human playtest, watch whether players enjoy that swing and whether they save Defender for it.
+
+The sections below describe superseded ten-round builds. Their recruitment, currency and free-swap rules do not apply to the family edition.
+
+## Historical version 2 · Ten rounds with a market and free swaps
 
 **4,608 games finished.** A free swap helped teams build connections and activate positional powers. Last-round sabotage still gives the final player an advantage.
 
-Run `node lineup-test.mjs` from the repository root. The script plays four seeded tournaments of 1,152 games each. It rotates all 24 seat assignments and the opener, then selects a random starting player in each later round. Ties split credit equally. The harness checks card conservation, legal moves, final winners and independent scoring of the seven edges and five positional bonuses. It hides other hands and personal decks from bots.
+The historical version 2 harness ran four seeded tournaments of 1,152 games each. It rotated all 24 seat assignments and the opener, then selected a random starting player in each later round. Ties split credit equally. The harness checks card conservation, legal moves, final winners and independent scoring of the seven edges and five positional bonuses. It hides other hands and personal decks from bots.
 
 ### What changed on the board
 
@@ -31,7 +63,7 @@ Rush led the mixed field while pursuing positional stars. Attack made the most l
 
 The four Balanced bots launched 8,700 attacks. They blocked 5,731 from hand and 76 from the board. The remaining 2,893 attacks landed, about 2.51 per game versus 2.24 in version 1. Final-round win shares by turn order were 21.71%, 24.23%, 24.53% and 29.54%. The randomly assigned last player can still break a formation without retaliation. Keep testing whether that final swing feels earned.
 
-## Version 1 · Historical baseline
+## Historical version 1 · Ten rounds with a market
 
 **6,048 ten-round games finished.** No tested specialist ran away with the game. Final turn order still matters. Attacks stay live through round ten for the first human playtest.
 
