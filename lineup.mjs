@@ -1,21 +1,22 @@
-import {cards,score,bonuses,seats,names,slots,rounds,edges,neighbors,protectors,doubles,builds,doubled,plus,tally,layout,clone,positions,put,around,vertical} from './lineup-cards.mjs?v=15'
-import {bot,speech} from './lineup-ai.mjs?v=15'
-export {cards,score,bonuses,seats,names,slots,rounds,edges,neighbors,protectors,doubles,builds,doubled,plus,tally,layout,clone,positions,put,around,vertical,bot,speech}
+import {cards,score,localScore,bonuses,seats,names,slots,edges,neighbors,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical} from './lineup-cards.mjs?v=16'
+import {bot,speech} from './lineup-ai.mjs?v=16'
+export {cards,score,localScore,bonuses,seats,names,slots,edges,neighbors,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical,bot,speech}
 
 export const meta={
  title:'Des Dream Team',inspiration:'Family card game',
- goal:'Most stars wins when all teams fill up or round 9 ends.',
+ goal:'When every team has six, the highest score wins.',
  rules:[
  'Use five copies of each Des. Make three starter piles. The first has Costco, Defender and Doctor. The second has Ref, Jockey and Pancake. The third has Cruise and Hiker. Shuffle each pile and deal everyone one from each. Shuffle all remaining cards together for the shared deck.',
- 'Play clockwise once per round. Pick a random starting seat each round after the first. Finish the round even if everyone fills their team. If all teams are full at round end, or round 9 ends, the most stars wins. Tied leaders share the win.',
- 'If your hand is empty at the start of your turn, draw one. Play one Des and use his power. Draw one at the end of your turn. Keep all extra cards. Shuffle the discard pile when the deck runs out.',
- 'Build your team in two rows of three. Place a Des in any empty spot or replace a teammate. Discard the old teammate before using the new power. When a teammate leaves, keep the others in place.',
- 'Count printed stars, position bonuses and permanent Audit points. Neighbors share an edge, never a diagonal. Position bonuses update as teams change. Ref doubles adjacent Jockey, Pickleball and Curling. Cruise doubles the neighbor directly above or below. Each boost doubles printed stars only, once per recipient.',
- 'Jockey earns 1 star per occupied neighbor. Pancake earns 2 per neighbor with 0 or 1 printed star. Hiker earns 2 per neighbor with more printed stars than Hiker.',
- 'Doctor takes any discard, or draws one if there are none. Costco draws three extra cards. Disney lets you play one more Des immediately, including his power. An extra Disney cannot grant another play. DJ lets you swap any two spots as often as you like, including empty spots. Moving a Des never repeats his immediate power.',
- 'Home Inspector privately sees one rival’s hand and takes a card. Dinner asks one rival for a specific Des by name. They give you one copy if they have it. Spreadsheet guesses each rival’s hand size, then reveals all three counts. Each correct guess earns 2 permanent stars.',
- 'Curling discards a rival teammate. Officer takes one Des from a rival team into your hand without a Rally. Bartender replaces a rival teammate with a card from your hand. Discard the displaced Des. The recipient uses the gift’s power immediately, including any choices or further gifts. A gifted Disney grants one optional play. Resolving a gift gives no start or end draw. Pickleball challenges a rival to Rock, Paper, Scissors. Ties replay. The first to two wins chooses one Des from the loser’s team to steal into hand.',
- 'You can block Curling, Officer, Bartender or a Rally theft by discarding one Defender from hand or from your team next to the target. A Defender cannot protect himself. Blocked gifts stay in hand. Hand effects cannot be blocked. If a power has no legal target, skip it.'
+ 'Choose a starting player and take turns clockwise. If your hand is empty, draw one. Play one Des, resolve his power, then draw one card. Keep all extras.',
+ 'Your team has two rows of three. Fill an empty spot whenever you can, even on an extra play. Only a full team may replace a teammate. Discard him first. Bartender can replace a rival teammate even if that team has empty spots.',
+ 'A play power fires once when you play a Des from your hand onto your own team, including a FastPass play. Moving or receiving a Des never fires his play power. After the last effect, block and end draw, check the teams. If all four are full, the game ends immediately. Highest score wins. Tied leaders share the win.',
+ 'Score each Des separately, in any order. Always read printed stars, never a teammate’s total. Ref’s Official Ruling doubles adjacent Jockey, Pickleball and Curling. Cruise doubles the teammate directly above or below. Apply one double at most, even with several doublers.',
+ 'Start with printed stars and add every matching neighbor bonus. Neighbors share an edge. Jockey gets 1 star per neighbor. Pancake gets 2 per neighbor with 0 or 1 printed star. Hiker gets 2 per neighbor with 3 printed stars. These bonuses stack. Double this subtotal last if Ref or Cruise applies. Recount when the team changes.',
+ 'Doctor takes any discard, or draws one if there are none. Costco draws three extra cards. Disney lets you play one more Des immediately, including his power. An extra Disney cannot grant another play. When you play DJ, start a 30-second timer. Swap any two spots as often as you like, including empty spots. Keep your layout when time runs out or finish early.',
+ 'Home Inspector privately sees one rival’s hand and takes a card. Dinner asks one rival for a specific Des by name. They give you one copy if they have it. Spreadsheet guesses each rival’s hand size, then reveals all three counts. Mark one ✓ per correct guess. Each check adds 2 permanent stars, even if Spreadsheet leaves.',
+ 'Curling discards a rival teammate. Officer takes one Des from a rival team into your hand without a Rally. Bartender replaces a rival teammate with a card from your hand. Discard the displaced Des. Gifts score normally but never activate a play power. A gifted Disney grants no extra play. Pickleball challenges a rival to Rock, Paper, Scissors. Ties replay. The first to two wins chooses one Des from the loser’s team to steal into hand.',
+ 'To block Curling, Officer, Bartender or a Rally theft, play a Defender from hand into an empty spot sharing an edge with the target. If none is adjacent, you can only block with a full team. In that case discard an adjacent teammate and put Defender there. Never replace the target. Defender stays for 0 printed stars. You get no draw or extra play. Defenders already on a team cannot block. Blocked gifts stay in hand. Hand effects cannot be blocked. If a power has no legal target, skip it.',
+ 'If the deck runs out, finish that turn and draw as many as you can. Then go clockwise filling empty spots. Skip full teams. Scoring still applies, but skip play powers and end draws. Only if a player needs a card to play, draw one, shuffling the discards into a new deck if needed. If both piles are empty, take a random card from the largest hand.'
  ],guide:cards
 }
 function shuffle(a,rand){
@@ -31,7 +32,7 @@ export function create(rand=Math.random,first=0){
  const hands=seats.map(()=>starters.map(ids=>deck.splice(deck.findIndex(id=>ids.includes(id)),1)[0]))
  shuffle(deck,rand)
  return {rand,first,deck,hands,trash:[],tray:[],audit:seats.map(()=>0),
-  rows:seats.map(()=>Object.assign(Array(6).fill(null),{spots:[0,1,2,100,101,102]})),log:[],winners:[],round:1,turn:first,played:null}
+  rows:seats.map(()=>Object.assign(Array(6).fill(null),{spots:[0,1,2,100,101,102]})),log:[],winners:[],round:1,turn:first,played:null,closing:false}
 }
 const sign=x=>(x>0?'+':'')+x+' ★'
 const card=id=>cards[id]??null
@@ -63,10 +64,10 @@ function arrangements(row){
  return options
 }
 export function view(g,me){
- return {round:g.round,played:card(g.played),
+ return {round:g.round,closing:g.closing,played:card(g.played),
   players:seats.map(i=>{
    const row=g.rows[i],extra=bonuses(row),points=extra.reduce((a,b)=>a+b,0)
-   return {score:total(g,i)+' ★',detail:[points?'+'+points+' position':'',g.audit[i]?'+'+g.audit[i]+' Audit':''].filter(Boolean).join(' · '),
+   return {score:total(g,i)+' ★',detail:[points?'+'+points+' position':'',g.audit[i]?(g.audit[i]/2)+' ✓ (+'+g.audit[i]+' ★)':''].filter(Boolean).join(' · '),
     cards:[],slots:Object.assign(row.map(card),{spots:layout(row)}),bonuses:extra,audit:g.audit[i]}
   }),hand:g.hands[me].map(card),center:g.trash.slice(-3).reverse().map(card),
   caption:'Latest discards',status:g.deck.length+' in deck · '+g.trash.length+' discarded',
@@ -80,21 +81,18 @@ export function* play(g){
  function draw(i,count){
   let n=0
   while(n<count){
-   if(!deck.length)deck.push(...shuffle(trash.splice(0),g.rand))
    if(!deck.length)break
    hands[i].push(deck.pop())
    n++
   }
   log(i,n?'drew '+n+' card'+(n===1?'':'s')+'.':'could not draw. The deck is empty.',undefined,n)
  }
- // Nested gifts temporarily transfer decisions, never the active turn.
- let giftOrigin
  function* ask(i,type,title,hint,options,extra={}){
-  const idx=yield {i,type,title,hint,options,...extra,...(giftOrigin==null?{}:{giftOrigin})}
+  const idx=yield {i,type,title,hint,options,closing:g.closing,...extra}
   return options[idx]
  }
  function* raid(i,c,rival){
-  const steal=c===8||c===16,replace=c===11,verb=c===16?'Detain':steal?'Steal':replace?'Replace':'Remove'
+  const steal=c===8||c===16,replace=c===11,verb=steal?'Steal':replace?'Replace':'Remove'
   const targets=[]
   for(const j of seats)if(j!==i&&(rival==null||j===rival))rows[j].forEach((id,slot)=>{
    if(id!=null)targets.push({id,slot,target:j,card:cards[id],label:name(id)})
@@ -103,7 +101,7 @@ export function* play(g){
   let gift,hand
   if(replace){
    if(!hands[i].length){log(i,'had no card left to give.');return}
-   const pick=yield* ask(i,'gift','On the House','Choose a card for a rival’s team. They use its power immediately.',
+   const pick=yield* ask(i,'gift','On the House','Choose a card for a rival’s team. The gift only scores.',
     hands[i].map((id,hand)=>({...choice(id),hand,label:'Give '+name(id)})),{c})
    gift=pick.id;hand=pick.hand
   }
@@ -111,24 +109,26 @@ export function* play(g){
    const row=rows[o.target]
    o.desc=sign(score(put(row,o.slot,gift??null))-score(row))+' for '+names[o.target]
   }
-  const hint=steal?'Take the target into your hand for a later play.':replace?'Discard the target. The rival plays '+name(gift)+' there and uses his power now.':'Send the target to the discard pile.'
-  const {target:j,slot,id}=yield* ask(i,'target',verb+' a rival Des',hint,targets,{c,gift})
+  const hint=steal?'Take the target into your hand for a later play.':replace?'Replace the target with '+name(gift)+'. No play power fires.':'Send the target to the discard pile.'
+  const {target:j,slot,id}=yield* ask(i,'target',c===16?'Protect · Take a rival Des':verb+' a rival Des',hint,targets,{c,gift})
   log(i,'targeted '+owner(j)+' '+name(id)+(replace?' with '+name(gift):'')+'.')
-  const options=[]
-  if(hands[j].includes(5))options.push({block:'hand',label:'Block from hand',desc:'Discard one Defender.'})
-  for(const k of protectors(rows[j],slot)){
-   const side=direction(rows[j],slot,k)
-   options.push({block:'board',slot:k,label:'Discard Defender · '+side,desc:sign(score(put(rows[j],k,null))-score(rows[j]))+' for your team'})
-  }
+  const available=hands[j].includes(5)?blockSpots(rows[j],slot):[]
+  const options=available.map(k=>{
+   const old=rows[j][k]
+   const delta=score(put(rows[j],k,5))-score(rows[j])
+   return {block:'place',slot:k,label:'Block · '+direction(rows[j],slot,k),
+    desc:(old==null?'Play Defender':'Replace '+name(old)+' with Defender')+' · '+sign(delta)}
+  })
   if(options.length){
-   options.push({block:'pass',label:'Let it through',desc:replace?'Discard '+name(id)+' and use '+name(gift)+' now.':steal?name(id)+' goes to '+owner(i)+' hand.':'Discard '+name(id)+'.'})
+   options.push({block:'pass',label:'Let it through',desc:replace?'Replace '+name(id)+' with '+name(gift)+'. No play power fires.':steal?name(id)+' goes to '+owner(i)+' hand.':'Discard '+name(id)+'.'})
    const defense=yield* ask(j,'block','Defend '+name(id)+'?',names[i]+' wants to '+verb.toLowerCase()+' '+name(id)+(replace?' with '+name(gift):'')+'.',options,{c,j,slot,attacker:i,gift})
-   if(defense.block!=='pass'){
-    const fromHand=defense.block==='hand'
-    if(fromHand)hands[j].splice(hands[j].indexOf(5),1)
-    else rows[j][defense.slot]=null
-    trash.push(5)
-    log(j,'discarded Defender from '+(fromHand?'hand':'the team')+' to block '+name(c)+'.',5,fromHand?-1:0,{blocked:c})
+   if(defense.block==='place'){
+    const k=defense.slot,old=rows[j][k]
+    hands[j].splice(hands[j].indexOf(5),1)
+    if(old!=null)trash.push(old)
+    rows[j][k]=5
+    log(j,'blocked '+name(c)+' by playing Defender beside '+name(id)+(old==null?'':', replacing '+name(old))+'.',
+     5,-1,{blocked:c,slot:k,old,targetSlot:slot})
     return
    }
    log(j,'let the attack through.')
@@ -138,13 +138,10 @@ export function* play(g){
   else trash.push(id)
   if(replace){
    hands[i].splice(hand,1)
-   log(i,'replaced '+owner(j)+' '+name(id)+' with '+name(gift)+'. '+name(id)+' is discarded. '+names[j]+' '+(j===0?'use':'uses')+' '+cards[gift].power+' now.',gift,-1,{gift,removed:id,target:j})
-   const previous=giftOrigin
-   giftOrigin=j
-   try{yield* resolve(j,gift)}finally{giftOrigin=previous}
+   log(i,'replaced '+owner(j)+' '+name(id)+' with '+name(gift)+'. '+name(id)+' is discarded. The gift only scores.',gift,-1,{gift,removed:id,target:j})
   }else{
    const destination=steal?' into '+owner(i)+' hand.':' to the discard pile.'
-   log(i,(c===16?'detained ':steal?'stole ':'removed ')+name(id)+' from '+owner(j)+' team'+destination,id,steal?1:0,{target:j})
+   log(i,(steal?'stole ':'removed ')+name(id)+' from '+owner(j)+' team'+destination,id,steal?1:0,{target:j})
   }
  }
  function* rally(i,j){
@@ -207,14 +204,16 @@ export function* play(g){
   // A -1 response cancels the preview without changing the hand.
   do{
    g.played=null
-   const pick=yield* ask(i,'play',extra?'FastPass · Extra play':'Play one Des',extra?'Use one more power or skip this play.':'Choose a Des, then where to play him.',options,{extra})
+   const title=g.closing?'Fill one empty spot':extra?'FastPass · Extra play':'Play one Des'
+   const prompt=g.closing?'Only scoring applies. Skip play powers and the end draw.':extra?'Use one more power or skip this play.':'Choose a Des, then where to play him.'
+   const pick=yield* ask(i,'play',title,prompt,options,{extra})
    if(pick.pass){log(i,'skipped the extra play.');return}
    c=pick.id;hand=pick.hand;g.played=c
    const current=score(row)
    const hint=row.every(id=>id==null)?'Choose any of the six spots.':
-    row.includes(null)?'Choose any empty spot or replace a teammate.':'Your team is full. Choose a teammate to replace.'
+    row.includes(null)?'Choose an empty spot.':'Your team is full. Choose a teammate to replace.'
    chosen=yield* ask(i,'place','Place '+name(c),hint,
-    positions(row).map(({slot,point})=>{
+    legalSpots(row).map(({slot,point})=>{
      const after=score(put(row,slot,c,point))
      const action=row[slot]==null?'Place '+name(c):'Replace '+name(row[slot])
      return {id:c,slot,point,label:action+' · '+sign(after-current),
@@ -228,7 +227,7 @@ export function* play(g){
   const placed=rows[i]=put(row,slot,c,point)
   g.played=null
   log(i,'played '+name(c)+(old!=null?', replacing '+name(old):'')+' ('+sign(score(placed)-before)+').',c,-1,{old,slot})
-  yield* resolve(i,c,extra)
+  if(!g.closing)yield* resolve(i,c,extra)
  }
  function* resolve(i,c,extra=false){
   if(c===0){
@@ -242,7 +241,7 @@ export function* play(g){
   }
   if(c===1){
    const placed=rows[i]
-   const remix=yield* ask(i,'remix','Remix','Swap any two spots, including empty ones. Repeat as needed, then confirm.',arrangements(placed),{c})
+   const remix=yield* ask(i,'remix','Remix','Swap any two spots. After 30 seconds, keep your current layout.',arrangements(placed),{c})
    rows[i]=clone(remix.row)
    log(i,remix.pass?'kept the lineup.':'rearranged the team ('+sign(score(rows[i])-score(placed))+').')
   }
@@ -252,14 +251,32 @@ export function* play(g){
   if(c===12)yield* audit(i)
   if(c===3&&!extra)yield* playOne(i,true)
  }
- game:for(let r=1,lead=g.first;r<=rounds;r++)for(let t=0;t<4;t++){
-  if(r>1&&t===0)lead=Math.floor(g.rand()*4)
-  const i=(lead+t)%4
-  g.turn=i;g.round=r
+ // Finish the active turn when the draw pile runs out. Each subsequent
+ // play fills one spot and cannot remove any.
+ for(let turn=0;;turn++){
+  const i=(g.first+turn)%seats.length
+  if(g.closing){
+   if(!rows[i].includes(null))continue
+   if(!hands[i].length&&!deck.length)deck.push(...shuffle(trash.splice(0),g.rand))
+   if(!hands[i].length&&!deck.length){
+    // With both piles empty, at most 23 of 85 cards are on the table.
+    const donor=seats.reduce((a,b)=>hands[b].length>hands[a].length?b:a)
+    const k=Math.floor(g.rand()*hands[donor].length)
+    hands[i].push(hands[donor].splice(k,1)[0])
+    log(donor,'gave up a random card from the largest hand.',undefined,-1)
+    log(i,'received a card to fill an empty spot.',undefined,1)
+   }
+  }
+  g.turn=i
+  g.round=1+Math.floor(turn/seats.length)
   if(!hands[i].length)draw(i,1)
   yield* playOne(i)
-  draw(i,1)
-  if(t===3&&rows.every(team=>!team.includes(null)))break game
+  if(!g.closing)draw(i,1)
+  if(rows.every(team=>!team.includes(null)))break
+  if(!g.closing&&!deck.length){
+   g.closing=true
+   log(i,'finished the last regular turn. Fill empty spots clockwise using scoring only.')
+  }
  }
  const scores=seats.map(i=>total(g,i))
  g.winners=seats.filter(i=>scores[i]===Math.max(...scores))

@@ -1,10 +1,10 @@
-const dreamArt=id=>window.artURL?.('dream/'+id+'.webp')??'dream/'+id+'.webp'
+const dreamArt=id=>window.artURL?.('dream/'+id+'.webp')??'dream/'+id+'.webp?v=16'
 // Per-game quick starts. The longer rules and card guides stay at the table.
 export const guides = {
-  lineup: ['Des Dream Team', 6, 'Build the six-card team with the most stars.',
-    ['Play one Des', 'Use his power, then draw one card. Keep any extras.'],
-    ['Use your six spots', 'Play anywhere or replace a teammate. Neighbors share an edge, never a corner.'],
-    ['Finish the round', 'Compare scores when all four teams are full or round nine ends.']],
+  lineup: ['Des Dream Team', 6, 'Build the ultimate team of Deses. Highest score wins.',
+    ['Start with 3 cards', 'Play one Des from your hand onto your team. Use his power, then draw 1. Keep extras.'],
+    ['Build two rows of three', 'Fill empty spots first. Once full, replace a teammate. Gifts and moves never trigger play powers.'],
+    ['Finish with six each', 'After each turn, check the teams. When everyone has six, add up the stars.']],
   sevens: ['Three Sevens', 4, 'Make three different sets of three cards that add up to seven.',
     ['Build your team', 'Play one Des and use his power. A Food and a shared Trick are optional.'],
     ['Make a seven', 'Bank one trio per turn. Make 1 + 2 + 4, 1 + 3 + 3 and 2 + 2 + 3 once each.'],
@@ -104,7 +104,7 @@ export function intro(id, done) {
     </div>
     <div class="qsBody">
       <p class="qsGoal">${goal}</p>
-      ${id==='lineup'?'<figure class="exampleRow"><div>'+example(0,'Doctor',1)+example(6,'Jockey',3)+example(5,'Defender',2)+'</div><figcaption>Jockey adds 1 star per neighbor. Here he scores 3 + 1 + 1 = 5.</figcaption></figure>':''}
+      ${id==='lineup'?'<figure class="exampleRow"><div>'+example(4,'Ref',0)+example(6,'Jockey',2)+example(5,'Defender',0)+'</div><figcaption>Jockey gets +1 per neighbor. Ref doubles that total.<br><b>Jockey scores (2 + 1 + 1) × 2 = 8</b></figcaption></figure>':''}
       <ol>${steps.map(([lead,body],i)=>`<li><span>${i+1}</span><div><b>${lead}</b>${body}</div></li>`).join('')}</ol>
       <button type="button" class="qsStart" autofocus>Start playing</button>
     </div>`

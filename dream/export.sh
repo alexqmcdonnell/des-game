@@ -11,7 +11,7 @@ texture 1 remix 1254x1254+0+0
 texture 2 bulk 1254x1254+0+0
 texture 3 fast 1254x1254+0+0
 texture 4 one 506x508+515+515
-texture 5 breakfast-goalie 766x1024+770+0
+texture 5 one 509x508+1027+515
 texture 6 two 508x509+0+0
 texture 7 two 506x509+515+0
 texture 8 two 509x509+1027+0
@@ -22,4 +22,4 @@ texture 12 sheet 1254x1254+0+0
 texture 13 breakfast-goalie 766x1024+0+0
 texture 14 cruise 1536x1024+0+0
 texture 15 hike 1536x1024+0+0
-texture 16 one 509x508+1027+515
+texture 16 officer 1254x1254+0+0

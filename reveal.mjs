@@ -33,6 +33,12 @@ export function reveal({content,title,result,source,land,kind='',pause=false,fas
  }
  if(!pause)wait=setTimeout(exit,(result.length>50?2200:1620)*speed)
  veil.onclick=exit
+ // A moving card can swallow the synthetic click during the zoom.
+ veil.addEventListener('touchend',e=>{
+  if(e.touches.length)return
+  if(e.cancelable)e.preventDefault()
+  exit()
+ },{passive:false})
  veil.querySelector('button').focus({preventScroll:true})
  return ()=>{clearTimeout(wait);ended=true;veil.remove()}
 }

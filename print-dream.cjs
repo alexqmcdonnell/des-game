@@ -6,7 +6,7 @@ const assert=require('node:assert/strict')
   const p=await browser.newPage({viewport:{width:816,height:1056},deviceScaleFactor:3.125})
   p.setDefaultTimeout(6000)
   p.on('pageerror',e=>console.log(e.message))
-  await p.goto('http://localhost:4173/?game=lineup&ui=15')
+  await p.goto((process.env.GAME_URL||'http://localhost:4173/')+'?game=lineup&ui=16')
   await p.click('.qsStart');await p.click('#rules')
   await p.evaluate(()=>{document.querySelector('.gallery .fullArt').closest('details').open=true})
   await p.emulateMedia({media:'print'})
@@ -19,7 +19,6 @@ const assert=require('node:assert/strict')
    .sheet .gallery{position:absolute;left:.5in;top:.25in;display:grid;grid-template-columns:repeat(3,2.5in);grid-auto-rows:3.5in;gap:0;width:7.5in;height:10.5in;margin:0;padding:0}
    .sheet .gallery .playing{width:2.5in;height:3.5in;box-shadow:none;transform:none!important}
    .sheet .fullArt{box-shadow:none}
-   .sheet .fullArt::after{mask:none!important;clip-path:path(evenodd,"M15 0 H225 Q240 0 240 15 V321 Q240 336 225 336 H15 Q0 336 0 321 V15 Q0 0 15 0 Z M15 4 H225 Q236 4 236 15 V321 Q236 332 225 332 H15 Q4 332 4 321 V15 Q4 4 15 4 Z")}
    .sheet .marks{position:absolute;inset:0;pointer-events:none;width:100%;height:100%}
    .note{margin:28px 14px;padding:16px 12px;align-self:center;color:#102236;font:14px/1.45 system-ui,sans-serif}
    .note b{display:block;color:#08695e;font:30px/1.1 comic;margin-bottom:12px}
@@ -47,6 +46,12 @@ const assert=require('node:assert/strict')
    return cards.map((c,i)=>{
     const {x,y,width,height}=c.querySelector('.fullArt').getBoundingClientRect()
     const img=c.querySelector('img')
+    const rect=sel=>c.querySelector(sel).getBoundingClientRect()
+    if(rect('.topline span').right>rect('.topline b').left-2 ||
+       rect('.ability span').bottom>rect('.ability').bottom ||
+       rect('.ability span').top<rect('.ability b').bottom-1 ||
+       c.querySelector('.ability').scrollWidth>c.querySelector('.ability').clientWidth)
+     throw Error('Card text overflow on '+i)
     return [i,x,y,width,height,img.naturalWidth,img.naturalHeight,c.querySelector('.topline span').innerText,c.querySelector('.ability').scrollWidth-c.querySelector('.ability').clientWidth]
    })
   })

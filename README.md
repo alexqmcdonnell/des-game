@@ -8,7 +8,7 @@ Eight four-player card games share the same cast of Deses. Pick a game to start 
 
 | Play online | What you're trying to do | Rules and bot results |
 | --- | --- | --- |
-| [Des Dream Team](https://alexqmcdonnell.github.io/des-game/?game=lineup) | Play a Des, use his power and draw one. Jockey earns one extra star per neighbor. Defender can stop Officer from detaining him. Compare stars when all teams are full at round end or after nine rounds. | [Rules](lineup.md) · [Matchups](LINEUP-MATRIX.md) · [Simulations](LINEUP-BALANCE.md) |
+| [Des Dream Team](https://alexqmcdonnell.github.io/des-game/?game=lineup) | Fill two rows of three. Play a Des, use his power and draw one. When a turn ends with all four teams full, the highest score wins. | [Rules](lineup.md) · [Matchups](LINEUP-MATRIX.md) · [Simulations](LINEUP-BALANCE.md) |
 | [Des Club Deal](https://alexqmcdonnell.github.io/des-game/?game=deal) | Complete three different clubs by pairing teammates. Collect rent, protect your pairs and raid a rival’s loose cards. | [Club Deal](deal.md) |
 | [Des Double Trouble](https://alexqmcdonnell.github.io/des-game/?game=match) | Empty your hand twice. Match a color or number on either pile, then decide whether to reverse a rally or end it. | [Double Trouble](match.md) |
 | [Des Double Dare](https://alexqmcdonnell.github.io/des-game/?game=flip) | Bank the most points over four heats. Flip for a bonus duo, or stop before a repeat role wipes out your run. | [Double Dare](flip.md) |
@@ -24,18 +24,20 @@ Bank **1 + 2 + 4**, **1 + 3 + 3** and **2 + 2 + 3** once each. Play a Des to joi
 
 ## At the digital table
 
-- In Dream Team, tap a Des and then an open spot, or drag him into place. Occupied spots prompt before replacing a teammate. With DJ, drag a teammate to another spot to swap, then choose **Finish Remix**. Tap a score to check which bonuses are active.
-- A Dream Team gift activates for the recipient. Bartender discards the displaced Des first, so a gifted Doctor can recover him. A block leaves the gift in the giver’s hand. Finish all chained powers before the original player draws. Moving cards with DJ or taking one into hand never triggers a power.
-- Dream Team’s **Sound** button turns audio on or off. Open **Rules** and expand **Card guide** to see all 17 full-art cards, including Officer.
+- In Dream Team, tap a Des and then an open spot, or drag him into place. Fill empty spots first. Once your team is full, choose a teammate to replace and confirm. DJ gives you 30 seconds to swap teammates. Choose **Finish Remix** early or keep the layout showing when time runs out. Tap a score to check which bonuses are active.
+- **Score each Des in any order.** Add the card’s own neighbor bonuses to its printed stars. Double that subtotal last, at most once. Always check neighbors by their printed stars. Sum the six card scores and add two stars per Audit check. In the [worked example](lineup.md#scorepad-example), all 720 scoring orders give 22. Two checks bring it to 26.
+- **Play powers trigger only when you play a Des from your hand onto your own team.** Bartender’s gifts score normally. A gifted Disney gives no extra play, and a gifted Defender cannot block. Moving a teammate with DJ or taking a card into hand never triggers a play power.
+- **Block from hand.** Play Defender into an empty spot sharing an edge with the target. Only a full team may replace a neighbor instead. Defender stays on the team with zero printed stars. Each new block needs another Defender from hand.
+- Dream Team’s **Sound** button turns audio on or off. Open **Rules** and expand **Card guide** to see all 17 full-art cards, including Officer. His **Protect** power takes a rival teammate into your hand.
 - Hover over a card or tap it to read it. Choose a highlighted hand card to see the available plays. Other choices appear below the turn prompt.
 - When asked to discard, select a card and confirm. Closing the preview lets you reconsider. A discarded card leaves your hand without using its power.
-- Watch the reveal to see the card and its effect. Tap to skip ahead. Read the game feed for the bots’ intentions and open **Log** to review moves.
+- Watch the reveal to see the card and its effect. Tap to skip ahead. Read the game feed for the bots’ intentions and open **Log** to review moves. Dream Team runs locally. Its [bot code](lineup-ai.mjs) chooses a move, then builds a line from the game situation and the chosen action. There are no language model calls.
 - Under **Pace**, choose **Learn** for more reading time or **Fast** for quicker turns. **Step** waits for you to advance each bot decision and dismiss each reveal.
 - Choose **Games** to return to the shelf or **Restart** for a fresh deal.
 
 ## Play at a physical table
 
-Print five copies of the two-page [Dream Team playtest proof](design/lineup/cards.pdf) at 100% on US Letter. The 17 cards trim to **2½ × 3½ inches**. Some panels are below 300 ppi, so use these sheets for playtesting. Leave space for two rows of three in front of each player.
+Print five copies of the two-page [Dream Team playtest proof](design/lineup/cards.pdf) at 100% on US Letter. The 17 cards trim to **2½ × 3½ inches**. Some panels are below 300 ppi, so use these sheets for playtesting. Leave space for two rows of three in front of each player. [Print the scorepad](design/lineup/scorepad.pdf) and mark one check per correct Audit guess. Each check adds two stars. The [family rules](lineup.md) start with a short read-aloud introduction.
 
 Each game’s report above lists its setup and deck requirements. The [printable Three Sevens deck](design/sevens/current.pdf) uses 11 US Letter sheets. Print at actual size and check that each card trims to **2½ × 3½ inches**. Des After Hours uses just the 72 numbered cards on pages 1–8 with [different scoring](draft.md). Other games have their own card lists.
 

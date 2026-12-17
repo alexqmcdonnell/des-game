@@ -2,7 +2,77 @@
 
 [Play this edition](https://alexqmcdonnell.github.io/des-game/?game=lineup) · [Rules](lineup.md) · [Earlier editions](design/lineup/previous-playtests.md)
 
-## Bartender gifts activate · 3×2 layout · 17 roles
+## v16 · Fill empty spots first and score after the turn
+
+**Four Balanced bots averaged 31.09 turns.** Half the games ended by turn 30 and 95% by turn 40. The shortest took 19 turns and the longest took 53. The first team to fill its sixth spot did so around turn 20 and earned 28.35% of shared wins.
+
+Each Des adds his own position bonuses before any multiplier. A Jockey with three neighbors scores five stars, or ten with a Ref beside him. A second multiplier cannot double him again. The harness independently recalculates each position. Jockey has two printed stars, Curling three and Defender zero.
+
+Players move clockwise from one starting player. A full team can replace a teammate. All four teams must still be full after powers, blocks, bonus plays and the end draw. If the deck runs out first, finish the turn and fill remaining holes clockwise with scoring only. None of the 2,880 tournament games needed this fallback.
+
+**Only playing a Des from hand onto your own team triggers a play power.** Gifts, steals and rearrangements never trigger one. A stolen Des can use his power later if played from hand. Position bonuses still apply. Defender only blocks from hand. The tournament checks that transfers lead directly to the next turn or the end of the game. It also checks Rally, Remix and Audit counts against eligible plays.
+
+### Strategy and seat checks
+
+Run `node lineup-test.mjs 960` for three tournaments of 960 games each. Each rotates the starting seat and all 24 strategy assignments. Tied winners split the credit. The mixed table produced these results.
+
+| Strategy | Win share | Mean stars | Position stars | Audit stars | Attacks attempted |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Balanced | 23.53% | 14.60 | 5.30 | 1.59 | 2.10 |
+| Rush | 23.17% | 14.58 | 5.41 | 1.05 | 1.86 |
+| Engine | 26.87% | 14.90 | 5.30 | 1.93 | 2.16 |
+| Attack | 26.43% | 14.64 | 5.26 | 1.46 | 2.17 |
+
+The four strategies finished within 0.32 stars of each other on average. The bots use different memory windows, so this run cannot isolate the value of planning ahead. At the second table, Balanced earned 38.07%, Rush 33.23%, highest printed stars first 26.77% and random choices 1.93%.
+
+At the third table all four bots used Balanced.
+
+- **Opening order.** Starting seats earned 25.89%, 24.86%, 23.44% and 25.82% of wins. Ties occurred in 13.85% of games.
+- **Positioning.** Removing position bonuses from the same final teams changed at least one winner in 61.98% of games, including changes to ties.
+- **Bartender.** Of 1,651 targeted gifts, 1,366 landed. Bots delivered 449 Costcos and 353 Refs, both worth zero printed stars. A gifted Costco gives no draws. Ref still doubles adjacent Jockey, Pickleball and Curling, so the bots look for spots where that bonus is wasted.
+
+### Defender · where to block
+
+Defender must enter from hand beside the target, sharing an edge. Use an empty space if any remain on the team. Only a full team can replace a neighbor. Defender stays for zero printed stars and cannot block again.
+
+Of 7,891 attacks at the Balanced table, the targeted player held Defender 2,662 times. In 1,190 of those cases the team had gaps, but none beside the target. The other 1,472 offered a legal block. Players filled 718 gaps, replaced 661 teammates and passed 93 times. Of those passes, 89 came on full teams.
+
+**Where to place Defender mattered more often than whether to block.** Bots had multiple legal placements 1,017 times. In 516 cases every legal block would reduce their score. They accepted that cost 434 times to save the target. The bots also consider their best follow-up play from hand. They passed up a better immediate score 74 times.
+
+In earlier trials of 960 Balanced games per value, lowering Defender from two stars to zero increased the number of decisions where every block cost stars from 243 to 455. Bots still used 97.4% of legal blocks at zero stars and 98.8% at two. Those tests doubled printed stars only, used a three-star Jockey and two-star Curling, and evaluated defense without looking one play ahead. They isolate the cost of Defender under that earlier scoring system.
+
+Bots see their own hand, public events and the choices the rules permit, including private Inspection results. They score gifts using printed stars and position bonuses, check for winning finishes and can let an attack through to keep the game going. In the closing phase they value only scoring. Run `node --test lineup-scenarios.mjs` for focused rules checks.
+
+### Spreadsheet
+
+Run `node lineup-audit.mjs 960` to replay the third table. Its games overlap the tournament above. Alternative guesses are scored afterward, without changing subsequent play. The groups below count trips around the table, including the last partial trip.
+
+| Trips | Audits | Mean stars guessing three | Mean stars with Balanced memory |
+| --- | ---: | ---: | ---: |
+| 1–3 | 635 | 3.16 | 4.38 |
+| 4–6 | 829 | 1.85 | 2.69 |
+| 7+ | 463 | 1.28 | 1.91 |
+| All | 1,927 | 2.14 | 3.06 |
+
+Guessing three for every rival earned zero in 568 Audits and all six stars in 136. Balanced remembers 12 public events. Perfect recall of public hand changes reconstructed all 5,781 counts, a potential advantage for dedicated counters at a physical table.
+
+### Experiments behind the rule change
+
+These exploratory runs allowed gifts to trigger powers. They used a temporary version of v15 with four Balanced bots, a continuing lookahead instead of a nine-round clock, and reshuffling when necessary. The final bots now account for immediate finishes. The current tournament above is the reproducible benchmark.
+
+First, 960 games per rule used a random lead after the first round and checked for full teams at round end. Requiring empty spots first cut the mean from 11.39 to 8.34 rounds. Games lasting more than 12 rounds fell from 29.79% to 2.92%. The first team to fill earned about 26% of wins either way.
+
+Next, 2,880 games per rule required empty spots first. Seats are listed in opening order. The recycle column counts games that needed a fresh draw pile.
+
+| End check | Starting player | Mean turns | Seat win shares | Recycles |
+| --- | --- | ---: | --- | ---: |
+| After each turn | Fixed | 30.48 | 27.72 / 23.96 / 22.96 / 25.36% | 0 |
+| After each round | Fixed | 33.45 | 19.12 / 20.26 / 25.49 / 35.14% | 4 |
+| After each round | Pass left | 33.82 | 26.01 / 24.29 / 25.06 / 24.64% | 8 |
+
+Passing left gave the closest seat shares. Checking after each turn removed the need to track a round leader, saved about three turns and reduced the fixed round’s last-seat advantage.
+
+## Historical v15 · Bartender gifts activate · nine-round limit
 
 **Bots delivered 302 gifts in 192 games at the all-Balanced table.** Defender blocked 106 of 408 attempts. Bots gave Ref 104 times and Costco 90 times, together 64% of delivered gifts. Ref adds no printed stars and can be placed away from the roles he doubles. Costco adds no printed stars either, but hands the recipient three cards.
 
@@ -14,7 +84,7 @@ The recipient gets the power after the displaced card enters the discard pile. B
 
 ### Strategy checks
 
-Run `node lineup-test.mjs 192` for three seeded tournaments of 192 games each. Each rotates the starting seat and all 24 strategy assignments. Tied winners split the credit. The first tournament produced these averages.
+The v15 harness ran three seeded tournaments of 192 games each. Each rotates the starting seat and all 24 strategy assignments. Tied winners split the credit. The first tournament produced these averages.
 
 | Strategy | Win share | Mean stars | Position stars | Audit stars | Attacks attempted |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -36,9 +106,9 @@ In 960 Balanced games, guessing three for all rivals earned **2.06 of six stars*
 | 7–9 | 778 | 23.6% | 1.0% | 1.42 | 2.02 |
 | All | 2,282 | 34.4% | 7.0% | 2.06 | 2.93 |
 
-Run `node lineup-audit.mjs 960`. The first 192 games overlap the third tournament. Balanced remembers 12 public events. The other guesses are scored after play and cannot change later decisions. Full recall reconstructed all 6,846 hand sizes from public changes. Players who track every card movement can still score six reliably.
+The v15 harness ran 960 Audit games. The first 192 games overlap the third tournament. Balanced remembers 12 public events. The other guesses are scored after play and cannot change later decisions. Full recall reconstructed all 6,846 hand sizes from public changes. Players who track every card movement can still score six reliably.
 
-Run `node --test lineup-scenarios.mjs` for 46 focused checks, including gift chains, blocked gifts and recipient decisions.
+The v15 harness included 46 focused checks, including gift chains, blocked gifts and recipient decisions.
 
 ## Historical results · before gifts activated
 
@@ -46,7 +116,7 @@ The following runs used a rule where a gift only changed the board. They do not 
 
 ### Restored 3×2 layout · 17 roles
 
-Run `node --test lineup-scenarios.mjs` for 37 focused tests. They cover all six placements on empty, partial and full teams, fixed neighbors and DJ moving teammates into empty spaces. All passed. The three verification tournaments in `node lineup-test.mjs 96` also completed, with 96 games per table. Four Balanced bots averaged 8.75 rounds.
+The earlier harness included 37 focused tests. They cover all six placements on empty, partial and full teams, fixed neighbors and DJ moving teammates into empty spaces. All passed. The three verification tournaments in `node lineup-test.mjs 96` also completed, with 96 games per table. Four Balanced bots averaged 8.75 rounds.
 
 #### Earlier Spreadsheet results
 

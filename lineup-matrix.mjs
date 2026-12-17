@@ -1,7 +1,7 @@
 // Run with node lineup-matrix.mjs. No random inputs or external dependencies.
 import assert from 'node:assert/strict'
 import {writeFileSync} from 'node:fs'
-import {cards, score, plus, doubles, protectors} from './lineup-cards.mjs'
+import {cards, localScore, score, plus, doubles, blockSpots, tally, bonuses} from './lineup-cards.mjs'
 
 const ids=cards.map(c=>c.id)
 const n=ids.length
@@ -34,37 +34,38 @@ for(const a of ids)for(const b of ids.slice(a))for(const c of ids){
 }
 const verbs={8:'duel',10:'cut',11:'swap',16:'take'}
 const attacks=Object.keys(verbs).map(Number)
-const fields=new Set([4,5,6,13,14,15])
-// These are tactical interpretations of the recipient's choices. Keep them
-// separate from the numerical effect of replacing one card on a fixed team.
+const fields=new Set([4,6,13,14,15])
+// Only scoring applies to a gift.
 const gifts=[
- 'Take any discard, including the teammate just removed. Taking him into hand does not activate him.',
- 'Rearrange all six positions, including gaps. Moving an existing Des never replays a power.',
- 'Draw three extra cards immediately. A late gift can leave no time to use them.',
- 'Optionally play one card from hand with its power. Replacing Disney himself is legal. A second Disney gives no third play.',
+ 'No recovery. The displaced card stays in the discard pile.',
+ 'No rearrangement. The gift stays in the target’s spot.',
+ 'Zero printed stars and no extra draw. Check for Pancake nearby.',
+ 'No extra play.',
  'Double each eligible neighbor once. A zero can restore a lot of lost stars here.',
- 'Protect adjacent teammates from future attacks. The arriving Defender cannot block his own arrival.',
+ 'Zero printed stars. A Defender already on the team cannot block.',
  'Count every occupied neighbor. With three neighbors, Jockey earns three bonus stars.',
- 'Look through a rival’s entire hand and take one card. The giver is a legal target.',
- 'Challenge a rival. Winning Rally lets the winner take a teammate into hand unless blocked.',
- 'Ask a rival for a Des by name, including a Defender the giver might be saving.',
- 'Remove a rival teammate unless blocked. This can prevent an end-of-round finish.',
- 'Give a card from hand to a rival, possibly the original giver. Resolve the new gift the same way.',
- 'Guess all three hand sizes and bank up to six stars. Count the gift leaving the giver’s hand.',
+ 'No inspection or hand transfer.',
+ 'No Rally. Three printed stars can still help Hiker or benefit from Ref.',
+ 'No request for a card.',
+ 'No removal. Ref can still double Curling.',
+ 'No second gift.',
+ 'No new Audit checks. Earlier checks stay banked.',
  'Count neighbors with zero or one printed star. Two adjacent Pancakes score each other.',
  'Double the card in the opposite row of the same column if it has no other double.',
  'Gain two stars per neighboring three. Use printed values, even beside a doubled card.',
- 'Take a rival teammate into hand unless blocked. The recipient can detain the giver’s best scorer.'
+ 'Protect does not trigger. Zero printed stars can still help Pancake.'
 ]
 assert.equal(gifts.length,n)
-const bonus=(i,j,v)=>doubles(i,j,v)?value[j]:plus(v?center(i,null,null,j):center(i,j),1)
+function bonus(i,j,v){
+ const row=v?center(i,null,null,j):center(i,j)
+ return doubles(i,j,v)?value[j]+plus(row,v?4:0):plus(row,1)
+}
 function ally(i,j){
- const row=center(i,j)
  const side=bonus(i,j,false),vertical=bonus(i,j,true)
  const codes=[]
  if(side)codes.push('+'+side)
  if(side!==vertical)codes.push('↕+'+vertical)
- if(protectors(row,0).includes(1))codes.push('guard')
+ if(i===5)codes.push('hand')
  if(i===0)codes.push('revive')
  if(i===1&&(fields.has(j)||[8,10].includes(j)))codes.push('move')
  if(i===2)codes.push(j===11?'supply':'dig')
@@ -76,7 +77,7 @@ function ally(i,j){
  if(i===10&&j===0)codes.push('seed')
  if(i===11){
   if(j===0)codes.push('seed')
-  codes.push(fields.has(j)?'place':'trigger')
+  codes.push(fields.has(j)?'live':'skip')
  }
  if(i===16&&j===11)codes.push('supply')
  if(i===16&&j===12)codes.push('track')
@@ -91,7 +92,7 @@ function rival(i,j){
  if(i===7||i===9)out.push((i===7?'see':'ask')+(j===5?'!':''))
  if(attacks.includes(i)){
   out.push(verbs[i]+ranges[j].max)
-  if(j===5)out.push('strip')
+  if(j===5)out.push('placed')
   if(j===12)out.push('bank')
  }
  if(i===12&&[0,2,3,5,7,8,9,11,16].includes(j))out.push('track')
@@ -103,24 +104,38 @@ function rival(i,j){
 }
 const context=[4,6,13]
 const costs=ids.map(i=>fixture(i,context))
+assert.equal(costs[5],costs[2])
+// This four-card fixture has two empty corners, but neither touches the target.
+for(const id of ids)assert.deepEqual(blockSpots(center(id,...context),1),[])
 const label=row=>row.map(i=>i==null?'–':tags[i]).join(' ')
 const show=row=>label(row.slice(0,3))+' / '+label(row.slice(3))
 const example=(title,before,after,why)=>[title,show(before),show(after),score(before)+' → '+score(after)+' ('+sign(score(after)-score(before))+')',why]
 const remove=(row,s)=>row.map((x,k)=>k===s?null:x)
-const defense=[5,6,4,null,5,null]
+const openTeam=[4,6,0,null,null,null]
+const fullTeam=[4,6,0,13,14,12]
+const boxedIn=[5,6,4,null,5,null]
+assert.deepEqual(blockSpots(openTeam,1),[4])
+assert.deepEqual([...blockSpots(fullTeam,1)].sort(),[0,2,4])
+assert.deepEqual(blockSpots(boxedIn,1),[])
+function block(row,target,slot){
+ assert(blockSpots(row,target).includes(slot))
+ return row.map((id,k)=>k===slot?5:id)
+}
 const cases=[
- example('Ref at the hub',center(null,6,8,10),center(4,6,8,10),'One new body feeds Jockey. Ref also doubles three printed values.'),
+ example('Ref at the hub',center(null,6,8,10),center(4,6,8,10),'One new body feeds Jockey. Ref doubles three local subtotals.'),
  example('Second whistle',[4,6,null,null,null,null],[4,6,4,null,null,null],'Another occupied neighbor matters to Jockey. Another multiplier does not.'),
  example('Two Cruises',center(14),center(14,null,null,14),'Facing Cruises double one another. Put them side by side instead and both stay at two.'),
- example('Pancake chain',center(13,13,13),center(13,13,13,13),'Each end of the new edge scores. A second Pancake is not just a cheap filler.'),
- example('Hiker threshold',center(15,13,null,14),center(15,13,6,14),'Cruise doubles Hiker’s printed stars. Jockey triggers Summit because its printed three beats two.'),
- example('Remix with blanks',[6,null,4,1,null,8],[6,4,8,1,null,null],'Move the same cards. Ref can double two teammates once it moves to the middle. No one replays an entry power.'),
+ example('Pancake chain',center(13,13,13),center(13,13,13,13),'Each end of the new edge scores. A single added Pancake earns its printed star and creates four bonus stars.'),
+ example('Hiker threshold',center(15,13,null,14),center(15,13,10,14),'Curling gives Hiker +2. Cruise doubles Hiker’s whole subtotal.'),
+ example('Remix with blanks',[6,null,4,1,null,8],[6,4,8,1,null,null],'Use DJ’s 30 seconds to place Ref between two athletes. No play powers repeat.'),
  example('Unblocked Officer',center(6,4,15),center(null,4,15),'Jockey goes to the attacker’s hand. Doctor cannot retrieve him there. The attacker needs a later play to score him.'),
- example('Officer on your team',center(null,13,6),center(16,13,6),'Officer adds zero printed stars. Pancake and Jockey both count him, even if Detain is blocked.'),
- example('Let Takeout land',defense,remove(defense,1),'Lose the middle Jockey. Both Defenders survive.'),
- example('Block with the top left Defender',defense,remove(defense,0),'Pay the actual lost team score, including Jockey’s lost neighbor. A hand block instead preserves the whole team.'),
+ example('Officer on your team',center(null,13,6),center(16,13,6),'Officer adds zero printed stars. Pancake and Jockey both count him, even if Protect is blocked.'),
+ example('No legal block',boxedIn,remove(boxedIn,1),'Curling targets Jockey. Both gaps are diagonal. Neither Defender on the team can block.'),
+ example('Block into a gap',openTeam,block(openTeam,1,4),'Play Defender from hand below Jockey. Defender scores zero but gives doubled Jockey another neighbor.'),
+ example('Full team • replace Doctor',fullTeam,block(fullTeam,1,2),'To save Jockey, discard Doctor and play Defender from hand in the same spot.'),
+ example('Full team • replace Ref',fullTeam,block(fullTeam,1,0),'Pancake counts Defender’s zero in place of Ref’s zero. Cruise still doubles Jockey.'),
  example('Expensive gift',center(2,...context),center(6,...context),'Overwriting a zero with Jockey can hand the game to a rival.'),
- example('Gifted Audit',center(6,...context),center(12,...context),'The recipient immediately guesses all three hand sizes. Add two permanent stars for each hit to the team score shown.')
+ example('Gifted Spreadsheet',center(6,...context),center(12,...context),'No Audit occurs. Earlier Audit checks stay banked.')
 ]
 
 // Reflection across either axis preserves scoring. Index each three-card row in base n.
@@ -158,19 +173,86 @@ function census(){
  return table(['Constraint','Best ★','Example, top row / bottom row'],best.map(({points,row},i)=>[tests[i],points,label(row.slice(0,3))+' / '+label(row.slice(3))]))
 }
 
-const peak=[6,4,6,15,6,15]
+const peak=[6,4,6,10,6,10]
 const stack=[6,4,6,6,6,6]
+// Check each explanation against both the card-by-card result and the
+// score breakdown. The contribution of a single Des excludes Audit points.
+function worked(row,expected,base,boost,addition){
+ const extra=bonuses(row)
+ const result=row.map((id,k)=>id==null?0:cards[id].stars+extra[k])
+ assert.deepEqual(result,expected)
+ assert.deepEqual(tally(row),{base,boost,addition})
+ assert.equal(score(row),base+boost+addition)
+ return score(row)
+}
+const overlap=worked(center(6,4,null,14),[0,8,0,0,2,0],4,4,2)
+const refHub=worked(center(4,6,8,10),[6,0,6,0,6,0],8,9,1)
+const cruises=worked(center(14,null,null,14),[0,4,0,0,4,0],4,4,0)
+const pancakes=worked(center(13,13,2),[3,5,0,0,0,0],2,0,6)
+const hikers=worked(center(15,10,8,14),[3,12,3,0,2,0],10,6,4)
+const pad=[4,6,10,13,14,15],individual=[0,10,3,3,2,4]
+const padTotal=worked(pad,individual,10,5,7)
+function checkOrders(left,sum=0){
+ if(!left.length){
+  assert.equal(sum,padTotal)
+  assert.equal(sum+2*2,26)
+  return 1
+ }
+ let count=0
+ for(const slot of left){
+  const points=localScore(pad,slot)
+  assert.equal(points,individual[slot])
+  count+=checkOrders(left.filter(k=>k!==slot),sum+points)
+ }
+ return count
+}
+const orders=checkOrders(pad.map((_,k)=>k))
+assert.equal(orders,720)
 const document=`# Dream Team · matchup guide
 
 [Rules](lineup.md) · [Scoring engine](lineup-cards.mjs) · [Generate this report](lineup-matrix.mjs)
 
-## What changes a decision?
+## Which bonuses stack?
 
-- **Attack the middle of the formation.** Against Jockey–Ref–Jockey over Hiker–Jockey–Hiker, Curling removes ${score(peak)-score(remove(peak,4))} stars by discarding the lower Jockey, ${score(peak)-score(remove(peak,1))} by discarding the zero-star Ref and ${score(peak)-score(remove(peak,0))} by discarding the upper left Jockey. Count what the survivors lose.
-- **Spread the boosts around.** Ref beside Jockey adds ${pair(4,6,false)} stars beyond their printed values. Cruise under that same Jockey adds only ${score(center(6,4,null,14))-score(center(6,4))} stars total. Cruise brings two printed stars. Filling an edge adds ${bonus(6,14,true)} more for Jockey. The printed three can double only once.
-- **Make a gift count.** With Ref, Jockey and Pancake around the target, replacing Jockey with Costco costs the rival ${costs[6]-costs[2]} stars. They immediately draw three cards. If they have no plays left, those cards may be less useful than the stars they lost. Curling removes ${costs[6]} stars and opens a spot.
-- **Time the detention.** Officer and Curling can both remove the rival’s lower Jockey. Officer keeps him in hand, out of Doctor’s reach, and Curling contributes two printed stars. With no turn left to use the stolen card, check the points your own placement creates before choosing.
-- **Protect the right score.** A block can cost more stars than the attack. Removing Spreadsheet never erases its Audit points. A Defender beside it might be worth more alive.
+**Score each card in any order. Add its own neighbor bonuses to its printed stars, then double the subtotal at most once.** Check neighbors using their printed stars only. Each Jockey, Pancake and Hiker counts its own qualifying neighbors. Two cards can both score from the same neighbor. Count shared edges only and recalculate when a card moves or leaves.
+
+| Power | How often it counts |
+| --- | --- |
+| Ref · Official Ruling | Each adjacent Jockey, Pickleball or Curling doubles its own subtotal. One Ref may help all three. |
+| Cruise · All Aboard | Double the Des directly above or below. If Ref already doubles that Des, Cruise adds nothing. Two Refs also give only one double. |
+| Jockey · Photo Finish | +1 to this Jockey per occupied edge. Two adjacent Jockeys each gain one. |
+| Pancake · Breakfast Stack | +2 to this Pancake per neighbor with zero or one printed star. A pair of Pancakes each earns two from the shared edge. |
+| Hiker · Summit | +2 to this Hiker per neighbor with three printed stars. Jockey still has two printed stars even when he scores ten. |
+
+### The same total in every scoring order
+
+| Left | Center | Right |
+| --- | --- | --- |
+| Ref **0** | Jockey **10** | Curling **3** |
+| Pancake **3** | Cruise **2** | Hiker **4** |
+
+Jockey has three neighbors. Ref and Cruise both reach him, so he scores **(2 + 3) × 2 = 10**. Pancake gains two beside Ref’s printed zero. Hiker gains two beside Curling’s printed three. Ref and Curling are two spots apart.
+
+The generator checks all **${orders}** scoring orders for this layout. Every order gives **0 + 10 + 3 + 3 + 2 + 4 = ${padTotal}**. Two Audit hits add four permanent stars for **${padTotal+4}**. Audit stars never double.
+
+| Arrangement | How to count | Team ★ |
+| --- | --- | ---: |
+| Ref between Jockey and Pickleball, with Curling below Ref | Jockey gets (2 + 1) × 2 = 6. Pickleball and Curling each get 3 × 2 = 6. | ${refHub} |
+| Ref left of Jockey, Cruise below him, no other cards | Jockey has two neighbors and scores (2 + 2) × 2 = 8. Cruise adds two. | ${overlap} |
+| Cruise directly above Cruise | They double each other once each. Both score 2 × 2 = 4. | ${cruises} |
+| Pancake, Pancake, Costco in one row | Left Pancake scores 1 + 2 = 3. Middle Pancake scores 1 + 2 + 2 = 5. Costco scores zero. | ${pancakes} |
+| Hiker between Curling and Pickleball, with Cruise below Hiker | Hiker scores (2 + 2 + 2) × 2 = 12. Curling and Pickleball add three each, Cruise two. | ${hikers} |
+
+**Play powers only trigger when you play a Des from your hand onto your own team.** A card taken into hand waits for that play. A gift scores normally. A gifted Defender cannot block. Moving Costco with DJ gives no extra draw. If Doctor later recovers Costco and you play him onto your own team, draw three extra cards. Audit stars survive movement and removal. Once the deck runs out and the current turn ends, skip all play powers while filling the remaining spots.
+
+## How to use the 3 × 2 layout
+
+- **Reserve the two middle spots for a third neighbor.** Each corner has two possible neighbors. Each middle spot has three. Try Ref in one middle spot with eligible teammates on three sides, or Pancake with several low cards.
+- **Check both rows before using Cruise.** If Ref already doubles Jockey, place Cruise across from a different high card. DJ gives you 30 seconds to swap positions. When time runs out, the current layout locks.
+- **Attack the middle of the formation.** Against Jockey–Ref–Jockey over Curling–Jockey–Curling, Curling removes ${score(peak)-score(remove(peak,4))} stars by discarding the lower Jockey, ${score(peak)-score(remove(peak,1))} by discarding the zero-star Ref and ${score(peak)-score(remove(peak,0))} by discarding the upper left Jockey. Count what the survivors lose.
+- **Make a gift count.** With Ref, Jockey and Pancake around the target, replacing Jockey with Costco costs the rival ${costs[6]-costs[2]} stars. Costco gives them no draw. Curling removes ${costs[6]} stars and opens a spot.
+- **Time Officer’s Protect.** Officer and Curling can both remove the rival’s lower Jockey. Officer keeps him in hand, out of Doctor’s reach, and Curling contributes three printed stars. Compare the value of a later play with the stars Curling contributes immediately.
+- **Leave room to block.** If you hold Defender, keep a gap beside a key scorer. Filling its last adjacent gap while other spots remain open can leave that scorer exposed. A full team may replace a neighbor to block.
 
 ## Full teams
 
@@ -178,7 +260,7 @@ ${census()}
 
 Each example is a possible arrangement of the physical cards. The search covers all ${n}⁶ assignments except the ${n} that need six identical cards. Left-right and top-bottom reflections share a score. The script checks one representative of each of the ${classes.toLocaleString('en-US')} reflection classes. A quarter-turn would change Cruise, so vertical and horizontal pairs stay distinct.
 
-These ceilings exclude permanent Audit points. They measure scoring potential only. Five Jockeys with a Ref at top center score ${score(stack)}. Replacing both lower corners with Hikers brings that to ${score(peak)}. Each Hiker gains two stars from each neighboring Jockey, while Jockey still scores for a filled slot. Getting these exact cards while three rivals compete for them is a separate problem. Run [the simulation script](lineup-test.mjs) for bot game outcomes.
+These ceilings exclude permanent Audit points. They measure scoring potential only. Five Jockeys with a Ref at top center score ${score(stack)}. Four Jockeys with Refs in opposite corners score ${score([4,6,6,6,6,4])}. Each middle Jockey scores (2 + 3) × 2 = 10 and each corner Jockey scores (2 + 2) × 2 = 8. Getting these exact cards while three rivals compete for them is a separate problem. Run [the simulation script](lineup-test.mjs) for bot game outcomes.
 
 ## Card key
 
@@ -188,16 +270,16 @@ ${table(['Key','Des','★','Ability','Effect'],ids.map(i=>[tags[i],name(i),value
 
 Read from the **row ability** toward the **column teammate**. A number is the extra score that the row ability creates in an isolated pair. Add the reverse cell to count both abilities, including the diagonal twice for two copies. A vertical arrow restricts the bonus to the same column. A dot means no special interaction in that direction. Every occupied slot still contributes printed stars.
 
-For example, Ref → Jockey gives +3 to Jockey. Jockey → Ref earns another +${bonus(6,4,false)} for an occupied edge. Their pair scores ${score(center(6,4))}. When several cards try to double one teammate, count the printed bonus only once. The generator checks both orientations of every pair against the live scorer.
+For example, Jockey → Ref earns +1 for an occupied edge. Ref → Jockey adds the same subtotal again, +3. Their pair scores ${score(center(6,4))}. With more neighbors, recompute the whole subtotal before applying one double. Pair bonuses cannot simply be summed across a full team. The generator checks both orientations of every pair against the live scorer.
 
 ${matrix(ally)}
 
 The words describe timing and options. A sequence can take several turns.
 
-- **guard** means an adjacent Defender can discard himself to stop one board attack. **hedge** means a spare Defender can cover a lost Rally.
+- **hand** means a Defender in hand could save the column teammate if there is a legal spot. **hedge** means holding Defender gives you the same option after a lost Rally.
 - **revive** takes that Des from discard into hand. **seed** means a displaced card can become Doctor’s next pickup. **repeat** means Doctor can reclaim a discarded Spreadsheet and a later play can bank another Audit.
-- **move** lets DJ reposition a scorer, multiplier, recipient or guard without triggering another entry effect. **play** lets Disney play that teammate immediately from hand. **cap** means a second Disney cannot authorize a third play.
-- **dig** draws three extra chances to find that Des. **supply** gives Bartender more gift options. In Bartender’s row, **place** marks gifts whose scoring or protection applies in the new spot. **trigger** gives the recipient an immediate power. Check the gift table before choosing.
+- **move** lets DJ reposition a scorer, multiplier or recipient without triggering a play power. **play** lets Disney play that teammate immediately from hand. **cap** means a second Disney cannot authorize a third play.
+- **dig** draws three extra chances to find that Des. **supply** gives Bartender more gift options. In Bartender’s row, **live** marks gifts with ongoing scoring bonuses. **skip** means the gift’s play power is skipped. Every gift contributes its printed stars and counts as a neighbor. Check the gift table before choosing.
 - **scout** lets Home Inspector identify a second card for Dinner to request later. **count** gives an exact snapshot for a future Audit. **track** requires adjusting the count after a transfer. Intervening plays can spoil both plans.
 
 ## 2 · Rivals
@@ -205,40 +287,40 @@ The words describe timing and options. A sequence can take several turns.
 Read the **row as your Des** and the **column as a rival’s Des**. A move may need the rival card in hand, on the team or already discarded. A dot means neither direction has a specific interaction modeled here. Passive scoring still affects the race.
 
 - **see** and **ask** target a card in hand. Home Inspector sees the whole hand and chooses one. Dinner must name it first. **!** and **exposed** flag a way to take a hidden Defender before attacking.
-- **cut** discards the column teammate. **take** moves that teammate into your hand without a duel. Both can be blocked. **duel** requires winning Rally first and sends the target to hand. Losing lets the rival choose one of yours. **swap** discards the target and places the gift there. The recipient immediately uses the gift’s power.
+- **cut** discards the column teammate. **take** moves that teammate into your hand without a duel. Both can be blocked. **duel** requires winning Rally first and sends the target to hand. Losing lets the rival choose one of yours. **swap** discards the target and places the gift there. The gift scores normally without triggering a play power.
 - The number after these verbs is the **largest removal loss in the neighborhood test below**, before blocks or a replacement. **↓** shows the reverse exposure if the rival attacks your row card. Two labels describe different plays. Never add them. A theft also gives its winner a card to use later.
-- **block** requires a Defender in hand or beside the chosen target. **strip** targets Defender himself. Another Defender may intervene. A board block sacrifices its own slot. A hand block spends a card without a replacement.
+- **block** means play Defender from hand in an empty spot sharing an edge with the target. If other spots are empty but none touch the target, no block is possible. Only a full team may discard a neighbor and put Defender in its place. He stays for zero printed stars with no replacement draw. **placed** means the targeted Defender is already on the team and cannot block. A new block always requires a Defender from hand.
 - **recover** points to Doctor reclaiming a discard left by a block or attack. **bank** and **safe** mark permanent Audit stars, which survive attacks. **track** marks a power that can alter hand counts beyond the usual play and draw.
 
 ${matrix(rival)}
 
 ### How much can a target cost?
 
-Put the target at top center. Fill both top corners and the spot directly below the target, leaving both lower corners empty. Compare the engine score before and after clearing the target across ${sets.toLocaleString('en-US')} distinct neighborhoods per target, folding left-right mirrors. The examples hit the high end. The low end applies only to this test with three occupied neighbors. A lone Jockey is worth three. Extra support elsewhere can make a removed multiplier redundant.
+Put the target at top center. Fill both top corners and the spot directly below the target, leaving both lower corners empty. Compare the engine score before and after clearing the target across ${sets.toLocaleString('en-US')} distinct neighborhoods per target, folding left-right mirrors. The examples hit the high end. The low end applies only to this test with three occupied neighbors. A lone Jockey is worth two. Extra support elsewhere can make a removed multiplier redundant.
 
 ${table(['Target','Alone','Low','High','Left, right and below at high'],ids.map(i=>[name(i),value[i],ranges[i].min,ranges[i].max,label(ranges[i].example)]))}
 
 ## 3 · Bartender’s gift table
 
-The **row is your gift**. The **column is their displaced teammate**. The target sits at top center, with Ref to the left, Jockey to the right and Pancake directly below. The lower corners are empty. Numbers show **stars taken from the rival**. Positive helps you. Negative helps them. These numbers isolate the change in team stars at placement, before resolving immediate powers. They assume no block.
+The **row is your gift**. The **column is their displaced teammate**. The target sits at top center, with Ref to the left, Jockey to the right and Pancake directly below. The lower corners are empty. Numbers show **stars taken from the rival**. Positive helps you. Negative helps them. In this layout the two open spots are diagonal to the target, so a block is impossible. The numbers include changes to every neighbor. No gift uses its play power.
 
-**Resolve in order.** A Defender can block before the transfer. On a block, the giver keeps the gift, the target stays and no gift power fires. Otherwise discard the target first, place the gift and let the recipient use its power immediately. They choose targets, including the original giver. Resolve each further gift in full, with its own chance to block. A gift never starts a turn. Only the original player draws to end the turn, after the chain finishes.
+**Resolve in order.** In other layouts, check for a legal Defender placement before moving either card. A successful block adds Defender beside the target, leaves the target in place and keeps the gift in the giver’s hand. Otherwise discard the target and place the gift there. Recount the team. A gifted Bartender cannot start a second exchange.
 
 ${matrix((gift,target)=>sign(costs[target]-costs[gift]))}
 
 Giving a zero-star Ref instead of a zero-star Costco costs the rival ${costs[4]-costs[2]} fewer stars here. Ref doubles the neighboring Jockey. If that Jockey already has a boost, recheck the board before choosing. A gift that preserves an occupied edge also preserves Jockey’s bonus for that edge.
 
-### What the recipient can do next
+### How each Des works as a gift
 
-${table(['Gift','Recipient’s effect'],ids.map(i=>[name(i),gifts[i]]))}
+${table(['Gift','Effect on the rival team'],ids.map(i=>[name(i),gifts[i]]))}
 
-- **Audit can nearly erase the loss.** In the position above, a gifted Spreadsheet displacing Jockey cuts team stars by ${costs[6]-costs[12]}. Three correct guesses bank six, leaving a net loss of ${costs[6]-costs[12]-6}. Previous Audit stars survive.
-- **Disney can hand the attack back.** Give Disney to a rival holding Bartender and another card. They can play Bartender immediately and send that card to your team. If you block, they keep that second gift. Your original Disney gift stays resolved.
-- **Doctor can undo the denial.** If your gift is Doctor, the recipient can immediately recover the displaced Des. Cards entering a hand through recovery, theft, a transfer or a draw only activate when they join a team.
+- **A zero still helps two neighbors.** In this position, gifted Spreadsheet earns no Audit checks. Jockey gains one for the occupied spot and Pancake gains two for a low neighbor. The rival loses ${costs[6]-costs[12]} stars if Spreadsheet replaces Jockey.
+- **A gifted Defender cannot block.** In this layout Defender and Costco score the same as gifts. Both have zero printed stars and count as neighbors. Only a Defender kept in hand can stop an attack.
+- **Steal now, play later.** Taking a gifted Costco into hand with Officer grants no draw. Playing that Costco from your hand onto your team later grants three extra cards.
 
 ## 4 · Reproduce at the table
 
-Read each row left to right, top row first. A slash separates the rows. A dash marks an empty slot. Changes isolate the team score, excluding anyone’s hand value, entry powers and permanent stars.
+Read each row left to right, top row first. A slash separates the rows. A dash marks an empty slot. Changes isolate the team score, excluding anyone’s hand value, play powers and permanent stars.
 
 ${table(['Situation','Before','After','Team ★','Why'],cases)}
 
@@ -246,8 +328,8 @@ ${table(['Situation','Before','After','Team ★','Why'],cases)}
 
 1. **Give Jockey a stress test.** Keep the deck and starter piles fixed. Compare the current rules with a limit of one Jockey per team. Record the first player to get Jockey, the number each player kept, final standings and how often the limit strands a card. Compare the +1 rule against the former +2 rule in a separate trial with the same starting hands. The ceiling alone cannot establish a dominant strategy.
 2. **Test whether Audit rewards memory or arithmetic.** Everyone starts with three. An ordinary turn preserves that count. Costco adds three, Disney usually spends one extra, and a successful hand transfer changes two counts. Ask one group to track public actions and another to play casually. Count hits and repeated Audits. If accurate tracking reliably produces six stars, decide whether the family game should reward that bookkeeping.
-3. **Measure the cost of attacking.** Log blocked and unblocked attacks separately, actual team stars lost on both sides, whether a replacement ended the game and whether stolen cards were ever played. Compare Officer and Curling early and in the last round. Count how often a detained Des is played later, and how often Doctor recovers Curling’s target. For Rally, record who won the duel separately from whether Defender prevented the theft.
-4. **Check gift reversals.** Record stars lost at placement and again after every power resolves. Track Disney follow-ups, return attacks and the length of gift chains. Include blocked attempts separately.
+3. **Measure the cost of attacking.** Log blocked and unblocked attacks separately, actual team stars lost on both sides, which teammate was replaced and whether stolen cards were ever played. Compare Officer and Curling on sparse and crowded teams. Count how often a stolen Des is played later, and how often Doctor recovers Curling’s target. For Rally, record who won the duel separately from whether Defender prevented the theft.
+4. **Check gift choices.** Record the score change from each replacement. Track how often a gift helps a neighboring scorer. Count blocked attempts separately.
 5. **Test a comeback from an empty hand.** After a hand theft or a surprise block, check that a player starting empty draws one and can act. Track how often this leaves exactly one legal choice of Des and whether the choice of slot still feels meaningful.
 
 Regenerate with \`node lineup-matrix.mjs\`. Scores are deterministic engine comparisons. Timing notes interpret the rules. This report assigns no probabilities or win rates to individual matchups.

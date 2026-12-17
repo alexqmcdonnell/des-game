@@ -71,6 +71,8 @@ export function audioControls(nav){
    case 'card':brush();note(195,.045,.1,.16,77);break
    case 'steal':brush();note(540,0,.21,.1,215,'triangle');break
    case 'block':note(170,0,.14,.18,84);bell(987.77,.018);note(1490,.02,.15,.048);break
+   case 'tick':note(770,0,.055,.064);break
+   case 'time':bell(659,0);bell(440,.1);break
    case 'rally':note(395,0,.105,.12,222);break
    case 'win':[440,587.33,740,880,1174.66].forEach((f,i)=>bell(f,i*.096));break
    case 'finish':bell(440,0);bell(369.99,.16);bell(293.66,.32);break
@@ -86,8 +88,8 @@ export function audioControls(nav){
  }
  return {play,action(events){
   const messages=events.map(e=>e.msg)
-  if(messages.some(s=>s.includes(' to block ')))play('block')
-  else if(messages.some(s=>/^(detained|stole|removed|replaced) /.test(s)))play('steal')
+  if(messages.some(s=>s.startsWith('blocked ')||s.includes(' to block ')))play('block')
+  else if(messages.some(s=>/^(stole|removed|replaced) /.test(s)))play('steal')
   else if(messages.some(s=>s.startsWith('threw ')))play('rally')
   else if(events.some(e=>e.card))play('card')
  }}
