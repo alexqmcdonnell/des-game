@@ -1,5 +1,5 @@
-import {guide} from './guide.mjs?v=11'
-import {intro} from './intro.mjs?v=11'
+import {guide} from './guide.mjs?v=12'
+import {intro} from './intro.mjs?v=12'
 import {reveal} from './reveal.mjs'
 const catalog={
  lineup:['Des Dream Team','Party House · UFO 50',10,'Build a deck, link six teammates and steal a key player from a rival.','#08695e'],
@@ -19,7 +19,7 @@ if(!Object.hasOwn(catalog,key)){
  <div class="games">${Object.entries(catalog).map(([id,[title,ref,art,hook,color]])=>`<a class="cover" href="?game=${id}" style="--accent:${color}"><img src="${url(art)}" alt=""><div><small>Inspired by ${ref}</small><h3>${title}</h3><p>${hook}</p></div><b>Play</b></a>`).join('')}
  <a class="cover" href="sevens.html"><img src="${url(4)}" alt=""><div><small>Des original</small><h3>Three Sevens</h3><p>Use powers and shared tricks to make three different trios worth seven.</p></div><b>Play</b></a></div>`
 }else{
- const mod=await import('./'+key+'.mjs?v=10')
+ const mod=await import('./'+key+'.mjs?v=12')
  launch(mod)
 }
 function launch(M){
@@ -99,6 +99,22 @@ function launch(M){
   if(modal.open&&modal.dataset.kind==='act')modal.close()
   // Animate only cards announced in the public log, never a private peek or pick.
   const events=v.log.filter(e=>!e.quote).slice(0,v.newEvents||0).reverse()
+  if(key==='lineup'){
+   const move=events.find(e=>e.msg.startsWith('swapped '))
+   if(move){
+    const row=state.players[move.i].slots
+    const shifts=row.map((c,s)=>v.players[move.i].slots[s]?.id!==c?.id?s:-1).filter(s=>s>=0)
+    apply()
+    if(shifts.length===2&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+     const places=[...root.querySelectorAll((move.i?'.p'+move.i:'.pitch')+' .position')]
+     shifts.forEach((s,k)=>{
+      const a=places[shifts[1-k]].getBoundingClientRect(),b=places[s].getBoundingClientRect()
+      places[s].querySelector('.playing')?.animate([{transform:'translate('+(a.x-b.x)+'px,'+(a.y-b.y)+'px)',opacity:.6},{transform:'none',opacity:1}],{duration:v.pace==='Fast'?180:640,easing:'ease-out'})
+     })
+    }
+    return
+   }
+  }
   const plays=events.filter(e=>e.card)
   if(!plays.length||!state||modal.open||showingIntro)return apply()
   clearPeek()
@@ -159,7 +175,16 @@ function launch(M){
 
  const spotName=s=>'AB'[Math.floor(s/3)]+(s%3+1)
  const paired=(a,b)=>a&&b&&a.id!==b.id&&a.suit===b.suit
- const total=row=>M.score(row.map(x=>x?.id??null))
+ const ids=row=>row.map(x=>x?.id??null)
+ const total=row=>M.score(ids(row))
+ function breakdown(row){
+  const base=row.reduce((n,c)=>n+(c?.stars||0),0),extra=M.bonuses(ids(row))
+  const facts=extra.map((n,s)=>n?'<li>'+spotName(s)+' · '+row[s].power+' <b>+'+n+' ★</b></li>':'').join('')
+  return '<ul class="starList"><li>Printed stars <b>'+base+' ★</b></li><li>Neighbor links <b>+'+(2*M.links(ids(row)))+' ★</b></li>'+facts+'<li>Total <b>'+total(row)+' ★</b></li></ul>'
+ }
+ function scoreButton(i){
+  return '<button class="score" data-points="'+i+'" title="Show score breakdown">'+esc(state.players[i].score)+'</button>'
+ }
  function team(i){
   const row=state.players[i].slots,p=state.question
   return '<div class="formation public '+(i?'':'yours')+'">'+row.map((c,s)=>{
@@ -179,6 +204,7 @@ function launch(M){
    const action=pick>=0?'data-pick="'+pick+'"':swap?'data-swap="'+s+'"':''
    return '<div class="position'+connectors+(action?' available':'')+(swap&&swapFrom===s?' selected':'')+'" '+action+'>'+
     (c?card(c):'<button class="vacant" '+(action?'':'disabled')+' aria-label="'+spotName(s)+'">'+spotName(s)+'</button>')+
+    (state.players[i].bonuses[s]?'<b class="boost" title="Position bonus">+2</b>':'')+
     (action?'<span>'+caption+'</span>':'')+'</div>'
   }).join('')+'</div>'
  }
@@ -195,11 +221,21 @@ function launch(M){
   const outgoing=p.type==='place'?state.players[0].slots[o.slot]:null
   const title=p.type==='buy'?'Recruit for $'+c.price+'?':p.type==='place'?'Play at '+spotName(o.slot)+'?':p.type==='target'?'Target '+who(o.target)+'?':'Swap '+spotName(o.a)+' and '+spotName(o.b)+'?'
   const hint=outgoing?outgoing.name+' goes to your discard.':p.type==='buy'?'Joins your discard pile. Draw after reshuffling.':''
-  open(title,(c?'<div class="zoom">'+cardHTML(c)+'</div>':'')+(hint?'<p>'+hint+'</p>':'')+button(o,k),'act')
+  let forecast=''
+  if(p.type!=='buy'){
+   const row=state.players[o.target??0].slots.slice()
+   if(p.type==='swap')[row[o.a],row[o.b]]=[row[o.b],row[o.a]]
+   else row[o.slot]=p.type==='target'?null:c
+   forecast='<details class="projection"><summary>See '+(p.type==='target'?who(o.target)+'’s':'your')+' projected score</summary>'+breakdown(row)+'</details>'
+   if(p.type==='swap'){
+    forecast='<div class="swapShow">'+[o.a,o.b].map(s=>row[s]?'<div class="zoom">'+cardHTML(row[s])+'</div>':'<span>Empty</span>').join('')+'</div>'+forecast
+   }
+  }
+  open(title,(c?'<div class="zoom">'+cardHTML(c)+'</div>':'')+(hint?'<p>'+hint+'</p>':'')+forecast+button(o,k),'act')
  }
  function player(i){
   const p=state.players[i],active=state.active===i
-  return `<article class="seat p${i} ${active?'lit':''}"><div class="profile">${i?'<img src="cards/p'+(i-1)+'.webp" alt="">':'<b class="avatar">H</b>'}<div><h3>${who(i)} <small>${human(i)?'LIVE':'AI'}</small></h3><div class="detail">${txt(p.detail)}</div></div><strong class="score">${esc(p.score)}</strong></div>
+  return `<article class="seat p${i} ${active?'lit':''}"><div class="profile">${i?'<img src="cards/p'+(i-1)+'.webp" alt="">':'<b class="avatar">H</b>'}<div><h3>${who(i)} <small>${human(i)?'LIVE':'AI'}</small></h3><div class="detail">${txt(p.detail)}</div></div>${p.slots?scoreButton(i):'<strong class="score">'+esc(p.score)+'</strong>'}</div>
   ${p.slots?team(i):p.cards?.length?stack(p.cards,'public'):''}
   <div class="bubble">${human(i)?active?'Making a choice…':'At the table':txt(state.lines[i]||'Waiting for my turn.')}</div></article>`
  }
@@ -223,7 +259,7 @@ function launch(M){
   ${'<label class="paces">Pace <select id="speed">'+['Normal','Learn','Fast','Step'].map(x=>'<option '+(speed===x?'selected':'')+'>'+x+'</option>').join('')+'</select></label>'}</div>
   <div class="rivals">${[1,2,3].map(i=>player(i)).join('')}</div>
   ${key==='lineup'?`<div class="arena pitch">
-   <div class="lineupHome"><div class="myrow"><h3>You · ${esc(my.score)}</h3><span>${txt(my.detail)}</span></div>${team(0)}</div>
+   <div class="lineupHome"><div class="myrow"><h3>You ${scoreButton(0)}</h3><span>${txt(my.detail)}</span></div>${team(0)}</div>
    <div class="shop"><div class="section"><h2>Market</h2><button id="deckView">Deck ${g.deck[0].length} · Discard ${g.trash[0].length}</button></div>${shop()}</div>
    </div>`:`<div class="arena">
   <div class="section"><h2>${txt(v.caption)}</h2><span>${txt(v.status)}</span></div>
@@ -268,6 +304,11 @@ function launch(M){
   const b=e.target.closest('button')
   if(!b)return
   if(b.matches('.close'))modal.close()
+  if(b.dataset.points!=null){
+   const i=+b.dataset.points
+   open(i?who(i)+'’s score':'Your score',breakdown(state.players[i].slots)+'<p>Each green link is worth two stars. Gold markers show active position bonuses.</p>')
+   return
+  }
   const pick=b.closest('[data-pick]'),swap=b.closest('[data-swap]')
   if(pick){reviewPick(+pick.dataset.pick);return}
   if(swap){clearPeek();swapFrom=swapFrom===+swap.dataset.swap?null:+swap.dataset.swap;render();return}

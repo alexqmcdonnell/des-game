@@ -1,9 +1,9 @@
 // Per-game quick starts. The longer rules and card guides stay at the table.
 export const guides = {
   lineup: ['Des Dream Team', 10, 'Have the most stars on your team after ten rounds.',
-    ['Place one Des', 'Choose a card from your hand and a spot on your team. Use his power. You can replace a teammate.'],
-    ['Connect teammates', 'Count each Des’s stars. Different names in the same group earn two more stars per shared edge.'],
-    ['Recruit for later', 'Get $3 each turn. Save it or buy one Des for your discard pile. You’ll draw him after a reshuffle.']],
+    ['Place one Des', 'Pick a card and a spot. Different names of the same suit earn +2 stars when they touch horizontally or vertically.'],
+    ['Try a swap', 'From round three, you may swap two spots after playing. Move into an empty spot or trade places.'],
+    ['Recruit for later', 'Gain $3 each turn. Save it or buy one Des. Recruits enter your discard pile for the next shuffle.']],
   sevens: ['Three Sevens', 4, 'Make three different sets of three cards that add up to seven.',
     ['Build your team', 'Play one Des and use his power. A Food and a shared Trick are optional.'],
     ['Make a seven', 'Bank one trio per turn. Make 1 + 2 + 4, 1 + 3 + 3 and 2 + 2 + 3 once each.'],
@@ -35,6 +35,11 @@ export const guides = {
 }
 
 const style = `
+.linkExample{margin:10px 0 12px;display:flex;align-items:center;justify-content:center;gap:6px;background:#f0f6f4;border-radius:10px;padding:8px}
+.linkExample span{display:flex;flex-direction:column;align-items:center;color:#374d48;font-size:12px;font-weight:500}
+.linkExample img{width:42px;height:46px;object-fit:cover;object-position:50% 30%;border:2px solid #86278f;border-radius:6px}
+.linkExample b{color:#08695e;font-size:13px}
+@media(max-height:680px){.linkExample img{display:none}}
 dialog.quickStart {
   position:fixed; inset:0; margin:auto; width:min(465px,94vw); max-width:none; max-height:94dvh;
   padding:0; border:0; border-radius:20px; background:white; color:#172429;
@@ -83,6 +88,10 @@ export function intro(id, done) {
   dlg.className='quickStart'
   dlg.setAttribute('aria-labelledby','quickStartTitle')
   dlg.style.setProperty('--focus',({4:'15%',11:'25%',12:'30%'})[art]||'47%')
+  const example=(i,name)=>{
+    const path='faces/art'+i+'.webp'
+    return '<span><img alt="" src="'+(window.artURL?.(path)??path)+'">'+name+'</span>'
+  }
   dlg.innerHTML=`<style>${style}</style>
     <div class="qsHeading">
       <div class="qsHero"><img src="${window.artURL?.(image)??image}" alt=""></div>
@@ -90,6 +99,7 @@ export function intro(id, done) {
     </div>
     <div class="qsBody">
       <p class="qsGoal">${goal}</p>
+      ${id==='lineup'?'<div class="linkExample" aria-label="Two Nightlife links earn four bonus stars">'+example(11,'Bartender')+'<b>+2</b>'+example(9,'Dinner')+'<b>+2</b>'+example(11,'Bartender')+'</div>':''}
       <ol>${steps.map(([lead,body],i)=>`<li><span>${i+1}</span><div><b>${lead}</b>${body}</div></li>`).join('')}</ol>
       <button type="button" class="qsStart" autofocus>Start playing</button>
     </div>`

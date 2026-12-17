@@ -64,3 +64,13 @@ dialog .action{margin:4px}
  .lineup .seat .public{margin:0}
  .lineup .seat img:not(.poker img){width:32px;height:32px}
 }
+.lineup button.score{background:none;border:0;color:var(--green);text-decoration:underline dotted;text-underline-offset:4px;padding:0 2px 3px;cursor:pointer}
+.lineup .myrow button.score{position:static;display:inline;font-size:16px}
+.boost{position:absolute;right:-4px;top:-4px;background:#ffe49c;color:#472903;font-size:11px;line-height:1.4;border-radius:6px;box-shadow:0 1px 3px #0003;pointer-events:none;padding:1px 3px}
+.seat .boost{font-size:9px}
+.starList{padding:0;margin:6px auto 16px;max-width:350px}
+.starList li{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #e6ebe9}
+.starList li:last-child{color:var(--green);font-weight:600}
+.projection{width:min(100%,334px);margin:auto;text-align:center}
+.swapShow{display:flex;gap:14px;align-items:center;justify-content:center}
+.swapShow>*{width:min(38%,24vh);margin:0}

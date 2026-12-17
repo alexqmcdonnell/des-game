@@ -1,14 +1,15 @@
-import {cards,score,links,seats,names,slots,rounds,edges,linked} from './lineup-cards.mjs'
-import {bot,speech} from './lineup-ai.mjs'
-export {cards,score,links,seats,names,slots,rounds,edges,linked,bot,speech}
+import {cards,score,bonuses,links,seats,names,slots,rounds,edges,linked} from './lineup-cards.mjs?v=12'
+import {bot,speech} from './lineup-ai.mjs?v=12'
+export {cards,score,bonuses,links,seats,names,slots,rounds,edges,linked,bot,speech}
 
 export const meta={
  title:'Des Dream Team',inspiration:'Deck building',
- goal:'Most stars after 10 rounds wins. Each matching neighbor pair adds 2.',
+ goal:'Most stars after 10 rounds wins. Build links and position bonuses.',
  rules:[
  'Each player shuffles the same nine starting cards and draws three. Play clockwise once per round. Choose a new random starting seat each round after the first. After round 10, the most stars wins. Tied leaders share the win.',
- 'Gain $3. Play one Des in any of your six slots. Send the previous occupant, if any, to your personal discard. The new Des uses his power immediately. DJ can swap two slots, even moving a Des into an empty slot. Moving a card never repeats its power.',
+ 'Gain $3. Play one Des in any of your six slots. Send the previous occupant, if any, to your personal discard. Resolve any immediate power. From round 3, you may then swap two of your slots, including an empty one. DJ allows this even in rounds 1 and 2. DJ pays $1 per link after the choice, even if you skip the swap. One swap maximum per turn. Moving a Des never repeats his immediate power.',
  'Count printed stars on your team. Add 2 for every side shared by DIFFERENT Deses with the same suit. Count once per side. No diagonals. Dinner between two Bartenders makes two links worth 4 bonus stars. Two Bartenders together make none.',
+ 'Position powers update whenever the team changes. Doctor needs different suits to his left and right. Disney needs a corner with two neighbors whose names differ from each other. Jockey needs a row of three different names. Home Inspector needs a different suit above or below. Pickleball needs any Sports Des above or below, even a second Pickleball. Each active power adds 2 stars.',
  'Ref sends one rival Des to its owner’s discard. Curling steals one into your discard instead. With no targets the Des still joins your team. To cancel an attack, discard one Defender from hand or team, even the target itself. Draw a replacement only for a Defender spent from hand.',
  'Buy up to one Des for its listed price or save your money. Bought Deses go to your personal discard. Discard the rest of your hand and draw three. Whenever your deck runs out, shuffle your discard into it. Draw as many as possible if short. An empty hand skips placement.',
  'Your lineup stays between turns. After your final play there is no purchase or redraw. You keep your remaining hand for defense. Money is worth no stars.'
@@ -48,9 +49,9 @@ function swap(row,a,b){
 export function view(g,me){
  return {round:g.round,played:card(g.played),
   players:seats.map(i=>{
-   const row=g.rows[i],n=links(row)
-   return {score:score(row)+' ★',detail:'$'+g.cash[i]+' · '+n+(n===1?' link':' links')+' (+'+2*n+' ★)',
-    cards:[],slots:row.map(card),cash:g.cash[i],links:n}
+   const row=g.rows[i],n=links(row),extra=bonuses(row),points=extra.reduce((a,b)=>a+b,0)
+   return {score:score(row)+' ★',detail:'$'+g.cash[i]+' · '+n+(n===1?' link':' links')+(points?' · +'+points+' position ★':''),
+    cards:[],slots:row.map(card),bonuses:extra,cash:g.cash[i],links:n}
   }),hand:g.hands[me].map(card),center:g.market.map(card),
   caption:'Recruit market',status:'$'+g.cash[me]+' available · '+g.deck[me].length+' in deck · '+g.trash[me].length+' discarded',
   note:'Link different Deses of the same suit side by side or vertically for +2 ★.'}
@@ -108,7 +109,7 @@ export function* play(g){
     ;({id:c,hand}=yield* ask(i,'play','Play one Des','Different Deses of the same suit earn +2 ★ per shared edge.',
      h.map((id,hand)=>({hand,id,card:cards[id],label:'Place '+name(id),desc:cards[id].text}))))
     g.played=c
-    chosen=yield* ask(i,'place','Place '+name(c),'Replacing a Des sends him to your discard. Changes include links.',
+    chosen=yield* ask(i,'place','Place '+name(c),'Replacing a Des sends him to your discard. Totals include bonuses.',
      row.map((x,slot)=>{
       const after=place(row,slot,c)
       return {id:c,slot,label:slots[slot]+' · '+sign(score(after)-score(row)),
@@ -123,18 +124,25 @@ export function* play(g){
    const income=c===2?2:c===9?1:c===12?links(row):0
    if(income){cash[i]+=income;log(i,'earned $'+income+' from '+cards[c].power+'.')}
    if(c===4||c===10)yield* raid(i,c)
-   if(c===1){
+   if(c===1||r>=3){
     const options=[{pass:true,label:'Keep positions'}]
     for(let a=0;a<6;a++)for(let b=a+1;b<6;b++)if(row[a]!==row[b]){
      const after=swap(row,a,b)
      options.push({a,b,label:slots[a]+' ↔ '+slots[b],desc:sign(score(after)-score(row))})
     }
-    const {a,b,pass}=yield* ask(i,'swap','Remix','Swap two slots. Powers do not repeat.',options,{c})
+    const title=c===1?'Remix':'Free swap'
+    const hint=c===1?'Swap two slots or keep them. Then gain $1 per link.':'Choose two slots or keep your lineup. Position bonuses update.'
+    const {a,b,pass}=yield* ask(i,'swap',title,hint,options,{c})
     if(pass)log(i,'kept the lineup.')
     else{
      const after=swap(row,a,b)
      log(i,'swapped '+slots[a]+' and '+slots[b]+' ('+sign(score(after)-score(row))+').')
      rows[i]=after
+    }
+    if(c===1){
+     const earnings=links(rows[i])
+     cash[i]+=earnings
+     log(i,'earned $'+earnings+' from Remix.')
     }
    }
   }else log(i,'had no cards to play.')
