@@ -12,6 +12,7 @@ print-all.pdf contains both print formats. Choose your pages before printing.
 149–164   Home deck on eight US Letter sheets, duplex, long-edge flip
 
 01  PLAY
+Open Swipe.html to review the 16 fronts. The Grid button shows all cards.
 Open lineup.html in a browser to play offline against the computer.
 Open Des-of-All-Trades-Gallery.html to browse individual cards and sounds.
 Open boxes.html to spin seven boxes or backs.html to try three designs.
