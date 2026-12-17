@@ -1,5 +1,5 @@
-import {cards,getCard,baseId,stackSize,pancakeId,unwrap,places,pile,score,localScore,bonuses,seats,names,slots,edges,neighbors,isProtected,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical} from './lineup-cards.mjs?v=28'
-import {bot,speech} from './lineup-ai.mjs?v=28'
+import {cards,getCard,baseId,stackSize,pancakeId,unwrap,places,pile,score,localScore,bonuses,seats,names,slots,edges,neighbors,isProtected,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical} from './lineup-cards.mjs?v=29'
+import {bot,speech} from './lineup-ai.mjs?v=29'
 export {cards,getCard,baseId,stackSize,pancakeId,unwrap,places,pile,score,localScore,bonuses,seats,names,slots,edges,neighbors,isProtected,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical,bot,speech}
 
 export const meta={
@@ -14,10 +14,10 @@ export const meta={
  'Score each occupied spot separately, in any order. Always read printed stars, never a teammate’s total. Ref’s Official Ruling doubles adjacent Jockey, Pickle and Skipper. Captain doubles the teammate directly above or below. Apply one double at most, even with several doublers.',
  'Start with printed stars and add every matching neighbor bonus. Adjacent means sharing an edge. Diagonals never count. Jockey gets 1 star per neighbor. Hiker gets 2 per neighbor with 0 or 1 printed star. A Chef stack counts as one neighbor with 2 printed stars. These bonuses stack. Double this subtotal last if Ref or Captain applies. Recount when the team changes.',
  'Play one Chef to start a Pancake Stack worth 2 stars. On a later turn, you may add one Chef to a stack instead of filling a spot. Even with FastPass, play only one Chef per turn. Each extra Chef adds 2 stars. Captain doubles the whole stack. A stack fills one spot and moves together. If stolen or discarded, all its Chefs go to the same destination as individual cards.',
- 'Doctor takes any discard, or draws one if there are none. Costco draws two extra cards. Disney lets you play one more Des immediately, including his power. An extra Disney cannot grant another play. DJ lets you rearrange your team, including empty spots. Finish when you’re happy with the layout.',
- 'Contractor privately sees one rival’s hand and takes a card. Dinner asks one rival for a specific Des by name. They give you one copy if they have it. Spreadsheet guesses every rival’s hand size. Reveal the counts together. For each correct guess, steal one Des from that rival’s team into your hand. Skip empty teams.',
+ 'Doctor takes any discard, or draws one if there are none. Costco draws two extra cards. Disney lets you play one more Des immediately, including his power. An extra Disney cannot grant another play. DJ lets you trade one teammate, even DJ himself, for an unprotected rival teammate. Exchange whole stacks. No play powers fire. Then rearrange your team, including empty spots, even if you skipped the trade or a Defender blocked it.',
+ 'Contractor privately sees one rival’s hand and takes a card. Dinner asks a rival with cards in hand for a specific Des by name. They give you one copy if they have it. Otherwise they choose another card to give you. Spreadsheet guesses every rival’s hand size. Reveal the counts together. For each correct guess, steal one Des from that rival’s team into your hand. Skip empty teams.',
  'Skipper discards a rival teammate. For Bartender, choose a rival teammate first, then choose his replacement from your hand. The rival may block after seeing the gift. If unblocked, discard the target and put the gift in his spot. Gifts score normally but never activate a play power. A gifted Disney grants no extra play. Pickle challenges a rival to Rock, Paper, Scissors. Ties replay. The first to two wins chooses one Des from the loser’s team to steal into hand.',
- 'Play Defender from hand to block an attack on your hand or team. Fill any empty spot. If full, replace any teammate except the target. Defender stays for 0 stars. While on a team, he protects adjacent teammates from rival targeting, even after a Rally or Audit. Defenders can always be targeted. This protection moves with him and ends when he leaves. It applies even if he joined as a normal play or a gift. Only a new Defender from hand can block another attack. Block before an inspection, after Dinner names a Des, before a Rally or when a team card is targeted. Each Audit target can block separately. Blocked gifts stay in hand. Skip a power with no legal target.',
+ 'Play Defender from hand to block an attack on your hand or team. Fill any empty spot. If full, replace any teammate except the target. Defender stays for 0 stars. While on a team, he protects adjacent teammates from rival targeting, even after a Rally or Audit. Defenders can always be targeted. This protection moves with him and ends when he leaves. It applies even if he joined as a normal play or a gift. Only a new Defender from hand can block another attack. Block before an inspection, after Dinner names a Des, before a Rally or when a team card is targeted. A DJ trade can be blocked after both teammates are chosen. Each Audit target can block separately. Blocked gifts stay in hand. Skip a power with no legal target.',
  'If you draw the last card, finish your turn normally, including play powers. Draw only as many cards as remain. Then go clockwise filling empty spots. Skip full teams. Play just one card into an empty spot. Scoring still applies, but skip stacking, play powers and regular draws. Only if a player needs a card to play, draw one, shuffling the discards into a new deck if needed. If both piles are empty, take a random card from the largest hand.'
  ],guide:cards
 }
@@ -93,17 +93,17 @@ export function* play(g){
   const idx=yield {i,type,title,hint,options,closing:g.closing,...extra}
   return options[idx]
  }
- function* block(i,j,c,slot=null,{gift,verb,request}={}){
+ function* block(i,j,c,slot=null,{gift,verb,request,from}={}){
   if(!hands[j].includes(5))return false
-  const id=rows[j][slot],goal=c===7?'inspect your hand and take a card':c===8?'challenge you to a Rally':c===9?'ask for '+name(request):verb.toLowerCase()+' '+name(id)+(c===11?' with '+name(gift):'')
+  const id=rows[j][slot],goal=c===1?'trade '+name(gift)+' for your '+name(id):c===7?'inspect your hand and take a card':c===8?'challenge you to a Rally':c===9?'ask for '+name(request):verb.toLowerCase()+' '+name(id)+(c===11?' with '+name(gift):'')
   const options=blockSpots(rows[j],slot).map(k=>{
    const old=rows[j][k]
    return {block:'place',slot:k,label:'Block here',desc:old==null?'Play Defender':'Replace '+name(old)+' with Defender'}
   })
   if(!options.length)return false
-  const desc=c===7?'Show your hand and give up one card.':c===8?'Play the Rally. Winner steals from the loser.':c===9?'Give up '+name(request)+' if you have it.':c===11?'Replace '+name(id)+' with '+name(gift)+'. No play power fires.':c===12?name(id)+' goes to '+owner(i)+' hand.':'Discard '+name(id)+'.'
+  const desc=c===1?'Trade '+name(id)+' for '+name(gift)+'. No play powers fire.':c===7?'Show your hand and give up one card.':c===8?'Play the Rally. Winner steals from the loser.':c===9?'Give '+name(request)+' if you have it. Otherwise choose another card to give.':c===11?'Replace '+name(id)+' with '+name(gift)+'. No play power fires.':c===12?name(id)+' goes to '+owner(i)+' hand.':'Discard '+name(id)+'.'
   options.push({block:'pass',label:'Let it through',desc})
-  const defense=yield* ask(j,'block',c===8?'Block the Rally?':slot==null?'Protect your hand?':'Defend '+name(id)+'?',names[i]+' wants to '+goal+'.',options,{c,j,slot,attacker:i,gift,request})
+  const defense=yield* ask(j,'block',c===8?'Block the Rally?':slot==null?'Protect your hand?':'Defend '+name(id)+'?',names[i]+' wants to '+goal+'.',options,{c,j,slot,attacker:i,gift,request,...(c===1?{trade:true,from}:{})})
   if(defense.block==='pass'){
    log(j,'let the attack through.')
    return false
@@ -115,12 +115,35 @@ export function* play(g){
   log(j,'blocked '+name(c)+' by playing Defender'+(old==null?'':', replacing '+name(old))+'.',5,-1,{blocked:c,slot:k,old,targetSlot:slot})
   return true
  }
- function* raid(i,c,rival){
-  const steal=c===8||c===12,replace=c===11,verb=steal?'Steal':replace?'Replace':'Remove'
+ function rivalTargets(i,rival){
   const targets=[]
   for(const j of seats)if(j!==i&&(rival==null||j===rival))rows[j].forEach((id,slot)=>{
    if(id!=null&&!isProtected(rows[j],slot))targets.push({id,slot,target:j,card:card(id),label:name(id),desc:names[j]})
   })
+  return targets
+ }
+ function* trade(i){
+  const targets=rivalTargets(i)
+  if(!targets.length)return
+  const options=rows[i].flatMap((id,slot)=>id==null?[]:[{id,slot,card:card(id),label:name(id)}])
+  options.push({pass:true,label:'Skip trade'})
+  // As with placement, a −1 response backs out before any cards move.
+  let out,pick
+  do{
+   out=yield* ask(i,'tradeOut','Remix · Trade','Choose a teammate to trade, or skip straight to rearranging.',options,{c:1})
+   if(out.pass)return
+   pick=yield* ask(i,'target','Trade '+name(out.id),'Choose an unprotected rival teammate. Both cards move without firing play powers.',targets,{c:1,gift:out.id,from:out.slot,trade:true})
+  }while(!pick)
+  const {id:gift,slot:from}=out
+  const {target:j,slot,id}=pick
+  if(yield* block(i,j,1,slot,{gift,from}))return
+  rows[i][from]=id
+  rows[j][slot]=gift
+  log(i,'traded '+name(gift)+' for '+owner(j)+' '+name(id)+'.',undefined,0,{trade:true,target:j,slot,from,gift,removed:id})
+ }
+ function* raid(i,c,rival){
+  const steal=c===8||c===12,replace=c===11,verb=steal?'Steal':replace?'Replace':'Remove'
+  const targets=rivalTargets(i,rival)
   if(!targets.length){log(i,'had no rival Des to target.');return}
   if(replace&&!hands[i].length){log(i,'had no card left to give.');return}
   const hint=steal?'Take the target into your hand for a later play.':replace?'Choose a rival Des to discard. Then select its replacement.':'Send the target to the discard pile.'
@@ -165,8 +188,8 @@ export function* play(g){
   yield* raid(winner,8,winner===i?j:i)
  }
  function* handPower(i,c){
-  const options=seats.filter(j=>j!==i&&(c!==7||hands[j].length)).map(target=>({target,label:names[target]}))
-  if(!options.length){log(i,'found no cards to inspect.');return}
+  const options=seats.filter(j=>j!==i&&(c===8||hands[j].length)).map(target=>({target,label:names[target]}))
+  if(!options.length){log(i,c===9?'found no rival with a card to give.':'found no cards to inspect.');return}
   const {target:j}=yield* ask(i,'rival',cards[c].power,c===7?'Choose a hand to inspect.':c===8?'Challenge a rival to a Rally.':'Ask a rival for a Des by name.',options,{c})
   if(c!==9&&(yield* block(i,j,c)))return
   if(c===8){yield* rally(i,j);return}
@@ -180,7 +203,14 @@ export function* play(g){
   const {id}=yield* ask(i,'request','Gluten-free Menu','Which Des should '+names[j]+' give you?',cards.map(x=>choice(x.id)),{c,j})
   if(yield* block(i,j,c,null,{request:id}))return
   const k=hands[j].indexOf(id)
-  if(k<0){log(i,'asked '+whom(j)+' for '+name(id)+' but came up empty.');return}
+  if(k<0){
+   const options=hands[j].map((id,hand)=>({...choice(id),hand,label:'Give '+name(id)}))
+   const offer=yield* ask(j,'offer','Gluten-free Menu','No '+name(id)+' in hand. Choose one card to give instead.',options,{c,j:i,request:id})
+   hands[i].push(hands[j].splice(offer.hand,1)[0])
+   log(j,'gave a card to '+whom(i)+'.',undefined,-1,{offer:true,hand:offer.hand})
+   log(i,'asked for '+name(id)+' and received '+name(offer.id)+' from '+whom(j)+'.',offer.id,1,{offer:true})
+   return
+  }
   hands[i].push(hands[j].splice(k,1)[0])
   log(j,'gave up one hand card.',undefined,-1)
   log(i,'asked for '+name(id)+' and took it from '+whom(j)+' into '+owner(i)+' hand.',id,1)
@@ -248,6 +278,7 @@ export function* play(g){
    }
   }
   if(c===1){
+   yield* trade(i)
    const placed=rows[i]
    const remix=yield* ask(i,'remix','Remix','Swap any two spots, then finish Remix.',arrangements(placed),{c})
    rows[i]=clone(remix.row)

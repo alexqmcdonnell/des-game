@@ -7,7 +7,7 @@ const colors=['#ad1633','#7822a9','#9b3921','#3d51af','#282b34','#006b62','#aa47
 const copies=[3,3,3,5,4,7,5,5,6,4,5,4,2,8,4,4]
 const data=[
  ['Doctor',1,'Resuscitate','Take any card from the Discard pile. If none available, draw 1 card.'],
- ['DJ',2,'Remix','Rearrange your team. Don’t take all night.'],
+ ['DJ',2,'Remix','You may trade 1 teammate for a rival’s. Then rearrange your team.'],
  ['Costco',1,'Buy in Bulk','Draw 2 cards.'],
  ['Disney',2,'FastPass','Play another Des.'],
  ['Ref',1,'Official Ruling','Double ★ for adjacent Pickle, Skipper, and Jockey. (Apply multiplication last.)'],
@@ -15,7 +15,7 @@ const data=[
  ['Jockey',0,'Photo Finish','+1★ per neighbor.'],
  ['Contractor',1,'Home Inspection','See a rival’s full hand. Take 1 card.'],
  ['Pickle',3,'Rally','Challenge a rival to rock, paper, scissors. Winner steals 1 card from loser’s team. Best 2 out of 3.'],
- ['Dinner',3,'Gluten-free Menu','Ask a rival for a specific Des from their hand. If they have it, you take it.'],
+ ['Dinner',3,'Gluten-free Menu','Ask a rival for a Des. They give you that Des if they have it. Otherwise, they choose a card to give you.'],
  ['Skipper',2,'Takeout','Send 1 rival card to Discard pile.'],
  ['Bartender',2,'On the House','Send 1 rival card to Discard. Replace it with a card from your hand.'],
  ['Spreadsheet',1,'Audit','Guess each rival’s hand size. For each correct guess, steal 1 Des from their team into your hand.'],
