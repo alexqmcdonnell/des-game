@@ -103,3 +103,11 @@
 @media(prefers-reduced-motion:reduce){
  .shelf .cover,.shelf .bonus{transition:none}
 }
+@media(min-width:941px){
+.shelf .games{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.shelf .games .cover img{aspect-ratio:1.65;object-position:center 32%}
+.shelf .cover:nth-child(5) img{object-position:center 58%}
+.shelf .cover>div{padding:15px 15px 18px}
+.shelf .cover>b{margin:0 15px 16px;margin-top:auto}
+.shelf .cover h3{font-size:20px}
+}

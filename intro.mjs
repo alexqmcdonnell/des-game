@@ -1,5 +1,9 @@
 // Per-game quick starts. The longer rules and card guides stay at the table.
 export const guides = {
+  lineup: ['Des Dream Team', 10, 'Have the most stars on your team after ten rounds.',
+    ['Place one Des', 'Choose a card from your hand and a spot on your team. Use his power. You can replace a teammate.'],
+    ['Connect teammates', 'Count each Des’s stars. Different names in the same group earn two more stars per shared edge.'],
+    ['Recruit for later', 'Get $3 each turn. Save it or buy one Des for your discard pile. You’ll draw him after a reshuffle.']],
   sevens: ['Three Sevens', 4, 'Make three different sets of three cards that add up to seven.',
     ['Build your team', 'Play one Des and use his power. A Food and a shared Trick are optional.'],
     ['Make a seven', 'Bank one trio per turn. Make 1 + 2 + 4, 1 + 3 + 3 and 2 + 2 + 3 once each.'],

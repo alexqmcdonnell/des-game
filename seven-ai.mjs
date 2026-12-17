@@ -231,7 +231,7 @@ export function talk(g,q,a,multi=false) {
         if(deficit(state.n,set)!==1)continue
         const remaining=state.n.slice()
         const last=set.find(v=>--remaining[v]<0)
-        return 'I’m one '+last+' away from '+set.join(' + ')+'.'
+        return 'I need a '+last+' to bank '+set.join(' + ')+'.'
       }
       return 'I’ll save the rest for next turn.'
     }
@@ -246,19 +246,19 @@ export function talk(g,q,a,multi=false) {
     if(ready&&!evaluate(row,missingSets).ready&&![8,10].includes(x))
       return 'That '+val(x)+' gives me a seven!'
     return [
-      'Maybe the discard pile has what I need.',
-      'Shuffle up. Nobody keeps their hand!',
+      'I can recover a missing number or draw two if the pile is empty.',
+      'A fresh deal could wipe out a hidden Defender.',
       row.includes(2)?'Another 2 for my team.':'I want that extra draw every turn.',
       'FastPass! Can I sneak in another play?',
-      'I’m looking for a pair to break up.',
+      'I want to remove a number before a rival can bank it.',
       'A little insurance against the next attack.',
       'Two cards. Let’s see which fits better.',
-      'I’m going shopping in a rival’s hand.',
-      'Time to risk a teammate for a steal.',
-      'Anyone got a gluten-free menu?',
+      'I’ll see their whole hand and take the card that fits my team.',
+      'A Rally could win me a missing number, but I could lose one too.',
+      'I get their Food cards or draw one if they have none.',
       'Let’s trade someone I can spare.',
       'I’ll give one away to draw two.',
-      'Let’s see if my count is right.'
+      'I get one draw for each hand size I predict correctly.'
     ][x]
   }
   if(type==='target'){

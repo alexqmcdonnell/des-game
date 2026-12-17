@@ -2,12 +2,13 @@
 
 [**Open the game shelf**](https://alexqmcdonnell.github.io/des-game/)
 
-Six card games and a bonus game share the same cast of Deses. Pick a game to start with three cards against Ruby, Miles and Vera. Read the short introduction and select **Start playing**. Each game has its own deck, so check **Rules** to see what a familiar face does this time.
+Eight four-player card games share the same cast of Deses. Pick a game to start with three cards against Ruby, Miles and Vera. Read the short introduction and select **Start playing**. Each game has its own deck, so check **Rules** to see what a familiar face does this time.
 
 ## Pick a game
 
 | Play online | What you're trying to do | Rules and bot results |
 | --- | --- | --- |
+| [Des Dream Team](https://alexqmcdonnell.github.io/des-game/?game=lineup) | Recruit cards into your own deck. Link different players of the same suit on a six-spot team, and break up rival combinations. | [Dream Team](lineup.md) · [Simulations](LINEUP-BALANCE.md) |
 | [Des Club Deal](https://alexqmcdonnell.github.io/des-game/?game=deal) | Complete three different clubs by pairing teammates. Collect rent, protect your pairs and raid a rival’s loose cards. | [Club Deal](deal.md) |
 | [Des Double Trouble](https://alexqmcdonnell.github.io/des-game/?game=match) | Empty your hand twice. Match a color or number on either pile, then decide whether to reverse a rally or end it. | [Double Trouble](match.md) |
 | [Des Double Dare](https://alexqmcdonnell.github.io/des-game/?game=flip) | Bank the most points over four heats. Flip for a bonus duo, or stop before a repeat role wipes out your run. | [Double Dare](flip.md) |
@@ -48,6 +49,7 @@ The browser loads JavaScript modules directly. No build step is required. GitHub
 Run any of these commands from the repository root with Node.js. The reports linked above describe the matchups, scoring and tradeoffs. The tests use seeded deals to compare bot policies and check rules. A strong result against these particular bots doesn’t predict how a person will play.
 
 ```sh
+node lineup-test.mjs
 node deal-test.mjs 5008
 node match-test.mjs 5000
 node flip-test.mjs 5000
@@ -59,9 +61,11 @@ node seven-test.mjs 12000
 
 In [After Hours](draft.md), watch whether players give up points to keep a useful card away from their neighbor. In [Three Sevens](SEVEN-BALANCE.md), the last seat won more often than the first. Try switching seats between games.
 
+Run `python3 bundle.py` to create one self-contained HTML file in the parent folder. All eight games run offline.
+
 ## Repository guide
 
-- [arcade.mjs](arcade.mjs) and [arcade.css](arcade.css) power the shelf and shared table. Each of the six game modules contains its deck, turn rules, bot decisions and player view.
+- [arcade.mjs](arcade.mjs) and [arcade.css](arcade.css) power the shelf and shared table. Each variant has its own rules, bot policies and player view. Dream Team separates [cards and scoring](lineup-cards.mjs) from its [bots](lineup-ai.mjs).
 - [intro.mjs](intro.mjs) shows the opening instructions. [reveal.mjs](reveal.mjs) shows played cards and their effects.
 - Three Sevens has a separate [table](table.mjs), [card list](roles.mjs), [rules engine](seven-engine.mjs) and [bot policies](seven-ai.mjs).
 - [Artwork](artwork/), [rendered faces](faces/) and [the print generator](faces.py) support physical prototyping. [Earlier Three Sevens proposals](design/sevens/) are retained for comparison.
