@@ -1,10 +1,17 @@
-import {cardSounds} from './sound.mjs?v=25'
+import {cardSounds} from './sound.mjs?v=30.2'
 let context,sounds
-import {cards} from './lineup-cards.mjs?v=29.1'
-import {dreamFace} from './dream-face.mjs?v=29'
+import {cards} from './lineup-cards.mjs?v=30.2'
+import {dreamFace,sword} from './dream-face.mjs?v=30.2'
 const byId=id=>document.getElementById(id)
 const deck=byId('deck'),reader=byId('reader')
-let current=0
+const toggle=byId('attacks')
+const attacks=cards.filter(c=>c.attack)
+let visible=cards,current=0
+toggle.querySelector('span').innerHTML=sword
+// The self-contained gallery can be opened from an arbitrary local folder.
+if(window.artURL)for(const a of document.querySelectorAll('header a')){
+ a.href=new URL(a.getAttribute('href'),'https://alexqmcdonnell.github.io/des-game/')
+}
 const slug=c=>c.name.slice(0,-4).toLowerCase()
 function linkCard(card){
  const url=new URL(location.href)
@@ -14,10 +21,10 @@ function linkCard(card){
 }
 function show(i){
  sounds?.stop()
- current=(i+cards.length)%cards.length
+ current=i
  const c=cards[current]
  byId('detail').innerHTML=dreamFace(c)
- byId('copies').textContent=c.count+(c.count===1?' copy':' copies')+' in the deck'
+ byId('copies').textContent=(visible.indexOf(c)+1)+' / '+visible.length+'  ·  '+c.count+(c.count===1?' copy':' copies')+' in the deck'
  reader.setAttribute('aria-label',c.name+' · '+c.condition)
  if(!reader.open)reader.showModal()
  linkCard(c)
@@ -36,12 +43,25 @@ for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>{
  for(const x of document.querySelectorAll('[data-mode]'))x.setAttribute('aria-pressed',String(b===x))
  deck.className=b.dataset.mode
 }
+toggle.onclick=()=>{
+ const filtering=visible===cards
+ visible=filtering?attacks:cards
+ toggle.setAttribute('aria-pressed',String(filtering))
+ for(const c of cards)deck.children[c.id].hidden=filtering&&!c.attack
+ deck.querySelector('.back').hidden=filtering
+ deck.setAttribute('aria-label',filtering?'Attack cards':'Full deck')
+ byId('total').textContent=visible.length+' Deses · '+visible.reduce((n,c)=>n+c.count,0)+' cards'
+}
+function step(delta){
+ const i=(visible.indexOf(cards[current])+delta+visible.length)%visible.length
+ show(visible[i].id)
+}
 byId('close').onclick=()=>reader.close()
-byId('prev').onclick=()=>show(current-1)
-byId('next').onclick=()=>show(current+1)
+byId('prev').onclick=()=>step(-1)
+byId('next').onclick=()=>step(1)
 reader.onclick=e=>{if(e.target===reader)reader.close()}
 reader.onkeydown=e=>{
- if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();show(current+(e.key==='ArrowRight'?1:-1))}
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();step(e.key==='ArrowRight'?1:-1)}
 }
 
 byId('listen').onclick=()=>{

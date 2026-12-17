@@ -37,7 +37,7 @@ export function updateTurn(state) {
   if (!mine) return
   const focus = {
     play: '.handarea', gift: '.handarea',
-    tradeOut: '.pitch', offer: '.handarea', place: '.pitch', block: '.pitch, .handarea', remix: '.pitch', finalSwap: '.pitch',
+    tradeOut: '.handarea', recoverTo: '.pitch, .options', offer: '.handarea', place: '.pitch', block: '.pitch, .handarea', remix: '.pitch', finalSwap: '.pitch',
     target: '.seat:has([data-pick])'
   }[phase] ?? '.options'
   for (const el of board.querySelectorAll(focus)) el.classList.add('turnFocus')

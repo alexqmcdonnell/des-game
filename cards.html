@@ -1,15 +1,51 @@
-<!doctype html><html lang="en"><head>
+<!doctype html>
+<html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102139">
 <title>Des of All Trades · Card gallery</title><link rel="icon" href="data:,">
-<link rel="stylesheet" href="table.css?v=23"><link rel="stylesheet" href="lineup.css?v=29.4"><link rel="stylesheet" href="deck.css?v=23">
+<link rel="stylesheet" href="table.css?v=30.2"><link rel="stylesheet" href="lineup.css?v=30.2"><link rel="stylesheet" href="deck.css?v=30.2">
 </head><body>
-<header><div><h1>Des of All Trades</h1><p>16 Deses · 72 cards · Tap a card to inspect</p></div>
-<div class="modes" role="group" aria-label="Card size">
-<a class="boxLink" href="type.html">Fonts</a><a class="boxLink" href="packaging.html">Boxes</a><button data-mode="cards" aria-pressed="true">Cards</button>
-<button data-mode="hand" aria-pressed="false">Hand</button>
-<button data-mode="public" aria-pressed="false">Board</button>
-</div></header>
+<header>
+  <div class="mast">
+    <a class="brand" href="./">
+      <svg viewBox="0 0 48 48" width="40" height="40" aria-hidden="true" fill="none" stroke-width="3">
+        <rect x="6" y="10" width="23" height="32" rx="3" transform="rotate(-17 17 26)" fill="#ffbc99" stroke="#ffbc99"/>
+        <g transform="rotate(9 30 23)"><rect x="17" y="5" width="25" height="36" rx="4" fill="#102139" stroke="#102139" stroke-width="7"/>
+        <rect x="17" y="5" width="25" height="36" rx="4" stroke="#fffbef"/>
+        <path d="M24 16h6q5 0 5 5v4q0 5-5 5h-6z" stroke="#fffbef" stroke-width="4"/></g>
+      </svg>
+      <span>Des <b>of All Trades</b></span>
+    </a>
+    <nav aria-label="Game"><a href="boxes.html">Boxes</a><a href="review.html">Review</a><a class="playLink" href="./">Play</a></nav>
+  </div>
+</header>
+<section class="catalog" aria-label="Browse the deck">
+  <div class="catalogTitle">
+    <h1>Card gallery</h1>
+    <span id="total" aria-live="polite">16 Deses · 72 cards</span>
+  </div>
+  <div class="tools">
+    <button id="attacks" aria-pressed="false" aria-controls="deck"><span aria-hidden="true"></span>Attacks only</button>
+    <p id="explain">The sword marks an attack. Play Defender from your hand into an empty spot to block it.</p>
+    <div class="modes" role="group" aria-label="Card size">
+      <button data-mode="cards" aria-pressed="true">Cards</button>
+      <button data-mode="hand" aria-pressed="false">Hand</button>
+      <button data-mode="public" aria-pressed="false">Board</button>
+    </div>
+  </div>
+</section>
 <main id="deck" aria-label="Full deck"></main>
-<dialog id="reader" aria-label="Card details"><div id="detail"></div>
-<div id="copies"></div><div class="controls"><button id="prev" aria-label="Previous card">←</button><button id="listen" aria-label="Play card sound">Listen</button><button id="close">Close</button><button id="next" aria-label="Next card">→</button></div></dialog>
-<script type="module" src="deck.mjs?v=29.1"></script></body></html>
+<dialog id="reader" aria-label="Card details">
+  <div id="detail"></div>
+  <div id="copies" aria-live="polite"></div>
+  <div class="controls">
+    <button id="prev" aria-label="Previous card">←</button>
+    <button id="listen" aria-label="Play card sound">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q3 4 0 8m3-11q6 7 0 14"/></svg>
+      Listen
+    </button>
+    <button id="close">Close</button>
+    <button id="next" aria-label="Next card">→</button>
+  </div>
+</dialog>
+<script type="module" src="deck.mjs?v=30.2"></script></body></html>

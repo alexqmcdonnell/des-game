@@ -28,9 +28,17 @@
 .fullArt .ability b{font:700 7cqw/1.2 Bitter,serif;letter-spacing:-.12cqw;color:white;padding-top:1.7cqw;
  display:flex;align-items:center;justify-content:center;gap:2cqw;white-space:nowrap}
 .fullArt .ability b svg{width:8cqw;height:8cqw;flex:none;stroke-width:2.25}
-.fullArt .ability span{display:grid;place-items:center;color:#fff;border-radius:inherit;
- font:400 6.0cqw/1.21 Bitter,serif;letter-spacing:0;text-wrap:balance;text-align:center;padding:1.6cqw 2.8cqw 3.4cqw}
-.fullArt .ability span>small{display:block;margin-top:1.5cqw;font:400 5.1cqw/1.22 Bitter,serif;color:#dceeff}
+.fullArt .ability span{display:block;align-self:center;color:#fff;border-radius:inherit;
+ font:400 5.6cqw/1.21 Bitter,serif;letter-spacing:0;text-wrap:balance;text-align:center;padding:1.6cqw 2.8cqw 3.4cqw}
+.fullArt .ability span>small{display:block;margin-top:1.5cqw;font:400 4.9cqw/1.22 Bitter,serif;color:#dceeff}
+.attackTerm,.attackRef{font:inherit;white-space:nowrap}
+.attackTerm{font-weight:700}
+:root{--attack:#ffbc99;--attack-ink:#102139}
+.fullArt .ability :is(.attackTerm,.attackRef){color:var(--attack);font-weight:700}
+:is(.tableGuide,.cue) :is(.attackTerm,.attackRef){background:var(--attack-ink);color:var(--attack);font-weight:700;padding:.06em .3em;border-radius:.25em}
+.attackTerm .attackSword,.attackRef .attackSword{display:inline-block;width:1.08em;height:1.08em;vertical-align:-.15em;margin-right:.12em}
+.fullArt .ability .attackTerm,.fullArt .ability .attackRef{position:static;display:inline;letter-spacing:inherit;text-shadow:inherit;background:none;padding:0}
+.fullArt .ability .attackTerm{font:700 1em/1.21 Bitter,serif}
 /* The shared suffix gives the longest role names a little extra room. */
 .fullArt .topline span{position:absolute;left:0}
 .fullArt:is(.art5,.art7,.art10,.art11,.art12,.art14) .topline span{font-size:9.4cqw}
@@ -49,7 +57,7 @@ body:has(.lineup) .spot strong{color:white}
    Keep all five sodas in frame by fitting the art to the inner border. */
 .fullArt.art11{background:#160d24}
 .fullArt.art11 .portrait{
- transform-origin:50% 0;transform:translateY(15cqw) scale(.93);
+ transform-origin:50% 0;transform:translateY(11.4cqw) scale(.923);
  mask-image:linear-gradient(transparent,#000 6.5cqw)
 }
 .fullArt.art9{background:#120c11}
@@ -216,3 +224,8 @@ body:has(.lineup) .spot strong{color:white}
 }
 
 @media(max-width:460px){.lineup .headline strong{max-width:41%;text-align:center;line-height:1.2}}
+.fullArt.art1 {background:#091436}
+.fullArt.art1 .portrait{transform:translateY(-1.5cqw) scale(.923);transform-origin:50% 0;mask-image:linear-gradient(#000 90%,transparent)}
+.fullArt.art6 .portrait{transform:translateY(-2.8cqw)}
+.fullArt:is(.art1,.art11) .ability{grid-template-rows:11.8cqw auto}
+.fullArt:is(.art1,.art11) .ability span{padding:1cqw 2.5cqw 2.6cqw}

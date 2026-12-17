@@ -4,9 +4,9 @@ Des is a man of many talents. But what is the most optimal combination of his sk
 
 DJ, diagnose, and defend your way to Des domination. Minutes to learn, a lifetime to optimize.
 
-[Play v29 · Unlimited hand](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=29) · [Six-card hand trial](https://alexqmcdonnell.github.io/des-game/?game=lineup&limit=6&ui=29) · 2–6 players · [Live card gallery](https://alexqmcdonnell.github.io/des-game/cards.html?ui=29) · [Print cards](design/lineup/cards.pdf) · [Scorepad](design/lineup/scorepad.pdf) · [Matchup guide](LINEUP-MATRIX.md)
+[Play v30 · Unlimited hand](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=30) · [Six-card hand trial](https://alexqmcdonnell.github.io/des-game/?game=lineup&limit=6&ui=30) · 2–6 players · [Live card gallery](https://alexqmcdonnell.github.io/des-game/cards.html?ui=30) · [Print cards](design/lineup/cards.pdf) · [Scorepad](design/lineup/scorepad.pdf) · [Matchup guide](LINEUP-MATRIX.md)
 
-**Des of All Trades** is the working title. [Compare the cover illustrations and 16 alternate names](https://alexqmcdonnell.github.io/des-game/packaging.html?ui=29).
+**Des of All Trades** is the working title. [Compare the cover illustrations and 16 alternate names](https://alexqmcdonnell.github.io/des-game/packaging.html?ui=30).
 
 ## Read aloud
 
@@ -60,7 +60,7 @@ There’s no automatic draw at the end of a turn. Disney’s FastPass draw is pa
 
 ### Six-card hand trial
 
-Compare [unlimited hands](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=29) with the [six-card trial](https://alexqmcdonnell.github.io/des-game/?game=lineup&limit=6&ui=29). Use the same deck, deal and turn order. The trial changes only what you keep between turns.
+Compare [unlimited hands](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=30) with the [six-card trial](https://alexqmcdonnell.github.io/des-game/?game=lineup&limit=6&ui=30). Use the same deck, deal and turn order. The trial changes only what you keep between turns.
 
 If the game continues after a regular turn, check hands after all powers resolve. Start with the active player and go clockwise. Anyone holding more than six chooses cards to discard face up, one at a time, until they have six. Discarding never triggers a power. A player who won a Rally on someone else’s turn may also have to discard.
 
@@ -119,42 +119,46 @@ One Ref can double several eligible Deses. Two Captains in the same column can e
 
 | Des | Copies | Stars | Power | What happens |
 | --- | ---: | ---: | --- | --- |
-| Doctor | 3 | 1 | Resuscitate | Take any one discard, even a teammate you just replaced, into hand. If the pile is empty, draw one. |
+| Doctor | 3 | 1 | Resuscitate | Add any card from the Discard pile to your hand or team. |
 | Costco | 3 | 1 | Buy in Bulk | Draw 2 cards. |
-| DJ | 3 | 2 | Remix | You may trade 1 teammate for a rival’s. Then rearrange your team. |
-| Disney | 5 | 2 | FastPass | Play another Des, then draw 1 card. Once per turn. |
+| DJ | 3 | 2 | Remix | Rearrange your team. 🗡️ **Attack** Swap 1 card in your hand for 1 Des on a rival’s team. |
+| Disney | 5 | 2 | FastPass | Play another Des, then draw 1 card. |
 
-**FastPass.** You may play one extra Des other than Defender from hand using normal placement rules, including stacking. Resolve his power and any blocks, then draw one card. If you skip the play or have no card to play, skip the draw. Playing a second Disney gives you just the first Disney’s draw and no third play.
+**Resuscitate.** Take one discard, even the teammate you just replaced. Choose your hand or an empty spot on your team. A direct placement scores normally without using the play power. A Chef placed this way starts alone. Defender protects adjacent teammates immediately. If there are no discards, Doctor gives you nothing.
 
-For example, with four cards in hand after your opening draw, play Disney and then Costco. You have two cards left. Draw two for Costco and one for FastPass to finish with five.
+**FastPass.** You may play another Des from hand using normal placement rules. Resolve the extra play completely before drawing one. If the extra Des is Disney, you may play another, and so on. Each Disney draws one after his extra play resolves. If you stop or have no playable card, skip only that Disney’s draw.
 
-**Remix.** Choose any teammate, even DJ himself, and one unprotected rival teammate. Name both before moving either card. If the rival doesn’t block, exchange the two spots. Trade stacks intact. Neither teammate triggers a play power. Whether you trade, skip or get blocked, you may then swap any two spots on your own team, including empty ones, as often as you like.
+For example, start with four cards after your opening draw. Play Disney, Disney and Costco. You have one card left. Draw two for Costco, then one for the second Disney and one for the first. You finish with five.
 
-## Attacks and defense
+**Remix.** Rearrange your team first. Swap any two spots, including empty ones, as often as you like. Then you may give a card from your hand to a rival and take one unprotected teammate from their team into your hand. Take an entire Chef stack and separate the cards in hand. Put your offered card in the vacated spot on the rival’s team. Neither transfer triggers a play power. A block cancels only the trade.
+
+## Attacks, Audit and defense
+
+**A sword marks an Attack.** DJ, Contractor, Pickle, Dinner, Skipper and Bartender can be blocked. Spreadsheet’s Audit ignores both kinds of defense.
 
 | Des | Copies | Stars | Power | What happens |
 | --- | ---: | ---: | --- | --- |
-| Contractor | 5 | 1 | Home Inspection | Look privately at one rival’s entire hand and take one card into yours. |
-| Dinner | 4 | 3 | Gluten-free Menu | Ask a rival for a Des. They give you that Des if they have it. Otherwise, they choose a card to give you. |
-| Skipper | 5 | 2 | Takeout | Discard one Des from a rival’s team. |
-| Bartender | 4 | 2 | On the House | Choose a rival teammate to discard, then choose a replacement from your hand. If unblocked, discard the target, then place the gift in that spot. The gift scores normally without using its power. |
-| Pickle | 6 | 3 | Rally | Challenge a rival to rock, paper, scissors. The winner chooses one Des from the loser’s team to take into hand. |
-| Spreadsheet | 2 | 1 | Audit | Guess each rival’s hand size. For each correct guess, steal 1 Des from their team into your hand. |
-| Defender | 7 | 0 | Maximum Security | When attacked, play into an empty spot to block. Adjacent teammates are now protected. |
+| Contractor | 5 | 1 | Home Inspection | 🗡️ **Attack** See a rival’s full hand. Take any 1 card. |
+| Dinner | 4 | 3 | Gluten-free Menu | 🗡️ **Attack** Ask a rival for a Des by name. If they have it, take it. If not, they give you a card of their choice. |
+| Skipper | 5 | 2 | Takeout | 🗡️ **Attack** Discard 1 Des from a rival’s team. |
+| Bartender | 4 | 2 | On the House | 🗡️ **Attack** Send 1 rival card to Discard. Replace it with a card from your hand. |
+| Pickle | 6 | 3 | Rally | 🗡️ **Attack** Challenge a rival to rock paper scissors. Winner takes 1 card from loser’s team and adds to their hand. |
+| Spreadsheet | 2 | 1 | Audit | Guess each rival’s hand size. For each hit, take 1 Des from their team into your hand. (Cannot be blocked.) |
+| Defender | 7 | 0 | Maximum Security | When attacked, play into an empty slot to block. Adjacent teammates are safe from attacks. |
 
 **Dinner.** Ask someone with at least one card in hand. Name the Des you want. Unless they block, you get one card even if you guessed wrong.
 
 **Rally.** The challenged rival may block before the first throw. If they accept, choose secretly and reveal together. Rock beats scissors, scissors beat paper and paper beats rock. Replay ties. The first player to win twice chooses the target. Neither player can block after the Rally starts. If the loser has no teammates, nobody takes a card.
 
-**Audit.** Guess each rival’s hand size before anyone reveals a count. Reveal all counts together, keeping the cards themselves hidden. Check each guess against those counts, in order. For each correct guess, choose one Des from that rival’s team to take into your hand. Skip empty teams and incorrect guesses. Each targeted rival with an empty spot may play Defender independently. Guesses earn no stars.
+**Audit.** Guess each rival’s hand size before anyone reveals a count. Reveal all counts together, keeping the cards themselves hidden. Check each guess against those counts, in order. For each correct guess, choose one Des from that rival’s team to take into your hand. Skip empty teams and incorrect guesses. You may take even a protected teammate. Nobody can block Audit. Guesses earn no stars.
 
-For example, guess Ruby has three cards, Miles four and Vera two. They reveal **3, 5 and 2**. You can target Ruby’s Jockey and Vera’s Captain. Miles keeps his whole team. If Vera fills an empty spot to block and Ruby doesn’t, you take only Jockey. Vera’s hand size changed when she played Defender, but the original counts still stand.
+For example, guess Ruby has three cards, Miles four and Vera two. They reveal **3, 5 and 2**. You can take Ruby’s Jockey and Vera’s Captain even if both sit beside Defenders. Miles keeps his whole team.
 
 ### Defender handles home security
 
-**Reaction only.** During regular play, keep Defender in hand to block an attack. You can’t play him as your regular Des, use him for FastPass or bring him in from hand during Final swap. Bartender can still give him away and DJ can still trade him between teams.
+**Reaction only.** During regular play, keep Defender in hand to block an attack. You can’t play him as your regular Des, use him for FastPass or bring him in from hand during Final swap. Bartender can still give him away and DJ can send him to a rival’s team. Doctor can place him directly from the discard pile into a gap.
 
-**On your team.** He protects teammates directly above, below, left and right. Rivals cannot choose those teammates for DJ’s trade, Skipper, Bartender, a Rally theft or an Audit theft. Defenders themselves are always legal targets, even beside each other. Protection follows the layout whenever cards move.
+**On your team.** He protects teammates directly above, below, left and right. Rivals cannot choose those teammates for DJ’s trade, Skipper, Bartender or a Rally theft. Defenders themselves are always legal targets, even beside each other. Protection follows the layout whenever cards move.
 
 For example, place Defender between Jockey and another Defender. The middle Defender protects Jockey and the teammate immediately below him, but not the other Defender or either diagonal. If a rival removes the middle Defender, Jockey loses that protection.
 
@@ -164,11 +168,10 @@ For example, place Defender between Jockey and another Defender. The middle Defe
 | --- | --- |
 | Contractor | Before showing your hand. |
 | Dinner | After the request, before saying whether you have the card. A block means you give nothing. |
-| DJ | After both teammates are named, before they move. Block the trade only. |
+| DJ | After the rearrangement, before the trade. Block the trade only. |
 | Pickle | When challenged, before the first throw. A block cancels the entire Rally. |
 | Skipper | After the attacker names your teammate. |
 | Bartender | After the attacker chooses your teammate and shows the replacement, before either card moves. |
-| Spreadsheet | After a correct guess about your hand, when the attacker names your teammate. Everyone reveals their count before any block. |
 
 The attack on you stops. Defender stays with zero printed stars. He still counts as a neighbor for Jockey and Hiker. You get no extra play or draw for blocking. Teammates get protection immediately. Only a fresh Defender from hand can block a new attack.
 
@@ -182,12 +185,12 @@ Otherwise discard the target and place the gift in the same spot. The rival take
 - **Defender** scores zero printed stars and protects adjacent non-Defenders as soon as he arrives. **Ref** still doubles eligible neighbors.
 - **Doctor** cannot recover the displaced card. **Disney** gives no extra play or draw. A second **Bartender** cannot send another gift.
 
-**Taking a Des into hand** through Doctor, Rally, Audit, Dinner or Contractor never activates him. If you later play him on your team during a regular turn, use his play power normally. DJ can move teammates without triggering their play powers.
+**Taking a Des into hand** through Doctor, DJ, Rally, Audit, Dinner or Contractor never activates him. If you later play him on your team during a regular turn, use his play power normally. DJ can move teammates without triggering their play powers.
 
 ## Trying the digital table
 
-The [v29 gallery](https://alexqmcdonnell.github.io/des-game/cards.html?ui=29) shows all 16 Deses at card, hand and board sizes. Tap a card to read its power and copy count. Bungee sets names and star values. Bitter Bold identifies each power, with regular Bitter for its instructions. It also works as a reference during a physical game.
+The [v30 gallery](https://alexqmcdonnell.github.io/des-game/cards.html?ui=30) shows all 16 Deses at card, hand and board sizes. Tap a card to read its power and copy count. Bungee sets names and star values. Bitter Bold identifies each power, with regular Bitter for its instructions. It also works as a reference during a physical game.
 
-In [the game](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=29), tap a card and a highlighted spot or drag the card there. Choose your move from the visible cards, just as you would at the table. Physical scoring hides totals until the end. Switch to live scoring to see score changes after you commit and tap a team score to check the arithmetic. Follow card movements and listen for play and draw cues, or mute them with **Sound**.
+In [the game](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=30), tap a card and a highlighted spot or drag the card there. Choose your move from the visible cards, just as you would at the table. Physical scoring hides totals until the end. Switch to live scoring to see score changes after you commit and tap a team score to check the arithmetic. Follow card movements and listen for play and draw cues, or mute them with **Sound**.
 
 When your team is full, **Pass** keeps it intact. If you hold only Defenders, pass even with open spots. **Skip extra play** declines FastPass, even if you have an empty spot. Neither choice gives another draw.

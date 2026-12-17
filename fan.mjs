@@ -1,4 +1,4 @@
-import {dreamFace,dreamArt} from './dream-face.mjs?v=29'
+import {dreamFace,dreamArt} from './dream-face.mjs?v=30.2'
 
 // The fan holds physical copies. Recovery options identify a role, while
 // inspection options identify an exact hand index. Keep those indices intact.
@@ -9,7 +9,7 @@ export function browseCards({p,trash,cards,who,modal,open,sound,initial=0,rememb
  const n=entries.length
  if(!n)return open('Discard pile','<p>No discards yet.</p>')
  const title=fromPile?'Discard pile':ask?'Ask '+who(p.j)+' for a Des':who(p.j)+'’s hand'
- const hint=!p?'Most recent discard first':ask?'Choose a name. You get the card only if they have it.':p.type==='inspect'?'Home Inspection · Take one into your hand':'Resuscitate · Take one into your hand'
+ const hint=!p?'Most recent discard first':ask?'Choose a name. If they don’t have it, they choose what to give you.':p.type==='inspect'?'Home Inspection · Take one into your hand':'Resuscitate · Choose one discard to recover'
  const arrow='<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>'
  open(title,`<div class="fanHint">${hint}</div>
   <div class="cardFan" role="group" aria-label="${title}">

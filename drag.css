@@ -8,25 +8,39 @@
 }
 .lineup.draggingCard,.lineup.draggingCard *{cursor:grabbing;user-select:none;-webkit-user-select:none}
 .lineup.draggingCard .playing.dragOrigin{opacity:.32;transform:none}
-.lineup.draggingCard .formation .position.dragTarget{
- border-radius:7%;box-shadow:0 0 0 3px #fff,0 0 0 7px #008269;
- z-index:6
+/* During a drag there is one active landing spot. The outlined face follows
+   a lifted card, while the label stays fixed on the table. */
+.lineup.draggingCard .pitch .formation .position.dragTarget{
+ position:relative;z-index:6;border-radius:7%;
+ box-shadow:0 0 0 3px #ffda69,0 0 0 5px #0d2139,0 4px 14px #0006
 }
-.lineup.draggingCard .position.dragTarget .vacant{
- background:#006b58;color:white;box-shadow:none
+.lineup.draggingCard .pitch .formation .position.dragTarget button{outline:0}
+.lineup.draggingCard .pitch .position.dragTarget::after{
+ content:attr(data-drop);position:absolute;bottom:100%;left:50%;
+ translate:-50% -1px;pointer-events:none;border-radius:6px 6px 0 0;
+ padding:3px 7px;background:#ffda69;color:#0b213b;
+ font:700 12px/1.1 system-ui,sans-serif;box-shadow:0 -2px 6px #0c1c3538
 }
-.lineup.draggingCard .position.dragTarget>span{background:#005c4f;box-shadow:0 0 0 2px white}
-.desDragGhost{
+.lineup.draggingCard .pitch .position.dragTarget:has(.playing)::after{
+ bottom:auto;top:100%;translate:-50% 0;border-radius:0 0 6px 6px
+}
+.desDragGhost,.returningCard{
  position:fixed;top:0;left:0;pointer-events:none;z-index:1100;
  container-type:inline-size;aspect-ratio:5/7;will-change:transform;
- filter:drop-shadow(0 8px 7px #112c425c)
+ transform-origin:0 0;filter:drop-shadow(0 9px 7px #0c20386b)
 }
-.desDragGhost .fullArt{
- transform:translate(-50%,-72%) rotate(-4deg);transform-origin:50% 72%;
- pointer-events:none
-}
-.desDragGhost.touch .fullArt{transform:translate(-50%,-104%) rotate(-4deg)}
-.desDragGhost.overSlot .fullArt{transform:translate(-50%,-107%) rotate(-3deg);opacity:.9}
+.desDragGhost.overSlot{filter:drop-shadow(0 2px 2px #0c20385c)}
 @media(prefers-reduced-motion:no-preference){
- .desDragGhost .fullArt{transition:transform .11s ease-out,opacity .11s}
+ .lineup:not(.draggingCard) .formation .position.available button{
+  transition:scale 115ms ease-out,box-shadow 115ms ease-out
+ }
+ .lineup:not(.draggingCard) .formation .position.available button:active{scale:.96}
+}
+@media(hover:hover){
+ .lineup:not(.draggingCard) .formation .position.available:hover button{
+  outline:3px solid #ffda69;box-shadow:0 4px 9px #0b213b50
+ }
+}
+.lineup .formation .position.available button:focus-visible{
+ outline:3px solid #ffda69;outline-offset:1px;box-shadow:0 0 0 5px #102139
 }

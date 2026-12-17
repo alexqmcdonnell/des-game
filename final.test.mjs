@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {finalTable} from './final.mjs'
-import {getCard,pancakeId,score} from './lineup-cards.mjs?v=29'
+import {getCard,pancakeId,score} from './lineup-cards.mjs?v=30'
 
 test('final standings distinguish hand changes, swaps and keeping the team',()=>{
  const slots=[4,8,0,1,3,9].map(getCard) // Ref doubles Pickle.
@@ -17,4 +17,18 @@ test('final standings distinguish hand changes, swaps and keeping the team',()=>
  assert.equal(change({swap:[0,5]}),'+3 ★')
  assert.equal(change({old:0,slot:0,hand:0}),'Kept')
  assert.deepEqual(slots.map(c=>c.id),[4,8,0,1,3,9])
+})
+
+test('a tie keeps both trophies and features the highest local score with exact math',t=>{
+ globalThis.window={}
+ t.after(()=>{delete globalThis.window})
+ const slots=[4,6,15,8,14,pancakeId(3)].map(getCard)
+ const player={slots,bonuses:[0,6,2,3,0,4]}
+ const v={players:[player,player],winners:[0,1],log:[]}
+ const html=finalTable(v,i=>i?'Ruby':'You',()=>'',row=>score(row.map(c=>c.id)))
+ assert.equal(html.match(/class="finalCup"/g).length,2)
+ assert.equal(html.match(/class="finalRank">1</g).length,2)
+ assert.match(html,/Your top scorer/)
+ assert.match(html,/Jockey Des/)
+ assert.match(html,/\(0 \+ 3\) × 2 = 6 ★/)
 })

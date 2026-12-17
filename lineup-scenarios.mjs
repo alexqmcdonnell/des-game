@@ -1,8 +1,8 @@
 // Run with node --test lineup-scenarios.mjs. No bots or UI needed.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {create,play,view} from './lineup.mjs?v=29'
-import {cards,pancakeId,unwrap,score,localScore,bonuses,blockSpots,positions,legalSpots,around,layout,isProtected} from './lineup-cards.mjs?v=29'
+import {create,play,view} from './lineup.mjs?v=30'
+import {cards,pancakeId,unwrap,score,localScore,bonuses,blockSpots,positions,legalSpots,around,layout,isProtected} from './lineup-cards.mjs?v=30'
 
 const [doctor,dj,costco,disney,ref,defender,jockey,contractor,pickle,dinner,skipper,bartender,sheet,chef,captain,hiker]=cards.map(c=>c.id)
 const blank=()=>Array(6).fill(null)
@@ -211,16 +211,44 @@ test('Doctor on a full team skips the opening draw but can recover a deep discar
   const s=setup([doctor,dj],{trash:[jockey,sheet],team:[captain,costco,hiker,dinner,contractor,chef]})
   s.place()
   s.pick('recover',o=>o.id===id)
+  assert.equal(s.q.options.length,1)
+  s.pick('recoverTo',o=>o.hand===true&&o.id===id)
   s.next()
   assert.deepEqual(s.g.hands[0],[dj,id])
   assert.deepEqual(s.g.trash,[jockey,sheet,captain].filter(x=>x!==id))
  }
 })
 
-test('Doctor with no discards draws once more and keeps the surplus',()=>{
+test('Doctor does not draw when the discard pile is empty',()=>{
  const s=setup([doctor,dj,jockey],{draws:[sheet,hiker]})
  s.place();s.next()
- assert.deepEqual(s.g.hands[0],[dj,jockey,sheet,hiker])
+ assert.deepEqual(s.g.hands[0],[dj,jockey,sheet])
+ assert.equal(s.g.hands[1].at(-1),hiker)
+})
+
+test('Doctor can recover directly to any vacancy without triggering powers or stacking',()=>{
+ for(const id of [chef,disney,costco,dj,doctor,defender]){
+  const s=setup([doctor],{team:[pancakeId(2),null,jockey],trash:[ref,id],rival:[skipper],other:[hiker]})
+  s.place(1)
+  s.pick('recover',o=>o.id===id)
+  assert.deepEqual(s.q.options.map(o=>o.hand?'hand':o.slot).sort(),[3,4,5,'hand'])
+  s.pick('recoverTo',o=>o.slot===3&&o.id===id)
+  s.next()
+  assert.deepEqual(s.g.rows[0].slice(),pad([pancakeId(2),doctor,jockey,id]))
+  assert.deepEqual(s.g.hands[0],[hiker])
+  assert.deepEqual(s.g.trash,[ref])
+  assert.equal(s.g.hands[1].at(-1),chef)
+ }
+})
+
+test('Doctor can put a discard in hand even while a team has vacancies',()=>{
+ const s=setup([doctor],{trash:[disney]})
+ s.place()
+ s.pick('recover')
+ s.pick('recoverTo',o=>o.hand)
+ s.next()
+ assert.deepEqual(s.g.rows[0].slice(),pad([doctor]))
+ assert.deepEqual(s.g.hands[0],[hiker,disney])
 })
 
 test('Costco draws two extra after the normal turn draw',()=>{
@@ -395,7 +423,7 @@ test('pitch board with the revised Jockey scores 18, then 10 after Costco replac
  assert.deepEqual(bonuses(s.g.rows[0]),[0,0,0,0,3,0])
 })
 
-test('Disney grants an optional second play, with power, but never a third',()=>{
+test('skipping a nested FastPass still draws for the completed extra Disney',()=>{
  for(const extra of [disney,costco,null]){
   const s=setup([disney,extra??costco,dinner],{draws:[hiker,chef,skipper,ref,pickle]})
   s.place()
@@ -405,6 +433,11 @@ test('Disney grants an optional second play, with power, but never a third',()=>
    s.pick('play',o=>o.id===extra)
    assert(!s.q.options.some(o=>o.slot===0))
    s.pick('place',o=>o.point===100)
+   if(extra===disney){
+    assert(s.q.extra)
+    assert.deepEqual(s.g.hands[0],[dinner,hiker])
+    s.pick('play',o=>o.pass)
+   }
   }
   s.next()
   assert.equal(s.g.rows[0][3],extra)
@@ -412,6 +445,20 @@ test('Disney grants an optional second play, with power, but never a third',()=>
   assert.deepEqual(s.g.hands[0],expected)
   assert.deepEqual(s.g.log.filter(e=>e.i===0&&e.delta>0).map(e=>e.delta),extra===null?[1]:extra===costco?[1,2,1]:[1,1])
  }
+})
+
+test('FastPass chains from hand, fully resolves Costco, then draws once per extra play',()=>{
+ const s=setup([disney,disney,disney,costco],{draws:[hiker,ref,dj,skipper,doctor,pickle,chef]})
+ for(let k=0;k<3;k++){
+  s.place(k)
+  assert(s.q.extra)
+  assert.equal(s.g.deck.at(-1),ref)
+ }
+ s.place(3)
+ s.next()
+ assert.deepEqual(s.g.hands[0],[hiker,ref,dj,skipper,doctor,pickle])
+ assert.deepEqual(s.g.log.filter(e=>e.i===0&&e.delta>0).map(e=>e.delta),[1,1,1,2,1])
+ assert.equal(s.g.hands[1].at(-1),chef)
 })
 
 test('Contractor sees all cards only after Defender declines, and takes one privately',()=>{
@@ -524,7 +571,7 @@ test('a complete Audit miss reveals counts without targeting anyone or spending 
  assert.deepEqual(s.g.rows[1],pad([jockey]))
 })
 
-test('six-player Audit skips misses between hits and resolves each block independently',()=>{
+test('six-player Audit skips misses and ignores Defenders in hand',()=>{
  const g=create(()=>.01,5,6)
  const take=id=>{
   const k=g.deck.indexOf(id)
@@ -554,17 +601,13 @@ test('six-player Audit skips misses between hits and resolves each block indepen
   assert.equal(q.type,'target')
   assert.deepEqual(q.options.map(o=>o.target),[j])
   q=it.next(0).value
-  if(j===4)continue
-  assert.equal(q.type,'block')
-  assert.equal(q.i,j)
-  q=it.next(q.options.findIndex(o=>j===0?o.slot===0:o.block==='pass')).value
  }
  assert.equal(q.type,'play')
  assert.equal(q.i,0)
- assert.deepEqual(g.rows.slice(0,5).map(row=>row[2]),[costco,jockey,null,skipper,null])
- assert.equal(g.rows[0][0],defender)
+ assert.deepEqual(g.rows.slice(0,5).map(row=>row[2]),[null,jockey,null,skipper,null])
+ for(const i of [0,2])assert(g.hands[i].includes(defender))
  assert.deepEqual(audit.actual,[4,3,4,3,3])
- assert.deepEqual(g.hands[5],[...hand,draw,disney,dj])
+ assert.deepEqual(g.hands[5],[...hand,draw,costco,disney,dj])
  intact(g)
 })
 
@@ -649,26 +692,22 @@ for(const c of [contractor,dinner,pickle])for(const full of [false,true]){
  })
 }
 
-test('a successful Audit allows independent blocks, then continues to each remaining target',()=>{
- const s=setup([sheet],{rival:[jockey],other:[defender,doctor]})
- for(const i of [2,3]){
-  s.g.rows[i][2]=s.g.deck.splice(s.g.deck.indexOf(costco),1)[0]
-  s.g.hands[i].push(s.g.deck.splice(s.g.deck.indexOf(defender),1)[0])
- }
+test('Audit bypasses both Defender in hand and passive protection on a whole stack',()=>{
+ const s=setup([sheet],{rival:[defender,pancakeId(3)],other:[defender,doctor]})
  s.place()
- for(const n of [2,4,4])s.pick('guess',o=>o.n===n)
- for(const j of [1,2,3]){
-  assert.equal(s.q.j,j)
-  s.pick('target',o=>o.target===j)
-  assert.equal(s.q.i,j)
-  s.pick('block',o=>j===2?o.block==='pass':o.slot===5)
- }
+ for(const n of [2,3,3])s.pick('guess',o=>o.n===n)
+ assert(isProtected(s.g.rows[1],1))
+ assert.deepEqual(s.q.options.map(o=>o.slot),[0,1])
+ s.pick('target',o=>o.slot===1)
  s.next()
- assert.deepEqual(s.g.hands[0],[hiker,costco])
- assert.equal(s.g.rows[1][0],jockey)
- assert.equal(s.g.rows[2][2],null)
- assert.equal(s.g.rows[3][2],costco)
- assert.equal(s.g.log.filter(e=>e.blocked===sheet).length,2)
+ assert.deepEqual(s.g.hands[0],[hiker,chef,chef,chef])
+ assert.deepEqual(s.g.rows[1].slice(),pad([defender]))
+ assert.deepEqual(s.g.hands[1],[defender,doctor,chef])
+ assert(!s.g.log.some(e=>e.blocked===sheet))
+})
+
+test('only the six blockable powers are marked as attacks',()=>{
+ assert.deepEqual(cards.filter(c=>c.attack).map(c=>c.id),[dj,contractor,pickle,dinner,skipper,bartender])
 })
 
 function rally(s,winner){
@@ -755,14 +794,13 @@ test('accepting the Rally spends the only block opportunity, even with Defenders
  }
 })
 
-for(const c of [skipper,bartender,sheet]){
+for(const c of [skipper,bartender]){
  for(const action of ['pass','fill','no vacancy']){
   test(cards[c].name+' · Defender '+action,()=>{
    const through=action!=='fill',full=action==='no vacancy'
    const rival=full?[ref,jockey,dj,hiker,doctor,dinner]:[ref,jockey]
    const s=setup([c,costco],{rival,other:[defender,doctor]})
    s.place()
-   if(c===sheet)for(const n of [2,3,3])s.pick('guess',o=>o.n===n)
    s.pick('target',o=>o.target===1&&o.slot===1)
    if(c===bartender)s.pick('gift',o=>o.id===costco)
    assert.equal(s.q.i,1)
@@ -772,14 +810,12 @@ for(const c of [skipper,bartender,sheet]){
     s.pick('block',o=>through?o.block==='pass':o.block==='place'&&o.slot===4)
    }
    s.next()
-   const steal=c===sheet
    assert.equal(s.g.rows[1][1],through?(c===bartender?costco:null):jockey)
    assert.equal(s.g.rows[1][4],full?doctor:through?null:defender)
    const delivered=through&&c===bartender
    assert.deepEqual(s.g.hands[1],full&&c===bartender?[defender,doctor]:through?[defender,doctor,chef]:[doctor,chef])
-   assert.deepEqual(s.g.trash,through?(steal?[]:[jockey]):[])
-   assert.deepEqual(s.g.hands[0],delivered?[hiker]:
-    through&&steal?[costco,hiker,jockey]:[costco,hiker])
+   assert.deepEqual(s.g.trash,through?[jockey]:[])
+   assert.deepEqual(s.g.hands[0],delivered?[hiker]:[costco,hiker])
    const blocks=s.g.log.filter(e=>e.blocked!=null)
    assert.equal(blocks.length,+!through)
    if(!through){
@@ -1001,6 +1037,7 @@ test('Disney on the last open spot may still replace a teammate before scoring',
  s.pick('place',o=>o.slot===4)
  assert.deepEqual(s.g.hands[0],[hiker])
  s.pick('recover',o=>o.id===costco)
+ s.pick('recoverTo',o=>o.hand)
  assert.deepEqual(s.g.hands[0],[hiker,costco,chef])
  keepTeams(s,0)
  assert.deepEqual(s.g.hands[0],[hiker,costco,chef])
@@ -1620,11 +1657,10 @@ test('Defender protects only occupied non-Defenders that share an edge',()=>{
  }
 })
 
-for(const c of [skipper,bartender,sheet,pickle]){
+for(const c of [skipper,bartender,pickle]){
  test(cards[c].name+' cannot target a protected stack, but either of two adjacent Defenders is legal',()=>{
   const s=setup([c,costco],{rival:[defender,defender,pancakeId(3),jockey,dj,hiker]})
   s.place()
-  if(c===sheet)for(let j=0;j<3;j++)s.pick('guess',o=>o.n===3)
   if(c===pickle)rally(s,0)
   assert.equal(s.q.type,'target')
   assert.deepEqual(s.q.options.map(o=>o.slot).sort(),[0,1,5])
@@ -1698,77 +1734,73 @@ test('the entire Chef supply stacks to 16 stars, or 32 under Captain',()=>{
 })
 
 
-test('DJ can pass on a trade then Remix normally',()=>{
+test('DJ can Remix and then skip the optional hand trade',()=>{
  const s=setup([dj],{team:[doctor],rival:[jockey]})
  s.place(1)
+ s.pick('remix',o=>o.row[5]===dj&&o.row[1]===doctor)
  assert(s.q.options.at(-1).pass)
  s.pick('tradeOut',o=>o.pass)
- s.pick('remix',o=>o.row[5]===dj&&o.row[1]===doctor)
  s.next()
  assert.deepEqual(s.g.rows[1].slice(),pad([jockey]))
  assert(!s.g.log.some(e=>e.trade))
 })
 
-test('DJ can offer a protected teammate, but cannot trade for a shielded rival',()=>{
- const s=setup([dj],{team:[defender,disney],rival:[defender,doctor,costco],other:[pickle]})
+test('DJ trades only from hand for an unprotected rival without triggering either power',()=>{
+ const s=setup([dj,disney],{team:[defender,ref],rival:[defender,doctor,costco],other:[pickle]})
  s.place(2)
- assert.deepEqual(s.q.options.map(o=>o.slot),[0,1,2,undefined])
- s.pick('tradeOut',o=>o.slot===1)
- assert.deepEqual([s.q.trade,s.q.gift,s.q.from],[true,disney,1])
+ s.pick('remix',o=>o.pass)
+ assert.deepEqual(s.q.options.map(o=>o.hand),[0,1,undefined])
+ s.pick('tradeOut',o=>o.hand===0)
+ assert.deepEqual([s.q.trade,s.q.gift,s.q.hand],[true,disney,0])
  assert.deepEqual(s.q.options.map(o=>o.slot),[0,2])
  s.pick('target',o=>o.slot===2)
- assert.equal(s.q.type,'remix')
- assert.deepEqual(s.g.rows[1].slice(),pad([defender,doctor,disney]))
- assert.deepEqual(s.g.rows[0].slice(),pad([defender,costco,dj]))
- s.pick('remix',o=>o.pass)
  s.next()
- assert.deepEqual(s.g.hands[0],[hiker])
+ assert.deepEqual(s.g.rows[1].slice(),pad([defender,doctor,disney]))
+ assert.deepEqual(s.g.rows[0].slice(),pad([defender,ref,dj]))
+ assert.deepEqual(s.g.hands[0],[costco,hiker])
  assert.deepEqual(s.g.hands[1],[pickle,chef])
  assert.deepEqual(s.g.trash,[])
 })
 
-test('trading away DJ for a DJ still gives exactly one Remix to the acting player',()=>{
- const s=setup([dj],{rival:[dj],other:[hiker]})
+test('DJ with an empty hand can still Remix but has no trade',()=>{
+ const s=setup([],{draws:[dj,hiker],rival:[dj]})
  s.place()
- s.pick('tradeOut',o=>o.id===dj)
- s.pick('target')
- assert.equal(s.q.i,0)
  s.pick('remix',o=>o.row[4]===dj)
  s.next()
- assert.equal(s.g.rows[1][0],dj)
  assert.equal(s.g.rows[0][4],dj)
- assert.equal(s.g.log.filter(e=>e.trade).length,1)
+ assert(!s.g.log.some(e=>e.trade))
 })
 
-for(const block of [true,false])test('DJ stack trade goes to Remix after Defender '+(block?'blocks':'declines'),()=>{
+for(const block of [true,false])test('DJ takes all Chefs into hand only if Defender declines · block '+block,()=>{
  const a=pancakeId(2),b=pancakeId(3)
- const s=setup([dj],{team:[a,ref],rival:[b,jockey],other:[defender]})
+ const s=setup([dj,disney],{team:[a,ref],rival:[b,jockey],other:[defender]})
  s.place(2)
- s.pick('tradeOut',o=>o.slot===0)
+ s.pick('remix',o=>o.row[4]===a)
+ s.pick('tradeOut',o=>o.hand===0)
  s.pick('target',o=>o.slot===0)
- assert.deepEqual([s.q.i,s.q.c,s.q.trade,s.q.gift,s.q.from,s.q.slot],[1,dj,true,a,0,0])
- assert.equal(s.g.rows[0][0],a)
+ assert.deepEqual([s.q.i,s.q.c,s.q.trade,s.q.gift,s.q.slot],[1,dj,true,disney,0])
+ assert.deepEqual(s.g.hands[0],[disney,hiker])
  assert.equal(s.g.rows[1][0],b)
  s.pick('block',o=>block?o.slot===3:o.block==='pass')
- assert.equal(s.q.type,'remix')
- assert.equal(s.g.rows[0][0],block?a:b)
- assert.equal(s.g.rows[1][0],block?b:a)
+ s.next()
+ assert.equal(s.g.rows[0][4],a)
+ assert.equal(s.g.rows[1][0],block?b:disney)
  assert.equal(s.g.rows[1][3],block?defender:null)
+ assert.deepEqual(s.g.hands[0],block?[disney,hiker]:[chef,chef,chef,hiker])
  const trades=s.g.log.filter(e=>e.trade)
  assert.equal(trades.length,block?0:1)
  if(!block){
   const e=trades[0]
-  assert.deepEqual([e.i,e.from,e.target,e.slot,e.gift,e.removed,e.delta,e.card],[0,0,1,0,a,b,0,undefined])
+  assert.deepEqual([e.i,e.hand,e.target,e.slot,e.gift,e.removed,e.delta],[0,0,1,0,disney,b,2])
  }
- s.pick('remix',o=>o.row[4]===(block?a:b))
- s.next()
  assert.deepEqual(s.g.trash,[])
  assert.deepEqual(s.g.hands[1],block?[chef]:[defender,chef])
 })
 
-test('backing out of a DJ target restores the offering choices without touching the game',()=>{
- const s=setup([dj],{team:[disney,ref],rival:[costco],other:[defender]})
+test('backing out of a DJ target preserves the completed Remix and every hand card',()=>{
+ const s=setup([dj,disney,ref],{rival:[costco],other:[defender]})
  s.place(2)
+ s.pick('remix',o=>o.row[3]===dj)
  const prompt=structuredClone(s.q),original=JSON.stringify(s.g)
  for(const id of [ref,disney]){
   s.pick('tradeOut',o=>o.id===id)
@@ -1778,17 +1810,15 @@ test('backing out of a DJ target restores the offering choices without touching 
   assert.deepEqual(s.q,prompt)
   assert.equal(JSON.stringify(s.g),original)
  }
- s.pick('tradeOut',o=>o.id===dj)
+ s.pick('tradeOut',o=>o.hand===1)
  s.pick('target')
- assert.deepEqual([s.q.from,s.q.gift],[2,dj])
  s.pick('block',o=>o.block==='pass')
- s.pick('remix',o=>o.pass)
  s.next()
- assert.deepEqual(s.g.rows[0].slice(),pad([disney,ref,costco]))
- assert.equal(s.g.rows[1][0],dj)
+ assert.deepEqual(s.g.rows[0].slice(),pad([null,null,null,dj]))
+ assert.equal(s.g.rows[1][0],ref)
+ assert.deepEqual(s.g.hands[0],[disney,costco,hiker])
  assert.equal(s.g.log.filter(e=>e.trade).length,1)
 })
-
 
 test('FastPass waits for Dinner’s fallback before drawing, even when the turn started without a draw',()=>{
  const team=[ref,jockey,skipper,chef,hiker,captain]
@@ -1882,17 +1912,45 @@ test('FastPass can use the regular refill after a power draws the last card',()=
  assert(!g.closing)
 })
 
-test('DJ can trade a Defender in play, even when the full rival holds another Defender',()=>{
- const s=setup([dj],{team:[defender],rival:[jockey,ref,doctor,dj,hiker,chef],other:[defender,disney]})
+test('DJ can trade a Defender from hand, even when the full rival holds another Defender',()=>{
+ const s=setup([dj,defender],{rival:[jockey,ref,doctor,dj,hiker,chef],other:[defender,disney]})
  s.place(1)
+ s.pick('remix',o=>o.pass)
  s.pick('tradeOut',o=>o.id===defender)
  s.pick('target',o=>o.target===1&&o.slot===0)
- assert.equal(s.q.type,'remix')
- assert.equal(s.g.rows[0][0],jockey)
+ assert.deepEqual(s.g.hands[0],[jockey,hiker])
  assert.equal(s.g.rows[1][0],defender)
  assert(isProtected(s.g.rows[1],1))
- s.pick('remix',o=>o.pass)
  s.next()
  assert.deepEqual(s.g.hands[1],[defender,disney])
  assert.deepEqual(s.g.trash,[])
+})
+
+test('Doctor fills the final gap from discard before nested FastPass draws and final swaps',()=>{
+ const s=setup([disney,disney,doctor],{team:[ref,chef],trash:[disney],draws:[hiker,skipper,jockey]})
+ fillRivals(s.g)
+ s.place(2)
+ s.place(3)
+ s.place(4)
+ s.pick('recover')
+ assert.deepEqual(s.g.hands[0],[hiker])
+ s.pick('recoverTo',o=>o.slot===5)
+ assert.deepEqual(s.g.rows[0].slice(),[ref,chef,disney,disney,doctor,disney])
+ assert.deepEqual(s.g.hands[0],[hiker,skipper,jockey])
+ assert.deepEqual(s.g.trash,[])
+ keepTeams(s,0)
+ intact(s.g)
+})
+
+test('a nested FastPass draws the last card and uses the reserve once before closing',()=>{
+ const s=setup([disney,disney,jockey],{trash:[skipper],draws:[hiker,chef]})
+ s.g.hands[2].push(...s.g.deck.splice(0,s.g.deck.length-1))
+ s.place(0)
+ s.place(1)
+ s.place(2)
+ s.next()
+ assert.equal(s.g.refilled,1)
+ assert.deepEqual(s.g.hands[0],[hiker,chef,skipper])
+ assert.deepEqual(s.g.trash,[])
+ assert(s.g.closing)
 })

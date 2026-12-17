@@ -3,23 +3,55 @@
 export function installDrag(root,{getState,selectDes,placement,swap,clearPeek,busy}){
  let drag=null,frame=0,suppressClick=false
 
- function cancel(){
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+ function clearTarget(d){
+  if(!d.target)return
+  d.target.classList.remove('dragTarget')
+  delete d.target.dataset.drop
+ }
+ function cancel(returnCard=false){
   if(!drag)return
   const d=drag
   drag=null
   cancelAnimationFrame(frame)
   frame=0
-  d.ghost?.remove()
+  if(returnCard===true&&d.ghost&&d.origin?.isConnected&&!reduced.matches){
+   const a=d.ghost.getBoundingClientRect(),b=d.origin.getBoundingClientRect()
+   // An outside drop keeps the selection, without submitting a play.
+   d.ghost.className='returningCard'
+   d.ghost.animate([
+    {transform:'translate('+a.x+'px,'+a.y+'px) scale('+a.width/d.width+')'},
+    {transform:'translate('+b.x+'px,'+b.y+'px) scale('+b.width/d.width+')',opacity:0}
+   ],{duration:155,easing:'ease-out'}).finished.finally(()=>d.ghost.remove()).catch(()=>{})
+  }else d.ghost?.remove()
   d.origin?.classList.remove('dragOrigin')
-  d.target?.classList.remove('dragTarget')
+  clearTarget(d)
   root.classList.remove('draggingCard')
   if(root.hasPointerCapture(d.pointer))root.releasePointerCapture(d.pointer)
  }
  function targetAt(d){
-  const cell=document.elementFromPoint(d.x,d.y)?.closest(d.remix?'[data-mix]':'[data-pick]')
-  if(!cell||!root.contains(cell)||!cell.closest('.lineupHome'))return null
-  if(d.remix&&+cell.dataset.mix===d.index)return null
-  return cell
+  const hit=document.elementFromPoint(d.x,d.y)
+  if(!d.team.contains(hit))return null
+  const selector=d.remix?'[data-mix]':'[data-pick]'
+  const cell=hit.closest('.position')
+  if(cell)return cell.matches(selector)&&!(d.remix&&+cell.dataset.mix===d.index)?cell:null
+  // Split only the thin gaps in the grid between adjacent slots. Never
+  // redirect a release from an occupied or otherwise ineligible spot.
+  let closest=null,distance=Infinity
+  for(const candidate of d.team.querySelectorAll('.position')){
+   const box=candidate.getBoundingClientRect()
+   const gap=Math.hypot(Math.max(box.left-d.x,0,d.x-box.right),Math.max(box.top-d.y,0,d.y-box.bottom))
+   if(gap<distance){closest=candidate;distance=gap}
+  }
+  return distance<=7&&closest.matches(selector)&&!(d.remix&&+closest.dataset.mix===d.index)?closest:null
+ }
+ function dropLabel(d,cell){
+  if(d.block)return 'Block'
+  const occupied=cell.querySelector('.playing')
+  if(d.remix)return occupied?'Swap':'Move'
+  if(!occupied)return 'Play'
+  const prev=d.state.players[0].slots[+cell.dataset.slot]
+  return d.type!=='finalSwap'&&prev?.height&&d.state.hand[d.index]?.id===13?'Stack':'Replace'
  }
  function paint(){
   frame=0
@@ -40,12 +72,29 @@ export function installDrag(root,{getState,selectDes,placement,swap,clearPeek,bu
   }
   const next=targetAt(d)
   if(next!==d.target){
-   d.target?.classList.remove('dragTarget')
+   clearTarget(d)
    d.target=next
-   next?.classList.add('dragTarget')
+   if(next){
+    next.dataset.drop=dropLabel(d,next)
+    next.classList.add('dragTarget')
+   }
    d.ghost.classList.toggle('overSlot',!!next)
   }
-  d.ghost.style.transform='translate3d('+d.x+'px,'+d.y+'px,0)'
+  // The face follows the pointer directly until it enters a valid spot.
+  // There it tracks the slot, with slight give as the pointer moves.
+  const box=next?.getBoundingClientRect()
+  const scale=box?box.width/d.width:1
+  const occupied=next?.querySelector('.playing')
+  const x=box?box.left+(occupied?box.width*.33:0)+.09*(d.x-box.left-box.width/2):d.x-d.width/2
+  const y=box?box.top-(occupied?box.height*.52:0)+.09*(d.y-box.top-box.height/2):Math.max(3,d.y-d.width*(d.touch?1.49:1))
+  const transform='translate3d('+x+'px,'+y+'px,0) scale('+scale+')'
+  if(next&&d.ghost.style.transform&&d.snap!==next&&!reduced.matches){
+   d.snap=next
+   const from=getComputedStyle(d.ghost).transform
+   d.snapMotion?.cancel()
+   d.snapMotion=d.ghost.animate([{transform:from},{transform}],{duration:95,easing:'cubic-bezier(.2,.8,.4,1)'})
+  }else if(!next){d.snapMotion?.cancel();d.snap=null}
+  d.ghost.style.transform=transform
  }
  function begin(d){
   clearPeek()
@@ -55,8 +104,10 @@ export function installDrag(root,{getState,selectDes,placement,swap,clearPeek,bu
   const ghost=document.createElement('div')
   ghost.className='desDragGhost'+(d.touch?' touch':'')
   ghost.setAttribute('aria-hidden','true')
-  ghost.style.width=Math.min(d.source.getBoundingClientRect().width,120)+'px'
-  ghost.append(d.source.firstElementChild.cloneNode(true))
+  d.width=Math.min(d.source.getBoundingClientRect().width,120)
+  ghost.style.width=d.width+'px'
+  // Include the layered paper and count when lifting a Chef stack.
+  for(const layer of d.source.querySelectorAll(':scope > .fullArt,:scope > .chefLayer'))ghost.append(layer.cloneNode(true))
   if(d.remix)swap(d.index,true)
   else if(!d.block)selectDes(d.index,true)
   d.state=getState()
@@ -101,11 +152,15 @@ export function installDrag(root,{getState,selectDes,placement,swap,clearPeek,bu
   if(!d.ghost||busy()||getState()!==d.state)return cancel()
   d.x=e.clientX;d.y=e.clientY
   const target=targetAt(d)
-  const rect=d.ghost.firstElementChild.getBoundingClientRect()
-  cancel()
-  if(!target)return
-  if(d.remix)swap(+target.dataset.mix)
-  else placement(+target.dataset.pick,{getBoundingClientRect:()=>rect,matches:()=>false})
+  const rect=d.ghost.getBoundingClientRect()
+  if(target&&d.remix){
+   // Keep the lifted face available just through the synchronous redraw.
+   // The swap animation starts where the player released it.
+   try{swap(+target.dataset.mix)}finally{cancel()}
+   return
+  }
+  cancel(!target)
+  if(target)placement(+target.dataset.pick,{getBoundingClientRect:()=>rect,matches:()=>false})
  },true)
  window.addEventListener('pointercancel',e=>{if(drag?.pointer===e.pointerId)cancel()},true)
  root.addEventListener('lostpointercapture',e=>{

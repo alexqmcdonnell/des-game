@@ -1,8 +1,8 @@
 // node lineup-test.mjs [games per table] [optional 2–6 comma-separated styles]
 import assert from 'node:assert/strict'
-import {create,play,view} from './lineup.mjs?v=29'
-import {cards,score,getCard,unwrap,baseId,stackSize,bonuses,blockSpots,layout,isProtected} from './lineup-cards.mjs?v=29'
-import {bot,speech} from './lineup-ai.mjs?v=29'
+import {create,play,view} from './lineup.mjs?v=30'
+import {cards,score,getCard,unwrap,baseId,stackSize,bonuses,blockSpots,layout,isProtected} from './lineup-cards.mjs?v=30'
+import {bot,speech} from './lineup-ai.mjs?v=30'
 
 const n=Number(process.argv[2]||1152)
 assert(Number.isSafeInteger(n)&&n>0)
@@ -139,9 +139,9 @@ function tournament(styles){
    pool.pop()
   }
   const starts=g.hands.map(h=>h.slice())
-  let step=it.next(),moves=0,raid=null,firstThrow=null,extra=false,rally=null,turn=first
+  let step=it.next(),moves=0,raid=null,firstThrow=null,rally=null,turn=first
   let auditTargets=[],guesses=[],firstFull=null,turns=0,previous=null,available=false,passed=false
-  let adjustments=0,bonus=null,refilled=0
+  let adjustments=0,bonus=0,refilled=0
   while(!step.done){
    const q=step.value,i=q.i
    if(refilled)assert.equal(g.refilled,refilled)
@@ -242,11 +242,9 @@ function tournament(styles){
      g.hands[i].flatMap((id,k)=>g.closing||id!==5?[[k,id]]:[]))
     if(!o.pass){assert.equal(g.hands[i][o.hand],o.id);played[o.id]++}
     if(q.extra){
-     assert(!extra)
-     extra=true
+     assert.equal(i,turn)
      if(!o.pass)bonusPlays++
     }else{
-     extra=false
      const eligible=!g.closing&&(!g.rows[i].includes(null)||g.hands[i].every(id=>id===5))
      assert.equal(q.options.filter(x=>x.pass).length,Number(eligible))
      if(eligible){
@@ -263,7 +261,7 @@ function tournament(styles){
     }
    }
    if(['place','target','block','tradeOut'].includes(q.type)){
-    for(const option of q.options)assert.doesNotMatch([option.label,option.desc].join(' '),/★|[+−-]\d|\d+ stars?/i)
+    for(const option of q.options)assert.doesNotMatch([option.label,option.desc===option.card?.condition?"":option.desc].join(' '),/★|[+−-]\d|\d+ stars?/i)
    }
    if(q.type==='place'){
     assert.equal(g.hands[i][q.hand],q.c)
@@ -304,8 +302,7 @@ function tournament(styles){
    if(q.type==='tradeOut'){
     assert.equal(q.c,1)
     assert(q.options.at(-1).pass)
-    const occupied=g.rows[i].flatMap((id,s)=>id==null?[]:[[s,id]])
-    assert.deepEqual(q.options.slice(0,-1).map(a=>[a.slot,a.id]),occupied)
+    assert.deepEqual(q.options.slice(0,-1).map(a=>[a.hand,a.id]),g.hands[i].map((id,k)=>[k,id]))
    }
    if(q.type==='offer'){
     assert.equal(q.c,9)
@@ -325,7 +322,7 @@ function tournament(styles){
      assert(rally.players.includes(o.target))
     }
     const victims=q.c===8?rally.players.filter(j=>j!==i):q.c===12?[q.j]:seats.filter(j=>j!==i)
-    const legal=victims.flatMap(j=>g.rows[j].flatMap((id,s)=>id==null||shielded(g.rows[j],s)?[]:[j*6+s]))
+    const legal=victims.flatMap(j=>g.rows[j].flatMap((id,s)=>id==null||(cards[q.c].attack&&shielded(g.rows[j],s))?[]:[j*6+s]))
     assert.deepEqual(q.options.map(a=>a.target*6+a.slot).sort(),legal.sort())
     for(const a of q.options)assert.equal(g.rows[a.target][a.slot],a.id)
     assert.notEqual(o.target,i)
@@ -335,8 +332,8 @@ function tournament(styles){
     raid={logLength:g.log.length,i,id:o.id,c:q.c,j:o.target,slot:o.slot,before:score(g.rows[o.target])}
     if(q.c===1){
      assert(q.trade)
-     assert.equal(g.rows[i][q.from],q.gift)
-     raid.from=q.from
+     assert.equal(g.hands[i][q.hand],q.gift)
+     raid.hand=q.hand
      raid.gift=q.gift
      raid.pending=structuredClone([g.hands,g.rows,g.trash,g.deck])
     }
@@ -346,7 +343,7 @@ function tournament(styles){
     }
     const row=g.rows[o.target],hasDefender=g.hands[o.target].includes(5)
     raid.legal=defenses(row,o.slot)
-    raid.canBlock=q.c!==8&&hasDefender&&raid.legal.length>0
+    raid.canBlock=cards[q.c].attack&&q.c!==8&&hasDefender&&raid.legal.length>0
     if(hasDefender&&!raid.legal.length)denied.noSpace++
    }
    const early=q.type==='block'&&[7,8,9].includes(q.c)
@@ -411,6 +408,15 @@ function tournament(styles){
    }
    if(q.type==='inspect')assert.equal(g.hands[q.j][o.k],o.id)
    if(q.type==='recover')assert(g.trash.includes(o.id))
+   if(q.type==='recoverTo'){
+    assert.deepEqual(q.options.filter(a=>a.hand).map(a=>a.id),[q.id])
+    assert.deepEqual(q.options.filter(a=>!a.hand).map(a=>a.slot),g.rows[i].flatMap((id,k)=>id==null?[k]:[]))
+    assert(q.options.every(a=>a.id===q.id))
+    if(!o.hand&&firstFull===null&&g.rows[i].filter(id=>id==null).length===1){
+     firstFull=i
+     firstFullTurn+=turns
+    }
+   }
    if(q.type==='gift'){
     assert.equal(raid.c,11)
     assert.deepEqual([i,q.c,q.j,q.slot],[raid.i,11,raid.j,raid.slot])
@@ -428,11 +434,10 @@ function tournament(styles){
    const stock=g.deck.length+(g.refilled||g.closing?0:g.trash.length+
     (q.type==='place'?unwrap(g.rows[i][o.slot]).length:0))
    const costcoDraw=q.type==='place'&&q.c===2&&!g.closing?Math.min(2,stock):0
-   if(q.type==='place'&&q.extra){
-    assert(!bonus)
-    const doctorDraw=q.c===0&&!g.trash.length&&g.rows[i][o.slot]==null?1:0
-    bonus={i,card:g.deck.at(-1-costcoDraw-doctorDraw),refilled:g.refilled,used:costcoDraw+doctorDraw-g.deck.length}
-   }
+   const expectExtra=q.type==='place'&&q.c===3&&!g.closing&&g.hands[i].length>1
+   if(q.type==='place'&&q.extra)bonus++
+   const beforeDraws=bonus?g.deck.slice().reverse():[]
+   const mayRefill=!g.refilled
    const chefHeight=q.type==='place'&&q.c===13?stackSize(g.rows[i][o.slot])+1:0
    const challenged=q.type==='request'?q.j:q.type==='rival'&&q.c!==9?o.target:null
    const canBlock=challenged!=null&&g.hands[challenged].includes(5)&&g.rows[challenged].includes(null)
@@ -443,17 +448,19 @@ function tournament(styles){
    step=it.next(j)
    // The FastPass draw follows the entire extra power, including off-turn
    // decisions, and precedes trimming, the next turn or the finale.
-   let bonusCard
-   if(bonus&&['play','trim','finalSwap'].includes(step.value?.type)){
-    const draws=g.log.slice(0,g.log.length-beforeLog).filter(e=>e.i===bonus.i&&/^(drew |could not draw)/.test(e.msg))
-    // Once a shuffle gets involved the exact next card is unknown, but the
-    // number of available cards still determines whether the draw succeeds.
-    const reserve=!bonus.refilled&&g.refilled>bonus.used&&bonus.used>=0
-    bonusCard=reserve?g.hands[bonus.i].at(-1):bonus.card
-    if(reserve)assert(Number.isInteger(bonusCard))
-    assert.equal(draws[0]?.delta,bonusCard==null?0:1)
-    if(bonusCard!=null)assert.equal(g.hands[bonus.i].at(-1),bonusCard)
-    bonus=null
+   let bonusCards=[],drawDeltas=[]
+   if(bonus&&!step.value?.extra&&['play','trim','finalSwap'].includes(step.value?.type)){
+    const draws=g.log.slice(0,g.log.length-beforeLog).filter(e=>e.i===turn&&/^(drew |could not draw)/.test(e.msg))
+    // FastPass resolves inside out after the deepest power. Only the exact
+    // order of cards from a freshly shuffled reserve is unknown.
+    const available=beforeDraws.length+(mayRefill?g.refilled||0:0)-costcoDraw
+    drawDeltas=Array.from({length:bonus},(_,k)=>Number(k<available)).reverse()
+    assert.deepEqual(draws.slice(0,bonus).map(e=>e.delta),drawDeltas)
+    const count=sum(drawDeltas)
+    if(count)bonusCards=g.hands[turn].slice(-count)
+    const known=beforeDraws.slice(costcoDraw,costcoDraw+count)
+    assert.deepEqual(bonusCards.slice(0,known.length),known)
+    bonus=0
    }
    assert.equal(step.value?.type==='offer',expectOffer)
    if(expectOffer){
@@ -461,7 +468,7 @@ function tournament(styles){
     assert.equal(step.value.request,wanted)
    }
    if(q.type==='offer'){
-    assert.deepEqual(g.hands[q.j],[...receiving,o.id,...(bonusCard==null?[]:[bonusCard])])
+    assert.deepEqual(g.hands[q.j],[...receiving,o.id,...bonusCards])
     const logs=g.log.slice(0,g.log.length-beforeLog).filter(e=>e.offer)
     assert.equal(logs.length,2)
     assert.deepEqual(logs.map(e=>[e.i,e.delta]),[[q.j,1],[i,-1]])
@@ -469,9 +476,12 @@ function tournament(styles){
     assert.equal(logs[1].hand,o.hand)
    }
    if(q.type==='tradeOut'){
-    assert.equal(step.value.type,o.pass?'remix':'target')
-    assert.equal(step.value.i,i)
-    if(!o.pass)assert.deepEqual([step.value.from,step.value.gift],[o.slot,o.id])
+    if(o.pass)assert(['play','finalSwap','trim'].includes(step.value.type))
+    else{
+     assert.equal(step.value.type,'target')
+     assert.equal(step.value.i,i)
+     assert.deepEqual([step.value.hand,step.value.gift],[o.hand,o.id])
+    }
    }
    if(challenged!=null){
     assert.equal(step.value?.type==='block',canBlock)
@@ -519,13 +529,15 @@ function tournament(styles){
     assert.equal(play.hand,q.hand)
     assert.equal(play.slot,o.slot)
     assert.equal(play.delta,-1)
-    if(q.c===1&&!g.closing){
-     const trade=seats.some(j=>j!==i&&g.rows[j].some((id,s)=>id!=null&&!shielded(g.rows[j],s)))
-     assert.equal(step.value.type,trade?'tradeOut':'remix')
+    if(q.c===1&&!g.closing)assert.equal(step.value.type,'remix')
+    assert.equal(step.value?.type==='play'&&!!step.value.extra,expectExtra)
+    if(q.c===0&&!g.closing){
+     const draws=g.log.slice(0,g.log.length-beforeLog).filter(e=>e.i===i&&/^(drew |could not draw)/.test(e.msg))
+     assert.deepEqual(draws.map(e=>e.delta),drawDeltas)
     }
     if(q.c===2){
      const draws=g.log.slice(0,g.log.length-beforeLog).filter(e=>e.i===i&&e.msg.startsWith('drew '))
-     assert.deepEqual(draws.map(e=>e.delta),[...(bonusCard==null?[]:[1]),...(costcoDraw?[costcoDraw]:[])])
+     assert.deepEqual(draws.map(e=>e.delta),[...drawDeltas.filter(Boolean),...(costcoDraw?[costcoDraw]:[])])
     }
     if(chefHeight)assert.equal(stackSize(g.rows[i][o.slot]),chefHeight)
    }
@@ -545,28 +557,32 @@ function tournament(styles){
     if(step.value.type==='block')assert.equal(step.value.gift,raid.gift)
    }
    if(matchEnding)assert.notEqual(step.value?.type,'rps')
-   if(q.type==='remix')assert.deepEqual(g.rows[i],o.row)
-   if(q.type==='recover'||q.type==='inspect')assert(g.hands[i].includes(o.id))
+   if(q.type==='remix'){
+    assert.deepEqual(g.rows[i],o.row)
+    const trade=g.hands[i].length>bonusCards.length&&seats.some(j=>j!==i&&g.rows[j].some((id,s)=>id!=null&&!shielded(g.rows[j],s)))
+    assert.equal(step.value.type==='tradeOut',trade)
+   }
+   if(q.type==='recover'){
+    assert.equal(step.value.type,'recoverTo')
+    assert.equal(step.value.id,o.id)
+   }
+   if(q.type==='recoverTo'&&!o.hand)assert.equal(g.rows[i][o.slot],o.id)
+   if((q.type==='recoverTo'&&o.hand)||q.type==='inspect')assert(g.hands[i].includes(o.id))
    if(raid&&step.value?.type!=='block'&&step.value?.type!=='gift'){
     const {i:attacker,id,c,j:victim,slot,before,gift}=raid
     const blocked=q.type==='block'&&o.block!=='pass'
     if(c===1){
-     assert.equal(step.value.type,'remix')
-     assert.equal(step.value.i,attacker)
-     const [hands,rows,trash,deck]=raid.pending
+     const [hands,rows]=raid.pending
      const trades=g.log.slice(0,g.log.length-raid.logLength).filter(e=>e.trade)
      assert.equal(trades.length,blocked?0:1)
-     if(blocked){
-      assert.deepEqual(g.rows[attacker],rows[attacker])
-      assert.deepEqual(g.hands[attacker],hands[attacker])
-     }else{
-      rows[attacker][raid.from]=id
-      rows[victim][slot]=gift
-      assert.deepEqual([g.hands,g.rows,g.trash,g.deck],[hands,rows,trash,deck])
+     assert.deepEqual(g.rows[attacker],rows[attacker])
+     if(!blocked){
+      const taken=unwrap(id)
+      hands[attacker].splice(raid.hand,1,...taken)
       const e=trades[0]
-      assert.deepEqual([e.i,e.target,e.slot,e.from,e.gift,e.removed,e.delta],[attacker,victim,slot,raid.from,gift,id,0])
-      assert(!e.card)
+      assert.deepEqual([e.i,e.target,e.slot,e.hand,e.gift,e.removed,e.delta],[attacker,victim,slot,raid.hand,gift,id,taken.length-1])
      }
+     assert.deepEqual(g.hands[attacker],[...hands[attacker],...bonusCards])
     }
     if(c===11){
      const delivered=g.log.slice(0,g.log.length-raid.logLength).filter(e=>e.gift!=null)
@@ -592,14 +608,14 @@ function tournament(styles){
      assert.equal(event.old,raid.old)
      assert.equal(event.card.id,5)
      assert.equal(event.delta,-1)
-     if(c===11)assert.deepEqual(g.hands[attacker],[...raid.pending[0][attacker],...(bonusCard==null?[]:[bonusCard])])
+     if(c===11)assert.deepEqual(g.hands[attacker],[...raid.pending[0][attacker],...bonusCards])
     }else{
      assert.equal(g.rows[victim][slot],c===11||c===1?gift:null)
      const result=g.log.slice(0,g.log.length-raid.logLength).find(e=>e.target===victim)
      assert.equal(result.slot,slot)
      if(c===11)gifts[gift]++
      // A transfer cannot start a new play power, even for a gifted Disney.
-     if(c!==1&&!step.done&&!auditTargets.length){
+     if(!step.done&&!auditTargets.length){
       assert(['play','finalSwap'].includes(step.value.type))
       assert(!step.value.extra)
      }
@@ -656,6 +672,7 @@ function tournament(styles){
   }
  }
  assert.equal(rallies,played[8]-closingCards[8])
+ assert.equal(events.recover,events.recoverTo)
  assert.equal(events.remix??0,played[1]-closingCards[1])
  assert.equal(events.guess??0,(players-1)*(played[12]-closingCards[12]))
  assert.equal(sum(audits)*(players-1),events.guess??0)

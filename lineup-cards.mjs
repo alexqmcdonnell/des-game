@@ -6,27 +6,27 @@ export const neighbors=slots.map((_,s)=>edges.flatMap(([a,b])=>s===a?[b]:s===b?[
 const colors=['#ad1633','#7822a9','#9b3921','#3d51af','#282b34','#006b62','#aa4700','#61447c','#507100','#731836','#0c5486','#b12b71','#08703f','#864016','#00717f','#465f27']
 const copies=[3,3,3,5,4,7,5,5,6,4,5,4,2,8,4,4]
 const data=[
- ['Doctor',1,'Resuscitate','Take any card from the Discard pile. If none available, draw 1 card.'],
- ['DJ',2,'Remix','You may trade 1 teammate for a rival’s. Then rearrange your team.'],
+ ['Doctor',1,'Resuscitate','Add any card from the Discard pile to your hand or team.'],
+ ['DJ',2,'Remix','Rearrange your team. Attack: Swap 1 card in your hand for 1 Des on a rival’s team.'],
  ['Costco',1,'Buy in Bulk','Draw 2 cards.'],
- ['Disney',2,'FastPass','Play another Des, then draw 1 card. Once per turn.'],
+ ['Disney',2,'FastPass','Play another Des, then draw 1 card.'],
  ['Ref',1,'Official Ruling','Double ★ for adjacent Pickle, Skipper, and Jockey. (Apply multiplication last.)'],
- ['Defender',0,'Maximum Security','When attacked, play into an empty spot to block. Adjacent teammates are now protected.'],
- ['Jockey',0,'Photo Finish','+1★ per neighbor.'],
- ['Contractor',1,'Home Inspection','See a rival’s full hand. Take 1 card.'],
- ['Pickle',3,'Rally','Challenge a rival to rock, paper, scissors. Winner steals 1 card from loser’s team. Best 2 out of 3.'],
- ['Dinner',3,'Gluten-free Menu','Ask a rival for a Des. They give you that Des if they have it. Otherwise, they choose a card to give you.'],
- ['Skipper',2,'Takeout','Send 1 rival card to Discard pile.'],
- ['Bartender',2,'On the House','Send 1 rival card to Discard. Replace it with a card from your hand.'],
- ['Spreadsheet',1,'Audit','Guess each rival’s hand size. For each correct guess, steal 1 Des from their team into your hand.'],
- ['Chef',2,'Pancake Stack','+2★ for each extra Chef stacked in this spot. Stays together.'],
- ['Captain',2,'All Aboard','Double ★ for the Des directly above or below. (Apply multiplication last.)'],
+ ['Defender',0,'Maximum Security','When attacked, play into an empty slot to block. Adjacent teammates are safe from attacks.'],
+ ['Jockey',0,'Photo Finish','+1★ per neighbour.'],
+ ['Contractor',1,'Home Inspection','Attack: See a rival’s full hand. Take any 1 card.'],
+ ['Pickle',3,'Rally','Attack: Challenge a rival to rock paper scissors. Winner takes 1 card from loser’s team and adds to their hand.'],
+ ['Dinner',3,'Gluten-free Menu','Attack: Ask a rival for a Des by name. If they have it, take it. If not, they give you a card of their choice.'],
+ ['Skipper',2,'Takeout','Attack: Discard 1 Des from a rival’s team.'],
+ ['Bartender',2,'On the House','Attack: Send 1 rival card to Discard. Replace it with a card from your hand.'],
+ ['Spreadsheet',1,'Audit','Guess each rival’s hand size. For each hit, take 1 Des from their team into your hand. (Cannot be blocked.)'],
+ ['Chef',2,'Pancake Stack','+2★ for each extra Chef stacked in this spot. Stack stays together.'],
+ ['Captain',2,'All Aboard','Double ★ for the card directly above or below. (Apply multiplication last.)'],
  ['Hiker',1,'Summit','+2★ per neighbour with 0★ or 1★ on card.']
 ]
 export const cards=data.map(([name,stars,power,condition],id)=>({
  id,art:id>=13?id+2:id,name:name+' Des',stars,power,badge:'★'+stars,color:colors[id],
  timing:id===5?'guard':[4,6,13,14,15].includes(id)?'score':'play',
- text:power,condition,count:copies[id]
+ text:power,condition,attack:condition.includes('Attack:'),count:copies[id]
 }))
 // The deck has 16 roles. Board-only ids 16–22 encode piles of two to eight
 // Chefs so a DJ rearrangement or an attack always moves the whole pile.

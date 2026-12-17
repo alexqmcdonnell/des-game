@@ -71,3 +71,19 @@
  .teamReveal.spotlight .focusCards .transferCard{width:min(31vw,29dvh)}
  .teamReveal .transferCard>b{font-size:12px;padding:3px 1px}
 }
+
+/* The same gold edge follows the preview to the card that received it. */
+.lineup .playing>.landingEdge{
+ position:absolute;inset:-2px;z-index:4;pointer-events:none;
+ border:2px solid #ffda69;border-radius:8%;box-shadow:0 0 0 1px #162a48a6
+}
+@media(prefers-reduced-motion:no-preference){
+ .lineup .playing>.landingEdge{
+  animation:dealImpact 290ms ease-out var(--impact-delay) both
+ }
+ @keyframes dealImpact{
+  0%{opacity:0;scale:.985}
+  18%{opacity:1;scale:1;box-shadow:0 0 9px #ffdc7970}
+  100%{opacity:0;scale:1.11}
+ }
+}

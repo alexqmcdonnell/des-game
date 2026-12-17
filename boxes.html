@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#102139">
+<title>Des of All Trades · Box gallery</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./boxes.css">
+</head>
+<body>
+<header>
+  <div class="mast">
+    <a class="brand" href="./">
+      <svg viewBox="0 0 48 48" width="40" height="40" aria-hidden="true" fill="none" stroke-width="3">
+        <rect x="6" y="10" width="23" height="32" rx="3" transform="rotate(-17 17 26)" fill="#ffbc99" stroke="#ffbc99"/>
+        <g transform="rotate(9 30 23)"><rect x="17" y="5" width="25" height="36" rx="4" fill="#102139" stroke="#102139" stroke-width="7"/>
+        <rect x="17" y="5" width="25" height="36" rx="4" stroke="#fffbef"/>
+        <path d="M24 16h6q5 0 5 5v4q0 5-5 5h-6z" stroke="#fffbef" stroke-width="4"/></g>
+      </svg>
+      <span>Des <b>of All Trades</b></span>
+    </a>
+    <nav aria-label="Game"><a href="cards.html">Cards</a><a href="review.html">Review</a><a class="playLink" href="./">Play</a></nav>
+  </div>
+</header>
+<main>
+  <section class="stage" aria-label="Interactive 3D box">
+    <div id="scene" role="group" tabindex="0" aria-label="Rotate the box" aria-describedby="help">
+      <div id="shadow"></div>
+      <div id="box" aria-hidden="true"></div>
+    </div>
+    <div class="topbar">
+      <button id="spin" aria-pressed="false" title="Start or pause rotation (Space)">
+        <svg viewBox="0 0 24 24"><path d="M5 9c-1.9.9-3 2-3 3.3 0 2.6 4.5 4.7 10 4.7s10-2.1 10-4.7S17.5 7.6 12 7.6H8M11 4.5 8 7.6l3 3"/></svg>
+        <span>Auto spin</span>
+      </button>
+      <div class="tools">
+        <button id="pan" aria-pressed="false" aria-label="Pan instead of rotating" title="Pan (or drag with Shift)" hidden><svg viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3"/></svg></button>
+        <button id="out" title="Zoom out (−)" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+        <button id="scale" aria-label="Reset zoom" title="Reset zoom">100%</button>
+        <button id="in" title="Zoom in (+)" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+        <button id="reset" title="Reset view (Home)" aria-label="Reset view"><svg viewBox="0 0 24 24"><path d="M3.5 4v6h6M4 10a8.5 8.5 0 1 1 1.5 7"/></svg></button>
+      </div>
+    </div>
+    <div class="bottom">
+      <span id="hint">Drag to rotate</span>
+      <div class="sides" role="group" aria-label="View from">
+        <button data-side="angle" aria-label="Three-quarter view" title="Three-quarter view"><svg viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></svg></button>
+        <button data-side="front">Front</button><button data-side="back">Back</button>
+        <button data-side="left">Left</button><button data-side="right">Right</button>
+        <button data-side="top">Top</button><button data-side="bottom">Base</button>
+      </div>
+    </div>
+    <span class="sr" id="help">Drag or use arrow keys to rotate. Press plus or minus to zoom, Shift and arrows to pan, Space to spin and Home to reset. Page Up and Page Down switch boxes.</span>
+    <div id="status" role="status">Loading artwork…</div>
+  </section>
+  <section class="catalog" aria-label="Box editions">
+    <div class="title">
+      <div class="heading" aria-live="polite">
+        <p id="number">Box gallery</p>
+        <h1 id="name">Premiere</h1>
+      </div>
+      <div class="step">
+        <button id="prev" aria-label="Previous edition" title="Previous edition"><svg viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button>
+        <button id="next" aria-label="Next edition" title="Next edition"><svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+      </div>
+    </div>
+    <div class="collection">
+      <h2>Featured editions</h2>
+      <div id="featured" class="samples" role="group" aria-label="Featured editions"></div>
+      <h2>More covers</h2>
+      <div id="more" class="samples" role="group" aria-label="More covers"></div>
+    </div>
+    <div class="footer">
+      <a id="download" download><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>3D model <small>GLB</small></a>
+      <button id="share"><svg viewBox="0 0 24 24"><path d="m9 15 6-6m-8.5 2L5 12.5a4.6 4.6 0 1 0 6.5 6.5l2-2M10.5 7l2-2a4.6 4.6 0 0 1 6.5 6.5L17 13"/></svg><span>Copy link</span></button>
+    </div>
+  </section>
+</main>
+<script type="module" src="boxes.mjs"></script>
+</body>
+</html>

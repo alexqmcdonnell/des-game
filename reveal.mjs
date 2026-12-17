@@ -5,11 +5,27 @@ function fit(from,to){
  return 'translate('+x+'px,'+y+'px) scale('+to.width/from.width+','+to.height/from.height+')'
 }
 
+function landingFaces(destinations,count){
+ const targets=Array.isArray(destinations)?destinations:
+  count===2?[document.querySelector('.middleCards'),destinations]:[destinations]
+ return targets.map(el=>el?.matches('.position,.middleCards')?el.querySelector('.playing')||el:el)
+}
+
+// Give the receiving slot a short-lived paper edge. Keep the actual button's
+// shadow free for score changes, focus and input, even during the landing.
+function markLanding(face,delay,fast){
+ if(!face?.matches('.playing'))return
+ const edge=document.createElement('i')
+ edge.className='landingEdge'
+ edge.setAttribute('aria-hidden','true')
+ edge.style.setProperty('--impact-delay',delay+'ms')
+ face.append(edge)
+ setTimeout(()=>edge.remove(),delay+(fast?310:520))
+}
+
 function landCards(veil,destinations,starts,speed){
  const cards=[...veil.querySelectorAll('.focusCards .zoom')]
- const targets=Array.isArray(destinations)?destinations:
-  cards.length===2?[document.querySelector('.middleCards'),destinations]:[destinations]
- const faces=targets.map(el=>el?.matches('.position,.middleCards')?el.querySelector('.playing')||el:el)
+ const faces=landingFaces(destinations,cards.length)
  const rects=faces.map(el=>el?.getBoundingClientRect())
  const cross=rects[0]?.right>rects[1]?.left
  const duration=280*speed
@@ -43,7 +59,8 @@ function landCards(veil,destinations,starts,speed){
     }
    }
    if(!hidden){
-    frames.push({transform:end+' scale(1.055) rotate(1deg)',offset:.85})
+    frames.push({transform:end+' scale(1.042) rotate(1deg)',offset:.85})
+    markLanding(face,duration*.88,speed<1)
    }
    frames.push({transform:end,opacity:hidden?0:1,offset:1})
    // The updated board is already in place. Uncover the destination just
@@ -105,6 +122,9 @@ export function reveal({content,title,result,source,departure,land,kind='',pause
    return
   }
   const end=land()
+  if(lineup&&reduce){
+   for(const face of landingFaces(end,block.querySelectorAll('.zoom').length))markLanding(face,0,fast)
+  }
   if(!reduce){
    block.animate([{transform:'none'},{transform:offset(end)}],{duration:260*speed,easing:'ease-in',fill:'forwards'})
    veil.animate([{opacity:1},{opacity:0}],{duration:290*speed,fill:'forwards'})

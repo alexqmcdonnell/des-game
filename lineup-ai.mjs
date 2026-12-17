@@ -1,6 +1,13 @@
 // Evaluate the fixed 3×2 team layout using the same geometry as the rules.
-import {cards,score,localScore,bonuses,blockSpots,isProtected,around,vertical,doubles,builds,names,places,put,pile,stackSize,getCard,pancakeId,unwrap} from './lineup-cards.mjs?v=29'
+import {cards,score,localScore,bonuses,blockSpots,isProtected,around,vertical,doubles,builds,names,places,put,pile,stackSize,getCard,pancakeId,unwrap} from './lineup-cards.mjs?v=30.2'
 const slots=[0,1,2,3,4,5]
+// Duel Rally preferences, measured in bot rating points only (RALLY.md).
+// A stronger tactical play can still win, and printed scores never change.
+const duelRepeatCost=1.5,duelPrizeCost=1
+function recentPickle(log,i){
+ const played=e=>e.count===1&&e.placed!=null
+ return log.find(played)?.placed===8||log.find(e=>e.i===i&&played(e))?.placed===8
+}
 const exposedSlots=row=>slots.filter(s=>row[s]!=null&&!isProtected(row,s))
 // A small positional preference, never an actual scoring bonus. Once play
 // ends only the printed stars and position bonuses matter.
@@ -133,11 +140,11 @@ export function bot(g,q,style='balanced'){
  }
  function threat(j,s,gift,c=q.c){
   const victim=g.rows[j]
-  if(isProtected(victim,s))return -Infinity
+  if(c!==12&&isProtected(victim,s))return -Infinity
   const cost=damage(j,s,gift)
   // Only public geometry and a previously revealed card affect our
   // estimate of a block. A Defender already on the team cannot react.
-  const spots=c===8?[]:blockSpots(victim,s)
+  const spots=c===8||c===12?[]:blockSpots(victim,s)
   const chance=blockChance(j,spots)
   let blocked=cost
   for(const k of spots)blocked=Math.min(blocked,damage(j,k,5))
@@ -151,37 +158,30 @@ export function bot(g,q,style='balanced'){
   return want(id)+(id===5&&!duplicate?3:0)+.65*nextGain(g.rows[j],[id])-(duplicate&&id!==13?1:0)
  }
  if(q.type==='offer')return pick(o=>-offerCost(o.id,q.j))
+ // DJ has already rearranged the team. Exchange a hand card only if
+ // the expected improvement in our hand or damage to a rival is worth it.
+ function tradeRating(gift,j,s){
+  const victim=g.rows[j],incoming=victim[s]
+  if(gift===incoming)return 0
+  const loss=damage(j,s,gift)
+  const risk=blockChance(j,blockSpots(victim,s))
+  const weight=allFull?1:pressure
+  const swing=loss*Math.max(.2,1-(lead-total(j))*.1)
+  const gain=allFull?nextGain(r,unwrap(incoming))-nextGain(r,[gift]):
+   want(incoming)-want(gift)+.7*(stackSize(incoming)-1)
+  return (1-risk)*(weight*swing+(allFull?.65:.36)*gain)
+ }
  if(q.type==='tradeOut'||(q.type==='target'&&q.c===1)){
-  // DJ can give up his own spot. Consider every legal pair cheaply,
-  // then run the complete Remix search for just the strongest prospects.
-  const baseline=remixScore(r),moves=[]
-  function consider(from,j,s,index){
-   const gift=r[from],incoming=g.rows[j][s]
-   if(isProtected(g.rows[j],s)||gift===incoming)return
-   const row=put(r,from,incoming),loss=damage(j,s,gift)
-   const block=blockChance(j,blockSpots(g.rows[j],s))
-   const weight=allFull?1:pressure
-   const impact=weight*loss*Math.max(.2,1-(lead-total(j))*.1)
-   const rate=stars=>(stars-baseline+impact)*(1-block)
-   let best=score(row)
-   for(const k of slots)if(k!==from){
-    const swapped=put(put(row,from,row[k]),k,incoming)
-    best=Math.max(best,score(swapped))
-   }
-   moves.push({row,index,quick:rate(best),rate})
+  function rate(o){
+   if(o.pass)return .05
+   if(q.type==='target')return tradeRating(q.gift,o.target,o.slot)
+   let best=-Infinity
+   for(const j of rivals)for(const s of exposedSlots(g.rows[j]))
+    best=Math.max(best,tradeRating(o.id,j,s))
+   return best
   }
-  options.forEach((o,index)=>{
-   if(o.pass)return
-   if(q.type==='target')consider(q.from,o.target,o.slot,index)
-   else for(const j of rivals)for(const s of exposedSlots(g.rows[j]))consider(o.slot,j,s,index)
-  })
-  moves.sort((a,b)=>b.quick-a.quick)
-  let choice=options.findIndex(o=>o.pass),best=choice<0?-Infinity:.05
-  for(const m of moves.slice(0,6)){
-   const value=m.rate(remixScore(m.row))
-   if(value>best){choice=m.index;best=value}
-  }
-  return choice<0?0:choice
+  const values=options.map(rate)
+  return values.indexOf(Math.max(...values))
  }
  // Compare complete Bartender moves before choosing the target. Once
  // locked in, rate replacements only against that teammate.
@@ -191,6 +191,9 @@ export function bot(g,q,style='balanced'){
   return threat(j,s,id,11)-giftCosts.get(id)
  }
  if(q.type==='target'){
+  // In a duel, prefer another comparable Rally prize to passing Pickle back.
+  if(q.c===8&&rivals.length===1)return pick(o=>threat(o.target,o.slot)-
+   (g.rows[o.target][o.slot]===8?duelPrizeCost:0))
   if(q.c!==11)return pick(o=>threat(o.target,o.slot))
   const gifts=[...new Set(hand)]
   return pick(o=>Math.max(...gifts.map(id=>giftRating(id,o.target,o.slot))))
@@ -206,17 +209,13 @@ export function bot(g,q,style='balanced'){
   let dinnerCard
   if(dinner)dinnerCard=hand.includes(q.request)?q.request:
    hand.reduce((a,b)=>offerCost(a,q.attacker)<=offerCost(b,q.attacker)?a:b)
-  const dj=q.c===1,other=g.rows[q.attacker]
-  const djBefore=dj?remixScore(other):0
-  const djAfter=dj?remixScore(put(other,q.from,r[q.slot])):0
   return pick(o=>{
    const pass=o.block==='pass'
    const after=!pass?put(r,o.slot,5):targeted?put(r,q.slot,q.gift??null):r
    const stars=score(after)
    // A Rally reopens a full board regardless of who wins.
    if(close&&!after.includes(null)&&!(pass&&rally)){
-    const high=dj?Math.max(pass?djAfter:djBefore,...rivals.filter(j=>j!==q.attacker).map(total)):lead
-    return stars+(stars>high?100:stars===high?35:-60)
+    return stars+(stars>lead?100:stars===lead?35:-60)
    }
    const rest=hand.slice()
    if(!pass)rest.splice(rest.indexOf(5),1)
@@ -228,7 +227,7 @@ export function bot(g,q,style='balanced'){
    }
    const future=stars+nextGain(after,rest)+cover(after)
    if(!pass)return future
-   if(dj)return future-.5*(djAfter-djBefore)
+   if(q.c===1)return future-.35*(nextGain(g.rows[q.attacker],unwrap(r[q.slot]))-nextGain(g.rows[q.attacker],[q.gift]))
    if(rally)return future-rallyLoss+.35
    if(inspection||dinner)return future-1
    return future+(steals(q.c)?-1:.45)
@@ -243,7 +242,23 @@ export function bot(g,q,style='balanced'){
   const known=knownCard(g,j)
   return estimate(g,j)+total(j)*.15+(known!=null?want(known):0)
  })
- if(q.type==='inspect'||q.type==='recover')return pick(o=>want(o.id))
+ if(q.type==='inspect')return pick(o=>want(o.id))
+ // Doctor can fill an empty spot without spending another turn.
+ // Scoring is immediate, but a recovered action needs a future hand play.
+ function recovery(row,id,s){
+  if(s==null)return .43*nextGain(row,[id])+.34*power(id)
+  const after=put(row,s,id),stars=score(after)
+  const gain=stars-score(row)
+  if(close&&!after.includes(null))return gain+(stars>lead?100:stars===lead?35:-60)
+  return gain+.7+cover(after)-cover(row)
+ }
+ function bestRecovery(row,id){
+  let best=recovery(row,id,null)
+  for(const s of slots)if(row[s]==null)best=Math.max(best,recovery(row,id,s))
+  return best
+ }
+ if(q.type==='recover')return pick(o=>bestRecovery(r,o.id))
+ if(q.type==='recoverTo')return pick(o=>recovery(r,o.id,o.slot))
  if(q.type==='request'){
   const known=knownCard(g,q.j)
   return pick(o=>o.id===known?100:want(o.id)-2*hand.filter(id=>id===o.id).length)
@@ -260,16 +275,15 @@ export function bot(g,q,style='balanced'){
   const memory=(recall[style]??recall.balanced)-1
   const recent=g.log.slice(0,memory)
   for(const j of rivals){
-   const targets=exposedSlots(g.rows[j])
+   const targets=slots.filter(s=>g.rows[j][s]!=null)
    if(!targets.length)continue
    const fresh=g.log.length<=memory||recent.some(e=>e.audit?.rivals.includes(j))
    const hit=fresh?1:.42
-   // threat already prices in the block for this particular spot.
+   // Accurate counts bypass both the shield and the reaction.
    const values=targets.map(s=>threat(j,s,null,12))
    const best=Math.max(...values)
    prize+=hit*Math.max(0,best)
-   const spots=blockSpots(g.rows[j],targets[values.indexOf(best)])
-   noSteal*=1-hit*(1-blockChance(j,spots))
+   noSteal*=1-hit
   }
  }
  let trade,djValue
@@ -280,23 +294,24 @@ export function bot(g,q,style='balanced'){
   if(g.closing)return score(row)+(row.includes(null)?nextGain(row,rest,true):0)
   let val=id===1?remixScore(row):score(row)
   const finishes=close&&!row.includes(null)
-  // Before committing DJ, estimate only swaps giving away DJ himself.
-  // The full two-sided comparison happens after he enters the team.
-  if(id===1){
+  // Estimate DJ's disruption once per play decision. Re-evaluate the
+  // exact hand and board after Remix before offering any card.
+  if(id===1&&rest.length){
    if(djValue==null){
     djValue=0
+    const gifts=new Set(rest)
     for(const j of rivals)for(const s of exposedSlots(g.rows[j])){
-     const gain=getCard(g.rows[j][s]).stars-getCard(1).stars+Math.max(0,stackSize(g.rows[j][s])-1)*2
-     djValue=Math.max(djValue,gain+pressure*damage(j,s,1))
+     const chance=1-blockChance(j,blockSpots(g.rows[j],s))
+     for(const gift of gifts)djValue=Math.max(djValue,damage(j,s,gift)*chance)
     }
    }
-   val+=Math.min(3,djValue*.5)
+   val+=Math.min(3,pressure*djValue*.55)
   }
   if(finishes&&!raid(id)&&id!==8){
    // Disney may pass if the extra play would cost us the lead.
    const margin=val-lead
    if(margin>=0)return val+(margin>0?100:35)
-   if(id===3&&!q.extra&&rest.some(c=>c!==5))return val+nextGain(row,rest)
+   if(id===3&&rest.some(c=>c!==5))return val+nextGain(row,rest)
    return val-30
   }
   if(id===11&&rest.length&&rivals.some(j=>g.rows[j].some(x=>x!=null))){
@@ -313,19 +328,25 @@ export function bot(g,q,style='balanced'){
    rest.splice(trade.index,1)
    val+=pressure*trade.value*(remaining?.55:.88)
   }
-  if(id===3&&!q.extra&&rest.some(c=>c!==5)){
-   // The bonus play can't chain another Disney.
-   val+=nextGain(row,rest)
+  if(id===3&&rest.some(c=>c!==5)){
+   // Each completed extra play earns a draw, even within a chain.
+   val+=nextGain(row,rest)+.3
+   if(rest.includes(3)&&rest.filter(c=>c!==5).length>1)val+=1
   }else if(ahead)val+=ahead*nextGain(row,rest)
   if(id===12){
-   // One unblocked theft is enough to prevent a losing finish.
+   // One correct count is enough to reopen a board.
    if(finishes&&val<lead)val-=30*noSteal
    val+=pressure*prize
   }
   if(remaining&&!finishes)val+=cover(row)
   if(id===5&&!rest.includes(5))val-=1.2
   if(id===10&&g.round>1)val+=pressure*exposed*(remaining?.55:.88)
-  if(remaining&&[0,7].includes(id))val+=.85
+  if(remaining&&id===7)val+=.85
+  if(id===0){
+   const pool=new Set(g.trash)
+   if(r[slot]!=null)for(const old of unwrap(r[slot]))pool.add(old)
+   if(pool.size)val+=Math.max(...Array.from(pool,c=>bestRecovery(row,c)))
+  }
   if(remaining&&id===2)val+=.57
   return val
  }
@@ -336,7 +357,10 @@ export function bot(g,q,style='balanced'){
    if(o.pass&&!q.extra)return score(r)+ahead*nextGain(r,hand)+(remaining?cover(r):0)+.05
    if(o.pass)return score(r)+(allFull?(total(i)>lead?100:total(i)===lead?35:-60):0)+.05
    if(!ratings.has(o.id))ratings.set(o.id,Math.max(...places(r,o.id,g.closing).map(s=>place(o.id,s))))
-   return ratings.get(o.id)
+   // Avoid a repeat when either the last table play or our last play
+   // was Pickle. Score-only closing turns cannot trigger a Rally.
+   const repeat=o.id===8&&!g.closing&&rivals.length===1&&recentPickle(g.log,i)
+   return ratings.get(o.id)-(repeat?duelRepeatCost:0)
   })
  }
  return 0
@@ -368,11 +392,13 @@ export function speech(g,q,index){
  if(q.type==='play'){
   if(o.pass)return q.extra?'I’ll skip the extra play.':r.includes(null)?'I have no regular play. I’ll pass.':'I’ll pass and keep my lineup.'
   if(g.closing)return 'I’ll fill a gap with '+role(id)+' for the stars.'
+  if(id===3&&!g.hands[q.i].some((c,k)=>k!==o.hand&&c!==5))return 'No extra play this time. Disney still scores.'
+  if(id===1&&(g.hands[q.i].length===1||g.rows.every((row,i)=>i===q.i||row.every(c=>c==null))))return 'I’ll use DJ to set up my team.'
   return [
-   'I want a second chance at a discard.',
-   'I’ll look for a trade, then rearrange my team.',
+   g.trash.length?'I’ll bring back a discard.':r.includes(null)?'No discards yet. Doctor can still score.':'I can recover the teammate I replace.',
+   'I’ll rearrange my team, then look for a trade from my hand.',
    'I want two more options in hand.',
-   q.extra?'I’ll use Disney to fill out the team.':'I can play a second Des and draw a card afterward.',
+   q.extra?'Another Disney! I can keep the chain going.':'I can play another Des and draw a card afterward.',
    'Ref can double Jockey, Pickle and Skipper.',
    'I’ll put Defender on the team to protect his neighbors.',
    'I’ll surround Jockey to earn extra stars.',
@@ -381,7 +407,7 @@ export function speech(g,q,index){
    'I’ll ask for a missing teammate.',
    'I want to break a rival’s best setup.',
    'I’ll try to replace a rival’s high scorer.',
-   'Each count I get right lets me steal from that rival’s team.',
+   'Get a count right and even Defender can’t stop the steal.',
    'I want a stack I can build on.',
    'I want Captain above or below a big scorer.',
    'I want Hiker beside low-star teammates.'
@@ -413,7 +439,7 @@ export function speech(g,q,index){
   return 'I’ll play Defender to '+purpose+' and fill a gap.'
  }
  if(q.type==='offer')return 'I’ll give them '+role(o.id)+' and keep my better fits.'
- if(q.type==='tradeOut')return o.pass?'I’ll keep my cards and just remix.':'I’ll offer '+role(o.id)+' for a better fit.'
+ if(q.type==='tradeOut')return o.pass?'I’ll keep my hand and skip the trade.':'I’ll offer '+role(o.id)+' from my hand.'
  if(q.type==='remix'){
   if(o.pass)return 'I’ll keep these teammates together.'
   for(const s of slots)if(o.row[s]!=null&&o.row[s]!==r[s]){
@@ -427,9 +453,9 @@ export function speech(g,q,index){
   const spot=(o.target?names[o.target]+'’s':'your')+' '+role(victim[o.slot])
   const before=bonuses(victim),now=bonuses(after)
   const broken=before.findIndex((n,s)=>s!==o.slot&&n>now[s])
-  if(q.c===1)return 'I’ll trade '+role(q.gift)+' for '+spot+' before I remix.'
+  if(q.c===1)return 'I’ll offer '+role(q.gift)+' to get '+spot+' into my hand.'
   if(q.c===11)return 'I’ll try to replace '+spot+'.'
-  if(q.c===12)return 'I got that count right. I’ll try to steal '+spot+'.'
+  if(q.c===12)return 'I got that count right. I’ll take '+spot+(isProtected(victim,o.slot)?' through the shield.':'.')
   if(broken!==-1)return 'I’ll target '+spot+' to break up the pairing with '+role(victim[broken])+'.'
   return steals(q.c)?'I’ll try to steal '+spot+'.':'I want to knock out '+spot+'.'
  }
@@ -441,7 +467,8 @@ export function speech(g,q,index){
  }
  if(q.type==='request')return 'I want '+role(id)+' for my next move.'
  if(q.type==='inspect')return 'I’ll take the best fit for my lineup.'
- if(q.type==='recover')return 'I’ll recover '+role(id)+' for later.'
+ if(q.type==='recover')return 'I’ll bring back '+role(id)+' from the discards.'
+ if(q.type==='recoverTo')return o.hand?'I’ll save '+role(id)+' in my hand.':'I’ll fill a gap with '+role(id)+' for the stars.'
  if(q.type==='gift'){
   const team=g.rows[q.j],after=put(team,q.slot,id)
   const before=bonuses(team),now=bonuses(after)

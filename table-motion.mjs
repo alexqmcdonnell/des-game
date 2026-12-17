@@ -153,15 +153,18 @@ function deal(root,deck,from,to,personal,delay,duration){
  back.setAttribute('aria-hidden','true')
  const dx=to.left+to.width/2-from.left-from.width/2
  const dy=to.top+to.height/2-from.top-from.height/2
- const scale=personal?Math.min(to.width/from.width,2.8):.58
+ const scale=personal?Math.min(to.width/from.width,5):Math.min(1,to.height/from.height)
+ const lift=Math.min(27,Math.hypot(dx,dy)*.12)
+ const turn=dx<0?-1:1
  Object.assign(back.style,{width:from.width+'px',height:from.height+'px',
   left:from.left+'px',top:from.top+'px',fontSize:from.width*.46+'px'})
  root.append(back)
  const flight=back.animate([
   {transform:'none',opacity:1},
-  {transform:'translate('+dx*.54+'px,'+(dy*.54-18)+'px) rotate('+(dx<0?-7:7)+'deg)',opacity:1,offset:.5},
+  {transform:'translate('+dx*.54+'px,'+(dy*.54-lift)+'px) rotate('+turn*8+'deg) scale('+(1+scale)*.55+')',opacity:1,offset:.5},
+  {transform:'translate('+dx*.94+'px,'+(dy*.94-lift*.25)+'px) rotate('+turn*2+'deg) scale('+scale+')',opacity:.94,offset:.86},
   {transform:'translate('+dx+'px,'+dy+'px) scale('+scale+')',opacity:0}
- ],{delay,duration,easing:'cubic-bezier(.25,.65,.4,1)'})
+ ],{delay,duration,easing:'cubic-bezier(.26,.42,.42,1)'})
  flight.onfinish=flight.oncancel=()=>back.remove()
 }
 
@@ -222,16 +225,26 @@ export function dealOpening(root,sound,pace,dealt,v,who){
 
 export function slideSwap(root,a,b){
  if(reduced())return
- const slot=s=>root.querySelector('.pitch [data-mix="'+s+'"]')
+ // Final swaps replace data-mix with a locked pair of slots.
+ const slot=s=>root.querySelector('.pitch [data-slot="'+s+'"]')
  const first=slot(a),second=slot(b)
  if(!first||!second)return
+ const ghost=root.classList.contains('draggingCard')&&document.querySelector('.desDragGhost')
  const A=first.getBoundingClientRect(),B=second.getBoundingClientRect()
- for(const [el,dir] of [[first,1],[second,-1]]){
-  const x=(B.x-A.x)*dir,y=(B.y-A.y)*dir
-  el.querySelector('.playing')?.animate([
-   {transform:'translate('+x+'px,'+y+'px)'},
-   {transform:'translate('+(x/2+dir*12)+'px,'+(y/2-dir*16)+'px) rotate('+dir*6+'deg)',boxShadow:'0 12px 18px #03131560'},
+ for(const [el,to,from,dir] of [[first,A,ghost?ghost.getBoundingClientRect():B,1],[second,B,A,-1]]){
+  const card=el.querySelector('.playing')
+  if(!card||!to.width)continue
+  const dx=from.x-to.x+(from.width-to.width)/2,dy=from.y-to.y+(from.height-to.height)/2
+  // Opposite curved paths make a diagonal exchange readable as well.
+  const travel=Math.hypot(dx,dy),lift=Math.min(.34,to.width*.45/(travel||1))
+  const tilt=dir*Math.min(6,travel/12)
+  const duration=ghost&&dir===1?160:315
+  el.animate([{zIndex:dir===1?7:6},{zIndex:dir===1?7:6}],{duration})
+  card.animate([
+   {transform:'translate('+dx+'px,'+dy+'px) scale('+from.width/to.width+')'},
+   {transform:'translate('+(dx*.5+dy*lift)+'px,'+(dy*.5-dx*lift)+'px) rotate('+tilt+'deg) scale(1.035)',boxShadow:'0 10px 18px #03131560',offset:.5},
    {transform:'none'}
-  ],{duration:340,easing:'cubic-bezier(.24,.68,.4,1)'})
+  ],{duration,easing:'cubic-bezier(.25,.56,.3,1)'})
+  card.animate([{filter:'brightness(1.16)'},{filter:'none'}],{duration:185,delay:duration-30})
  }
 }

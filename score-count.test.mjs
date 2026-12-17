@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {countSteps} from './score-count.mjs'
-import {create,view} from './lineup.mjs?v=29'
-import {getCard,localScore,pancakeId,score,tally,isProtected} from './lineup-cards.mjs?v=29'
+import {countSteps,bonusReason,doubleReason} from './score-count.mjs'
+import {create,view} from './lineup.mjs?v=30'
+import {getCard,localScore,pancakeId,score,tally,isProtected} from './lineup-cards.mjs?v=30'
 
 const disney=3,ref=4,defender=5,jockey=6,pickle=8,skipper=10,captain=14,hiker=15
 const steps=row=>countSteps(row.map(getCard))
@@ -100,4 +100,15 @@ test('traded Chef stacks use the new team’s Captain and preserve their own lay
  ;[left[0],right[0]]=[right[0],left[0]]
  assert.deepEqual([steps(left)[0].points,steps(right)[0].points],[12,4])
  assert.deepEqual([steps(left)[0].boosters,steps(right)[0].boosters],[[3],[]])
+})
+
+test('the count explains printed-value bonuses, stacks, and non-stacking doubles',()=>{
+ const team=[ref,jockey,hiker,pancakeId(3),captain,disney].map(getCard)
+ const board=countSteps(team)
+ assert.equal(bonusReason(board[1]),'+1 per neighbor')
+ assert.equal(doubleReason(board[1],team),'Doubles only once')
+ assert.equal(bonusReason(board[2]),'+2 per 0–1 star neighbor')
+ assert.equal(bonusReason(board[3]),'2 extra Chefs')
+ assert.equal(doubleReason(steps([ref,pickle,disney])[1],[getCard(ref)]),'Ref doubles it')
+ assert.equal(bonusReason(board[0]),'')
 })
