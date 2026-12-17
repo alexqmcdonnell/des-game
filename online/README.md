@@ -38,6 +38,10 @@ With Playwright and Chromium installed, run these checks against the local serve
 
 ### Recovery checks
 
+Run `python3 qa/room-public.py --players 4` for a disposable local API game. Choose 2, 4 or 6 seats. The optional `--public-new-room` flag creates one test table on the live site. Never pass an existing invitation or seat key. The six-seat scenario polls all seats at checkpoints and otherwise follows the active player. It usually passes once a team fills. These scripts test synchronization and privacy, not game balance.
+
+A four-player public API match reached revision 64 with 59 accepted moves, 245 seat views checked, four successful reconnections and one rejected stale move. The final scores and winner agreed across all seats.
+
 A two-seat match on the public API finished after 27 move submissions, including both final swaps. The public boards agreed after every move. Reconnecting twice with the original seat key restored the same private hand and prompt each time.
 
 The local browser recovery test passed three runs. A lost response after a successful move left exactly one play on the board. The server rejected a duplicate with HTTP 409. When a move never reached the server, the player regained control with the original hand. A stalled guest caught up automatically.
