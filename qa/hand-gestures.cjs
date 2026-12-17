@@ -17,6 +17,7 @@ async function play(browser){
   // only scoring cards. Six hand cards reach past the phone's right edge.
   const original=Math.random
   Math.random=()=>{Math.random=original;return 9046/4294967296}
+  localStorage.setItem('des.tour.v1','done')
   localStorage.setItem('des.pace','Fast')
  })
  const session=await p.context().newCDPSession(p)

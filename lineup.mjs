@@ -1,5 +1,5 @@
 import {cards,getCard,baseId,stackSize,pancakeId,unwrap,places,pile,score,localScore,bonuses,seats,names,slots,edges,neighbors,isProtected,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical} from './lineup-cards.mjs?v=32.2'
-import {bot,speech} from './lineup-ai.mjs?v=32'
+import {bot,speech} from './lineup-ai.mjs?v=35'
 export {cards,getCard,baseId,stackSize,pancakeId,unwrap,places,pile,score,localScore,bonuses,seats,names,slots,edges,neighbors,isProtected,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical,bot,speech}
 
 export const meta={
@@ -7,6 +7,7 @@ export const meta={
  goal:'Fill every team, then make one optional swap each. Highest score wins.',
  rules:[
  'For 2–6 players, use 72 cards. Use eight Chefs, seven Defenders, six Pickles, five each of Disney, Jockey, Contractor and Skipper, three each of Doctor and Costco, one Spreadsheet and four of every other Des. Shuffle all 72 together. Deal one at a time clockwise, starting with the first player, until everyone has three. Leave the rest face down as the draw pile.',
+ 'Round 1 is for building. Play Deses normally, but skip attacks and Audit, even on extra plays. DJ can rearrange his team. Attacks start in round 2.',
  'Take turns clockwise. Start your turn by drawing one card. Skip this draw only if your team is full and you already hold at least two cards. Then play one Des and resolve his power. Keep all extras. There is no end draw.',
  'Your team has two rows of three. Fill an empty spot whenever you can, even on an extra play, unless adding to a Chef stack. With six Deses, replace a teammate or pass. To replace, discard the outgoing Des first. To pass, keep your team and end your turn. Bartender can replace a rival teammate even if that team has empty spots.',
  'During a regular turn a play power fires once when you play a Des from your hand onto your own team, including a FastPass play. Moving or receiving a Des never fires his play power. After all powers and blocks resolve, check the teams. If all teams are full, move to the final swap.',
@@ -39,7 +40,7 @@ export function create(rand=Math.random,first=0,playerCount=4){
  for(let round=0;round<3;round++){
   for(const offset of seats)hands[(first+offset)%playerCount].push(deck.pop())
  }
- return {rand,first,seats,deck,hands,trash:[],tray:[],
+ return {peaceful:true,rand,first,seats,deck,hands,trash:[],tray:[],
   rows:seats.map(()=>Object.assign(Array(6).fill(null),{spots:[0,1,2,100,101,102]})),log:[],winners:[],round:1,turn:first,played:null,closing:false}
 }
 const sign=x=>(x>0?'+':'')+x+' ★'
@@ -66,7 +67,7 @@ function arrangements(row){
  return options
 }
 export function view(g,me){
- return {round:g.round,closing:g.closing,played:card(g.played),
+ return {peaceful:!!g.peaceful,round:g.round,closing:g.closing,played:card(g.played),
   players:g.seats.map(i=>{
    const row=g.rows[i],extra=bonuses(row),points=extra.reduce((a,b)=>a+b,0)
    return {score:total(g,i)+' ★',detail:points?'+'+points+' position':'',
@@ -294,6 +295,8 @@ export function* play(g,labels=names){
   if(extra)draw(i,1)
  }
  function* resolve(i,c){
+  const opening=g.peaceful&&g.round===1
+  if(opening&&c!==1&&(cards[c].attack||c===12))return
   if(c===0){
    if(!trash.length){log(i,'found the discard pile empty.');return}
    const pool=[...new Set(trash.slice().reverse())]
@@ -314,10 +317,10 @@ export function* play(g,labels=names){
   }
   if(c===1){
    const placed=rows[i]
-   const remix=yield* ask(i,'remix','Remix','Rearrange your team, then finish Remix to trade.',arrangements(placed),{c})
+   const remix=yield* ask(i,'remix','Remix','Rearrange your team, then finish Remix.'+(opening?' No trade in round 1.':' You can trade next.'),arrangements(placed),{c})
    rows[i]=clone(remix.row)
    log(i,remix.pass?'kept the lineup.':'rearranged the team ('+sign(score(rows[i])-score(placed))+').')
-   yield* trade(i)
+   if(!opening)yield* trade(i)
   }
   if(c===2)draw(i,2)
   if(c===7||c===8||c===9)yield* handPower(i,c)

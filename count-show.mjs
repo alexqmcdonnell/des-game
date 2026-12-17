@@ -1,5 +1,5 @@
 import {countSteps,countFrames,bonusReason,scoreFormula,scoreReason} from './score-count.mjs?v=32'
-import {dreamArt} from './dream-face.mjs?v=32'
+import {dreamArt} from './dream-face.mjs?v=35'
 import {baseId} from './lineup-cards.mjs?v=32.2'
 
 // Play only after all final swaps are committed. This viewer never advances the game.

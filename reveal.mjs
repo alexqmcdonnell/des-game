@@ -27,15 +27,16 @@ function cardBounds(el){
 
 // Keep a short cue at the point of departure even as the rest of the table
 // dims. No cloned hand card or private metadata goes into the overlay.
-function originEdge(veil,box,speed){
+function originEdge(veil,box,speed,lifted){
  if(!box?.width)return
  const edge=document.createElement('i')
  edge.className='originEdge'
+ if(lifted)edge.classList.add('liftEdge')
  edge.setAttribute('aria-hidden','true')
  Object.assign(edge.style,{left:box.left+'px',top:box.top+'px',width:box.width+'px',height:box.height+'px'})
  veil.append(edge)
  const glow=edge.animate([{opacity:.95},{opacity:.7,offset:.55},{opacity:0}],
-  {duration:265*speed,easing:'ease-out'})
+  {duration:(lifted?455:265)*speed,easing:'ease-out'})
  glow.oncancel=glow.onfinish=()=>edge.remove()
 }
 
@@ -56,7 +57,9 @@ function landCards(veil,destinations,starts,speed){
  const faces=landingFaces(destinations,cards.length)
  const rects=faces.map(cardBounds)
  const cross=rects[0]?.left>rects[1]?.left
- const duration=280*speed
+ const transfer=veil.classList.contains('relocate')
+ const duration=(transfer?390:280)*speed
+ const easing=transfer?'cubic-bezier(.32,.08,.35,1)':'cubic-bezier(.38,0,.22,1)'
  veil.style.setProperty('--depart',105*speed+'ms')
  veil.classList.add('landing')
  return cards.map((card,i)=>{
@@ -91,7 +94,23 @@ function landCards(veil,destinations,starts,speed){
      frames.push({transform:fit(from,{left,top,width,height}),offset:.5})
     }
    }
-   if(!hidden){
+   if(transfer&&hidden){
+    // Fold public artwork back over just before it lands in a rival hand.
+    // This back is generic and never clones hand contents or a card count.
+    const back=document.createElement('i')
+    back.className='foldBack'
+    back.setAttribute('aria-hidden','true')
+    card.append(back)
+    const w=to.width*1.8,h=to.height*1.8
+    const edge={left:to.left+(to.width-w)/2,top:to.top+(to.height-h)/2,width:w,height:h}
+    frames.push({transform:fit(from,edge)+' scaleX(.045)',opacity:1,offset:.84},
+     {transform:end,opacity:1,offset:.96})
+    back.animate([{opacity:0},{opacity:0,offset:.838},{opacity:1,offset:.842},{opacity:1}],
+     {duration,easing,fill:'forwards'})
+    face.closest('.seat')?.querySelector('.profile h3')?.animate([
+     {backgroundColor:'#72e0cf',color:'#0a1a2f',boxShadow:'0 0 0 3px #72e0cf'},{}
+    ],{delay:duration*.9,duration:450*speed,easing:'ease-out'})
+   }else if(!hidden){
     frames.push({transform:end+' scale(1.042) rotate(1deg)',offset:.85})
     markLanding(face,duration*.88,speed<1)
    }
@@ -102,17 +121,21 @@ function landCards(veil,destinations,starts,speed){
    face.animate([{filter:'brightness(1.14)'},{filter:'brightness(1)'}],
     {delay:duration,duration:230*speed,easing:'ease-out'})
   }else frames.push({transform:'translateY(28px) scale(.6)',opacity:0})
-  return card.animate(frames,{duration,easing:'cubic-bezier(.38,0,.22,1)',fill:'forwards'})
+  return card.animate(frames,{duration,easing,fill:'forwards'})
  })
 }
 
 // Reveal a public play over the old table. Move it into the updated table
 // before allowing another choice. A tap skips the hold, never the play.
-export function reveal({content,title,result,source,departure,land,kind='',pause=false,fast=false,finish}){
+export function reveal({event,content,title,result,source,departure,land,kind='',pause=false,fast=false,finish}){
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
  const lineup=!!document.querySelector('#board.lineup')
  const veil=document.createElement('div')
  veil.className='spotlight '+kind+(pause?' paused':'')+(lineup?' teamReveal':'')
+ const theft=event?.target!=null&&event.delta>0&&!event.trade
+ const relocate=theft||event?.trade||event?.gift!=null
+ if(relocate)veil.classList.add('relocate')
+ if(event?.blocked!=null)veil.classList.add('guarded')
  const prompt=pause?'Continue':matchMedia('(pointer: coarse)').matches?'Tap to skip':'Click to skip'
  veil.innerHTML='<button class="spot" aria-label="Continue"><b>'+title+'</b><div class="focusCards">'+content+'</div><strong>'+result+'</strong><small>'+prompt+'</small></button>'
  document.body.append(veil)
@@ -146,17 +169,30 @@ export function reveal({content,title,result,source,departure,land,kind='',pause
   if(lineup){
    // Let the card start moving immediately. Fade the background separately
    // so the player can see the source during the first few frames.
-   veil.style.setProperty('--lift',235*speed+'ms')
+   veil.style.setProperty('--lift',(relocate?435:235)*speed+'ms')
    const faces=[...block.querySelectorAll('.zoom')]
+   const originals=[]
    const flights=faces.map((card,k)=>{
     const origin=(k===0&&faces.length===2?departure:source)
     const from=cardBounds(origin),to=card.getBoundingClientRect()
-    originEdge(veil,from,speed)
+    const plucked=relocate&&k===0&&from?.width
+    originEdge(veil,from,speed,plucked)
+    // Move just the announced target. Stand-ins for a hand are never hidden.
+    if(plucked&&origin.matches?.('.position .playing')){
+     originals.push(origin)
+     origin.classList.add('liftedAway')
+    }
     const start=from?.height?fit(to,from):'scale(.6)'
     // Tilt away from the source, then square up for reading. Only the
     // public face moves. Labels and the table stay level throughout.
     const turn=from?.left>to.left?1:-1
     const frames=[{transform:start,opacity:from?.height?1:0}]
+    if(plucked){
+     const size=Math.min(to.width*.8,from.width*1.36)
+     const raised={width:size,height:size*1.4,left:from.left+(from.width-size)/2,
+      top:Math.max(4,from.top+(from.height-size*1.4)/2-9)}
+     frames.push({transform:fit(to,raised)+' rotate('+turn*7+'deg)',offset:.24})
+    }
     if(from?.width&&faces.length===1){
      const lerp=(a,b)=>a+(b-a)*.56
      const arc={left:lerp(from.left,to.left),top:lerp(from.top,to.top)-14,
@@ -165,9 +201,14 @@ export function reveal({content,title,result,source,departure,land,kind='',pause
     }
     frames.push({transform:'scale(1.017) rotate('+turn*.65+'deg)',offset:.8,opacity:1},
      {transform:'none',opacity:1})
-    return card.animate(frames,{duration:320*speed,easing:'cubic-bezier(.32,.45,.24,1)'})
+    const delay=relocate&&k?105*speed:0
+    return card.animate(frames,{duration:(relocate?480:320)*speed-delay,delay,fill:'backwards',
+     easing:relocate?'cubic-bezier(.42,.18,.24,1)':'cubic-bezier(.32,.45,.24,1)'})
    })
-   entrance={cancel:()=>flights.forEach(a=>a.cancel())}
+   entrance={cancel:()=>{
+    flights.forEach(a=>a.cancel())
+    originals.forEach(el=>el.classList.remove('liftedAway'))
+   }}
   }else{
    veil.animate([{opacity:0},{opacity:1}],{duration:150*speed})
    entrance=block.animate([{transform:offset(source)+(lineup?'':' rotate(-9deg)')},{transform:lineup?'scale(1.02)':'scale(1.045)',offset:.77},{transform:'none'}],{duration:320*speed,easing:'ease-out'})
@@ -207,5 +248,5 @@ export function reveal({content,title,result,source,departure,land,kind='',pause
   exit()
  },{passive:false})
  button.focus({preventScroll:true})
- return ()=>{clearTimeout(wait);ended=true;cancelled=true;veil.remove()}
+ return ()=>{clearTimeout(wait);ended=true;cancelled=true;entrance?.cancel();veil.remove()}
 }

@@ -1,7 +1,8 @@
 import {table} from './engine.mjs'
 
 const DAY=24*60*60*1000
-const allowedSite='https://alexqmcdonnell.github.io'
+import {library} from '../online-host.mjs'
+const allowedSite=new URL(library).origin
 const actions=new Set(['create','join','start','move','poll','rematch','leave','remove'])
 class TableError extends Error{
  constructor(status,message){super(message);this.status=status}
@@ -55,6 +56,14 @@ function result(code,rev,room,me,engine){
  return out
 }
 
+// The common poll needs a seat check, but not a copy of the private room.
+// Read revision, expiry and membership atomically. CASE skips the JSON scan
+// on changed revisions, so reconnects get a snapshot in the same round trip.
+const pollSQL=`SELECT rev,CASE WHEN rev=? THEN
+ EXISTS (SELECT 1 FROM json_each(payload,'$.keys') WHERE value=?)
+ ELSE payload END AS payload
+ FROM des_rooms WHERE room_key=? AND expires>?`
+
 async function serve(db,body){
  const {action,code,token,index,seat}=body
  const [key,credential]=await Promise.all([digest(code),digest(code+':'+token)])
@@ -73,9 +82,16 @@ async function serve(db,body){
  // Concurrent lobby joins can be retried against the latest roster. A move
  // may only ever apply to the exact prompt its player saw.
  for(let attempt=0;attempt<6;attempt++){
-  const row=await db.prepare('SELECT rev,payload FROM des_rooms WHERE room_key=? AND expires>?').bind(key,now).first()
+  const checking=action==='poll'&&Number.isSafeInteger(body.rev)&&body.rev>0
+  const row=checking
+   ?await db.prepare(pollSQL).bind(body.rev,credential,key,now).first()
+   :await db.prepare('SELECT rev,payload FROM des_rooms WHERE room_key=? AND expires>?').bind(key,now).first()
   if(!row)gone()
   const {rev,payload}=row
+  if(checking&&body.rev===rev){
+   if(payload!==1)fail(401,'This device no longer has a seat at this table.')
+   return {unchanged:true}
+  }
   const room=JSON.parse(payload)
   let me=room.keys.indexOf(credential)
   let engine
@@ -94,7 +110,7 @@ async function serve(db,body){
    room.names.push(name)
   }else{
    if(me<0)fail(401,'This device no longer has a seat at this table.')
-   if(action==='poll')return body.rev===rev?{unchanged:true}:result(code,rev,room,me)
+   if(action==='poll')return result(code,rev,room,me)
    if(action!=='leave'&&body.rev!==rev)stale()
    if(action==='leave'||action==='remove'){
     if(room.status!=='lobby')fail(409,'Seats are locked once play begins.')
@@ -118,6 +134,8 @@ async function serve(db,body){
     room.first=room.game%room.names.length
     room.game++
     room.moves=[]
+    // Pin the rule at deal time so old move indices retain their meaning.
+    room.peaceful=true
     engine=table(room)
    }else if(action==='move'){
     if(room.status!=='playing')fail(409,'There is no active turn.')

@@ -1,6 +1,6 @@
 import {countSteps,scoreFormula,scoreReason} from './score-count.mjs?v=32'
 import {getCard} from './lineup-cards.mjs?v=32.2'
-import {dreamArt} from './dream-face.mjs?v=32'
+import {dreamArt} from './dream-face.mjs?v=35'
 const escapeName=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 // The results panel summarizes committed cards only. Bonuses include any
 // multiplier, so the featured card and the full score sheet always agree.

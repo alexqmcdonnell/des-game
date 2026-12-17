@@ -41,12 +41,16 @@ async function play(browser,width,players,reduce){
   await p.addInitScript(seed=>{
    const orig=Math.random
    Math.random=()=>{Math.random=orig;return seed/4294967296}
+   localStorage.setItem('des.tour.v1','done')
    localStorage.setItem('des.pace','Step')
   },players===2?187:1607)
   const url=new URL(base)
   url.searchParams.set('players',players)
   await p.goto(url.href)
   await hit('.qsStart')
+  // Closing the welcome dialog queues the initial render. Wait for the
+  // seats before asserting that the first deal keeps rival hands closed.
+  await ruby.waitFor({state:'attached'})
   await assertShut()
   await hit(players===2?'.hand .art13':'.hand .art6')
   await hit('.yours [data-slot="0"] button')

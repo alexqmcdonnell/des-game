@@ -4,7 +4,7 @@ import {table} from './engine.mjs'
 import {placePrompt,score} from '../lineup.mjs'
 
 const names=['Rose','DJ','Kai','Des']
-const open=(seed,first=2)=>table({seed,first,names})
+const open=(seed,first=2)=>table({seed,first,names,peaceful:false})
 const wire=(t,me)=>JSON.parse(JSON.stringify(t.snapshot(me)))
 const pick=(t,type,pred=()=>true)=>{
  assert.equal(t.q.type,type)
@@ -16,6 +16,36 @@ const play=(t,id)=>{
  pick(t,'play',o=>o.id===id)
  pick(t,'place')
 }
+
+test('new deals give every seat a peaceful opening round and preserve DJ’s rearrangement',()=>{
+ const t=table({seed:7,names})
+ for(const i of t.g.seats)assert.equal(wire(t,i).v.peaceful,true)
+ play(t,7) // Contractor cannot inspect a hand.
+ assert.equal(t.q.i,1)
+ play(t,1) // A rival now has a teammate to target.
+ pick(t,'remix')
+ assert.equal(t.q.type,'play')
+ assert.equal(t.q.i,2)
+ assert.equal(t.g.round,1)
+ assert.equal(t.g.rows[0][0],7)
+ const audit=table({seed:26,names,first:2})
+ play(audit,12)
+ assert.equal(audit.q.type,'play')
+ assert.equal(audit.q.i,3)
+})
+
+test('unversioned saves keep their original first-round attack, including before the first move',()=>{
+ const config={seed:0,names,moves:[]}
+ const legacy=table(config)
+ assert.equal(wire(legacy,0).v.peaceful,false)
+ play(legacy,7)
+ assert.equal(legacy.q.type,'rival')
+ const replay=table({...config,moves:[0,0]})
+ for(const seat of legacy.g.seats)assert.deepEqual(wire(replay,seat),wire(legacy,seat))
+ const fresh=table({...config,peaceful:true,moves:[0,0]})
+ assert.equal(fresh.q.type,'play')
+ assert.equal(fresh.q.i,1)
+})
 
 test('Reject invalid seats and choices and never mutate caller history',()=>{
  const moves=[]
@@ -128,13 +158,15 @@ test('Each seat can finish and replay the same match from its own perspective',(
  for(const n of [2,3,4,5,6]){
   const moves=[]
   const roster=['J','Des','Ana','Pat','Jo','Ji'].slice(0,n)
-  const config={seed:187+n,names:roster,first:n-1,moves}
+  const config={seed:187+n,names:roster,first:n-1,moves,peaceful:true}
   const t=table(config)
   let events=0
   while(t.q){
    assert(moves.length<500)
    const {q,g}=t,me=q.i
    const {v,names,frames}=wire(t,me)
+   assert.equal(v.peaceful,true)
+   if(g.round===1)assert(!['rival','target','guess','tradeOut','rps','block','inspect'].includes(q.type))
    assert.equal(v.question.i,0)
    assert.equal(v.active,0)
    assert.equal(v.question.options.length,q.options.length)

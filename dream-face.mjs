@@ -1,9 +1,11 @@
 // All card lettering, emblems and frames stay separate from the art.
 import {icon} from './icons.mjs?v=32'
 import {baseId} from './lineup-cards.mjs?v=32'
-export function dreamArt(id){
+export function dreamArt(id,large=false){
  const art=baseId(id),path='dream/'+art+'.webp'
- return window.artURL?.(path)??path+'?v=32'
+ if(typeof window!=='undefined'&&window.artURL)return window.artURL(path)
+ if(typeof document==='undefined'||!document.documentElement.hasAttribute('data-play'))return path+'?v=32'
+ return 'dream/web/'+(large?'large/':'')+art+'.webp?v=35'
 }
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 // A single vector mark survives printing and does not depend on emoji fonts.
@@ -18,7 +20,7 @@ export function ruleHTML(c){
  if(c.timing==='guard')return text.replace(/\b(attacked|attacks)\b/g,'<em class="attackRef">'+sword+'$1</em>')
  return text
 }
-export function dreamFace(c,points=c.stars){
+export function dreamFace(c,points=c.stars,large=false){
  const art=baseId(c.id)
  const rule=ruleHTML(c)
  const title=esc(c.name.slice(0,-4))+'<small> Des</small>'
@@ -28,7 +30,7 @@ export function dreamFace(c,points=c.stars){
  const layers=Array.from({length:depth},(_,k)=>
   `<span class="chefLayer" aria-hidden="true" style="--rise:${k};--depth:${depth}"></span>`).join('')
  return `${layers}<div class="fullArt art${art}" style="--tone:${c.color}${depth?`;--rise:${depth};--depth:${depth}`:''}">
-    <img class="portrait" src="${dreamArt(c.id)}" alt="" draggable="false">
+    <img class="portrait" src="${dreamArt(c.id,large)}" decoding="async" alt="" draggable="false">
     <div class="topline"><span>${title}</span><b>${points}<svg viewBox="0 0 24 24" aria-label="stars"><path fill="currentColor" d="m12 1 3.4 7.2 7.8 1.1-5.6 5.5 1.3 7.8-6.9-3.7-6.9 3.7 1.3-7.8L.8 9.3l7.8-1.1z"/></svg></b></div>
     ${c.height>1?`<span class="chefCount" aria-label="${c.height} Chefs">${c.height}</span>`:''}
     <div class="ability"><b>${icon(art)}${esc(c.power)}</b><span>${rule}</span></div>

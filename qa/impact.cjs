@@ -11,14 +11,21 @@ async function run(b,shot,width){
  await p.addInitScript(seed=>{
   const orig=Math.random
   Math.random=()=>{Math.random=orig;return seed/4294967296}
+  localStorage.setItem('des.tour.v1','done')
   localStorage.setItem('des.pace','Normal')
- },shot?1:1835)
+ },shot?7:52)
  const hit=s=>p.locator(s).first().click()
  const proof=async which=>{if(process.env.PROOFS)await p.screenshot({path:'/tmp/'+which+width+'.jpg'})}
  try{
   await p.goto(url.href)
   await hit('.qsStart')
-  await p.waitForTimeout(900)
+  // Both deals start with Jockey. The first round is peaceful. Wait for
+  // the actual second turn so an early click cannot hit the bot's reveal.
+  await hit('.hand .selectable .art6')
+  await hit('.yours [data-pick] .vacant')
+  await p.waitForFunction(()=>document.querySelector('.headline b')?.textContent.startsWith('Round 2')&&
+   document.querySelector('#board')?.dataset.phase==='play'&&!document.querySelector('.spotlight'),null,{timeout:45000})
+  assert.equal(await p.locator('.yours .art6').count(),1)
   await hit('.hand .selectable .art'+(shot?14:8))
   await hit('.yours [data-pick] .vacant')
   if(shot){

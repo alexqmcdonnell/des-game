@@ -26,22 +26,24 @@ def add(name):
             add(src)
     if path.suffix == '.css':
         for src in re.findall(r'''url\(['"]?([^?'")]+)''',path.read_text()):
-            add((path.parent / src).resolve().relative_to(ROOT).as_posix())
+            if src.startswith('data:'):
+                continue
+            add(src[1:] if src.startswith('/') else (path.parent / src).resolve().relative_to(ROOT).as_posix())
 
 for name in ('index.html','online.html','arcade.mjs','online/local.mjs','online/drizzle/0000_rooms.sql',
-             'online/README.md','packaging/posters/premiere.webp','sounds/CREDITS.md','Anton-OFL.txt',
+             'online/node.mjs','online/README.md','packaging/posters/premiere.webp','sounds/CREDITS.md','Anton-OFL.txt',
              'BarlowCondensed-OFL.txt','barlow.txt','fonts/samples/body/bitter-OFL.txt','fonts/samples/title/bungee-OFL.txt'):
     add(name)
 for i in range(16):
     add(f'dream/{i}.webp')
     add(f'sounds/{i}.mp3')
 
-for name in ('index.html','online.html','intro.mjs'):
-    f = DEST / name
-    text = f.read_text()
-    for page in ('cards','boxes','review','guide'):
-        text = text.replace('href="'+page+'.html"', 'href="https://alexqmcdonnell.github.io/des-game/'+page+'.html"')
-    f.write_text(text)
+if (ROOT / 'dream/web/cover.webp').exists():
+    add('dream/web/cover.webp')
+    for i in range(16):
+        add(f'dream/web/{i}.webp')
+        add(f'dream/web/large/{i}.webp')
+
 (DEST / 'START HERE.txt').write_text("""Des of All Trades  ·  Home Wi-Fi edition
 
 On one computer, install Node.js 24 from https://nodejs.org/

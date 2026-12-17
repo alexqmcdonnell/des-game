@@ -61,6 +61,7 @@ const entry='https://offline.invalid/'
   assert.equal(await p.locator('#defender-study tbody tr').count(),6)
   assert.match(await p.locator('#defender-study tbody').innerText(),/34.2%/)
   await p.addInitScript(()=>{
+    localStorage.setItem('des.tour.v1','done')
     const rng=Math.random
     Math.random=()=>{Math.random=rng;return .315}
   })

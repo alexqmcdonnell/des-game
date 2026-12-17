@@ -1,6 +1,6 @@
 # Regression checks
 
-Run commands from the repository root with Node.js 22 or newer. Browser checks use the Playwright Node package and Chromium. Set `CHROMIUM_PATH` if Chromium is outside `/usr/bin/chromium`. Phone and tablet profiles emulate touch in Chromium. Check Safari separately on a device.
+Run commands from the repository root with Node.js 24 or newer. Browser checks use the Playwright Node package and Chromium. Set `CHROMIUM_PATH` if Chromium is outside `/usr/bin/chromium`. Phone and tablet profiles emulate touch in Chromium. Check Safari separately on a device.
 
 ## Rules and bot games
 
@@ -69,3 +69,23 @@ node qa/review-kit.cjs ../Des-of-All-Trades.zip
 ```
 
 Preflight checks the ordered deck, print book, family guide, box models in `boxes.html` and all seven wraps. The offline checks open the standalone gallery and test the recipient’s journey from `Start here.html` through a first play, guide, report, gallery, boxes and backs.
+
+
+## Loading and hosting
+
+Run `npm ci && npm run build && npm run check:worker` for release checks. The test imports the generated Worker, compares the served bytes with the original media, checks cache validation and rejects private paths. It limits the compressed Worker to 3 MiB and the full set of table thumbnails to one tenth the size of the print sources.
+
+For a cold first deal comparison, serve revision `53fb4f4` on port 4240 and this revision on port 4180, both with Python’s static HTTP server. Run `node qa/first-deal.cjs http://127.0.0.1:4240/ http://127.0.0.1:4180/` with Playwright and Chromium available. It opens a fresh mobile browser context for each URL and checks that the four cards match. The returning-player flag skips onboarding in a fresh cache. The run used Defender, Jockey, Contractor and Chef.
+
+| Browser response bodies through the first deal | Previous | v36 |
+| --- | ---: | ---: |
+| WebP images including cover | 3,472,340 B | 706,032 B |
+| Recorded card sounds | 239,502 B | 0 B |
+| Total | 4,222,139 B | 1,256,661 B |
+| Requests with nonempty bodies | 78 | 82 |
+
+These are local static response sizes without HTTP headers. Actual load times vary with hosting, caching, hardware and network speed. Recorded card sounds load on first use. All 16 thumbnails warm in the background in this measurement, with a maximum of two speculative requests at once. Data saver disables that work. The previous build loaded only the visible cards, at print resolution. Close-ups now use separate larger images.
+
+Run `node qa/onboarding.cjs` against the static server on port 4180 for the first-time flow. It checks four viewport sizes, walkthrough replay and returning players. At 320px it also delays and fails artwork requests while checking that the inline placeholders remain visible.
+
+Run `node qa/benchmark-server.mjs` to compare unchanged room polls at 2, 4 and 6 players. This measures the data passed from SQLite to the server. Browser polling responses were already small.

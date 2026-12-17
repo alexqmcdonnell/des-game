@@ -74,7 +74,8 @@ export function audioControls(nav){
     bus.gain.value=.62
     bus.connect(ctx.destination)
     samples=cardSounds(ctx,bus)
-    samples.preload()
+    // Load only clips the table actually uses. A fast click during the
+    // lobby must not start sixteen downloads ahead of the player's hand.
     noise=ctx.createBuffer(1,Math.floor(ctx.sampleRate*.16),ctx.sampleRate)
     const data=noise.getChannelData(0)
     let seed=23

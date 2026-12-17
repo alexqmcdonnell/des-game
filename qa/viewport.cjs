@@ -14,6 +14,7 @@ const cases=[[1366,768,4],[1280,720,6],[1440,900,2],[1440,800,6],[1920,1080,4],
    const p=await b.newPage({viewport:{width,height},isMobile:phone,hasTouch:phone,reducedMotion:'reduce'})
    try{
     await p.addInitScript(()=>{
+     localStorage.setItem('des.tour.v1','done')
      const rng=Math.random
      Math.random=()=>{Math.random=rng;return 0.315}
     })

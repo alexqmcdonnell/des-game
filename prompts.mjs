@@ -1,0 +1,84 @@
+import {getCard} from './lineup-cards.mjs?v=32'
+import {dreamArt} from './dream-face.mjs?v=35'
+
+// Commands describe the current legal choice. The game still owns all actions.
+export function prompt(q,state,who,swapping){
+ if(!q)return
+ const {type,c,extra}=q
+ const ability=getCard(extra&&type==='play'?3:c)
+ let title,hint,hand
+ switch(type){
+  case 'play':
+   if(!extra||q.options.every(o=>o.pass))return
+   title='Play another Des or skip'
+   hint='Play now to draw 1 more card.'
+   hand='Choose your extra Des'
+   break
+  case 'remix':
+   title=swapping?'Choose the second spot':'Pick two spots to swap'
+   hint=swapping?'Both spots will trade places.':'Swap as often as you like, then finish.'
+   break
+  case 'tradeOut':
+   title='Pick a card to trade'
+   hint='Your card joins their team. Their Des joins your hand.'
+   hand='Choose your offer'
+   break
+  case 'target':
+   title=q.trade?'Pick a rival Des to take':c===11?'Pick a rival Des to replace':c===10?'Pick a rival Des to discard':'Steal a rival Des'
+   hint=q.trade?'Their Des goes to your hand.':c===11?'Next, choose a replacement from your hand.':c===10?'Their spot will be empty.':c===12?'Take a Des into your hand. Audit ignores protection.':'Take a Des into your hand.'
+   break
+  case 'gift':
+   title='Choose a replacement'
+   hint='Your card replaces '+state.players[q.j].slots[q.slot].name+' on '+who(q.j)+'’s team.'
+   hand='Choose a card to give'
+   break
+  case 'offer':
+   title='Give '+who(q.j)+' a card'
+   hint='You don’t have '+getCard(q.request).name+'. Choose what to give instead.'
+   hand='Choose a card to give'
+   break
+  case 'rival':
+   title=c===8?'Challenge a rival':c===7?'Choose whose hand to inspect':'Choose a rival to ask'
+   hint=''
+   break
+  case 'guess':
+   title='Guess '+who(q.target)+'’s hand size'
+   hint=''
+   break
+  case 'block':
+   title='Block or let it through?'
+   hint=q.hint
+   break
+  case 'recoverTo':
+   title='Place '+getCard(q.id).name+' or keep him'
+   hint='Choose an empty spot or take him into your hand.'
+   if(q.options.length===1){title='Take '+getCard(q.id).name;hint='Your team is full. Add him to your hand.'}
+   break
+  case 'recover':title='Choose a discard to recover';hint='';break
+  case 'request':title='Ask '+who(q.j)+' for a Des';hint='';break
+  case 'inspect':title='Take a card from '+who(q.j);hint='';break
+  default:return
+ }
+ return {title,hint,hand,ability}
+}
+
+export function showPrompt(root,action){
+ if(!action)return
+ const cue=root.querySelector('.cue')
+ cue.classList.add('abilityPrompt')
+ if(action.ability){
+  const context=document.createElement('div')
+  context.className='abilitySource'
+  const img=document.createElement('img')
+  img.alt=''
+  img.src=dreamArt(action.ability.id)
+  context.append(img,action.ability.power)
+  cue.querySelector('.turnTag').after(context)
+ }
+ if(action.hand){
+  const label=root.querySelector('.handHeading')
+  label.querySelector('span').textContent=action.hand
+  label.querySelector('.touchHint').hidden=true
+  label.classList.add('chooseHand')
+ }
+}

@@ -1,7 +1,8 @@
 // Start the server with node online/local.mjs. Chromium + Playwright, no test hooks.
 // node qa/multiplayer.cjs [http://127.0.0.1:4193/online.html] [2 6]
 // Two seats play to a rematch. Other sizes stop after one move unless FULL=1.
-// MOTION=1 enables animations on all devices.
+// MOTION=1 enables animations on all devices. SKIP_REVEALS=1 presses Escape
+// on public reveals. MOBILE_SHOTS=/tmp/des saves each mobile decision once.
 const assert=require('node:assert/strict')
 const {chromium}=require('playwright')
 const {setTimeout:sleep}=require('node:timers/promises')
@@ -35,12 +36,18 @@ async function device(browser,i,errors){
  return c
 }
 
+async function enterTable(c){
+ await c.hit('#roomSubmit')
+ await c.p.locator('.tourSkip:visible, #roomInvite:visible').first().waitFor()
+ if(await c.shown('.tourSkip'))await c.hit('.tourSkip')
+ await c.p.waitForSelector('#roomInvite')
+}
+
 async function seatPlayers(clients){
  const [host,...guests]=clients
  await host.p.goto(base)
  await host.p.fill('#roomName',host.name)
- await host.hit('#roomSubmit')
- await host.p.waitForSelector('#roomInvite')
+ await enterTable(host)
  const invitation=host.p.url()
  assert.match(new URL(invitation).hash,/^#[A-Z2-9]{10}$/)
  await host.p.context().grantPermissions(['clipboard-read','clipboard-write'])
@@ -52,8 +59,7 @@ async function seatPlayers(clients){
   await guest.p.waitForSelector('#roomCode')
   assert.equal((await guest.p.inputValue('#roomCode')).replace(/\s/g,''),new URL(invitation).hash.slice(1))
   await guest.p.fill('#roomName',guest.name)
-  await guest.hit('#roomSubmit')
-  await guest.p.waitForSelector('#roomInvite')
+  await enterTable(guest)
  }
  await Promise.all(clients.map(async c=>{
   await c.p.waitForFunction(n=>document.querySelectorAll('#roomSeats li').length===n,clients.length)
@@ -83,14 +89,37 @@ async function sync(clients,rev,errors){
   const {v}=data.snapshot
   assert.equal(v.openCount,data.status==='finished'?0:clients[(i+v.turn)%clients.length].data.snapshot.v.hand.length)
   const phase=v.question?.type||(data.status==='finished'?'finished':'waiting')
+  if(v.round===1){
+   assert.equal(v.peaceful,true,'New deals must use a peaceful opening')
+   if(v.question)assert(['play','remix'].includes(phase),'First-round challenge: '+phase)
+  }
   if(!v.question)assert.equal(v.played,null)
   assert(v.players.every(player=>!player.cards.length&&!player.hand))
   assert(v.log.every(e=>e.i===0||e.hand==null))
   assert.deepEqual(v.players,host.snapshot.v.players.slice(i).concat(host.snapshot.v.players.slice(0,i)))
-  await p.waitForFunction(phase=>{
+  if(process.env.SKIP_REVEALS==='1'&&await p.locator('.spotlight .spot').isVisible())await p.keyboard.press('Escape')
+  // An observer can stay in the waiting phase across several revisions.
+  // Let a pending reveal land before comparing that client's public board.
+  const expected=v.players.map(player=>player.slots.map(card=>card?.height?13:card?.id??null))
+  await p.waitForFunction(({phase,expected})=>{
    const b=document.querySelector('#board')
-   return b?.dataset.phase===phase&&!document.querySelector('.spotlight,.quickStart')
-  },phase)
+   if(b?.dataset.phase!==phase||document.querySelector('.spotlight,.pointShow,.quickStart'))return false
+   return expected.every((row,i)=>{
+    const grid=b.querySelector('.formation[data-owner="'+i+'"]')
+    return grid&&row.every((id,k)=>{
+     const slot=grid.querySelector('[data-slot="'+k+'"]')
+     return slot&&(id===null?!slot.querySelector('.fullArt'):slot.querySelector('.fullArt.art'+id))
+    })
+   })
+  },{phase,expected})
+  assert.equal(await p.locator('.safeStart').isVisible(),v.round===1,'No attacks badge disagrees with the round')
+  if(phase==='target'&&p.viewportSize().width<=680){
+   const brief=p.locator('.targetBand .targetBrief')
+   assert(await brief.isVisible(),'Mobile target instructions are hidden')
+   assert((await brief.innerText()).trim().length>0,'No target instructions')
+   const targets=await p.locator('.targetBand [data-pick] button').count()
+   assert.equal(targets,v.question.options.length,'Not every legal target appears on screen')
+  }
   assert.equal(await p.locator('#jump,#step').count(),0)
   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Table overflows on '+phase)
   const teams=await p.locator('.formation[data-owner]').evaluateAll(nodes=>nodes.map(el=>[
@@ -101,8 +130,7 @@ async function sync(clients,rev,errors){
   ]))
   assert.equal(teams.length,clients.length)
   for(const [owner,row] of teams){
-   const expected=v.players[owner].slots.map(card=>card?.height?13:card?.id??null)
-   assert.deepEqual(row,expected,'Public team cards disagree with the shared game')
+   assert.deepEqual(row,expected[owner],'Public team cards disagree with the shared game')
   }
   if(phase!=='finished'&&v.phase!=='finalSwap'){
    const hand=await p.locator('.hand .playing .fullArt').evaluateAll(nodes=>
@@ -115,9 +143,20 @@ async function sync(clients,rev,errors){
  return active[0]
 }
 
+const captured=new Set()
 async function choose({p,hit,shown,data}){
  const phase=data.snapshot.v.question.type
  if(process.env.TRACE)console.log(data.rev,data.me,phase)
+ // Capture before Playwright scrolls a control into view. That way a choice
+ // hidden below the fold on a phone is visible in review, even if the tap succeeds.
+ if(process.env.MOBILE_SHOTS&&data.me%2===1){
+  const key=[data.names.length,phase,data.snapshot.v.question.c??'move'].join('-')
+  if(!captured.has(key)){
+   captured.add(key)
+   await sleep(350)
+   await p.screenshot({path:require('node:path').join(process.env.MOBILE_SHOTS,key+'.png')})
+  }
+ }
  const vacancy='[data-pick] button.vacant'
  switch(phase){
   case 'play':

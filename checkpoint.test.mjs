@@ -36,7 +36,8 @@ test('only a committed human play saves, and a new welcome deal leaves it alone'
  s.advance(0)
  const saved=JSON.parse(storage.raw)
  assert.deepEqual(saved.moves,[0,-1,0,0])
- assert.deepEqual(Object.keys(saved).sort(),['check','first','moves','players','policy','seed','six','time','v'])
+ assert.equal(saved.peaceful,true)
+ assert.deepEqual(Object.keys(saved).sort(),['check','first','moves','peaceful','players','policy','seed','six','time','v'])
  newGame(M,{players:6})
  assert.equal(resumeGame(M,{players:6}),null)
  assert.equal(resumeGame(M,{six:true}),null)
@@ -46,17 +47,30 @@ test('only a committed human play saves, and a new welcome deal leaves it alone'
  assert.equal(resumeGame(M),null)
 })
 
-test('blocking is a play even before the first turn, passing is not',t=>{
- const storage=memory(t)
- for(const block of [false,true]){
-  const s=newGame(M,{players:2,seed:13,first:1})
-  while(s.q.i!==0)s.advance(s.pending)
-  assert.equal(s.q.type,'block')
-  assert.equal(storage.raw,null)
-  s.advance(s.q.options.findIndex(o=>o.block===(block?'place':'pass')))
-  if(block)assert.deepEqual(snapshot(resumeGame(M)),snapshot(s))
-  else assert.equal(storage.raw,null)
- }
+test('a pre-update opening block reloads, while a new deal of the same seed opens peacefully',t=>{
+ const storage=memory(t),time=1700000000000
+ t.mock.method(Date,'now',()=>time)
+ // Captured at 53fb4f4. Pickle challenged seat 0 before their first turn.
+ const deal={seed:13,players:2,first:1}
+ storage.raw=JSON.stringify({v:1,time,...deal,six:false,moves:[0,2,0,0],policy:2,check:2147337285})
+ const old=resumeGame(M)
+ assert.equal(old.g.peaceful,false)
+ assert.equal(old.g.rows[0][0],5)
+ old.advance(old.pending??0)
+ assert.equal(Object.hasOwn(JSON.parse(storage.raw),'peaceful'),false)
+ assert.deepEqual(snapshot(resumeGame(M)),snapshot(old))
+
+ clearGame()
+ const fresh=newGame(M,deal)
+ assert.equal(fresh.g.peaceful,true)
+ while(fresh.q.i!==0)fresh.advance(fresh.pending)
+ assert.equal(fresh.g.round,1)
+ assert.equal(fresh.q.type,'play')
+ assert.equal(storage.raw,null)
+ fresh.advance(0)
+ fresh.advance(0)
+ assert.equal(JSON.parse(storage.raw).peaceful,true)
+ assert.deepEqual(snapshot(resumeGame(M)),snapshot(fresh))
 })
 
 test('reload in private choices, Rally, trade cancellation, hand limits and final swaps',t=>{
@@ -120,7 +134,7 @@ test('expired, impossible, corrupt or different-engine saves safely disappear',t
  s.advance(0)
  const raw=storage.raw
  for(const data of ['','{', 'x'.repeat(32769),...[{v:2},{moves:[-1]},{moves:[0,400]},
-   {moves:[0,1]},{moves:[0,1.1]},{seed:-1},{players:1},{first:4},{six:1},
+   {moves:[0,1]},{moves:[0,1.1]},{peaceful:false},{peaceful:1},{peaceful:null},{peaceful:undefined},{seed:-1},{players:1},{first:4},{six:1},
    {moves:Array(4097).fill(0)}].map(over=>JSON.stringify({...JSON.parse(raw),...over}))]){
   storage.raw=data
   assert.equal(resumeGame(M),null)
@@ -173,7 +187,7 @@ test('private block passes are immediate, generic lines are quiet and useful spe
   assert.ok(q.type!=='rival'||q.c!==9,'do not reveal a pending Dinner target')
   return M.speech(g,q,index)
  }}
- for(const seed of [0,24]){
+ for(const seed of [0,1,24]){
   const s=newGame(observed,{players:4,seed})
   while(s.q){
    const {q,pending,g}=s
@@ -213,7 +227,8 @@ test('bots and dialogue get only their own hand and public evidence, including o
  let table,decisions=0,lines=0
  function check(view,q){
   assert.deepEqual(Object.keys(view).sort(),
-   ['closing','first','handLimit','hands','log','rand','round','rows','seats','trash','turn'])
+   ['closing','first','handLimit','hands','log','peaceful','rand','round','rows','seats','trash','turn'])
+  assert.equal(view.peaceful,table.peaceful)
   assert.deepEqual(view.hands,table.hands.map((hand,i)=>i===q.i?hand:null))
   assert.notEqual(view.hands[q.i],table.hands[q.i])
   assert.deepEqual(view.log.slice(-5),[
@@ -324,6 +339,8 @@ test('old and updated Rally checkpoints keep their own choices through reload an
    assert.equal(s.q.type,next)
    const updated=JSON.parse(storage.raw)
    assert.equal(updated.policy,tag.policy)
+   assert.equal(s.g.peaceful,false)
+   assert.equal(Object.hasOwn(updated,'peaceful'),false)
    assert.deepEqual(updated.moves,[...moves,...added])
    const resumed=resumeGame(M)
    assert.deepEqual(snapshot(resumed),snapshot(s))

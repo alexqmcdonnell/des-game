@@ -1,8 +1,22 @@
 // node qa/resume.cjs [base URL]
-// Reload at decisions. No fixture injection, checkpoint reads or app hooks.
+// Resume a real pre-peaceful-round checkpoint, then reload at each decision.
 const assert=require('node:assert/strict')
 const {existsSync}=require('node:fs')
 const {chromium}=require('playwright')
+
+// Seed 1835, just after Pickle was played in slot 0. The timestamp is part
+// of the checksum. Freeze Date only, leaving animation and bot timers live.
+// Install once per tab so subsequent reloads exercise the game's own saves.
+async function legacyRally(p){
+ const save={v:1,time:1797527414651,seed:1835,players:2,first:0,six:false,moves:[0,0],policy:2,check:1819076840}
+ await p.clock.setFixedTime(new Date(save.time))
+ await p.addInitScript(save=>{
+  if(sessionStorage.getItem('qa.legacy'))return
+  sessionStorage.setItem('qa.legacy','1')
+  localStorage.setItem('des.lineup.resume.v1',JSON.stringify(save))
+ },save)
+}
+module.exports={legacyRally}
 
 async function test(browser){
  const p=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'})
@@ -11,14 +25,10 @@ async function test(browser){
  p.setDefaultTimeout(18000)
  const url=new URL(process.argv[2]||'http://127.0.0.1:4180/')
  url.searchParams.set('players','2')
+ await legacyRally(p)
  await p.addInitScript(()=>{
+  localStorage.setItem('des.tour.v1','done')
   localStorage.setItem('des.pace','Fast')
-  // Only seed the initial deal. Reloads must recover it themselves.
-  if(!sessionStorage.getItem('qa.seeded')){
-   sessionStorage.setItem('qa.seeded','1')
-   const original=Math.random
-   Math.random=()=>{Math.random=original;return 1835/4294967296}
-  }
  })
  const tap=s=>p.locator(s).first().tap()
  async function phase(type){
@@ -56,8 +66,7 @@ async function test(browser){
  }
  try{
   await p.goto(url.href)
-  await tap('.qsStart')
-  await play(8)
+  await tap('.resumeTable')
   await phase('rival')
   await tap('.options [data-action]')
   await phase('rps')
@@ -110,7 +119,7 @@ async function test(browser){
   throw e
  }
 }
-;(async()=>{
+if(require.main===module)(async()=>{
  const executablePath=process.env.CHROMIUM_PATH||(existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined)
  const browser=await chromium.launch({executablePath})
  try{await test(browser)}finally{await browser.close()}

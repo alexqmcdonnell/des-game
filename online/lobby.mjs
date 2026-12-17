@@ -1,5 +1,8 @@
 // Room URLs contain an invitation only. The random key proving ownership
 // of a seat stays in the player's browser and goes only to the table API.
+import {renderSVG} from '../invite-qr.mjs'
+import {teach} from '../teach.mjs?v=36'
+
 const $=selector=>document.querySelector(selector)
 const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 const random=n=>crypto.getRandomValues(new Uint8Array(n))
@@ -32,10 +35,35 @@ function visit(code){
  location.reload()
 }
 const artwork=`<div class="roomCover">
- <img src="packaging/posters/premiere.webp" alt="Des as a DJ, doctor, ref, chef, contractor and pickleball player" fetchpriority="high">
+ <img src="dream/web/cover.webp?v=35" alt="Des as a DJ, doctor, ref, chef, contractor and pickleball player" fetchpriority="high">
  <div><strong>Des <em>of</em> All&nbsp;Trades</strong><span>2–6 players</span></div></div>`
 const linkIcon='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.6l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.6l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>'
 const shareIcon='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 15V2m-4 4 4-4 4 4M7 10H4v11h16V10h-3"/></svg>'
+
+const qrIcon='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h4v4h-3M14 19v2M21 14v1"/></svg>'
+
+// An in-person invite encodes the same URL as Copy link. No seat token
+// or network request is needed, even on the home Wi-Fi edition.
+function setupQR(url){
+ const toggle=$('#roomToggleQR'),panel=$('#roomQR')
+ toggle.onclick=()=>{
+  const opening=panel.hidden
+  if(opening&&!panel.firstChild){
+   try{
+    panel.innerHTML=renderSVG(url,{border:4,ecc:'M',pixelSize:1})
+    panel.firstElementChild.setAttribute('aria-hidden','true')
+   }catch{
+    panel.removeAttribute('aria-label')
+    panel.setAttribute('role','status')
+    panel.textContent='Use the link or table code to join instead.'
+   }
+  }
+  panel.hidden=!opening
+  toggle.setAttribute('aria-expanded',String(opening))
+  toggle.querySelector('span').textContent=opening?'Hide QR code':'Show QR code'
+  if(opening)panel.scrollIntoView({block:'nearest'})
+ }
+}
 
 export function connect({endpoint,onState}){
  const board=$('#board')
@@ -80,43 +108,66 @@ export function connect({endpoint,onState}){
   const last=get(lastKey)
   const resume=valid(last)&&get(seatKey(last))&&last!==code
   shell(`<h2 id="roomHeading">Play with friends</h2>
-   <p class="roomIntro">Host a game and share the link, or join with a friend’s code.</p>
+   <p class="roomIntro"></p>
    <form id="roomForm">
-    <div class="roomTabs" role="group" aria-label="How to play">
+    <div class="roomTabs" role="group" aria-label="Table options">
      <button id="roomCreateTab" type="button">Host a table</button>
      <button id="roomJoinTab" type="button">Join a table</button>
     </div>
     <label for="roomName">Your name</label>
-    <input id="roomName" required autocomplete="nickname" maxlength="20" placeholder="Up to 10 letters or numbers" spellcheck="false">
+    <input id="roomName" required autocomplete="nickname" enterkeyhint="go" maxlength="20" placeholder="Up to 10 letters or numbers" spellcheck="false">
     <div id="roomCodeField">
      <label for="roomCode">Table code</label>
-     <input id="roomCode" placeholder="Enter a code or paste a link" autocomplete="off" autocapitalize="characters" spellcheck="false">
+     <input id="roomCode" placeholder="Enter a code or paste a link" autocomplete="off" enterkeyhint="go" autocapitalize="characters" spellcheck="false">
     </div>
     <div id="roomNote" role="status"></div>
     <button class="roomPrimary" id="roomSubmit"></button>
    </form>
    ${resume?'<button class="roomMinor" id="roomResume">Return to '+format(last)+'</button>':''}
-   <a class="roomFoot" href="./">Back to solo play</a>`)
+   <div class="roomLinks">
+    <button type="button" class="roomFoot" id="roomTeach" aria-haspopup="dialog">
+     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>
+     How to play
+    </button>
+    <a class="roomFoot" href="index.html">Solo play</a>
+   </div>`)
   const name=$('#roomName'),input=$('#roomCode'),submit=$('#roomSubmit')
   const create=$('#roomCreateTab'),join=$('#roomJoinTab')
   name.value=get(savedName)||''
   input.value=valid(code)?format(code):''
   function mode(joining){
+   $('.roomIntro').textContent=joining
+    ?valid(clean(input.value))?'You’re invited. Choose a name to take your seat.':'Enter the table code or paste your friend’s invite link.'
+    :'Choose a name, then invite friends to play on their devices.'
    create.setAttribute('aria-pressed',!joining)
    join.setAttribute('aria-pressed',joining)
    $('#roomCodeField').hidden=!joining
    input.required=joining
+   name.enterKeyHint=joining&&!input.value?'next':'go'
    submit.textContent=joining?'Join table':'Create table'
    show()
   }
   mode(!!code)
   create.onclick=()=>mode(false)
   join.onclick=()=>mode(true)
+  name.onkeydown=e=>{
+   if(e.key==='Enter'&&!e.isComposing&&input.required&&!input.value&&name.value.trim()){
+    e.preventDefault()
+    input.focus()
+   }
+  }
   if(resume)$('#roomResume').onclick=()=>visit(last)
+  let teaching=false
+  $('#roomTeach').onclick=async()=>{
+   if(request||teaching)return
+   teaching=true
+   try{await teach()}
+   finally{teaching=false}
+  }
   show(note)
-  $('#roomForm').onsubmit=e=>{
+  $('#roomForm').onsubmit=async e=>{
    e.preventDefault()
-   if(request)return
+   if(request||teaching)return
    const n=name.value.normalize('NFC').trim(),joining=input.required
    if(!/^[\p{L}\p{N}]{1,10}$/u.test(n)||/^(you|host)$/i.test(n)){
     name.focus()
@@ -131,7 +182,14 @@ export function connect({endpoint,onState}){
    // Preserve both credentials through a timeout, so retrying the same
    // form cannot occupy two seats if the first response was lost.
    if(draft?.action!==action||joining&&draft.code!==entered){
-    draft={action,code:joining?entered:newCode(),token:joining&&get(seatKey(entered))||newKey()}
+    const saved=joining&&get(seatKey(entered))
+    if(!saved){
+     teaching=true
+     try{await teach({firstOnly:true})}
+     finally{teaching=false}
+     if(!submit.isConnected)return
+    }
+    draft={action,code:joining?entered:newCode(),token:saved||newKey()}
    }
    auth={code:draft.code,token:draft.token}
    send(action,{name:n})
@@ -141,6 +199,7 @@ export function connect({endpoint,onState}){
   const form=$('#roomForm')
   if(form){
    for(const el of form.elements)el.disabled=value
+   $('#roomTeach').disabled=value
    if(value)show($('#roomCode').required?'Joining…':'Creating your table…')
   }
   for(const button of document.querySelectorAll('.roomPanel [data-command]')){
@@ -151,35 +210,52 @@ export function connect({endpoint,onState}){
   const {code,names,me,status}=data
   const host=me===0,lobby=status==='lobby',finished=status==='finished'
   const canShare=typeof navigator.share==='function'
+  const dealLabel=names.length<2?'Waiting for a player':'Deal the cards'
   const content=`<h2 id="roomHeading">${lobby?'Your table':finished?'Play again?':'Table details'}</h2>
-   ${lobby?`<p>Share the link or code so friends can join on their own devices.</p>
+   ${lobby?`<p>Share the link, or let friends scan the QR code with their camera.</p>
     <div class="roomInviteBar">
-     <span class="roomCodeLabel">Table code</span><div id="roomInvite" aria-label="Table code">${format(code)}</div>
-     <div class="roomTools">
-      <button id="roomCopy">${linkIcon}<span>Copy link</span></button>
-      ${canShare?'<button id="roomShare">'+shareIcon+'Share</button>':''}
+     <div class="roomCodes">
+      <span class="roomCodeLabel">Table code</span><div id="roomInvite" aria-label="Table code">${format(code)}</div>
+      <div class="roomTools">
+       <button id="roomCopy">${linkIcon}<span aria-live="polite">Copy link</span></button>
+       ${canShare?'<button id="roomShare">'+shareIcon+'Share</button>':''}
+      </div>
+      <input id="roomManual" aria-label="Invite link" readonly hidden>
+      <button id="roomToggleQR" aria-controls="roomQR" aria-expanded="false">${qrIcon}<span>Show QR code</span></button>
      </div>
-     <input id="roomManual" aria-label="Invite link" readonly hidden>
+     <div id="roomQR" role="img" aria-label="Scan this QR code with your phone to join the table" hidden></div>
     </div>`:`<p>Table ${format(code)} · Game ${data.game}</p>`}
-   <h3>Players <span>${names.length} / 6</span></h3>
+   <h3>Players <span id="roomCount" aria-live="polite">${names.length} / 6</span></h3>
    <ol id="roomSeats" aria-live="polite" aria-label="Players at this table"></ol>
    <div id="roomNote" role="status"></div>
-   ${lobby?host?`<button class="roomPrimary" id="roomStart" data-command ${names.length<2?'disabled':''}>${names.length===1?'Waiting for a player':'Deal the cards'}</button>`:
+   ${lobby?host?`<button class="roomPrimary" id="roomStart" data-command ${names.length<2?'disabled':''}>${dealLabel}</button>`:
     '<p class="roomWait">Waiting for the host to deal.</p>':
     finished?host?'<button class="roomPrimary" id="roomRematch" data-command>Deal again</button>':'<p class="roomWait">The host can deal another game.</p>':
     '<p class="roomWait">Your seat stays yours. If you leave, reopen the same link in this browser to continue.</p>'}
    ${!storageOK?'<p class="roomWarn">This browser can’t save your seat. Keep this tab open.</p>':''}
    ${lobby?`<button class="roomFoot" id="roomLeave" data-command>${host?'Close table':'Leave table'}</button>`:
-    '<div class="roomTools"><button id="roomBack">Back to game</button><a class="roomFoot" href="./">Exit game</a></div>'}`
-  if(lobby)shell(content)
-  else menu.innerHTML=content
+    '<div class="roomTools"><button id="roomBack">Back to game</button><a class="roomFoot" href="index.html">Exit game</a></div>'}`
+  // Keep the code visible and the share controls focused as people arrive.
+  const updating=lobby&&!!$('#roomToggleQR')
+  if(!lobby)menu.innerHTML=content
+  else if(!updating)shell(content)
+  else{
+   $('#roomCount').textContent=names.length+' / 6'
+   if(host){
+    $('#roomStart').disabled=names.length<2
+    $('#roomStart').textContent=dealLabel
+   }
+  }
   const list=$('#roomSeats')
+  const previousCount=list.childElementCount
+  list.replaceChildren()
   names.forEach((name,seat)=>{
    const li=document.createElement('li')
    const number=document.createElement('span'),label=document.createElement('b'),detail=document.createElement('small')
    number.textContent=seat+1
    label.textContent=name
    detail.textContent=seat===me?(host?'You · Host':'You'):seat===0?'Host':''
+   if(updating&&seat>=previousCount)li.className='roomArrived'
    li.append(number,label,detail)
    if(lobby&&host&&seat!==me){
     const remove=document.createElement('button')
@@ -194,12 +270,17 @@ export function connect({endpoint,onState}){
   })
   if(lobby){
    const url=invite(code)
+   if(!updating)setupQR(url)
    const copy=$('#roomCopy')
    copy.onclick=async()=>{
     try{
      await navigator.clipboard.writeText(url)
+     copy.classList.add('roomCopied')
      copy.querySelector('span').textContent='Copied'
-     setTimeout(()=>{copy.querySelector('span').textContent='Copy link'},2000)
+     setTimeout(()=>{
+      copy.classList.remove('roomCopied')
+      copy.querySelector('span').textContent='Copy link'
+     },2000)
     }catch{
      const field=$('#roomManual')
      if(!field)return
@@ -338,7 +419,7 @@ export function connect({endpoint,onState}){
  const token=valid(code)&&get(seatKey(code))
  if(token){
   auth={code,token}
-  shell('<h2 id="roomHeading">Returning to your table</h2><p id="roomNote" role="status">Checking your seat…</p><a class="roomFoot" href="./">Back to solo play</a>')
+  shell('<h2 id="roomHeading">Returning to your table</h2><p id="roomNote" role="status">Checking your seat…</p><a class="roomFoot" href="index.html">Back to solo play</a>')
   send('poll')
  }else form(code,code&&!valid(code)?'Check the code in your invite.':'')
  return {move(index){if(data?.status==='playing')send('move',{index})},room}

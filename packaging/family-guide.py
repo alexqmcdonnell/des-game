@@ -1,5 +1,5 @@
 """Print on US Letter at 100%, duplex on the long edge. Run python3 packaging/family-guide.py.
-Dependencies: pip install reportlab pillow fonttools brotli
+Dependencies: pip install reportlab pillow fonttools brotli pymupdf
 """
 from io import BytesIO
 from pathlib import Path
@@ -74,11 +74,11 @@ def panel(i,title='',accent=blue):
         label(22,209,str(i),14,white)
         label(40,208,title,15,ink,limit=124,center=False)
 
-def block(*paras,top=192,bottom=12,sz=10.2):
+def block(*paras,top=192,bottom=12,sz=10.2,inset=10.5):
     while sz>=8:
         style=ParagraphStyle('p',fontName='Body',fontSize=sz,textColor=HexColor(ink),leading=sz*1.26)
         lines=[Paragraph(t,style) for t in paras]
-        heights=[p.wrap(w-21,300)[1] for p in lines]
+        heights=[p.wrap(w-2*inset,300)[1] for p in lines]
         if sum(heights)+(len(lines)-1)*5<=top-bottom:break
         sz-=.1
     assert sz>=8,paras
@@ -86,7 +86,7 @@ def block(*paras,top=192,bottom=12,sz=10.2):
     gap=min(8,(top-bottom-sum(heights))/max(1,len(lines)-1))
     for p,b in zip(lines,heights):
         top-=b
-        p.drawOn(pdf,10.5,top)
+        p.drawOn(pdf,inset,top)
         top-=gap
 
 panel(0)
@@ -125,9 +125,9 @@ for k in range(3):
 for col in range(3):
     for row in range(2):
         box(126+10*col,128+12*row,8,10,blue)
-block('Deal <b>3 each</b>. Hide hands and counts. Pick a starter. Play clockwise.',
-      'Draw face down. Discard face up.',
-      '<b>Deck empty?</b> Shuffle discards once. Still empty at turn end? Fill gaps in turn with any Des. Draw only if out of cards. Scoring powers only.',top=104,bottom=9)
+block('<b>Deal 3 each.</b> Hide hands and counts. Pick a starter. Play clockwise. Draw face down and discard face up.',top=106,bottom=70)
+box(10,9,154,56,ice)
+block('<b>Round 1.</b> Each player takes one turn. Play as usual, but skip attacks and Audit, even on extra plays. DJ can still rearrange.',top=60,bottom=14,inset=15)
 
 panel(2,'On your turn')
 steps(['Draw','Play','Power'])
@@ -147,6 +147,7 @@ block('<b>Draw 1.</b> Skip if your team is full and you hold 2+ cards.',
 panel(3,'Key rules',red)
 sword(12,179,15)
 label(33,182,'Attack',11,ink,'Title',125,False)
+label(131,183,'Round 2+',8.5,red,'Strong',60)
 block('Hold <b>Defender</b> until attacked. Play him in any gap to block. He guards neighbours except other Defenders.',
       '<b>Rally.</b> Block before the first throw. First to two wins. Replay ties.',
       '<b>Audit</b> ignores Defender. Guess all counts before anyone reveals.',
@@ -154,20 +155,21 @@ block('Hold <b>Defender</b> until attacked. Play him in any gap to block. He gua
       '<b>Chef.</b> Add one per turn. Stacks move together.',top=168,bottom=10)
 
 panel(4,'Finale')
-block('When a turn ends with <b>all teams full</b>, go clockwise once, starting with the next player.',bottom=149)
-steps(['Swap 2','Replace 1','Keep'],128)
-card(22,131,6)
-card(46,131,8)
-arrow(34,135)
-arrow(34,127,-1)
-card(75,131)
-arrow(87,131)
-card(99,131,8)
+block('<b>Deck empty?</b> Shuffle discards once. Still empty at turn end? Fill gaps in turn with any Des. Draw only if out of cards. Scoring powers only.',
+      '<b>All teams full at turn end?</b> Go clockwise once, next player first.',top=194,bottom=112)
+steps(['Swap 2','Replace 1','Keep'],90)
+card(22,93,6)
+card(46,93,8)
+arrow(34,97)
+arrow(34,89,-1)
+card(75,93)
+arrow(87,93)
+card(99,93,8)
 for col in range(3):
     for row in range(2):
-        box(126+10*col,120+12*row,8,10,blue)
-block('<b>Choose one.</b> Swap two teammates, replace one from hand, or leave your team as it is.',
-      'No draws, stacking or play powers. Defender stays in hand.',top=96,bottom=12)
+        box(126+10*col,82+12*row,8,10,blue)
+block('Swap two teammates, replace one from hand or keep your team.',
+      'No draws, stacking or play powers. Defender stays in hand.',top=60,bottom=9)
 
 panel(5,'Scoring')
 block('Score each spot. <b>Add bonuses first, then double at most once.</b> Neighbours share an edge.',bottom=149)

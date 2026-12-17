@@ -6,6 +6,7 @@ const {existsSync}=require('node:fs')
 const {chromium}=require('playwright')
 
 // Games 45 and 465 are genuine untagged saves recorded with 45c0aab.
+// Games 4045 and 20159 are pre-peaceful-opening saves from 53fb4f4.
 // Their bot choices include passes that have to stay private across an update.
 // Replay the original choice transcripts under a clock set to the save date.
 const legacy=require('./closing-legacy.json')
@@ -20,18 +21,10 @@ async function deal(seed){
   removeItem:key=>storage.delete(key)
  }})
  const table=newGame(game,{seed,players:6})
- // The active policy reaches the emergency fill holding two Defenders.
- // Submit only human choices. Bot moves follow the real saved RNG.
- const choices=[0,0,0,0,0,2,0,3,3,0,2,0,2,0,3,0,3,0,0,0,2,0,2,0,6,0,0,0,0,1,0,0,0,0,0]
- const filling=seed===20159
- while(table.q){
-  const {q,g}=table
-  if(!q.i&&(filling?q.type==='play'&&g.closing:q.type==='finalSwap'))break
-  table.advance(table.pending??(filling?choices.shift():0))
- }
- assert.equal(table.q?.type,filling?'play':'finalSwap')
- assert.equal(table.g.closing,seed===4045||filling)
- if(filling)assert.equal(choices.length,0)
+ // New rules still reach both final-swap cases with ordinary bot choices.
+ while(table.q&&(table.q.i!==0||table.q.type!=='finalSwap'))table.advance(table.pending??0)
+ assert.equal(table.q?.type,'finalSwap')
+ assert.equal(table.g.closing,false)
  assert(table.g.hands[0].includes(5))
  assert.equal(storage.size,1)
  return [...storage]
@@ -71,11 +64,12 @@ async function test(browser,seed,device){
  try{
   await p.addInitScript(data=>{
    const save=JSON.parse(data[0][1])
-   if(!save.policy){
+   if(!save.peaceful){
     const now=Date.now,offset=save.time-now()
     Date.now=()=>now()+offset
    }
    for(const [k,v] of data)localStorage.setItem(k,v)
+   localStorage.setItem('des.tour.v1','done')
    localStorage.setItem('des.pace','Step')
   },await deal(seed))
   const url=new URL(process.argv[2]||'http://127.0.0.1:4180/')
@@ -120,7 +114,7 @@ async function test(browser,seed,device){
    await hit(slot(1))
    await hit('#lockMix')
   }else{
-   if(seed===5){
+   if(seed===116){
     // A Chef replacing a Chef in the finale never stacks.
     await hit(card(13))
     await hit(slot(3))
@@ -137,8 +131,8 @@ async function test(browser,seed,device){
   }
   await p.waitForFunction(()=>document.querySelector('#board').dataset.phase!=='finalSwap'||document.querySelector('.spotlight'))
   if(await p.locator('.spotlight').count())await hit('.spotlight button')
-  await phase(seed===5?'finished':'waiting')
-  if(seed===5)assert.equal(await p.locator('.yours [data-slot="3"] .chefCount').count(),0)
+  await phase(seed===116?'finished':'waiting')
+  if(seed===116)assert.equal(await p.locator('.yours [data-slot="3"] .chefCount').count(),0)
   if(seed===45||seed===465||seed===4045||seed===20159)assert.equal(await p.locator('.yours [data-slot="0"] .art6').count(),1)
   assert.deepEqual(errors,[])
   console.log('PASS',device,'six seats, seed',seed)
@@ -152,6 +146,6 @@ async function test(browser,seed,device){
  const browser=await chromium.launch({executablePath})
  try{
   const devices=process.argv[3]?[process.argv[3]]:['desktop','390']
-  for(const device of devices)for(const seed of [45,465,4045,20159,7,5])await test(browser,seed,device)
+  for(const device of devices)for(const seed of [45,465,4045,20159,7,116])await test(browser,seed,device)
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

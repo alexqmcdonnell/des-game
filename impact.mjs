@@ -1,4 +1,4 @@
-import {throwGlyph} from './decisions.mjs?v=34'
+import {throwGlyph} from './decisions.mjs?v=35'
 
 // A point is public only after both throws. Put the viewer on the left even
 // when another seat issued the challenge. No local guess about the outcome.
@@ -50,11 +50,36 @@ export function showPoint(event,who,sound,motion,pace,done){
  return clean
 }
 
-export function guardPulse(slot){
- if(!slot)return
- for(const el of slot.parentElement.querySelectorAll('.protectedCard')){
-  const card=el.closest('.position').querySelector('.playing')
-  card?.animate([{boxShadow:'0 0 0 0 #fff0'},{boxShadow:'0 0 0 3px #fff,0 0 20px 5px #8fdedcc9'}, {boxShadow:'0 0 0 8px #fff0'}],{duration:640,delay:250})
+export function guardPulse(slot,threat,pace){
+ if(!slot||matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ const grid=slot.parentElement,home=+slot.dataset.slot,base=slot.getBoundingClientRect()
+ const speed=pace==='Fast'?.28:1
+ // The attack is stopped even if its target is not beside Defender. Flash
+ // the saved card once, then send locks only to edge-sharing neighbours.
+ const saved=threat!=null&&grid.querySelector('[data-slot="'+threat+'"] .playing')
+ if(saved)saved.animate([
+  {outline:'3px solid #ffb388',outlineOffset:'4px'},
+  {outline:'3px solid #fffbef',outlineOffset:'1px',offset:.55},
+  {outline:'3px solid transparent',outlineOffset:'2px'}
+ ],{delay:95*speed,duration:440*speed})
+ for(const badge of grid.querySelectorAll('.protectedCard')){
+  const cell=badge.closest('.position'),k=+cell.dataset.slot
+  if(Math.abs(k%3-home%3)+Math.abs(Math.floor(k/3)-Math.floor(home/3))!==1)continue
+  const end=badge.getBoundingClientRect()
+  const dx=base.left+base.width/2-end.left-end.width/2
+  const dy=base.top+base.height/2-end.top-end.height/2
+  const delay=270*speed
+  badge.animate([
+   {transform:'translate('+dx+'px,'+dy+'px) scale(.4)',opacity:0},
+   {opacity:1,offset:.18},
+   {transform:'scale(1.25)',offset:.8},
+   {transform:'none'}
+  ],{delay,duration:345*speed,easing:'cubic-bezier(.3,.1,.35,1)',fill:'backwards'})
+  cell.querySelector('.playing')?.animate([
+   {boxShadow:'0 0 0 0 #fff0'},
+   {boxShadow:'0 0 0 2px #72e0cf,0 0 12px 3px #72e0cf80'},
+   {boxShadow:'0 0 0 5px #fff0'}
+  ],{delay:delay+135*speed,duration:435*speed})
  }
 }
 

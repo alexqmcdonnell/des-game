@@ -5,13 +5,14 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {DatabaseSync} from 'node:sqlite'
 import server from './server.mjs'
+import {table} from './engine.mjs'
 
 const endpoint='https://game.example/api/table'
 const github='https://alexqmcdonnell.github.io'
 const code='ABCDEFGHIJ'
 const names=['Ari','Bea','Cam','Des','Éli','Fox','Greg']
 const token=i=>(i+10).toString(16).padStart(64,'0')
-function setup(t){
+function setup(t,onRead){
  const db=new DatabaseSync(':memory:')
  t.after(()=>db.close())
  db.exec(readFileSync(new URL('./drizzle/0000_rooms.sql',import.meta.url),'utf8'))
@@ -19,7 +20,11 @@ function setup(t){
   prepare(sql){return {bind(...args){
    const stmt=db.prepare(sql)
    return {
-    async first(){return stmt.get(...args)},
+    async first(){
+     const row=stmt.get(...args)
+     onRead?.(row)
+     return row
+    },
     async run(){return {meta:stmt.run(...args)}}
    }
   }}},
@@ -41,12 +46,12 @@ function setup(t){
   if(status!==200)assert.deepEqual(Object.keys(data),['error'])
   return data
  }
- async function start(n=2){
+ async function start(n=2,seed=187){
   await act(0,'create')
   for(let i=1;i<n;i++)await act(i,'join')
   await act(0,'start',{rev:n})
   // Choose a repeatable deal in the database, never through a client command.
-  db.exec("UPDATE des_rooms SET payload=json_set(payload,'$.seed',187)")
+  db.prepare("UPDATE des_rooms SET payload=json_set(payload,'$.seed',?)").run(seed)
   return act(0,'poll')
  }
  return {db,send,act,start}
@@ -78,6 +83,38 @@ test('JSON, CORS and room credentials are required',async t=>{
  await act(0,'start',{rev:1},409)
  const raw=JSON.stringify(db.prepare('SELECT * FROM des_rooms').get())
  for(const secret of [token(0),token(1),code])assert(!raw.includes(secret))
+})
+
+test('unchanged polls check the current seat in one compact read, including after code reuse',async t=>{
+ const reads=[]
+ const {act,db}=setup(t,row=>reads.push(row))
+ await act(0,'create')
+ const guest=await act(1,'join')
+ const {rev}=guest
+ const before=db.prepare('SELECT * FROM des_rooms').get()
+ reads.length=0
+ assert.deepEqual(await act(1,'poll',{rev}),{unchanged:true})
+ assert.equal(reads.length,1)
+ assert.equal(reads[0].payload,1)
+ assert.deepEqual(db.prepare('SELECT * FROM des_rooms').get(),before)
+ await act(2,'poll',{rev},401)
+ assert.equal(reads.at(-1).payload,0)
+ // Non-integer client revisions must never coerce to an unchanged result.
+ for(const old of [rev-1,rev+1,String(rev),null,[rev]]){
+  reads.length=0
+  assert.deepEqual(await act(1,'poll',{rev:old}),guest)
+  assert.equal(reads.length,1)
+ }
+ await act(0,'remove',{rev,seat:1})
+ await act(1,'poll',{rev:rev+1},401)
+ await act(0,'leave')
+ await act(1,'poll',{rev},404)
+ await act(2,'create')
+ await act(3,'join')
+ await act(1,'poll',{rev},401)
+ assert.deepEqual(await act(3,'poll',{rev}),{unchanged:true})
+ db.exec('UPDATE des_rooms SET expires=0')
+ await act(3,'poll',{rev},404)
 })
 
 test('five parallel guests can join, leave, be removed or lose access',async t=>{
@@ -142,9 +179,52 @@ test('reject stale, invalid and unauthorized choices and commit paired moves ato
  assert.equal((await act(1,'poll')).snapshot.v.players[1].slots[4].id,13)
 })
 
+test('a new room and an old room interpret the same opening move under their own rules',async t=>{
+ const {db,act,start}=setup(t)
+ const {rev}=await start(4,0)
+ const played=await act(0,'move',{rev,index:[0,0],peaceful:false})
+ assert.equal(played.snapshot.v.players[0].slots[0].id,7)
+ assert.equal(played.snapshot.v.peaceful,true)
+ assert.equal(played.snapshot.v.question,null)
+ assert.equal((await act(1,'poll')).snapshot.v.question.type,'play')
+ // An already-started game saved before the rule change has no flag.
+ db.exec("UPDATE des_rooms SET payload=json_remove(payload,'$.peaceful')")
+ const legacy=await act(0,'poll',{peaceful:true})
+ assert.equal(legacy.snapshot.v.peaceful,false)
+ assert.equal(legacy.snapshot.v.question.type,'rival')
+ const target=await act(0,'move',{rev:legacy.rev,index:0})
+ assert.equal(target.snapshot.v.peaceful,false)
+ assert.equal(target.snapshot.v.question.type,'inspect')
+ assert.deepEqual((await act(0,'poll')).snapshot,target.snapshot)
+})
+
+test('a finished legacy replay keeps its scores and receives the new rule only on rematch',async t=>{
+ const {db,act,start}=setup(t)
+ await start(2,0)
+ const room=JSON.parse(db.prepare('SELECT payload FROM des_rooms').get().payload)
+ delete room.peaceful
+ const legacy=table({...room,peaceful:false})
+ while(legacy.q){
+  assert(room.moves.length<350)
+  const index=legacy.q.type==='rps'&&legacy.q.i!==legacy.g.turn?1:0
+  legacy.advance(index)
+  room.moves.push(index)
+ }
+ room.status='finished'
+ db.prepare('UPDATE des_rooms SET rev=rev+?,payload=?').run(room.moves.length,JSON.stringify(room))
+ const previous=await act(0,'poll')
+ assert.equal(previous.snapshot.v.peaceful,false)
+ assert.deepEqual(previous.snapshot.v.winners,legacy.g.winners)
+ assert.deepEqual(previous.snapshot.v.players.map(p=>p.score),legacy.snapshot(0).v.players.map(p=>p.score))
+ const next=await act(0,'rematch',{rev:previous.rev,peaceful:false})
+ assert.equal(next.snapshot.v.peaceful,true)
+ assert.equal((await act(1,'poll')).snapshot.v.peaceful,true)
+})
+
 for(const n of [2,4,6])test(n+' devices can play all the way to a fresh rematch',async t=>{
  const {act,start}=setup(t)
- let current=await start(n)
+ // Keep a post-opening Audit, Rally, block and inspection at every size.
+ let current=await start(n,n===6?189:187)
  const phases=new Set()
  for(let count=0;current.status==='playing';count++){
   assert(count<350)
@@ -154,6 +234,7 @@ for(const n of [2,4,6])test(n+' devices can play all the way to a fresh rematch'
   const prompted=devices.filter(d=>d.snapshot.v.question)
   assert.equal(prompted.length,1)
   const [{me:actor,snapshot,rev}]=prompted
+  assert(devices.every(d=>d.snapshot.v.peaceful===true))
   const q=snapshot.v.question
   assert.equal(q.i,0)
   phases.add(q.type)
@@ -165,14 +246,17 @@ for(const n of [2,4,6])test(n+' devices can play all the way to a fresh rematch'
  for(const phase of ['rps','guess','block','inspect','finalSwap'])assert(phases.has(phase),phase)
  const host=await act(0,'poll')
  assert(host.snapshot.v.winners.length)
+ assert.deepEqual(await act(0,'poll',{rev:host.rev}),{unchanged:true})
  for(let i=1;i<n;i++){
-  const guest=await act(i,'poll')
+  assert.deepEqual(await act(i,'poll',{rev:host.rev}),{unchanged:true})
+  const guest=await act(i,'poll',{rev:host.rev-1})
   assert.deepEqual(guest.snapshot.v.winners.map(j=>(j+i)%n),host.snapshot.v.winners)
  }
  await act(1,'rematch',{rev:current.rev},403)
  const next=await act(0,'rematch',{rev:current.rev})
  assert.equal(next.game,2)
  assert.equal(next.status,'playing')
+ assert.equal(next.snapshot.v.peaceful,true)
  assert.equal(next.snapshot.v.turn,1)
  assert.equal((await act(1,'poll')).snapshot.v.question.type,'play')
 })

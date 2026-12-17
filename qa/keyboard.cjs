@@ -15,6 +15,7 @@ async function test(browser){
   // and its score without any intervening bot move.
   const original=Math.random
   Math.random=()=>{Math.random=original;return 2372/4294967296}
+  localStorage.setItem('des.tour.v1','done')
   localStorage.setItem('des.pace','Step')
  })
  const url=new URL(process.argv[2]||'http://127.0.0.1:4180/')

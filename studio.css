@@ -114,3 +114,13 @@ body:has(#board.lineup):not(.atLobby) header :is(button,.nav):hover{background:#
 @media(min-width:681px) and (max-width:970px){
  #board.lineup[data-phase=play] .personal .hand .playing{width:min(14dvh,20vw)}
 }
+
+/* Opening reminder stays in the round header through every extra play. */
+#board.lineup .safeStart{display:inline-flex;align-items:center;gap:6px;color:#dee8ef;font:600 13px/1.3 system-ui;white-space:nowrap}
+#board.lineup .safeStart:before{content:"";height:11px;width:1px;background:#dae3ef55;margin-right:2px}
+@media(max-width:510px){
+ #board.lineup.opening .headline .paces{font-size:0;gap:0}
+ #board.lineup.opening .headline .paces select{font:600 12px system-ui;max-width:76px;padding-inline:4px}
+ #board.lineup.opening .safeStart{font-size:12px}
+ #board.lineup[data-phase=target] .personal .cue[data-signal]{position:static}
+}

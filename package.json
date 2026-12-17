@@ -1,0 +1,13 @@
+{
+ "name": "des-of-all-trades",
+ "private": true,
+ "engines": {"node": ">=24"},
+ "scripts": {
+  "start": "node online/node.mjs",
+  "test": "node --test online/*.test.mjs lineup-scenarios.mjs *.test.mjs",
+  "media": "bash online/media.sh",
+  "build": "node online/build.cjs",
+  "check:worker": "node online/check-worker.mjs"
+ },
+ "devDependencies": {"esbuild": "0.25.12"}
+}

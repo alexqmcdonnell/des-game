@@ -1,20 +1,65 @@
-// Build a single Worker module with esbuild. No external runtime libraries.
-const {build}=require('esbuild')
+// Build one portable, same-origin Worker. Runtime needs only the DB binding.
+const {build,transform}=require('esbuild')
 const {resolve}=require('node:path')
-const {cp}=require('node:fs/promises')
+const {cp,readFile,mkdir,writeFile}=require('node:fs/promises')
+const {createHash}=require('node:crypto')
+const {gzipSync}=require('node:zlib')
 const root=resolve(__dirname,'..')
 async function bundle(){
  const dest=resolve(process.argv[2]||'dist')
- const shared={absWorkingDir:root,bundle:true,format:'esm',target:'es2022',charset:'utf8'}
- const ui=await build({...shared,entryPoints:['arcade.mjs'],write:false})
- await build({...shared,entryPoints:['online/worker.mjs'],loader:{'.html':'text'},
-  outfile:resolve(dest,'worker/index.js'),plugins:[{
-   name:'browser-module',
+ const shared={absWorkingDir:root,bundle:true,format:'esm',target:'es2022',charset:'utf8',minify:true}
+ const {gameAssets}=await import('./node-assets.mjs')
+ const assets=gameAssets()
+ const files=Object.create(null)
+ function add(path,type,body){
+  const tag='"'+createHash('sha256').update(body).digest('hex').slice(0,24)+'"'
+  files[path]=[type,typeof body==='string'?body:body.toString('base64'),tag]
+ }
+ // Use the exact same allowlist as the Node server. Exclude print masters.
+ for(const [path,{type,body}] of assets){
+  if(type.startsWith('text/')||path.startsWith('/packaging/')||/^\/dream\/\d+\.webp$/.test(path))continue
+  add(path,type,body)
+ }
+ const ui=await build({...shared,entryPoints:['arcade.mjs'],write:false,plugins:[{
+  name:'browser-files',
+  setup(b){
+   b.onLoad({filter:/\.mjs(\?.*)?$/},args=>{
+    const path=args.path.slice(root.length).replaceAll('\\','/')
+    if(!assets.has(path))throw Error('Missing client file '+path)
+    return {contents:assets.get(path).body,loader:'js',resolveDir:require('node:path').dirname(args.path)}
+   })
+  }
+ }]})
+ add('/table.mjs','text/javascript; charset=utf-8',ui.outputFiles[0].text)
+ for(const name of ['online','index']){
+  const page=assets.get('/'+name+'.html').body.toString()
+  const links=[...page.matchAll(/<link rel="stylesheet" href="([^?"]+)[^"]*">/g)]
+  if(!links.length)throw Error('Missing styles')
+  const css=links.map(([,file])=>assets.get('/'+file).body.toString()).join('\n')
+  const {code}=await transform(css,{loader:'css',minify:true,charset:'utf8'})
+  add('/'+name+'.css','text/css; charset=utf-8',code)
+  const shell=page.replace(/<link rel="stylesheet"[^>]+>/g,'')
+    .replace('</head>','<link rel="stylesheet" href="/'+name+'.css"></head>')
+    .replace(/src="arcade.mjs[^"]*"/,'src="/table.mjs"')
+  add('/'+name+'.html','text/html; charset=utf-8',shell)
+ }
+ const out=resolve(dest,'worker/index.js')
+ await build({...shared,entryPoints:['online/worker.mjs'],outfile:out,plugins:[{
+   name:'manifest',
    setup(b){
-    b.onResolve({filter:/^des-client$/},()=>({path:'des-client',namespace:'client'}))
-    b.onLoad({filter:/.*/,namespace:'client'},()=>({contents:ui.outputFiles[0].text,loader:'text'}))
+    b.onResolve({filter:/^des-assets$/},()=>({path:'des-assets',namespace:'assets'}))
+    b.onLoad({filter:/.*/,namespace:'assets'},()=>({contents:JSON.stringify(files),loader:'json'}))
    }
   }]})
  await cp(resolve(__dirname,'drizzle'),resolve(dest,'drizzle'),{recursive:true})
+ // A new Sites account supplies its own ID. Never copy an old account's ID.
+ if(process.env.SITE_PROJECT_ID){
+  await mkdir(resolve(dest,'.openai'),{recursive:true})
+  await writeFile(resolve(dest,'.openai/hosting.json'),JSON.stringify({project_id:process.env.SITE_PROJECT_ID,d1:'DB'})+'\n')
+ }
+ await cp(resolve(__dirname,'site-scripts'),resolve(dest,'scripts'),{recursive:true})
+ await writeFile(resolve(dest,'package.json'),'{"private":true,"type":"module"}\n')
+ await writeFile(resolve(dest,'.gitignore'),'dist/\nnode_modules/\n')
+ console.log(Object.keys(files).length,'paths. Compressed worker bytes:',gzipSync(await readFile(out)).byteLength)
 }
 bundle().catch(e=>{console.error(e);process.exitCode=1})

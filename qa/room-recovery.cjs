@@ -54,6 +54,9 @@ async function enter(c,link,name,action){
   await route.abort()
  }
  await p.click('#roomSubmit')
+ // The connection error appears only after the introductory tour is dismissed.
+ await p.locator('.tourSkip:visible, #roomNote:has-text("connection")').first().waitFor()
+ if(await p.locator('.tourSkip').isVisible())await p.click('.tourSkip')
  await p.waitForFunction(()=>document.querySelector('#roomNote')?.textContent.includes('connection'))
  await p.click('#roomSubmit')
  await p.waitForSelector('#roomInvite')

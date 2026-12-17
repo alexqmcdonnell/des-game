@@ -4,8 +4,8 @@
 
 ## Start a game
 
-1. **Host** — Choose **Host a table**, enter a nickname and tap **Create table**. Tap **Copy link** and send it privately to your friends.
-2. **Guests** — Open the invite, enter a nickname and tap **Join table**. If you only have the ten-character code, choose **Join a table** in the lobby and enter it there.
+1. **Host** — Choose **Host a table**, enter a nickname and tap **Create table**. Tap **Copy link** and send it privately to your friends, or choose **Show QR code** for players nearby.
+2. **Guests** — Open the invite or scan the QR code, enter a nickname and tap **Join table**. If you only have the ten-character code, choose **Join a table** in the lobby and enter it there.
 3. **Deal** — Anyone with the invite link or code can join a waiting table. Check the names and remove unexpected guests before tapping **Deal the cards**. That locks the seats.
 4. **Play** — Drag a Des into place or tap a card and an empty spot. Watch for reactions between turns. After scoring, the host can open **Table** and choose **Deal again**. The opening player rotates.
 
@@ -27,7 +27,11 @@ node online/local.mjs --lan
 
 Open the address printed by the server and create a table. Share the resulting link. Some browsers require copying it manually over HTTP. Keep the host computer awake and the terminal open. Closing the server clears every table. This build uses HTTP on the first private IPv4 interface. Avoid public Wi-Fi or port forwarding. A guest network that isolates clients will prevent connections.
 
-## Development and hosting
+## Run your own table service
+
+For a permanent server on a machine you control, follow the [Node.js and Docker guide](SELF-HOSTING.md). It covers HTTPS, persistent SQLite storage, upgrades and backups. For a managed deployment, use the [Sites and Worker instructions](#deploy-the-worker) below.
+
+## Local testing
 
 Run `node online/local.mjs` for loopback-only testing at http://127.0.0.1:4193/online.html. It uses SQLite in memory. Run `node --test online/*.test.mjs` for the engine and HTTP tests.
 
@@ -46,8 +50,48 @@ A two-seat match on the public API finished after 27 move submissions, including
 
 The local browser recovery test passed three runs. A lost response after a successful move left exactly one play on the board. The server rejected a duplicate with HTTP 409. When a move never reached the server, the player regained control with the original hand. A stalled guest caught up automatically.
 
-### Deployment
+## Deploy the Worker
 
-The published room server uses a Cloudflare Worker with a D1 binding named `DB` and the migration in `online/drizzle`. With esbuild 0.25.12 available, run `node online/build.cjs <output-folder>` to bundle both modules and copy the migration. The Worker serves the lobby at the root, the client script and the table API. Static card art, sounds, CSS and fonts come from the GitHub Pages deployment. Publish updates to those assets alongside the Worker.
+The Worker serves multiplayer at `/` and `/online.html`, solo play at `/index.html` and room requests at `/api/table`. It bundles both pages, browser code, styles, fonts, sounds and web-sized artwork. Gameplay needs only the Worker and its D1 database. The print gallery stays separate.
 
-The server stores nicknames, hashes of the invite and device keys, a shuffle seed and committed decisions. A table expires after 24 hours without a move or lobby change. Expired data is removed in batches as new tables are created. Each request checks the seat and revision. The server replays moves, rotates the table so each viewer sees their own seat at the bottom, and returns only the public state and that viewer’s private hand and choices. The first Rally throw stays secret. An opponent’s pause can hint at a possible defense. Clearing site storage loses the seat key.
+### Build and check
+
+Run these commands from the repository root with Node.js 24 and npm. The checked-in web images are ready to use. After changing the original artwork, run `npm run media` with Bash and ImageMagick installed before building.
+
+```sh
+npm ci
+npm test
+npm run build
+npm run check:worker
+```
+
+The build writes the self-contained module to `dist/worker/index.js` and database migrations to `dist/drizzle/`. It also reports the compressed size. Check the destination’s Worker size limit before publishing. The release excludes room data and print masters.
+
+### Publish through Sites
+
+1. Open the intended Sites project or create one with a D1 database bound as `DB`. Get the project ID from that project. For an update, keep the same project and database.
+2. Set `SITE_PROJECT_ID` to that ID and build into a fresh output folder. The following example uses a private temporary directory to avoid carrying over a previous project's manifest.
+3. Run the generated packaging and validation scripts. They prepare the artifact locally without publishing it.
+
+```sh
+export SITE_PROJECT_ID='your-project-id'
+release=$(mktemp -d)
+npm run build -- "$release"
+(cd "$release" && bash scripts/build.sh && node scripts/validate-artifact.mjs)
+echo "$release"
+```
+
+4. Publish the generated project from `$release` through Sites, including the hidden `.openai/hosting.json`, the Worker and the migrations. The scripts stage the deployable files under `$release/dist/`. Keep account-specific manifests out of source control.
+5. For a public game, enable access for anyone with the link. Check in a signed-out browser. Create a fresh table, join on a second device, make a move and reload both seats. Verify that each player sees the correct private hand.
+
+For a direct Cloudflare Workers deployment, use the same module as the entry point, bind D1 as `DB` and apply pending migrations from `dist/drizzle/` before serving traffic. A direct deployment does not use `SITE_PROJECT_ID`.
+
+### Move the links
+
+[online-host.mjs](../online-host.mjs) contains the public gallery URL (`library`) and the multiplayer URL (`lobby`). The [GitHub Pages entry](https://alexqmcdonnell.github.io/des-game/online.html) forwards players to the lobby with their invite code intact. To point a fork at a different lobby, update those URLs, rebuild and publish the new entry page and Worker. Keep the gallery and Worker on distinct origins when using this redirect. A standalone Node or Worker deployment can use its own lobby directly.
+
+Finish active games before moving to a different hostname or changing rules. A new database starts empty. Browser seat keys belong to the original origin and do not follow the invite to another domain.
+
+### What the server saves
+
+The server stores nicknames, hashes of the invite and device keys, a shuffle seed and committed decisions. It checks the seat and revision, replays the moves and sends each player their view of the public board, private hand and available choices. The first Rally throw stays secret. A pause can hint at a possible defense. Tables expire after 24 hours without a move or lobby change. New table creation clears expired rows in batches.

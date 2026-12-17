@@ -28,7 +28,8 @@ async function play(browser){
  p.setDefaultTimeout(8000)
  await p.addInitScript(()=>{
   const original=Math.random
-  Math.random=()=>{Math.random=original;return 81/4294967296}
+  Math.random=()=>{Math.random=original;return 10007/4294967296}
+  localStorage.setItem('des.tour.v1','done')
   localStorage.setItem('des.pace','Step')
  })
  const url=new URL(process.argv[2]||'http://127.0.0.1:4180/')
@@ -36,8 +37,15 @@ async function play(browser){
  await p.goto(url.href)
  const hit=s=>touch?p.tap(s):p.click(s)
  await hit('.qsStart')
- await hit('.hand .art13')
+ // Finish the peaceful opening. In round two Ruby uses Audit and
+ // Vera challenges Miles, leaving the local player a spectator.
+ await hit('.hand .art0')
  await hit('.yours [data-slot="0"] button')
+ await hit('.spotlight button')
+ await p.locator('.spotlight').waitFor({state:'detached'})
+ await hit('#jump')
+ await hit('.hand .art14')
+ await hit('.yours [data-slot="1"] button')
  for(let n=0;n<38;n++){
   if(await p.locator('.spotlight').count()){
    await hit('.spotlight button')
@@ -77,7 +85,7 @@ async function play(browser){
  assert.equal(scores.length,7)
  assert(Math.max(...positions)-Math.min(...positions)<1,'Controls shifted between throws')
  for(let n=0;n<6;n+=2)assert.equal(scores[n],scores[n+1],'Score shifted before a pair was complete')
- assert.match(scores[2],/Vera 0\s*Scissors.*Miles 1\s*Rock/)
+ assert.match(scores[2],/Vera 0\s*Rock.*Miles 1\s*Paper/)
  assert.match(scores[4],/Vera 1\s*Rock.*Miles 1\s*Scissors/)
  assert.match(scores[6],/Miles wins.*Vera 1\s*Scissors.*Miles 2\s*Rock/)
  await hit('#jump')

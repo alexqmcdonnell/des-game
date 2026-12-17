@@ -1,0 +1,72 @@
+/* The large table already has a prompt next to the player board. On phones,
+   keep a short copy of that prompt next to the legal targets instead. */
+.targetBrief{display:none}
+.targetBand{display:contents}
+@media(max-width:680px){
+ #board.lineup[data-phase=target] .targetBand{
+  display:block;order:-1;min-width:0;isolation:isolate
+ }
+ #board.lineup[data-phase=target] .targetBrief{
+  order:-1;position:sticky;top:0;z-index:6;
+  display:flex;align-items:center;gap:12px;
+  padding:8px 13px;margin-bottom:7px;border-radius:12px;
+  background:#fffaf1;color:#0a1a2f;
+  box-shadow:0 3px 9px #020f2138;
+  font:500 14px/1.3 system-ui,sans-serif
+ }
+ .targetBrief img{
+  flex:none;width:31px;aspect-ratio:5/7;object-fit:cover;
+  border:2px solid #102139;border-radius:4px;
+  box-shadow:0 2px 4px #07182926;transform:rotate(-5deg)
+ }
+ .targetBrief b{display:block;font:700 17px/1.24 Bitter,serif}
+ .targetBrief span{display:block;color:#435469}
+ .targetBrief b svg{width:1.1em;height:1.1em;vertical-align:-.14em;margin-right:3px}
+ #board.lineup[data-phase=target] .rivals{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:7px;scroll-margin-top:76px
+ }
+ #board.lineup[data-phase=target] .rivals .seat{
+  display:block;container-type:inline-size;min-width:0;
+  padding:2px 6px 8px;scroll-margin-top:76px
+ }
+ #board.lineup[data-phase=target] .rivals .seat:not(:has(.available)){display:none}
+ /* Count only seats still eligible, even when they aren't consecutive. */
+ #board.lineup[data-phase=target] .seat:nth-child(odd of .seat:has(.available)):nth-last-child(1 of .seat:has(.available)){
+  grid-column:1/-1;width:calc((100% - 7px)/2);justify-self:center
+ }
+ #board.lineup[data-phase=target] .seat:nth-child(1 of .seat:has(.available)):nth-last-child(1 of .seat:has(.available)){
+  width:min(100%,330px);--target-width:clamp(52px,8.4dvh,80px)
+ }
+ #board.lineup[data-phase=target] .rivals .seat .profile{
+  display:flex;justify-content:center;min-height:27px;gap:7px
+ }
+ #board.lineup[data-phase=target] .profile .rivalName{
+  font:700 14px/1.2 system-ui;text-decoration:underline dotted;
+  text-underline-offset:3px;text-decoration-color:#ffffff7a
+ }
+ #board.lineup[data-phase=target] .rivals .seat .profile :is(i,.teamCount){display:none}
+ #board.lineup[data-phase=target] .rivals .seat .formation.public{
+  --gap:7px;--w:min(var(--target-width,clamp(44px,5.3dvh,60px)),calc((100cqw - 2 * var(--gap)) / 3));
+  margin:4px auto 0
+ }
+ #board.lineup[data-phase=target] .rivals button{scroll-margin-block:76px 12px}
+ #board.lineup[data-phase=target] .rivals .seat .position.available .playing:focus-visible{
+  outline:3px solid #fff;outline-offset:1px
+ }
+ #board.lineup[data-phase=target] .rivals .position.available .playing:active{transform:scale(.95)}
+}
+@media(max-width:350px){
+ #board.lineup[data-phase=target] .rivals{gap:5px}
+ #board.lineup[data-phase=target] .rivals .seat{padding-inline:4px}
+ #board.lineup[data-phase=target] .rivals .seat .formation.public{--gap:6px}
+ #board.lineup[data-phase=target] .profile .rivalName{font-size:12px}
+}
+@media(max-height:610px) and (max-width:680px){
+ #board.lineup[data-phase=target] .targetBrief{padding-block:4px;margin-bottom:5px;font-size:13px}
+ .targetBrief b{font-size:15px}
+ .targetBrief img{width:26px}
+ #board.lineup[data-phase=target] .rivals .seat .profile{min-height:23px}
+ #board.lineup[data-phase=target] .rivals .seat{padding-block:1px 6px}
+ #board.lineup[data-phase=target] .rivals .seat .formation.public{margin-top:3px}
+}

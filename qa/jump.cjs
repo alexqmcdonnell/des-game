@@ -3,6 +3,7 @@
 const assert=require('node:assert/strict')
 const {existsSync}=require('node:fs')
 const {chromium}=require('playwright')
+const {legacyRally}=require('./resume.cjs')
 
 async function test(browser,seed,pace){
  const width=process.argv[3]||'390',phone=width!=='desktop'
@@ -13,11 +14,15 @@ async function test(browser,seed,pace){
  p.setDefaultTimeout(8500)
  const url=new URL(process.argv[2]||'http://127.0.0.1:4180/')
  url.searchParams.set('players','2')
+ if(seed===1835)await legacyRally(p)
  await p.addInitScript(({seed,pace})=>{
   if(sessionStorage.getItem('qa.seeded'))return
   sessionStorage.setItem('qa.seeded','1')
-  const original=Math.random
-  Math.random=()=>{Math.random=original;return seed/4294967296}
+  if(seed!==1835){
+   const original=Math.random
+   Math.random=()=>{Math.random=original;return seed/4294967296}
+  }
+  localStorage.setItem('des.tour.v1','done')
   localStorage.setItem('des.pace',pace)
  },{seed,pace})
  const first=s=>p.locator(s).first()
@@ -65,30 +70,36 @@ async function test(browser,seed,pace){
  }
  try{
   await p.goto(url.href)
-  await tap('.qsStart')
-  if(seed===15){
+  await tap(seed===1835?'.resumeTable':'.qsStart')
+  if(seed!==1835){
+   // Build through the peaceful opening. Jump must land on the next
+   // decision even when Ruby uses Disney for an extra opening play.
+   await play(6)
+   await jump('play')
+   assert.match(await first('.headline b').innerText(),/^Round 2/)
+  }
+  if(seed===59){
    await play(4) // Ruby asks for a card you don't have.
    await jump('offer')
    assert(await first('.hand .selectable').isVisible())
    console.log('PASS',pace,'Dinner choice')
    return
   }
-  if(seed===136){
-   // Ruby removes Jockey. The public discard must still be recoverable.
-   await play(6)
+  if(seed===7){
+   // Ruby removes Captain. The public discard must still be recoverable.
+   await play(14)
    await jump('play')
    await play(0)
    await ready('recover')
-   assert.match(await first('.fanConfirm').innerText(),/Jockey Des/)
+   assert.match(await first('.fanConfirm').innerText(),/Captain Des/)
    await tap('.fanConfirm')
    await ready('recoverTo')
    await tap('.yours [data-pick] .vacant')
    await ready('waiting')
-   assert.equal(await p.locator('.yours .art6').count(),1)
-   console.log('PASS',pace,'Doctor recovered Jockey')
+   assert.equal(await p.locator('.yours .art14').count(),1)
+   console.log('PASS',pace,'Doctor recovered Captain')
    return
   }
-  await play(8)
   await ready('rival')
   await tap('.options [data-action]')
   await ready('rps')
@@ -149,7 +160,7 @@ async function test(browser,seed,pace){
  const browser=await chromium.launch({executablePath})
  try{
   await test(browser,1835,'Step')
-  await test(browser,15,'Learn')
-  await test(browser,136,'Normal')
+  await test(browser,59,'Learn')
+  await test(browser,7,'Normal')
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

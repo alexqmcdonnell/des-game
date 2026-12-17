@@ -8,18 +8,28 @@ DJ, diagnose, and defend your way to total Des optimization.
 
 **2–6 players · 72 cards · 16 Deses**
 
-[**Play with friends**](https://alexqmcdonnell.github.io/des-game/online.html) · [**Play against the bots**](https://alexqmcdonnell.github.io/des-game/?ui=32.4) · [Review the family edition](https://alexqmcdonnell.github.io/des-game/review.html?ui=32.4) · [Browse the cards](https://alexqmcdonnell.github.io/des-game/cards.html) · [Rotate the box](https://alexqmcdonnell.github.io/des-game/boxes.html?box=premiere&ui=32)
+[**Play with friends**](https://alexqmcdonnell.github.io/des-game/online.html) · [**Play against the bots**](https://alexqmcdonnell.github.io/des-game/?ui=36) · [Review the family edition](https://alexqmcdonnell.github.io/des-game/review.html?ui=36) · [Browse the cards](https://alexqmcdonnell.github.io/des-game/cards.html) · [Rotate the box](https://alexqmcdonnell.github.io/des-game/boxes.html?box=premiere&ui=32)
 
 Give Jockey three neighbors and he earns three stars. Make one of them Ref and he earns six. Find the best combination of six Deses before everyone fills their team.
 
 <br clear="right">
+
+## Current game · v36
+
+The first deal opens four illustrated cards covering the goal, placement, abilities and Final Optimization. Swipe or tap Next. Choose **How to play** to replay them. During a choice, look for the ability portrait and the instruction next to **Your turn** or **Your move**.
+
+**Everyone gets one safe turn.** Play a Des as usual. Skip attacks and Spreadsheet’s Audit throughout round one, even on a FastPass. DJ can rearrange your team. Attacks start in round two. Existing saves and tables already in play finish with their original rules. New games and rematches use this rule.
+
+[Read the family guide](design/lineup/family-guide.pdf) · [Game rules](lineup.md) · [Deploy on Sites](online/README.md#deploy-the-worker) · [Run with Node or Docker](online/SELF-HOSTING.md) · [Performance checks](qa/README.md#loading-and-hosting)
+
+Both game modes can run from a single host with local art, sounds and fonts. The repository includes the room service, database migrations, web artwork, print originals and release scripts. It excludes live tables, credentials and private seat keys. The v32 playtest reports and tagged offline archives below predate the new opening rule.
 
 ## Play with friends
 
 Open the [public lobby](https://des-of-all-trades-tables.hyperagent-b-3028.chatgpt.site/) on your phone or computer. Each player just needs a browser and an internet connection. You can play from different networks without an account or download.
 
 1. Choose **Host a table**, enter a nickname and tap **Create table**.
-2. Send the invite link to 1–5 friends. Anyone with the link or ten-character code can join before the deal.
+2. Share the invite link or show the QR code to 1–5 friends. Anyone with the link or ten-character code can join before the deal.
 3. Check the names, then tap **Deal the cards**.
 
 Lost your connection? Reopen the invite in the same browser on the same device. [How to join, reconnect and play again](online/README.md)
@@ -28,7 +38,7 @@ Lost your connection? Reopen the invite in the same browser on the same device. 
 
 [Swipe through the cards](https://alexqmcdonnell.github.io/des-game/swipe.html?v=32.3) · [Two-column mobile grid](https://alexqmcdonnell.github.io/des-game/swipe.html?v=32.3#grid) · [16 fronts PDF](design/lineup/review-16.pdf)
 
-[**Open the complete set**](https://alexqmcdonnell.github.io/des-game/review.html?ui=32.4) · [Flip the guide](https://alexqmcdonnell.github.io/des-game/guide.html?ui=32) · [Playtest report and puzzles](https://alexqmcdonnell.github.io/des-game/report.html?ui=32.1) · [Two-page report](design/lineup/playtest-report.pdf) · [Offline ZIP](https://github.com/alexqmcdonnell/des-game/archive/refs/tags/family-kit-v32.4.zip)
+[**Open the complete set**](https://alexqmcdonnell.github.io/des-game/review.html?ui=36) · [Flip the guide](https://alexqmcdonnell.github.io/des-game/guide.html?ui=36) · [Playtest report and puzzles](https://alexqmcdonnell.github.io/des-game/report.html?ui=32.1) · [Two-page report](design/lineup/playtest-report.pdf) · [Offline ZIP](https://github.com/alexqmcdonnell/des-game/archive/refs/tags/family-kit-v32.4.zip)
 
 Watch each rival’s cards fan out on their turn. Count the backs before they fold to plan a Spreadsheet steal.
 

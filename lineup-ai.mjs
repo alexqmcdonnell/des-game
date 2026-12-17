@@ -301,6 +301,9 @@ export function bot(g,q,style='balanced',policy=2){
   rest.splice(rest.indexOf(id),1)
   if(g.closing)return score(row)+(row.includes(null)?nextGain(row,rest,true):0)
   let val=id===1?remixScore(row):score(row)
+  // Keep an attacker for round two when another opening scores similarly.
+  if(g.peaceful&&g.round===1&&(cards[id].attack||id===12))
+   return val+ahead*nextGain(row,rest)-.85
   const finishes=close&&!row.includes(null)
   // Estimate DJ's disruption once per play decision. Re-evaluate the
   // exact hand and board after Remix before offering any card.
@@ -422,6 +425,8 @@ export function speech(g,q,index){
  if(q.type==='guess')return 'I count '+o.n+(o.n===1?' card':' cards')+' in '+possessive(q.target)+' hand.'
  if(q.type==='play'){
   if(o.pass)return q.extra?'I’ll skip the extra play.':r.includes(null)?'I have no regular play. I’ll pass.':'I’ll pass and keep my lineup.'
+  if(g.peaceful&&g.round===1&&(cards[id].attack||id===12))
+   return id===1?'I can remix now. Trading starts next round.':'I’ll play '+role(id)+' for the stars. No attacks yet.'
   if(g.closing)return 'I’ll fill a gap with '+role(id)+' for the stars.'
   if(id===3&&!g.hands[q.i].some((c,k)=>k!==o.hand&&c!==5))return 'No extra play this time. Disney still scores.'
   const noTarget=g.rows.every((row,i)=>i===q.i||row.every(c=>c==null))

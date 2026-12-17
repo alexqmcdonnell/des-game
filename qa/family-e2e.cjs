@@ -35,6 +35,7 @@ async function test(browser,scenario){
   // Control only the initial game seed, never the later UI or bot choices.
   const original=Math.random
   Math.random=()=>{Math.random=original;return seed/4294967296}
+  localStorage.setItem('des.tour.v1','done')
   localStorage.setItem('des.pace',pace)
  },{seed,pace})
  const loc=s=>page.locator(s).first()

@@ -1,0 +1,50 @@
+// Build the two playable pages from their client-side dependency graph.
+// No paths supplied by a browser ever reach the filesystem.
+import {library as links} from '../online-host.mjs'
+import {existsSync,readFileSync} from 'node:fs'
+import {extname,posix} from 'node:path'
+
+const root=new URL('../',import.meta.url)
+const types={'.css':'text/css','.mjs':'text/javascript','.html':'text/html',
+ '.webp':'image/webp','.svg':'image/svg+xml','.woff2':'font/woff2',
+ '.ttf':'font/ttf','.mp3':'audio/mpeg'}
+
+export function gameAssets(){
+ const assets=new Map()
+ function add(file){
+  if(assets.has('/'+file))return
+  const ext=extname(file),type=types[ext]
+  if(!type||file.startsWith('../')||file.startsWith('/')||
+     (file.startsWith('online/')&&!/^online\/(?:table-ui\.min\.css|lobby\.(css|mjs))$/.test(file)))
+   throw Error('Unexpected game asset: '+file)
+  const asset={type,body:readFileSync(new URL(file,root))}
+  assets.set('/'+file,asset)
+  if(!['.css','.mjs','.html'].includes(ext))return
+  let text=asset.body.toString('utf8').replace(/href="(cards|guide|review|boxes)\.html"/g,
+   (_,page)=>'href="'+links+page+'.html"')
+  if(file==='index.html')text=text.replace('href="./"','href="index.html"')
+  asset.body=Buffer.from(text)
+  const imports=ext==='.mjs'?/(?:from\s*|import\(\s*)["'](\.\.?\/[^?"']+)/g:
+   ext==='.css'?/url\(["']?([^?"')]+)/g:/(?:href|src)="([^?"]+\.(?:css|mjs))/g
+  for(const [,src] of text.matchAll(imports)){
+   if(src.startsWith('data:'))continue
+   add(src.startsWith('/')?src.slice(1):posix.join(posix.dirname(file),src))
+  }
+ }
+ add('index.html')
+ add('online.html')
+ add('online-host.mjs')
+ add('packaging/posters/premiere.webp')
+ for(let i=0;i<16;i++){
+  add('dream/'+i+'.webp')
+  add('sounds/'+i+'.mp3')
+ }
+ if(existsSync(new URL('dream/web/cover.webp',root))){
+  add('dream/web/cover.webp')
+  for(let i=0;i<16;i++){
+   add('dream/web/'+i+'.webp')
+   add('dream/web/large/'+i+'.webp')
+  }
+ }
+ return assets
+}

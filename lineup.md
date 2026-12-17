@@ -4,13 +4,13 @@ Des is a man of many talents. But what is the most optimal combination of his sk
 
 DJ, diagnose, and defend your way to total Des optimization.
 
-[Play v32 · Unlimited hand](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=32) · [Six-card hand trial](https://alexqmcdonnell.github.io/des-game/?game=lineup&limit=6&ui=32) · 2–6 players · [Live card gallery](https://alexqmcdonnell.github.io/des-game/cards.html?ui=32) · [Print cards](design/lineup/cards.pdf) · [Scorepad](design/lineup/scorepad.pdf) · [Matchup guide](LINEUP-MATRIX.md)
+[Play · Unlimited hand](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=32) · [Six-card hand trial](https://alexqmcdonnell.github.io/des-game/?game=lineup&limit=6&ui=32) · 2–6 players · [Live card gallery](https://alexqmcdonnell.github.io/des-game/cards.html?ui=32) · [Print cards](design/lineup/cards.pdf) · [Family guide](design/lineup/family-guide.pdf) · [Scorepad](design/lineup/scorepad.pdf) · [Matchup guide](LINEUP-MATRIX.md)
 
 [Spin the seven boxes](https://alexqmcdonnell.github.io/des-game/boxes.html?compare=1&ui=32) · [Compare card backs](https://alexqmcdonnell.github.io/des-game/backs.html) · [Full print book](design/lineup/print-all.pdf)
 
 ## Read aloud
 
-> We’re each building two rows of three Deses. Draw one at the start of your turn unless your team is full and you hold at least two cards. Then fill an empty spot or add to a Chef stack and use your Des’s power. Hold Defender for attacks. He needs an empty spot to block. If you have only Defenders, pass. Once your team is full, replace someone, stack or pass. Neighbors share an edge. When a turn ends with every team full, each of us can swap two teammates, replace one from hand or keep our team. Then score each spot in any order. Add its bonuses before doubling. Add those six spot scores. Highest score wins!
+> We’re each building two rows of three Deses. On your first turn, skip attacks and Audit, even on extra plays. DJ can still rearrange your team. Draw one at the start of your turn unless your team is full and you hold at least two cards. Then fill an empty spot or add to a Chef stack and use your Des’s power. Hold Defender for attacks. He needs an empty spot to block. If you have only Defenders, pass. Once your team is full, replace someone, stack or pass. Neighbors share an edge. When a turn ends with every team full, each of us can swap two teammates, replace one from hand or keep our team. Then score each spot in any order. Add its bonuses before doubling. Add those six spot scores. Highest score wins!
 
 ## Set up the table
 
@@ -35,7 +35,11 @@ In the digital game, watch the backs of a rival’s cards during their turn. Cou
 
 ## Take a turn
 
-Play clockwise from the first player. There’s no round limit.
+Play clockwise. Each player takes one turn per round. There’s no round limit.
+
+**Round 1.** Play any Des you could normally play. Skip every attack and Spreadsheet’s Audit, including on extra plays from Disney. DJ can still rearrange your team. The skipped powers never trigger later.
+
+**Round 2 starts when the first player takes their second turn.** Attacks and Audit are now available.
 
 1. **Check for a draw.** Draw one at the start of a regular turn. Skip this draw only if **all six spots are filled and you have at least two cards in hand**. With a full team and one card, draw one to reach two. With an empty hand, draw just one. The rule is the same for two through six players.
 2. **Play or pass.** Save Defender for attacks. If you hold only Defenders after the draw check, pass. Otherwise, fill an empty spot. If your team is full, replace a teammate or pass and keep your hand and team intact. You may instead add one Chef to an existing stack, even with empty spots.
@@ -132,11 +136,11 @@ One Ref can double several eligible Deses. Two Captains in the same column can e
 
 For example, start with four cards after your opening draw. Play Disney, Disney and Costco. You have one card left. Draw two for Costco, then one for the second Disney and one for the first. You finish with five.
 
-**Remix.** Rearrange your team first. Swap any two spots, including empty ones, as often as you like. Then you may give a card from your hand to a rival and take one unprotected teammate from their team into your hand. Take an entire Chef stack and separate the cards in hand. Put your offered card in the vacated spot on the rival’s team. Neither transfer triggers a play power. A block cancels only the trade.
+**Remix.** Rearrange your team first. Swap any two spots, including empty ones, as often as you like. From round 2 onward, you may then give a card from your hand to a rival and take one unprotected teammate from their team into your hand. Take an entire Chef stack and separate the cards in hand. Put your offered card in the vacated spot on the rival’s team. Neither transfer triggers a play power. A block cancels only the trade.
 
 ## Attacks, Audit and defense
 
-**Only a move labelled 🗡️ Attack can be blocked.** DJ, Contractor, Pickle, Dinner, Skipper and Bartender can be blocked. Spreadsheet’s Audit ignores both kinds of defense.
+**Attacks and Audit start in round 2.** Only a move labelled 🗡️ Attack can be blocked. DJ, Contractor, Pickle, Dinner, Skipper and Bartender can be blocked. Spreadsheet’s Audit ignores both kinds of defense.
 
 | Des | Copies | Stars | Power | What happens |
 | --- | ---: | ---: | --- | --- |

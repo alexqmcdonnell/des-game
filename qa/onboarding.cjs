@@ -1,0 +1,46 @@
+// node qa/onboarding.cjs [local base URL]. No room or network service needed.
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+const base=process.argv[2]||'http://127.0.0.1:4180/'
+;(async()=>{
+ const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium'})
+ try{
+  for(const [width,height] of [[390,844],[320,568],[844,390],[1280,760]]){
+   const p=await b.newPage({viewport:{width,height},hasTouch:true,isMobile:width<1000,reducedMotion:width===320?'reduce':'no-preference'})
+   const errors=[]
+   p.on('pageerror',e=>errors.push(e.message))
+   // Simulate images taking longer than the entire introduction.
+   if(width===320)await p.route('**/*.webp*',async route=>{
+    await new Promise(r=>setTimeout(r,2200))
+    await route.abort().catch(()=>{})
+   })
+   await p.goto(base,{waitUntil:'domcontentloaded'})
+   await p.locator('.qsStart').tap()
+   for(let i=1;i<=4;i++){
+    const tour=p.locator('.desTour[data-step="'+i+'"]')
+    await tour.waitFor({timeout:3000})
+    const ok=await tour.evaluate(el=>{
+     const b=el.querySelector('.tourNext').getBoundingClientRect()
+     return b.bottom<=innerHeight&&b.top>=0&&el.scrollWidth<=el.clientWidth+1&&el.scrollHeight<=el.clientHeight+1
+    })
+    assert(ok,'tour fit at '+width+' × '+height+', step '+i)
+    if(width===320)assert.match(await tour.locator('img').first().evaluate(el=>getComputedStyle(el).backgroundImage),/^url\("data:image/)
+    if(process.env.ARTIFACTS&&width===390){
+     await p.waitForTimeout(i===4?1500:1080)
+     await p.screenshot({path:process.env.ARTIFACTS+'/tour'+i+'.png'})
+    }
+    await tour.locator('.tourNext').tap()
+   }
+   await p.waitForSelector('.cue')
+   assert.equal(await p.evaluate(()=>localStorage.getItem('des.tour.v1')),'done')
+   await p.reload({waitUntil:'domcontentloaded'})
+   await p.locator('.qsTeach').tap()
+   await p.locator('.tourSkip').tap()
+   await p.locator('.qsStart').tap()
+   await p.waitForSelector('.cue',{timeout:4500})
+   assert.deepEqual(errors,[])
+   await p.close()
+   console.log('PASS',width,height)
+  }
+ }finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

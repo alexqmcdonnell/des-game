@@ -17,6 +17,8 @@ const pad=a=>Object.assign(blank(),a)
 // Build from a whole pack so tests catch duplicates and lost cards as well.
 function setup(hand,{team=[],rival=[],other=[doctor,dj,contractor],trash=[],draws=[hiker,chef],first=0,exhaust=false}={}){
  const g=create(()=>.45,first)
+ // Midgame fixtures start with teams already on the table.
+ g.peaceful=false
  g.hands=[hand,other,[chef,captain,ref],[doctor,costco,jockey]].map(h=>h.slice())
  g.rows=[pad(team),pad(rival),blank(),blank()]
  g.trash=trash.slice()
@@ -573,6 +575,7 @@ test('a complete Audit miss reveals counts without targeting anyone or spending 
 
 test('six-player Audit skips misses and ignores Defenders in hand',()=>{
  const g=create(()=>.25,5,6)
+ g.peaceful=false
  const take=id=>{
   const k=g.deck.indexOf(id)
   assert.notEqual(k,-1)
@@ -1285,6 +1288,7 @@ test('last draw resolves the hand limit before scoring-only play begins',()=>{
 test('each table size deals three cards each and Audits exactly its rivals',()=>{
  for(const n of [2,3,4,5,6]){
   const g=create(()=>.25,n-1,n)
+  g.peaceful=false
   assert.deepEqual(g.seats,Array.from({length:n},(_,i)=>i))
   assert.equal(g.deck.length,72-3*n)
   assert(g.hands.every(h=>h.length===3))
