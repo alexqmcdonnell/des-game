@@ -86,9 +86,11 @@ async function test(browser,scenario){
      phase:b.dataset.phase,
      overflow:document.documentElement.scrollWidth-innerWidth,
      scores:b.querySelectorAll('[data-points],.feedPoints,.peekMath,.cardPoints').length,
-     // The three illustrated card backs are decorative. Their count must
-     // never communicate a rival's actual hand size during an Audit.
-     rivals:[...b.querySelectorAll('.rivals .hiddenCards')].map(el=>[el.children.length,el.getAttribute('aria-hidden')]),
+     // Only a turn owner and the hand currently folding can be countable.
+     rivals:[...b.querySelectorAll('.rivals .hiddenCards')].map(el=>({
+      open:el.classList.contains('spread'),backs:el.children.length,
+      hidden:el.getAttribute('aria-hidden'),label:el.getAttribute('aria-label')
+     })),
      hand:b.querySelectorAll('.hand .selectable').length,
      pass:b.querySelector('#passTurn')!=null,
      vacant:b.querySelector('[data-pick] button.vacant')!=null,
@@ -132,7 +134,12 @@ async function test(browser,scenario){
     }
     hovered=true
    }
-   assert.deepEqual(state.rivals,Array(players-1).fill([3,'true']))
+   assert.equal(state.rivals.length,players-1)
+   assert(state.rivals.filter(r=>r.open).length<=(phase==='guess'?0:2))
+   for(const r of state.rivals){
+    if(r.open)assert.match(r.label,new RegExp(' holds '+r.backs+' cards?$'))
+    else assert.deepEqual(r,{open:false,backs:0,hidden:'true',label:null})
+   }
    events[phase]=(events[phase]||0)+1
    switch(phase){
     case 'play':

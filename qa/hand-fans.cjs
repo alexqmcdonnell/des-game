@@ -1,0 +1,88 @@
+// A public play can change two hands in one engine step. Follow the cards
+// through the actual table, including the pause between the play and landing.
+const assert=require('node:assert/strict')
+const {chromium}=require('playwright')
+const base=process.argv[2]||'http://127.0.0.1:4180/'
+
+async function play(browser,width,players,reduce){
+ const touch=width<700
+ const p=await browser.newPage({viewport:{width,height:844},isMobile:touch,hasTouch:touch,
+  reducedMotion:reduce?'reduce':'no-preference',ignoreHTTPSErrors:true})
+ const errors=[]
+ p.on('pageerror',e=>errors.push(e.message))
+ p.setDefaultTimeout(10000)
+ const hit=s=>p.locator(s)[touch?'tap':'click']()
+ const reveal=async()=>{
+  const button=p.locator('.spotlight button')
+  await button.waitFor()
+  await hit('.spotlight button')
+  await button.waitFor({state:'detached'})
+ }
+ const ruby=p.locator('.p1 .hiddenCards')
+ const assertShut=async()=>{
+  assert.deepEqual(await p.locator('.seat .hiddenCards').evaluateAll(els=>
+   els.map(el=>[el.children.length,el.getAttribute('aria-label'),el.getAttribute('aria-hidden')])),
+   Array(players-1).fill([0,null,'true']))
+ }
+ const count=async n=>{
+  assert.equal(await ruby.locator('i').count(),n)
+  assert.equal(await ruby.getAttribute('aria-label'),'Ruby holds '+n+' cards')
+  if(reduce)assert.equal(await ruby.evaluate(el=>el.getAnimations({subtree:true}).length),0)
+  await p.waitForFunction(n=>{
+   const fan=document.querySelector('.p1 .hiddenCards')
+   const seat=fan.closest('.seat').getBoundingClientRect()
+   const team=fan.parentElement.querySelector('.formation').getBoundingClientRect()
+   const backs=[...fan.children].map(b=>b.getBoundingClientRect())
+   return backs.length===n&&backs.every((b,k)=>b.width>0&&b.left>=seat.left&&b.right<=seat.right&&
+    (b.right<=team.left||b.top>=team.bottom)&&(!k||b.left-backs[k-1].left>5))
+  },n)
+ }
+ try{
+  await p.addInitScript(seed=>{
+   const orig=Math.random
+   Math.random=()=>{Math.random=orig;return seed/4294967296}
+   localStorage.setItem('des.pace','Step')
+  },players===2?187:1607)
+  const url=new URL(base)
+  url.searchParams.set('players',players)
+  await p.goto(url.href)
+  await hit('.qsStart')
+  await assertShut()
+  await hit(players===2?'.hand .art13':'.hand .art6')
+  await hit('.yours [data-slot="0"] button')
+  await reveal()
+  await count(4)
+  await hit('#step')
+  await count(4)
+  await hit('#step')
+  await reveal()
+  await count(5)
+  assert.equal(await p.locator('.p1 .formation .art2').count(),1)
+  if(!reduce)assert(await ruby.evaluate(el=>el.getAnimations({subtree:true}).some(a=>a.effect.getTiming().delay>=1000)))
+  if(players===6){
+   assert.equal(await p.locator('.p2 .hiddenCards i').count(),4)
+   assert.equal(await p.locator('.p3 .hiddenCards i').count(),0)
+   await hit('#jump')
+  }else{
+   await p.waitForSelector('.p1 .hiddenCards.spread',{state:'detached',timeout:3400})
+   await assertShut()
+   await hit('.hand .art12')
+   await hit('.yours [data-slot="1"] button')
+   await reveal()
+   await p.waitForSelector('#guessForm')
+   await assertShut()
+   await p.fill('#guessForm input','5')
+   await hit('#guessForm button[type=submit]')
+   await p.waitForSelector('.auditSlip')
+   assert.match(await p.locator('.auditSlip').first().innerText(),/Audit 1\/1/)
+  }
+  assert.deepEqual(errors,[])
+  console.log('PASS',width,players,'seats',reduce?'reduced motion':'animated')
+ }finally{await p.close()}
+}
+;(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium'})
+ try{
+  for(const args of [[390,2,false],[1280,2,true],[390,6,true],[1024,6,false]])await play(browser,...args)
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

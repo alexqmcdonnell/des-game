@@ -380,3 +380,65 @@ export function slideSwap(root,a,b){
   card.animate([{filter:'brightness(1.16)'},{filter:'none'}],{duration:185,delay:duration-30})
  }
 }
+
+// Only the player taking a turn opens a hand. A response (e.g. blocking an
+// attack) changes who is deciding, but must not open the responder's cards.
+export function renderFans(root,v,old,events,who){
+ if(v.winners.length||v.question?.type==='guess')return
+ const fast=v.pace==='Fast',reduce=reduced()
+ const changed=old?.turn!==v.turn
+ const hold=fast?460:v.pace==='Learn'?2150:1450
+ const fold=reduce?0:fast?120:310
+ const landing=root.ownerDocument.querySelector('.spotlight')?285:0
+ const draws=drawGroups(events)
+ function spread(i,count,closing){
+  if(!i)return // Your own cards stay face up for inspection and reactions.
+  const fan=root.querySelector('.p'+i+' .hiddenCards')
+  if(!fan)return
+  const opening=!closing&&changed
+  const before=opening?0:old.openCount
+  const drawn=draws.find(group=>group.i===i)?.count||0
+  fan.classList.add('spread')
+  fan.setAttribute('role','img')
+  fan.removeAttribute('aria-hidden')
+  fan.setAttribute('aria-label',who(i)+' holds '+count+(count===1?' card':' cards'))
+  fan.style.setProperty('--gaps',Math.max(1,count-1))
+  for(let k=0;k<count;k++){
+   const back=document.createElement('i')
+   const offset=k-(count-1)/2
+   const arc=offset/Math.max(2,(count-1)/2)
+   back.style.setProperty('--offset',offset)
+   back.style.setProperty('--rise',arc*arc*.14)
+   back.style.setProperty('--tilt',arc*14+'deg')
+   fan.append(back)
+   if(reduce)continue
+   // Let the existing fan open first. Newly dealt backs join from the
+   // centre as the matching deck flights land, including both Costco draws.
+   const drawIndex=k-(count-drawn)
+   if(opening||k>=before||drawIndex>=0){
+    const delay=drawIndex>=0?(landing+195+78*drawIndex):Math.min(k,7)*20
+    back.animate([{transform:'scale(.88)',opacity:drawIndex>=0?0:.8},{}],
+     {delay:delay*(fast?.32:1),duration:fast?105:280,fill:'backwards',easing:'cubic-bezier(.2,.8,.25,1)'})
+   }else if(before!==count||drawn){
+    // Close the gap as a card leaves. Shift the remaining cards as a group
+    // when a draw arrives so that the half-complete fan stays centred.
+    const shift=n=>({translate:'calc('+((count-n)/2)+' * var(--step)) 0'})
+    const frames=drawn?[shift(before),shift(count-drawn),shift(count)]:[shift(before),shift(count)]
+    back.animate(frames,{duration:(drawn?landing+435:235)*(fast?.32:1),easing:'ease-in-out'})
+   }
+   if(closing)back.animate([{}, {transform:'scale(.88)',opacity:.8}],
+    {delay:hold,duration:fold,fill:'forwards',easing:'ease-in-out'})
+  }
+  // Every render replaces the seat. Expiry only ever touches its own fan.
+  if(closing)setTimeout(()=>{
+   fan.replaceChildren()
+   fan.classList.remove('spread')
+   fan.removeAttribute('style')
+   fan.removeAttribute('role')
+   fan.removeAttribute('aria-label')
+   fan.setAttribute('aria-hidden','true')
+  },hold+fold)
+ }
+ if(changed&&old&&v.closingCount!=null)spread(old.turn,v.closingCount,true)
+ spread(v.turn,v.openCount,false)
+}

@@ -12,7 +12,7 @@ import {specialDecision} from './decisions.mjs?v=32.2'
 import {feedLine} from './feed.mjs?v=32'
 import {installReading} from './longpress.mjs?v=32'
 import {finalTable} from './final.mjs?v=32.2'
-import {drawGroups,animateTable,dealOpening,fanHand,slideSwap,handPositions} from './table-motion.mjs?v=32'
+import {drawGroups,renderFans,animateTable,dealOpening,fanHand,slideSwap,handPositions} from './table-motion.mjs?v=32.4'
 import {installDrag} from './drag.mjs?v=32'
 import {dreamFace,dreamArt,ruleHTML} from './dream-face.mjs?v=32'
 import {audioControls} from './sound.mjs?v=32'
@@ -114,6 +114,10 @@ function launch(M){
   const hidden=e=>e.i!==me&&e.msg==='let the attack through.'
   if(newEvents)newEvents-=g.log.filter(e=>!e.quote).slice(0,newEvents).filter(hidden).length
   receive({...M.view(g,me),turn:g.turn,phase:q?.type,finalIndex:q?.finalIndex,active:q?.i,question:q?.i===me?q:null,winners:g.winners,
+   // A power can finish and the next player's draw can happen in the same step.
+   // Capture only the two visible moments, never any opponent's card identities.
+   openCount:g.hands[g.turn].length,
+   closingCount:newEvents&&state&&state.turn!==g.turn?g.hands[state.turn].length:null,
    newEvents,pace:speed,log:g.log.filter(e=>!hidden(e)),lines:g.lines})
   schedule()
  }
@@ -197,7 +201,7 @@ function launch(M){
   const apply=(wait=false)=>{
    const old=state
    const origins=old?handPositions(root,old.hand):null
-   state=v;sent=false;render()
+   state=v;sent=false;render(old,events)
    if(origins&&events.length)fanHand(root,v,origins,events)
    if(!showingIntro)animateTable(root,old,v,events,sound,live,who)
    if(v.winners.length&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
@@ -643,7 +647,7 @@ function launch(M){
   return `<article class="seat p${i} ${active?'lit':''} ${auditing?'counting':''}">
    <div class="profile"><h3><button type="button" class="rivalName" data-rival="${i}" aria-label="View ${who(i)}’s team" title="${approach(i)||'View '+who(i)+'’s team'}"><i aria-hidden="true">${who(i)[0]}</i>${who(i)}</button></h3>
    <span class="teamCount" aria-label="${p.slots.filter(Boolean).length} of 6 played">${p.slots.filter(Boolean).length}/6</span>
-   ${scoreButton(i)}</div><div class="rivalMat"><div class="hiddenCards" aria-hidden="true"><i></i><i></i><i></i></div>${team(i)}</div></article>`
+   ${scoreButton(i)}</div><div class="rivalMat">${team(i)}<div class="hiddenCards" aria-hidden="true"></div></div></article>`
  }
  function logLine(e){
   if(e.audit){
@@ -671,7 +675,7 @@ function launch(M){
   })
   return '<ol class="swapOrder" aria-label="Final swap order">'+order.join('')+'</ol>'
  }
- function render(){
+ function render(previous=state,events=[]){
   // The controls rerender between a hand tap and a placement. Keep the
   // same group of cards in reach when the hand is wider than the table.
   const focusId=document.activeElement.id
@@ -733,13 +737,14 @@ function launch(M){
   <div class="feed" aria-live="polite">${recapButton}${v.log.slice(0,24).map(logLine).join('')||(p?.type==='place'?'Tap an outlined spot to play. Neighbors share an edge.':live?'Tap a score for the math.':'Only printed stars show until the final count.')}</div></aside>
   `
   {
+   renderFans(root,v,previous,events,who)
    const strip=$('.personal .hand')
    strip.dataset.order=v.hand.map(c=>c.id).join(',')
    if(scrollX&&oldOrder===strip.dataset.order)strip.scrollLeft=scrollX
    const hand=[...root.querySelectorAll('.hand .playing')]
    const n=hand.length
    hand.forEach((el,k)=>{
-    const pos=(2*k-n+1)/Math.max(2,n-1)
+    const pos=(2*k-n+1)/Math.max(2,n-1) * (p?1:.4)
     el.style.setProperty('--lean',pos*3.3+'deg')
     el.style.setProperty('--arc',Math.round(pos**2*5)+'px')
    })

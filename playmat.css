@@ -132,24 +132,17 @@ main.lineup:not(.shelf){width:min(96%,1280px);padding:10px 0 12px;column-gap:16p
 .lineup.discarding .handHeading,.lineup.discarding .handHeading h2 small{color:#902d32}
 @media(max-width:410px){.lineup .headline:has(.limitFlag) strong{display:none}}
 
-/* A fixed fan represents a private hand, regardless of how many cards it holds. */
+/* Opponent seats and hand displays. */
 .lineup .headline strong{margin-right:auto}
 .lineup .seat.counting{outline:3px solid var(--accent);outline-offset:-2px}
 .lineup .rivalMat{position:relative}
-.lineup .hiddenCards{position:absolute;width:29px;height:39px;top:50%;left:5%;translate:0 -50%;pointer-events:none}
-.lineup .hiddenCards i{position:absolute;inset:0;background:#071c32 url(dream/team-back.svg?v=32) center/cover;border-radius:8%;box-shadow:0 0 0 .65px #c2d3d5,0 2px 4px #04182442}
-.lineup .hiddenCards i:first-child{transform:translate(-6px,1px) rotate(-15deg)}
-.lineup .hiddenCards i:last-child{transform:translate(6px,2px) rotate(14deg)}
 .lineup .rivals .seat{container-type:inline-size}
-@container (max-width:235px){.lineup .hiddenCards{display:none}}
 @container (max-width:150px){
  .lineup .seat .profile{gap:3px}
  .lineup .seat .profile h3{font-size:13px;gap:4px}
  .lineup .seat .profile button.score{font-size:12px;padding:3px 4px}
 }
 @container (max-width:100px){.lineup .seat .profile i{display:none}}
-@container (max-width:278px){.lineup .hiddenCards{width:20px;height:28px;left:3%}}
-.lineup .rivalMat:has(.available) .hiddenCards{display:none}
 .lineup .hand{padding-block:3px 9px;gap:clamp(6px,1.25vw,17px)}
 .lineup .hand .playing{
  rotate:var(--lean);translate:0 var(--arc);transform-origin:50% 86%;
@@ -170,7 +163,7 @@ main.lineup:not(.shelf){width:min(96%,1280px);padding:10px 0 12px;column-gap:16p
 .auditSlip .right{color:#016950}.auditSlip .wrong{color:#98363d}
 .lineup .feed .auditSlip+div{border-top:0}
 @media(max-width:970px){
- .lineup .headline strong,.lineup .hiddenCards{display:none}
+ .lineup .headline strong{display:none}
  .lineup .headline b{margin-right:auto}
  .lineup .feed .auditSlip{display:flex;align-items:center;justify-content:space-between;margin:0;padding:4px 8px;font-size:12px}
  .lineup .feed .auditSlip>div{display:none}
@@ -359,3 +352,39 @@ body:has(#board.lineup) .transferCard>b {font-family:var(--heading);font-weight:
 @media(max-width:970px){
  .lineup .personal .cue[data-signal=bot] .botMoves button{font-size:12px;padding:6px 8px}
 }
+
+/* One common, closed packet between turns. The centre of the packet is
+   also the landing point for cards dealt from the shared deck. */
+.lineup .hiddenCards{
+ --width:15px;--pitch:10px;--span:min(88cqw,110px);
+ position:relative;pointer-events:none;width:var(--width);height:calc(var(--width)*1.4);
+ margin:5px auto 1px;isolation:isolate
+}
+.lineup .hiddenCards i,.lineup .hiddenCards:not(.spread)::before{
+ content:"";position:absolute;inset:0;background:#071c32 url(dream/team-back.svg?v=32) center/cover;
+ border-radius:10%;box-shadow:0 0 0 1px #faf6ea,0 1px 3px #14243962;
+ transform-origin:50% 82%
+}
+.lineup .hiddenCards:not(.spread)::before{
+ transform:scale(.88);opacity:.78;
+ box-shadow:0 1px 0 #f9f3dd,0 2px 0 #19304b,0 3px 3px #152c4838
+}
+.lineup .hiddenCards.spread:empty{outline:1px dashed #8f9bad;border-radius:10%}
+.lineup .hiddenCards i{
+ --step:min(var(--pitch),calc((var(--span) - var(--width)) / var(--gaps)));
+ transform:translate(calc(var(--offset)*var(--step)),calc(var(--rise)*var(--width))) rotate(var(--tilt))
+}
+@container (min-width:235px){
+ .lineup .rivalMat:not(:has(.available)){
+  display:grid;grid-template-columns: minmax(0,1fr) auto minmax(0,.24fr);
+  align-items:center
+ }
+ .lineup .rivalMat .hiddenCards{
+  --width:clamp(19px,9cqw,29px);--pitch:calc(var(--width)*.6);
+  --span:min(38cqw,calc(100cqw - 185px));
+  grid-column:1;grid-row:1;margin:4px auto
+ }
+ .lineup .rivalMat .formation.public{grid-column:2;grid-row:1}
+}
+.lineup .rivals:has(.available) .hiddenCards{display:none}
+.lineup[data-phase=waiting] .personal .hand:not(:has(:nth-child(8))){gap:3px}
