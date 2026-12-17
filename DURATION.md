@@ -42,9 +42,9 @@ A prompt is one engine choice, including a forced choice, a pass, a placement or
 | 5 | 144 / 198 / 260 | 201.4 | 31.8 | 1.3 | 25.1% | 5 |
 | 6 | 196 / 249 / 319 | 255.5 | 39.3 | 1.2 | 24.2% | 6 |
 
-Mean activity per game. A DJ player can skip the trade and still remix. Dinner requests can be blocked or matched without asking a rival to offer a different card. Rallies played exclude blocked challenges.
+Mean activity per game. A DJ player can skip the trade and still remix. Diner requests can be blocked or matched without asking a rival to offer a different card. Rallies played exclude blocked challenges.
 
-| Players | DJ remixes | DJ trade choices | Trades attempted | Rallies | Throws | Dinner requests | Dinner offers | Blocks used | FastPass extras |
+| Players | DJ remixes | DJ trade choices | Trades attempted | Rallies | Throws | Diner requests | Diner offers | Blocks used | FastPass extras |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | 2 | 0.8 | 0.7 | 0.6 | 2.3 | 8.7 | 1.2 | 0.6 | 1.3 | 1.5 |
 | 3 | 1.3 | 1.2 | 1.1 | 3.5 | 13.2 | 1.8 | 0.8 | 2.0 | 2.4 |
@@ -141,7 +141,7 @@ The standard pace models players who already know the cards and consider their c
 | Choose a rival or decide whether to block | 5 each |
 | Select a board target or DJ teammate to offer | 8 each |
 | Rearrange the team with DJ | 18 |
-| Name a Dinner request or choose a substitute | 6 each |
+| Name a Diner request or choose a substitute | 6 each |
 | Inspect a hand or search the discard pile | 10 |
 | Choose a Bartender gift | 7 |
 | Guess one rival’s hand size | 4 |
@@ -149,7 +149,7 @@ The standard pace models players who already know the cards and consider their c
 | Consider the final swap or replacement | 23 per player |
 | Count and check stars | 20 per player |
 
-An ordinary draw, play, placement and handover therefore costs 27 seconds before powers. A FastPass extra play has its own selection and placement time. A skip uses the selection time only. A DJ trade can require an outgoing choice, rival target, block response and remix. A Dinner request includes picking a rival, naming a card and any block or substitute choice. Forced decisions use the same allowance as a prompt with multiple options. Actual quick decisions can take less time.
+An ordinary draw, play, placement and handover therefore costs 27 seconds before powers. A FastPass extra play has its own selection and placement time. A skip uses the selection time only. A DJ trade can require an outgoing choice, rival target, block response and remix. A Diner request includes picking a rival, naming a card and any block or substitute choice. Forced decisions use the same allowance as a prompt with multiple options. Actual quick decisions can take less time.
 
 Quick pace multiplies all turn decisions, handovers, powers and final adjustments by 0.7. Deliberate pace multiplies those by 1.4. Setup, drawing, shuffling and scoring stay fixed. The percentiles reflect how the games varied at a constant assumed pace. They are not confidence intervals for human play. Teaching new players, long negotiations, interruptions and disputes over rules need separate time. To calibrate, time the selection, powers and scoring portions separately at a few live tables and adjust the constants in the simulation.
 

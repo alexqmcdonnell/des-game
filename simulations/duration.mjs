@@ -55,7 +55,7 @@ function simulate(n,k){
  const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
  const g=create(rand,k%n,n),policy=assign(n,k),it=play(g)
  const t={turns:0,active:0,offTurn:0,participants:0,prompts:0,passes:0,extra:0,
-  dj:0,trade:0,rally:0,dinner:0,blocks:0,requests:0,offers:0,throws:0,remixes:0,
+  dj:0,trade:0,rally:0,diner:0,blocks:0,requests:0,offers:0,throws:0,remixes:0,
   audits:0,tradePrompts:0,decisions:0,powers:0,final:0,setup:45+4*n,scoring:20*n}
  const events={}
  let participants=new Set(),rallyOpponent=null
@@ -93,7 +93,7 @@ function simulate(n,k){
   if(type==='place'){
    if(q.extra)t.extra++
    if(!closing&&c===1)t.dj++
-   if(!closing&&c===9)t.dinner++
+   if(!closing&&c===9)t.diner++
    if(!closing&&c===12)t.audits++
   }
   if(type==='tradeOut')t.tradePrompts++

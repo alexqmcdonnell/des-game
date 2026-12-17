@@ -4,7 +4,7 @@
 
 > After Skipper discards a teammate, the player who lost that Des may move one teammate into the gap. Move a stack together. Don’t replay a power.
 
-Consider duel 52, round six. The victim has **Pickle · Pickle · Ref** across the top and Dinner alone in the middle below. The middle Pickle scores six beside Ref. Skipper removes him. Moving the left Pickle into the hole puts him beside Ref, restoring three stars. The team drops from 13 to 10 instead of 7. There’s still a hole to fill.
+Consider duel 52, round six. The victim has **Pickle · Pickle · Ref** across the top and Diner alone in the middle below. The middle Pickle scores six beside Ref. Skipper removes him. Moving the left Pickle into the hole puts him beside Ref, restoring three stars. The team drops from 13 to 10 instead of 7. There’s still a hole to fill.
 
 ## How often would anyone use it?
 

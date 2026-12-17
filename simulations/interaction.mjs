@@ -133,7 +133,7 @@ function simulate(n){
     if(notPlayed.has(b))earlyVictims.add(b)
     finish('hand')
    }else if(!['request','inspect','block','rps','gift','target'].includes(st.value?.type)){
-    // Dinner miss, or an unblocked Rally won against an empty team.
+    // Diner miss, or an unblocked Rally won against an empty team.
     assert([8,9].includes(role))
     finish(role===8?'noPrize':'miss')
    }
@@ -194,7 +194,7 @@ function simulate(n){
  assert.equal(raw.blocks,total('blocks'))
  assert.equal(successes,total('success'))
  for(const [name,r] of Object.entries(byCard)){
-  if(name==='Dinner')continue
+  if(name==='Diner')continue
   const other=name==='Pickle'?raw.reverse+raw.noPrize:0
   assert.equal(r.attempts,r.blocks+r.success+other)
  }

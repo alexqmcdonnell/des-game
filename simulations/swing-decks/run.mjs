@@ -9,7 +9,7 @@ assert(N>1&&Number.isSafeInteger(N)&&['balanced','mixed'].includes(mode)&&phase)
 const screen=[
  'Costco-DJ','Costco-Bartender','Costco-Skipper','Costco-Hiker','Costco-Captain','Costco-Ref',
  'Contractor-DJ','Contractor-Bartender','Contractor-Skipper','Contractor-Hiker',
- 'Dinner-DJ','Dinner-Bartender','Dinner-Hiker',
+ 'Diner-DJ','Diner-Bartender','Diner-Hiker',
  'Defender-DJ','Defender-Bartender','Defender-Captain','Defender-Hiker',
  'Pickle-DJ','Pickle-Bartender','Pickle-Skipper','Pickle-Hiker',
  'Skipper-DJ','Skipper-Bartender','Disney-DJ','Disney-Bartender',

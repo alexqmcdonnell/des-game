@@ -138,7 +138,7 @@
  .lineup .defendChoice{gap:4px}
 }
 
-/* Quick access by name in long hands, the discard pile and Dinner's menu. */
+/* Quick access by name in long hands, the discard pile and Diner's menu. */
 #modal .fanJump{max-width:128px;min-height:44px;border-color:#adbdcc;font:600 14px system-ui;padding:8px;color:#193b60}
 #modal .fanJump:focus-visible{outline:2px solid #245982;outline-offset:2px}
 #modal .fanFoot .fanReadout{position:absolute;inset:auto;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}

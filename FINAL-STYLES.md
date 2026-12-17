@@ -53,7 +53,7 @@ Each cell shows **stars on that spot / stars the team would lose if that spot we
 | Jockey | 3.91 / 4.85 | 3.89 / 4.87 | 3.87 / 4.81 |
 | Contractor | 1.02 / 2.41 | 1.01 / 2.56 | 1.01 / 2.55 |
 | Pickle | 4.39 / 4.66 | 4.25 / 4.55 | 4.17 / 4.45 |
-| Dinner | 3.54 / 3.96 | 3.53 / 3.95 | 3.51 / 3.92 |
+| Diner | 3.54 / 3.96 | 3.53 / 3.95 | 3.51 / 3.92 |
 | Skipper | 2.75 / 3.05 | 2.7 / 3 | 2.69 / 3 |
 | Bartender | 2.12 / 2.48 | 2.12 / 2.53 | 2.12 / 2.54 |
 | Spreadsheet | 1.02 / 2.29 | 1.01 / 2.39 | 1.02 / 2.53 |

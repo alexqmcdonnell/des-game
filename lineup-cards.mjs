@@ -15,7 +15,7 @@ const data=[
  ['Jockey',0,'Photo Finish','+1★ per neighbour.'],
  ['Contractor',1,'Home Inspection','Attack: See a rival’s full hand. Take any 1 card.'],
  ['Pickle',3,'Rally','Attack: Challenge a rival to rock paper scissors. Winner takes 1 card from loser’s team and adds to their hand.'],
- ['Dinner',3,'Gluten-free Menu','Attack: Ask a specific rival for a specific Des. If it’s in their hand, you take it. If not, they choose a card to give you.'],
+ ['Diner',3,'Gluten-free Menu','Attack: Ask a specific rival for a specific Des. If it’s in their hand, you take it. If not, they choose a card to give you.'],
  ['Skipper',2,'Takeout','Attack: Discard 1 Des from a rival’s team.'],
  ['Bartender',2,'On the House','Attack: Send 1 rival card to Discard. Replace it with a card from your hand.'],
  ['Spreadsheet',1,'Audit','Guess each rival’s hand size. For each hit, take 1 Des from their team into your hand. (Cannot be blocked.)'],

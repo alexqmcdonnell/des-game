@@ -20,7 +20,7 @@ These v27 tests compare five 72-card decks at 2, 4 and 6 players. Each row repre
 
 ## How often did turns involve another player?
 
-A contact turn includes a successful steal, a knockout, a gift, a block or a Rally, even when the winner has no prize. A failed Dinner request or incorrect Audit guess alone does not count. Multiple contacts and Disney’s extra play belong to the same turn. Passes and closing turns count toward the denominator. Final adjustments are excluded.
+A contact turn includes a successful steal, a knockout, a gift, a block or a Rally, even when the winner has no prize. A failed Diner request or incorrect Audit guess alone does not count. Multiple contacts and Disney’s extra play belong to the same turn. Passes and closing turns count toward the denominator. Final adjustments are excluded.
 
 The change is in percentage points versus v27, with an approximate paired 95% margin from the per-game turn and contact totals. A positive value means more contact. Contacts and blocks are per game. The last column counts games that used up the draw pile, including games that ended on the last draw.
 

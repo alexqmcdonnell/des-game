@@ -8,7 +8,7 @@ This count-only study covers **733,968 completed games** across 52 alternative r
 
 All use [45c0aab](https://github.com/alexqmcdonnell/des-game/commit/45c0aab7e5ff4c913a6e4b2eda9e2ec4bd8497bc). No changes to powers, stars, turns, scoring, intelligence or deck size. The current deck in that revision has four DJs, six Pickles and a single Spreadsheet. Both challengers keep those counts.
 
-| Recipe | Costco | Hiker | Contractor | Skipper | Dinner | Bartender |
+| Recipe | Costco | Hiker | Contractor | Skipper | Diner | Bartender |
 |---|---:|---:|---:|---:|---:|---:|
 | Current | 3 | 4 | 5 | 5 | 4 | 4 |
 | A | 2 | 5 | 4 | 6 | 4 | 4 |
@@ -130,7 +130,7 @@ The engine and bots use Mulberry32 with a 32-bit starting state derived from SHA
 
 **Lead changes.** The first eligible pair compares scores after everyone has played four regular turns with scores after everyone has played five. Continue with five versus six, and so on. Every adjacent pair of completed normal rounds counts in the denominator. Only a change from one sole leader to a different sole leader scores a switch. A tie interrupts the sequence. Ignore partial rounds, forced gap filling and the finale. The game-level rate includes games that ended too early for a switch.
 
-**Direct unseating.** Compare the board immediately before and after a resolved Sword attack in round five or later. The target must be the sole leader before the hit and strictly behind the highest score afterward. Dropping into a tie for first does not qualify. A tie between other players for the new lead does. This isolates the removal or exchange, including adjacent bonuses lost, from gains for playing the attacking Des or rearranging the attacker's team. A Rally counter-steal counts for its winner. DJ, Skipper, Bartender and Pickle can cause immediate board damage. Dinner and Contractor target hands. Spreadsheet bypasses defenses but has no Sword. Its effects are included separately in the broader `anyRaid` field. Rates per 100 late turns use all regular turns in rounds five onward, including passes. Extra plays count within their parent turn.
+**Direct unseating.** Compare the board immediately before and after a resolved Sword attack in round five or later. The target must be the sole leader before the hit and strictly behind the highest score afterward. Dropping into a tie for first does not qualify. A tie between other players for the new lead does. This isolates the removal or exchange, including adjacent bonuses lost, from gains for playing the attacking Des or rearranging the attacker's team. A Rally counter-steal counts for its winner. DJ, Skipper, Bartender and Pickle can cause immediate board damage. Diner and Contractor target hands. Spreadsheet bypasses defenses but has no Sword. Its effects are included separately in the broader `anyRaid` field. Rates per 100 late turns use all regular turns in rounds five onward, including passes. Extra plays count within their parent turn.
 
 **Other measures.** Contact means choosing at least one rival for an attack or a successful Audit target, including attacks blocked afterward. A quick rematch means the same pair played another unblocked Rally within one table rotation, in either direction. A run means at least three consecutive Pickle play choices anywhere at the table, including blocked attempts. A pass or a different card interrupts the run. A tactical placement offers a spread of at least two immediate stars across legal positions for the chosen card, before its power. Reshuffle counts the engine's one regular discard refill. The long-game threshold is twelve turns per seat, counting all ordinary and forced gap-filling turns but no final adjustments.
 
@@ -143,9 +143,9 @@ Use Node 24 with the pinned revision available in Git history. Run sequentially 
 ```sh
 node --single-threaded --test trial.test.mjs
 node --single-threaded run.mjs screen mixed 432 screen > screen.jsonl
-second='Costco-Skipper,Dinner-Bartender,Contractor-Skipper,Costco-Ref,Disney-DJ,Costco-DJ+Pickle-Skipper,Pickle-Skipper+Dinner-Bartender,Pickle-Skipper+Contractor-Skipper,Pickle-Skipper+Defender-DJ,Pickle-Skipper+Defender-Hiker,Pickle-Skipper+Disney-Bartender,Pickle-Skipper+Costco-Skipper,Costco-Skipper+Dinner-Bartender,Costco-Hiker+Contractor-Skipper,Costco-Hiker+Dinner-Bartender,Costco-Ref+Dinner-Bartender,Costco-Captain+Contractor-Skipper,Costco-Ref+Contractor-Skipper,Costco-Skipper+Disney-DJ,Costco-Bartender+Dinner-DJ'
+second='Costco-Skipper,Diner-Bartender,Contractor-Skipper,Costco-Ref,Disney-DJ,Costco-DJ+Pickle-Skipper,Pickle-Skipper+Diner-Bartender,Pickle-Skipper+Contractor-Skipper,Pickle-Skipper+Defender-DJ,Pickle-Skipper+Defender-Hiker,Pickle-Skipper+Disney-Bartender,Pickle-Skipper+Costco-Skipper,Costco-Skipper+Diner-Bartender,Costco-Hiker+Contractor-Skipper,Costco-Hiker+Diner-Bartender,Costco-Ref+Diner-Bartender,Costco-Captain+Contractor-Skipper,Costco-Ref+Contractor-Skipper,Costco-Skipper+Disney-DJ,Costco-Bartender+Diner-DJ'
 node --single-threaded run.mjs screen2 mixed 1152 "$second" > screen2.jsonl
-finalists='Costco-Hiker+Contractor-Skipper,Costco-Hiker+Dinner-Bartender'
+finalists='Costco-Hiker+Contractor-Skipper,Costco-Hiker+Diner-Bartender'
 node --single-threaded run.mjs confirm mixed 13824 "$finalists" > mixed.jsonl
 node --single-threaded run.mjs confirm balanced 13824 "$finalists" > balanced.jsonl
 node --single-threaded placement.mjs 13824 "$finalists" > placement.jsonl

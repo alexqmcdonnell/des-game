@@ -26,7 +26,7 @@ Checks include Skipper and Bartender looking across all rivals, a Rally winner c
 
 ## Interaction and wins
 
-Attempt and contact are percentages of turns, including final fill. A challenge, hand attack or selected board target counts as an attempt. Contact includes successful moves, blocks and Rallies, even if no prize is available. A missed Dinner request alone does not count. FastPass plays share the original turn. Moves count successful team replacements, removals and steals per game.
+Attempt and contact are percentages of turns, including final fill. A challenge, hand attack or selected board target counts as an attempt. Contact includes successful moves, blocks and Rallies, even if no prize is available. A missed Diner request alone does not count. FastPass plays share the original turn. Moves count successful team replacements, removals and steals per game.
 
 | Players | Protection | Attempt | Contact | Moves | Dealt Defender win | Other hands win | First seat win |
 |---|---|---:|---:|---:|---:|---:|---:|

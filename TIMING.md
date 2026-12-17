@@ -20,7 +20,7 @@ Each comparison starts with the same hand and board. **Now** forces this role. *
 | Jockey | 29.3 / 17.8 | +11.5 [+2.8, +20.2] | 27.9 / 25.4 | +2.6 [-6.0, +11.1] |
 | Contractor | 25.1 / 25.1 | -0.1 [-9.7, +9.5] | 25.4 / 25.7 | -0.3 [-8.4, +7.8] |
 | Pickle | 27.7 / 32.6 | -4.9 [-14.4, +4.6] | 34.0 / 26.1 | +7.8 [-1.0, +16.7] |
-| Dinner | 31.1 / 23.2 | +7.9 [-1.2, +17.1] | 25.4 / 26.2 | -0.9 [-9.1, +7.3] |
+| Diner | 31.1 / 23.2 | +7.9 [-1.2, +17.1] | 25.4 / 26.2 | -0.9 [-9.1, +7.3] |
 | Skipper | 27.9 / 27.4 | +0.5 [-8.9, +9.9] | 20.4 / 27.6 | -7.2 [-15.0, +0.7] |
 | Bartender | 22.4 / 21.1 | +1.4 [-7.3, +10.0] | 18.0 / 22.7 | -4.7 [-12.3, +3.0] |
 | Spreadsheet | 21.1 / 25.5 | -4.4 [-13.6, +4.8] | 20.7 / 24.9 | -4.2 [-11.4, +3.1] |
@@ -42,7 +42,7 @@ The first two numeric columns give the early and late differences at two and six
 | Jockey | -5.7 / +1.6 | +0.5 / +2.3 | -8.9 [-21.2, +3.3] | +0.5 / +0.3 |
 | Contractor | 0.0 / 0.0 | +5.2 / -4.1 | -0.2 [-12.4, +11.9] | +0.2 / -0.2 |
 | Pickle | -7.8 / -14.6 | +3.5 / -2.8 | +12.8 [-0.3, +25.8] | -0.4 / +0.1 |
-| Dinner | +3.1 / +14.1 | +3.5 / -7.5 | -8.8 [-21.4, +3.9] | 0.0 / 0.0 |
+| Diner | +3.1 / +14.1 | +3.5 / -7.5 | -8.8 [-21.4, +3.9] | 0.0 / 0.0 |
 | Skipper | +5.7 / +12.5 | -5.8 / +0.7 | -7.7 [-19.9, +4.6] | +0.1 / -0.6 |
 | Bartender | -11.5 / -7.8 | +9.4 / +1.9 | -6.0 [-17.3, +5.3] | +0.2 / -0.2 |
 | Spreadsheet | +5.7 / -4.7 | -1.9 / -3.6 | +0.2 [-11.0, +11.5] | -0.1 / -0.3 |
@@ -52,7 +52,7 @@ The first two numeric columns give the early and late differences at two and six
 
 ## Method and limits
 
-- The test uses the shuffled 72-card game at commit `c05f2d1`. It includes one reshuffle, the full-team draw rule, Disney’s draw after an extra play, DJ trades, Dinner offers and final substitutions.
+- The test uses the shuffled 72-card game at commit `c05f2d1`. It includes one reshuffle, the full-team draw rule, Disney’s draw after an extra play, DJ trades, Diner offers and final substitutions.
 - Early means rounds 1–2. Late means round 5 onward with at least four occupied spots. Only regular turns with at least two distinct playable names in hand qualify. Scoring-only fill, extra plays and defensive responses never start a comparison.
 - Starting player, sampled seat and four bot styles rotate. Each deal contributes at most one prompt per role and phase. Sampling starts at a rotating seat in round 1 and again in round 5, using the first eligible prompt from there. The same prompt can test multiple roles.
 - Each branch starts with identical hidden hands, public history, draw order and random state. Rivals’ hands remain hidden from the acting bot. Both branches require a card play, even on a full team. Waiting excludes that role from the current turn, including any FastPass bonus. Later play, defence and the finale follow normal bot policy. The role could be traded away, stolen or never played.

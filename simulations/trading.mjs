@@ -40,7 +40,7 @@ function run(version,n,k,skip=null){
  const {create,play,bot,score,unwrap,cards}=engine
  const g=create(rand,k%n,n),policy=assign(n,k),it=play(g)
  const starts=g.hands.map(h=>h.slice()),turns=[],trades=[],early=new Set(),waiting=new Set(g.seats)
- let dinner=0,requests=0,offers=0,dinnerBlocks=0,remixes=0,tradePrompts=0,active,skipped=false,decision=0
+ let diner=0,requests=0,offers=0,dinerBlocks=0,remixes=0,tradePrompts=0,active,skipped=false,decision=0
  for(let step=it.next();!step.done;){
   const q=step.value,{i,type,c}=q
   const {rows,log,trash,round,first,closing}=g
@@ -86,12 +86,12 @@ function run(version,n,k,skip=null){
   let contact=type==='rps'||type==='inspect'
   for(const e of log.slice(0,log.length-before)){
    if(e.blocked!=null||e.target!=null&&e.slot!=null)contact=true
-   if(e.blocked===9)dinnerBlocks++
+   if(e.blocked===9)dinerBlocks++
    if(e.blocked===1)active.blocked=true
    if(e.trade){active.traded=true;assert.equal(e.target,active.j)}
    if(['request','offer','inspect','block'].includes(type)&&(c===9||c===7)&&e.delta===-1&&e.blocked==null){
     if(waiting.has(e.i))early.add(e.i)
-    if(c===9){dinner++;if(e.offer)offers++;contact=true}
+    if(c===9){diner++;if(e.offer)offers++;contact=true}
    }
   }
   if(contact)turns[turns.length-1]=true
@@ -106,17 +106,17 @@ function run(version,n,k,skip=null){
    }
   }
  }
- assert(engine===live?dinner+dinnerBlocks===requests:dinner+dinnerBlocks<=requests)
+ assert(engine===live?diner+dinerBlocks===requests:diner+dinerBlocks<=requests)
  assert(!active&&g.winners.length&&skipped===!!skip)
  const inventory=cards.map(()=>0)
  for(const id of [...g.deck,...g.trash,...g.hands.flat(),...g.rows.flat().flatMap(unwrap)])inventory[id]++
  assert.deepEqual(inventory,cards.map(c=>c.count))
  const wins=g.seats.map(i=>g.winners.includes(i)?1/g.winners.length:0)
  return {starts,wins,policy,turns:turns.length,contact:turns.filter(Boolean).length,early:+!!early.size,
-  requests,dinner,dinnerBlocks,offers,remixes,tradePrompts,trades,empty:+(g.closing||!g.deck.length),closing:+g.closing}
+  requests,diner,dinerBlocks,offers,remixes,tradePrompts,trades,empty:+(g.closing||!g.deck.length),closing:+g.closing}
 }
 function summarize(n,version){
- const rows=[],stats={DJ:[],Dinner:[]},replays=[]
+ const rows=[],stats={DJ:[],Diner:[]},replays=[]
  const seats=Array(n).fill(0),styleWins=styles.map(()=>[])
  for(let k=0;k<N;k++){
   const r=run(version,n,k)
@@ -125,7 +125,7 @@ function summarize(n,version){
    seats[(i+n-k%n)%n]+=w
    styleWins[styles.indexOf(r.policy[i])].push(w)
    if(r.starts[i].includes(1))stats.DJ.push(w)
-   if(r.starts[i].includes(9))stats.Dinner.push(w)
+   if(r.starts[i].includes(9))stats.Diner.push(w)
   }
   for(const t of r.trades)t.win=r.wins[t.i]
   const late=r.trades.find(t=>t.late)
@@ -150,11 +150,11 @@ function summarize(n,version){
  const diff=replays.map(r=>r.win-r.skip),m=diff.length?sum(diff)/diff.length:0
  const se=Math.sqrt(sum(diff.map(v=>(v-m)**2))/(diff.length*(diff.length-1)))
  return {version,n,N,turns:ratio(total('turns'),N),contact:pct(total('contact'),total('turns')),exhausted:pct(total('empty'),N),
-  closing:pct(total('closing'),N),early:pct(total('early'),N),requests:total('requests'),dinner:total('dinner'),offers:total('offers'),
-  dinnerBlocks:total('dinnerBlocks'),remixes:total('remixes'),tradePrompts:total('tradePrompts'),
+  closing:pct(total('closing'),N),early:pct(total('early'),N),requests:total('requests'),diner:total('diner'),offers:total('offers'),
+  dinerBlocks:total('dinerBlocks'),remixes:total('remixes'),tradePrompts:total('tradePrompts'),
   all:describe(trades),last:describe(trades.filter(t=>t.closer)),late:describe(trades.filter(t=>t.late)),
   replays:{games:diff.length,attempt:win(replays.map(r=>r.win)),skip:win(replays.map(r=>r.skip)),delta:diff.length?round(100*m):null,margin:diff.length>1?round(196*se):null},
-  DJ:win(stats.DJ),DJdealt:stats.DJ.length,Dinner:win(stats.Dinner),seats:seats.map(x=>pct(x,N)),styles:styleWins.map(win)}
+  DJ:win(stats.DJ),DJdealt:stats.DJ.length,Diner:win(stats.Diner),seats:seats.map(x=>pct(x,N)),styles:styleWins.map(win)}
 }
 for(const n of (process.argv[3]||'2,4,6').split(',').map(Number)){
  for(const version of (process.argv[4]||'v28,v29,self').split(','))console.log(JSON.stringify(summarize(n,version)))

@@ -6,7 +6,7 @@ This is a check of the [v30 rules](lineup.md) with the default digital opponents
 
 ## Who loses a card before playing?
 
-A loss means giving a card from hand to Contractor or Dinner before your first turn. A Defender spent blocking an attack is excluded. “Any loss” is the fraction of games with at least one such transfer. Seats are numbered in play order. The last two columns compare players who did not start, grouped by whether they lost a card. A choice is a distinct playable Des name after the opening draw. Defender is excluded.
+A loss means giving a card from hand to Contractor or Diner before your first turn. A Defender spent blocking an attack is excluded. “Any loss” is the fraction of games with at least one such transfer. Seats are numbered in play order. The last two columns compare players who did not start, grouped by whether they lost a card. A choice is a distinct playable Des name after the opening draw. Defender is excluded.
 
 | Seats | Deck | Any loss | Loss by seat, first to last (%) | ≤1 choice after loss | ≤1 choice otherwise |
 | ---: | --- | ---: | ---: | ---: | ---: |

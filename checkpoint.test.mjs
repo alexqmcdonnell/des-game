@@ -184,7 +184,7 @@ test('private block passes are immediate, generic lines are quiet and useful spe
  const seen=new Set()
  const observed={...M,speech(g,q,index){
   assert.ok(q.type!=='block'||q.options[index].block!=='pass','do not request a private pass line')
-  assert.ok(q.type!=='rival'||q.c!==9,'do not reveal a pending Dinner target')
+  assert.ok(q.type!=='rival'||q.c!==9,'do not reveal a pending Diner target')
   return M.speech(g,q,index)
  }}
  for(const seed of [0,1,24]){
@@ -194,7 +194,7 @@ test('private block passes are immediate, generic lines are quiet and useful spe
    if(q.i!==0){
     if(q.type==='block')assert.notEqual(q.options[pending].block,'pass')
     if(q.type==='rival'&&q.c===9){
-     seen.add('quiet Dinner')
+     seen.add('quiet Diner')
      assert.equal(g.lines[q.i],'')
     }
     if(q.type==='place'){
@@ -219,7 +219,7 @@ test('private block passes are immediate, generic lines are quiet and useful spe
    }
   }
  }
- assert.deepEqual(seen,new Set(['quiet Dinner','generic','strategic','combined']))
+ assert.deepEqual(seen,new Set(['quiet Diner','generic','strategic','combined']))
 })
 
 test('bots and dialogue get only their own hand and public evidence, including on replay',t=>{

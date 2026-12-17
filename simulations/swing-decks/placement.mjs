@@ -9,7 +9,7 @@ const mean=a=>a.reduce((s,x)=>s+x,0)/N
 const round=x=>+x.toFixed(4)
 function estimates(runs){
  const fields=['policyWin','uniformWin','winGap','policyScore','uniformScore','scoreGap','options','changed',
-  'distinct','allSix','stack','double','Hiker','Jockey','Captain','Ref','Skipper','Contractor','Costco','Dinner','Bartender']
+  'distinct','allSix','stack','double','Hiker','Jockey','Captain','Ref','Skipper','Contractor','Costco','Diner','Bartender']
  const out={}
  for(const f of fields){
   const a=runs.map(v=>v[f]),value=mean(a)

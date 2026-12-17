@@ -56,7 +56,7 @@ for(const n of sizes.split(',').map(Number)){
  let fullPass=0,fullHit=0,fullEmpty=0,fullHasAttack=0
  const lengths=[],rounds=[],regularHands=[],finalHands=[],fills=[],refills=[]
  const seats=Array(n).fill(0),appear=styles.map(()=>0),wins=styles.map(()=>0)
- let discardDraws=0,turns=0,passes=0,contacts=0,empty=0,second=0,skips=0,dj=0,dinner=0
+ let discardDraws=0,turns=0,passes=0,contacts=0,empty=0,second=0,skips=0,dj=0,diner=0
  for(let k=0;k<N;k++){
   let seed=Math.imul(0x9e3779b1,6242000+n*100000+k)>>>0
   const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
@@ -106,7 +106,7 @@ for(const n of sizes.split(',').map(Number)){
    if(blocked||moved||taken||role===8){
     contact=true
     if(role===1)dj++
-    if(role===9)dinner++
+    if(role===9)diner++
    }else assert.equal(role,9)
    pending=null
   }
@@ -136,7 +136,7 @@ for(const n of sizes.split(',').map(Number)){
   rounds:mean(rounds),round95:quantile(rounds,.95),roundMax:Math.max(...rounds),
   empty,second,refills:refills.length,refillSize:refills.length?mean(refills):0,
   closing:fills.length,closePct:pct(fills.length,N),fillTurns:fills.length?mean(fills):0,
-  discardDraws:round(discardDraws/N),contacts:pct(contacts,turns),passes:pct(passes,turns),skips:pct(skips,regularHands.length),dj,dinner,
+  discardDraws:round(discardDraws/N),contacts:pct(contacts,turns),passes:pct(passes,turns),skips:pct(skips,regularHands.length),dj,diner,
   hands:mean(regularHands),p95Hand:quantile(regularHands,.95),over6:pct(regularHands.filter(x=>x>6).length,regularHands.length),
   handByLap:handByLap.map(mean),alreadyFull:alreadyFull.length,fullHand:mean(alreadyFull),
   fullHit:pct(fullHit,alreadyFull.length),fullPass:pct(fullPass,alreadyFull.length),

@@ -125,7 +125,7 @@ Every pair of numbers gives teammates coming in from hand / teammates going to t
 | Jockey | 260 / 6 | 540 / 7 | 837 / 13 |
 | Contractor | 32 / 117 | 54 / 297 | 66 / 426 |
 | Pickle | 150 / 5 | 362 / 25 | 601 / 23 |
-| Dinner | 99 / 16 | 253 / 43 | 384 / 66 |
+| Diner | 99 / 16 | 253 / 43 | 384 / 66 |
 | Skipper | 18 / 79 | 16 / 188 | 23 / 265 |
 | Bartender | 20 / 48 | 25 / 164 | 32 / 258 |
 | Spreadsheet | 10 / 96 | 3 / 250 | 1 / 405 |

@@ -66,29 +66,46 @@ export function audioControls(nav){
   toggle.innerHTML='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z" fill="currentColor"/><path d="'+(enabled?'M16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14':'M16 9l6 6m0-6-6 6')+'"/></svg>'
  }
  label()
+ function build(){
+  ctx=new Audio()
+  bus=ctx.createGain()
+  bus.gain.value=.62
+  bus.connect(ctx.destination)
+  samples=cardSounds(ctx,bus)
+  // Load only clips the table actually uses. A fast click during the
+  // lobby must not start sixteen downloads ahead of the player's hand.
+  noise=ctx.createBuffer(1,Math.floor(ctx.sampleRate*.16),ctx.sampleRate)
+  const data=noise.getChannelData(0)
+  let seed=23
+  for(let i=0;i<data.length;i++){
+   seed=seed*16807%2147483647
+   data[i]=seed/1073741824-1
+  }
+ }
+ // Browsers suspend audio when the page is hidden, and iOS can leave it
+ // "interrupted" for good. Resume on return and on any gesture, and rebuild
+ // a context that a gesture cannot revive.
+ function wake(){
+  if(!enabled||!ctx||document.hidden||ctx.state==='running'||ctx.state==='closed')return
+  ctx.resume().catch(()=>{})
+ }
  function unlock(){
   if(!enabled)return
   try{
-   if(!ctx){
-    ctx=new Audio()
-    bus=ctx.createGain()
-    bus.gain.value=.62
-    bus.connect(ctx.destination)
-    samples=cardSounds(ctx,bus)
-    // Load only clips the table actually uses. A fast click during the
-    // lobby must not start sixteen downloads ahead of the player's hand.
-    noise=ctx.createBuffer(1,Math.floor(ctx.sampleRate*.16),ctx.sampleRate)
-    const data=noise.getChannelData(0)
-    let seed=23
-    for(let i=0;i<data.length;i++){
-     seed=seed*16807%2147483647
-     data[i]=seed/1073741824-1
-    }
+   if(ctx&&(ctx.state==='interrupted'||ctx.state==='closed')){
+    samples?.stop()
+    ctx.close?.().catch(()=>{})
+    ctx=null
    }
+   if(!ctx)build()
    if(ctx.state!=='running')ctx.resume().catch(()=>{})
   }catch{enabled=false;label()}
  }
- document.addEventListener('click',unlock,true)
+ for(const type of ['click','pointerdown','touchend','keydown'])
+  document.addEventListener(type,unlock,{capture:true,passive:true})
+ document.addEventListener('visibilitychange',wake)
+ window.addEventListener('pageshow',wake)
+ window.addEventListener('focus',wake)
  function voice(source,t,volume,life){
   const envelope=ctx.createGain()
   envelope.gain.setValueAtTime(0,t)
@@ -99,6 +116,7 @@ export function audioControls(nav){
  }
  function play(effect){
   if(!enabled||!ctx||!bus||document.hidden)return
+  wake()
   const when=ctx.currentTime+.005
   // Multi-card draws and simultaneous score changes get one cue per burst.
   if(spacing[effect]){
@@ -189,6 +207,7 @@ export function audioControls(nav){
  }
  function countCard(id){
   if(!enabled||!samples||document.hidden||!Number.isInteger(id)||id<0||id>23)return
+  wake()
   // Board IDs 16–23 are Chef stacks and share Chef’s recording.
   return samples.play(id>=16?13:id,true)
  }
@@ -196,6 +215,7 @@ export function audioControls(nav){
   // A gift or stolen card never triggers the sound of its play power.
   const played=events.find(e=>e.card&&(e.msg.startsWith('played ')||e.blocked!=null))
   if(played&&enabled&&samples&&!document.hidden){
+   wake()
    samples.play(played.card.id)
    return
   }

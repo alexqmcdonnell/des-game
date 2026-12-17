@@ -27,7 +27,7 @@ Skipping draws on a full team prevented more final fills, but nearly tripled the
 
 If you want to avoid a shuffle, skip the draw only when the team is full and the player already holds at least two cards. This cuts final fill to 11.1%. It also reduces the share of full-team turns with contact from 44.00% to 37.05%.
 
-The table below isolates the active player’s regular turns that **began with a full team** at six players. A rival card is DJ, Contractor, Pickle, Dinner, Skipper, Bartender or Spreadsheet. Having one in hand does not guarantee a legal or attractive target. The single-card column counts hands with one card after any draw.
+The table below isolates the active player’s regular turns that **began with a full team** at six players. A rival card is DJ, Contractor, Pickle, Diner, Skipper, Bartender or Spreadsheet. Having one in hand does not guarantee a legal or attractive target. The single-card column counts hands with one card after any draw.
 
 | Rule | Full turns | Cards | One card | Rival card | Contact | Pass |
 |---|---:|---:|---:|---:|---:|---:|
@@ -46,7 +46,7 @@ At all six seats, average hand size at the regular play prompt in rounds 1–3, 
 
 Skip when full still draws if the hand is empty. Full, 2+ and Full, 3+ skip only if the team is full and the player already holds at least two or three cards respectively. Under 4 and Under 5 check hand size before the regular draw. They never force discards. Top discard makes a full team take the most recent discard instead of drawing, falling back to the deck when there are none. All policies preserve power draws.
 
-Turns include scoring-only fill. A round is one clockwise lap, counting partial laps and skipped full seats in final fill. P95 is the 95th percentile. Contact counts turns with at least one successful rival move, block or Rally, including DJ trades and Dinner transfers. An extra play belongs to its original turn. Hands are averages at the regular play prompt and just before the final swap.
+Turns include scoring-only fill. A round is one clockwise lap, counting partial laps and skipped full seats in final fill. P95 is the 95th percentile. Contact counts turns with at least one successful rival move, block or Rally, including DJ trades and Diner transfers. An extra play belongs to its original turn. Hands are averages at the regular play prompt and just before the final swap.
 
 | Players | Rule | Rounds | Turns | P95 | Max | Contact | Hand | Final hand |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
@@ -94,7 +94,7 @@ Shares are percentages. Seats run clockwise from the first player. Style columns
 
 ## Reproduce
 
-13,824 v29 games with 576 matched seeds per size and rule. Starting seats and styles rotate. The script reads the v29 engine, bot and cards from Git commit `880f637`, changes only supply logic in memory, checks all 72 cards after each game and hides rivals’ hands from the bots. It includes the DJ trade and the Dinner fallback gift. The bots use their regular policies throughout.
+13,824 v29 games with 576 matched seeds per size and rule. Starting seats and styles rotate. The script reads the v29 engine, bot and cards from Git commit `880f637`, changes only supply logic in memory, checks all 72 cards after each game and hides rivals’ hands from the bots. It includes the DJ trade and the Diner fallback gift. The bots use their regular policies throughout.
 
 ```sh
 for variant in normal once full twoFull threeFull four five discard; do

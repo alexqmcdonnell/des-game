@@ -29,7 +29,7 @@ export function handOrigins(before,after,events){
 }
 
 // Only deck draws and undisclosed hand-to-hand transfers travel face down.
-// Everything announced publicly has its own reveal, including Dinner.
+// Everything announced publicly has its own reveal, including Diner.
 export function backFlights(events,handSize){
  const flights=[]
  let end=handSize

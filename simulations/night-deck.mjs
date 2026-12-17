@@ -12,7 +12,7 @@ const revision='c4bc2bf13a2911d59c32a7657d2cb110a55344e1'
 const variants={
  current:[], // Historical baseline at the pinned revision, independent of live counts.
  // [source id, destination id], one physical copy each
- auditDJ:[[12,1]],auditGift:[[12,11]],auditDinner:[[12,9]],auditDoctor:[[12,0]],
+ auditDJ:[[12,1]],auditGift:[[12,11]],auditDiner:[[12,9]],auditDoctor:[[12,0]],
  auditHiker:[[12,15]],auditSkip:[[12,10]],auditDisney:[[12,3]],auditRef:[[12,4]],
  pickleDJ:[[8,1]],skipDJ:[[10,1]],guardDJ:[[5,1]],chefDJ:[[13,1]],
  pickleGift:[[8,11]],skipGift:[[10,11]],guardGift:[[5,11]],
@@ -24,7 +24,7 @@ const variants={
  equal:[[13,0],[13,1],[13,2],[5,12],[5,12],[8,15]]
 }
 const examples=Object.keys(variants)
-const roles='doctor dj costco disney ref defender jockey contractor pickle dinner skipper bartender spreadsheet chef captain hiker'.split(' ')
+const roles='doctor dj costco disney ref defender jockey contractor pickle diner skipper bartender spreadsheet chef captain hiker'.split(' ')
 // E.g. from-spreadsheet means all 15 ways to replace one Spreadsheet.
 const neighbors=roles.map((role,from)=>roles.flatMap((to,j)=>{
  if(j===from)return []

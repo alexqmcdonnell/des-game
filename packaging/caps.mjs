@@ -75,7 +75,7 @@ const hats=[
  draw('M-35 42H36V52H-35Z',ivory)+dot(4,47,7.2,coral)+
  [-25,-18,-11].map(x=>dot(x,47,2,ink)).join('')+
  line('M5 44 1 49M8 47 6 49',ink,1.5),
- // Dinner · formal fedora
+ // Diner · formal fedora
  draw('M-34 47L-27 18Q-25 10-15 13Q0 18 15 13Q25 10 27 18L34 47Z',ink,ivory,2.6)+
  pair(line('M26 20 15 28',ivory,2.1))+
  draw('M-31 32Q0 36 31 32L33 46H-33Z',coral)+

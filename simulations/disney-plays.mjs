@@ -100,7 +100,7 @@ function simulate(n){
     const {i:actor,extra}=pending
     for(const e of log.slice(0,log.length-start)){
      if(e.blocked!=null){out.blocks++;extra.blocks++}
-     // Only Contractor/Dinner can yield a rival hand loss without a board event.
+     // Only Contractor/Diner can yield a rival hand loss without a board event.
      const board=e.target!=null&&e.slot!=null
      const hand=(extra===follow[7]||extra===follow[9])&&e.i!==actor&&e.delta===-1&&e.blocked==null
      if(board&&e.i!==actor)out.reversals++

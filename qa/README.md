@@ -39,8 +39,8 @@ done)
 | keyboard | 2372 | Real keypresses, focus, FastPass, Step and hidden scores |
 | hand-fans | 187, 1607 | Count Ruby’s hand before and after Costco, watch it close, then play Spreadsheet. Check mobile, desktop, six seats and reduced motion. |
 | hand-gestures | 9046 | Costco, scrolling, hold to read, interruptions and drag placement |
-| resume | 1835 | Refresh during Rally, defense, Dinner and Final swap, then finish |
-| jump | 1835, 15, 136 | To my move stops for reactions, Dinner, Doctor and final scoring |
+| resume | 1835 | Refresh during Rally, defense, Diner and Final swap, then finish |
+| jump | 1835, 15, 136 | To my move stops for reactions, Diner, Doctor and final scoring |
 | spectator | 81 | Audit progress, paired bot throws, secret choices and stable controls |
 | closing | 45 and 465 from v31, 4045, 20159, 7, 5 from v32 | Six-seat checkpoints, Defender eligibility, swaps and Chef replacement |
 | family-e2e | 0 by default | Mouse at two seats, touch at four, keyboard activation at six, scores, replay and rematch |

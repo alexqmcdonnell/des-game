@@ -1,8 +1,8 @@
-# DJ and Dinner playtest
+# DJ and Diner playtest
 
-> The v29 rows here isolate the DJ and Dinner changes before Disney gained a draw, full teams skipped some draws, and Defender required an empty spot. See [the current report](BALANCE-29.md) for the complete game.
+> The v29 rows here isolate the DJ and Diner changes before Disney gained a draw, full teams skipped some draws, and Defender required an empty spot. See [the current report](BALANCE-29.md) for the complete game.
 
-We ran 576 games per row with the same 72 cards, starting seats, deals and style rotation. In v28 DJ could rearrange his own team. Dinner needed a correct request to take a card. In v29 DJ may first trade any teammate for an exposed rival teammate. On a Dinner miss the rival chooses a card to give. **Self** keeps the v29 rules but DJ may only offer the DJ just played. Passing and rearranging remain legal.
+We ran 576 games per row with the same 72 cards, starting seats, deals and style rotation. In v28 DJ could rearrange his own team. Diner needed a correct request to take a card. In v29 DJ may first trade any teammate for an exposed rival teammate. On a Diner miss the rival chooses a card to give. **Self** keeps the v29 rules but DJ may only offer the DJ just played. Passing and rearranging remain legal.
 
 **DJ looks too strong as a late trade, especially at two players.** In matched replays, a player who tried a late trade won 70.79% of the available win credit at two players versus 35.64% when forced to skip that trade. The advantage also appeared at four and six players. Opening-hand results were less consistent. At four players, a player dealt DJ won just 21.55% of the available credit.
 
@@ -10,7 +10,7 @@ We ran 576 games per row with the same 72 cards, starting seats, deals and style
 
 ## Contact and pacing
 
-Each contact turn includes at least one steal, replacement, knockout, trade, Dinner transfer, block or Rally. A failed request alone does not count. Disney’s extra play belongs to the current turn. The denominator includes passes and closing turns, excluding final adjustments. Early theft means someone lost a hand card before their first turn. Empty means the deck ran out. Closing means further turns were needed afterward.
+Each contact turn includes at least one steal, replacement, knockout, trade, Diner transfer, block or Rally. A failed request alone does not count. Disney’s extra play belongs to the current turn. The denominator includes passes and closing turns, excluding final adjustments. Early theft means someone lost a hand card before their first turn. Empty means the deck ran out. Closing means further turns were needed afterward.
 
 | Players | Rules | Contact turns % | Turns/game | Early theft, games % | Empty % | Closing % |
 | ---: | --- | ---: | ---: | ---: | ---: | ---: |
@@ -26,7 +26,7 @@ Each contact turn includes at least one steal, replacement, knockout, trade, Din
 
 At four players, contact rose from 45.12% to 53.56% of turns. The price was more early hand theft. Games in which somebody lost a card before their first turn climbed from 13.02% to 26.39%. The comparison changes both powers and bot logic together.
 
-## Dinner outcomes
+## Diner outcomes
 
 The donor chooses a substitute only on a miss. Each row counts requests, including any triggered on an extra play.
 
@@ -89,7 +89,7 @@ Across 1,728 unrestricted v29 games there were 29 successful last-turn trades ag
 
 Ties split one win. Opening shares count players dealt the named card among their initial three, once per player. Seat percentages start with the first player and proceed clockwise. Styles are Balanced, Rush, Attack and Engine, in that order. Small differences can be sampling noise.
 
-| Players | Rules | DJ dealt % | Dinner dealt % | Clockwise seats % | Styles % |
+| Players | Rules | DJ dealt % | Diner dealt % | Clockwise seats % | Styles % |
 | ---: | --- | ---: | ---: | ---: | ---: |
 | 2 | v28 | 48.51 | 51.65 | 53.47 / 46.53 | 52.6 / 38.72 / 53.65 / 55.03 |
 | 2 | v29 | 59.7 | 57.14 | 54.43 / 45.57 | 50 / 39.41 / 53.99 / 56.6 |

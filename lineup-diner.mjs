@@ -1,4 +1,4 @@
-// Audit only the public evidence a Dinner bot actually used at request time.
+// Audit only the public evidence a Diner bot actually used at request time.
 // Hidden hands are consulted by the observer AFTER the choice is locked in.
 import {create,play,bot} from './lineup.mjs?v=24'
 import assert from 'node:assert/strict'
@@ -11,7 +11,7 @@ function source(log,seat,id){
   if(e.delta<0)break
   if(e.obtained==null)continue
   assert.equal(e.obtained,id)
-  if(e.msg.startsWith('asked for '))return 'Dinner'
+  if(e.msg.startsWith('asked for '))return 'Diner'
   if(e.msg.startsWith('recovered '))return 'Doctor'
   if(e.msg.startsWith('stole '))return 'Rally or Audit'
   throw Error(e.msg)

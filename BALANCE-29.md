@@ -30,7 +30,7 @@ The [contact study](simulations/table-check.mjs) used a separate 720 games per s
 | 5 | 22.81 | 8.42 | 4.28 | 3.61 | 2.41 | 1.86 | 3.60 | 6.26 |
 | 6 | 28.85 | 11.19 | 5.54 | 4.44 | 3.08 | 2.40 | 4.54 | 7.83 |
 
-Events overlap. For example, a Rally can end in a steal. Taking a whole stack counts as one move. At four players the earlier build averaged 45.1% contact turns. The [paired trial of DJ and Dinner](TRADING.md) raised that to 53.6% before the other updates. Nearly all players now experience at least one block or direct change to their hand or team. Only 0.38% of four-player seats escaped all three.
+Events overlap. For example, a Rally can end in a steal. Taking a whole stack counts as one move. At four players the earlier build averaged 45.1% contact turns. The [paired trial of DJ and Diner](TRADING.md) raised that to 53.6% before the other updates. Nearly all players now experience at least one block or direct change to their hand or team. Only 0.38% of four-player seats escaped all three.
 
 **The opening is busier than the finish.** At four players contact fell from 67.2% in rounds 1–2 to 53.5% in rounds 3–5 and 45.7% thereafter. At six players it fell from 68.3% to 43.7%. In 22.4% of four-player games someone lost a hand card before their first turn. More attack cards could make that first impression worse. Keep the current counts for a live test.
 

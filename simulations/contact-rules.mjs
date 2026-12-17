@@ -39,8 +39,8 @@ if(['random','give'].includes(variant)){
   }`)
  // In a block decision the owner knows their own hand but not a future random draw.
  // Evaluate the remaining hand after an average loss or after giving a chosen card.
- ai=patch(ai,"if(dinner&&!hand.includes(q.request))return options.findIndex(o=>o.block==='pass')",
-  "const missed=dinner&&!hand.includes(q.request)")
+ ai=patch(ai,"if(diner&&!hand.includes(q.request))return options.findIndex(o=>o.block==='pass')",
+  "const missed=diner&&!hand.includes(q.request)")
  ai=patch(ai,'const rest=hand.slice()\n   if(!pass)',`const rest=hand.slice()
    if(pass&&missed){
     const gains=hand.map((_,idx)=>nextGain(after,hand.filter((_,k)=>k!==idx)))

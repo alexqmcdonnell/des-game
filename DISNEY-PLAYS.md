@@ -49,7 +49,7 @@ Each cell gives the number of extra plays and that card’s share of accepted Fa
 | Chef | 224 (13.1%) | 505 (12.6%) | 823 (13.2%) | 1552 / 5371 (28.9%) |
 | Captain | 188 (11.0%) | 472 (11.8%) | 739 (11.8%) | 1399 / 1586 (88.2%) |
 | Jockey | 169 (9.9%) | 429 (10.7%) | 631 (10.1%) | 1229 / 3479 (35.3%) |
-| Dinner | 141 (8.2%) | 377 (9.4%) | 530 (8.5%) | 1048 / 1771 (59.2%) |
+| Diner | 141 (8.2%) | 377 (9.4%) | 530 (8.5%) | 1048 / 1771 (59.2%) |
 | Hiker | 111 (6.5%) | 268 (6.7%) | 516 (8.3%) | 895 / 2289 (39.1%) |
 | Ref | 97 (5.7%) | 211 (5.3%) | 304 (4.9%) | 612 / 2662 (23.0%) |
 | Doctor | 92 (5.4%) | 187 (4.7%) | 317 (5.1%) | 596 / 2422 (24.6%) |
@@ -70,13 +70,13 @@ Each cell gives the number of extra plays and that card’s share of accepted Fa
 | 4 | 1520 | 38.0% | 1499 | 228 | 769 | 757 | 257 |
 | 6 | 2382 | 38.1% | 2405 | 381 | 1348 | 1305 | 433 |
 
-Attack cards are Contractor, Pickle, Dinner, Skipper, Bartender and Spreadsheet, including plays with no eligible target. Each challenged rival counts as one attempt. Only correct Audit guesses against occupied teams count. A hit is a completed theft, discard or gift by the active player. A single Audit can score several hits. A lost Rally that costs the active player a card is a reversal. Neither blocks nor reversals count as hits.
+Attack cards are Contractor, Pickle, Diner, Skipper, Bartender and Spreadsheet, including plays with no eligible target. Each challenged rival counts as one attempt. Only correct Audit guesses against occupied teams count. A hit is a completed theft, discard or gift by the active player. A single Audit can score several hits. A lost Rally that costs the active player a card is a reversal. Neither blocks nor reversals count as hits.
 
 | Card | Times played | Attempts | Blocked | Hits |
 |---|---:|---:|---:|---:|
 | Contractor | 571 | 571 | 166 | 405 |
 | Pickle | 1777 | 1777 | 159 | 677 |
-| Dinner | 1048 | 1048 | 117 | 402 |
+| Diner | 1048 | 1048 | 117 | 402 |
 | Skipper | 564 | 498 | 109 | 389 |
 | Bartender | 460 | 414 | 85 | 329 |
 | Spreadsheet | 152 | 218 | 55 | 163 |

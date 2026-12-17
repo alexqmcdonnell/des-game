@@ -34,7 +34,7 @@ The following table shows win shares in clockwise order and the spread in percen
 
 ## v26 event counts
 
-These are exact totals from 1,152 games at each size. Each successful attack, Defender block, Rally reversal or Rally without a prize counts as one contact. The seven indented outcomes sum to the contact count. A failed Dinner request that passes defense counts as an attempt only. One Audit can affect multiple players. Each Rally counts once regardless of throws.
+These are exact totals from 1,152 games at each size. Each successful attack, Defender block, Rally reversal or Rally without a prize counts as one contact. The seven indented outcomes sum to the contact count. A failed Diner request that passes defense counts as an attempt only. One Audit can affect multiple players. Each Rally counts once regardless of throws.
 
 | Event | 2 players | 4 players | 6 players |
 |---|---:|---:|---:|
@@ -77,7 +77,7 @@ At four seats, **starter** averaged 11.17 contacts and 1.98 hand steals per game
 
 Turns, attempts, contacts and hits are game averages. The next three columns show events per 100 turns. The last column is the percent of turns with at least one contact. A multi-target Audit can yield several contacts on a single turn. Extra plays belong to the same turn. Passing and scoring-only closing turns count, while final swaps do not.
 
-An **attempt** requires choosing a specific rival for a hand power or Rally, or an occupied rival card for a board power. Only correct Audit guesses against occupied teams count as attempts. A **hit** is a successful removal, replacement or theft by the initiator. A **contact** is a hit, a successful Defender block, or a Rally that ends in a reversal or without an available prize. A failed Dinner request counts as an attempt only. Each Rally counts once, regardless of throws. These definitions measure decisions and changes to cards. They exclude general table talk, public reveals and effects with no eligible rival.
+An **attempt** requires choosing a specific rival for a hand power or Rally, or an occupied rival card for a board power. Only correct Audit guesses against occupied teams count as attempts. A **hit** is a successful removal, replacement or theft by the initiator. A **contact** is a hit, a successful Defender block, or a Rally that ends in a reversal or without an available prize. A failed Diner request counts as an attempt only. Each Rally counts once, regardless of throws. These definitions measure decisions and changes to cards. They exclude general table talk, public reveals and effects with no eligible rival.
 
 | Seats | Deck | Turns | Attempts | Contacts | Hits | Attempts / 100 | Contacts / 100 | Hits / 100 | Contact turns % |
 |---:|---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -99,7 +99,7 @@ An **attempt** requires choosing a specific rival for a hand power or Rally, or 
 
 ### What happened to the cards?
 
-Values are per game except block percentage, which measures how often a player used Defender when offered the choice. Hand steals include Dinner and Contractor. Board steals include Spreadsheet and the initiating Pickle player winning a prize. Reversals are steals by the challenged player. Gifts count a successful Bartender replacement once. Knockouts count Skipper discards. A Chef stack is one target. Filled means a block used an empty spot. Other blocks replaced an existing teammate. Rallies include all unblocked challenges, so those totals overlap with other columns.
+Values are per game except block percentage, which measures how often a player used Defender when offered the choice. Hand steals include Diner and Contractor. Board steals include Spreadsheet and the initiating Pickle player winning a prize. Reversals are steals by the challenged player. Gifts count a successful Bartender replacement once. Knockouts count Skipper discards. A Chef stack is one target. Filled means a block used an empty spot. Other blocks replaced an existing teammate. Rallies include all unblocked challenges, so those totals overlap with other columns.
 
 | Seats | Deck | Hand steals | Board steals | Reversals | Gifts | Knockouts | Blocks | Filled | Block % | Rallies | No prize |
 |---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -165,7 +165,7 @@ A lap lasts one turn per player. Opening gap is the mean number of turns before 
 
 ### Fairness of putting Contractor in the first pile
 
-This check uses 1,152 games per row and splits credit on ties. It extends the same seeds used above. Seats run clockwise starting with the first mover. Spread is the difference between the highest and lowest seat win shares in percentage points. Early theft is the percent of nonstarting seats losing a card to Contractor or Dinner before their first turn.
+This check uses 1,152 games per row and splits credit on ties. It extends the same seeds used above. Seats run clockwise starting with the first mover. Spread is the difference between the highest and lowest seat win shares in percentage points. Early theft is the percent of nonstarting seats losing a card to Contractor or Diner before their first turn.
 
 | Seats | Deck | Win share by turn order (%) | Spread | Early theft (%) |
 |---:|---|---|---:|---:|
@@ -211,4 +211,4 @@ for v in six starter; do node simulations/interaction.mjs "$v" 5760 2; done
 
 The historical five-deck comparison uses 576 games per table size per variant. The first seat rotates. Balanced, rush, attack and engine bots rotate through pairings and seating orders. Six-seat tables repeat two styles, rotating which styles repeat. The same game index and table size use the same initial seed across variants. Changes to card counts and bot decisions cause games to diverge. Hands have no size cap. Bots receive their own hand and public state, with rival hands and deck order hidden.
 
-The script uses choice prompts to count attempts and checks the engine’s block, transfer and hand-change events for outcomes. It reports raw counts and per-card attempts, blocks and hits alongside the summary. An unblocked Dinner miss is deliberately excluded from contacts even though a human request could spark conversation. Small differences, especially rare no-contact games, may reflect sampling noise. Human enjoyment, actual talking time and the value of bluffing need live testing.
+The script uses choice prompts to count attempts and checks the engine’s block, transfer and hand-change events for outcomes. It reports raw counts and per-card attempts, blocks and hits alongside the summary. An unblocked Diner miss is deliberately excluded from contacts even though a human request could spark conversation. Small differences, especially rare no-contact games, may reflect sampling noise. Human enjoyment, actual talking time and the value of bluffing need live testing.

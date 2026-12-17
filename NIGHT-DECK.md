@@ -10,7 +10,7 @@ The tournament covered **290,736 completed bot games**. Two exploratory screens 
 | 7 | Defender |
 | 6 | Pickle |
 | 5 | Disney, Jockey, Contractor, Skipper |
-| 4 | DJ, Ref, Dinner, Bartender, Captain, Hiker |
+| 4 | DJ, Ref, Diner, Bartender, Captain, Hiker |
 | 3 | Doctor, Costco |
 | 1 | Spreadsheet |
 
@@ -120,7 +120,7 @@ node simulations/night-deck.mjs all 576 0 > /tmp/recipes.jsonl
 node simulations/night-deck-report.mjs /tmp/recipes.jsonl
 
 mkdir -p /tmp/one-copy
-for source in current from-doctor from-dj from-costco from-disney from-ref from-defender from-jockey from-contractor from-pickle from-dinner from-skipper from-bartender from-spreadsheet from-chef from-captain from-hiker
+for source in current from-doctor from-dj from-costco from-disney from-ref from-defender from-jockey from-contractor from-pickle from-diner from-skipper from-bartender from-spreadsheet from-chef from-captain from-hiker
 do
   node simulations/night-deck.mjs "$source" 144 1440 2,4,6 mixed fresh > "/tmp/one-copy/$source.jsonl"
 done

@@ -36,7 +36,7 @@
  </div>
  <section class="challenge" id="puzzle" aria-label="A real decision from a simulated duel">
   <div class="prizes">
-   <button data-prize="0"><img src="dream/9.webp" alt=""><span>Dinner · 3</span></button>
+   <button data-prize="0"><img src="dream/9.webp" alt=""><span>Diner · 3</span></button>
    <button data-prize="1"><img src="dream/8.webp" alt=""><span>Pickle · 3</span></button>
    <button data-prize="2"><img src="dream/0.webp" alt=""><span>Doctor · 1</span></button>
    <button data-prize="3"><img src="dream/8.webp" alt=""><span>Pickle · 3</span></button>
@@ -129,7 +129,7 @@
        <tr><th scope="row">DJ</th><td>28.2%</td><td>22.5%</td></tr>
        <tr><th scope="row">Skipper</th><td>28.6%</td><td>30.8%</td></tr>
        <tr><th scope="row">Contractor</th><td>27.1%</td><td>30.7%</td></tr>
-       <tr><th scope="row">Dinner</th><td>23.0%</td><td>29.7%</td></tr>
+       <tr><th scope="row">Diner</th><td>23.0%</td><td>29.7%</td></tr>
        <tr><th scope="row">Pickle</th><td>25.2%</td><td>32.1%</td></tr>
       </tbody>
      </table></div>
@@ -198,9 +198,9 @@
  function choose(i){
   cards.forEach((b,k)=>b.setAttribute('aria-pressed',i===k))
   if(i==null){output.innerHTML=prompt;again.hidden=true;return}
-  const who=['Dinner','Pickle','Doctor','Pickle','Ref','Pickle'][i]
+  const who=['Diner','Pickle','Doctor','Pickle','Ref','Pickle'][i]
   const rival=[20,17,22,17,13,17][i]
-  const why={Ref:'Ref costs just one star himself. All three Pickles lose their doubles, costing nine more. You took the lead by three.',Pickle:'Each Pickle was worth six beside Ref. Taking one leaves your rival ahead by one. Can you break more than one double?',Dinner:'Dinner costs three. He leaves all three doubles intact.',Doctor:'Doctor costs a single star. The three Pickles still score six each.'}
+  const why={Ref:'Ref costs just one star himself. All three Pickles lose their doubles, costing nine more. You took the lead by three.',Pickle:'Each Pickle was worth six beside Ref. Taking one leaves your rival ahead by one. Can you break more than one double?',Diner:'Diner costs three. He leaves all three doubles intact.',Doctor:'Doctor costs a single star. The three Pickles still score six each.'}
   output.innerHTML='<h3>You 16 · Rival '+rival+'</h3><p>'+who+' goes to your hand. '+why[who]+'</p>'
   again.hidden=false
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)

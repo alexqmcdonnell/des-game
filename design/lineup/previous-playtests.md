@@ -4,11 +4,11 @@
 
 **3,456 simulations finished.** The four tactical approaches earned between 23.28% and 28.82% of the wins in direct competition. No single strategy dominated. The final move remains valuable, especially when it can break several connections or remove a multiplier.
 
-The earlier test harness ran three seeded tournaments of 1,152 games each. Each rotates all 24 player assignments and the opening seat. A fresh random seat leads each later round. Tied winners share one win equally. The harness hides the deck and rivals’ hands from bots. It checks legal choices, the 60-card inventory, preview cancellation, DJ swaps, Bartender exchanges, blocking, Costco and Dinner draws, and winner selection. A separate scoring calculation covers seven edges and all twelve position conditions, including the three multipliers.
+The earlier test harness ran three seeded tournaments of 1,152 games each. Each rotates all 24 player assignments and the opening seat. A fresh random seat leads each later round. Tied winners share one win equally. The harness hides the deck and rivals’ hands from bots. It checks legal choices, the 60-card inventory, preview cancellation, DJ swaps, Bartender exchanges, blocking, Costco and Diner draws, and winner selection. A separate scoring calculation covers seven edges and all twelve position conditions, including the three multipliers.
 
 ### Opening deal
 
-Every one of the 13,824 opening hands contained one Crew, one Nightlife and one Sports card. The harness checked all 13,824 first turns. Each player chose a Des and a slot. Nobody needed a target, a defensive response, a swap or a draw choice in the first round. Dinner can safely open because the discard pile starts empty. The first attack is possible in round two.
+Every one of the 13,824 opening hands contained one Crew, one Nightlife and one Sports card. The harness checked all 13,824 first turns. Each player chose a Des and a slot. Nobody needed a target, a defensive response, a swap or a draw choice in the first round. Diner can safely open because the discard pile starts empty. The first attack is possible in round two.
 
 ### Competition
 

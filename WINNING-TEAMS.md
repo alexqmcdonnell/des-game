@@ -43,10 +43,10 @@ These v26 teams won outright after the shuffled deal. Rows are shown left to rig
 
 | Route | Top row | Bottom row | Stars |
 |---|---|---|---:|
-| Jockey and Hiker without doubling | Bartender, Dinner, Defender | Chef×2, Jockey, Hiker | 17 (15) |
+| Jockey and Hiker without doubling | Bartender, Diner, Defender | Chef×2, Jockey, Hiker | 17 (15) |
 | Captain doubles a Chef stack | Pickle, Skipper, Chef×2 | Captain, Defender, Captain | 20 (14) |
-| Doubling without Jockey or Hiker | Bartender, Pickle, Captain | DJ, Pickle, Dinner | 18 (15) |
-| Printed stars alone | Chef, Chef, Disney | Pickle, Dinner, Pickle | 15 (14) |
+| Doubling without Jockey or Hiker | Bartender, Pickle, Captain | DJ, Pickle, Diner | 18 (15) |
+| Printed stars alone | Chef, Chef, Disney | Pickle, Diner, Pickle | 15 (14) |
 
 ## Does the final swap change the winner?
 

@@ -20,4 +20,4 @@ The original extra play helped fill a team quickly but consumed a card. A faster
 
 Two Defenders cannot shield one another. The [protection trial](PROTECT.md) found that this still gave meaningful choices about where to put a Defender. The [deck test](CONTACT-DECKS.md) called the chosen variant **Four changes**. It added a Contractor, Pickle, Skipper and Bartender, removing one Doctor, DJ, Costco and Chef. With protection active, direct contact rose from 39.31% to 45.12% of four-player turns. [Strategy results](FINAL-STYLES.md) and [alternate attack effects](CONTACT-RULES.md) cover this generation.
 
-The [DJ and Dinner experiment](TRADING.md) starts from that published deck. It predates the current FastPass draw, full-team draw rule, reshuffle and reaction-only Defender. For current figures, start with the [v29 report](BALANCE-29.md).
+The [DJ and Diner experiment](TRADING.md) starts from that published deck. It predates the current FastPass draw, full-team draw rule, reshuffle and reaction-only Defender. For current figures, start with the [v29 report](BALANCE-29.md).

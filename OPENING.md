@@ -4,7 +4,7 @@
 
 **Keep the full shuffle for the next playtest.** Deal three cards to each player, then draw one at the start of every regular turn. This gives players many more possible opening hands. At four players, a rival interaction occurred in round one in 98.8% of games, up from 72.4% with separate piles. Nearly 98% of first decisions still offered at least three different roles.
 
-There are two tradeoffs. Starter piles guaranteed a scoring combination. With the shuffle, fewer than half the starting hands have one before the first draw. And despite more varied hands, bots concentrated their opening moves on Disney, Pickle and Dinner. Together they accounted for 55.5% of first plays at four players.
+There are two tradeoffs. Starter piles guaranteed a scoring combination. With the shuffle, fewer than half the starting hands have one before the first draw. And despite more varied hands, bots concentrated their opening moves on Disney, Pickle and Diner. Together they accounted for 55.5% of first plays at four players.
 
 **Watch the first Rally.** At four players, the opening seat chose Pickle 19.3% of the time with the full shuffle. Winning that Rally earns nothing because the rival has no teammate to steal. Losing still risks Pickle. Try allowing the challenge only when the rival has a teammate. This study kept the original Rally rule.
 
@@ -27,7 +27,7 @@ These are exact probabilities for one seat at any table size. The old piles use 
 | Best two-card score reaches five stars | 25% | 36.46% |
 | Average best two-card score | 4.38 | 4.32 |
 
-The draw, extra play and hand interaction group is Doctor, Costco, Disney, Contractor and Dinner. These powers have something to do even before any rival builds a team. A Dinner request can still miss, and a rival may block. A card worth zero on its own can still score with a neighbor or stop an attack.
+The draw, extra play and hand interaction group is Doctor, Costco, Disney, Contractor and Diner. These powers have something to do even before any rival builds a team. A Diner request can still miss, and a rival may block. A card worth zero on its own can still score with a neighbor or stop an attack.
 
 For each possible hand, we scored each pair vertically with the real rules. A vertical edge allows every possible two-card adjacency bonus, including Captain’s double. A Chef stack was also considered. The pair score uses only those two cards, before any draw, power or rival intervention.
 
@@ -48,7 +48,7 @@ Each seat draws one on its turn. Earlier players may already have taken a card f
 
 All cards can enter an empty spot. A weak hand and a power without a target are different problems.
 
-- **Low options** flags fewer than two distinct roles that offer an immediate action or at least two printed stars. We count Doctor, Costco, Disney, Contractor and Dinner as immediate actions. We also count Skipper, Bartender and Spreadsheet with a possible target. We exclude Pickle without a potential prize and a team attack that cannot resolve. This is a rough measure of immediate choices. It misses longer-term setups such as playing Ref for a later Jockey.
+- **Low options** flags fewer than two distinct roles that offer an immediate action or at least two printed stars. We count Doctor, Costco, Disney, Contractor and Diner as immediate actions. We also count Skipper, Bartender and Spreadsheet with a possible target. We exclude Pickle without a potential prize and a team attack that cannot resolve. This is a rough measure of immediate choices. It misses longer-term setups such as playing Ref for a later Jockey.
 - A **stalled attack** is Skipper, Bartender or Spreadsheet with no rival teammate available, or Bartender without a gift. The holds and plays columns use all first decisions as the denominator. **No-prize Rally** counts picking Pickle when every rival team is empty. These cards still score.
 - **Interaction** counts games with at least one rival hand choice, Rally challenge or team target in round one, including extra plays and blocked attempts. A challenge counts even if there is no prize. **Blocks** are actual Defender reactions that round. **Top three** is the share of first choices taken by the three most popular roles for that deal and table size.
 
@@ -76,7 +76,7 @@ Each row gives the share of regular first plays in percent, from starter piles �
 | Jockey | 0 → 0.03 | 0 → 0.05 | 0 → 0.02 |
 | Contractor | 3.47 → 5.28 | 4.24 → 4.92 | 4.75 → 4.88 |
 | Pickle | 8.67 → 21.28 | 9.28 → 19.16 | 9.75 → 18.52 |
-| Dinner | 5.83 → 13.94 | 6.64 → 13.23 | 7.01 → 13.71 |
+| Diner | 5.83 → 13.94 | 6.64 → 13.23 | 7.01 → 13.71 |
 | Skipper | 2.67 → 4.91 | 2.86 → 4.25 | 3.51 → 4.04 |
 | Bartender | 2.47 → 3.61 | 3.51 → 5.38 | 4.21 → 5.75 |
 | Spreadsheet | 1.17 → 3.48 | 2.25 → 6.57 | 3.01 → 7.4 |

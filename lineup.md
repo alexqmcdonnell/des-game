@@ -29,7 +29,7 @@ Leave space for a shared face-up discard pile. Give each player two rows of thre
 | Cards dealt | 6 | 9 | 12 | 15 | 18 |
 | Before the first draw | 66 | 63 | 60 | 57 | 54 |
 
-Keep hand sizes private. For a physical game, use a small screen or hold the cards together behind a larger card. Everyone can see the teams and discards. Announce how many cards you draw or give away so everyone can follow the clues for Spreadsheet. Only the chosen rival and Contractor’s player see the hand during Home Inspection. Keep private draws hidden. Announce the names of both the Des requested at Dinner and the Des actually received. Contractor keeps his choice private.
+Keep hand sizes private. For a physical game, use a small screen or hold the cards together behind a larger card. Everyone can see the teams and discards. Announce how many cards you draw or give away so everyone can follow the clues for Spreadsheet. Only the chosen rival and Contractor’s player see the hand during Home Inspection. Keep private draws hidden. Announce the names of both the Des requested at Diner and the Des actually received. Contractor keeps his choice private.
 
 In the digital game, watch the backs of a rival’s cards during their turn. Count them just before they fold together, then track any cards that change hands. When Spreadsheet asks for guesses, every rival’s hand is closed.
 
@@ -140,19 +140,19 @@ For example, start with four cards after your opening draw. Play Disney, Disney 
 
 ## Attacks, Audit and defense
 
-**Attacks and Audit start in round 2.** Only a move labelled 🗡️ Attack can be blocked. DJ, Contractor, Pickle, Dinner, Skipper and Bartender can be blocked. Spreadsheet’s Audit ignores both kinds of defense.
+**Attacks and Audit start in round 2.** Only a move labelled 🗡️ Attack can be blocked. DJ, Contractor, Pickle, Diner, Skipper and Bartender can be blocked. Spreadsheet’s Audit ignores both kinds of defense.
 
 | Des | Copies | Stars | Power | What happens |
 | --- | ---: | ---: | --- | --- |
 | Contractor | 5 | 1 | Home Inspection | 🗡️ **Attack** See a rival’s full hand. Take any 1 card. |
-| Dinner | 4 | 3 | Gluten-free Menu | 🗡️ **Attack** Ask a specific rival for a specific Des. If it’s in their hand, you take it. If not, they choose a card to give you. |
+| Diner | 4 | 3 | Gluten-free Menu | 🗡️ **Attack** Ask a specific rival for a specific Des. If it’s in their hand, you take it. If not, they choose a card to give you. |
 | Skipper | 5 | 2 | Takeout | 🗡️ **Attack** Discard 1 Des from a rival’s team. |
 | Bartender | 4 | 2 | On the House | 🗡️ **Attack** Send 1 rival card to Discard. Replace it with a card from your hand. |
 | Pickle | 6 | 3 | Rally | 🗡️ **Attack** Challenge a rival to rock paper scissors. Winner takes 1 card from loser’s team and adds to their hand. |
 | Spreadsheet | 1 | 1 | Audit | Guess each rival’s hand size. For each hit, take 1 Des from their team into your hand. (Cannot be blocked.) |
 | Defender | 7 | 0 | Maximum Security | When attacked, play into an empty slot to block. Adjacent teammates are safe from attacks. |
 
-**Dinner.** Ask someone with at least one card in hand. Name the Des you want. Unless they block, you get one card even if you guessed wrong.
+**Diner.** Ask someone with at least one card in hand. Name the Des you want. Unless they block, you get one card even if you guessed wrong.
 
 **Rally.** The challenged rival may block before the first throw. If they accept, choose secretly and reveal together. Rock beats scissors, scissors beat paper and paper beats rock. Replay ties. The first player to win twice chooses the target. Neither player can block after the Rally starts. If the loser has no teammates, nobody takes a card.
 
@@ -173,7 +173,7 @@ For example, place Defender between Jockey and another Defender. The middle Defe
 | Attack | When you can block |
 | --- | --- |
 | Contractor | Before showing your hand. |
-| Dinner | After the request, before saying whether you have the card. A block means you give nothing. |
+| Diner | After the request, before saying whether you have the card. A block means you give nothing. |
 | DJ | After seeing the offered card and target. Block the trade only. |
 | Pickle | When challenged, before the first throw. A block cancels the entire Rally. |
 | Skipper | After the attacker names your teammate. |
@@ -191,7 +191,7 @@ Otherwise discard the target and place the gift in the same spot. The rival take
 - **Defender** scores zero printed stars and protects adjacent non-Defenders as soon as he arrives. **Ref** still doubles eligible neighbors.
 - **Doctor** cannot recover the displaced card. **Disney** gives no extra play or draw. A second **Bartender** cannot send another gift.
 
-**Taking a Des into hand** through Doctor, DJ, Rally, Audit, Dinner or Contractor never activates him. If you later play him on your team during a regular turn, use his play power normally. DJ can move teammates without triggering their play powers.
+**Taking a Des into hand** through Doctor, DJ, Rally, Audit, Diner or Contractor never activates him. If you later play him on your team during a regular turn, use his play power normally. DJ can move teammates without triggering their play powers.
 
 ## Trying the digital table
 

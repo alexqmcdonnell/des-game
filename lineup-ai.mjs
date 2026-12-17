@@ -158,7 +158,7 @@ export function bot(g,q,style='balanced',policy=2){
   const steal=steals(c)&&remaining?want(victim[s])*.3:0
   return (1-chance)*(cost+steal)+chance*blocked-Math.min(10,lead-total(j))*(remaining?.42:1)
  }
- // A Dinner miss gives the other player the choice. Keep cards we
+ // A Diner miss gives the other player the choice. Keep cards we
  // need and avoid supplying a strong fit on the requester's public board.
  function offerCost(id,j){
   const duplicate=hand.filter(x=>x===id).length>1
@@ -207,14 +207,14 @@ export function bot(g,q,style='balanced',policy=2){
  }
  if(q.type==='gift')return pick(o=>giftRating(o.id,q.j,q.slot))
  if(q.type==='block'){
-  const rally=q.c===8,inspection=q.c===7,dinner=q.c===9
-  const targeted=!rally&&!inspection&&!dinner
+  const rally=q.c===8,inspection=q.c===7,diner=q.c===9
+  const targeted=!rally&&!inspection&&!diner
   // The challenge is optional for a Defender holder. Compare the best
   // public targets on each team, assuming even odds on the throws.
   const risk=j=>Math.max(0,...exposedSlots(g.rows[j]).map(k=>damage(j,k)))
   const rallyLoss=rally?(risk(i)-risk(q.attacker))*.5:0
-  let dinnerCard
-  if(dinner)dinnerCard=hand.includes(q.request)?q.request:
+  let dinerCard
+  if(diner)dinerCard=hand.includes(q.request)?q.request:
    hand.reduce((a,b)=>offerCost(a,q.attacker)<=offerCost(b,q.attacker)?a:b)
   return pick(o=>{
    const pass=o.block==='pass'
@@ -226,7 +226,7 @@ export function bot(g,q,style='balanced',policy=2){
    }
    const rest=hand.slice()
    if(!pass)rest.splice(rest.indexOf(5),1)
-   else if(dinner)rest.splice(rest.indexOf(dinnerCard),1)
+   else if(diner)rest.splice(rest.indexOf(dinerCard),1)
    else if(inspection){
     // Contractor will probably take one of our best options.
     const value=rest.map(want)
@@ -236,7 +236,7 @@ export function bot(g,q,style='balanced',policy=2){
    if(!pass)return future
    if(q.c===1)return future-.35*(nextGain(g.rows[q.attacker],unwrap(r[q.slot]))-nextGain(g.rows[q.attacker],[q.gift]))
    if(rally)return future-rallyLoss+.35
-   if(inspection||dinner)return future-1
+   if(inspection||diner)return future-1
    return future+(steals(q.c)?-1:.45)
   })
  }

@@ -1,6 +1,6 @@
 # Des of All Trades playtest
 
-[Play this edition](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=23) · [Rules](lineup.md) · [Earlier editions](design/lineup/previous-playtests.md) · [Dinner trials](DINNER-TEST.md) · [Chef counts](CHEF-TEST.md)
+[Play this edition](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=23) · [Rules](lineup.md) · [Earlier editions](design/lineup/previous-playtests.md) · [Diner trials](DINER-TEST.md) · [Chef counts](CHEF-TEST.md)
 
 ## v23 · Spreadsheet rewards each correct guess
 
@@ -182,11 +182,11 @@ The goal was to give players more reasons to choose utility cards and reduce the
 | --- | ---: | ---: | ---: | ---: |
 | Curling | 3 | 2 | 93.45% | 74.38% |
 | Jockey | 2 | 1 | 64.31% | 37.88% |
-| Dinner | 2 | 3 | 20.61% | 46.79% |
+| Diner | 2 | 3 | 20.61% | 46.79% |
 | Costco | 0 | 1 | 8.48% | 24.90% |
 | Spreadsheet | 0 | 1 | 52.11% | 52.55% |
 
-Curling still led when offered. Dinner became a three-star neighbor for Hiker, and Costco gained a permanent point even when the draw was less useful. Spreadsheet dropped to three copies to keep hand-counting interruptions infrequent. Average attacks per game went from 7.19 to 7.13 and blocks held at 1.33. Discards for the hand limit rose from 0.31 to 0.69 per game. These trials changed several values and copy counts together, so they cannot isolate any single card’s effect.
+Curling still led when offered. Diner became a three-star neighbor for Hiker, and Costco gained a permanent point even when the draw was less useful. Spreadsheet dropped to three copies to keep hand-counting interruptions infrequent. Average attacks per game went from 7.19 to 7.13 and blocks held at 1.33. Discards for the hand limit rose from 0.31 to 0.69 per game. These trials changed several values and copy counts together, so they cannot isolate any single card’s effect.
 
 ### Role mix and results
 
@@ -203,7 +203,7 @@ The table returns to the uncapped tournament of 960 games with four Balanced bot
 | Jockey | 5 | 1 | 2920 | 1432 | 37.3% | 39.7% | 29.1% |
 | Home Inspector | 5 | 1 | 897 | 791 | 16.2% | 19.6% | — |
 | Pickleball | 5 | 3 | 2337 | 1101 | 34.7% | 30.3% | — |
-| Dinner | 5 | 3 | 1821 | 1160 | 32.8% | 19.0% | — |
+| Diner | 5 | 3 | 1821 | 1160 | 32.8% | 19.0% | — |
 | Curling | 5 | 2 | 2087 | 1514 | 24.4% | 35.9% | — |
 | Bartender | 6 | 2 | 2187 | 1647 | 20.9% | 18.2% | — |
 | Spreadsheet | 3 | 1 | 1130 | 822 | 15.7% | 12.5% | — |

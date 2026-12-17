@@ -83,7 +83,7 @@ async function test(browser,seed,pace){
    await play(4) // Ruby asks for a card you don't have.
    await jump('offer')
    assert(await first('.hand .selectable').isVisible())
-   console.log('PASS',pace,'Dinner choice')
+   console.log('PASS',pace,'Diner choice')
    return
   }
   if(seed===7){
@@ -148,7 +148,7 @@ async function test(browser,seed,pace){
   }
   const history=pages.join('\n')
   assert.match(history,/Pickle Des/)
-  assert.match(history,/Blocked Dinner Des/i)
+  assert.match(history,/Blocked Diner Des/i)
   assert.match(history,/inspected your hand/i)
   assert.equal((history.match(/Threw Rock/gi)??[]).length,2)
   assert.doesNotMatch(history,/save Defender|let the attack through/)

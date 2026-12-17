@@ -441,9 +441,9 @@ function tournament(styles){
    const chefHeight=q.type==='place'&&q.c===13?stackSize(g.rows[i][o.slot])+1:0
    const challenged=q.type==='request'?q.j:q.type==='rival'&&q.c!==9?o.target:null
    const canBlock=challenged!=null&&g.hands[challenged].includes(5)&&g.rows[challenged].includes(null)
-   const dinnerOwner=q.type==='request'&&!canBlock?q.j:early&&q.c===9&&o.block==='pass'?i:null
+   const dinerOwner=q.type==='request'&&!canBlock?q.j:early&&q.c===9&&o.block==='pass'?i:null
    const wanted=q.type==='request'?o.id:q.request
-   const expectOffer=dinnerOwner!=null&&g.hands[dinnerOwner].length>0&&!g.hands[dinnerOwner].includes(wanted)
+   const expectOffer=dinerOwner!=null&&g.hands[dinerOwner].length>0&&!g.hands[dinerOwner].includes(wanted)
    const receiving=q.type==='offer'?g.hands[q.j].slice():null
    step=it.next(j)
    // The FastPass draw follows the entire extra power, including off-turn
@@ -464,7 +464,7 @@ function tournament(styles){
    }
    assert.equal(step.value?.type==='offer',expectOffer)
    if(expectOffer){
-    assert.equal(step.value.i,dinnerOwner)
+    assert.equal(step.value.i,dinerOwner)
     assert.equal(step.value.request,wanted)
    }
    if(q.type==='offer'){

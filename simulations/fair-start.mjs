@@ -121,7 +121,7 @@ function run(M,key,n){
      if(e.blocked!=null){guards[e.i]++;continue}
      assert(/lost a hand card|gave up one hand card|gave a card to/.test(e.msg),e.msg)
      losses[e.i]++
-     add(e.msg.startsWith('lost')?'contractorLoss':'dinnerLoss')
+     add(e.msg.startsWith('lost')?'contractorLoss':'dinerLoss')
     }
     if(e.target!=null&&type==='target'&&c===12&&e.slot!=null)lostToAudit[e.target]++
     if(e.audit){

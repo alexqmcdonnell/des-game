@@ -6,13 +6,13 @@ I chose the plays through the same browser controls you use, against the game's 
 
 ### Two players · A bad gift · 12–12
 
-I started with Chef, Bartender and two Defenders after my draw. I used one Defender to stop Dinner and gave the other to Ruby through Bartender, hoping a zero would hurt her. He fed her Hiker instead. I guessed three cards in her hand with Spreadsheet and took the protected Hiker. Later I got my Jockey back with Contractor and saved him for the middle at the end. Ruby brought in Disney for a tie.
+I started with Chef, Bartender and two Defenders after my draw. I used one Defender to stop Diner and gave the other to Ruby through Bartender, hoping a zero would hurt her. He fed her Hiker instead. I guessed three cards in her hand with Spreadsheet and took the protected Hiker. Later I got my Jockey back with Contractor and saved him for the middle at the end. Ruby brought in Disney for a tie.
 
 **What I learned**  A gift can give a rival two more stars and protection. The confirmation now spells out how a Defender joins the other team and who can still block the offer.
 
 ### Four players · The better prize · 20–18–14–12
 
-Disney got me an early Contractor play. Vera blocked it. I gave Ruby my Chef at Dinner and watched her add him to a stack. Then I lost Disney in a Rally. Later I won a Rally and took Vera’s Ref instead of another Pickle. Between Pickle and Skipper he doubled both. Hiker sat under Ref and between Costco and Contractor. All three neighbours counted. I kept the arrangement despite holding two Captains. This is the 20-star team on the back of the family guide.
+Disney got me an early Contractor play. Vera blocked it. I gave Ruby my Chef at Diner and watched her add him to a stack. Then I lost Disney in a Rally. Later I won a Rally and took Vera’s Ref instead of another Pickle. Between Pickle and Skipper he doubled both. Hiker sat under Ref and between Costco and Contractor. All three neighbours counted. I kept the arrangement despite holding two Captains. This is the 20-star team on the back of the family guide.
 
 **What I learned**  The most useful prize may have a single printed star. I also caught a Rally result that read backwards from the player's side. The new feedback identifies both throws and names the point winner.
 
@@ -34,19 +34,19 @@ Miles had led on 20 with a ten-star Hiker. Ruby went from 17 to 23 by replacing 
 
 I chose the moves for both seats in two games of the v30 engine. I used the acting hand, the teams and the recent public moves. No bot picked a play. I could remember both hands as I switched seats, so these games cannot test real secrecy, bluffing or how people choose throws. Both games used the regular 72-card deck and the normal hand rules.
 
-### The Dinner comeback • 19–14
+### The Diner comeback • 19–14
 
 The first player put Jockey in the top middle, leaving three edges to build on. The second player correctly called a three-card hand with Spreadsheet and took Jockey before he earned a single star. That was a good opening lesson. Losing a zero-star card cost a whole turn.
 
 Two vertical Captains became the new plan. Each doubled the other once, for eight stars between them. Skipper tried to break the pair. Defender stopped him, but there was no spot that could shield both Captains. On a later turn the unprotected Captain was knocked out.
 
-The best exchange began with a Rally. The first player won Spreadsheet. The second had seen exactly where he went, so Dinner asked for him by name. Next turn, the first player played Dinner and asked for Spreadsheet right back. Knowing what someone took was much more useful than guessing what they might have drawn.
+The best exchange began with a Rally. The first player won Spreadsheet. The second had seen exactly where he went, so Diner asked for him by name. Next turn, the first player played Diner and asked for Spreadsheet right back. Knowing what someone took was much more useful than guessing what they might have drawn.
 
-In the finale, Hiker moved between a Jockey and Spreadsheet to get four bonus stars. The winner kept Dinner under Captain and replaced Disney with Pickle for one extra star.
+In the finale, Hiker moved between a Jockey and Spreadsheet to get four bonus stars. The winner kept Diner under Captain and replaced Disney with Pickle for one extra star.
 
 | Seat | Top row | Bottom row | Score |
 |---|---|---|---:|
-| First | Captain · Pickle · Pickle | Dinner · Jockey · DJ | 19 |
+| First | Captain · Pickle · Pickle | Diner · Jockey · DJ | 19 |
 | Second | Skipper · Skipper · Skipper | Jockey · Hiker · Spreadsheet | 14 |
 
 ### The poisoned gift • 11–11
@@ -64,7 +64,7 @@ Bartender discarded Hiker and left a zero-star Defender in his place. With only 
 
 ## What to keep and what to watch
 
-- **Keep Dinner's named request.** A public theft is a tip about what to ask for next. Leave names visible in the feed after team-to-hand steals.
+- **Keep Diner's named request.** A public theft is a tip about what to ask for next. Leave names visible in the feed after team-to-hand steals.
 - **Keep the finale.** In both games it gave the player who was just sabotaged something useful to do.
 - **Watch empty openings.** A hand full of powers with no targets feels flat. The digital placement prompt now warns about an empty discard or empty rival teams. At a physical table, explain that a Des still joins the team if his ability has no target.
 - **Watch Rally repeats.** Pickle can pass back and forth, especially in a duel. The digital opponent now prefers alternatives when the options are close. The physical rules still let players win a Pickle. See the [Rally study](RALLY.md).

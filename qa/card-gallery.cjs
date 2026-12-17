@@ -80,7 +80,7 @@ async function inspect(browser,touch){
   assert.match(await p.locator('#copies').textContent(),new RegExp(c.count+' cop'))
   assert.equal(await p.locator('#detail .topline span').textContent(),c.name)
   assert.equal(await p.locator('#detail .ability b').textContent(),c.power)
-  if(c.name==='Dinner Des')assert.equal(await p.locator('#detail .ability>span').textContent(),
+  if(c.name==='Diner Des')assert.equal(await p.locator('#detail .ability>span').textContent(),
    'Attack: Ask a specific rival for a specific Des. If it’s in their hand, you take it. If not, they choose a card to give you.')
   assert.match(await p.locator('#proofPDF').getAttribute('href'),/(?:design\/lineup|03-Production)\/deck-72\.pdf/)
   assert.equal(await p.locator('#proofPDF').evaluate(a=>a.hash),'#page='+firstPage)

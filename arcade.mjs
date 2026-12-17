@@ -22,7 +22,7 @@ import {finalTable,teamOrigins,slideTeam} from './final.mjs?v=39'
 import {drawGroups,renderFans,animateTable,dealOpening,fanHand,handPositions} from './table-motion.mjs?v=39'
 import {installDrag} from './drag.mjs?v=39'
 import {dreamFace,dreamArt,ruleHTML} from './dream-face.mjs?v=39'
-import {audioControls} from './sound.mjs?v=38.2'
+import {audioControls} from './sound.mjs?v=39.1'
 import {updateTurn} from './turn.mjs?v=32'
 import {guide} from './guide.mjs?v=35'
 import {intro} from './intro.mjs?v=39'
@@ -403,7 +403,7 @@ function launch(M){
     title=whose(hit)+' team → '+(steal?whose(i)+' hand':'Discard pile')
     result=who(i)+' '+(steal?'took ':'discarded ')+(c.height>1?'all '+c.height+' Chefs':c.name)+'. '+(steal?'No power until played. ':'')+(live?who(hit)+' · '+state.players[hit].score+' → '+v.players[hit].score:'')
    }else if(event.offer){
-    title=whose(i)+' hand · Dinner'
+    title=whose(i)+' hand · Diner'
     result=who(i)+' '+txt(msg)
    }else if(event.recovered&&event.slot!=null){
     title='Discard pile → '+whose(i)+' team'
