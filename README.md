@@ -8,19 +8,21 @@ DJ, diagnose, and defend your way to total Des optimization.
 
 **2–6 players · 72 cards · 16 Deses**
 
-[**Play with friends**](https://alexqmcdonnell.github.io/des-game/online.html) · [**Play against the bots**](https://alexqmcdonnell.github.io/des-game/?ui=37) · [Review the family edition](https://alexqmcdonnell.github.io/des-game/review.html?ui=37) · [Browse the cards](https://alexqmcdonnell.github.io/des-game/cards.html) · [Rotate the box](https://alexqmcdonnell.github.io/des-game/boxes.html?box=premiere&ui=32)
+[**Play vs friends**](https://alexqmcdonnell.github.io/des-game/online.html) · [**Play vs AI**](https://alexqmcdonnell.github.io/des-game/?ui=38) · [Review the family edition](https://alexqmcdonnell.github.io/des-game/review.html?ui=38) · [Browse the cards](https://alexqmcdonnell.github.io/des-game/cards.html) · [Rotate the box](https://alexqmcdonnell.github.io/des-game/boxes.html?box=premiere&ui=32)
 
 Give Jockey three neighbors and he earns three stars. Make one of them Ref and he earns six. Find the best combination of six Deses before everyone fills their team.
 
 <br clear="right">
 
-## Current game · v37
+## Current game · v38
 
 Tap a card and an open spot or drag it onto your team. Hold a card to read it on a phone, or hover with a mouse. When asked to choose a rival, tap anywhere on their team. When asked to pick a Des, tap a highlighted card.
 
 The table shows the current decision, with table talk as the bots play. Open **History** to catch up. The top-right menu keeps rules, sound and viewing options within reach.
 
-The first deal opens four illustrated cards covering the goal, placement, abilities and Final Optimization. Swipe or tap Next. Choose **How to play** to replay them. During a choice, look for the ability portrait and the instruction next to **Your turn** or **Your move**.
+Pick **Play vs AI** or **Play vs friends**. The first deal opens four illustrated cards covering the goal, placement, abilities and Final Optimization. Swipe or tap Next. Choose **How to play** to replay them. During a choice, look for the ability portrait and the instruction next to **Your turn** or **Your move**.
+
+**Rally** keeps both players in one window. Pick a throw in secret. The first to win two points gets to steal a Des if there’s an eligible target.
 
 **Everyone gets one safe turn.** Play a Des as usual. Skip attacks and Spreadsheet’s Audit throughout round one, even on a FastPass. DJ can rearrange your team. Attacks start in round two. Existing saves and tables already in play finish with their original rules. New games and rematches use this rule.
 
@@ -42,7 +44,7 @@ Lost your connection? Reopen the invite in the same browser on the same device. 
 
 [Swipe through the cards](https://alexqmcdonnell.github.io/des-game/swipe.html?v=32.3) · [Two-column mobile grid](https://alexqmcdonnell.github.io/des-game/swipe.html?v=32.3#grid) · [16 fronts PDF](design/lineup/review-16.pdf)
 
-[**Open the complete set**](https://alexqmcdonnell.github.io/des-game/review.html?ui=37) · [Flip the guide](https://alexqmcdonnell.github.io/des-game/guide.html?ui=37) · [Playtest report and puzzles](https://alexqmcdonnell.github.io/des-game/report.html?ui=32.1) · [Two-page report](design/lineup/playtest-report.pdf) · [Offline ZIP](https://github.com/alexqmcdonnell/des-game/archive/refs/tags/family-kit-v32.4.zip)
+[**Open the complete set**](https://alexqmcdonnell.github.io/des-game/review.html?ui=38) · [Flip the guide](https://alexqmcdonnell.github.io/des-game/guide.html?ui=38) · [Playtest report and puzzles](https://alexqmcdonnell.github.io/des-game/report.html?ui=32.1) · [Two-page report](design/lineup/playtest-report.pdf) · [Offline ZIP](https://github.com/alexqmcdonnell/des-game/archive/refs/tags/family-kit-v32.4.zip)
 
 Watch each rival’s cards fan out on their turn. Count the backs before they fold to plan a Spreadsheet steal.
 

@@ -1,7 +1,7 @@
-import {teach} from './teach.mjs?v=37.1'
+import {teach} from './teach.mjs?v=38'
 export const guides = {
   lineup: ['Des of All Trades', 6, 'Build the ultimate team of Deses. Highest score wins.',
-    ['Deal 3, then draw 1', 'Draw 1 at the start of your turn. Skip this draw only with a full team and 2+ cards in hand. Play one Des and use his power. Keep extras.'],
+    ['Deal 3 cards to each hand', 'Draw 1 at the start of your turn. Skip this draw only with a full team and 2+ cards in hand. Play one Des and use his power. Keep extras.'],
     ['Build two rows of three', 'Fill an empty spot or add one Chef to a stack. Once full, you can also replace or pass. Gifts and moves never trigger play powers.'],
     ['Final swap', 'When a turn ends with every team full, swap two teammates, replace one from hand or keep your team. Only scoring abilities count.']],
 }
@@ -25,12 +25,12 @@ export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound
     How to play
    </button>
   </div>
-  ${players?`<fieldset class="tableSize"><legend>Players <small>you + bots</small></legend><div>${seats.map(n=>'<label><input type="radio" name="size" value="'+n+'" '+(n===players?'checked':'')+'><span>'+n+'</span></label>').join('')}</div></fieldset>`:''}
+  ${players?`<fieldset class="tableSize"><legend>Players <small>you + AI</small></legend><div>${seats.map(n=>'<label><input type="radio" name="size" value="'+n+'" '+(n===players?'checked':'')+'><span>'+n+'</span></label>').join('')}</div></fieldset>`:''}
   ${players?`<label class="mixRivals"><input type="checkbox" name="mixed" role="switch" ${mixed?'checked':''}> Mix rival strategies</label>`:''}
   ${resumeRound?`<button class="resumeTable" autofocus>Resume round ${resumeRound}<small>${players} players · Saved on this device</small></button>`:''}
   ${together?'<div class="playModes">':''}
-  <button class="qsStart" ${resumeRound?'':'autofocus'}>${resumeRound?'New deal':together?'Play solo':players?'Deal me in':'Back to the table'} <span aria-hidden="true">→</span></button>
-  ${together?'<a href="online.html" class="withFriends"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 20v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1M16 5a3.4 3.4 0 0 1 0 6.6M18 14q4 1 4 6"/></svg>Play with friends</a></div>':''}
+  <button class="qsStart" ${resumeRound?'':'autofocus'}>${players?'Play vs AI':'Back to the table'} <span aria-hidden="true">→</span></button>
+  ${together?'<a href="online.html" class="withFriends"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 20v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1M16 5a3.4 3.4 0 0 1 0 6.6M18 14q4 1 4 6"/></svg>Play vs friends</a></div>':''}
   <nav aria-label="Explore the game"><a href="cards.html" target="_blank" rel="noopener">Cards</a><a href="boxes.html" target="_blank" rel="noopener">3D boxes</a><a href="guide.html" target="_blank" rel="noopener">Family guide</a></nav>
  </section>`
  if(window.artURL)dlg.querySelector('nav').remove()

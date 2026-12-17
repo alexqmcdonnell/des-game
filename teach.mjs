@@ -15,12 +15,13 @@ function team(ids=[]){
   '<div class="tourSlot">'+(ids[i]==null?'':card(ids[i],i))+'</div>').join('')+'</div>'
 }
 const scenes=[
- ['Build the best team','Arrange six Deses to score the most ★ points.',hand],
+ ['Build the best team','Arrange six Des cards to score the most ★ points.',
+  ()=>team([4,8,6,13,1,2])],
  ['Fill six spots','Start with 3 cards in your hand and an empty team. Each turn, draw 1 card, then play 1 Des.',
   ()=>`<div class="tourSetup"><div>${hand()}<span>Your hand</span></div><div>${team()}<span>Your team</span></div></div>`],
- ['Every Des has a power','Learn as you play. Next to Ref, Pickle scores double. Attacks start in round 2.',
+ ['Every Des has a power','Ref doubles Pickle’s points when they share an edge. Attacks start in round 2.',
   ()=>'<div class="tourDuo">'+card(4,0)+card(8,1)+'<span class="tourBoost">3 ★ → 6 ★</span></div>'],
- ['Final Optimization','Once every team has six, swap two Deses, replace one from your hand or pass. Then score!',
+ ['Final Optimization','When all teams are full, swap two teammates, replace one from your hand or pass. Then score!',
   ()=>team([4,1,6,13,8,2])]
 ]
 export function teach({firstOnly=false}={}){

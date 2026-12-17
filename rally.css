@@ -1,0 +1,63 @@
+body dialog.rallyChoice[open]{
+ width:min(440px,94vw);margin:auto;max-height:96dvh;box-sizing:border-box;
+ background:#0e2139;color:#fffaf0;border:1px solid #70849c75;border-radius:22px;padding:0;
+ box-shadow:0 18px 72px #020d1c99;text-align:center;font:600 14px/1.25 system-ui;
+}
+.rallyChoice::backdrop{background:#051426b8;backdrop-filter:blur(7px)}
+.rallyChoice .rallyHeading{display:flex;align-items:center;gap:12px;text-align:left;padding:16px 14px 12px 20px}
+.rallyChoice .rallyHeading img{width:36px;aspect-ratio:5/7;border-radius:5px;transform:rotate(-6deg)}
+.rallyChoice #rallyTitle{font:400 24px/1 Bungee,sans-serif;display:block}
+.rallyChoice #rallyGoal{color:#c7d7eb;font-size:13px}
+.rallyChoice .rallyClose{margin-left:auto;align-self:flex-start;padding:0;background:none;box-shadow:none;color:#dceafd;font:500 26px/1 system-ui;min-width:40px;height:40px;border:0}
+.rallyChoice .duelRow{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:2px;padding:12px 10px 18px;border-top:1px solid #fff2}
+.rallyChoice .duelSide{display:grid;justify-items:center;gap:7px;min-width:0}
+.rallyChoice .duelSide b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rallyChoice .winDots{display:flex;gap:5px}
+.rallyChoice .winDots i{background:transparent;width:9px;height:9px;border-radius:50%;border:1px solid #a8c0de;box-sizing:border-box}
+.rallyChoice .winDots .won{background:#fffaf1;border-color:#fffaf1}
+.rallyChoice .duelRow strong{font:400 clamp(22px,7vw,32px)/1 Bungee,sans-serif}
+.rallyChoice .duelSign{width:clamp(60px,20vw,86px);aspect-ratio:1;display:grid;place-items:center;border-radius:50%;color:#aec5df;background:#ffffff10;font:700 30px/1 Bitter,serif}
+.rallyChoice .duelSign svg{width:54%;height:54%;color:#fffaf1}
+.rallyChoice .tookPoint .duelSign{background:#fffaf1;box-shadow:0 0 0 4px #fff2}
+.rallyChoice .tookPoint .duelSign svg{color:#102139}
+.rallyChoice .duelName{font-size:13px;color:#c7d7eb}
+.rallyChoice .rallyPoints{display:grid;justify-content:center;text-align:center;place-content:center;gap:4px;min-height:74px;padding:0 5px;background:#fffaf1;color:#11273f}
+.rallyChoice .rallyPoints b{font:750 clamp(16px,5vw,21px)/1.2 Bitter,serif}
+.rallyChoice .rallyPoints small{font:500 clamp(12px,3.4vw,14px)/1.25 system-ui;color:#425970}
+.rallyChoice .rallyThrows{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:0 12px 15px;background:#fffaf1}
+.rallyChoice .rallyThrows button{display:grid;justify-items:center;justify-content:center;gap:5px;align-content:center;color:#132943;background:white;border:1px solid #bdcbd8;border-bottom:3px solid #b4c3cf;box-shadow:none;border-radius:12px;min-width:0;padding:13px 0}
+.rallyChoice .rallyThrows svg{width:34px;height:34px}
+.rallyChoice .rallyThrows b{font:700 clamp(14px,4vw,17px)/1 Bitter,serif}
+.rallyChoice .rallyThrows small{font:500 clamp(10px,2.9vw,12px)/1.2 system-ui}
+.rallyChoice .rallyThrows button:disabled{opacity:.54;cursor:default}
+.rallyChoice .rallyThrows button[aria-pressed=true]{background:#132943;color:#fff;opacity:1;border-color:#132943}
+.rallyChoice .rallyThrows button:enabled:is(:hover,:focus-visible){background:#e4eef9;border-color:#6487aa}
+.rallyChoice .rallyStep:not(:empty){background:#fffaf1;padding:0 10px 12px}
+.rallyChoice .botMoves{display:flex;justify-content:center;gap:8px}
+.rallyChoice .botMoves button{font-size:14px;min-height:38px}
+@media(max-height:510px){
+ .rallyChoice .rallyHeading{padding:5px 12px;gap:7px}
+ .rallyChoice .rallyHeading img{width:26px}
+ .rallyChoice #rallyTitle{font-size:18px}
+ .rallyChoice .duelRow{padding:8px 14px}
+ .rallyChoice .duelSide{gap:4px}
+ .rallyChoice .duelSign{width:52px;font-size:24px}
+ .rallyChoice .rallyPoints{min-height:54px;gap:2px}
+ .rallyChoice .rallyPoints b{font-size:17px}
+ .rallyChoice .rallyThrows{padding-bottom:8px}
+ .rallyChoice .rallyThrows button{padding:6px 0;gap:3px}
+ .rallyChoice .rallyThrows svg{width:24px;height:24px}
+ .rallyChoice .rallyThrows small{display:none}
+}
+@media(max-height:370px){
+ .rallyChoice .duelSide{grid-template-columns:auto auto;align-items:center}
+ .rallyChoice .duelSign{width:40px}
+ .rallyChoice .duelSide b,.rallyChoice .duelName{font-size:12px}
+ .rallyChoice .rallyPoints{min-height:46px}
+ .rallyChoice .rallyStep:not(:empty){padding-bottom:4px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .rallyChoice[data-stage=result] .tookPoint .winDots .won:last-of-type,
+ .rallyChoice[data-stage=result] .tookPoint .winDots .won:has(+i:not(.won)){animation:rallyGain .38s .18s ease-out both}
+ @keyframes rallyGain{0%{transform:scale(.5)}50%{transform:scale(1.65)}100%{transform:scale(1)}}
+}

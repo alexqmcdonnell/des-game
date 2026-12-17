@@ -5,16 +5,6 @@ body .iceShot .icePiece{position:absolute;inset:0 auto auto 0;aspect-ratio:5/7;f
 body .iceShot .icePiece:first-of-type{box-shadow:0 0 0 2px #fff,0 0 14px 5px #ffb388a3;border-radius:6%}
 body .iceShot>i{position:absolute;height:3px;width:24px;opacity:0;background:linear-gradient(90deg,#fbfffc,#86ecff);transform-origin:left;border-radius:50%;box-shadow:0 0 5px #fff}
 body .iceShot>button{position:absolute;z-index:1;bottom:max(15px,env(safe-area-inset-bottom));max-width:93%;border:1px solid #fff4;background:#0b1a2ff7;color:#fffaf1;box-shadow:0 8px 32px #030e2266;border-radius:12px;padding:12px 18px;font:700 16px/1.3 Bitter,serif}
-body dialog.pointShow[open]{margin:auto;width:min(420px,93vw);border:1px solid #ffffff30;border-radius:22px;background:#0d2037;color:#fffaf1;text-align:center;padding:26px 16px;box-shadow:0 20px 85px #061224aa;cursor:pointer}
-body .pointShow::backdrop{background:#071323a6;backdrop-filter:blur(6px)}
-.pointShow .duelRow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;font:600 15px/1.2 system-ui}
-.pointShow .duelRow b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pointShow .duelRow strong{font:400 27px/1 Bungee,sans-serif}
-.pointShow .duelRow i{display:grid;place-items:center;width:min(21vw,92px);aspect-ratio:1;margin:12px auto;border-radius:50%;background:#fff1}
-.pointShow .duelRow svg{width:56%;height:56%}
-.pointShow .tookPoint i{background:#fffbf3;color:#0b1c30;box-shadow:0 0 0 4px #fff2}
-.pointShow .duelReason{color:#c0cddd;font:500 14px/1.4 system-ui;margin:24px 0 4px}
-.pointShow>strong{font:700 22px/1.25 Bitter,serif}
 
 /* One quiet tabletop. Ivory marks your play space. The thin rail ties
    the opponents' seats and the feed together without colour coding turns. */
@@ -90,8 +80,6 @@ body:has(#board.lineup):not(.atLobby) header :is(button,.nav):hover{background:#
 #board.lineup .feed .feedMark::before{background:#ffffff30}
 #board.lineup .throwLocked{display:grid;gap:6px;text-align:inherit;font:700 20px/1.18 Bitter,serif}
 #board.lineup .throwLocked span{font:500 14px/1.25 system-ui}
-#board.lineup .rallyThrows button[aria-pressed=true]{background:#15273b;color:#fffaf1;box-shadow:inset 0 0 0 1px white}
-#board.lineup .rallyThrows button[aria-pressed=true] *{color:inherit}
 @media(max-width:970px){
  #board.lineup .throwLocked{gap:1px;font-size:16px}
 }

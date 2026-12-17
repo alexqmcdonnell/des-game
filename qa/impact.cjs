@@ -41,16 +41,26 @@ async function run(b,shot,width){
    await hit('.seat button[data-choose-rival]')
    const rock='.rallyThrows [data-action="0"]'
    await p.waitForSelector(rock)
+   const dialog=await p.locator('dialog.rallyChoice').elementHandle()
+   const fixed=await dialog.boundingBox()
+   await dialog.evaluate(el=>{
+    el.interruptions=[]
+    new MutationObserver(rs=>el.interruptions.push(...rs.map(r=>r.attributeName))).observe(el,{attributes:true,attributeFilter:['open']})
+   })
    await proof('duel')
-   await hit(rock)
-   await p.waitForSelector('.pointShow')
-   assert.equal(await p.locator('.duelRow strong').textContent(),'1 – 0')
-   await p.waitForTimeout(380)
-   await proof('point')
-   await hit(rock)
-   await p.waitForSelector('.pointShow')
-   assert.equal(await p.locator('.duelRow strong').textContent(),'2 – 0')
-   await p.waitForSelector('.pointShow',{state:'detached'})
+   for(const n of [1,2]){
+    await hit(rock)
+    await p.waitForSelector('dialog.rallyChoice[data-stage=result]')
+    assert.equal(await p.locator('.duelRow strong').textContent(),n+' – 0')
+    assert.equal(await p.locator('.rallyThrows button:disabled').count(),3)
+    assert(await dialog.evaluate(el=>el.open&&el.isConnected&&!el.interruptions.length))
+    assert.deepEqual(await dialog.boundingBox(),fixed)
+    await p.waitForTimeout(430)
+    await proof(n===1?'point':'rallyWin')
+    if(n===1)await p.waitForSelector('.rallyChoice[data-stage=choose]')
+   }
+   await p.waitForSelector('.rallyChoice',{state:'detached'})
+   await p.waitForSelector('#board[data-phase=target] .rivals [data-pick]')
   }
   assert.deepEqual(errors,[])
   console.log('PASS',width,shot?'Skipper takeout':'Rally')

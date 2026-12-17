@@ -1,9 +1,10 @@
 import {showHistory} from './logbook.mjs?v=37'
 import {tableMenu} from './table-menu.mjs?v=37'
 import {prompt as actionPrompt,showPrompt} from './prompts.mjs?v=36'
-import {teach} from './teach.mjs?v=37.1'
+import {teach} from './teach.mjs?v=38'
 import {warmCards,warmDetail} from './warm.mjs?v=36'
-import {takeout,showPoint,guardPulse} from './impact.mjs?v=37'
+import {takeout,guardPulse} from './impact.mjs?v=38'
+import {rallyTable} from './rally.mjs?v=38'
 import {showReplay} from './match-replay.mjs?v=35'
 import {spectator} from './spectator.mjs?v=33'
 import {recap} from './recap.mjs?v=32'
@@ -14,7 +15,7 @@ import {icon} from './icons.mjs?v=32'
 import {browseCards} from './fan.mjs?v=37'
 import {showCount} from './count-show.mjs?v=35'
 import {scoringExample} from './learn.mjs?v=32'
-import {specialDecision} from './decisions.mjs?v=37'
+import {specialDecision} from './decisions.mjs?v=38'
 import {feedLine} from './feed.mjs?v=32'
 import {installReading} from './longpress.mjs?v=32'
 import {finalTable} from './final.mjs?v=35'
@@ -24,7 +25,7 @@ import {dreamFace,dreamArt,ruleHTML} from './dream-face.mjs?v=35'
 import {audioControls} from './sound.mjs?v=35'
 import {updateTurn} from './turn.mjs?v=32'
 import {guide} from './guide.mjs?v=35'
-import {intro} from './intro.mjs?v=37.1'
+import {intro} from './intro.mjs?v=38'
 import {reveal} from './reveal.mjs?v=35'
 import * as game from './lineup.mjs?v=35'
 const $=s=>document.querySelector(s),root=$('#board'),modal=$('#modal')
@@ -64,6 +65,7 @@ function launch(M){
  }
  const me=0, human=i=>i===me
  const who=i=>(roomNames||M.names)[i]
+ const duel=rallyTable(who,sound)
  const approach=i=>({rush:'Rush · Plays for points now',engine:'Engine · Builds for later',attack:'Attack · Disrupts other teams'}[g.styles?.[i]]||'')
  let mixed=new URLSearchParams(location.search).get('rivals')==='mixed'
  const requested=Number(new URLSearchParams(location.search).get('players'))
@@ -93,12 +95,6 @@ function launch(M){
    return
   }
   sent=true
-  if(p.type==='rps'){
-   const choice=$('.rallyThrows [data-action="'+idx+'"]')
-   choice?.setAttribute('aria-pressed','true')
-   const status=$('.rallyPoints small')
-   if(status)status.textContent='Sending throw…'
-  }
   root.setAttribute('aria-busy','true')
   room.move(selection?[selection.index,idx]:idx)
  }
@@ -132,6 +128,7 @@ function launch(M){
  }
  function start(){
   if(online)return room.room()
+  duel.close()
   clearTimeout(timer)
   modal.close()
   stopReveal()
@@ -249,6 +246,7 @@ function launch(M){
  }
  function submit(idx){
   if(showingIntro||cancelReveal||sent||!state.question||!Number.isInteger(idx)||idx<0||idx>=state.question.options.length)return
+  if(state.question.type==='rps')duel.lock(idx)
   sent=true;modal.close()
   advance(idx)
  }
@@ -304,7 +302,7 @@ function launch(M){
   if(point&&state&&!modal.open&&!showingIntro&&!document.hidden&&
     (point.i===me||point.point.opponent===me)&&!events.some(e=>e.card)){
    clearPeek()
-   cancelReveal=showPoint(point,who,sound,motion,v.pace,()=>{
+   cancelReveal=duel.reveal(point,motion,v.pace,()=>{
     if(ticket===epoch){apply(true);finish()}
    })
    return
@@ -799,6 +797,7 @@ function launch(M){
  function render(previous=state,events=[]){
   // The controls rerender between a hand tap and a placement. Keep the
   // same group of cards in reach when the hand is wider than the table.
+  duel.clearSteps()
   const focusId=document.activeElement.id
   const oldHand=$('.personal .hand')
   const scrollX=oldHand?.scrollLeft||0
@@ -809,7 +808,7 @@ function launch(M){
   const v=state,p=v.question,a=v.active,my=v.players[me],won=v.winners?.length
   const finale=v.phase==='finalSwap'
   const locked=!p&&q?.type==='rps'&&q.j===me
-  const watch=locked?'<div class="throwLocked"><b>Throw locked in</b><span>Waiting for '+esc(who(q.i))+'…</span></div>':!p&&!won&&q?spectator({online,type:q.type,i:q.i,j:q.j,c:q.c,wins:q.wins,target:q.target,turn:v.turn,
+  const watch=locked?'<div class="throwLocked"><button type="button" class="openRally">View Rally</button><span>Waiting for '+esc(who(q.i))+'…</span></div>':!p&&!won&&q?spectator({online,type:q.type,i:q.i,j:q.j,c:q.c,wins:q.wins,target:q.target,turn:v.turn,
    players,lastEvent:v.log.find(e=>!e.quote),lastThrow:v.log.find(e=>!e.quote&&e.msg.startsWith('threw '))},who):''
   const lastPlay=online?v.log.findIndex(e=>e.i===0&&(e.count===1||e.msg.startsWith('passed '))):-1
   const recent=p&&(p.type==='play'&&!p.extra||p.type==='finalSwap')?
@@ -952,11 +951,7 @@ function launch(M){
   {
    updateTurn(state)
    showPrompt(root,action)
-   const duel=root.querySelector('dialog.rallyChoice')
-   if(duel){
-    duel.showModal()
-    if(online)duel.addEventListener('close',()=>{if(duel.isConnected)$('#board .openRally')?.focus({preventScroll:true})})
-   }
+   duel.sync(q,v,!online&&speed==='Step'?root.querySelector('.botMoves'):null)
    focusChoice(v,focusId)
    // Make a reserve card identifiable without covering the illustration.
    if(p?.type==='finalSwap'||(!v.closing&&['play','place'].includes(p?.type))){
@@ -1093,7 +1088,7 @@ function launch(M){
   peek.style.top=Math.max(topPad,Math.min(innerHeight-w*1.4-(cell?78:8),rect.top+rect.height/2-w*.7))+'px'
  })
  document.addEventListener('keydown',e=>{
-  if(!state||sent||document.body.classList.contains('atLobby'))return
+  if(!state||sent||document.body.classList.contains('atLobby')||e.target.closest('.rallyChoice'))return
   if(!e.repeat&&!modal.open&&!showingIntro&&!cancelReveal&&!isDragging()&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&
       !e.target.closest('input,select,textarea,[contenteditable]')){
    if(/^[1-9]$/.test(e.key)&&['play','place','tradeOut','gift'].includes(state.question?.type)){
@@ -1116,7 +1111,7 @@ function launch(M){
   speed='Normal'
   $('#reset').textContent='Table'
   const endpoint=location.origin+'/api/table'
-  import('./online/lobby.mjs?v=37.1').then(({connect})=>{
+  import('./online/lobby.mjs?v=38').then(({connect})=>{
    room=connect({endpoint,onState:roomState})
   }).catch(()=>{root.textContent='Could not load the table. Refresh to try again.'})
  }else start()

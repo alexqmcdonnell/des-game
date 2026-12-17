@@ -59,7 +59,7 @@ async function test(browser,scenario){
  }
  const ready=async()=>page.waitForFunction(()=>{
   const d=document.querySelector('#board')
-  return d?.dataset.phase&&d.dataset.phase!=='waiting'&&!document.querySelector('.quickStart,.spotlight,.pointShow[open]')
+  return d?.dataset.phase&&d.dataset.phase!=='waiting'&&!document.querySelector('.quickStart,.spotlight,.rallyChoice[data-stage=result]')
  },null,{timeout:{Fast:90000,Normal:240000,Learn:420000}[pace]})
  try{
   const url=new URL(base)

@@ -1,7 +1,7 @@
 // Room URLs contain an invitation only. The random key proving ownership
 // of a seat stays in the player's browser and goes only to the table API.
 import {renderSVG} from '../invite-qr.mjs'
-import {teach} from '../teach.mjs?v=37.1'
+import {teach} from '../teach.mjs?v=38'
 
 const $=selector=>document.querySelector(selector)
 const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
@@ -107,7 +107,7 @@ export function connect({endpoint,onState}){
  function form(code='',note=''){
   const last=get(lastKey)
   const resume=valid(last)&&get(seatKey(last))&&last!==code
-  shell(`<h2 id="roomHeading">Play with friends</h2>
+  shell(`<h2 id="roomHeading">Play vs friends</h2>
    <p class="roomIntro"></p>
    <form id="roomForm">
     <div class="roomTabs" role="group" aria-label="Table options">
@@ -129,7 +129,7 @@ export function connect({endpoint,onState}){
      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>
      How to play
     </button>
-    <a class="roomFoot" href="index.html">Solo play</a>
+    <a class="roomFoot" href="index.html">Play vs AI</a>
    </div>`)
   const name=$('#roomName'),input=$('#roomCode'),submit=$('#roomSubmit')
   const create=$('#roomCreateTab'),join=$('#roomJoinTab')
@@ -419,7 +419,7 @@ export function connect({endpoint,onState}){
  const token=valid(code)&&get(seatKey(code))
  if(token){
   auth={code,token}
-  shell('<h2 id="roomHeading">Returning to your table</h2><p id="roomNote" role="status">Checking your seat…</p><a class="roomFoot" href="index.html">Back to solo play</a>')
+  shell('<h2 id="roomHeading">Returning to your table</h2><p id="roomNote" role="status">Checking your seat…</p><a class="roomFoot" href="index.html">Play vs AI</a>')
   send('poll')
  }else form(code,code&&!valid(code)?'Check the code in your invite.':'')
  return {move(index){if(data?.status==='playing')send('move',{index})},room}

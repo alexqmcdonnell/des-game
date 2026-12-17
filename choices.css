@@ -6,7 +6,7 @@
  --lift-choice:0 2px 0 #0a1a2f18,0 4px 8px #0a1a2f08;
 }
 .lineup .options.turnFocus {background:none;padding-inline:0}
-.lineup .options :is(.rallyChoice,.auditChoice,.defendChoice,.tradeChoice,.rivalChoice) {
+.lineup .options :is(.auditChoice,.defendChoice,.tradeChoice,.rivalChoice) {
  --move-ink:var(--ink-choice);
  --move-mute:#486075;
  --move-accent:#204765;
@@ -54,22 +54,13 @@
 .options .rivalChoice>div {align-items:stretch}
 .lineup .options .rivalChoice button {flex:1 1 auto;min-width:90px;max-width:175px}
 .lineup .options .rivalChoice i {flex:none}
-.options .rivalChoice b span,.options .rallyPoints b {overflow-wrap:anywhere}
+.options .rivalChoice b span {overflow-wrap:anywhere}
 .options .rivalChoice b span {min-width:0}
 .lineup .options .rivalChoice button:hover {background:color-mix(in srgb,var(--accent) 6%,white);box-shadow:0 2px 0 var(--accent);border-color:var(--accent)}
 .lineup .options .defendChoice button {background:#fff8f1;border-color:#e2beac}
 .lineup .options .defendChoice button:hover {background:#ffede2;border-color:#bf704b;box-shadow:0 2px 0 #bf704b}
 .lineup .options .defendChoice button b {color:#8b391e}
 .lineup .options .defendChoice>div {justify-content:end}
-.options .rallyPoints {background:#0a1a2f;color:#fffaf1;border-radius:10px}
-.lineup .options .rallyPoints small {color:#d7e6ef}
-.options .rallyPoints>span {min-width:0}
-.options .winDots {flex:none}
-.options .winDots i {background:transparent;border:1.5px solid #8da4b7}
-.options .winDots .won {background:#72e0cf;border-color:#72e0cf}
-.options .rallyPoints>span:last-child .won {background:#ffb388;border-color:#ffb388}
-.lineup .options .rallyThrows svg {color:var(--ink-choice)}
-.lineup .options .rallyThrows b {font-family:Bitter,serif}
 .options .auditProgress b {display:flex;align-items:center;gap:8px}
 .options .auditProgress span {display:flex;gap:3px}
 .options .auditProgress i {width:9px;height:6px;background:#dde5eb;border-radius:3px}
@@ -92,62 +83,12 @@
  .lineup .options #guessForm.auditChoice .action {font-size:14px;padding-inline:12px}
 }
 
-/* A real modal keeps keyboard and pointer play on the three throws only. */
-.options .openRally:has(+dialog[open]) {display:none}
-.lineup .options dialog.rallyChoice {
- width:min(440px,95vw);
- max-height:96dvh;
- background:#fffaf1;
- padding:clamp(12px,4vw,22px);
- border-radius:20px;
- box-shadow:0 20px 90px #020d1c66;
-}
-.lineup .options dialog.rallyChoice::backdrop,
 #modal:has(.cardFan,.transferCards)::backdrop {
  background:#05172ac7;
  backdrop-filter:blur(6px);
 }
-.lineup .options .rallyChoice .rallyClose {
- position:absolute;top:4px;right:4px;width:44px;padding:0;font-size:24px;
- border:0;box-shadow:none;background:transparent;color:#29475f;
-}
-.lineup .options .rallyChoice .rallyClose:hover {background:#0a1a2f0b;color:#0a1a2f}
-.rallyBanner {display:flex;gap:15px;align-items:center;text-align:left;justify-content:center;padding:0 26px 14px 2px}
-.lineup .options .rallyBanner b {display:block;font:400 28px/1.2 Bungee,system-ui}
-.lineup .options .rallyBanner .movePortrait {width:51px;height:71px}
-.lineup .options .rallyBanner span {font:700 14px/1.2 Bitter,serif}
-.options dialog .rallyPoints {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.65fr) minmax(0,1fr);padding:10px;gap:5px;min-height:66px;margin-bottom:13px;overflow-wrap:anywhere}
-.options dialog .rallyPoints>span {flex-direction:column;gap:5px;max-width:none}
-.options dialog .rallyPoints>span:last-child {flex-direction:column}
-.lineup .options .rallyPoints b {font-size:14px;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.lineup .options dialog .rallyPoints small {font:600 13px/1.25 system-ui}
-.options dialog .rallyThrows {gap:8px}
-.lineup .options dialog .rallyThrows button {flex-direction:column;gap:7px;padding:15px 0 12px;text-align:center}
-.lineup .options dialog .rallyThrows svg {width:38px;height:38px;stroke-width:1.65}
-.lineup .options dialog .rallyThrows b {font-size:16px}
-.lineup .options dialog .rallyThrows small {margin-top:2px}
-.lineup .options dialog .rallyThrows button:hover {background:#ddf8f3}
-@media(max-width:360px) {
- .lineup .options dialog .rallyThrows b {font-size:14px}
- .lineup .options dialog .rallyThrows small {font-size:11px}
- .options dialog .rallyThrows {gap:5px}
-}
-@media(max-height:400px) {
- .lineup .options dialog.rallyChoice {padding:12px}
- .lineup .options .rallyBanner .movePortrait {width:35px;height:49px}
- .rallyBanner {padding-bottom:10px}
- .lineup .options dialog .rallyThrows button {padding:8px 0}
-}
 @media(prefers-reduced-motion:no-preference){
  .lineup .options button {transition:transform .14s,box-shadow .14s,background .14s}
- .rallyChoice[open] .rallyThrows svg {animation:rallyLift .29s cubic-bezier(.15,.84,.3,1.4) both}
- .rallyChoice[open] .rallyThrows button:nth-child(2) svg {animation-delay:55ms}
- .rallyChoice[open] .rallyThrows button:nth-child(3) svg {animation-delay:105ms}
- .rallyChoice[open] .won {animation:rallyPop .22s ease-out}
- .rallyChoice[open] .rallyThrows button:hover {transform:translateY(-3px)}
- .rallyChoice[open] .rallyThrows button:active {transform:scale(.96)}
- @keyframes rallyLift {from {transform:translateY(9px) rotate(-12deg) scale(.68);opacity:0}}
- @keyframes rallyPop {from {transform:scale(1.7)}}
 }
 
 /* The middle card is the only one taken. Keep its full name on a

@@ -15,10 +15,17 @@ const base=process.argv[2]||'http://127.0.0.1:4180/'
     await route.abort().catch(()=>{})
    })
    await p.goto(base,{waitUntil:'domcontentloaded'})
+   assert.match(await p.locator('.qsStart').innerText(),/Play vs AI/i)
+   assert.match(await p.locator('.withFriends').innerText(),/Play vs friends/i)
    await p.locator('.qsStart').tap()
    for(let i=1;i<=4;i++){
     const tour=p.locator('.desTour[data-step="'+i+'"]')
     await tour.waitFor({timeout:3000})
+    if(i===1||i===4)assert.equal(await tour.locator('.tourSlot .tourCard').count(),6)
+    if(i===2){
+     assert.equal(await tour.locator('.tourFan .tourCard').count(),3)
+     assert.equal(await tour.locator('.tourSlot:empty').count(),6)
+    }
     const ok=await tour.evaluate(el=>{
      const b=el.querySelector('.tourNext').getBoundingClientRect()
      return b.bottom<=innerHeight&&b.top>=0&&el.scrollWidth<=el.clientWidth+1&&el.scrollHeight<=el.clientHeight+1
@@ -38,6 +45,12 @@ const base=process.argv[2]||'http://127.0.0.1:4180/'
    await p.locator('.tourSkip').tap()
    await p.locator('.qsStart').tap()
    await p.waitForSelector('.cue',{timeout:4500})
+   await p.goto(base,{waitUntil:'domcontentloaded'})
+   await p.locator('.withFriends').tap()
+   await p.waitForSelector('#roomForm')
+   assert.equal(await p.locator('#roomHeading').textContent(),'Play vs friends')
+   await p.getByRole('link',{name:'Play vs AI'}).tap()
+   await p.waitForSelector('.qsStart')
    assert.deepEqual(errors,[])
    await p.close()
    console.log('PASS',width,height)

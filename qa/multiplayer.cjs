@@ -103,7 +103,8 @@ async function sync(clients,rev,errors){
   const expected=v.players.map(player=>player.slots.map(card=>card?.height?13:card?.id??null))
   await p.waitForFunction(({phase,expected})=>{
    const b=document.querySelector('#board')
-   if(b?.dataset.phase!==phase||document.querySelector('.spotlight,.pointShow,.quickStart'))return false
+   if(b?.dataset.phase!==phase||document.querySelector('.spotlight,dialog.rallyChoice[data-stage="result"],.quickStart'))return false
+   if(phase==='rps'&&document.querySelectorAll('dialog.rallyChoice[open] .rallyThrows button:enabled').length!==3)return false
    return expected.every((row,i)=>{
     const grid=b.querySelector('.formation[data-owner="'+i+'"]')
     return grid&&row.every((id,k)=>{

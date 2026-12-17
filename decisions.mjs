@@ -11,41 +11,8 @@ const symbols = {
 }
 const glyph = key => '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"><path d="'+symbols[key]+'"/></svg>'
 export function throwGlyph(name){return glyph(name)}
-const beats = {Rock:'scissors',Paper:'rock',Scissors:'paper'}
 const escapeText = s => String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const portrait = id => '<img class="movePortrait" alt="" draggable="false" src="'+dreamArt(id)+'">'
-
-// Only the last public throw is visible. Never inspect pending bot actions.
-function lastPoint(p,state,opponent){
-  const event=state?.log?.find(e=>!e.quote)
-  // Older checkpoints have only the human-readable result.
-  const throws=event?.point?.throws.map(k=>p.options[k].throw) ??
-    event?.msg?.match(/^threw (Rock|Paper|Scissors) against .+ (Rock|Paper|Scissors)\./)?.slice(1)
-  if(!throws)return 'Choose in secret'
-  const [mine,theirs]=event.i===p.i?throws:[throws[1],throws[0]]
-  if(mine===theirs)return 'Both chose '+mine+' · Tie'
-  const won=beats[mine]===theirs.toLowerCase()
-  return (won?'You':opponent)+' won · '+(won?mine:theirs)+' beats '+(won?theirs:mine).toLowerCase()
-}
-
-function rally(p,who,state){
-  const points=(name,n)=>'<span><b>'+name+'</b><span class="winDots" role="img" aria-label="'+n+' of 2 wins">'+
-    [0,1].map(k=>'<i class="'+(k<n?'won':'')+'"></i>').join('')+'</span></span>'
-  const opponent=escapeText(who(p.j))
-  const goal=state?.players[p.j].slots.every(c=>!c)?'Win twice to keep your team safe.':
-    state?.players[p.i].slots.every(c=>!c)?'Win twice to steal a Des. You have none to lose.':
-    'Win twice to steal a Des.'
-  return `<button type="button" class="openRally">Choose a throw</button>
-  <dialog class="rallyChoice" aria-labelledby="rallyTitle" aria-describedby="rallyGoal">
-    <div class="rallyBanner">${portrait(8)}<div><b id="rallyTitle">Rally</b>
-    <span id="rallyGoal">${goal}</span></div></div>
-    <div class="rallyPoints">${points('You',p.wins[0])}<small role="status">${lastPoint(p,state,opponent)}</small>${points(opponent,p.wins[1])}</div>
-    <div class="rallyThrows" role="group" aria-label="Choose your throw">${p.options.map((o,k)=>
-      `<button type="button" data-action="${k}">${glyph(o.throw)}<span><b>${o.throw}</b><small>Beats ${beats[o.throw]}</small></span></button>`).join('')}
-    </div>
-    <form method="dialog"><button class="rallyClose" aria-label="Return to the table without throwing">×</button></form>
-  </dialog>`
-}
 
 function audit(p,who,state){
   const target=escapeText(who(p.target))
@@ -112,11 +79,6 @@ function trade(p){
 // Forms are replaced after each guess. Read bounds from the current field,
 // including the six-card trial. Typed values retain native validation.
 if(typeof document!=='undefined'){
-  // Escape returns to the board to inspect teams or the room.
-  document.addEventListener('click',e=>{
-    const reopen=e.target.closest('.openRally')
-    if(reopen)reopen.nextElementSibling.showModal()
-  })
   function bounds(input){
     const buttons=input.parentElement.querySelectorAll('button[data-adjust]')
     buttons[0].disabled=input.valueAsNumber<=+input.min
@@ -136,7 +98,7 @@ if(typeof document!=='undefined'){
 }
 
 export function specialDecision(p,who,state){
-  if(p?.type==='rps')return rally(p,who,state)
+  if(p?.type==='rps')return '<button type="button" class="openRally">Choose a throw</button>'
   if(p?.type==='guess')return audit(p,who,state)
   if(p?.type==='block'&&state)return defend(p,who,state)
   if(p?.type==='tradeOut'||(p?.type==='target'&&p.trade))return trade(p)
