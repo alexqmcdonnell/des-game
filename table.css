@@ -119,3 +119,4 @@ dialog p{font-size:15px;color:#425953;line-height:1.55}
  .cue{min-height:30px}.handarea{padding-bottom:5px}
 }
 @media(max-width:680px){.profile{position:relative;display:block}.profile h3{padding-right:30px}.profile .detail{margin-top:5px}.score,.total{position:absolute;right:0;top:0;letter-spacing:-.02em;font-size:12px}.detail{line-height:1.25}.headline strong{font-size:12px}}
+@media(max-width:440px){nav{gap:0}nav button,.nav{padding:6px 7px;font-size:12px}#reset{margin-left:2px}}

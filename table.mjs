@@ -1,5 +1,5 @@
-import {guide} from './guide.mjs'
-import {intro} from './intro.mjs'
+import {guide} from './guide.mjs?v=11'
+import {intro} from './intro.mjs?v=11'
 import {reveal} from './reveal.mjs'
 import {cards} from './roles.mjs'
 import {create,play,trios,seats,names} from './seven-engine.mjs'
@@ -285,6 +285,7 @@ document.addEventListener('click',e=>{
   }).join(''))
  }
 })
+$('#welcome').onclick=()=>{clearTimeout(turnTimer);intro('sevens',schedule)}
 $('#rules').onclick=()=>show('How to play',guide('sevens',`<div class="rules">
 <p><b>Win by banking all three trios.</b> Each uses exactly three Deses. Make 1 + 2 + 4, 1 + 3 + 3 and 2 + 2 + 3 once each, in any order. Repeated Deses count.</p>
 <p><b>1. Start with three.</b> Play a numbered Des from your hand. He joins your live team and uses his power. No legal target? Draw one instead.</p>

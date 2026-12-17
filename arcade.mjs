@@ -1,5 +1,5 @@
-import {guide} from './guide.mjs'
-import {intro} from './intro.mjs'
+import {guide} from './guide.mjs?v=11'
+import {intro} from './intro.mjs?v=11'
 import {reveal} from './reveal.mjs'
 const catalog={
  lineup:['Des Dream Team','Party House · UFO 50',10,'Build a deck, link six teammates and steal a key player from a rival.','#08695e'],
@@ -253,6 +253,12 @@ function launch(M){
  }
  function historyLog(){open('Play log',state.log.map(logLine).join('')||'No plays yet.')}
  $('#history').onclick=historyLog
+ $('#welcome').onclick=()=>{
+  if(showingIntro||cancelReveal)return
+  clearTimeout(timer)
+  showingIntro=true
+  intro(key,()=>{showingIntro=false;schedule()})
+ }
  $('#rules').onclick=()=>open(meta.title,guide(key,'<div class="rules"><b>'+esc(meta.goal)+'</b>'+meta.rules.map(t=>'<p>'+esc(t)+'</p>').join('')+'</div><details><summary>Card guide</summary>'+stack(meta.guide,'gallery')+'</details>'))
  $('#reset').onclick=()=>{
   open('Deal again?','<p>Start a fresh game at this table.</p><button id="deal" class="gold">New game</button>')
