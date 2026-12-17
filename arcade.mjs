@@ -1,0 +1,1009 @@
+import {showReplay} from './match-replay.mjs?v=32.2'
+import {spectator} from './spectator.mjs?v=33'
+import {recap} from './recap.mjs?v=32'
+import {openRival} from './rival.mjs?v=32.2'
+import {setupNavigation} from './navigation.mjs?v=32'
+import {newGame,resumeGame,clearGame} from './checkpoint.mjs?v=32.2'
+import {icon} from './icons.mjs?v=32'
+import {browseCards} from './fan.mjs?v=32'
+import {showCount} from './count-show.mjs?v=32.2'
+import {scoringExample} from './learn.mjs?v=32'
+import {specialDecision} from './decisions.mjs?v=32.2'
+import {feedLine} from './feed.mjs?v=32'
+import {installReading} from './longpress.mjs?v=32'
+import {finalTable} from './final.mjs?v=32.2'
+import {drawGroups,renderFans,animateTable,dealOpening,fanHand,slideSwap,handPositions} from './table-motion.mjs?v=32.4'
+import {installDrag} from './drag.mjs?v=32'
+import {dreamFace,dreamArt,ruleHTML} from './dream-face.mjs?v=32'
+import {audioControls} from './sound.mjs?v=32'
+import {updateTurn} from './turn.mjs?v=32'
+import {guide} from './guide.mjs?v=32.2'
+import {intro} from './intro.mjs?v=33'
+import {reveal} from './reveal.mjs?v=32'
+import * as game from './lineup.mjs?v=33'
+const $=s=>document.querySelector(s),root=$('#board'),modal=$('#modal')
+const key='lineup'
+// Keep seat keys on one origin even if the invite starts on GitHub Pages.
+const tables='https://des-of-all-trades-tables.hyperagent-b-3028.chatgpt.site/'
+const redirect=document.documentElement.hasAttribute('data-online')&&location.hostname==='alexqmcdonnell.github.io'
+if(redirect)location.replace(tables+location.hash)
+if(location.protocol.startsWith('http')){
+ const route=new URL(location.href)
+ if(route.searchParams.has('game')){route.searchParams.delete('game');history.replaceState(null,'',route)}
+}
+if(!redirect)launch(game)
+function launch(M){
+ const {meta}=M
+ const focusChoice=setupNavigation(root)
+ const online=document.documentElement.hasAttribute('data-online')
+ let room,roomNames,dealNumber,selection,queued,myName
+ const six=!online&&new URLSearchParams(location.search).get('limit')==='6'
+ const rules=six?meta.rules.map(line=>line.replace('Keep all extras.',
+  'If all teams are full, go straight to the final swap. Otherwise everyone with more than six cards chooses which extras to discard face up. Start with the active player and go clockwise. Discards do not use powers.')):meta.rules
+ let live=new URLSearchParams(location.search).get('scores')==='live'
+ const showScores=(v=state)=>live||!!v?.winners.length
+ const sound=audioControls($('nav'))
+ document.title=meta.title
+ $('nav').hidden=online
+ root.className='game lineup'
+ let g,session,q,pending,timer,state,dealt,speed='Normal',sent=false,refs=[],peek
+ let mix=null,swapFrom=null,finalHand=null,finalPair=null,showingIntro=false,cancelReveal,epoch=0
+ {
+  try{
+   const saved=localStorage.getItem('des.pace')
+   if(['Normal','Fast','Learn','Step'].includes(saved))speed=saved
+  }catch{}
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)clearTimeout(timer);else schedule()})
+ }
+ const me=0, human=i=>i===me
+ const who=i=>(roomNames||M.names)[i]
+ const approach=i=>({rush:'Rush · Plays for points now',engine:'Engine · Builds for later',attack:'Attack · Disrupts other teams'}[g.styles?.[i]]||'')
+ let mixed=new URLSearchParams(location.search).get('rivals')==='mixed'
+ const requested=Number(new URLSearchParams(location.search).get('players'))
+ let players=Number.isInteger(requested)&&requested>=2&&requested<=6?requested:4
+ const alias=s=>String(s??'').replace(/\bHost\b/g,'you')
+ const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+ const txt=s=>esc(alias(s))
+ // The room only receives committed placements. Previewing a card locally
+ // keeps dragging synchronous and never tells other players what you chose.
+ function networkMove(idx){
+  const p=state.question
+  if(!p)return
+  if(selection&&idx===-1){
+   state=selection.view
+   selection=null
+   sent=false
+   render()
+   return
+  }
+  if(p.type==='play'&&p.options[idx]?.hand!=null){
+   const {id,hand}=p.options[idx]
+   const question=M.placePrompt(ids(state.players[0].slots),id,state.closing,p.extra,hand)
+   selection={view:state,index:idx}
+   state={...state,phase:'place',question,played:state.hand[hand]}
+   sent=false
+   render()
+   return
+  }
+  sent=true
+  root.setAttribute('aria-busy','true')
+  room.move(selection?[selection.index,idx]:idx)
+ }
+ function roomState(data){
+  if(cancelReveal){queued=data;return}
+  const {v,names,trash,deckCount,refilled,watch,frames}=data.snapshot
+  const fresh=$('nav').hidden||dealNumber!==data.game
+  if(fresh){
+   modal.close()
+   state=null
+   dealNumber=data.game
+   players=names.length
+   root.dataset.players=players
+   root.style.setProperty('--rivals',players-1)
+   $('nav').hidden=false
+  }
+  root.removeAttribute('aria-busy')
+  roomNames=names
+  myName=data.names[data.me]
+  selection=mix=swapFrom=finalHand=finalPair=null
+  g={log:v.log,trash,deck:{length:deckCount},refilled}
+  session={frames}
+  q=v.question||watch
+  const newEvents=state?Math.max(0,v.log.length-state.log.length):0
+  receive({...v,newEvents,pace:'Normal'})
+  if(fresh&&v.round===1&&v.log.length===1){
+   const hand=$('.handarea')
+   if(v.question&&hand?.getBoundingClientRect().bottom>innerHeight+4)hand.scrollIntoView({block:'nearest',behavior:'instant'})
+   dealOpening(root,sound,'Normal',3,v,who)
+  }
+ }
+ function start(){
+  if(online)return room.room()
+  clearTimeout(timer)
+  modal.close()
+  stopReveal()
+  showingIntro=true
+  const saved=session?null:resumeGame(M,{six,players:requested>=2&&requested<=6?requested:undefined})
+  if(saved)players=saved.g.seats.length
+  intro(key,(n,keep,chooseMixed)=>{
+   const resuming=keep&&saved
+   const first=g&&n===players?(g.starter+1)%players:0
+   players=resuming?saved.g.seats.length:n
+   mixed=resuming?!!saved.g.styles:chooseMixed
+   if(location.protocol.startsWith('http')){
+    const path=new URL(location.href)
+    path.searchParams.set('players',players)
+    if(mixed)path.searchParams.set('rivals','mixed')
+    else path.searchParams.delete('rivals')
+    history.replaceState(null,'',path)
+   }
+   if(!resuming)clearGame()
+   session=resuming?saved:newGame(M,{players,first,six,mixed})
+   ;({g,dealt}=session)
+   root.dataset.players=players
+   root.style.setProperty('--rivals',players-1)
+   state=null
+   mix=null;swapFrom=null;finalHand=null;finalPair=null
+   plan()
+   showingIntro=false
+   if(state.question)sound?.play('turn')
+   // A short phone can otherwise open with just the card titles on screen.
+   // Frame the first hand once, before any deal animation measures its path.
+   // Later scrolling belongs to the player.
+   if(!resuming&&state.question?.type==='play'&&innerHeight<750){
+    const area=root.querySelector('.handarea')
+    if(area&&area.getBoundingClientRect().bottom>innerHeight+4)
+     area.scrollIntoView({block:'nearest',behavior:'instant'})
+   }
+   if(!resuming)dealOpening(root,sound,speed,dealt,state,who)
+   else if($('#browseChoices'))showFan(state.question)
+   schedule()
+  },M.cards,dreamFace,six,players,saved?.g.round,saved?!!saved.g.styles:mixed)
+ }
+ function mixIndex(){
+  return state.question.options.findIndex(o=>o.row.every((id,s)=>id===(mix[s]?.id??null)))
+ }
+ function advance(idx){
+  mix=null;swapFrom=null;finalHand=null;finalPair=null
+  clearTimeout(timer)
+  if(online)return networkMove(idx)
+  plan(session.advance(idx))
+ }
+ function plan(newEvents=0){
+  ;({q,pending}=session)
+  // No extra pause or tell when a rival secretly keeps a Defender.
+  const hidden=e=>e.i!==me&&e.msg==='let the attack through.'
+  if(newEvents)newEvents-=g.log.filter(e=>!e.quote).slice(0,newEvents).filter(hidden).length
+  receive({...M.view(g,me),turn:g.turn,phase:q?.type,finalIndex:q?.finalIndex,active:q?.i,question:q?.i===me?q:null,winners:g.winners,
+   // A power can finish and the next player's draw can happen in the same step.
+   // Capture only the two visible moments, never any opponent's card identities.
+   openCount:g.hands[g.turn].length,
+   closingCount:newEvents&&state&&state.turn!==g.turn?g.hands[state.turn].length:null,
+   newEvents,pace:speed,log:g.log.filter(e=>!hidden(e)),lines:g.lines})
+  schedule()
+ }
+ function schedule(){
+  if(online)return
+  clearTimeout(timer)
+  if(showingIntro||cancelReveal||!q||human(q.i)||speed==='Step')return
+  // Let people read strategic decisions. Advance bookkeeping promptly.
+  const delay=q.type==='rps'?780:q.type==='guess'?800:
+    q.type==='recover'||q.type==='inspect'?800:
+    q.type==='rival'&&q.c===9?420:!g.lines[q.i]?480:
+    q.type==='place'?1900:q.type==='play'?2850:3100
+  timer=setTimeout(botStep,speed==='Fast'?250:speed==='Learn'?Math.round(delay*1.65):delay)
+ }
+ function botStep(){
+  if(online)return
+  if(showingIntro||cancelReveal||!q||human(q.i))return
+  if(modal.open||(document.hidden||$('.cardReader'))){schedule();return}
+  advance(pending)
+ }
+ // A second tap at the same location must not choose the new response
+ // revealed beneath this button. Keyboard and other locations stay live.
+ let lastJump,jumpPress
+ window.addEventListener('pointerdown',e=>{
+  if(e.isPrimary)jumpPress=e.target.closest('#jump')
+ },true)
+ window.addEventListener('click',e=>{
+  if(!e.detail)return
+  // A timed bot can finish while a finger is down. Chromium may deliver
+  // the tap to the response (or Play again) now under the released finger.
+  const retargeted=jumpPress&&!jumpPress.isConnected&&!e.target.closest('#jump')
+  jumpPress=null
+  const repeated=lastJump&&performance.now()-lastJump.time<380&&
+   Math.hypot(e.clientX-lastJump.x,e.clientY-lastJump.y)<22
+  lastJump=null
+  if(retargeted||repeated){
+   e.preventDefault()
+   e.stopImmediatePropagation()
+  }
+ },true)
+ function toMyMove(e){
+  if(!e.currentTarget.isConnected||showingIntro||cancelReveal||sent||modal.open||document.hidden||$('.cardReader'))return
+  if(!q||q!==session.q||human(q.i))return
+  clearTimeout(timer)
+  sent=true
+  // Use the ordinary stream and pending choices for every move, including
+  // reaction windows, public history, hidden passes and checkpoint writes.
+  while(session.q&&!human(session.q.i))session.advance(session.pending)
+  if(e.detail)lastJump={time:performance.now(),x:e.clientX,y:e.clientY}
+  // No intermediate event batch. The landing decision (or final count)
+  // still gets normal focus, announcement and controls.
+  plan()
+ }
+ function submit(idx){
+  if(showingIntro||cancelReveal||sent||!state.question||!Number.isInteger(idx)||idx<0||idx>=state.question.options.length)return
+  sent=true;modal.close()
+  advance(idx)
+ }
+ function stopReveal(){
+  epoch++
+  cancelReveal?.()
+  cancelReveal=null
+ }
+ function discarding(){return ['discard','trim'].includes(state?.question?.type)}
+ function findCard(selector,c){
+  return [...root.querySelectorAll(selector+' [data-ref]')].find(el=>{
+   const r=refs[el.dataset.ref]
+   return r?.name===c.name&&r.badge===c.badge&&r.suit===c.suit
+  })
+ }
+ function receive(v){
+  stopReveal()
+  const ticket=epoch
+  const arriving=v.question&&(!state?.question||state.round!==v.round||state.turn!==v.turn)
+  function announce(){
+   if(showingIntro)return
+   if($('#browseChoices')&&!modal.open)showFan(v.question)
+   if(v.question||v.pace==='Step')focusChoice(v)
+   if(!sound)return
+   if(v.winners.length)sound.play(v.winners.includes(me)?'win':'finish')
+   else if(arriving)sound.play($('.cue').dataset.signal==='move'?'respond':'turn')
+  }
+  const apply=(wait=false)=>{
+   const old=state
+   const origins=old?handPositions(root,old.hand):null
+   state=v;sent=false;render(old,events)
+   if(origins&&events.length)fanHand(root,v,origins,events)
+   if(!showingIntro)animateTable(root,old,v,events,sound,live,who)
+   if(v.winners.length&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    showCount(v,who,sound,()=>{render();announce();$('.cue').scrollIntoView({block:'nearest'})})
+   }else if(!wait)announce()
+  }
+  if(modal.open&&modal.dataset.kind==='act')modal.close()
+  // Animate only cards announced in the public log, never a private peek or pick.
+  const events=v.log.filter(e=>!e.quote).slice(0,v.newEvents||0).reverse()
+  sound?.action(events)
+  {
+   const move=events.find(e=>e.swap||e.msg.startsWith('rearranged '))
+   if(move&&move.i!==me){
+    const row=state.players[move.i].slots
+    const shifts=row.map((c,s)=>v.players[move.i].slots[s]?.id!==c?.id?s:-1).filter(s=>s>=0)
+    apply()
+    if(shifts.length>=2&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+     const places=Array.from({length:6},(_,s)=>root.querySelector((move.i?'.p'+move.i:'.pitch')+' [data-slot="'+s+'"]'))
+     const origins=shifts.slice()
+     shifts.forEach(s=>{
+      const k=origins.findIndex(old=>row[old]?.id===v.players[move.i].slots[s]?.id)
+      if(k<0)return
+      const a=places[origins.splice(k,1)[0]].getBoundingClientRect(),b=places[s].getBoundingClientRect()
+      places[s].querySelector('.playing')?.animate([{transform:'translate('+(a.x-b.x)+'px,'+(a.y-b.y)+'px)',opacity:.6},{transform:'none',opacity:1}],{duration:v.pace==='Fast'?180:640,easing:'ease-out'})
+     })
+    }
+    return
+   }
+  }
+  // A DJ trade publicly identifies both cards even though the log has no
+  // single card field. Animate the outgoing teammate and the hand offer.
+  const plays=events.filter(e=>e.card||e.trade&&e.target!=null)
+  if(!plays.length||!state||modal.open||showingIntro)return apply()
+  clearPeek()
+  const group=plays.filter(e=>/^(revealed|started with) /.test(e.msg))
+  const simultaneous=group.length===4
+  const event=simultaneous?group[0]:plays.find(e=>/^(crashed|blocked a crash)/.test(e.msg))||plays[0]
+  const {i,msg}=event
+  const c=event.trade?M.getCard(event.gift):event.card
+  const drawn=drawGroups(events).find(g=>g.i===i)?.count??0
+  const discarded=msg.startsWith('discarded ')
+  const danger=discarded||/^(removed|stole|replaced) /.test(msg)||/^(crashed|repeated|missed)/.test(msg)
+  const backs=$('.p'+i+' .hiddenCards')
+  const seat=i===me?'.myrow':'.p'+i+(backs?.offsetWidth?' .hiddenCards':' .profile')
+  const spot=(player,slot)=>$((player?'.p'+player:'.pitch')+' [data-slot="'+slot+'"]')
+  const targetCard=event.target!=null&&event.gift==null&&spot(event.target,event.slot)?.querySelector('.playing')
+  const selected=i===me&&event.hand!=null&&$('.hand [data-hand="'+event.hand+'"]')
+  const departure=(event.gift!=null||event.old!=null)?spot(event.target??i,event.slot)?.querySelector('.playing'):null
+  const donor=msg.startsWith('asked for ')&&events.find(e=>e.delta===-1)
+  const fromHand=donor&&(donor.i===me
+   ? (donor.hand!=null&&$('.hand [data-hand="'+donor.hand+'"]'))||findCard('.hand',c)||$('.myrow')
+   : $('.p'+donor.i+' .hiddenCards')?.offsetWidth?$('.p'+donor.i+' .hiddenCards'):$('.p'+donor.i+' .profile'))
+  const source=dropOrigin||fromHand||targetCard||selected||((event.recovered||msg.startsWith('recovered '))?$('.middleCards .playing'):null)|| (simultaneous||/^(flipped|drew|crashed|repeated|blocked a crash|recovered)/.test(msg)?$('.arena'):
+    (i===me&&findCard('.hand',c))||$(seat))
+  dropOrigin=null
+  let title=simultaneous?'Everyone reveals':who(i)+(discarded?' · Discard':msg.startsWith('played ')?' · Play':' · '+esc(c.name))
+  const hit=event.target??-1
+  let result=simultaneous?group.map(e=>who(e.i)+' · '+esc(e.card.name)).join(' / '):
+    events.slice(events.indexOf(event)).filter(e=>e===event||!e.msg.startsWith('drew ')).slice(0,2).map(e=>who(e.i)+' '+txt(e.msg)).join(' · ')
+  let content=(simultaneous?group:[event]).map(e=>'<div class="zoom">'+cardHTML(e.card??c)+'</div>').join('')
+  {
+   const dest=event.gift!=null?hit:i
+   const out=M.getCard(event.removed??event.old)
+   const played=M.getCard(event.placed)??c
+   if(event.trade){
+    title=who(i)+' · DJ trade'
+    content=transfer(out,whose(i)+' hand','take')+transfer(c,whose(hit)+' team','team')
+    result=(out.height>1?'All '+out.height+' Chefs go into '+(i?whose(i):'your')+' hand. ':'')+'No play powers fire.'
+    sound.play('pass')
+   }else if(discarded){
+    title=whose(i)+' hand → Discard pile'
+    result='Hand limit · '+c.name+' leaves without using a power.'
+   }else if(event.blocked!=null){
+    title=who(i)+' · Attack blocked'
+    content=(out?transfer(out,'Discard pile','discard'):'')+transfer(c,whose(i)+' team','team')
+    result=who(i)+' stopped '+M.cards[event.blocked].name+'. Defender now protects adjacent teammates.'+(event.blocked===1?' The offer stays in hand.':event.blocked===11?' The gift stays in hand.':'')
+   }else if(out){
+    title=event.gift!=null?who(i)+' · On the House':who(i)+' · Replace'
+    content=transfer(out,'Discard pile','discard')+transfer(played,whose(dest)+' team','team')
+    result=event.final?'Final replacement · Scoring only. No play power.':event.gift!=null?giftText(c):effectText(c,dest,state.question?.extra)
+   }else if(hit>=0){
+    const steal=event.delta>0
+    title=whose(hit)+' team → '+(steal?whose(i)+' hand':'Discard pile')
+    result=who(i)+' '+(steal?'took ':'discarded ')+(c.height>1?'all '+c.height+' Chefs':c.name)+'. '+(steal?'No power until played. ':'')+(live?who(hit)+' · '+state.players[hit].score+' → '+v.players[hit].score:'')
+   }else if(event.offer){
+    title=whose(i)+' hand · Dinner'
+    result=who(i)+' '+txt(msg)
+   }else if(event.recovered&&event.slot!=null){
+    title='Discard pile → '+whose(i)+' team'
+    result=c.name+' fills an empty spot. No play power.'
+   }else if(msg.startsWith('recovered ')){
+    title='Discard pile → '+whose(i)+' hand'
+    result=c.name+' can be played later.'
+   }else if(msg.startsWith('played ')){
+    if(played.height>1)content='<div class="zoom">'+cardHTML(played)+'</div>'
+    const old=state.players[i],now=v.players[i]
+    const detail=changes(old.slots,now.slots)
+    title=live?whose(i)+' team · '+old.score+' → '+now.score:whose(i)+' team · '+c.name
+    result=live?[detail,drawn?'Draw '+drawn:''].filter(Boolean).join(' · ')||txt(msg):effectText(c,i,state.question?.extra)
+    if(!live&&drawn>1)result=who(i)+' drew '+drawn+' cards.'
+   }else if(msg.startsWith('asked for ')){
+    title='Gluten-free Menu → '+whose(i)+' hand'
+    result=txt(who(i)+' '+msg)
+
+   }
+  }
+  cancelReveal=reveal({content,title,result,source,departure,kind:danger?'danger':'',fast:v.pace==='Fast',pause:v.pace==='Step',
+   land(){
+    if(ticket!==epoch)return
+    apply(true)
+    if(simultaneous)return $('.arena')
+    {
+     if(event.trade){
+      const hand=i?$(seat):$('.hand [data-hand="'+event.hand+'"]')||$('.myrow')
+      return [hand,spot(hit,event.slot)]
+     }
+     if(event.slot!=null&&(event.recovered||msg.startsWith('played ')||event.blocked!=null||event.gift!=null)){
+      const incoming=spot(event.gift!=null?hit:i,event.slot)
+      return event.old!=null||event.removed!=null?[$('.middleCards'),incoming]:incoming
+     }
+     if(discarded||msg.startsWith('removed '))return $('.middleCards')
+     if(/^(stole|recovered|asked for) /.test(msg)){
+      return i?$(seat):$('.hand [data-hand="'+(v.hand.length-drawn-1)+'"]')||$('.myrow')
+     }
+    }
+    const row=i===me?'.yours':'.p'+i+' .public'
+    return findCard('.middleCards',c)||(!discarded&&findCard(row,c))||findCard('.feed',c)||$(seat)
+   },
+   finish(){
+    if(ticket!==epoch)return
+    cancelReveal=null
+    if(queued){
+     const next=queued
+     queued=null
+     roomState(next)
+    }else{announce();schedule()}
+   }
+  })
+ }
+ function cardHTML(c){return dreamFace(c)}
+ function card(c,cls='',hand=-1,points){
+  const id=refs.push(c)-1
+  return `<button class="playing ${cls}" aria-label="${esc(c.name+(c.height>1?', stack of '+c.height+' cards':'')+' '+c.badge+' '+(c.suit||c.power)+' · '+c.condition)}" data-ref="${id}" data-hand="${hand}" draggable="${hand>=0}">${dreamFace(c,points)}</button>`
+ }
+ function stack(a,cls=''){return '<div class="stack '+cls+'">'+a.map(c=>card(c)).join('')+'</div>'}
+ function open(title,html,kind='info'){
+  clearPeek()
+  modal.classList.toggle('danger',kind==='act'&&discarding())
+  modal.dataset.kind=kind
+  modal.setAttribute('aria-label',alias(title))
+  modal.innerHTML='<button class="close" aria-label="Close">×</button><h2>'+txt(title)+'</h2>'+html
+  if(!modal.open)modal.showModal()
+  modal.scrollTop=0
+ }
+ function inspect(c,k,el){
+  // A final replacement always goes through the chosen spot and confirmation.
+  const finale=state.question?.type==='finalSwap'
+  const actions=finale?'':state.question?.options.map((o,i)=>o.hand===k&&k>=0?button({...o,desc:null},i):'').join('')
+  if(six&&state.question?.type==='trim'&&actions){
+   open('Discard '+c.name+'?', '<div class="transferCards">'+transfer(c,'Discard pile','discard')+'</div><p>This leaves your hand without using its power.</p>'+actions,'act')
+   return
+  }
+  if(state.question?.type==='offer'&&actions){
+   const dest=whose(state.question.j)+' hand'
+   open('Give '+c.name+'?', '<div class="transferCards">'+transfer(c,dest,'take')+'</div>'+actions,'act')
+   return
+  }
+  if(state.question?.type==='gift'&&actions){
+   const {j,slot}=state.question,team=state.players[j].slots
+   const outgoing=team[slot]
+   const target=outgoing.height>1?'stack of '+outgoing.height+' Chefs':outgoing.name
+   const cards=transfer(outgoing,'Discard pile','discard')+transfer(c,whose(j)+' team','team')
+   const hint=M.blockSpots(ids(team),slot).length?' '+who(j)+' could block both moves with a Defender from hand.':''
+   open('Replace '+whose(j)+' '+target+'?', '<div class="transferCards">'+cards+'</div><p class="transferHint">'+giftText(c)+hint+'</p>'+actions,'act')
+   return
+  }
+  {
+   const timing=finale&&k>=0?(c.id===5?'Defender stays in hand during the final swap.':'Undo your swap to replace a teammate instead.'):
+    c.timing==='score'?'Score from the current layout. Check printed stars only.':
+    c.timing==='guard'?'Hold until attacked. You need an empty spot to block. Adjacent means above, below, left or right.':
+    'Use once when you play him from your hand onto your team.'
+   const cell=el.closest('[data-slot]')
+   let explanation='<p>'+timing+'</p>'
+   if(cell?.querySelector('.protectedCard'))explanation='<p>Protected by Defender. Only Spreadsheet can target this teammate.</p>'+explanation
+   if(cell&&!(mix&&cell.closest('.yours'))&&showScores()){
+    const owner=+cell.parentElement.dataset.owner
+    const {n,math,source,addedBy}=cardMath(state.players[owner].slots,+cell.dataset.slot)
+    const notes=[addedBy,source].filter(Boolean)
+    explanation='<p class="cardPoints">'+(notes.length?math+' = ':'')+n+' ★</p>'+
+     (notes.length?'<p class="cardReason">'+esc(notes.join(' · '))+'</p>':'')+explanation
+   }
+   open(c.name,'<div class="zoom">'+cardHTML(c)+'</div>'+explanation+(actions||''),actions?'act':'info')
+   return
+  }
+ }
+ function button(o,i){
+  if(discarding()&&Number.isInteger(o.hand))return '<button data-action="'+i+'" class="action">Discard '+esc(state.hand[o.hand].name)+'</button>'
+  const t=Number.isInteger(o.target)?who(o.target):''
+  return `<button data-action="${i}" class="action"><span><b>${t&&!alias(o.label).includes(t)?t+' · ':''}${txt(o.label)}</b>${o.desc?'<small>'+txt(o.desc)+'</small>':''}</span></button>`
+ }
+
+ const ids=row=>Object.assign(row.map(x=>x?.id??null),{spots:M.layout(row)})
+ const total=row=>M.score(ids(row))
+ function cardMath(row,s){
+  const r=ids(row), neighbors=M.around(r,s)
+  const supporters=neighbors.filter(k=>M.builds(r[s],r[k]))
+  const boosts=neighbors.filter(k=>M.doubles(r[k],r[s],M.vertical(r,s,k)))
+  const names=spots=>spots.map(k=>row[k].name.replace(' Des','')).join(' + ')
+  const added=M.plus(r,s)
+  const subtotal=row[s].stars+(added?' + '+added:'')
+  const math=boosts.length?(added?'('+subtotal+')':subtotal)+' × 2':subtotal
+  return {n:M.localScore(r,s),math,addedBy:added?'+'+added+' from '+(row[s].height>1?'extra Chefs':names(supporters)):'',
+   source:boosts.length?'×2 from '+names(boosts)+(boosts.length>1?' · one double':''):''}
+ }
+ function breakdown(row){
+  const r=ids(row)
+  const tiles=row.map((c,s)=>{
+   if(!c)return '<li class="openSpace">Empty</li>'
+   const {n,math,source}=cardMath(row,s)
+   return '<li><div><img alt="" src="'+dreamArt(c.id)+'"><strong>'+n+' ★</strong></div><b>'+esc(c.name.replace(' Des',''))+'</b><span>'+math+'</span>'+(source?'<small>'+esc(source)+'</small>':'')+'</li>'
+  }).join('')
+  const sum=M.score(r)
+  return '<div class="localScore"><p>Score in any order. Diagonals never count.</p><ol>'+tiles+'</ol>'+
+   '<div class="mathTotal"><strong>Total '+sum+' ★</strong></div>'+
+   '<div class="mathKey"><p><b>Add first</b> Count every matching neighbor. Check printed stars only.</p>'+
+   '<p><b>Double last</b> Double this Des’s subtotal once, even with both Ref and Captain.</p></div></div>'
+ }
+ function scoreButton(i){
+  if(!showScores()||!i&&mix)return ''
+  const amount=state.players[i].score
+  return '<button class="score" data-points="'+i+'" title="See each Des’s score">'+esc(amount)+'</button>'
+ }
+ function team(i){
+  const row=!i&&mix?mix:state.players[i].slots,p=state.question,r=ids(row),extra=M.bonuses(r)
+  const remix=!i&&!!mix,placing=!i&&p?.type==='place',blocking=!i&&p?.type==='block'
+  return '<div data-owner="'+i+'" class="formation public '+(i?'':'yours')+'">'+M.positions(r).map(({slot:s,point})=>{
+   const c=row[s]
+   const lock=!(p?.type==='target'&&!M.cards[p.c].attack)&&!state.winners.length&&state.phase!=='finalSwap'&&!state.closing&&M.isProtected(r,s)
+    ?'<i class="protectedCard" role="img" aria-label="Protected by Defender">'+icon(5)+'</i>':''
+   let pick=-1
+   if(!i&&p?.type==='recoverTo')pick=p.options.findIndex(o=>o.slot===s)
+   if(blocking)pick=p.options.findIndex(o=>o.block==='place'&&o.slot===s)
+   if(remix&&finalHand!=null)pick=p.options.findIndex(o=>o.hand===finalHand&&o.slot===s)
+   if(placing)pick=p.options.findIndex(o=>o.point===point)
+   if(p?.type==='target'&&i)pick=p.options.findIndex(o=>o.slot===s&&o.target===i)
+   // Show only printed values until an arrangement is committed.
+   const action=pick>=0?'data-pick="'+pick+'"':remix&&!finalPair?'data-mix="'+s+'"':''
+   const threat=p?.slot===s&&(!i&&p.type==='block'||p.type==='gift'&&p.j===i)
+   const location='grid-column:'+(s%3+1)+';grid-row:'+(Math.floor(s/3)+1)
+   const label=(blocking&&pick>=0?'Block here':p?.type==='recoverTo'&&pick>=0?'Recover here':placing&&pick>=0?'Play here':remix?'Swap here':'Empty spot')+' · '+(s<3?'top ':'bottom ')+['left','center','right'][s%3]
+   return '<div data-slot="'+s+'" data-point="'+point+'" style="'+location+'" class="position'+(action?' available':'')+(remix&&(swapFrom===s||finalPair?.includes(s))?' selected':'')+(threat?' underAttack':'')+'" '+action+'>'+
+    (c?card(c,showScores()&&!remix&&extra[s]?'boosted':'',-1,c.stars+(remix||!showScores()?0:extra[s])):'<button class="vacant" '+(action?'':'tabindex="-1"')+' aria-label="'+label+'">'+(action?'+':'')+'</button>')+lock+'</div>'
+  }).join('')+'</div>'
+ }
+ let dropOrigin=null
+ function placement(k,origin=null){
+  const p=state.question
+  if(p?.type==='recoverTo'){submit(k);return}
+  if(p?.trade&&p.type==='target'){
+   const {target,id}=p.options[k],offer=M.getCard(p.gift),take=M.getCard(id)
+   const detail=take.height>1?'All '+take.height+' Chefs go to your hand. ':''
+   const defense=state.players[target].slots.every(Boolean)?'A full team can’t block.':who(target)+' could block with a Defender from hand.'
+   open('Trade with '+who(target)+'?', '<div class="transferCards">'+transfer(offer,whose(target)+' team','team')+transfer(take,'Your hand','take')+'</div><p>'+detail+(offer.id===5?'Defender will guard '+whose(target)+' adjacent teammates. ':'No play powers fire. ')+defense+'</p>'+button({label:'Offer trade'},k),'act')
+   return
+  }
+  if(p?.type==='finalSwap'){
+   if(!Number.isInteger(p.options[k]?.hand))return
+   const {id,old}=p.options[k],out=M.getCard(old)
+   const cards=transfer(out,'Discard pile','discard')+transfer(M.cards[id],'Your team','team')
+   const detail=out.height>1?'Discard all '+out.height+' Chefs. ':''
+   open('Final replacement?', '<div class="transferCards">'+cards+'</div><p class="transferHint">'+detail+'Scoring only. No play power or further swap.</p>'+button({label:'Confirm replacement'},k),'act')
+   return
+  }
+  if(p?.type==='block'){
+   const before=state.players[0].slots
+   const protectedName=before[p.slot]?.name??(p.c===8?'your team':'your hand')
+   const show=transfer(M.cards[5],'Your team','team')
+   open('Save '+protectedName+'?', '<div class="transferCards">'+show+'</div><p class="transferHint">Block now. Defender stays here and protects adjacent teammates, except other Defenders.</p>'+
+    button({label:'Play Defender and block'},k),'act')
+   return
+  }
+  if(p?.type==='place'&&!state.players[0].slots[p.options[k].slot]){dropOrigin=origin;submit(k);dropOrigin=null}
+  else reviewPick(k)
+ }
+ // Closing allows any card to fill a gap. The final swap that follows
+ // still excludes Defender, even when the deck ran out.
+ function canSelectHand(k){
+  const p=state.question
+  if(p?.type==='finalSwap')return !finalPair&&p.options.some(o=>o.hand===k)
+  return state.closing||state.hand[k]?.id!==5
+ }
+ function selectDes(k,dragging=false){
+  if(sent||cancelReveal||showingIntro||!canSelectHand(k))return
+  clearPeek()
+  if(state.question?.type==='finalSwap'){
+   finalHand=k
+   sound?.play('pickup')
+   if(dragging)swapFrom=null
+   if(swapFrom!=null){
+    const slot=swapFrom
+    swapFrom=null
+    render()
+    placement(state.question.options.findIndex(o=>o.hand===k&&o.slot===slot))
+   }else render()
+   return
+  }
+  if(state.question?.type==='place')advance(-1)
+  if(state.question?.type!=='play')return
+  const j=state.question.options.findIndex(o=>o.hand===k)
+  if(j>=0){sound?.play('pickup');submit(j)}
+ }
+ function changes(before,after){
+  const parts=[]
+  const x=M.bonuses(ids(before)),y=M.bonuses(ids(after))
+  for(let i=0;i<6;i++){
+   const old=before[i],next=after[i],a=(old?.stars||0)+x[i],b=(next?.stars||0)+y[i]
+   if(old?.id!==next?.id){
+    if(old&&a)parts.push(old.name.replace(' Des','')+' −'+a)
+    if(next&&b)parts.push(next.name.replace(' Des','')+' +'+b)
+   }else if(a!==b)parts.push(next.name.replace(' Des','')+(b>a?' +':' −')+Math.abs(b-a))
+  }
+  return parts.join(' · ')
+ }
+ // Explain an unavailable action without disclosing hands or forecasting stars.
+ function placementHint(c,v){
+  if(c.id===0&&!v.center.length)return 'The discard pile is empty. Doctor will just join your team.'
+  if(c.id===3&&!v.hand.some((h,k)=>k!==v.question.hand&&h.id!==5))
+   return 'No other Des to play. You won’t draw for FastPass.'
+  if(c.id===11&&v.hand.length===1)return 'No card left to give. Bartender will just join your team.'
+  const targets=v.players.slice(1).some(r=>r.slots.some(Boolean))
+  if(!targets){
+   if(c.id===12)return 'You can still guess hand sizes. There are no teammates to steal yet.'
+   if(c.id===10||c.id===11)return 'Rival teams are empty. '+c.name+' will just join your team.'
+   if(c.id===1)return 'Rearrange your team. There’s nobody to trade for yet.'
+   if(c.id===8)return 'Rival teams are empty. Only your rival can win a card in this Rally.'
+  }
+  return ruleHTML(c)
+ }
+ function cornerHint(){
+  const p=state.question
+  if(p?.type==='offer')return 'No '+M.getCard(p.request).name+'. Choose a card to give '+who(p.j)+'.'
+  if(p?.type==='tradeOut')return 'Offer a card from your hand for a rival teammate, or skip the trade.'
+  if(p?.type==='recoverTo')return p.options.length===1?p.hint:'Add to hand or tap an empty spot. No play power or stacking.'
+  if(p?.type==='trim')return 'Keep six. Discards go face up and use no power.'
+  if(p?.type==='finalSwap'){
+   if(finalHand!=null)return 'Choose a teammate to discard for '+state.hand[finalHand].name+'. Scoring only.'
+   if(finalPair)return mix[finalPair[1]].name+' and '+mix[finalPair[0]].name+' will trade places.'
+   if(swapFrom!=null)return 'Choose a second Des to swap with '+mix[swapFrom].name+'.'
+   return p.options.some(o=>Number.isInteger(o.hand))?'Swap two teammates or replace one from hand. Scoring only.':'Swap two teammates or keep your team.'
+  }
+  if(state.closing)return 'Deck empty. Fill a spot. Only scoring powers apply.'
+  if(p?.type==='block')return p.hint+' Place Defender to block now and guard his neighbors.'
+  if(p?.type==='place'&&p.c===13)return p.hint
+  if(p?.type==='place'&&state.players[0].slots.every(Boolean))return 'Choose a teammate to discard and replace.'
+  if(p?.type==='remix')return swapFrom==null?'Swap any two spots. Finish to see trade options.':'Swap with '+(mix[swapFrom]?.name||'the empty spot')+'.'
+  if(p?.type==='play'&&p.options.length===1&&p.options[0].pass)return p.hint
+  if(p?.type==='play'&&p.extra)return 'Play a Des, resolve his power, then draw 1. Or skip both.'
+  if(p?.type==='play'&&p.options.some(o=>o.pass)){
+   const stackable=p.options.some(o=>o.id===13)&&state.players[0].slots.some(c=>c?.height)
+   return stackable?'Replace, stack a Chef or pass.':p.hint
+  }
+  if(p?.type==='play')return p.hint||''
+  if(p?.type==='target'){
+   if(p.c===12)return 'Correct guess! Take any teammate from '+whose(p.j)+' team. Defender can’t stop Audit.'
+   const hint=p.trade?'Trade '+M.getCard(p.gift).name+' for a highlighted rival teammate.':p.hint
+   const guarded=state.players.some((player,i)=>i&&(p.j==null||p.j===i)&&player.slots.some((c,s)=>c&&M.isProtected(ids(player.slots),s)))
+   return hint+(guarded?' Locked cards are protected.':'')
+  }
+  if(p?.type==='rps')return 'Choose your throw. First to two wins a steal.'
+  return p?.hint
+ }
+ function whose(i){return i?who(i)+'’s':'Your'}
+ function giftText(c){
+  if(c.timing==='guard')return 'A gifted Defender scores 0 stars but guards adjacent teammates.'
+  if(c.timing==='score')return 'The gift still scores. '+ruleHTML(c)
+  return 'Gifts score stars. '+esc(c.power)+' won’t activate.'
+ }
+ function effectText(c,i,extra=false){
+  if(c.id===3&&extra)return 'Another FastPass! Draw 1 for each completed extra play.'
+  if(c.timing==='score')return c.power+' now scores for '+(i?who(i):'you')+'.'
+  if(state.closing)return 'Deck empty. Only scoring powers apply.'
+  if(c.id===5)return 'Defender guards adjacent teammates. He and other Defenders can still be targeted.'
+  return who(i)+(i?' uses ':' use ')+c.power+' now.'
+ }
+ function transfer(c,destination,kind){
+  return '<div class="transferCard '+kind+'"><div class="zoom">'+cardHTML(c)+'</div><b>→ '+esc(destination)+'</b></div>'
+ }
+ function reviewPick(k){
+  const p=state.question,o=p.options[k],placing=p.type==='place',j=o.target??0
+  const before=state.players[j].slots,outgoing=before[o.slot]
+  const incoming=placing?state.played:null,steal=(p.c===8||p.c===12)&&!placing
+  if(!placing&&p.c===11){
+   const subject=outgoing.height>1?'stack of '+outgoing.height+' Chefs':outgoing.name
+   open('Target '+whose(j)+' '+subject+'?', '<div class="transferCards">'+transfer(outgoing,'Discard pile','discard')+'</div><p>Next, choose a replacement from your hand.</p>'+button({label:'Choose replacement'},k),'act')
+   return
+  }
+  if(placing&&incoming.id===13&&outgoing.height){
+   open('Add a Chef?', '<div class="transferCards">'+transfer(incoming,'Your stack','team')+'</div><p>This uses your play. The '+(outgoing.height+1)+' Chefs stay in one spot and move together.</p>'+button({label:'Add to stack'},k),'act')
+   return
+  }
+  const title=(incoming?'Replace ':steal?'Steal ':'Discard ')+(j?whose(j)+' ':'')+outgoing.name+'?'
+  const show=transfer(outgoing,steal?'Your hand':'Discard pile',steal?'take':'discard')+
+   (incoming?transfer(incoming,whose(j)+' team','team'):'')
+  const hint=outgoing.height>1?'All '+outgoing.height+' Chefs go to '+(steal?'your hand.':'the discard pile.'):(placing?effectText(incoming,j,p.extra):steal?'Use its power when you play it.':'The spot stays empty.')
+  const room=!placing&&M.blockSpots(ids(before),o.slot).length
+  const confirm=placing?'Play '+incoming.name:steal?'Take into hand':'Send to discard'
+  open(title,'<div class="transferCards">'+show+'</div><p class="transferHint">'+esc(hint)+'</p>'+
+    (placing||p.c===8?'':p.c===12?'<p>Audit bypasses Defender, even on protected teammates.</p>':room?'<p>A Defender from hand could block here.</p>':'<p>No room for Defender. This attack can’t be blocked.</p>')+button({label:confirm},k),'act')
+  modal.classList.toggle('danger',!incoming&&!steal)
+ }
+ const fanIndex=new WeakMap()
+ function showFan(p){
+  browseCards({p,trash:g.trash,cards:M.cards,who,modal,open,sound,initial:fanIndex.get(p)??0,
+   remember:p?i=>fanIndex.set(p,i):null})
+ }
+ function decision(p){
+  if(!p)return ''
+  const opts=p.options
+  const tailored=specialDecision({...p,rivals:players-1},who,state)
+  if(tailored)return tailored
+  {
+   if(p.type==='target'&&p.trade)return '<button id="changeOffer">Change offer</button>'
+   if(p.type==='tradeOut')return button({label:'Skip trade'},opts.findIndex(o=>o.pass))
+   if(p.type==='recoverTo')return button({label:'Take into hand'},opts.findIndex(o=>o.hand===true))
+   if(p.type==='offer')return ''
+   if(p.type==='trim'||p.type==='play'&&!p.extra)return ''
+   if(p.type==='remix'){
+    const k=mixIndex()
+    return '<button id="undoMix">Reset positions</button><button class="action" id="lockMix" data-action="'+k+'">Finish Remix</button>'
+   }
+   if(['request','inspect','recover'].includes(p.type)){
+    return '<button id="browseChoices">'+(p.type==='request'?'Choose a Des':p.type==='recover'?'Browse discard pile':'View '+whose(p.j)+' hand')+'</button>'
+   }
+   if(p.type==='target'||p.type==='place')return ''
+   if(p.type==='block'){
+    if(p.c===1){
+     const take=M.getCard(p.gift),give=state.players[0].slots[p.slot]
+     return '<div class="giftNote"><img src="'+dreamArt(take.id)+'" alt=""><span>'+esc(take.name)+' joins your team. '+(give.height>1?'All '+give.height+' Chefs go':esc(give.name)+' goes')+' to '+whose(p.attacker)+' hand.</span></div>'+button({label:'Allow trade'},opts.findIndex(o=>o.block==='pass'))
+    }
+    const incoming=M.cards[p.gift]
+    const detail=incoming?'<div class="giftNote"><img src="'+dreamArt(p.gift)+'" alt=""><span><b>Allow the gift</b> · '+incoming.name+' joins your team.<br>'+giftText(incoming)+'</span></div>':''
+    const k=opts.findIndex(o=>o.block==='pass')
+    return detail+button({label:'Let it through',desc:opts[k].desc},k)
+   }
+  }
+  return opts.map((o,i)=>Number.isInteger(o.hand)?'':button(o,i)).join('')
+ }
+ function player(i){
+  const p=state.players[i],active=state.active===i
+  const auditing=state.question?.type==='guess'&&state.question.target===i
+  return `<article class="seat p${i} ${active?'lit':''} ${auditing?'counting':''}">
+   <div class="profile"><h3><button type="button" class="rivalName" data-rival="${i}" aria-label="View ${who(i)}’s team" title="${approach(i)||'View '+who(i)+'’s team'}"><i aria-hidden="true">${Array.from(who(i))[0]}</i><span>${who(i)}</span></button></h3>
+   <span class="teamCount" aria-label="${p.slots.filter(Boolean).length} of 6 played">${p.slots.filter(Boolean).length}/6</span>
+   ${scoreButton(i)}</div><div class="rivalMat">${team(i)}<div class="hiddenCards" aria-hidden="true"></div></div></article>`
+ }
+ function logLine(e){
+  if(e.audit){
+   const {rivals,guess,actual}=e.audit
+   const hits=actual.filter((n,k)=>guess[k]===n).length
+   return '<div class="auditSlip"><b>'+who(e.i)+' · Audit '+hits+'/'+rivals.length+'</b><span>'+(e.eligible?e.eligible+(e.eligible===1?' target':' targets'):hits?'No team cards':'No matches')+'</span>'+
+    '<div><strong>Rival</strong><strong>Guess</strong><strong>Hand</strong>'+
+    rivals.map((j,k)=>'<span>'+who(j)+'</span><span>'+guess[k]+'</span><span class="'+(actual[k]===guess[k]?'right':'wrong')+'">'+actual[k]+(actual[k]===guess[k]?' ✓':' ×')+'</span>').join('')+'</div></div>'
+  }
+  return feedLine(live?e:{...e,msg:e.msg.replace(/ [(][+−-]?\d+ ★[)]\.$/,'.')},who,txt,card)
+ }
+ function finalControls(p){
+  if(p?.type!=='finalSwap')return ''
+  const k=finalPair?p.options.findIndex(o=>o.a===finalPair[0]&&o.b===finalPair[1]):0
+  const undo=finalPair||swapFrom!=null||finalHand!=null?'<button id="undoMix">'+(finalPair?'Undo':'Cancel')+'</button>':''
+  const confirm=swapFrom==null&&finalHand==null?'<button id="lockMix" data-action="'+k+'">'+(finalPair?'Confirm swap':'Keep my team')+'</button>':''
+  return '<div class="swapActions">'+undo+confirm+'</div>'
+ }
+ function finalOrder(v){
+  const start=(v.active-v.finalIndex+players)%players
+  const order=v.players.map((_,k)=>{
+   const i=(start+k)%players
+   const status=k<v.finalIndex?'done':k===v.finalIndex?'current':'waiting'
+   return '<li class="'+status+'" '+(status==='current'?'aria-current="step"':'')+'><b>'+(status==='done'?'✓':k+1)+'</b>'+who(i)+'</li>'
+  })
+  return '<ol class="swapOrder" aria-label="Final swap order">'+order.join('')+'</ol>'
+ }
+ function render(previous=state,events=[]){
+  // The controls rerender between a hand tap and a placement. Keep the
+  // same group of cards in reach when the hand is wider than the table.
+  const focusId=document.activeElement.id
+  const oldHand=$('.personal .hand')
+  const scrollX=oldHand?.scrollLeft||0
+  const oldOrder=oldHand?.dataset.order
+  root.classList.toggle('discarding',discarding())
+  clearPeek()
+  if(!modal.open)refs=[]
+  const v=state,p=v.question,a=v.active,my=v.players[me],won=v.winners?.length
+  const finale=v.phase==='finalSwap'
+  const watch=!p&&!won&&q?spectator({online,type:q.type,i:q.i,j:q.j,c:q.c,wins:q.wins,target:q.target,turn:v.turn,
+   players,lastEvent:v.log.find(e=>!e.quote),lastThrow:v.log.find(e=>!e.quote&&e.msg.startsWith('threw '))},who):''
+  const recent=!online&&p&&(p.type==='play'&&!p.extra||p.type==='finalSwap')?
+   recap(g.log.slice(0,g.log.length-session.lastStart),who,M.getCard,
+    !g.log[0]?.i&&g.log[0]?.msg==='drew 1 card.'?v.hand.at(-1):null):null
+  const recapButton=recent?`<button type="button" id="recap"><span>${txt(recent.headline)}${recent.draw?' <b>'+txt(recent.draw)+'</b>':''}</span><em>Recap ›</em></button>`:''
+  const title=won?v.winners.map(who).join(' & ')+(v.winners.length===1&&v.winners[0]!==me?' wins!':' win!'):p?txt(p.title):online&&a===0?'Waiting for a response':finale?who(a)+'’s final swap':who(a)+'’s turn'
+  const opts=p?.options||[], handOpts=!finalPair&&opts.some(o=>Number.isInteger(o.hand))
+  if((p?.type==='remix'||p?.type==='finalSwap')&&!mix)mix=M.clone(my.slots)
+  const pass=p?.type==='play'&&!p.extra?opts.findIndex(o=>o.pass):-1
+  const next=finale?'':decision(p)
+  const step=!online&&!won&&!p?`<div class="botMoves">
+   <button id="step" title="Advance one move">Next move</button>
+   <button id="jump" title="Skip ahead to your next decision, including reactions">To my move</button>
+  </div>`:''
+  const tip=p?.type==='finalSwap'?(handOpts?'Tap or drag to replace':''):
+   p?.type==='play'&&!v.closing&&v.hand.every(c=>c.id===5)?'Defend only':
+   six&&p?.type==='trim'?'Tap a card to discard':p?.type==='play'?'<span class="dragLead">Drag or </span>tap to play':p?.type==='place'?'Tap to switch cards':''
+  const showRule=p?.type==='place'&&!state.closing&&p.c!==13&&!my.slots.every(Boolean)
+  const hint=showRule?placementHint(v.played,v):p?txt(cornerHint()):''
+  root.dataset.scoring=showScores()?'live':'end'
+  root.classList.toggle('closingRound',!!v.closing&&!won&&!finale)
+  root.classList.toggle('finalSwap',finale)
+  root.dataset.phase=p?.type||(won?'finished':'waiting')
+  root.innerHTML=`
+  <div class="mat"><div class="headline"><b>${finale?'Final swap '+(v.finalIndex+1)+'/'+players:'Round '+v.round}${six&&!finale?'<small class="limitFlag">6 max</small>':''}</b><strong>${esc(meta.goal)}</strong>
+  ${!won?'<label class="paces scoring">Score <select id="scoring" aria-label="When to show scores"><option value="end">At end</option><option value="live" '+(live?'selected':'')+'>Live</option></select></label>':''}
+  ${won?'<button id="replayCount">Replay count</button>':online?'<button id="tableIdentity">'+esc(myName)+'</button>':'<label class="paces">Pace <select id="speed">'+['Normal','Learn','Fast','Step'].map(x=>'<option '+(speed===x?'selected':'')+'>'+x+'</option>').join('')+'</select></label>'}</div>
+  ${v.closing&&!won&&!finale?'<div class="closingNote" role="status">Final turns · Fill one gap at a time. Only scoring powers apply.</div>':''}
+  <h2 class="accessibleLabel">Teams</h2><div class="rivals">${v.players.slice(1).map((_,k)=>player(k+1)).join('')}</div>
+  <div class="zones"><section class="shared" aria-label="Shared piles">
+   <div class="pile"><div class="backcard dreamBack" aria-hidden="true"></div><span title="${g.refilled?'Discards reshuffled once. If this deck runs out, fill gaps without powers.':'Draw pile'}">${g.refilled?'Reshuffled':'Deck'} · ${g.deck.length}</span></div>
+   <div class="pile middleCards">${v.center.length?card(v.center[0]):'<div class="emptyPile"></div>'}<button id="deckView">Discard · ${g.trash.length}</button></div>
+  </section>
+  <section class="personal" aria-label="Your play area"><div class="arena pitch">
+   <div class="lineupHome"><div class="myrow"><h3>Your team <small>${my.slots.filter(Boolean).length}/6</small> ${scoreButton(0)}</h3><span>${mix&&live&&!finale?'Score after Remix':''}</span></div>${team(0)}</div>
+   </div>
+  <div class="cue ${p||won?'yours':''}">${watch||'<h2>'+title+'</h2>'}${won||hint?'<span>'+(won?'Every team has six full spots.':hint)+'</span>':''}
+  ${finalControls(p)}
+  ${pass>=0?'<button id="passTurn" data-action="'+pass+'">Pass</button>':''}
+  ${p?.type==='place'?'<button id="changeDes">Change card</button>':''}
+  ${won?'<button id="again">Play again</button>':step}</div>
+  ${next?'<div class="options">'+next+'</div>':''}
+  <div class="handarea"><div class="handHeading"><h2>Your hand <small>${v.hand.length}</small></h2><span>${tip}</span><span class="touchHint">Hold to read</span></div><div class="rail"><h2>Your hand</h2><p>${discarding()?'Pick a card to discard, then confirm.':p?.type==='place'?'Tap another card to switch.':handOpts?'Choose a highlighted card.':'Tap a card to read it.'}</p></div>
+  <div class="stack hand">${v.hand.map((c,k)=>card(c,finalHand===k?'held':p?.type==='block'?(c.id===5?'selectable':'dim'):['play','place','finalSwap'].includes(p?.type)&&!canSelectHand(k)?'dim':(p?.type==='place'||p?.type==='target'&&p.trade)&&p.hand===k?'held':opts.some(o=>o.hand===k)?'selectable':handOpts?'dim':'',k)).join('')||'<span>No cards in hand</span>'}</div></div>
+  </section></div>
+  </div><aside><div class="section"><h2>Game feed</h2><button id="morelog">History</button></div>
+  <div class="feed" aria-live="polite">${recapButton}${v.log.slice(0,24).map(logLine).join('')||(p?.type==='place'?'Tap an outlined spot to play. Neighbors share an edge.':live?'Tap a score for the math.':'Only printed stars show until the final count.')}</div></aside>
+  `
+  {
+   renderFans(root,v,previous,events,who)
+   const strip=$('.personal .hand')
+   strip.dataset.order=v.hand.map(c=>c.id).join(',')
+   if(scrollX&&oldOrder===strip.dataset.order)strip.scrollLeft=scrollX
+   const hand=[...root.querySelectorAll('.hand .playing')]
+   const n=hand.length
+   hand.forEach((el,k)=>{
+    const pos=(2*k-n+1)/Math.max(2,n-1) * (p?1:.4)
+    el.style.setProperty('--lean',pos*3.3+'deg')
+    el.style.setProperty('--arc',Math.round(pos**2*5)+'px')
+   })
+   if(finale&&(!p||!v.hand.length||finalPair))root.querySelector('.handarea').innerHTML=finalOrder(v)
+   if(won)root.querySelector('.handarea').innerHTML=finalTable(v,who,scoreButton,total)
+   for(const slot of root.querySelectorAll('.position .playing')){
+    const cell=slot.parentElement
+    const owner=Number(cell.parentElement.dataset.owner),index=Number(cell.dataset.slot)
+    const c=(owner===0&&mix?mix:v.players[owner].slots)[index]
+    const location=(index<3?'top ':'bottom ')+['left','center','right'][index%3]
+    const target=cell.hasAttribute('data-pick')?(owner?'Target. ':'Choose spot. '):''
+    const locked=cell.querySelector('.protectedCard')?'Protected by Defender. ':''
+    const value=showScores()&&(owner||!mix)?cardMath(v.players[owner].slots,index).n:null
+    const pts=value===null?'':value+' stars now. '
+    slot.setAttribute('aria-label',target+whose(owner)+' team, '+location+'. '+locked+c.name+'. '+
+     (c.height>1?c.height+' Chefs. ':'')+pts+c.stars+' printed stars. '+c.power+'. '+c.condition)
+   }
+   const full=v.players.filter(x=>x.slots.every(Boolean)).length
+   root.querySelector('.headline strong').textContent=won?'All teams complete':finale?'All teams full · One swap each':v.closing?'Deck empty · Fill the gaps':full?full+' of '+players+' teams full':'Highest score wins'
+  }
+  if($('#undoMix'))$('#undoMix').onclick=()=>{mix=M.clone(my.slots);swapFrom=null;finalHand=null;finalPair=null;render()}
+  if($('#guessForm'))$('#guessForm').onsubmit=e=>{e.preventDefault();submit($('#guessForm input').valueAsNumber)}
+  if($('#changeDes'))$('#changeDes').onclick=()=>{if(!cancelReveal)advance(-1)}
+  $('#changeOffer')?.addEventListener('click',()=>{if(!cancelReveal)advance(-1)})
+  $('#browseChoices')?.addEventListener('click',()=>{if(!cancelReveal)showFan(p)})
+  $('#deckView')?.addEventListener('click',()=>{if(!cancelReveal)showFan(p?.type==='recover'?p:null)})
+  $('#scoring')?.addEventListener('change',e=>{live=e.target.value==='live';render();schedule()})
+  $('#speed')?.addEventListener('change',e=>{speed=e.target.value;try{localStorage.setItem('des.pace',speed)}catch{}render();schedule()})
+  $('#tableIdentity')?.addEventListener('click',()=>room.room())
+  $('#step')?.addEventListener('click',botStep)
+  $('#jump')?.addEventListener('click',toMyMove)
+  if(online&&$('#again'))$('#again').textContent='Table menu'
+  $('#again')?.addEventListener('click',start)
+  $('#matchReplay')?.addEventListener('click',()=>{
+   if(state.winners.length)showReplay({frames:session.frames,modal,open,who})
+  })
+  $('#replayCount')?.addEventListener('click',()=>showCount(v,who,sound,()=>sound?.play(v.winners.includes(me)?'win':'finish')))
+  $('#morelog').onclick=historyLog
+  if(recent)$('#recap').onclick=()=>{
+   const rows=recent.rows.map(({text,priority})=>'<li'+(priority>=3?' class="yourNews"':'')+'>'+txt(text)+'</li>').join('')
+   open('Since your last play','<ol class="newsList">'+rows+'</ol>'+(recent.draw?'<p class="latestDraw">'+txt(recent.draw)+'</p>':'')+'<button id="newsHistory">Full play log</button>')
+   $('#newsHistory').onclick=historyLog
+  }
+  {
+   updateTurn(state)
+   focusChoice(v,focusId)
+   // Make a reserve card identifiable without covering the illustration.
+   if(p?.type==='finalSwap'||(!v.closing&&['play','place'].includes(p?.type))){
+    root.querySelectorAll('.hand .playing').forEach((el,k)=>{
+     if(v.hand[k]?.id===5){
+      el.insertAdjacentHTML('beforeend','<span class="reserve" aria-hidden="true">'+(finale?'Locked':'Hold')+'</span>')
+      el.setAttribute('aria-label',(finale?'Unavailable for the final swap. ':'Hold for an attack. ')+el.getAttribute('aria-label'))
+     }
+    })
+   }
+  }
+ }
+ function historyLog(){open('Play log',state.log.map(logLine).join('')||'No plays yet.')}
+ $('#history').onclick=historyLog
+ $('#welcome').onclick=()=>{
+  if(showingIntro||cancelReveal)return
+  clearTimeout(timer)
+  showingIntro=true
+  intro(key,()=>{showingIntro=false;schedule()},M.cards,dreamFace,six)
+ }
+ $('#rules').onclick=()=>open(meta.title,guide(key,'<div class="rules"><b>'+esc(meta.goal)+'</b>'+rules.map(t=>'<p>'+esc(t)+'</p>').join('')+'</div><details><summary>Card guide</summary>'+stack(meta.guide,'gallery')+'</details>',scoringExample(M.cards,dreamArt),six))
+ $('#reset').onclick=()=>{
+  if(online)return room.room()
+  open('Deal again?','<p>Start a fresh game at this table.</p><button id="deal" class="gold">New game</button>')
+  $('#deal').onclick=start
+ }
+ document.addEventListener('click',e=>{
+  const b=e.target.closest('button')
+  if(!b)return
+  if(b.dataset.rival!=null){
+   if(cancelReveal||sent||showingIntro)return
+   const before=state.question
+   openRival({
+    index:+b.dataset.rival,rows:state.players.map(p=>p.slots.map(c=>c?.id??null)),
+    who,modal,open,approach,question:['target','rival'].includes(before?.type)?before:null,
+    guards:!state.winners.length&&!state.closing&&state.phase!=='finalSwap',
+    onPick:k=>{
+     if(before!==state.question||cancelReveal||sent)return
+     if(before.type==='target')placement(k)
+     else submit(k)
+    }
+   })
+   return
+  }
+  if(b.matches('.close'))modal.close()
+  if(b.dataset.points!=null){
+   const i=+b.dataset.points
+   open(i?who(i)+'’s score':'Your score',breakdown(state.players[i].slots))
+   return
+  }
+  const pick=b.closest('[data-pick]'),swap=b.closest('[data-mix]')
+  if(pick){placement(+pick.dataset.pick);return}
+  if(+b.dataset.hand>=0&&state.question?.type==='tradeOut'){
+   const idx=state.question.options.findIndex(o=>o.hand===+b.dataset.hand)
+   if(idx>=0){sound.play('pickup');submit(idx);return}
+  }
+  if(+b.dataset.hand>=0&&['play','place','finalSwap'].includes(state.question?.type)){
+   if(!canSelectHand(+b.dataset.hand)){inspect(refs[b.dataset.ref],+b.dataset.hand,b);return}
+   selectDes(+b.dataset.hand);return
+  }
+  if(swap){
+   const s=+swap.dataset.mix
+   swapSpot(s)
+   if(e.detail===0)(finalPair?$('#lockMix'):$('[data-mix="'+s+'"] button'))?.focus({preventScroll:true})
+   return
+  }
+  if(b.dataset.ref!=null)inspect(refs[b.dataset.ref],+b.dataset.hand,b)
+  if(b.dataset.action!=null)submit(+b.dataset.action)
+ })
+
+ function swapSpot(s,startOnly=false){
+  if(!mix||finalPair)return
+  const prior=swapFrom
+  if(startOnly||swapFrom==null)swapFrom=s
+  else{
+   if(state.question.type==='finalSwap'&&s!==prior)finalPair=[Math.min(s,prior),Math.max(s,prior)]
+   ;[mix[s],mix[prior]]=[mix[prior],mix[s]]
+   swapFrom=null
+  }
+  render()
+  if(!startOnly&&prior!=null&&s!==prior){
+   slideSwap(root,s,prior)
+   sound?.play('pass')
+  }
+ }
+ const isDragging=installDrag(root,{
+  getState:()=>state,canSelectHand,selectDes,placement,swap:swapSpot,clearPeek,
+  busy:()=>!!(showingIntro||cancelReveal||modal.open||sent)
+ })
+ installReading(root,el=>cardHTML(refs[el.dataset.ref]),()=>!!(showingIntro||cancelReveal||modal.open||sent))
+ function clearPeek(){
+  peek?.remove();peek=null
+  for(const cell of root.querySelectorAll('.edgeNeighbour'))cell.classList.remove('edgeNeighbour')
+ }
+ // Point out shared edges on an existing team, even when scores are hidden.
+ function edgesOf(el){
+  const cell=el.closest('.formation [data-slot]')
+  if(!cell||root.dataset.phase==='target'||cell.classList.contains('available'))return
+  for(const index of M.neighbors[+cell.dataset.slot]){
+   const near=cell.parentNode.querySelector('[data-slot="'+index+'"]')
+   if(near?.querySelector('.playing'))near.classList.add('edgeNeighbour')
+  }
+ }
+ document.addEventListener('pointermove',e=>{
+  const el=e.target.closest('[data-ref]')
+  if(peek||isDragging()||cancelReveal||!el||e.pointerType==='touch')return
+  clearPeek()
+  edgesOf(el)
+  peek=document.createElement('div');peek.className='zoom preview'
+  peek.innerHTML=cardHTML(refs[el.dataset.ref])
+  const cell=el.closest('[data-slot]')
+  if(cell?.querySelector('.protectedCard'))peek.insertAdjacentHTML('beforeend','<div class="peekProtection">Protected except against Audit</div>')
+  if(cell&&!(mix&&cell.closest('.yours'))&&showScores()&&!cell.hasAttribute('data-mix')){
+   const {n,math,source,addedBy}=cardMath(state.players[+cell.parentElement.dataset.owner].slots,+cell.dataset.slot)
+   if(addedBy||source)peek.insertAdjacentHTML('beforeend','<div class="peekMath"><b>'+math+' = '+n+' ★</b><br>'+esc([addedBy,source].filter(Boolean).join(' · '))+'</div>')
+  }
+  ;(el.closest('dialog')||document.body).append(peek)
+  const rect=el.getBoundingClientRect(),w=peek.offsetWidth
+  peek.style.left=Math.max(6,rect.right+w+12<innerWidth?rect.right+8:rect.left-w-8)+'px'
+  peek.style.top=Math.max(6,Math.min(innerHeight-w*1.4-(cell?78:8),rect.top+rect.height/2-w*.7))+'px'
+ })
+ document.addEventListener('keydown',e=>{
+  if(!state||sent||document.body.classList.contains('atLobby'))return
+  if(!e.repeat&&!modal.open&&!showingIntro&&!cancelReveal&&!isDragging()&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&
+      !e.target.closest('input,select,textarea,[contenteditable]')){
+   if(/^[1-9]$/.test(e.key)&&['play','place','tradeOut','gift'].includes(state.question?.type)){
+    const card=root.querySelector('.hand [data-hand="'+(+e.key-1)+'"]')
+    if(card&&!card.classList.contains('dim'))card.click()
+   }
+   if(e.key==='ArrowRight'&&!e.defaultPrevented&&!e.target.closest('.hand [data-hand],[data-slot]')&&!state.question&&speed==='Step')botStep()
+  }
+  if(e.key==='Escape'&&!modal.open&&!showingIntro&&!cancelReveal&&!isDragging()){
+   if(state.question?.type==='place'||state.question?.type==='target'&&state.question.trade)advance(-1)
+   else if(finalPair||finalHand!=null||mix&&swapFrom!=null)$('#undoMix')?.click()
+  }
+ })
+ for(const event of ['pointerout','click','scroll','keydown'])document.addEventListener(event,clearPeek,true)
+ if(online){
+  speed='Normal'
+  $('#reset').textContent='Table'
+  const endpoint=location.origin+'/api/table'
+  import('./online/lobby.mjs?v=33').then(({connect})=>{
+   room=connect({endpoint,onState:roomState})
+  }).catch(()=>{root.textContent='Could not load the table. Refresh to try again.'})
+ }else start()
+}

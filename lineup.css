@@ -1,0 +1,231 @@
+@font-face{font-family:DesTitle;src:url(anton.ttf) format("truetype");font-style:normal;font-weight:400}
+@font-face{font-family:DesText;src:url(BarlowCondensed-SemiBold.ttf) format("truetype");font-style:normal;font-weight:600}
+@font-face{font-family:Bungee;src:url(fonts/samples/title/bungee.woff2) format('woff2');font-weight:400}
+@font-face{font-family:Bitter;src:url(fonts/samples/body/bitter.woff2) format('woff2');font-weight:400}
+@font-face{font-family:Bitter;src:url(fonts/samples/body/bitter-bold.woff2) format('woff2');font-weight:700}
+/* At trim, 5 units = ⅛ inch. Type shares one baseline across all 16 roles.
+   Keep the action between the title and translucent rules panel. */
+.fullArt{position:absolute;inset:0;isolation:isolate;pointer-events:none;overflow:hidden;
+ box-sizing:border-box;border-radius:5.4cqw;color:white;text-align:left;background:var(--tone);
+ box-shadow:0 .9cqw 2.1cqw #12223830,0 0 0 .34cqw #1322364d}
+.fullArt .portrait,.lineup .seat .fullArt img.portrait{
+ position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+.fullArt:before,.fullArt:after{content:"";position:absolute;inset:0;border-radius:inherit}
+.fullArt:before{z-index:1;box-shadow:inset 0 0 0 3.7cqw #08192c,inset 0 0 0 4.13cqw #f3f6e4c9;pointer-events:none}
+.fullArt .portrait{z-index:-2}
+.fullArt:after{z-index:-1;background:linear-gradient(180deg,#071423e8,#07142381 11%,transparent 23%,transparent 62%,#0714236b)}
+.fullArt .topline{position:absolute;inset:6.8cqw 6.9cqw auto 7.1cqw;text-shadow:0 .65cqw .55cqw #051422de;height:12cqw;display:flex;align-items:center;justify-content:space-between}
+.fullArt .topline i{display:none}
+.fullArt .topline span{-webkit-text-stroke:1.12cqw #071524;paint-order:stroke fill;font:10.1cqw/1 Bungee,Impact,sans-serif;letter-spacing:-.13cqw;white-space:nowrap;transform-origin:left center;flex:none}
+.fullArt .topline small{font:inherit;letter-spacing:inherit}
+.fullArt .topline b{-webkit-text-stroke:1cqw #071524;paint-order:stroke fill;font:10.1cqw/1 Bungee,Impact,sans-serif;font-variant-numeric:tabular-nums;
+ display:flex;align-items:center;justify-content:center;gap:.8cqw;color:white;flex:none;margin-left:auto}
+.fullArt .topline b svg{filter:drop-shadow(0 .55cqw .45cqw #081523);width:8.2cqw;height:8.2cqw;flex:none}
+/* Grow long rules upward a line at a time, preserving type and trim clearance. */
+.fullArt .ability{position:absolute;inset:auto 5.6cqw 5.6cqw;background:linear-gradient(125deg,#071524e8,#081321c9);border-radius:3.4cqw;
+ box-shadow:0 .4cqw 1.4cqw #05132680,inset 0 0 0 .35cqw #ffffff45;text-shadow:0 .35cqw .5cqw #041222;
+ display:grid;grid-template-rows:13.8cqw minmax(22.8cqw,auto)}
+.fullArt .ability b{font:700 7cqw/1.2 Bitter,serif;letter-spacing:-.12cqw;color:white;padding-top:1.7cqw;
+ display:flex;align-items:center;justify-content:center;gap:2cqw;white-space:nowrap}
+.fullArt .ability b svg{width:8cqw;height:8cqw;flex:none;stroke-width:2.25}
+.fullArt .ability span{display:block;align-self:center;color:#fff;border-radius:inherit;
+ font:400 5.6cqw/1.21 Bitter,serif;letter-spacing:0;text-wrap:balance;text-align:center;padding:1.6cqw 2.8cqw 3.4cqw}
+.fullArt .ability span>small{display:block;margin-top:1.5cqw;font:400 4.9cqw/1.22 Bitter,serif;color:#dceeff}
+.attackTerm,.attackRef{font:inherit;white-space:nowrap}
+.attackTerm{font-weight:700}
+:root{--attack:#ffbc99;--attack-ink:#102139}
+.fullArt .ability :is(.attackTerm,.attackRef){color:var(--attack);font-weight:700}
+:is(.tableGuide,.cue) :is(.attackTerm,.attackRef){background:var(--attack-ink);color:var(--attack);font-weight:700;padding:.06em .3em;border-radius:.25em}
+.attackTerm .attackSword,.attackRef .attackSword{display:inline-block;width:1.08em;height:1.08em;vertical-align:-.15em;margin-right:.12em}
+.fullArt .ability .attackTerm,.fullArt .ability .attackRef{position:static;display:inline;letter-spacing:inherit;text-shadow:inherit;background:none;padding:0}
+.fullArt .ability .attackTerm{font:700 1em/1.21 Bitter,serif}
+/* The shared suffix gives the longest role names a little extra room. */
+.fullArt .topline span{position:absolute;left:0}
+.fullArt:is(.art5,.art7,.art10,.art11,.art12,.art14) .topline span{font-size:9.4cqw}
+.fullArt:is(.art5,.art7,.art10,.art11,.art12,.art14) .topline small{font-size:.8em}
+.fullArt.art7 .topline span{transform:scaleX(.81)}
+.fullArt.art5 .topline span{transform:scaleX(.95)}
+.fullArt.art11 .topline span{transform:scaleX(.87)}
+.fullArt.art12 .topline span{transform:scaleX(.76)}
+body:has(.lineup) .spot>b{color:#b1f8de}
+body:has(.lineup) .spot strong{color:white}
+/* Keep the cart wheels clear of the short Buy in Bulk panel. */
+.fullArt.art2{background:#162539}
+.fullArt.art2 .portrait{transform:translateY(-6cqw)}
+.fullArt.art2 .ability{grid-template-rows:12cqw auto}
+/* Leave the entire hat below the title in print and on the board.
+   Keep all five sodas in frame by fitting the art to the inner border. */
+.fullArt.art11{background:#160d24}
+.fullArt.art11 .portrait{
+ transform-origin:50% 0;transform:translateY(11.4cqw) scale(.923);
+ mask-image:linear-gradient(transparent,#000 6.5cqw)
+}
+.fullArt.art9{background:#120c11}
+.fullArt.art9 .portrait{transform:translateY(5cqw);mask-image:linear-gradient(transparent,#000 7cqw)}
+/* Leave the chef’s hat below the lettering. Fade the sunburst into the header. */
+.fullArt.art13{background:#cc6310}
+.fullArt.art13 .portrait{transform:translateY(9cqw);mask-image:linear-gradient(transparent,#000 8cqw)}
+/* Each extra Chef sits behind the top card. The numeral counts cards. */
+.chefLayer,.chefLayer~.fullArt{
+ position:absolute;inset:calc(var(--rise) * 4.1cqw) calc((var(--depth) - var(--rise))*2.1cqw) calc((var(--depth) - var(--rise))*4.1cqw) calc(var(--rise)*2.1cqw);
+ border-radius:5.4cqw;pointer-events:none
+}
+.chefLayer{
+ background:#ffedce;box-shadow:inset 0 0 0 max(1px,1.5cqw) #08192c,inset 0 0 0 4cqw #fff6e3,inset 0 0 0 6cqw #b25d1d;
+ transform:rotate(-2deg)
+}
+.fullArt .chefCount{
+ position:absolute;top:60cqw;right:6cqw;display:grid;place-items:center;
+ box-sizing:border-box;width:18cqw;aspect-ratio:1;border-radius:50%;background:#fff4df;color:#13253c;
+ border:max(1px,1cqw) solid #13253c;box-shadow:0 .8cqw 2cqw #0008;font:10cqw/1 Bungee,Impact,sans-serif
+}
+:is(.public,.line,.pile) .fullArt .chefCount{
+ top:auto;bottom:34cqw;right:4cqw;width:max(14px,33cqw);font-size:max(9px,20cqw);border-width:max(1px,1.6cqw)
+}
+:is(.public,.line,.pile) .chefLayer~.fullArt .topline{top:auto;height:36cqw}
+/* One readout per board card. The expanded face always shows printed stars. */
+:is(.public,.line,.pile) .fullArt .ability,
+:is(.public,.line,.pile) .fullArt .topline span,
+:is(.public,.line,.pile) .fullArt .topline i{display:none}
+:is(.public,.line,.pile) .fullArt:after{background:linear-gradient(transparent 62%,#04101dec 85%)}
+:is(.public,.line,.pile) .fullArt .topline{inset:99cqw 0 0;height:auto;justify-content:center;text-shadow:none}
+:is(.public,.line,.pile) .fullArt .topline b{
+ margin:0;color:white;font-size:24cqw;gap:3cqw;letter-spacing:0;-webkit-text-stroke:0}
+:is(.public,.line,.pile) .fullArt .topline b svg{width:19cqw;height:19cqw;filter:none}
+.public .boosted .fullArt .topline b{color:#9cffdb}
+.lineup .pitch .public .fullArt:after{background:linear-gradient(#051424dc,transparent 24%,transparent 65%,#041223f2 88%)}
+.lineup .pitch .public .fullArt .topline span{
+ display:block;position:absolute;bottom:115cqw;left:0;width:100cqw;transform:none;
+ text-align:center;font-size:14cqw;line-height:24cqw;letter-spacing:-.1cqw;
+ text-shadow:0 .8cqw 1cqw #000;paint-order:stroke fill;-webkit-text-stroke:1.7cqw #071524}
+.lineup .pitch .public .fullArt .topline small{display:none}
+.lineup .pitch .public :is(.art7,.art11) .topline span{font-size:12cqw}
+.lineup .pitch .public .art12 .topline span{font-size:11cqw}
+#modal .cardPoints{margin:12px auto 2px;color:#07574c;font-size:18px;font-weight:700}
+#modal .cardReason{font-weight:500;margin:2px auto 8px;color:#3b5754}
+
+.lineup .underAttack button{outline:3px solid #cb304c;outline-offset:3px}
+.lineup .position>span{pointer-events:none}
+.lineup .position.selected button{outline-color:#006557;background:#e4fff0}
+.lineup .formation .position:hover{z-index:5}
+.lineup .position.east:after,.lineup .position.south:before{background:#078268}
+.lineup .hand{flex-wrap:wrap;gap:13px}
+.lineup .hand .playing{width:min(18.5vh,159px,28%)}
+.lineup .hand:has(:nth-child(6)) .playing{width:min(142px,14%)}
+.lineup .hand .playing:hover{z-index:4}
+.lineup .hand .playing.held{box-shadow:0 0 0 5px #b2e6da}
+#guessForm{display:flex;gap:8px}
+#guessForm input{width:85px;font-size:20px}
+#lockMix{font-weight:650}
+.lineup .profile .detail{font-size:12px}
+@media(max-width:680px){
+ .lineup .hand{gap:9px}
+ .lineup .hand .playing,.lineup .hand:has(:nth-child(6)) .playing{width:30%}
+ .lineup .hand:has(:nth-child(4)) .playing{width:22%}
+}
+.lineup .formation.public .position .playing{width:100%;height:auto;margin:0}
+.lineup .hand .playing{max-width:166px}
+.lineup .position.available:hover{box-shadow:0 0 0 4px #257f6944;border-radius:7%}
+.lineup .handarea{min-width:0}
+.results{width:100%;border-collapse:collapse;font-size:14px;text-align:right}
+.results caption{text-align:left;font-weight:650}
+.results th,.results td{padding:5px 10px;border-bottom:1px solid var(--line)}
+.results th{font-size:13px;font-weight:500;color:var(--muted)}
+.results th:first-child,.results td:first-child{text-align:left;font-weight:650}
+.results .victor{color:var(--green);background:#d8efe6;font-weight:650}
+.results .score{position:static;text-align:right;font-size:inherit}
+@media(max-width:680px){
+ .lineup .handarea:has(.results){margin:3px 0 0}
+ .results th,.results td{padding:5px 3px;font-size:12px}
+}
+/* Two rows of three. Keep the table steady between decisions. */
+.lineup .pitch{grid-template-columns:minmax(72px,1fr) minmax(0,4fr) minmax(72px,1fr)}
+.lineup .lineupHome{width:100%;container-type:inline-size}
+.lineup .formation.public{--cols:3;--rows:2;--gap:10px;--limit:clamp(174px,24vh,282px);--max:98px;
+ --w:min(var(--max),calc((100cqw + var(--gap)) / var(--cols) - var(--gap)),calc((var(--limit) + var(--gap)) / var(--rows) / 1.4 - var(--gap) / 1.4));
+ display:grid;grid-template-columns:repeat(var(--cols),var(--w));grid-template-rows:repeat(var(--rows),calc(1.4 * var(--w)));
+ gap:var(--gap);margin:12px auto 7px;justify-content:center;align-items:stretch}
+.lineup .formation .position,.lineup .formation button{min-width:0;min-height:0}
+.lineup .formation .vacant{height:100%;cursor:default;color:#65958b;display:grid;place-items:center;font-size:min(19px,5cqw)}
+.lineup .available .vacant{border:0;outline:0;box-shadow:inset 0 0 0 2px #05806b;cursor:pointer;background:#f9fffc;color:#056453;font-weight:740;font-size:clamp(18px,5cqw,24px)}
+.lineup .position.available:hover .vacant{background:#08695e;color:#fff}
+.lineup .seat{container-type:inline-size;display:block;padding:10px}
+.lineup .seat .profile{display:flex;flex-wrap:nowrap;justify-content:space-between;align-items:center;gap:3px}
+.lineup .seat .profile .detail{display:none}
+.lineup .seat .profile .score{position:static;width:auto;text-align:right}
+.lineup .seat .profile h3{padding:0}
+.lineup .seat .formation.public{--gap:5px;--max:46px;--limit:clamp(86px,13vh,136px);margin:8px auto 0}
+.lineup .seat .formation:has(.available){--limit:205px;--max:66px;--gap:8px}
+.lineup .cue{position:sticky;bottom:6px;top:6px;z-index:8}
+.lineup .pitch .myrow{max-width:none}
+.lineup .mat{gap:9px}
+.lineup .pitch{flex:0 0 auto;min-height:clamp(185px,26vh,315px)}
+.lineup .turnFocus .formation .position.available button:not(.vacant){outline-offset:1px}
+@media(max-width:680px){
+ .lineup .pitch{grid-template-columns:minmax(0,1fr);padding:7px 9px;gap:2px}
+ .lineup .lineupHome{grid-area:1/1/2/3}
+ .lineup .pitch .pile{flex-direction:row;gap:4px;grid-row:2;justify-self:start}
+ .lineup .pitch .pile.middleCards{justify-self:end}
+ .lineup .pile .backcard,.lineup .pile .playing,.lineup .emptyPile{width:20px;font-size:10px;border-width:1px;box-shadow:none;border-radius:3px}
+ .lineup .pitch .formation.public{--gap:7px;--limit:222px;--max:68px}
+ .lineup .seat{padding:6px}
+ .lineup .seat .formation.public{--gap:3px;--limit:114px;--max:35px}
+ .lineup .seat .formation.public:has(.available){--limit:180px;--max:44px;--gap:6px}
+ .lineup .seat .formation .boost{font-size:9px;padding:1px;right:-2px;top:-2px}
+ .lineup .rivals:has(.available){display:flex;flex-direction:column}
+ .lineup .rivals:has(.available) .seat{display:grid;grid-template-columns:17% 80%;align-items:center;gap:3%}
+ .lineup .rivals:has(.available) .profile{display:block}
+ .lineup .rivals:has(.available) .seat .formation{--limit:155px;--max:44px;--w:min(var(--max),calc((78cqw + var(--gap)) / var(--cols) - var(--gap)),calc((var(--limit) + var(--gap)) / var(--rows) / 1.4 - var(--gap) / 1.4));margin:4px 0}
+ .lineup .rivals:has(.available) .seat:not(:has(.available)){display:none}
+}
+/* Pair outgoing and incoming cards with their destinations. */
+.transferCards{display:flex;justify-content:center;gap:14px;margin-bottom:13px}
+.transferCard{width:min(38vw,27vh,190px);display:grid;gap:10px;align-content:start}
+.transferCard .zoom{margin:0;width:100%}
+.transferCard>b{font:700 15px/1.25 system-ui;letter-spacing:0;color:#075d50;background:#e1f4e9;border-radius:7px;padding:6px 2px;text-align:center}
+.transferCard.discard>b{color:#9a2634;background:#ffe8e9}
+.transferCard.take>b{color:#154c82;background:#e5f2ff}
+.transferCards .transferCard:only-child{width:min(55vw,32vh,225px)}
+#modal .transferHint{color:#172429;font-weight:600;font-size:16px;margin:0}
+.giftNote{flex:1 0 100%;display:flex;gap:10px;align-items:center;justify-content:center;font-size:14px}
+.giftNote img{height:44px;width:44px;object-fit:cover;object-position:50% 42%;border-radius:6px}
+.spotlight .focusCards .transferCard{width:min(40vw,29vh,240px)}
+.spotlight .focusCards .transferCard .zoom{margin:0}
+@media(max-width:680px){
+ .lineup .pitch .formation.public{--max:clamp(45px,7.05vh,62px)}
+ .lineup .seat .formation.public{--max:clamp(23px,3.7vh,35px)}
+ .lineup .hand:has(:nth-child(4)) .playing{width:29%}
+ .lineup .hand .playing{width:30%}
+ .lineup .pitch .pile{margin-top:-2px}
+ .transferCard>b{font-size:13px}
+}
+.localScore{font-variant-numeric:tabular-nums}
+.localScore>p{text-align:center;margin:6px 0 12px;line-height:1.35}
+.localScore ol{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0;padding:0}
+.localScore li{text-align:left;padding:9px 10px 10px;border-radius:10px;background:#eff5f4;line-height:1.3;display:flex;flex-direction:column;font-size:14px}
+.localScore li.openSpace{justify-content:center;text-align:center;min-height:92px;background:transparent;border:1px dashed #c0d2ce;color:#6a7c78}
+.localScore li div{display:flex;align-items:center;justify-content:space-between;gap:3px;margin-bottom:5px}
+.localScore li img{width:36px;height:36px;border-radius:8px;object-fit:cover;object-position:50% 42%}
+.localScore li strong{font-size:19px;letter-spacing:-.03em;color:var(--green)}
+.localScore li small{font-size:11px;color:var(--green)}
+.localScore .mathTotal{display:flex;align-items:center;gap:8px;justify-content:center;border-radius:10px;background:#074e46;color:white;margin:15px 0 8px;padding:12px 4px;line-height:1.2}
+.localScore .mathTotal strong{font-size:18px}
+.localScore p.hitCount{font-size:13px}
+.mathKey{margin-top:14px;border-top:1px solid var(--line);text-align:left}
+.mathKey p{font-size:14px;line-height:1.35;margin:10px 0 0}
+.mathKey b{color:var(--green);margin-right:6px}
+@media(max-width:480px){
+ .localScore ol{gap:4px}
+ .localScore li{padding:6px;font-size:12px}
+ .localScore li strong{font-size:16px}
+ .localScore li img{width:27px;height:27px}
+ .localScore .mathTotal{gap:5px;font-size:13px}
+ .localScore .mathTotal strong{font-size:15px}
+}
+
+@media(max-width:460px){.lineup .headline strong{max-width:41%;text-align:center;line-height:1.2}}
+.fullArt.art1 {background:#091436}
+.fullArt.art1 .portrait{transform:translateY(-1.5cqw) scale(.923);transform-origin:50% 0;mask-image:linear-gradient(#000 90%,transparent)}
+.fullArt.art6 .portrait{transform:translateY(-2.8cqw)}
+.fullArt:is(.art1,.art11) .ability{grid-template-rows:11.8cqw auto}
+.fullArt:is(.art1,.art11) .ability span{padding:1cqw 2.5cqw 2.6cqw}

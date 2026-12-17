@@ -1,0 +1,12 @@
+Des of All Trades  ·  Home Wi-Fi edition
+
+On one computer, install Node.js 24 from https://nodejs.org/
+Connect all players to the same trusted home Wi-Fi.
+
+Windows   Double-click Host.cmd
+Mac       Run bash Host.command in this folder
+Linux     Run node online/local.mjs --lan in this folder
+
+Open the address shown in the window. Choose a name and create a table.
+Copy the invitation link to the other players. Their phones only need a browser.
+Keep this window open. Closing it ends all games.

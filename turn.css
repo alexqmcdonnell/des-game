@@ -1,0 +1,87 @@
+/* State changes are scoped to the Dream Team cue and its legal action area. */
+.lineup .cue[data-signal] {
+  --turn-ink:#142f50;
+  --turn-blue:#a8dcff;
+  border-radius:12px;
+  min-height:44px;
+  padding:6px 10px;
+  gap:4px 12px;
+  line-height:1.25;
+}
+.lineup .cue[data-signal] h2 {font:700 17px/1.25 var(--heading);text-wrap:balance}
+.lineup .cue[data-signal] button {padding:6px 11px;font-size:14px}
+.lineup .cue[data-signal=bot] {background:#e8f0fc}
+.lineup .cue[data-signal=bot] h2 {color:#334c6c;font-weight:700}
+.lineup .cue[data-signal=final] {background:#cfe9ff}
+.lineup .cue[data-signal=final] span {color:#31445e}
+.lineup .cue:is([data-signal=turn],[data-signal=move]) {
+  background:var(--turn-ink);
+  color:white;
+}
+.lineup .cue:is([data-signal=turn],[data-signal=move]) h2 {color:white}
+.lineup .cue:is([data-signal=turn],[data-signal=move]) span {color:#deefff;text-wrap:pretty}
+.lineup .cue[data-signal] #changeDes {color:white;border-color:#95c6ef}
+.lineup .cue[data-signal] #changeDes:hover {background:#ffffff21}
+.lineup .cue .turnTag {
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  padding:6px 11px;
+  border-radius:6px;
+  background:var(--turn-blue);
+  color:#102139;
+  font:700 15px/1.25 var(--heading);
+  white-space:nowrap;
+}
+.lineup .cue .turnTag::before {
+  content:"";
+  width:0;
+  height:0;
+  border-left:8px solid currentColor;
+  border-block:6px solid transparent;
+}
+.lineup .cue[data-signal=final] .turnTag::before {content:"★";border:0;width:auto;height:auto}
+.lineup .handarea.turnFocus {
+  border-radius:14px;
+  background:#e0efff;
+  box-shadow:0 0 0 1px #9ebfdd;
+}
+.lineup .handarea {padding:11px 4px}
+.lineup .turnFocus .playing.selectable {
+  outline:2px solid #245982;
+  outline-offset:2px;
+  box-shadow:0 0 0 3px #a8dcff,0 4px 7px #142f501c;
+}
+.lineup .pitch.turnFocus,.lineup .seat.turnFocus {
+  box-shadow:inset 0 0 0 2px #387ebc;
+  background:#e5f3ff;
+}
+.lineup .options.turnFocus {border-radius:10px;background:#daeaf8;padding:6px}
+.lineup .turnFocus :is(button,input):focus-visible,.lineup .cue[data-signal] button:focus-visible {
+  outline:3px solid #86c6ff;
+  outline-offset:2px;
+}
+@media (max-width:680px) {
+  .lineup .cue[data-signal] {gap:4px 8px;padding:6px;min-height:39px}
+  .lineup .cue[data-signal] h2 {font-size:16px}
+  .lineup .cue .turnTag {font-size:13px;padding:5px 8px;gap:5px}
+  .lineup .cue[data-signal] span {font-size:12px}
+  .lineup .cue[data-signal] button,.lineup .cue[data-signal] #changeDes {padding:5px 7px;font-size:12px}
+  .lineup .handarea {padding:8px 3px}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .lineup .cue.turnArrival .turnTag {animation:desTurn 380ms ease-out}
+  /* The board is drawn just before an earlier reveal finishes landing. */
+  body:has(.spotlight,.quickStart[open]) .lineup .cue.turnArrival .turnTag {animation-play-state:paused}
+  @keyframes desTurn {
+    from {transform:translateX(-6px) scale(.94)}
+    55% {transform:translateX(1px) scale(1.055);box-shadow:0 0 0 4px #a8dcff44}
+    to {transform:none;box-shadow:0 0 0 6px #a8dcff00}
+  }
+}
+#sound{display:grid;place-items:center;padding:7px;color:#245982;background:#e7f2ff}
+#sound[aria-pressed=false]{color:#5d7185;background:#f1f3f2}
+#sound:hover{border-color:#7c93b1}
+@media(max-width:440px){#sound{padding:5px}nav:has(#sound){gap:1px}nav:has(#sound) :is(button,.nav){padding-inline:5px}}
+.lineup .cue[data-signal] #passTurn{background:white;color:#153757;min-width:74px;min-height:34px;font-weight:700}
+.lineup .cue[data-signal] #passTurn:hover{background:var(--turn-blue);color:#102139}

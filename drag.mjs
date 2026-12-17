@@ -1,0 +1,191 @@
+// A single pointer gesture survives the board re-render that exposes destinations.
+// Ordinary taps and keyboard clicks stay with the existing button handlers.
+export function installDrag(root,{getState,canSelectHand,selectDes,placement,swap,clearPeek,busy}){
+ let drag=null,frame=0,suppressClick=false
+
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+ function clearTarget(d){
+  if(!d.target)return
+  d.target.classList.remove('dragTarget')
+  delete d.target.dataset.drop
+ }
+ function cancel(returnCard=false){
+  if(!drag)return
+  const d=drag
+  drag=null
+  cancelAnimationFrame(frame)
+  frame=0
+  if(returnCard===true&&d.ghost&&d.origin?.isConnected&&!reduced.matches){
+   const a=d.ghost.getBoundingClientRect(),b=d.origin.getBoundingClientRect()
+   // An outside drop keeps the selection, without submitting a play.
+   d.ghost.className='returningCard'
+   d.ghost.animate([
+    {transform:'translate('+a.x+'px,'+a.y+'px) scale('+a.width/d.width+')'},
+    {transform:'translate('+b.x+'px,'+b.y+'px) scale('+b.width/d.width+')',opacity:0}
+   ],{duration:155,easing:'ease-out'}).finished.finally(()=>d.ghost.remove()).catch(()=>{})
+  }else d.ghost?.remove()
+  d.origin?.classList.remove('dragOrigin')
+  clearTarget(d)
+  root.classList.remove('draggingCard')
+  if(root.hasPointerCapture(d.pointer))root.releasePointerCapture(d.pointer)
+ }
+ function targetAt(d){
+  const hit=document.elementFromPoint(d.x,d.y)
+  if(!d.team.contains(hit))return null
+  const selector=d.remix?'[data-mix]':'[data-pick]'
+  const cell=hit.closest('.position')
+  if(cell)return cell.matches(selector)&&!(d.remix&&+cell.dataset.mix===d.index)?cell:null
+  // Split only the thin gaps in the grid between adjacent slots. Never
+  // redirect a release from an occupied or otherwise ineligible spot.
+  let closest=null,distance=Infinity
+  for(const candidate of d.team.querySelectorAll('.position')){
+   const box=candidate.getBoundingClientRect()
+   const gap=Math.hypot(Math.max(box.left-d.x,0,d.x-box.right),Math.max(box.top-d.y,0,d.y-box.bottom))
+   if(gap<distance){closest=candidate;distance=gap}
+  }
+  return distance<=7&&closest.matches(selector)&&!(d.remix&&+closest.dataset.mix===d.index)?closest:null
+ }
+ function dropLabel(d,cell){
+  if(d.block)return 'Block'
+  const occupied=cell.querySelector('.playing')
+  if(d.remix)return occupied?'Swap':'Move'
+  if(!occupied)return 'Play'
+  const prev=d.state.players[0].slots[+cell.dataset.slot]
+  return d.type!=='finalSwap'&&prev?.height&&d.state.hand[d.index]?.id===13?'Stack':'Replace'
+ }
+ function paint(){
+  frame=0
+  const d=drag
+  if(!d?.ghost)return
+  if(busy()||getState()!==d.state)return cancel()
+  // On short screens, pan toward the team only when the pointer reaches an
+  // edge and there are still slots outside the visible portion of the board.
+  const bounds=d.team.getBoundingClientRect()
+  const edge=Math.min(64,innerHeight*.12)
+  const top=d.y<edge&&bounds.top<0
+  const bottom=d.y>innerHeight-edge&&bounds.bottom>innerHeight
+  if(top||bottom){
+   const speed=Math.ceil(12*Math.min(1,1-(top?d.y:innerHeight-d.y)/edge))
+   const before=scrollY
+   window.scrollBy({top:top?-speed:speed,behavior:'instant'})
+   if(scrollY!==before)frame=requestAnimationFrame(paint)
+  }
+  const next=targetAt(d)
+  if(next!==d.target){
+   clearTarget(d)
+   d.target=next
+   if(next){
+    next.dataset.drop=dropLabel(d,next)
+    next.classList.add('dragTarget')
+   }
+   d.ghost.classList.toggle('overSlot',!!next)
+  }
+  // The face follows the pointer directly until it enters a valid spot.
+  // There it tracks the slot, with slight give as the pointer moves.
+  const box=next?.getBoundingClientRect()
+  const scale=box?box.width/d.width:1
+  const occupied=next?.querySelector('.playing')
+  const x=box?box.left+(occupied?box.width*.33:0)+.09*(d.x-box.left-box.width/2):d.x-d.width/2
+  const y=box?box.top-(occupied?box.height*.52:0)+.09*(d.y-box.top-box.height/2):Math.max(3,d.y-d.width*(d.touch?1.49:1))
+  const transform='translate3d('+x+'px,'+y+'px,0) scale('+scale+')'
+  if(next&&d.ghost.style.transform&&d.snap!==next&&!reduced.matches){
+   d.snap=next
+   const from=getComputedStyle(d.ghost).transform
+   d.snapMotion?.cancel()
+   d.snapMotion=d.ghost.animate([{transform:from},{transform}],{duration:95,easing:'cubic-bezier(.2,.8,.4,1)'})
+  }else if(!next){d.snapMotion?.cancel();d.snap=null}
+  d.ghost.style.transform=transform
+ }
+ function begin(d){
+  clearPeek()
+  suppressClick=true
+  // Capture on the permanent root before replacing any child nodes.
+  root.setPointerCapture(d.pointer)
+  const ghost=document.createElement('div')
+  ghost.className='desDragGhost'+(d.touch?' touch':'')
+  ghost.setAttribute('aria-hidden','true')
+  d.width=Math.min(d.source.getBoundingClientRect().width,120)
+  ghost.style.width=d.width+'px'
+  // Include the layered paper and count when lifting a Chef stack.
+  for(const layer of d.source.querySelectorAll(':scope > .fullArt,:scope > .chefLayer'))ghost.append(layer.cloneNode(true))
+  if(d.remix)swap(d.index,true)
+  else if(!d.block)selectDes(d.index,true)
+  d.state=getState()
+  if(busy()||d.state.question?.type!==(d.remix||d.type==='finalSwap'?d.type:d.block?'block':'place'))return cancel()
+  d.team=root.querySelector('.lineupHome .formation')
+  d.origin=root.querySelector(d.remix?'[data-mix="'+d.index+'"] .playing':'.hand [data-hand="'+d.index+'"]')
+  d.origin?.classList.add('dragOrigin')
+  root.classList.add('draggingCard')
+  d.ghost=ghost
+  document.body.append(ghost)
+  paint()
+ }
+ window.addEventListener('pointerdown',e=>{
+  if(!e.isPrimary||e.button!==0)return
+  suppressClick=false
+  if(drag)cancel()
+  if(!root.contains(e.target)||busy())return
+  const type=getState()?.question?.type,block=type==='block'
+  const remix=type==='remix'||(type==='finalSwap'&&!e.target.closest('.hand'))
+  if(!remix&&!block&&type!=='finalSwap'&&type!=='play'&&type!=='place')return
+  const source=e.target.closest(remix?'.lineupHome [data-mix] .playing':'.hand .playing[data-hand]')
+  if(!source)return
+  const index=remix?+source.closest('[data-mix]').dataset.mix:+source.dataset.hand
+  if(block&&getState().hand[index]?.id!==5)return
+  if(!remix&&!block&&!canSelectHand(index))return
+  drag={source,index,type,remix,block,state:getState(),pointer:e.pointerId,touch:e.pointerType==='touch',
+   startX:e.clientX,startY:e.clientY}
+ },true)
+ window.addEventListener('pointermove',e=>{
+  const d=drag
+  if(!d||e.pointerId!==d.pointer)return
+  if(busy()||getState()!==d.state)return cancel()
+  d.x=e.clientX;d.y=e.clientY
+  if(!d.ghost){
+   const dx=Math.abs(d.x-d.startX),dy=Math.abs(d.y-d.startY)
+   if(Math.hypot(dx,dy)<(d.touch?9:4))return
+   // Decide before capturing the pointer or replacing the hand DOM.
+   // A horizontal swipe stays with the native scroller, even at its ends.
+   if(d.touch&&!d.remix&&dx>dy){
+    const hand=d.source.closest('.hand')
+    if(hand.scrollWidth>hand.clientWidth){
+     suppressClick=true
+     return cancel()
+    }
+   }
+   begin(d)
+  }else if(!frame)frame=requestAnimationFrame(paint)
+ },true)
+ window.addEventListener('pointerup',e=>{
+  const d=drag
+  if(!d||e.pointerId!==d.pointer)return
+  if(!d.ghost||busy()||getState()!==d.state)return cancel()
+  d.x=e.clientX;d.y=e.clientY
+  const target=targetAt(d)
+  const rect=d.ghost.getBoundingClientRect()
+  if(target&&d.remix){
+   // Keep the lifted face available just through the synchronous redraw.
+   // The swap animation starts where the player released it.
+   try{swap(+target.dataset.mix)}finally{cancel()}
+   return
+  }
+  cancel(!target)
+  if(target)placement(+target.dataset.pick,{getBoundingClientRect:()=>rect,matches:()=>false})
+ },true)
+ window.addEventListener('pointercancel',e=>{if(drag?.pointer===e.pointerId)cancel()},true)
+ root.addEventListener('lostpointercapture',e=>{
+  if(e.target===root&&drag?.pointer===e.pointerId)cancel()
+ })
+ window.addEventListener('blur',cancel)
+ root.addEventListener('cardread',cancel)
+ window.addEventListener('keydown',e=>{if(e.key==='Escape')cancel()})
+ window.addEventListener('click',e=>{
+  if(!suppressClick||e.detail===0)return
+  suppressClick=false
+  e.preventDefault()
+  e.stopImmediatePropagation()
+ },true)
+ root.addEventListener('dragstart',e=>e.preventDefault())
+ root.addEventListener('contextmenu',e=>{if(drag?.touch)e.preventDefault()})
+ return ()=>drag!==null
+}

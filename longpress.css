@@ -1,0 +1,8 @@
+[data-ref]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.cardReader{
+ position:fixed;inset:0;z-index:1150;background:#08172cb3;
+ pointer-events:none
+}
+.cardReader>.zoom{
+ position:absolute;margin:0;box-shadow:0 8px 28px #030f24a3
+}

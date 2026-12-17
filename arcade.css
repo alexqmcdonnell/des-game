@@ -1,0 +1,105 @@
+.playing,.zoom{container-type:inline-size;position:relative;display:block;aspect-ratio:5/7;padding:0;border:0;flex:none;box-shadow:1px 3px 4px #0006;background:transparent;border-radius:7%}
+.poker{position:absolute;inset:0;overflow:hidden;color:var(--ink);background:var(--paper);border:2cqw solid var(--paper);border-radius:6cqw;box-shadow:0 0 0 1px var(--ink);text-align:center;display:flex;flex-direction:column;pointer-events:none}
+.nameplate,.poker strong{flex:none;display:flex;align-items:center;justify-content:center;font:12cqw/1 comic;letter-spacing:.3cqw;color:white;background:var(--suit);height:17cqw}
+.poker img{width:100%;height:63cqw;object-fit:cover;object-position:50% 0}.poker strong{background:var(--suit);font-size:10cqw;height:13cqw}
+.pip{position:absolute;top:17cqw;left:0;background:var(--suit);color:white;font:20cqw/1 comic;min-width:27cqw;border:1cqw solid var(--paper);border-radius:0 0 4cqw 0;padding:2cqw 3cqw}
+.poker span{font:7cqw/1.02 bar;flex:1;padding:1cqw 2cqw;display:grid;place-items:center}
+.public .poker span,.line .poker span{display:none}.public .poker img,.line .poker img{height:80cqw}.public .poker strong,.line .poker strong{height:26cqw;font-size:16cqw;letter-spacing:0}.public .pip{font-size:28cqw!important}.public .poker{background:var(--suit)}
+
+.middleCards .playing{width:min(13vh,112px,24%)}
+.middleCards:has(:nth-child(5)) .playing{width:min(10vh,12%)}
+.action{display:inline-flex;gap:9px;align-items:center;max-width:min(340px,100%);text-align:left}
+.action img{width:34px;border-radius:5px}
+.action small{display:block;font-size:13px;font-weight:400;color:#e5f6f3}
+dialog .action{margin:4px}
+.gallery{justify-content:center}.gallery .playing{width:30%}
+.stack:empty{display:none}
+@media(max-width:680px){.action{font-size:14px;padding:8px 12px}.options{gap:6px}.gallery .playing{width:44%}}
+.match .arena .middleCards .playing{width:min(14vh,26%)}
+.lineup .pitch{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:16px;padding:12px}
+.lineup .myrow,.lineup .section{flex-wrap:wrap;justify-content:center;gap:5px 12px;text-align:center}
+.lineup .pitch .section{margin-bottom:16px}
+.formation{--w:clamp(24px,3.6vh,37px);--gap:6px;display:grid;grid-template-columns:repeat(3,var(--w));gap:var(--gap);justify-content:center}
+.pitch .formation{--w:clamp(54px,8.5vh,85px);--gap:14px;margin:12px 0 8px}
+.position,.offer{position:relative}
+.position .playing,.position button,.lineup .middleCards .offer button{width:100%;display:block}
+.vacant{background:#0d433c06;border:1px dashed #89aba3;border-radius:7%;padding:0;aspect-ratio:5/7;font-size:12px;color:var(--muted)}
+.vacant:disabled{cursor:default;box-shadow:none}
+.east:after,.south:before{content:'';position:absolute;background:#008869;border-radius:4px;z-index:2;pointer-events:none}
+.east:after{left:100%;top:47%;height:5px;width:var(--gap)}
+.south:before{top:100%;left:47%;width:5px;height:var(--gap)}
+.lineup .available button{outline:2px solid var(--green);outline-offset:2px;cursor:pointer}
+.lineup .available button:hover,.lineup .selected button{box-shadow:0 0 0 6px #78ccb7}
+.position>span,.offer>span{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);padding:1px 5px;background:#233a38;color:white;font-size:12px;font-weight:650;white-space:nowrap;border-radius:6px;pointer-events:none;z-index:3}
+.available>span{background:var(--green)}.seat .available>span{font-size:10px;background:#a11f38;padding:0 3px}
+.lineup .seat:has(.available) .formation{--gap:10px;--w:clamp(32px,5.4vh,52px)}
+.lineup .seat:has(.available) button{outline-color:#a11f38}
+.market{gap:11px;flex-wrap:wrap}.offer{width:min(23%,10.5vh,91px)}
+@media(max-width:970px){.lineup .pitch{flex:none}.pitch .formation{--w:52px}}
+@media(max-width:680px){
+ .lineup .pitch{gap:7px;padding:8px;grid-template-columns:1fr 1fr}
+ .lineup .myrow span,.lineup .section span{font-size:11px}
+ .lineup .myrow,.lineup .section{gap:1px}.formation{--w:6.8vw;--gap:4px}
+ .lineup .seat:has(.available) .formation{--w:7.1vw;--gap:6px}
+ .pitch .formation{--w:11.4vw;--gap:10px}
+ .market{gap:11px 7px}.offer{width:30%}.position>span,.offer>span{font-size:10px}
+ .lineup .profile .detail{display:none}
+}
+.zoom.preview{position:fixed;margin:0}
+.lineup .myrow{gap:4px 9px}
+.lineup .pitch .offer{width:min(17.5%,10.5vh)}
+.lineup #deckView{font-size:13px;color:var(--green);padding:3px 8px;background:#fff9}
+@media(max-width:970px){
+ .lineup .pitch .offer{width:29%}
+ .lineup .myrow{flex-direction:column}
+ .lineup .pitch .section{margin-bottom:9px}
+ .lineup .market{gap:10px}
+}
+@media(min-width:971px){
+ .lineup .pitch{grid-template-columns:2fr 3fr}
+ .lineup .hand .playing{width:min(16vh,151px)}
+ .lineup .seat{display:flex;justify-content:space-between;align-items:center;gap:6px}
+ .lineup .seat .profile{flex-wrap:wrap;gap:6px;align-content:center}
+ .lineup .seat .score{width:100%;text-align:left}
+ .lineup .seat .public{margin:0}
+ .lineup .seat img:not(.poker img){width:32px;height:32px}
+}
+.lineup button.score{background:none;border:0;color:var(--green);text-decoration:underline dotted;text-underline-offset:4px;padding:0 2px 3px;cursor:pointer}
+.lineup .myrow button.score{position:static;display:inline;font-size:16px}
+.boost{position:absolute;right:-4px;top:-4px;background:#ffe49c;color:#472903;font-size:11px;line-height:1.4;border-radius:6px;box-shadow:0 1px 3px #0003;pointer-events:none;padding:1px 3px}
+.seat .boost{font-size:9px}
+.starList{padding:0;margin:6px auto 16px;max-width:350px}
+.starList li{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #e6ebe9}
+.starList li:last-child{color:var(--green);font-weight:600}
+.projection{width:min(100%,334px);margin:auto;text-align:center}
+.swapShow{display:flex;gap:14px;align-items:center;justify-content:center}
+.swapShow>*{width:min(38%,24vh);margin:0}
+.lineup .pitch{grid-template-columns:1fr auto 1fr;gap:10px;justify-items:center}
+.lineupHome{grid-row:1;grid-column:2}
+.pile{display:flex;flex-direction:column;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+.pile .backcard,.lineup .pile .playing,.emptyPile{width:clamp(42px,8vh,86px);aspect-ratio:5/7}
+.emptyPile{border:1px dashed #9eb6ae;border-radius:6%}
+.poker.combo img{height:55cqw}
+.poker.combo span{font-size:6.25cqw!important;line-height:1.02}
+.poker.combo span em{font-style:normal;color:var(--suit);display:block}
+.public .combo img,.line .combo img{height:80cqw}
+.lineup .hand .playing.held{outline:3px solid var(--green);outline-offset:3px;transform:translateY(-6px)}
+.lineup .hand .playing[draggable=true]{cursor:grab}
+.lineup .position.available{cursor:pointer}
+.lineup .position.available:hover button{background:#c7f8ea}
+.keepOption{display:grid;justify-items:center;gap:6px}
+.keepOption .playing{width:min(28vw,122px)}
+.keepOption .action{font-size:14px;padding:8px}
+.lineup .pitch .formation{--w:clamp(54px,9.2vh,88px)}
+.lineup .cue #changeDes{background:transparent;color:var(--green);border-color:#9eb6ae;font-size:13px;padding:6px 10px}
+@media(max-width:680px){
+ .lineup .pitch{gap:4px;padding:8px 3px}
+ .lineup .pitch .formation{--w:min(15vw,62px);--gap:10px}
+ .lineup .myrow{flex-direction:row;flex-wrap:wrap;gap:4px;max-width:54vw}
+ .pile{font-size:11px}.pile .backcard,.lineup .pile .playing,.emptyPile{width:12vw}
+ .lineup .pile #deckView{font-size:10px;padding:3px}
+ .lineup .hand .playing{width:30%}
+}
+.swapShow>div>.zoom{width:100%;margin:6px 0 14px}
+.poker.combo span{align-content:center;gap:2cqw}
+.poker.combo span em{font-weight:600}

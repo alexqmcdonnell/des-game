@@ -1,0 +1,104 @@
+.spotlight{position:fixed;inset:0;display:grid;place-items:center;z-index:1000;background:radial-gradient(ellipse at center,#153864b8,#030b1deb);backdrop-filter:blur(3px);cursor:pointer}
+.spotlight:before{content:"";position:absolute;inset:0;background:repeating-conic-gradient(from 10deg,#ffde7110 0deg 4deg,transparent 5deg 16deg);mask-image:radial-gradient(#000,transparent 70%);pointer-events:none}
+.spotlight .spot{position:relative;display:grid;justify-items:center;gap:15px;background:none;border:none;padding:10px;max-width:98vw;outline:none;filter:none}
+.spot>b{font:clamp(27px,4vw,50px)/1 comic;letter-spacing:1px;color:#ffda45;text-shadow:3px 4px #070c21}
+.spot strong{font:clamp(19px,2.2vw,27px)/1.1 bar;color:#fff6dc;text-wrap:balance;max-width:600px}
+.spot small{color:#cbdeed;text-transform:uppercase;font-size:13px;letter-spacing:1.6px}
+.focusCards{display:flex;justify-content:center;gap:10px;filter:drop-shadow(0 12px 14px #04081899)}
+.focusCards>img,.focusCards>.zoom{width:min(39vh,64vw);aspect-ratio:5/7;border-radius:5%;margin:0}
+.focusCards:has(>:nth-child(2))>*{width:min(28vw,27vh)}
+.spotlight.danger{background:radial-gradient(ellipse at center,#a11e2ecd,#160917f0)}
+.danger .spot>b{color:white;background:#c32936;transform:rotate(-3deg);padding:5px 15px}
+.spotlight.good{background:radial-gradient(ellipse at center,#208b79cc,#031524f0)}
+.spotlight .focusCards:has(>:nth-child(4))>*{width:min(21vw,22vh)}
+#modal.danger{border:4px solid #ff6a68;background:#3b1520}
+#modal.danger .action,#modal.danger .gold,.discarding .cue{background:#b51830;color:#fff;border:2px solid #ff807c}
+#modal.danger h2{color:white}
+.discarding .hand .playing{outline:3px solid #ff5555}
+.discarding .hand .playing:after{content:'Discard';position:absolute;top:0;left:0;background:#b51830;color:white;padding:3px;width:100%;font:18px comic;box-sizing:border-box}
+.discarding .rail h2{color:#ff8787}
+#modal .pickcard strong,.destination strong{display:block;padding:7px 4px;font:21px/1 comic;letter-spacing:1px;color:white}
+#modal.danger .pickcard{background:#aa1931}
+.destinations{display:flex;gap:12px;justify-content:center;margin:14px auto}
+.destination{width:min(45%,29vh,230px);padding:0 3px 3px;border-radius:10px}
+.destination img{width:100%;border-radius:5%}
+.destination.take{background:#087052}
+.destination.lose{background:#ae1d38}
+#modal .confirm{margin:5px}
+.spotlight,.spotlight.good{background:#102626bc;backdrop-filter:blur(6px)}
+.spotlight:before{display:none}
+.spotlight .spot{box-shadow:none}
+.spot>b,.spot strong,.spot small,.danger .spot>b{font:600 clamp(21px,3vw,32px)/1.2 system-ui;letter-spacing:-.02em;color:#fff;text-shadow:none;text-transform:none;transform:none}
+.spot strong{font-size:clamp(16px,2vw,21px);font-weight:450}
+.spot small{font-size:14px;font-weight:400;color:#dae8e6}
+#modal.danger{border:none;background:white}
+#modal.danger h2,.discarding .cue h2{color:#ad1c2b}
+.discarding .cue{background:#ffefe9;border:1px solid #efc7bb;border-radius:12px;padding:10px}
+#modal.danger .action,#modal.danger .gold{border:none}
+.discarding .hand .playing:after{top:auto;bottom:0;font:600 14px system-ui;left:0;border-radius:0 0 6px 6px}
+#modal .pickcard strong,.destination strong{font:600 14px system-ui;letter-spacing:0}
+
+/* Dream Team keeps each face visible while the table and labels fade apart. */
+.spotlight.teamReveal{background:none;backdrop-filter:none;isolation:isolate}
+.spotlight.teamReveal::before{
+ display:block;z-index:-1;mask-image:none;background:#07182dd9;backdrop-filter:blur(4px)
+}
+.teamReveal .spot{padding:8px;gap:clamp(8px,1.7vh,16px);max-width:96vw}
+.teamReveal .spot>b,.teamReveal.danger .spot>b{
+ background:none;padding:0;font:700 clamp(18px,2.7vw,28px)/1.16 system-ui;
+ letter-spacing:-.025em;color:#c1ffed;text-wrap:balance
+}
+.teamReveal .spot>strong{
+ max-width:min(51ch,90vw);font:500 clamp(15px,1.7vw,19px)/1.35 system-ui;
+ letter-spacing:-.012em;text-wrap:balance
+}
+.teamReveal .spot>small{color:#c5d6d7;font-size:13px;letter-spacing:0}
+.teamReveal .focusCards{gap:clamp(10px,2vw,24px);filter:none}
+.teamReveal .focusCards .zoom{box-shadow:0 8px 22px #04152150}
+.teamReveal .focusCards>.zoom{width:min(39dvh,64vw,320px)}
+.teamReveal .focusCards .transferCard{gap:8px}
+.teamReveal.landing::before,
+.teamReveal.landing .spot>:not(.focusCards),
+.teamReveal.landing .transferCard>b{
+ opacity:0;transition:opacity var(--depart) ease-out
+}
+@media(max-height:540px){
+ .teamReveal .spot{gap:6px;padding:4px}
+ .teamReveal .spot>b,.teamReveal.danger .spot>b{font-size:16px}
+ .teamReveal .spot>strong{max-width:88vw;font-size:14px;line-height:1.2}
+ .teamReveal .spot>small{font-size:12px}
+ .teamReveal .focusCards>.zoom{width:min(34dvh,52vw)}
+ .teamReveal.spotlight .focusCards .transferCard{width:min(31vw,29dvh)}
+ .teamReveal .transferCard>b{font-size:12px;padding:3px 1px}
+}
+
+/* The same gold edge follows the preview to the card that received it. */
+.lineup .playing>.landingEdge{
+ position:absolute;inset:-2px;z-index:4;pointer-events:none;
+ border:2px solid #ffda69;border-radius:8%;box-shadow:0 0 0 1px #162a48a6
+}
+@media(prefers-reduced-motion:no-preference){
+ .lineup .playing>.landingEdge{
+  animation:dealImpact 290ms ease-out var(--impact-delay) both
+ }
+ @keyframes dealImpact{
+  0%{opacity:0;scale:.985}
+  18%{opacity:1;scale:1;box-shadow:0 0 9px #ffdc7970}
+  100%{opacity:0;scale:1.11}
+ }
+}
+.teamReveal .originEdge{
+ position:fixed;pointer-events:none;border-radius:7%;z-index:-1;
+ box-shadow:0 0 0 2px #ffdc86,0 0 14px #ffc56660
+}
+.teamReveal.landing .originEdge{display:none}
+.teamReveal .spot:focus-visible>small{color:white;text-decoration:underline;text-underline-offset:4px}
+@media(prefers-reduced-motion:no-preference){
+ .teamReveal:not(.landing)::before{animation:revealMat var(--lift) ease-out}
+ .teamReveal:not(.landing) .spot>:not(.focusCards),
+ .teamReveal:not(.landing) .transferCard>b{animation:revealWords var(--lift) ease-out}
+ .teamReveal.landing .spot>:not(.focusCards),
+ .teamReveal.landing .transferCard>b{transition-duration:calc(var(--depart)*.55)}
+ @keyframes revealMat{from{opacity:.1}to{opacity:1}}
+ @keyframes revealWords{0%,32%{opacity:0}to{opacity:1}}
+}

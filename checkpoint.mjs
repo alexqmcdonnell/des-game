@@ -1,0 +1,187 @@
+import {historyRecorder} from './match-history.mjs?v=32.2'
+// One local table. Bump VERSION if a rule, bot, option ordering or RNG change
+// would give an old sequence of choices a different meaning.
+const VERSION=1, KEY='des.lineup.resume.v'+VERSION
+const WEEK=7*24*60*60*1000, MAX_MOVES=4096
+
+// Mulberry32. The deck, bots and Rally share this stream. Never use it for UI.
+function random(seed){
+ return ()=>{
+  seed=(seed+0x6d2b79f5)>>>0
+  let x=Math.imul(seed^(seed>>>15),seed|1)
+  x^=x+Math.imul(x^(x>>>7),x|61)
+  return ((x^(x>>>14))>>>0)/4294967296
+ }
+}
+
+// Catch damaged saves and replay drift, including a different pending bot
+// choice. Only the checksum is stored, never the reconstructed table.
+function checksum(data,{g,q,pending}){
+ const s=JSON.stringify([data,g.round,g.turn,g.deck,g.trash,g.rows,g.hands,
+  g.log.length,q.type,q.i,q.options.length,pending])
+ let h=2166136261
+ for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619)
+ return h>>>0
+}
+
+export function clearGame(){
+ try{localStorage.removeItem(KEY)}catch{}
+}
+
+// A stale tab finishing a game must not delete a newer table.
+function release(raw){
+ try{if(localStorage.getItem(KEY)===raw)clearGame()}catch{}
+}
+
+function hiddenPass(q,pending){
+ return q?.type==='block'&&q.i!==0&&q.options[pending].block==='pass'
+}
+
+// Whitelist the same evidence the simulated players use. Don't pass through
+// raw log objects (including the hand index of a card played or given away).
+// All neutral events age the Audit memory equally, without identifying e.g.
+// who declined a block. Only an announced acquisition can have 'obtained'.
+function botView(g,i){
+ const {rand,round,first,turn,closing,handLimit,seats,rows,trash}=g
+ const log=[]
+ for(const e of g.log){
+  if(e.quote)continue
+  const event={}
+  if(e.delta||e.obtained!=null){
+   event.i=e.i
+   event.delta=e.delta
+   if(e.obtained!=null)event.obtained=e.obtained
+  }
+  if(e.count===1&&e.placed!=null){
+   event.i=e.i
+   event.placed=e.placed
+   event.count=1
+  }
+  if(e.rally)event.rally={at:e.rally.at,pair:e.rally.pair.slice()}
+  if(e.audit){
+   const {rivals,actual}=e.audit
+   event.audit={rivals:rivals.slice(),actual:actual.slice()}
+  }
+  log.push(event)
+ }
+ return {rand,round,first,turn,closing,handLimit,seats,rows,trash,log,
+  hands:seats.map(j=>i===j?g.hands[j].slice():null)}
+}
+
+function plan(M,g,q,policy){
+ if(!q||q.i===0)return
+ // Planning a bot consumes randomness even if the app closes before its
+ // move. Rebuild the same pending choice and public quote exactly once.
+ const view=botView(g,q.i)
+ const pending=M.bot(view,q,g.styles?.[q.i]||'balanced',policy)
+ // Passing with a Defender is private. Do not ask for dialogue, append a
+ // quote, or expose a waiting bot turn that would give its hand away.
+ if(hiddenPass(q,pending))return pending
+ const silent=(q.type==='rival'&&q.c===9)||
+  (q.type==='guess'&&q.target!==g.seats.find(i=>i!==q.i))||
+  (q.type==='rps'&&(q.i!==g.turn||g.log[0]?.msg.includes('threw ')))
+ const line=silent?'':M.speech?.(view,q,pending)||q.title
+ const generic=q.type==='place'&&/^I[’']ll (?:use .+[’']s power here[.]|fill this gap with )/.test(line)
+ g.lines[q.i]=generic?'':line
+ if(g.lines[q.i])g.log.unshift({i:q.i,msg:g.lines[q.i],quote:true})
+ return pending
+}
+
+function table(M,config,saved=null){
+ // Preserve the policy of pre-upgrade saves. Their checksums depend on
+ // the same opponent making the same move on every step of the replay.
+ const {seed,first,players,six,mixed=false,policy=1}=config
+ const g=M.create(random(seed),first,players)
+ g.starter=first
+ // Assign styles without drawing from the game RNG. Rebuilding the same
+ // mixed table restores both the seats and their exact decision sequence.
+ if(mixed)g.styles=g.seats.map(i=>i?['rush','engine','attack'][(seed+i-1)%3]:null)
+ g.lines=Array(players).fill('')
+ if(six)g.handLimit=6
+ const stream=M.play(g),moves=[]
+ let played=false
+ const history=historyRecorder()
+ const session={g,frames:history.frames,lastStart:0,dealt:g.hands[0].length,q:stream.next().value,advance}
+ session.pending=plan(M,g,session.q,policy)
+
+ function step(index){
+  const {q,pending}=session
+  if(!q||!Number.isInteger(index))throw new RangeError('Invalid move')
+  const cancel=index===-1&&(q.type==='place'||(q.type==='target'&&q.trade))
+  if((!cancel&&(index<0||index>=q.options.length))||(q.i!==0&&index!==pending))
+   throw new RangeError('Move does not match this turn')
+  if(q.i===0&&!cancel&&(q.type==='place'||q.type==='block'&&q.options[index].block==='place'))played=true
+  const before=g.log.length
+  // An ordinary commitment starts a fresh recap. Reconstruct the same
+  // boundary during replay without storing identities or logs.
+  if(!q.i&&!q.extra&&!cancel&&(q.type==='place'||q.type==='play'&&q.options[index].pass))
+   session.lastStart=before
+  const {turn,round}=g
+  const next=stream.next(index)
+  history.step(g,turn,round,q.type==='finalSwap',next.value,cancel)
+  const events=g.log.length-before
+  session.q=next.done?null:next.value
+  session.pending=plan(M,g,session.q,policy)
+  if(moves.length<=MAX_MOVES)moves.push(index)
+  return events
+ }
+
+ function advance(index){
+  let events=step(index)
+  // All choices (including auto-passes) are recorded. Save only at a
+  // visible prompt so a reload never pauses to show a private decision.
+  while(hiddenPass(session.q,session.pending))events+=step(session.pending)
+  if(!session.q||moves.length>MAX_MOVES){
+   if(saved)release(saved)
+  }else if(played){
+   const data={v:VERSION,time:Date.now(),seed,players,first,six,moves,...(mixed?{mixed:true}:{}),...(policy===2?{policy}:{})}
+   try{
+    if(!saved||localStorage.getItem(KEY)===saved){
+     const raw=JSON.stringify({...data,check:checksum(data,session)})
+     localStorage.setItem(KEY,raw)
+     saved=raw
+    }
+   }catch{} // Disabled storage or quota. Keep playing and retry next move.
+  }
+  return events
+ }
+
+ if(saved){
+  const {check,...data}=config
+  for(const index of data.moves)step(index)
+  if(!played||!session.q||hiddenPass(session.q,session.pending)||checksum(data,session)!==check)return null
+ }
+ return session
+}
+
+// Creating a welcome-screen deal leaves the old save alone. The caller
+// clears it on a deliberate new deal, or continues the existing session.
+export function newGame(M,{players=4,first=0,six=false,mixed=false,seed=Math.floor(Math.random()*4294967296)}={}){
+ return table(M,{players,first,six,seed,mixed,policy:2})
+}
+
+export function resumeGame(M,{players,six=false}={}){
+ let raw
+ try{raw=localStorage.getItem(KEY)}catch{return null}
+ if(raw===null)return null
+ try{
+  if(raw.length>32768)throw new Error('Oversize save')
+  const data=JSON.parse(raw)
+  const integer=(n,min,max)=>Number.isInteger(n)&&n>=min&&n<=max
+  const age=Date.now()-data.time
+  if(data.v!==VERSION||!integer(age,0,WEEK)||!Number.isSafeInteger(data.time)||
+     !integer(data.seed,0,0xffffffff)||!integer(data.players,2,6)||
+     !integer(data.first,0,data.players-1)||typeof data.six!=='boolean'||(data.mixed!=null&&data.mixed!==true)||
+     (data.policy!==undefined&&data.policy!==2)||!integer(data.check,0,0xffffffff)||!Array.isArray(data.moves)||
+     !integer(data.moves.length,1,MAX_MOVES))throw new Error('Invalid save')
+  // An explicit URL for a different mode should not erase a valid save.
+  if(data.six!==six||(players!=null&&players!==data.players))return null
+  const session=table(M,data,raw)
+  if(session)return session
+ }catch{} // Malformed, expired, or no longer reproducible by this engine.
+ release(raw)
+ return null
+}
+
+// Use the same public view for bot tournaments and live play.
+export {botView}
