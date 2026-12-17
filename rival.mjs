@@ -1,5 +1,5 @@
 import {dreamFace,ruleHTML} from './dream-face.mjs?v=32'
-import {baseId,getCard,isProtected,slots} from './lineup-cards.mjs?v=32'
+import {baseId,getCard,isProtected,slots} from './lineup-cards.mjs?v=32.2'
 import {icon} from './icons.mjs?v=32'
 
 // The inspector takes only the public team rows, not the game or its history.

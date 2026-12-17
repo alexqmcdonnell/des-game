@@ -40,9 +40,11 @@ EDITIONS = {
     'premiere': (
         '#06152c', '#71edff', '#ff4145', '#fff6de',
         (3, 12, 11, 7),
-        ('DJ, diagnose, and defend',
-         'your way to total',
-         'Des optimization.')),
+        ('Des is a man of many talents.',
+         'But what is the most optimal',
+         'combination of his skills?',
+         'DJ, diagnose, and defend your way',
+         'to total Des optimization.')),
     'heist': (
         '#111928', '#fff1cf', '#f23927', '#fff1cf',
         ('Contractor', 'Defender', 'Bartender'),
@@ -209,15 +211,9 @@ def rear(edition, cards):
     c.saveState()
     c.translate(340.5, 0)
     if edition == 'premiere':
-        lead, question, pitch, tagline = copy
-        die.word(lead, 0, 350, fit(lead, 'BitterBold', 339, 25), title, 'BitterBold', maxw=340)
-        # Keep the question and both halves of the closing pitch together.
-        def pair(sentence, split, y, font='Bitter', color=paper, size=21):
-            pivot = sentence.index(split)
-            lines = (sentence[:pivot].rstrip(), sentence[pivot:])
-            for j, text in enumerate(lines):
-                die.word(text, 0, y+29*j, size, color, font, maxw=341)
-        pair(question, 'combination', 379)
+        size = min(fit(line, 'Bitter', 340, 21) for line in copy)
+        for line, y in zip(copy, (350, 379, 408, 645, 674), strict=True):
+            die.word(line, 0, y, size, paper, 'Bitter', maxw=341)
     else:
         heading, line1, line2 = copy
         die.word(heading, 0, 389, fit(heading, 'Bungee', 337, 36), title, 'Bungee', maxw=338)
@@ -236,8 +232,6 @@ def rear(edition, cards):
         for i in range(1,4):
             x = -193.5+i*96.75
             die.line(x+10, 428, x-10, 580, EDITIONS[edition][0], 5)
-        pair(pitch, 'your way', 622)
-        pair(tagline, 'a lifetime', 693, 'BitterBold', title, 24)
     else:
         lines = ('Build two rows of three Deses.', line1, line2)
         body_size = min(fit(line, 'Bitter', 345, 21) for line in lines)

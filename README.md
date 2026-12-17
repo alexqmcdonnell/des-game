@@ -2,11 +2,13 @@
 
 <a href="https://alexqmcdonnell.github.io/des-game/boxes.html"><img align="right" width="155" src="packaging/posters/premiere.webp" alt="Des and his many talents on the Premiere cover"></a>
 
+Des is a man of many talents. But what is the most optimal combination of his skills?
+
 DJ, diagnose, and defend your way to total Des optimization.
 
 **2–6 players · 72 cards · 16 Deses**
 
-[**Play against the bots**](https://alexqmcdonnell.github.io/des-game/?ui=32) · [Review the family edition](https://alexqmcdonnell.github.io/des-game/review.html?ui=32.1) · [Browse the cards](https://alexqmcdonnell.github.io/des-game/cards.html) · [Rotate the box](https://alexqmcdonnell.github.io/des-game/boxes.html?box=premiere&ui=32)
+[**Play against the bots**](https://alexqmcdonnell.github.io/des-game/?ui=32) · [Review the family edition](https://alexqmcdonnell.github.io/des-game/review.html?ui=32.2) · [Browse the cards](https://alexqmcdonnell.github.io/des-game/cards.html) · [Rotate the box](https://alexqmcdonnell.github.io/des-game/boxes.html?box=premiere&ui=32)
 
 Give Jockey three neighbors and he earns three stars. Make one of them Ref and he earns six. Find the best combination of six Deses before everyone fills their team.
 
@@ -14,7 +16,7 @@ Give Jockey three neighbors and he earns three stars. Make one of them Ref and h
 
 ## Family edition · v32
 
-[**Open the complete set**](https://alexqmcdonnell.github.io/des-game/review.html?ui=32.1) · [Flip the guide](https://alexqmcdonnell.github.io/des-game/guide.html?ui=32) · [Playtest report and puzzles](https://alexqmcdonnell.github.io/des-game/report.html?ui=32.1) · [Two-page report](design/lineup/playtest-report.pdf) · [Offline ZIP](https://github.com/alexqmcdonnell/des-game/archive/refs/tags/family-kit-v32.1.zip)
+[**Open the complete set**](https://alexqmcdonnell.github.io/des-game/review.html?ui=32.2) · [Flip the guide](https://alexqmcdonnell.github.io/des-game/guide.html?ui=32) · [Playtest report and puzzles](https://alexqmcdonnell.github.io/des-game/report.html?ui=32.1) · [Two-page report](design/lineup/playtest-report.pdf) · [Offline ZIP](https://github.com/alexqmcdonnell/des-game/archive/refs/tags/family-kit-v32.2.zip)
 
 Choose Balanced bots or mix rival strategies. **To my move** fast-forwards the table and stops at your next decision, including a chance to block. Open **Recap** to see what happened while you waited. After the count, open **Match replay** and tap a card to see how it scored on any turn. A resumed game keeps its original bot behaviour.
 

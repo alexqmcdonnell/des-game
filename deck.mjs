@@ -1,5 +1,5 @@
 import {cardSounds} from './sound.mjs?v=32'
-import {cards} from './lineup-cards.mjs?v=32'
+import {cards} from './lineup-cards.mjs?v=32.2'
 import {dreamArt,dreamFace,sword} from './dream-face.mjs?v=32'
 
 const byId=id=>document.getElementById(id)

@@ -1,5 +1,5 @@
-import {analyze} from './match-history.mjs?v=32'
-import {getCard,localScore} from './lineup-cards.mjs?v=32'
+import {analyze} from './match-history.mjs?v=32.2'
+import {getCard,localScore} from './lineup-cards.mjs?v=32.2'
 import {countSteps,scoreFormula,scoreReason} from './score-count.mjs?v=32'
 import {dreamArt} from './dream-face.mjs?v=32'
 

@@ -81,10 +81,17 @@ function panels([slug,ink,paper,accent,pop,cast]){
  }
  const title=(y,w=624)=>type('Des of All Trades',387,y,60,w,paper)
  const figures=(y)=>type('2–6 Players',218,y,36,246,paper)+type('72 Cards',551,y,36,207,paper)+rosette(387,y-13,20)
- const lines=['DJ, diagnose, and defend','your way to total','Des optimization.']
+ const lines=[
+  'Des is a man of many talents.',
+  'But what is the most optimal',
+  'combination of his skills?',
+  'DJ, diagnose, and defend your way',
+  'to total Des optimization.'
+ ]
  function back(){
   const people=repeat(4,k=>cameo(k,66+164*k,235,150,253)+medal(ensemble[k],141+164*k,486,42))
-  const body=lines.map((s,i)=>type(s,387,[621,686,777][i],i===2?59:47,0,i===2?accent:paper,i===2?'Bold':'Bitter')).join('')
+  // Share one size, colour and weight across both paragraphs.
+  const body=lines.map((s,i)=>type(s,387,588+49*i+(i>=3?21:0),38,0,paper,'Bitter')).join('')
   const div=path('M110 858H349M425 858H664','none',accent,2)+rosette(387,858,24)
   return rim(25,98,724,949)+title(196)+people+body+div+figures(963)
  }
@@ -116,11 +123,18 @@ async function run(){
    if(edition[5])writeFileSync(join(dir,'cast.json'),JSON.stringify(edition[5]))
    for(const [name,svg] of Object.entries(panels(edition))){
     await page.setContent(style+svg)
-    await page.evaluate(async()=>{
+    await page.evaluate(async face=>{
      await Promise.all([...document.querySelectorAll('image')].map(im=>im.decode()))
      await document.fonts.ready
      if([...document.fonts].some(font=>font.status==='error'))throw Error('Missing font')
-    })
+     if(face==='back'){
+      const copy=[...document.querySelectorAll('text[font-family="Bitter"]')]
+      if(copy.length!==5||copy.some(node=>{
+       const b=node.getBBox()
+       return b.x<70||b.x+b.width>704||b.y<530||b.y+b.height>832
+      }))throw Error('Check the back description against the trim and artwork')
+     }
+    },name)
     await page.locator('body > svg').screenshot({path:join(dir,name+'.png')})
    }
   }

@@ -21,7 +21,11 @@ const base=process.argv[2]||'http://localhost:4180/', out=process.env.ARTIFACTS
    const dims=await p.evaluate(()=>[document.documentElement.scrollWidth,document.body.scrollHeight])
    assert(dims[0]<=w+1,s+' overflow '+w)
   }
-  await visit('review.html?ui=32','.allPrint')
+  await visit('review.html?ui=32.2','.allPrint')
+  const pitch=await p.locator('.pitch').evaluateAll(lines=>lines.map(el=>[el.innerText,getComputedStyle(el).font]))
+  assert.equal(pitch.map(row=>row[0]).join(' '),'Des is a man of many talents. But what is the most optimal combination of his skills? DJ, diagnose, and defend your way to total Des optimization.')
+  assert.match(pitch[0][1],/Bitter/)
+  assert(pitch.every(([,font])=>font===pitch[0][1]))
   assert.equal(await p.locator('a.feature').count(),4)
   await shot('home',true)
   await visit('guide.html?ui=32','.paper button')

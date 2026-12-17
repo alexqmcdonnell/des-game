@@ -1,4 +1,4 @@
-import {cards,getCard,baseId,stackSize,pancakeId,unwrap,places,pile,score,localScore,bonuses,seats,names,slots,edges,neighbors,isProtected,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical} from './lineup-cards.mjs?v=32'
+import {cards,getCard,baseId,stackSize,pancakeId,unwrap,places,pile,score,localScore,bonuses,seats,names,slots,edges,neighbors,isProtected,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical} from './lineup-cards.mjs?v=32.2'
 import {bot,speech} from './lineup-ai.mjs?v=32'
 export {cards,getCard,baseId,stackSize,pancakeId,unwrap,places,pile,score,localScore,bonuses,seats,names,slots,edges,neighbors,isProtected,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical,bot,speech}
 
@@ -197,7 +197,7 @@ export function* play(g){
  function* handPower(i,c){
   const options=seats.filter(j=>j!==i&&(c===8||hands[j].length)).map(target=>({target,label:names[target]}))
   if(!options.length){log(i,c===9?'found no rival with a card to give.':'found no cards to inspect.');return}
-  const {target:j}=yield* ask(i,'rival',cards[c].power,c===7?'Choose a hand to inspect.':c===8?'Challenge a rival to a Rally.':'Ask a rival for a Des by name.',options,{c})
+  const {target:j}=yield* ask(i,'rival',cards[c].power,c===7?'Choose a hand to inspect.':c===8?'Challenge a rival to a Rally.':'Choose a rival. Ask for a specific Des from their hand.',options,{c})
   if(c!==9&&(yield* block(i,j,c)))return
   if(c===8){yield* rally(i,j);return}
   if(c===7){
@@ -207,7 +207,7 @@ export function* play(g){
    log(i,'inspected '+owner(j)+' hand and took a card into '+owner(i)+' hand.',undefined,1)
    return
   }
-  const {id}=yield* ask(i,'request','Gluten-free Menu','Name the Des you want. If they don’t have it, they choose what to give.',cards.map(x=>choice(x.id)),{c,j})
+  const {id}=yield* ask(i,'request','Gluten-free Menu','Name the Des you want. If they don’t have it, they choose a card to give you.',cards.map(x=>choice(x.id)),{c,j})
   if(yield* block(i,j,c,null,{request:id}))return
   const k=hands[j].indexOf(id)
   if(k<0){
