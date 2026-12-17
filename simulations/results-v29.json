@@ -62,7 +62,6 @@
         }
       ],
       "rates": {
-        "onlyGuards": 2.78,
         "dry": 93.61,
         "preFirst": 16.53,
         "zero": 1.11,
@@ -140,7 +139,6 @@
         }
       ],
       "rates": {
-        "onlyGuards": 4.03,
         "dry": 77.36,
         "preFirst": 19.31,
         "zero": 0.23,
@@ -219,7 +217,6 @@
         }
       ],
       "rates": {
-        "onlyGuards": 8.33,
         "dry": 54.31,
         "preFirst": 22.36,
         "zero": 0.38,
@@ -299,7 +296,6 @@
         }
       ],
       "rates": {
-        "onlyGuards": 13.33,
         "dry": 39.86,
         "preFirst": 22.08,
         "zero": 0.17,
@@ -380,7 +376,6 @@
         }
       ],
       "rates": {
-        "onlyGuards": 24.44,
         "dry": 26.11,
         "preFirst": 21.94,
         "zero": 0.09,
