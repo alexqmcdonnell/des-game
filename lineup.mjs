@@ -18,7 +18,7 @@ export const meta={
  'Contractor privately sees one rival’s hand and takes a card. Dinner asks a rival with cards in hand for a specific Des by name. They give you one copy if they have it. Otherwise they choose another card to give you. Spreadsheet guesses every rival’s hand size. Reveal the counts together. For each correct guess, steal one Des from that rival’s team into your hand. Skip empty teams.',
  'Skipper discards a rival teammate. For Bartender, choose a rival teammate first, then choose his replacement from your hand. The rival may block after seeing the gift. If unblocked, discard the target and put the gift in his spot. Gifts score normally but never activate a play power. A gifted Disney grants no extra play. Pickle challenges a rival to Rock, Paper, Scissors. Ties replay. The first to two wins chooses one Des from the loser’s team to steal into hand.',
  'Play Defender from hand to block an attack on your hand or team. Fill any empty spot. If full, replace any teammate except the target. Defender stays for 0 stars. While on a team, he protects adjacent teammates from rival targeting, even after a Rally or Audit. Defenders can always be targeted. This protection moves with him and ends when he leaves. It applies even if he joined as a normal play or a gift. Only a new Defender from hand can block another attack. Block before an inspection, after Dinner names a Des, before a Rally or when a team card is targeted. A DJ trade can be blocked after both teammates are chosen. Each Audit target can block separately. Blocked gifts stay in hand. Skip a power with no legal target.',
- 'If you draw the last card, finish your turn normally, including play powers. Draw only as many cards as remain. Then go clockwise filling empty spots. Skip full teams. Play just one card into an empty spot. Scoring still applies, but skip stacking, play powers and regular draws. Only if a player needs a card to play, draw one, shuffling the discards into a new deck if needed. If both piles are empty, take a random card from the largest hand.'
+ 'Empty deck? Shuffle the discard pile into a new deck once. Do this when you need to draw, even mid-power, or at the end of a turn if anyone still has gaps. If the deck runs out again or there are no discards, finish the turn with any draws available. If the deck is still empty, go clockwise filling gaps. Skip full teams. Play just one card into an empty spot. Scoring still applies, but skip stacking, play powers and regular draws. Only if a player needs a card to play, draw one, shuffling the discards into a new deck if needed. If both piles are empty, take a random card from the largest hand.'
  ],guide:cards
 }
 function shuffle(a,rand){
@@ -80,9 +80,16 @@ export function* play(g){
  function log(i,msg,id,delta=0,extra={}){
   g.log.unshift({i,msg,card:card(id)??undefined,delta,...(delta>0&&id!=null?{obtained:baseId(id)}:{}),...extra})
  }
+ // Recycle once, only when the next card is needed or play must continue.
+ function refill(){
+  if(g.closing||deck.length||g.refilled||!trash.length)return
+  g.refilled=trash.length
+  deck.push(...shuffle(trash.splice(0),g.rand))
+ }
  function draw(i,count){
   let n=0
   while(n<count){
+   refill()
    if(!deck.length)break
    hands[i].push(deck.pop())
    n++
@@ -324,6 +331,7 @@ export function* play(g){
     log(j,'discarded '+name(id)+'.',id,-1,{hand})
    }
   }
+  refill()
   if(!g.closing&&!deck.length){
    g.closing=true
    log(i,'finished the last regular turn. Fill empty spots clockwise using scoring only.')
