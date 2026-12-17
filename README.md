@@ -20,6 +20,8 @@ Des of All Trades is designed for a physical table. Pick a spot using the stars 
 
 **Watch the final count.** After the last swap, each team scores one spot at a time, with yours last. Listen for each Des, follow the highlighted neighbors and watch doubles land after additions. A Chef stack scores as one spot. Switch between 1× and 2×, mute, or skip to the standings. **Replay count** repeats the locked result. With reduced motion enabled, use Replay count to start it manually.
 
+[Read the proposed 72-card balance changes](BALANCE-PASS.md), [compare the multipliers](MULTIPLIERS.md) or [look up results for every Des](ROLE-TESTS.md). Trial values are confined to the simulation scripts.
+
 **Try both hand rules.** In the standard game you keep every extra card. In the trial, if the game continues after a regular turn, anyone over six chooses discards after all powers resolve. Even a rival who won a Rally may have to discard. Watch how this changes what Doctor can recover and how easy it is to track hands for Spreadsheet.
 
 The live gallery uses the same card faces as the game. Bungee sets the names and stars. Bitter Bold sets the powers and regular Bitter sets the instructions. Pickle plays Rally and Skipper plays Takeout. Switch between **Cards**, **Hand** and **Board** to check readability at each size. Tap a card to see its power and copy count. Use the arrows to browse the deck.
