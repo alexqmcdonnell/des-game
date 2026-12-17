@@ -7,6 +7,9 @@ Each edition produces a clean vendor wrap, a separate guide proof, a single
 poker-size reverse and a box proof preview. Original PNGs remain untouched.
 """
 import argparse
+from io import BytesIO
+from fontTools.ttLib import TTFont as SourceFont
+from reportlab.pdfbase.ttfonts import TTFont
 import sys
 from pathlib import Path
 
@@ -18,6 +21,20 @@ sys.dont_write_bytecode = True
 import printvie as die
 
 BASE = die.ROOT.parent / 'output'
+
+# Unpack the exact same WOFF2 files as the card faces for vector PDF type.
+for label, file in [('Bungee','title/bungee'), ('Bitter','body/bitter'), ('BitterBold','body/bitter-bold')]:
+    source = SourceFont(die.ROOT/'fonts/samples'/(file+'.woff2'))
+    source.flavor = None
+    stream = BytesIO()
+    source.save(stream)
+    stream.seek(0)
+    die.fm.registerFont(TTFont(label, stream))
+
+
+def fit(text, font, width, size):
+    return min(size, (width-.5)/die.fm.stringWidth(text, font, 1))
+
 # Ink, title, accent, paper, equal-weight sample cards, and rear jacket text.
 EDITIONS = {
     'premiere': (
@@ -120,13 +137,11 @@ def marquee(edition, x, y, rotation, width):
                 die.line(-half, h+k*(i-1)*8, half, h+k*(i-1)*8, color, weight)
         emblem(edition, k*(half-20), 0, 19)
     # Measure both runs together so the wordmark stays optically centred.
-    size = 52 if rotation else 35
-    left, right = [die.fm.stringWidth(s, 'Title', size) for s in ('DES OF', 'ALL TRADES')]
-    gap = .22*size
-    if left+gap+right > width-83:
-        raise ValueError('Wordmark overlaps a panel badge')
-    die.word('DES OF', -(right+gap)/2, size*.43, size, title)
-    die.word('ALL TRADES', (left+gap)/2, size*.43, size, accent)
+    size = fit('DES OF ALL TRADES', 'Bungee', width-96, 44)
+    left, right = [die.fm.stringWidth(s, 'Bungee', size) for s in ('DES OF', 'ALL TRADES')]
+    gap = die.fm.stringWidth(' ', 'Bungee', size)
+    die.word('DES OF', -(right+gap)/2, size*.36, size, EDITIONS[edition][3], 'Bungee')
+    die.word('ALL TRADES', (left+gap)/2, size*.36, size, title, 'Bungee')
     c.restoreState()
 
 
@@ -135,20 +150,23 @@ def rear(edition, cards):
     c = die.c
     c.saveState()
     c.translate(340.5, 0)
-    die.word(heading, 0, 390, 45, title, tracking=.35, maxw=340)
+    die.word(heading, 0, 389, fit(heading, 'Bungee', 337, 36), title, 'Bungee', maxw=338)
     die.line(-162, 410, 162, 410, accent, 3)
     for i, role in enumerate(roles):
         x = (i-1)*115
         die.fill(title)
         c.roundRect(x-55, 431, 110, 152, 7, stroke=0, fill=1)
         die.image(cards / (role+' Des.png'), x-53, 433, 106, 148.4)
-    for j, line in enumerate(('Build two rows of three Deses.', line1, line2)):
-        die.word(line, 0, 626+29*j, 23, paper, 'Copy', maxw=349)
-    die.word('HIGHEST SCORE WINS', 0, 729, 32, title, tracking=1.1, maxw=332)
+    lines = ('Build two rows of three Deses.', line1, line2)
+    body_size = min(fit(line, 'Bitter', 345, 21) for line in lines)
+    for j, line in enumerate(lines):
+        die.word(line, 0, 622+28*j, body_size, paper, 'Bitter', maxw=346)
+    goal = 'HIGHEST SCORE WINS'
+    die.word(goal, 0, 725, fit(goal, 'Bungee', 334, 30), title, 'Bungee', maxw=335)
     die.line(-161, 744, 161, 744, accent, 3)
-    die.word('2–6 PLAYERS', -85, 780, 23, paper, 'Bold', tracking=1, maxw=150)
+    die.word('2–6 players', -85, 778, 21, paper, 'BitterBold', maxw=150)
     emblem(edition, 0, 771, 11)
-    die.word('72 CARDS', 85, 780, 23, paper, 'Bold', tracking=1, maxw=150)
+    die.word('72 cards', 85, 778, 21, paper, 'BitterBold', maxw=150)
     c.restoreState()
 
 
@@ -205,7 +223,7 @@ def build(edition, directory, cards):
         with Image.open(back) as png:
             assert (embedded['width'], embedded['height']) == png.size
             assert fitz.Pixmap(doc, embedded['xref']).samples == png.convert('RGB').tobytes()
-    with wrap(edition, front, cards) as art, die.proof() as guide:
+    with wrap(edition, front, cards) as art, die.proof('Bungee', 'BitterBold', 'Bitter') as guide:
         for proof in (False, True):
             name = edition+'-PrintVie'+('-Proof' if proof else '')+'.pdf'
             with fitz.open() as doc:

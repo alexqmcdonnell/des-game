@@ -130,7 +130,7 @@ def artwork(cards):
         word(s,884,y,sz,col,outline=9,tracking=.9,maxw=330)
     return finish()
 
-def proof():
+def proof(display='Title', bold='Bold', body='Copy'):
     start()
     c.setDash()
     for shape,col in [(bleed,'#f12e54'),(cut,'#F69A12')]:
@@ -138,12 +138,12 @@ def proof():
     c.setDash(7,5)
     for a,b,d,e in folds:line(a,b,d,e,'#00A9E0',2.2)
     c.setDash()
-    word('DES OF ALL TRADES     /     72 CARDS     /     PRINTVIE',645,-95,33,N,'Bold',tracking=2)
-    word('POSITION PROOF ONLY',645,-35,40,N)
+    word('DES OF ALL TRADES     /     72 CARDS     /     PRINTVIE',645,-95,28,N,bold,tracking=1)
+    word('POSITION PROOF ONLY',645,-35,38,N,display)
     for x,col,lab in [(321,'#F12E54','BLEED'),(620,'#F69A12','CUT'),(923,'#00A9E0','FOLD')]:
         line(x-103,1125,x-51,1125,col,6)
-        word(lab,x+30,1135,29,N,'Bold',tracking=1)
-    word('Do not print this proof. Use the artwork PDF at actual size.',645,1201,32,N,'Copy')
+        word(lab,x+30,1135,27,N,bold,tracking=1)
+    word('Do not print this proof. Use the artwork PDF at actual size.',645,1201,27,N,body)
     return finish()
 
 def export(cards=CARDS, output=OUT):

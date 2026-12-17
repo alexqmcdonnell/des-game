@@ -1,8 +1,24 @@
 # Des of All Trades playtest
 
-[Play this edition](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=22) · [Rules](lineup.md) · [Earlier editions](design/lineup/previous-playtests.md) · [Dinner trials](DINNER-TEST.md) · [Chef counts](CHEF-TEST.md)
+[Play this edition](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=23) · [Rules](lineup.md) · [Earlier editions](design/lineup/previous-playtests.md) · [Dinner trials](DINNER-TEST.md) · [Chef counts](CHEF-TEST.md)
 
-## v22 · 2–6 players, 72 cards
+## v23 · Spreadsheet rewards each correct guess
+
+We played 1,728 seeded games with unlimited hands across three table sizes. Each size had 576 deals with a mix of Balanced, Rush, Attack and Engine bots. All 100 directed scenarios passed. The game records the hand sizes together before resolving any steals. A matched rival with no teammate offers no target. Defender can stop one attempt without affecting later rivals.
+
+| Players | Mean turns | Audits | At least one right | All right | Steals after blocks | Scoring-only finish |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2 | 12.99 | 300 | 68.00% | 68.00% | 116 | 0 of 576 |
+| 4 | 30.58 | 858 | 78.79% | 29.60% | 894 | 1 of 576 |
+| 6 | 46.31 | 1,453 | 82.45% | 13.56% | 2,240 | 455 of 576 |
+
+**Try four players first.** In 422 of the 858 Audits the player got some counts right and missed others. Those plays now generate real choices. Of 1,392 correct guesses, six found an empty team and 492 were blocked. In duels, the opening seat earned 55.56% of win credit. Rotate the starter.
+
+At six seats the closing phase now appears in 79% of games, up from about 57% in the earlier large sample. It adds an average of 2.56 scoring-only turns when triggered. Watch whether that ending feels abrupt after a late steal. This edition also changes how bots value Spreadsheet, so the difference cannot be attributed solely to the rule.
+
+Reproduce with `node lineup-size.mjs 576 2,4,6 unlimited mixed` and `node --test lineup-scenarios.mjs`.
+
+## v22 · Historical results with all-or-nothing Audit
 
 **Try four players first.** On fresh deals the four-player games averaged 29 turns. In 576 games the draw pile always lasted to the end, and no bot style earned more than 27.14% win credit per seat. Alternate the starter in a duel. At six players, explain the closing rule before starting.
 

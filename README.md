@@ -8,7 +8,7 @@ Eight card games share the same cast of Deses. Des of All Trades seats 2–6 pla
 
 [Play with unlimited hands](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=23) · [Try a six-card hand limit](https://alexqmcdonnell.github.io/des-game/?game=lineup&limit=6&ui=23) · [Browse all 16 Deses](https://alexqmcdonnell.github.io/des-game/cards.html) · [Compare type specimens](https://alexqmcdonnell.github.io/des-game/type.html) · [Compare boxes and backs](https://alexqmcdonnell.github.io/des-game/packaging.html?ui=23) · [Read the family rules](lineup.md) · [Print the deck](design/lineup/cards.pdf) · [Print the scorepad](design/lineup/scorepad.pdf)
 
-Choose [2](https://alexqmcdonnell.github.io/des-game/?game=lineup&players=2&ui=23), [4](https://alexqmcdonnell.github.io/des-game/?game=lineup&players=4&ui=23) or [6](https://alexqmcdonnell.github.io/des-game/?game=lineup&players=6&ui=23) players on the welcome screen. Three and five also work. Rematches rotate the starting player. See [how the number of Chefs affects stacks](CHEF-TEST.md) and [v22 balance at different table sizes](LINEUP-BALANCE.md).
+Choose [2](https://alexqmcdonnell.github.io/des-game/?game=lineup&players=2&ui=23), [4](https://alexqmcdonnell.github.io/des-game/?game=lineup&players=4&ui=23) or [6](https://alexqmcdonnell.github.io/des-game/?game=lineup&players=6&ui=23) players on the welcome screen. Three and five also work. Rematches rotate the starting player. See [how the number of Chefs affects stacks](CHEF-TEST.md) and [v23 balance at different table sizes](LINEUP-BALANCE.md).
 
 Des of All Trades is designed for a physical table. Pick a spot using the stars and powers printed on the cards. The default **physical scoring** mode highlights legal moves and keeps totals hidden until the end. Switch to **live scoring** to see current totals and score changes as you play.
 
@@ -20,7 +20,7 @@ The live gallery uses the same card faces as the game. Bungee sets the names and
 
 | Play online | What you're trying to do | Rules and bot results |
 | --- | --- | --- |
-| [Des of All Trades](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=23) | Fill two rows of three. With a full team, replace a teammate, stack a Chef or pass. Draw one either way. When a turn ends with every team full, the highest score wins. | [Rules](lineup.md) · [Matchups](LINEUP-MATRIX.md) · [v22 simulations](LINEUP-BALANCE.md) |
+| [Des of All Trades](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=23) | Fill two rows of three. With a full team, replace a teammate, stack a Chef or pass. Draw one either way. When a turn ends with every team full, the highest score wins. | [Rules](lineup.md) · [Matchups](LINEUP-MATRIX.md) · [v23 simulations](LINEUP-BALANCE.md) |
 | [Des Club Deal](https://alexqmcdonnell.github.io/des-game/?game=deal) | Complete three different clubs by pairing teammates. Collect rent, protect your pairs and raid a rival’s loose cards. | [Club Deal](deal.md) |
 | [Des Double Trouble](https://alexqmcdonnell.github.io/des-game/?game=match) | Empty your hand twice. Match a color or number on either pile, then decide whether to reverse a rally or end it. | [Double Trouble](match.md) |
 | [Des Double Dare](https://alexqmcdonnell.github.io/des-game/?game=flip) | Bank the most points over four heats. Flip for a bonus duo, or stop before a repeat role wipes out your run. | [Double Dare](flip.md) |
@@ -72,7 +72,7 @@ The browser loads JavaScript modules directly. No build step is required. GitHub
 
 ## Reproduce the simulations
 
-Run any of these commands from the repository root with Node.js. The [v22 playtests](LINEUP-BALANCE.md) used an all-or-nothing Audit. The v23 rules resolve each guess independently, so new simulations can produce different results. The reports linked above describe the matchups, scoring and tradeoffs. The tests use seeded deals to compare bot policies and check rules. A strong result against these particular bots doesn’t predict how a person will play.
+Run any of these commands from the repository root with Node.js. The [v23 playtests](LINEUP-BALANCE.md) resolve each Spreadsheet guess independently. The reports linked above describe the matchups, scoring and tradeoffs. The tests use seeded deals to compare bot policies and check rules. A strong result against these particular bots doesn’t predict how a person will play.
 
 ```sh
 node --test lineup-scenarios.mjs
@@ -116,6 +116,8 @@ To regenerate the full eight-page Des of All Trades deck with Node.js 22+, Playw
 - [Artwork](artwork/), [rendered faces](faces/) and [the print generator](faces.py) support physical prototyping. [Earlier Three Sevens proposals](design/sevens/) are retained for comparison.
 
 ### Packaging and printing
+
+The current pairing is **01 Premiere** with **01 Six Stars**. [View the box proof](design/lineup/printvie-proof.pdf) or use the [clean box artwork](design/lineup/printvie-72.pdf) and the [72-card alternating deck](design/lineup/deck-72.pdf). Bungee sets the box titles, Bitter sets the rear text and Bitter Bold sets the player and card counts. The box exporter needs fontTools and Brotli to embed the same fonts as the digital cards.
 
 [Compare the ensemble covers](https://alexqmcdonnell.github.io/des-game/packaging.html?ui=23). Try 11 illustrations, three reversible backs and 16 alternate names alongside the working title, Des of All Trades. The [earlier packaging gallery](packaging-archive.html) and [type specimens](type.html) remain available for comparison.
 
