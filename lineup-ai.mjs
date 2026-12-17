@@ -45,6 +45,7 @@ function nextGain(row,hand,closing=false){
  const base=score(row),next=row.slice()
  let best=0
  for(const id of new Set(hand)){
+  if(id===5&&!closing)continue
   for(const {slot} of places(row,id,closing)){
    if(id===13&&stackSize(row[slot])===cards[13].count)continue
    next[slot]=pile(row,slot,id)
@@ -295,7 +296,7 @@ export function bot(g,q,style='balanced'){
    // Disney may pass if the extra play would cost us the lead.
    const margin=val-lead
    if(margin>=0)return val+(margin>0?100:35)
-   if(id===3&&!q.extra&&rest.length)return val+nextGain(row,rest)
+   if(id===3&&!q.extra&&rest.some(c=>c!==5))return val+nextGain(row,rest)
    return val-30
   }
   if(id===11&&rest.length&&rivals.some(j=>g.rows[j].some(x=>x!=null))){
@@ -312,7 +313,7 @@ export function bot(g,q,style='balanced'){
    rest.splice(trade.index,1)
    val+=pressure*trade.value*(remaining?.55:.88)
   }
-  if(id===3&&!q.extra&&rest.length){
+  if(id===3&&!q.extra&&rest.some(c=>c!==5)){
    // The bonus play can't chain another Disney.
    val+=nextGain(row,rest)
   }else if(ahead)val+=ahead*nextGain(row,rest)
@@ -365,7 +366,7 @@ export function speech(g,q,index){
  if(q.type==='rps')return 'I’m locking in my throw. First to two!'
  if(q.type==='guess')return 'I count '+o.n+' for '+(q.target?names[q.target]:'you')+'.'
  if(q.type==='play'){
-  if(o.pass)return q.extra?'I’ll skip the extra play.':'I’ll pass and keep my lineup.'
+  if(o.pass)return q.extra?'I’ll skip the extra play.':r.includes(null)?'I have no regular play. I’ll pass.':'I’ll pass and keep my lineup.'
   if(g.closing)return 'I’ll fill a gap with '+role(id)+' for the stars.'
   return [
    'I want a second chance at a discard.',
@@ -409,7 +410,6 @@ export function speech(g,q,index){
    return 'I’ll save Defender and let that through.'
   }
   const purpose=reason??('save '+role(r[q.slot]))
-  if(r[o.slot]!=null)return 'I’ll replace '+role(r[o.slot])+' with Defender to '+purpose+'.'
   return 'I’ll play Defender to '+purpose+' and fill a gap.'
  }
  if(q.type==='offer')return 'I’ll give them '+role(o.id)+' and keep my better fits.'

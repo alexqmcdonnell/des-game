@@ -11,7 +11,7 @@ const data=[
  ['Costco',1,'Buy in Bulk','Draw 2 cards.'],
  ['Disney',2,'FastPass','Play another Des, then draw 1 card. Once per turn.'],
  ['Ref',1,'Official Ruling','Double ★ for adjacent Pickle, Skipper, and Jockey. (Apply multiplication last.)'],
- ['Defender',0,'Maximum Security','Play when attacked to block it. Protect adjacent teammates, except Defenders.'],
+ ['Defender',0,'Maximum Security','When attacked, play Defender in an empty spot to block the attack. He then protects adjacent teammates, except other Defenders.'],
  ['Jockey',0,'Photo Finish','+1★ per neighbor.'],
  ['Contractor',1,'Home Inspection','See a rival’s full hand. Take 1 card.'],
  ['Pickle',3,'Rally','Challenge a rival to rock, paper, scissors. Winner steals 1 card from loser’s team. Best 2 out of 3.'],
@@ -68,7 +68,7 @@ export const around=(row,s)=>neighbors[s].filter(k=>row[k]!=null)
 // A Defender can always be targeted. Two Defenders cannot shield each other.
 export const isProtected=(row,s)=>row[s]!=null&&row[s]!==5&&neighbors[s].some(k=>row[k]===5)
 export const vertical=(row,s,t)=>Math.abs(s-t)===3
-export const blockSpots=(row,s)=>s!=null&&row[s]==null?[]:legalSpots(row).map(c=>c.slot).filter(k=>k!==s)
+export const blockSpots=(row,s)=>s!=null&&row[s]==null?[]:cells.filter(c=>row[c.slot]==null).map(c=>c.slot)
 export function doubles(a,b,vertical){
  return (a===4&&(b===6||b===8||b===10))||(a===14&&vertical&&b!=null)
 }
