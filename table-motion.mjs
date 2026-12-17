@@ -74,7 +74,7 @@ export function animateTable(root,oldState,v,events,sound,live,who){
  if(!oldState||!events.length||document.hidden)return
  const reduce=reduced()
  const speed=v.pace==='Fast'?.32:1
- const delay=root.ownerDocument.querySelector('.spotlight')?285*speed:0
+ const delay=landingTime(root)*speed
  const deck=root.querySelector('.shared .backcard')
  const cue=(name,offset=0)=>{
   if(!sound||v.winners?.length)return
@@ -128,7 +128,10 @@ export function animateTable(root,oldState,v,events,sound,live,who){
   const source=transfer?recipient(root,from,null):deck
   const origin=from===0?departures.get(events):null
   const visible=origin&&origin.right>0&&origin.left<innerWidth
-  deal(root,deck,visible?origin:source?.getBoundingClientRect(),target,wait,duration,transfer)
+  // Deal into distinct slots at the end of a visible fan, including a
+  // transfer followed by a draw. Closed packets never disclose a count.
+  const tail=flights.slice(k).filter(next=>next.i===i).length
+  deal(root,deck,visible?origin:source?.getBoundingClientRect(),target,wait,duration,from,-tail)
  }
  for(const [i,{count,anchor,when,from}] of notes){
   const label=from==null?who(i)+' drew '+count:
@@ -151,12 +154,11 @@ function spreadStack(root,oldSize,events,delay,speed){
  for(let k=first;k<=last;k++){
   if(k===center||!cards[k])continue
   const card=cards[k],rect=card.getBoundingClientRect()
-  const dx=origin.left-rect.left
-  const split=card.animate([
-   {opacity:0,transform:'translateX('+dx+'px) scale(.92)'},
-   {opacity:1,offset:.25},
-   {opacity:1,transform:'none'}
-  ],{delay:delay*.84,duration:220*speed,fill:'backwards',easing:'ease-out'})
+  const frames=handTravel(origin,rect)
+  if(!frames)continue
+  frames[0].opacity=0
+  frames[1].opacity=1
+  const split=card.animate(frames,{delay,duration:255*speed,fill:'backwards',easing:'ease-out'})
   finishOnInput(card,split,()=>split.finish())
  }
 }
@@ -200,6 +202,11 @@ function countScore(button,from,to,delay,speed){
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches
 const departures=new WeakMap()
 
+function landingTime(root){
+ const veil=root.ownerDocument.querySelector('.spotlight')
+ return veil?.classList.contains('relocate')?390:veil?285:0
+}
+
 function recipient(root,i,index){
  if(i===0)return index!=null&&root.querySelector('.hand [data-hand="'+index+'"]')||
   root.querySelector('.handHeading h2')||root.querySelector('.myrow')
@@ -211,14 +218,14 @@ function recipient(root,i,index){
 // Hide the entire card, including any Defender badge, until its back
 // arrives. A player may still inspect, tap, drag or focus it immediately.
 function turnUp(card,delay,duration,back){
- const edges=card.animate([{opacity:0},{opacity:1}],
-  {delay,duration:duration*.52,fill:'backwards',easing:'ease-out'})
- const face=card.querySelector('.fullArt')
- const flip=face?.animate([
-  {transform:'perspective(580px) rotateY(-78deg)'},
+ // Keep the button's hit area full size throughout the fold. A player
+ // tapping or dragging during the deal can pick up the card straight away.
+ const edges=card.animate([{opacity:0},{opacity:1}],{delay,duration:10,fill:'backwards'})
+ const flip=card.querySelector('.fullArt')?.animate([
+  {transform:'perspective(580px) rotateY(-90deg)'},
   {transform:'perspective(580px) rotateY(3deg)',offset:.82},
   {transform:'none'}
- ],{delay,duration,easing:'ease-out'})
+ ],{delay,duration,easing:'ease-out',fill:'backwards'})
  const glint=card.animate([
   {boxShadow:'0 0 0 0 transparent'},
   {boxShadow:'0 0 0 2px #72e0cf,0 5px 13px #0a1a2f45',offset:.25},
@@ -234,7 +241,7 @@ function turnUp(card,delay,duration,back){
 
 function finishOnInput(card,animation,finish){
  const controller=new AbortController()
- for(const name of ['pointermove','pointerdown','focus']){
+ for(const name of ['pointerdown','focus']){
   card.addEventListener(name,()=>{
    controller.abort()
    finish()
@@ -243,35 +250,48 @@ function finishOnInput(card,animation,finish){
  animation.oncancel=animation.onfinish=()=>controller.abort()
 }
 
-function deal(root,deck,origin,target,delay,duration,transfer=false){
+function deal(root,deck,origin,target,delay,duration,from,fanIndex=-1){
  if(!origin?.width||!target?.offsetWidth)return
  const personal=target.matches('.hand [data-hand]')
- const to=target.getBoundingClientRect()
+ const slot=target.matches('.hiddenCards.spread')&&Array.from(target.children).at(fanIndex)
+ // A fan may still be opening. Measure its resting pose, not the current
+ // animation frame. The arriving back replaces the placeholder on landing.
+ const sample=slot&&slot.cloneNode(false)
+ if(sample)target.append(sample)
+ const to=(sample||target).getBoundingClientRect()
+ const tilt=sample?sample.style.getPropertyValue('--tilt'):'0deg'
+ if(sample){
+  sample.remove()
+  slot.animate([{opacity:0},{opacity:1}],{delay:delay+duration-12,duration:12,fill:'backwards'})
+ }
  const fromHeight=Math.min(origin.height,origin.width*1.4)
  const fromWidth=fromHeight/1.4
  const x=origin.left+origin.width/2,y=origin.top+origin.height/2
  const dx=to.left+to.width/2-x,dy=to.top+to.height/2-y
- const width=personal?target.offsetWidth:Math.min(to.height/1.4,to.width)
+ const width=personal?target.offsetWidth:slot?slot.offsetWidth:Math.min(to.height/1.4,to.width)
  const scale=width/fromWidth
  const lift=Math.min(29,Math.hypot(dx,dy)*.12)
  const turn=dx<0?-1:1
  // Clone just the public back. Neither hidden role nor hand count is used.
  const back=deck.cloneNode(false)
  back.classList.add('tableDeal')
- if(transfer)back.classList.add('tableTransfer')
+ if(from!=null)back.classList.add('tableTransfer')
  back.setAttribute('aria-hidden','true')
  Object.assign(back.style,{width:fromWidth+'px',height:fromHeight+'px',
   left:x-fromWidth/2+'px',top:y-fromHeight/2+'px'})
  root.append(back)
+ // Leave the deck, lift over the table and settle at the actual card
+ // width. Only the owner sees the second half of the turn around its edge.
+ const land='translate('+dx+'px,'+dy+'px) rotate('+tilt+') scale('+scale+')'
  const flight=back.animate([
-  {transform:'none',opacity:1},
-  {transform:'translate('+dx*.08+'px,'+(dy*.08-lift*.45)+'px) rotate('+turn*4+'deg) scale(1.045)',opacity:1,offset:.14},
-  {transform:'translate('+dx*.54+'px,'+(dy*.54-lift)+'px) rotate('+turn*7+'deg) scale('+(1+scale)*.55+')',opacity:1,offset:.52},
-  {transform:'translate('+dx*.94+'px,'+(dy*.94-lift*.25)+'px) rotate('+turn*2+'deg) scale('+scale+')',opacity:.98,offset:.8},
-  {transform:'translate('+dx+'px,'+dy+'px) scale('+scale+')'+(personal?' perspective(580px) rotateY(80deg)':''),opacity:0}
- ],{delay,duration,easing:'cubic-bezier(.26,.42,.42,1)'})
+  {transform:from===0?'perspective(580px) rotateY(-89deg)':'none',opacity:1,easing:'ease-in'},
+  {transform:'translate('+dx*.18+'px,'+(dy*.18-lift*.72)+'px) rotate('+turn*5+'deg) scale('+(1.08+.18*(scale-1))+')',opacity:1,offset:.25},
+  {transform:'translate('+dx*.62+'px,'+(dy*.62-lift)+'px) rotate('+turn*7+'deg) scale('+(1.09+.62*(scale-1))+')',opacity:1,offset:.51,easing:'ease-out'},
+  {transform:land,opacity:1,offset:personal?.78:.96,easing:'ease-in'},
+  {transform:land+(personal?' perspective(580px) rotateY(90deg)':''),opacity:1}
+ ],{delay,duration})
  flight.onfinish=flight.oncancel=()=>back.remove()
- if(personal)turnUp(target,delay+duration*.76,duration*.55,back)
+ if(personal)turnUp(target,delay+duration,duration*.42,back)
 }
 
 export function handPositions(root,hand){
@@ -288,6 +308,23 @@ export function handPositions(root,hand){
   if(next&&row!==next)next.scrollLeft=origins.scroll
  })
  return origins
+}
+
+// Centre-to-centre interpolation keeps the card attached to its old position
+// even when a draw triggers a second row or changes the size of every card.
+export function handTravel(from,to){
+ if(!from.width||!to.width||!from.height||!to.height)return
+ const dx=from.left-to.left+(from.width-to.width)/2
+ const dy=from.top-to.top+(from.height-to.height)/2
+ const distance=Math.hypot(dx,dy)
+ const scale=from.width/to.width
+ if(distance<2&&Math.abs(scale-1)<.035)return
+ const lift=Math.min(13,distance*.08)
+ return [
+  {translate:dx+'px '+dy+'px',scale},
+  {translate:dx*.46+'px '+(dy*.46-lift)+'px',scale:1+(scale-1)*.46+lift*.002,offset:.54},
+  {translate:'0px 0px',scale:1}
+ ]
 }
 
 export function fanHand(root,v,origins,events=[]){
@@ -313,16 +350,13 @@ export function fanHand(root,v,origins,events=[]){
  if(reduced())return
  const lost=origins.findIndex((_,i)=>!slots.includes(i))
  if(lost>=0)departures.set(events,origins[lost].rect)
+ const poses=Array.from(cards,card=>card.getBoundingClientRect())
  cards.forEach((card,k)=>{
   const origin=origins[slots[k]]
   if(!origin)return
-  const from=origin.rect,to=card.getBoundingClientRect()
-  // A choice panel may have just closed. Reflow the hand sideways without
-  // making buttons fly in from below the screen when the layout shrinks.
-  const dx=from.left-to.left,dy=Math.max(-12,Math.min(12,from.top-to.top))
-  if(Math.abs(dx)+Math.abs(dy)<4)return
-  card.animate([{translate:dx+'px '+dy+'px'},{translate:'0px 0px'}],
-   {composite:'add',duration:v.pace==='Fast'?85:245,easing:'cubic-bezier(.18,.7,.28,1)'})
+  const frames=handTravel(origin.rect,poses[k])
+  if(!frames)return
+  card.animate(frames,{composite:'add',duration:v.pace==='Fast'?100:275,easing:'cubic-bezier(.22,.64,.29,1)'})
  })
 }
 
@@ -341,7 +375,7 @@ export function dealOpening(root,sound,pace,dealt,v,who){
    for(let k=0;k<n;k++){
     const seat=(v.turn+k)%n
     const target=recipient(root,seat,round)
-    deal(root,deck,origin,target,(round*n+k)*interval,266*speed)
+    deal(root,deck,origin,target,(round*n+k)*interval,266*speed,null,round)
    }
   }
  }
@@ -356,32 +390,6 @@ export function dealOpening(root,sound,pace,dealt,v,who){
  if(flights.length)setTimeout(()=>{if(deck.isConnected)sound?.play('draw')},reduce?0:delay)
 }
 
-export function slideSwap(root,a,b){
- if(reduced())return
- // Final swaps replace data-mix with a locked pair of slots.
- const slot=s=>root.querySelector('.pitch [data-slot="'+s+'"]')
- const first=slot(a),second=slot(b)
- if(!first||!second)return
- const ghost=root.classList.contains('draggingCard')&&document.querySelector('.desDragGhost')
- const A=first.getBoundingClientRect(),B=second.getBoundingClientRect()
- for(const [el,to,from,dir] of [[first,A,ghost?ghost.getBoundingClientRect():B,1],[second,B,A,-1]]){
-  const card=el.querySelector('.playing')
-  if(!card||!to.width)continue
-  const dx=from.x-to.x+(from.width-to.width)/2,dy=from.y-to.y+(from.height-to.height)/2
-  // Opposite curved paths make a diagonal exchange readable as well.
-  const travel=Math.hypot(dx,dy),lift=Math.min(.34,to.width*.45/(travel||1))
-  const tilt=dir*Math.min(6,travel/12)
-  const duration=ghost&&dir===1?160:315
-  el.animate([{zIndex:dir===1?7:6},{zIndex:dir===1?7:6}],{duration})
-  card.animate([
-   {transform:'translate('+dx+'px,'+dy+'px) scale('+from.width/to.width+')'},
-   {transform:'translate('+(dx*.5+dy*lift)+'px,'+(dy*.5-dx*lift)+'px) rotate('+tilt+'deg) scale(1.035)',boxShadow:'0 10px 18px #03131560',offset:.5},
-   {transform:'none'}
-  ],{duration,easing:'cubic-bezier(.25,.56,.3,1)'})
-  card.animate([{filter:'brightness(1.16)'},{filter:'none'}],{duration:185,delay:duration-30})
- }
-}
-
 // Only the player taking a turn opens a hand. A response (e.g. blocking an
 // attack) changes who is deciding, but must not open the responder's cards.
 export function renderFans(root,v,old,events,who){
@@ -390,7 +398,7 @@ export function renderFans(root,v,old,events,who){
  const changed=old?.turn!==v.turn
  const hold=fast?460:v.pace==='Learn'?2150:1450
  const fold=reduce?0:fast?120:310
- const landing=root.ownerDocument.querySelector('.spotlight')?285:0
+ const landing=landingTime(root)
  const draws=drawGroups(events)
  function spread(i,count,closing){
   if(!i)return // Your own cards stay face up for inspection and reactions.

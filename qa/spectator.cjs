@@ -40,11 +40,13 @@ async function play(browser){
  // Finish the peaceful opening. In round two Ruby uses Audit and
  // Vera challenges Miles, leaving the local player a spectator.
  await hit('.hand .art0')
+ await hit('dialog[open][data-kind=read] [data-play-card]')
  await hit('.yours [data-slot="0"] button')
  await hit('.spotlight button')
  await p.locator('.spotlight').waitFor({state:'detached'})
  await hit('#jump')
  await hit('.hand .art14')
+ await hit('dialog[open][data-kind=read] [data-play-card]')
  await hit('.yours [data-slot="1"] button')
  for(let n=0;n<38;n++){
   if(await p.locator('.spotlight').count()){

@@ -23,15 +23,17 @@ const base=process.argv[2]||'http://127.0.0.1:4180/'
    const selector=(file==='cards.html'?'#deck':'.spotlight')+' .topline span'
    const titles=await page.locator(selector).evaluateAll(list=>list.map(el=>{
     const title=getComputedStyle(el),suffix=getComputedStyle(el.querySelector('small'))
-    return [el.textContent,title.color,suffix.color,title.textShadow===suffix.textShadow]
+    const points=getComputedStyle(el.parentElement.querySelector('b'))
+    return [el.textContent,title.color,suffix.color,points.color,title.textShadow===suffix.textShadow]
    }))
    assert.equal(titles.length,16)
-   for(const [name,role,des,shadow] of titles){
+   for(const [name,role,des,points,shadow] of titles){
     assert.equal(role,'rgb(255, 255, 255)',file+' '+name)
-    assert.equal(des,role,file+' '+name+' suffix')
+    assert.equal(des,'rgb(183, 211, 234)',file+' '+name+' suffix')
+    assert.equal(points,'rgb(255, 255, 255)',file+' '+name+' points')
     assert(shadow,file+' '+name+' shadow')
    }
-   console.log(file,'all 16 titles match')
+   console.log(file,'all 16 titles have white roles and points with ice-blue suffixes')
   }
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

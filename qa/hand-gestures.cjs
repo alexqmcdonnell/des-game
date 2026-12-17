@@ -54,10 +54,27 @@ async function play(browser){
   const {x,y}=await center(el)
   await p.touchscreen.tap(x,y)
  }
+ const reader=p.locator('dialog[open][data-kind=read]')
+ async function focusCard(el){
+  await tap(el)
+  await reader.waitFor()
+  assert.equal(await phase(),'play','Previewing a card should not select a spot')
+  assert.equal(await reader.locator('[data-play-card]').innerText(),'Play')
+ }
  async function bulk(slot,size){
-  await tap(hand.locator('.art2').first())
-  await p.waitForSelector('#board[data-phase=place]')
-  await tap(p.locator('.yours [data-slot="'+slot+'"] button'))
+  await focusCard(hand.locator('.art2').first())
+  assert.equal(await reader.locator('.art2').count(),1)
+  const target=p.locator('.yours [data-slot="'+slot+'"] button')
+  if(slot===0){
+   await swipe(await center(reader.locator('.zoom')),await center(target))
+   await reader.waitFor({state:'hidden'})
+   await target.locator('.art2').waitFor()
+   assert.equal(await p.locator('.desDragGhost,.dragOrigin,.dragTarget').count(),0)
+  }else{
+   await tap(reader.locator('[data-play-card]'))
+   await p.waitForSelector('#board[data-phase=place]')
+   await tap(target)
+  }
   await p.waitForFunction(size=>document.querySelector('#board').dataset.phase==='play'
    &&document.querySelectorAll('.hand .playing').length===size&&!document.querySelector('.spotlight'),size)
   await fitted(size)
@@ -86,6 +103,12 @@ async function play(browser){
  await p.tap('.qsStart')
  await p.waitForSelector('#board[data-phase=play] .hand .selectable')
  await fitted(4)
+ await focusCard(hand.locator('.art2').first())
+ await tap(reader.locator('[data-return-card]'))
+ await reader.waitFor({state:'hidden'})
+ assert.equal(await phase(),'play')
+ assert.equal(await p.locator('.yours .playing,.hand .held').count(),0)
+ await fitted(4)
  await bulk(0,6)
  await hold(p.locator('.rivals .playing').first())
  await hold(cards.last())
@@ -107,7 +130,10 @@ async function play(browser){
  assert.equal(await p.locator('.dragOrigin,.dragTarget').count(),0)
  if(await phase()==='place')await tap(p.locator('#changeDes'))
  assert.equal(await phase(),'play')
- await tap(cards.last())
+ await focusCard(cards.last())
+ assert.equal(await reader.locator('.art3').count(),1)
+ await tap(reader.locator('[data-play-card]'))
+ await p.waitForSelector('#board[data-phase=place]')
  assert.equal(await phase(),'place')
  assert.equal(await hand.locator('.held .art3').count(),1)
  await fitted(6)
@@ -125,7 +151,7 @@ async function play(browser){
  await p.waitForSelector('#board[data-phase=inspect]')
  assert(await p.locator('.yours [data-slot="3"] .art7').isVisible())
  assert.deepEqual(errors,[])
- console.log('PASS',width+'×'+height,'4/6/8/10 cards fit, hold, cancel, tap, drag and choose rival')
+ console.log('PASS',width+'×'+height,'4/6/8/10 cards fit, hold, preview, cancel, play, drag from preview or hand and choose rival')
 }
 
 ;(async()=>{

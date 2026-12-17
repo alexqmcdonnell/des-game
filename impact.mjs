@@ -41,67 +41,95 @@ export function takeout({actor,target,discard,name,sound,pace,land,finish}){
  button.textContent='Skipper knocks '+name+' into Discard'
  layer.append(button)
  const center=el=>{
-  const {left,top,width,height}=el.getBoundingClientRect()
-  return {x:left+width/2,y:top+height/2,w:width}
+  const b=el?.getBoundingClientRect()
+  if(!b?.width||!b.height)return
+  return {x:b.left+b.width/2,y:b.top+b.height/2,w:Math.min(b.width,b.height*5/7)}
  }
- const start=center(actor),hit=center(target),end=center(discard||target)
- // On compact phones the rival can be just above the visible area.
+ // The mobile targeting view replaces the entire home team with a thumbnail.
+ const source=center(actor)?actor:document.querySelector('.targetBrief img')
  const width=Math.min(innerWidth*.26,innerHeight*.21,158)
+ const start=center(source)||{x:innerWidth/2,y:innerHeight,w:width*.52}
+ const hit=center(target)||{x:innerWidth/2,y:innerHeight*.26,w:width*.7}
+ const pile=center(discard)||{x:innerWidth*.89,y:innerHeight*.45,w:24}
  const bound=(p,w)=>({x:Math.max(w*.52,Math.min(innerWidth-w*.52,p.x)),
   y:Math.max(w*.72,Math.min(innerHeight-w*.72,p.y)),w})
  const aim=bound(hit,Math.max(hit.w,width*.57))
- const launch=bound({x:start.x,y:start.y},width)
+ const launch=bound(start,width)
  const t=pace==='Fast'?685:pace==='Learn'?1690:1280
- const move=(p,angle=0)=>'translate3d('+(p.x-width/2)+'px,'+(p.y-width*.7)+'px,0) rotate('+angle+'deg) scale('+p.w/width+')'
- const fly=(original,frames)=>{
+ const move=(p,angle)=>'translate3d('+(p.x-width/2)+'px,'+(p.y-width*.7)+'px,0) rotate('+angle+'deg) scale('+p.w/width+')'
+ const piece=original=>{
   const shell=document.createElement('div')
   shell.className='icePiece'
   shell.style.width=width+'px'
-  shell.append(original.querySelector('.fullArt').cloneNode(true))
+  for(const part of original.querySelectorAll(':scope > .chefLayer,:scope > .fullArt')){
+   shell.append(part.cloneNode(true))
+  }
   layer.append(shell)
-  shell.animate(frames.map(([offset,pos,angle=0])=>({offset,transform:move(pos,angle),easing:'cubic-bezier(.2,.7,.4,1)'})),{duration:t,fill:'both'})
+  return shell
  }
+ const fly=(shell,frames,duration)=>shell.animate(frames.map(([offset,pos,angle=0])=>
+  ({offset,transform:move(pos,angle),easing:'cubic-bezier(.2,.7,.4,1)'})),{duration,fill:'both'})
  const dx=aim.x-launch.x,dy=aim.y-launch.y,d=Math.hypot(dx,dy)||1
  const shift=(p,n,w)=>({x:p.x+dx/d*n,y:p.y+dy/d*n,w})
  const contact=shift(aim,-aim.w*.65,aim.w*1.1)
+ const victim=piece(target),skipper=piece(actor)
  document.body.append(layer)
- actor.style.visibility=target.style.visibility='hidden'
- fly(target,[[0,hit],[.25,aim],[.44,aim],[.56,shift(aim,aim.w*.66,aim.w*1.16),-18],
-  [.74,{x:(aim.x+end.x)/2,y:(aim.y+end.y)/2-36,w:width*.85},15],[.94,end,0],[1,end]])
- fly(actor,[[0,start],[.2,launch,-6],[.31,shift(launch,-12,width),-8],
-  [.44,contact,5],[.56,shift(launch,d*.38,width*.72),-10],[.83,start],[1,start]])
- for(let i=0;i<14;i++){
-  const ray=document.createElement('i'),a=i*360/14
-  ray.style.left=aim.x+'px'
-  ray.style.top=aim.y+'px'
-  layer.append(ray)
-  ray.animate([{transform:'rotate('+a+'deg) translateX(4px)',opacity:1},
-   {transform:'rotate('+a+'deg) translateX('+(aim.w*(i%2?1.22:.88))+'px) scaleX(.25)',opacity:0}],{delay:t*.44,duration:t*.29,easing:'ease-out'})
+ const covered=new Map()
+ function cover(el){
+  if(!el||covered.has(el))return
+  covered.set(el,el.style.visibility)
+  el.style.visibility='hidden'
  }
+ function uncover(){
+  covered.forEach((value,el)=>el.style.visibility=value)
+  covered.clear()
+ }
+ cover(source);cover(target)
  let landed=false,closed=false
  function commit(){
   if(landed)return
   landed=true
-  actor.style.visibility=target.style.visibility=''
-  layer.querySelectorAll('.icePiece').forEach(el=>el.remove())
-  land()
+  uncover()
+  return land()
  }
  function cleanup(){
   closed=true
-  clearTimeout(collision);clearTimeout(timer)
-  actor.style.visibility=target.style.visibility=''
+  uncover()
   layer.remove()
  }
  function next(){
   if(closed)return
   commit();cleanup();finish()
  }
- const collision=setTimeout(()=>{sound?.countCard(10)},t*.44)
- const timer=setTimeout(()=>{
-  if(pace!=='Step')return next()
-  commit()
-  button.textContent+=' · Continue'
- },t)
+ // Contact commits the play. Read *new* slot and pile positions only then:
+ // the expanded targeting board collapses and the first discard now exists.
+ function collide(){
+  if(closed||landed)return
+  sound?.countCard(10)
+  const nextTable=commit()
+  const end=center(nextTable?.discard)||pile,home=center(nextTable?.actor)||start
+  cover(nextTable?.discard);cover(nextTable?.actor)
+  for(let i=0;i<14;i++){
+   const ray=document.createElement('i'),a=i*360/14
+   ray.style.left=aim.x+'px'
+   ray.style.top=aim.y+'px'
+   layer.append(ray)
+   ray.animate([{transform:'rotate('+a+'deg) translateX(4px)',opacity:1},
+    {transform:'rotate('+a+'deg) translateX('+(aim.w*(i%2?1.22:.88))+'px) scaleX(.25)',opacity:0}],{duration:t*.29,easing:'ease-out'})
+  }
+  const kick=bound(shift(aim,aim.w*.74),aim.w*1.12)
+  const arc=bound({x:(kick.x+end.x)/2,y:(kick.y+end.y)/2-34},width*.74)
+  fly(skipper,[[0,contact,5],[.23,shift(launch,d*.38,width*.72),-10],[.9,home],[1,home]],t*.56)
+  fly(victim,[[0,aim],[.22,kick,-18],[.54,arc,13],[.94,end],[1,end]],t*.56).onfinish=()=>{
+   if(closed)return
+   uncover()
+   victim.remove();skipper.remove()
+   if(pace!=='Step')return next()
+   button.textContent+=' · Continue'
+  }
+ }
+ fly(victim,[[0,hit],[.55,aim],[1,aim]],t*.44)
+ fly(skipper,[[0,start],[.46,launch,-6],[.7,shift(launch,-12,width),-8],[1,contact,5]],t*.44).onfinish=collide
  layer.onclick=next
  button.focus({preventScroll:true})
  return cleanup

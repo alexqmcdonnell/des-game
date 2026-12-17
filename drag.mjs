@@ -10,25 +10,60 @@ export function installDrag(root,{getState,canSelectHand,selectDes,placement,swa
   d.target.classList.remove('dragTarget')
   delete d.target.dataset.drop
  }
+ function pose(d,rect){
+  return 'translate('+rect.x+'px,'+rect.y+'px) scale('+rect.width/d.width+')'
+ }
+ function putBack(d,a){
+  if(!d.origin?.isConnected||reduced.matches)return d.ghost.remove()
+  const b=d.origin.getBoundingClientRect()
+  const duration=205
+  d.ghost.className='returningCard'
+  d.origin.animate([{opacity:.25},{opacity:.25,offset:.76},{opacity:1}],{duration})
+  const flight=d.ghost.animate([
+   {transform:pose(d,a)},
+   {transform:pose(d,{x:(a.x+b.x)/2,y:(a.y+b.y)/2-12,width:(a.width+b.width)/2}),offset:.5},
+   {transform:pose(d,b),opacity:1,offset:.94},
+   {transform:pose(d,b),opacity:0}
+  ],{duration,easing:'cubic-bezier(.24,.52,.36,1)'})
+  flight.onfinish=flight.oncancel=()=>d.ghost.remove()
+ }
+ // Keep the released card where the player left it while the server
+ // confirms the move. Only the next accepted play consumes its origin.
+ function park(d,rect,release){
+  d.ghost.className='returningCard pendingDrop'
+  d.ghost.style.transform=pose(d,rect)
+  document.body.append(d.ghost)
+  d.origin?.classList.add('pendingDrop')
+  const banner=document.getElementById('roomBanner')
+  const observer=new MutationObserver(()=>{
+   if(!root.hasAttribute('aria-busy')||!d.origin?.isConnected||banner&&!banner.hidden)clear()
+  })
+  observer.observe(root,{childList:true,attributes:true,attributeFilter:['aria-busy']})
+  if(banner)observer.observe(banner,{attributes:true,attributeFilter:['hidden']})
+  const timeout=setTimeout(clear,5000)
+  window.addEventListener('resize',clear)
+  function clear(){
+   observer.disconnect()
+   clearTimeout(timeout)
+   window.removeEventListener('resize',clear)
+   d.origin?.classList.remove('pendingDrop')
+   if(release())putBack(d,rect)
+   else d.ghost.remove()
+  }
+ }
  function cancel(returnCard=false){
   if(!drag)return
   const d=drag
   drag=null
   cancelAnimationFrame(frame)
   frame=0
+  const rect=returnCard===true&&d.ghost?.getBoundingClientRect()
   d.snapMotion?.cancel()
-  if(returnCard===true&&d.ghost&&d.origin?.isConnected&&!reduced.matches){
-   const a=d.ghost.getBoundingClientRect(),b=d.origin.getBoundingClientRect()
-   // An outside drop keeps the selection, without submitting a play.
-   d.ghost.className='returningCard'
-   d.ghost.animate([
-    {transform:'translate('+a.x+'px,'+a.y+'px) scale('+a.width/d.width+')'},
-    {transform:'translate('+b.x+'px,'+b.y+'px) scale('+b.width/d.width+')',opacity:0}
-   ],{duration:155,easing:'ease-out'}).finished.finally(()=>d.ghost.remove()).catch(()=>{})
-  }else d.ghost?.remove()
   d.origin?.classList.remove('dragOrigin')
   clearTarget(d)
   root.classList.remove('draggingCard')
+  if(rect)putBack(d,rect)
+  else d.ghost?.remove()
   if(root.hasPointerCapture(d.pointer))root.releasePointerCapture(d.pointer)
  }
  function targetAt(d){
@@ -113,16 +148,21 @@ export function installDrag(root,{getState,canSelectHand,selectDes,placement,swa
   const x=box?box.left+(occupied?box.width*.33:0)+.06*(d.x-box.left-box.width/2):d.x-d.width/2
   const y=box?box.top-(occupied?box.height*.52:0)+.09*(d.y-box.top-box.height/2):Math.max(3,d.y-d.width*(d.touch?1.49:1))
   const transform='translate3d('+x+'px,'+y+'px,0) scale('+scale+')'
-  if((!d.ghost.style.transform||next&&d.snap!==next)&&!reduced.matches){
+  if((!d.ghost.style.transform||d.snap!==next)&&!reduced.matches){
    // Animate a shrinking offset from the old rect, so even during lift
    // the card follows each new pointer position without a delayed jump.
-   const old=d.ghost.style.transform?d.ghost.getBoundingClientRect():d.lift
+   const starting=!d.ghost.style.transform
+   const old=starting?d.lift:d.ghost.getBoundingClientRect()
    d.snap=next
    d.snapMotion?.cancel()
    const ratio=old.width/(scale*d.width)
-   const from={translate:(old.x-x*ratio)+'px '+(old.y-y*ratio)+'px',scale:ratio}
-   d.snapMotion=d.ghost.animate([from,{translate:'0px 0px',scale:1}],{duration:100,easing:'cubic-bezier(.2,.8,.4,1)'})
-  }else if(!next&&d.snap){d.snapMotion?.cancel();d.snap=null}
+   // Apply the residual transform *inside* the current pointer transform.
+   // A large reader card then follows a 10px movement by exactly 10px
+   // even while it is still several times larger than its hand copy.
+   const from='translate('+((old.left-x)/scale)+'px,'+((old.top-y)/scale)+'px) scale('+ratio+')'
+   d.snapMotion=d.ghost.animate([{transform:from},{transform:'translate(0px,0px) scale(1)'}],
+    {composite:'add',duration:starting&&d.focus?200:105,easing:'cubic-bezier(.2,.74,.32,1)'})
+  }
   d.ghost.style.transform=transform
  }
  function begin(d){
@@ -133,8 +173,9 @@ export function installDrag(root,{getState,canSelectHand,selectDes,placement,swa
   const ghost=document.createElement('div')
   ghost.className='desDragGhost'+(d.touch?' touch':'')
   ghost.setAttribute('aria-hidden','true')
-  d.lift=d.source.getBoundingClientRect()
-  d.width=Math.min(d.lift.width,120)
+  const hand=d.source.getBoundingClientRect()
+  d.lift=d.focus||hand
+  d.width=Math.min(hand.width,120)
   ghost.style.width=d.width+'px'
   // Include the layered paper and count when lifting a Chef stack.
   for(const layer of d.source.querySelectorAll(':scope > .fullArt,:scope > .chefLayer'))ghost.append(layer.cloneNode(true))
@@ -150,21 +191,24 @@ export function installDrag(root,{getState,canSelectHand,selectDes,placement,swa
   document.body.append(ghost)
   paint()
  }
+ function prepare(e,target){
+  if(!root.contains(target)||busy())return
+  const type=getState()?.question?.type,block=type==='block'
+  const remix=type==='remix'||(type==='finalSwap'&&!target.closest('.hand'))
+  if(!remix&&!block&&type!=='finalSwap'&&type!=='play'&&type!=='place')return
+  const source=target.closest(remix?'.lineupHome [data-mix] .playing':'.hand .playing[data-hand]')
+  if(!source?.offsetWidth)return
+  const index=remix?+source.closest('[data-mix]').dataset.mix:+source.dataset.hand
+  if(block&&getState().hand[index]?.id!==5)return
+  if(!remix&&!block&&!canSelectHand(index))return
+  return {source,index,type,remix,block,state:getState(),pointer:e.pointerId,touch:e.pointerType==='touch',
+   startX:e.clientX,startY:e.clientY}
+ }
  window.addEventListener('pointerdown',e=>{
   if(!e.isPrimary||e.button!==0)return
   suppressClick=false
   if(drag)cancel()
-  if(!root.contains(e.target)||busy())return
-  const type=getState()?.question?.type,block=type==='block'
-  const remix=type==='remix'||(type==='finalSwap'&&!e.target.closest('.hand'))
-  if(!remix&&!block&&type!=='finalSwap'&&type!=='play'&&type!=='place')return
-  const source=e.target.closest(remix?'.lineupHome [data-mix] .playing':'.hand .playing[data-hand]')
-  if(!source)return
-  const index=remix?+source.closest('[data-mix]').dataset.mix:+source.dataset.hand
-  if(block&&getState().hand[index]?.id!==5)return
-  if(!remix&&!block&&!canSelectHand(index))return
-  drag={source,index,type,remix,block,state:getState(),pointer:e.pointerId,touch:e.pointerType==='touch',
-   startX:e.clientX,startY:e.clientY}
+  drag=prepare(e,e.target)||null
  },true)
  window.addEventListener('pointermove',e=>{
   const d=drag
@@ -200,15 +244,18 @@ export function installDrag(root,{getState,canSelectHand,selectDes,placement,swa
    return
   }
   cancel(!target)
-  if(target)placement(+target.dataset.pick,{getBoundingClientRect:()=>rect,matches:()=>false})
+  if(target)placement(+target.dataset.pick,{
+   getBoundingClientRect:()=>rect,matches:()=>false,
+   hold:release=>park(d,rect,release)
+  })
  },true)
- window.addEventListener('pointercancel',e=>{if(drag?.pointer===e.pointerId)cancel()},true)
+ window.addEventListener('pointercancel',e=>{if(drag?.pointer===e.pointerId)cancel(true)},true)
  root.addEventListener('lostpointercapture',e=>{
   if(e.target===root&&drag?.pointer===e.pointerId)cancel()
  })
  window.addEventListener('blur',cancel)
  root.addEventListener('cardread',cancel)
- window.addEventListener('keydown',e=>{if(e.key==='Escape')cancel()})
+ window.addEventListener('keydown',e=>{if(e.key==='Escape')cancel(true)})
  window.addEventListener('click',e=>{
   if(!suppressClick||e.detail===0)return
   suppressClick=false
@@ -217,5 +264,16 @@ export function installDrag(root,{getState,canSelectHand,selectDes,placement,swa
  },true)
  root.addEventListener('dragstart',e=>e.preventDefault())
  root.addEventListener('contextmenu',e=>{if(drag?.touch)e.preventDefault()})
- return ()=>drag!==null
+ const isDragging=()=>drag!==null
+ // The reader has already recognised a drag and closed its dialog. Take
+ // capture on the board now, before the next event goes to the old target.
+ isDragging.fromFocus=(e,handButton,zoomRect)=>{
+  if(drag||!e.isPrimary||!(e.buttons&1)||!zoomRect?.width||!handButton?.matches('.hand .playing[data-hand]'))return false
+  const d=prepare(e,handButton)
+  if(!d)return false
+  drag={...d,focus:zoomRect,x:e.clientX,y:e.clientY}
+  begin(drag)
+  return !!drag?.ghost
+ }
+ return isDragging
 }

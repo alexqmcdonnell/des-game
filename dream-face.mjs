@@ -4,7 +4,7 @@ import {baseId} from './lineup-cards.mjs?v=32'
 export function dreamArt(id,large=false){
  const art=baseId(id),path='dream/'+art+'.webp'
  if(typeof window!=='undefined'&&window.artURL)return window.artURL(path)
- const revision=art===7?'38.2':null
+ const revision=art===13||art===7?'39':null
  if(typeof document==='undefined'||!document.documentElement.hasAttribute('data-play'))return path+'?v='+(revision??'32')
  return 'dream/web/'+(large?'large/':'')+art+'.webp?v='+(revision??'35')
 }

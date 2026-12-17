@@ -19,8 +19,7 @@ trap 'rm -f "$out"' EXIT
     printf 'img:is([src*="dream/web/%s.webp"],[src*="dream/web/large/%s.webp"]){background:center/cover no-repeat url(data:image/webp;base64,%s)}\n' "$i" "$i" "$image"
   done
   poster=$(preview cover)
-  printf '.roomCover img,.boxPoster img{aspect-ratio:5/7;background:center top/contain no-repeat url(data:image/webp;base64,%s)}\n' "$poster"
-  echo '@media(max-width:710px){.roomCover img{background-position:left center}}'
+  printf '.lid img{aspect-ratio:5/7;background:center top/contain no-repeat url(data:image/webp;base64,%s)}\n' "$poster"
 } > "$out"
 if (( $(wc -c < "$out") > 10000 )); then
   echo 'Preview stylesheet exceeds the 10 kB mobile budget' >&2

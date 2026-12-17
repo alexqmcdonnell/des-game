@@ -1,3 +1,130 @@
+const motion=()=>!matchMedia('(prefers-reduced-motion: reduce)').matches
+
+// Both tap and hold lift the same printed face, including the stack badge.
+// Paint from the already decoded image while the large illustration loads.
+function lift(layer,source){
+ const card=layer.querySelector('.zoom')
+ const thumb=source.querySelector('.portrait')
+ if(thumb?.naturalWidth&&!window.artURL){
+  card.querySelector('.portrait').style.backgroundImage='url("'+thumb.currentSrc+'")'
+ }
+ const start=source.getBoundingClientRect()
+ const end=card.getBoundingClientRect()
+ const pose=r=>'translate('+(r.left+r.width/2-end.left-end.width/2)+'px,'+
+  (r.top+r.height/2-end.top-end.height/2)+'px) scale('+r.width/end.width+')'
+ source.classList.add('readingSource')
+ let arrival
+ if(motion()&&start.width&&end.width){
+  arrival=card.animate([{transform:pose(start)},{transform:'none'}],
+   {duration:270,easing:'cubic-bezier(.18,.84,.22,1)'})
+ }
+ let returning=false
+ function restore(){
+  source.classList.remove('readingSource')
+ }
+ function lower(finish){
+  if(returning)return
+  returning=true
+  if(!motion()||!layer.isConnected||!source.isConnected){restore();finish();return}
+  const from=card.getBoundingClientRect(),to=source.getBoundingClientRect()
+  if(!from.width||!to.width){restore();finish();return}
+  arrival?.cancel()
+  card.style.transform='none'
+  layer.classList.add('lowering')
+  const out=card.animate([{transform:pose(from)},{transform:pose(to)}],
+   {duration:190,easing:'cubic-bezier(.37,0,.34,1)',fill:'both'})
+  const done=()=>{restore();finish()}
+  out.finished.then(done,done)
+ }
+ return {restore,lower}
+}
+
+export function readCard(modal,source,name,html,actions){
+ // Reading a card from the rules should leave the original dialog intact.
+ const nested=modal.open
+ const layer=nested?document.createElement('dialog'):modal
+ if(nested)document.body.append(layer)
+ layer.classList.remove('danger','lowering')
+ layer.dataset.kind='read'
+ layer.setAttribute('aria-label',name)
+ layer.innerHTML=actions?
+  '<div class="playFocus"><div class="zoom" id="readingFace">'+html+'</div>'+
+  '<div class="focusActions"><button type="button" data-return-card aria-label="Put card back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.5" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>'+
+  '<button type="button" data-play-card autofocus aria-describedby="readingFace">Play</button></div></div>':
+  '<button type="button" class="close" aria-label="Put card back" aria-describedby="readingFace" autofocus><span class="zoom" id="readingFace">'+html+'</span></button>'
+ layer.showModal()
+ const card=layer.querySelector('.zoom')
+ const {restore,lower}=lift(layer,source)
+ const control=new AbortController()
+ const on=(type,fn)=>layer.addEventListener(type,fn,{signal:control.signal})
+ let start,dragged=false,closing=false
+ function dismiss(play=false){
+  if(closing)return
+  closing=true
+  lower(()=>{
+   if(!layer.open||!card.isConnected)return
+   layer.close()
+   if(play&&source.isConnected)actions.play()
+  })
+ }
+ on('close',()=>{
+  control.abort()
+  restore()
+  if(nested){layer.remove();return}
+  if(card.isConnected&&!layer.open){
+   layer.replaceChildren()
+   layer.classList.remove('lowering')
+   delete layer.dataset.kind
+  }
+ })
+ on('cancel',e=>{e.preventDefault();dismiss()})
+ on('keydown',e=>e.stopPropagation())
+ on('click',e=>{
+  e.stopPropagation()
+  if(e.detail&&dragged)return
+  if(actions&&card.contains(e.target))return
+  dismiss(!!e.target.closest('[data-play-card]'))
+ })
+ on('pointerdown',e=>{
+  if(!e.isPrimary||closing)return
+  dragged=false
+  if(actions&&e.target.closest('button'))return
+  start={id:e.pointerId,x:e.clientX,y:e.clientY,fromCard:actions&&card.contains(e.target)}
+  layer.setPointerCapture(e.pointerId)
+ })
+ on('pointermove',e=>{
+  if(start?.id!==e.pointerId||closing)return
+  if(start.fromCard){
+   if(Math.hypot(e.clientX-start.x,e.clientY-start.y)<9)return
+   const rect=card.getBoundingClientRect()
+   closing=true
+   start=null
+   layer.releasePointerCapture(e.pointerId)
+   layer.close()
+   restore()
+   actions.drag(e,rect)
+   return
+  }
+  const distance=Math.max(0,e.clientY-start.y)
+  if(distance<8&&!dragged)return
+  dragged=true
+  if(!motion())return
+  card.getAnimations().forEach(a=>a.cancel())
+  card.style.transform='translateY('+distance+'px) scale('+(1-Math.min(.16,distance/900))+')'
+ })
+ function release(e){
+  if(start?.id!==e.pointerId)return
+  const distance=e.clientY-start.y
+  start=null
+  if(!dragged)return
+  if(e.type==='pointerup'&&distance>=Math.min(64,innerHeight*.1)){dismiss();return}
+  if(motion())card.animate([{transform:card.style.transform||'none'},{transform:'none'}],{duration:160,easing:'ease-out'})
+  card.style.transform='none'
+ }
+ on('pointerup',release)
+ on('pointercancel',release)
+}
+
 // A quick tap still goes to the button. Match drag.mjs's 9px threshold so
 // moving first starts a drag, while holding first reserves the gesture to read.
 export function installReading(root,face,busy){
@@ -8,7 +135,8 @@ export function installReading(root,face,busy){
   clearTimeout(press?.timer)
   press?.card.removeEventListener('touchmove',keepStill)
   press=null
-  reader?.remove()
+  const old=reader
+  old?.lower(()=>old.remove())
   reader=null
  }
  function reveal(){
@@ -31,6 +159,7 @@ export function installReading(root,face,busy){
   const top=!stack?(h-height)/2:y>h/2?Math.max(pad,y-gap-height):y+gap
   Object.assign(reader.firstElementChild.style,{width:width+'px',left:left+'px',top:top+'px'})
   document.body.append(reader)
+  reader.lower=lift(reader,card).lower
  }
  window.addEventListener('pointerdown',e=>{
   close()

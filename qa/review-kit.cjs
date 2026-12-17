@@ -70,6 +70,7 @@ const entry='https://offline.invalid/'
   await p.waitForSelector('#board[data-phase=play]')
   assert.equal(await p.locator('.hand .playing').count(),4)
   await p.locator('.hand .selectable').first().tap()
+  await p.locator('dialog[open][data-kind=read] [data-play-card]').tap()
   await p.waitForSelector('[data-phase=place]')
   await p.locator('.yours [data-pick] .vacant').first().tap()
   await p.waitForSelector('.yours .playing')

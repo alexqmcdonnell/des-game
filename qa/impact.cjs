@@ -22,11 +22,13 @@ async function run(b,shot,width){
   // Both deals start with Jockey. The first round is peaceful. Wait for
   // the actual second turn so an early click cannot hit the bot's reveal.
   await hit('.hand .selectable .art6')
+  await hit('dialog[open][data-kind=read] [data-play-card]')
   await hit('.yours [data-pick] .vacant')
   await p.waitForFunction(()=>document.querySelector('.roundInfo b')?.textContent==='Round 2'&&
    document.querySelector('#board')?.dataset.phase==='play'&&!document.querySelector('.spotlight'),null,{timeout:45000})
   assert.equal(await p.locator('.yours .art6').count(),1)
   await hit('.hand .selectable .art'+(shot?14:8))
+  await hit('dialog[open][data-kind=read] [data-play-card]')
   await hit('.yours [data-pick] .vacant')
   if(shot){
    await p.waitForSelector('.iceShot')

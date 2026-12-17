@@ -1,7 +1,47 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {finalTable} from './final.mjs'
+import {finalTable,teamSources,teamOrigins,slideTeam} from './final.mjs'
 import {getCard,pancakeId,score} from './lineup-cards.mjs?v=32'
+
+test('Remix matches a full team, moves a stack once, and leaves holes and fresh cards alone',()=>{
+ const chef=pancakeId(3)
+ const before=[chef,0,4,14,1,2].map(getCard)
+ assert.deepEqual(teamSources(before,[0,4,14,1,2,chef].map(getCard)),[1,2,3,4,5,0])
+ assert.deepEqual(teamSources([null,getCard(1),null],[getCard(1),null,getCard(2)]),[1,null,null])
+})
+
+test('only explicit swaps exchange identical copies',()=>{
+ const before=[0,0,4,4,2,1].map(getCard)
+ assert.deepEqual(teamSources(before,before,[0,1]),[1,0,2,3,4,5])
+ assert.deepEqual(teamSources(before,[0,4,4,2,0,1].map(getCard)),[0,3,2,4,1,5])
+})
+
+test('reduced motion skips the whole swap, including layout reads',t=>{
+ globalThis.document={hidden:false}
+ globalThis.matchMedia=()=>({matches:true})
+ t.after(()=>{delete globalThis.document;delete globalThis.matchMedia})
+ const row=[0,1].map(getCard)
+ const start=teamOrigins(null,0,row)
+ assert.deepEqual(slideTeam(null,start,row.reverse(),'Fast',[0,1]),[])
+})
+
+test('a diagonal final swap lifts both cards along opposite paths with one start time',()=>{
+ const boxes=[{left:0,top:0,width:80,height:112},{left:90,top:125,width:80,height:112}]
+ const row=[getCard(4),getCard(1)]
+ const animate=(frames,timing)=>({frames,timing})
+ const root={querySelector:selector=>({
+  animate,parentElement:{animate},
+  getBoundingClientRect:()=>boxes[selector.includes('data-slot="0"')?0:1]
+ })}
+ const [a,b]=slideTeam(root,{i:1,row,boxes},row.slice().reverse(),'Step',[0,1])
+ assert.equal(a.startTime,b.startTime)
+ assert.match(a.frames[0].transform,/translate\(90px,125px\)/)
+ assert.match(b.frames[0].transform,/translate\(-90px,-125px\)/)
+ assert.match(a.frames[1].transform,/rotate\(6deg\)/)
+ assert.match(b.frames[1].transform,/rotate\(-6deg\)/)
+ assert.equal(a.frames.at(-1).transform,'none')
+ assert.equal(b.frames.at(-1).transform,'none')
+})
 
 test('final standings distinguish hand changes, swaps and keeping the team',()=>{
  const slots=[4,8,0,1,3,9].map(getCard) // Ref doubles Pickle.

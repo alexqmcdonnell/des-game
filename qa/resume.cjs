@@ -61,6 +61,7 @@ async function test(browser){
  async function play(id){
   await phase('play')
   await tap('.hand .selectable .art'+id)
+  await tap('dialog[open][data-kind=read] [data-play-card]')
   await phase('place')
   await tap('.yours [data-pick] .vacant')
  }

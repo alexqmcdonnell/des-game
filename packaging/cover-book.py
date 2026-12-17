@@ -83,7 +83,7 @@ def cover(c, column):
     label(x, 131, c['name'], 'Title', 21)
     for k, role in enumerate(c['cast']):
         label(x + (k % 2) * 124, 104 - (k // 2) * 21, names[role], 'Body', 15, blue)
-    pdf.linkURL(site + 'boxes.html?box=' + c['id'] + '&ui=38.2', (x, 53, x + panel, bottom + h))
+    pdf.linkURL(site + 'boxes.html?box=' + c['id'] + '&ui=39', (x, 53, x + panel, bottom + h))
 
 
 def reverse():

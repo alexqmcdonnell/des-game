@@ -19,7 +19,7 @@
  }
 }
 .lineup.draggingCard,.lineup.draggingCard *{cursor:grabbing;user-select:none;-webkit-user-select:none}
-.lineup.draggingCard .playing.dragOrigin{opacity:.32;transform:none}
+.lineup.draggingCard .playing.dragOrigin,.lineup .hand .playing.pendingDrop{opacity:.24;transform:none}
 /* During a drag there is one active landing spot. The outlined face follows
    a lifted card, while the label stays fixed on the table. */
 .lineup.draggingCard .pitch .formation .position.dragTarget{
@@ -41,7 +41,7 @@
  container-type:inline-size;aspect-ratio:5/7;will-change:transform;
  transform-origin:0 0;filter:drop-shadow(0 9px 7px #0c20386b)
 }
-.desDragGhost.overSlot{filter:drop-shadow(0 2px 2px #0c20385c)}
+.desDragGhost.overSlot,.returningCard.pendingDrop{filter:drop-shadow(0 2px 2px #0c20385c)}
 @media(prefers-reduced-motion:no-preference){
  .lineup:not(.draggingCard) .formation .position.available button{
   transition:scale 115ms ease-out,box-shadow 115ms ease-out

@@ -66,6 +66,7 @@ async function test(browser,scenario){
   url.searchParams.set('players',n)
   await page.goto(url.href)
   await loc('.qsStart').waitFor()
+  await hit("#configureAI")
   const seats='.tableSize input[value="'+players+'"]'
   if(keyboard){
    await loc(seats).focus()
@@ -74,6 +75,7 @@ async function test(browser,scenario){
   assert.equal(await loc('.tableSize input:checked').inputValue(),n)
   if(mixed&&keyboard){await loc('[name=mixed]').focus();await page.keyboard.press('Space')}
   else if(mixed)await hit('[name=mixed]')
+  await hit(".aiDone")
   await hit('.qsStart')
   await ready()
   if(mixed){
@@ -153,7 +155,11 @@ async function test(browser,scenario){
     case 'play':
      if(state.pass)await hit('#passTurn')
      else if(!state.hand)await hit('.options [data-action]')
-     else await hit('.hand .selectable')
+     else{
+      await hit('.hand .selectable')
+      if(!keyboard)await hit('dialog[open][data-kind=read] [data-play-card]')
+      await page.waitForSelector('#board[data-phase=place]')
+     }
      break
     case 'place':await hit(state.vacant?'[data-pick] button.vacant':'[data-pick] button');break
     case 'target':

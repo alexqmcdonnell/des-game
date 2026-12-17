@@ -54,12 +54,13 @@ async function enter(c,link,name,action){
   await route.abort()
  }
  await p.click('#roomSubmit')
- // The connection error appears only after the introductory tour is dismissed.
+ // No tour before a confirmed seat. Retrying must still use the original seat key.
  await p.locator('.tourSkip:visible, #roomNote:has-text("connection")').first().waitFor()
  if(await p.locator('.tourSkip').isVisible())await p.click('.tourSkip')
  await p.waitForFunction(()=>document.querySelector('#roomNote')?.textContent.includes('connection'))
  await p.click('#roomSubmit')
  await p.waitForSelector('#roomInvite')
+ if(await p.locator(".tourSkip").isVisible())await p.click(".tourSkip")
  assert.equal(new URL(p.url()).hash,'#'+created.code)
  assert.equal(await p.locator('#roomSeats li').count(),created.names.length)
 }
@@ -73,6 +74,7 @@ async function ready(c,rev){
 }
 async function place(p){
  await p.locator('.hand .selectable').first().click()
+ await p.locator('dialog[open][data-kind=read] [data-play-card]').click()
  await p.locator('[data-pick] button.vacant').first().click()
  const confirm=p.locator('#modal[open][data-kind=act] [data-action]').first()
  if(await confirm.isVisible())await confirm.click()

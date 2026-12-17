@@ -65,6 +65,7 @@ async function test(browser,seed,pace){
  async function play(id){
   await ready('play')
   await tap('.hand .selectable .art'+id)
+  await tap('dialog[open][data-kind=read] [data-play-card]')
   await ready('place')
   await tap('.yours [data-pick] .vacant')
  }

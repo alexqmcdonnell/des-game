@@ -81,6 +81,7 @@ async function test(browser,seed,device){
    await phase('play')
    assert(await first(defender).evaluate(b=>b.classList.contains('selectable')))
    await hit(defender)
+   await hit('dialog[open][data-kind=read] [data-play-card]')
    await phase('place')
    await hit('.yours [data-pick] .vacant')
    await p.waitForFunction(()=>document.querySelector('.spotlight,#jump'))
@@ -101,8 +102,10 @@ async function test(browser,seed,device){
   // the client here by trying to confirm replacement option -1.
   await hit(slot(0))
   await hit(defender)
-  assert.match(await first('#modal[open]').innerText(),/Defender stays in hand/)
+  assert.equal(await first('#modal[open][data-kind=read]').getAttribute('aria-label'),'Defender Des')
+  assert.equal(await p.locator('#modal[open] .zoom .art5').count(),1)
   assert.equal(await p.locator('#modal[open] [data-action]').count(),0)
+  assert.equal(await p.locator('#modal[open] [data-play-card]').count(),0)
   await close()
   assert.equal(await p.locator('.yours .selected').count(),1)
   await hit('#undoMix')
@@ -117,11 +120,13 @@ async function test(browser,seed,device){
    if(seed===116){
     // A Chef replacing a Chef in the finale never stacks.
     await hit(card(13))
+    await hit('dialog[open][data-kind=read] [data-play-card]')
     await hit(slot(3))
     assert.equal(await p.locator('#modal .art13').count(),2)
    }else{
     await hit(slot(0))
     await hit(card(6))
+    await hit('dialog[open][data-kind=read] [data-play-card]')
     await close()
     await hit('#undoMix')
     await drag(6,true)

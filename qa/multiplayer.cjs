@@ -168,6 +168,7 @@ async function choose({p,hit,shown,data}){
    if(await shown('#passTurn'))return hit('#passTurn')
    if(!await shown('.hand .selectable'))return hit('.options [data-action]')
    await hit('.hand .selectable')
+   await hit('dialog[open][data-kind=read] [data-play-card]')
    await p.waitForSelector('#board[data-phase="place"]')
    await hit(await shown(vacancy)?vacancy:'[data-pick] button')
    break

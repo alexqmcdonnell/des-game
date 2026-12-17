@@ -3,7 +3,7 @@ import {tableMenu} from './table-menu.mjs?v=37'
 import {prompt as actionPrompt,showPrompt} from './prompts.mjs?v=36'
 import {teach} from './teach.mjs?v=38'
 import {warmCards,warmDetail} from './warm.mjs?v=36'
-import {takeout,guardPulse} from './impact.mjs?v=38'
+import {takeout,guardPulse} from './impact.mjs?v=39'
 import {rallyTable} from './rally.mjs?v=38'
 import {showReplay} from './match-replay.mjs?v=35'
 import {spectator} from './spectator.mjs?v=33'
@@ -17,16 +17,16 @@ import {showCount} from './count-show.mjs?v=35'
 import {scoringExample} from './learn.mjs?v=32'
 import {specialDecision} from './decisions.mjs?v=38'
 import {feedLine} from './feed.mjs?v=32'
-import {installReading} from './longpress.mjs?v=32'
-import {finalTable} from './final.mjs?v=35'
-import {drawGroups,renderFans,animateTable,dealOpening,fanHand,slideSwap,handPositions} from './table-motion.mjs?v=34'
-import {installDrag} from './drag.mjs?v=34'
-import {dreamFace,dreamArt,ruleHTML} from './dream-face.mjs?v=38.2'
+import {installReading,readCard} from './longpress.mjs?v=39'
+import {finalTable,teamOrigins,slideTeam} from './final.mjs?v=39'
+import {drawGroups,renderFans,animateTable,dealOpening,fanHand,handPositions} from './table-motion.mjs?v=39'
+import {installDrag} from './drag.mjs?v=39'
+import {dreamFace,dreamArt,ruleHTML} from './dream-face.mjs?v=39'
 import {audioControls} from './sound.mjs?v=38.2'
 import {updateTurn} from './turn.mjs?v=32'
 import {guide} from './guide.mjs?v=35'
-import {intro} from './intro.mjs?v=38.2'
-import {reveal} from './reveal.mjs?v=35'
+import {intro} from './intro.mjs?v=39'
+import {reveal} from './reveal.mjs?v=39'
 import * as game from './lineup.mjs?v=35'
 const $=s=>document.querySelector(s),root=$('#board'),modal=$('#modal')
 const key='lineup'
@@ -274,17 +274,36 @@ function launch(M){
    if(v.winners.length)sound.play(v.winners.includes(me)?'win':'finish')
    else if(arriving)sound.play($('.cue').dataset.signal==='move'?'respond':'turn')
   }
+  const shifts=[]
+  function conclude(){
+   if(v.winners.length&&motion){
+    showCount(v,who,sound,()=>{render();announce();$('.cue').scrollIntoView({block:'nearest'})})
+   }else announce()
+  }
   const apply=(wait=false)=>{
    const old=state
    const origins=old?handPositions(root,old.hand):null
+   // A local preview is already in the new order. If confirmed quickly,
+   // continue any unfinished movement instead of playing it all over again.
+   const teams=new Map()
+   if(old&&motion&&!showingIntro)for(const e of events){
+    if(!e.swap&&!e.msg.startsWith('rearranged '))continue
+    const i=e.i
+    const row=i===me?v.players[i].slots:old.players[i].slots
+    teams.set(i,{start:teamOrigins(root,i,row),pair:i===me?null:e.swap})
+   }
    state=v;sent=false;render(old,events)
-   if(origins&&events.length)fanHand(root,v,origins,events)
+   if(origins)fanHand(root,v,origins,events)
    if(!showingIntro)animateTable(root,old,v,events,sound,live,who)
-   if(v.winners.length&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-    showCount(v,who,sound,()=>{render();announce();$('.cue').scrollIntoView({block:'nearest'})})
-   }else if(!wait)announce()
+   for(const [i,{start,pair}] of teams)shifts.push(...slideTeam(root,start,v.players[i].slots,v.pace,pair))
+   if(!wait){
+    // The local preview already showed this move. Let the player skip
+    // ahead immediately while their confirmation settles.
+    if(shifts.length&&(online||v.winners.length||!teams.has(me)))finish()
+    else conclude()
+   }
   }
-  if(modal.open&&modal.dataset.kind==='act')modal.close()
+  if(modal.open&&['act','read'].includes(modal.dataset.kind))modal.close()
   // Animate only cards announced in the public log, never a private peek or pick.
   const events=v.log.filter(e=>!e.quote).slice(0,v.newEvents||0).reverse()
   const motion=!document.hidden&&!matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -292,12 +311,19 @@ function launch(M){
   const impact=events.find(e=>e.msg.startsWith('removed '))
   function finish(){
    if(ticket!==epoch)return
+   // Do not cover the last move with the scoring panel before it lands.
+   if(shifts.length){
+    const pending=shifts.splice(0)
+    cancelReveal=()=>pending.forEach(a=>a.cancel())
+    Promise.allSettled(pending.map(a=>a.finished)).then(finish)
+    return
+   }
    cancelReveal=null
    if(queued){
     const next=queued
     queued=null
     roomState(next)
-   }else{announce();schedule()}
+   }else{conclude();schedule()}
   }
   if(point&&state&&!modal.open&&!showingIntro&&!document.hidden&&
     (point.i===me||point.point.opponent===me)&&!events.some(e=>e.card)){
@@ -308,25 +334,6 @@ function launch(M){
    return
   }
   if(!impact||!motion)sound?.action(events)
-  {
-   const move=events.find(e=>e.swap||e.msg.startsWith('rearranged '))
-   if(move&&move.i!==me){
-    const row=state.players[move.i].slots
-    const shifts=row.map((c,s)=>v.players[move.i].slots[s]?.id!==c?.id?s:-1).filter(s=>s>=0)
-    apply()
-    if(shifts.length>=2&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-     const places=Array.from({length:6},(_,s)=>root.querySelector((move.i?'.p'+move.i:'.pitch')+' [data-slot="'+s+'"]'))
-     const origins=shifts.slice()
-     shifts.forEach(s=>{
-      const k=origins.findIndex(old=>row[old]?.id===v.players[move.i].slots[s]?.id)
-      if(k<0)return
-      const a=places[origins.splice(k,1)[0]].getBoundingClientRect(),b=places[s].getBoundingClientRect()
-      places[s].querySelector('.playing')?.animate([{transform:'translate('+(a.x-b.x)+'px,'+(a.y-b.y)+'px)',opacity:.6},{transform:'none',opacity:1}],{duration:v.pace==='Fast'?180:640,easing:'ease-out'})
-     })
-    }
-    return
-   }
-  }
   // A DJ trade publicly identifies both cards even though the log has no
   // single card field. Animate the outgoing teammate and the hand offer.
   const plays=events.filter(e=>e.card||e.trade&&e.target!=null)
@@ -349,7 +356,10 @@ function launch(M){
    const actor=shot&&spot(i,shot.slot)?.querySelector('.playing:has(.art10)')
    if(actor){
     cancelReveal=takeout({actor,target:targetCard,discard:$('.middleCards .playing,.middleCards .emptyPile'),
-     name:c.name,sound,pace:v.pace,land:()=>apply(true),finish})
+     name:c.name,sound,pace:v.pace,land:()=>{
+      apply(true)
+      return {actor:spot(i,shot.slot)?.querySelector('.playing'),discard:$('.middleCards .playing')}
+     },finish})
     return
    }
    sound?.action(events)
@@ -424,7 +434,7 @@ function launch(M){
       const hand=i?$(seat):$('.hand [data-hand="'+event.hand+'"]')||$('.myrow')
       return [hand,spot(hit,event.slot)]
      }
-     if(event.slot!=null&&(event.recovered||msg.startsWith('played ')||event.blocked!=null||event.gift!=null)){
+     if(event.slot!=null&&(event.final||event.recovered||msg.startsWith('played ')||event.blocked!=null||event.gift!=null)){
       const incoming=spot(event.gift!=null?hit:i,event.slot)
       if(event.blocked!=null&&motion)guardPulse(incoming,event.targetSlot,v.pace)
       return event.old!=null||event.removed!=null?[$('.middleCards'),incoming]:incoming
@@ -477,24 +487,12 @@ function launch(M){
    open('Replace '+whose(j)+' '+target+'?', '<div class="transferCards">'+cards+'</div><p class="transferHint">'+giftText(c)+hint+'</p>'+actions,'act')
    return
   }
-  {
-   const timing=finale&&k>=0?(c.id===5?'Defender stays in hand during the final swap.':'Undo your swap to replace a teammate instead.'):
-    c.timing==='score'?'Score from the current layout. Check printed stars only.':
-    c.timing==='guard'?'Hold until attacked. You need an empty spot to block. Adjacent means above, below, left or right.':
-    'Use once when you play him from your hand onto your team.'
-   const cell=el.closest('[data-slot]')
-   let explanation='<p>'+timing+'</p>'
-   if(cell?.querySelector('.protectedCard'))explanation='<p>Protected by Defender. Only Spreadsheet can target this teammate.</p>'+explanation
-   if(cell&&!(mix&&cell.closest('.yours'))&&showScores()){
-    const owner=+cell.parentElement.dataset.owner
-    const {n,math,source,addedBy}=cardMath(state.players[owner].slots,+cell.dataset.slot)
-    const notes=[addedBy,source].filter(Boolean)
-    explanation='<p class="cardPoints">'+(notes.length?math+' = ':'')+n+' ★</p>'+
-     (notes.length?'<p class="cardReason">'+esc(notes.join(' · '))+'</p>':'')+explanation
-   }
-   open(c.name,'<div class="zoom">'+cardHTML(c)+'</div>'+explanation+(actions||''),actions?'act':'info')
+  if(actions){
+   open(c.name,'<div class="zoom">'+cardHTML(c)+'</div>'+actions,'act')
    return
   }
+  clearPeek()
+  readCard(modal,el,c.name,cardHTML(c))
  }
  function button(o,i){
   if(discarding()&&Number.isInteger(o.hand))return '<button data-action="'+i+'" class="action">Discard '+esc(state.hand[o.hand].name)+'</button>'
@@ -582,7 +580,16 @@ function launch(M){
     button({label:'Play Defender and block'},k),'act')
    return
   }
-  if(p?.type==='place'&&!state.players[0].slots[p.options[k].slot]){dropOrigin=origin;submit(k);dropOrigin=null}
+  if(p?.type==='place'&&!state.players[0].slots[p.options[k].slot]){
+   dropOrigin=origin
+   submit(k)
+   if(online&&origin&&sent&&root.hasAttribute('aria-busy'))origin.hold(()=>{
+    if(dropOrigin!==origin)return false
+    dropOrigin=null
+    return true
+   })
+   else dropOrigin=null
+  }
   else reviewPick(k)
  }
  // Closing allows any card to fill a gap. The final swap that follows
@@ -921,7 +928,12 @@ function launch(M){
      (c.height>1?c.height+' Chefs. ':'')+pts+c.stars+' printed stars. '+c.power+'. '+c.condition)
    }
   }
-  if($('#undoMix'))$('#undoMix').onclick=()=>{mix=M.clone(my.slots);swapFrom=null;finalHand=null;finalPair=null;render()}
+  if($('#undoMix'))$('#undoMix').onclick=()=>{
+   const start=teamOrigins(root,me,mix),pair=finalPair
+   mix=M.clone(my.slots);swapFrom=null;finalHand=null;finalPair=null
+   render()
+   if(slideTeam(root,start,mix,v.pace,pair).length)sound?.play('pass')
+  }
   if($('#guessForm'))$('#guessForm').onsubmit=e=>{e.preventDefault();submit($('#guessForm input').valueAsNumber)}
   if($('#changeDes'))$('#changeDes').onclick=()=>{if(!cancelReveal)advance(-1)}
   $('#changeOffer')?.addEventListener('click',()=>{if(!cancelReveal)advance(-1)})
@@ -1015,7 +1027,16 @@ function launch(M){
   }
   if(+b.dataset.hand>=0&&['play','place','finalSwap'].includes(state.question?.type)){
    if(!canSelectHand(+b.dataset.hand)){inspect(refs[b.dataset.ref],+b.dataset.hand,b);return}
-   selectDes(+b.dataset.hand);return
+   const k=+b.dataset.hand
+   if(e.detail===0){selectDes(k);return}
+   if(cancelReveal||sent||showingIntro||modal.open)return
+   clearPeek()
+   const c=state.hand[k],request=state.question
+   readCard(modal,b,c.name,cardHTML(c),{
+    play:()=>{if(request===state.question)selectDes(k)},
+    drag:(event,rect)=>request===state.question&&isDragging.fromFocus(event,b,rect)
+   })
+   return
   }
   if(swap){
    const s=+swap.dataset.mix
@@ -1029,7 +1050,7 @@ function launch(M){
 
  function swapSpot(s,startOnly=false){
   if(!mix||finalPair)return
-  const prior=swapFrom
+  const prior=swapFrom,start=teamOrigins(root,me,mix,prior)
   if(startOnly||swapFrom==null)swapFrom=s
   else{
    if(state.question.type==='finalSwap'&&s!==prior)finalPair=[Math.min(s,prior),Math.max(s,prior)]
@@ -1037,10 +1058,9 @@ function launch(M){
    swapFrom=null
   }
   render()
-  if(!startOnly&&prior!=null&&s!==prior){
-   slideSwap(root,s,prior)
-   sound?.play('pass')
-  }
+  const changed=!startOnly&&prior!=null&&s!==prior
+  slideTeam(root,start,mix,state.pace,changed?[s,prior]:null)
+  if(changed)sound?.play('pass')
  }
  const isDragging=installDrag(root,{
   getState:()=>state,canSelectHand,selectDes,placement,swap:swapSpot,clearPeek,
@@ -1066,7 +1086,7 @@ function launch(M){
   const el=e.target.closest('[data-ref]')
   if(el===peekSource||e.pointerType==='touch')return
   clearPeek()
-  if(!el||isDragging()||cancelReveal)return
+  if(!el||isDragging()||cancelReveal||el.classList.contains('readingSource')||document.querySelector('dialog[open][data-kind=read]'))return
   peekSource=el
   if(el.closest('.rivals'))el.classList.add('previewSource')
   else edgesOf(el)
@@ -1111,7 +1131,7 @@ function launch(M){
   speed='Normal'
   $('#reset').textContent='Table'
   const endpoint=location.origin+'/api/table'
-  import('./online/lobby.mjs?v=38.2').then(({connect})=>{
+  import('./online/lobby.mjs?v=39').then(({connect})=>{
    room=connect({endpoint,onState:roomState})
   }).catch(()=>{root.textContent='Could not load the table. Refresh to try again.'})
  }else start()

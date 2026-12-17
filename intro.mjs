@@ -6,33 +6,59 @@ export const guides = {
     ['Final swap', 'When a turn ends with every team full, swap two teammates, replace one from hand or keep your team. Only scoring abilities count.']],
 }
 
+export function menuCover(extra=''){
+ const url=window.artURL?.('packaging/posters/headliner.webp')??'dream/web/cover.webp?v=39'
+ return `<div class="lid ${extra}">
+  <img class="ambience" alt="" src="${url}">
+  <img class="cast" fetchpriority="high" alt="" src="${url}">
+  <h2 id="quickStartTitle">${document.querySelector('header .wordmark').outerHTML}</h2>
+ </div>`
+}
+const glyph=paths=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+paths+'</svg>'
+const friends=glyph('<circle cx="9" cy="8" r="4"/><path d="M2 20v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1M16 5a3.4 3.4 0 0 1 0 6.6M18 14q4 1 4 6"/>')
+const cpu=glyph('<rect x="3" y="7" width="18" height="13" rx="4"/><path d="M12 3v4M8 12v2m8-2v2M9 17h6"/>')
+const arrow=glyph('<path d="M4 12h15m-6-6 6 6-6 6"/>')
+const settings=glyph('<path d="M4 7h6m4 0h6M4 17h10m4 0h2"/><circle cx="12" cy="7" r="2"/><circle cx="16" cy="17" r="2"/>')
 export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound=null,mixed=false){
  const dlg=document.createElement('dialog')
  dlg.className='quickStart dreamWelcome'
  dlg.setAttribute('aria-labelledby','quickStartTitle')
- const poster='packaging/posters/headliner.webp'
  const seats=[2,3,4,5,6]
  const together=players&&!window.artURL
  dlg.innerHTML=`
- <div class="boxPoster"><img class="ambience" alt="" src="${window.artURL?.(poster)??'dream/web/cover.webp?v=38.2'}"><img src="${window.artURL?.(poster)??'dream/web/cover.webp?v=38.2'}" fetchpriority="high" alt="Des as a DJ, doctor, jockey, chef, contractor and pickleball player">
- </div>
+ ${menuCover()}
  <section class="teach">
-  <h2 id="quickStartTitle">${document.querySelector('header .wordmark').outerHTML}</h2>
-  <p class="purpose">Build the highest&#8209;scoring team of six Deses.</p>
+  <p class="purpose">Arrange six Des cards to score the most stars.</p>
+  ${resumeRound?'<button class="resumeTable" autofocus>Resume round '+resumeRound+'<small>'+players+' players</small></button>':''}
+  <div class="playModes">
+   ${together?'<a href="online.html" class="withFriends">'+friends+'Play vs friends'+arrow+'</a>':''}
+   <button class="qsStart" ${resumeRound?'':'autofocus'}>${cpu}${players?'Play vs AI':'Back to the table'}${arrow}</button>
+  </div>
   <div class="learnRow">
    <button type="button" class="qsTeach" aria-haspopup="dialog">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M10 8.5 15.5 12 10 15.5Z"/></svg>
-    How to play
+    ${glyph('<circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/>')} How to play
    </button>
+   ${players?'<button type="button" id="configureAI" aria-haspopup="dialog">'+settings+'<span></span></button>':''}
   </div>
-  ${players?`<fieldset class="tableSize"><legend>Players <small>you + AI</small></legend><div>${seats.map(n=>'<label><input type="radio" name="size" value="'+n+'" '+(n===players?'checked':'')+'><span>'+n+'</span></label>').join('')}</div></fieldset>`:''}
-  ${players?`<label class="mixRivals"><input type="checkbox" name="mixed" role="switch" ${mixed?'checked':''}> Mix rival strategies</label>`:''}
-  ${resumeRound?`<button class="resumeTable" autofocus>Resume round ${resumeRound}<small>${players} players · Saved on this device</small></button>`:''}
-  ${together?'<div class="playModes">':''}
-  <button class="qsStart" ${resumeRound?'':'autofocus'}>${players?'Play vs AI':'Back to the table'} <span aria-hidden="true">→</span></button>
-  ${together?'<a href="online.html" class="withFriends"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 20v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1M16 5a3.4 3.4 0 0 1 0 6.6M18 14q4 1 4 6"/></svg>Play vs friends</a></div>':''}
   <nav aria-label="Explore the game"><a href="cards.html" target="_blank" rel="noopener">Cards</a><a href="boxes.html" target="_blank" rel="noopener">3D boxes</a><a href="guide.html" target="_blank" rel="noopener">Family guide</a></nav>
+  ${players?`<dialog class="aiOptions" aria-labelledby="aiLabel">
+    <h3 id="aiLabel">Play vs AI</h3>
+    <fieldset class="tableSize"><legend>Players, including you</legend><div>${seats.map(n=>'<label><input type="radio" name="size" value="'+n+'" '+(n===players?'checked':'')+'><span>'+n+'</span></label>').join('')}</div></fieldset>
+    <label class="mixRivals"><input type="checkbox" name="mixed" role="switch" ${mixed?'checked':''}> Mix rival strategies</label>
+    <button type="button" class="aiDone">Done</button>
+  </dialog>`:''}
  </section>`
+ if(players){
+  const options=dlg.querySelector('.aiOptions'),config=dlg.querySelector('#configureAI')
+  const describe=()=>{const n=options.querySelector(':checked').value
+   config.querySelector('span').textContent='AI · '+n+' players'
+   config.setAttribute('aria-label','AI settings, '+n+' players')
+  }
+  describe()
+  config.onclick=()=>options.showModal()
+  options.querySelector('.aiDone').onclick=()=>options.close()
+  options.onclose=describe
+ }
  if(window.artURL)dlg.querySelector('nav').remove()
  dlg.addEventListener('close',()=>{
   const count=Number(dlg.querySelector('[name=size]:checked')?.value)

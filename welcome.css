@@ -1,252 +1,127 @@
-/* Inside the lid. Leave room for the complete poster even on short screens. */
-dialog.dreamWelcome[open] {
-  --ink: #0a1a2f;
-  --peach: #ffb388;
-  --mint: #72e0cf;
-  --paper: #fffaf1;
-  width: min(900px, 95vw);
-  grid-template-columns: minmax(0,42fr) minmax(0,58fr);
-  color: var(--ink);
-  background: var(--paper);
-  border-radius: 24px;
-  box-shadow: 0 30px 100px #0006, 0 4px 0 #d4ccbc;
-  overscroll-behavior: contain;
+/* The title lives on the cover, leaving the paper for the next decision. */
+body header .bar > a h1 .wordmark{
+ display:block!important;height:clamp(26px,3.4vw,36px)!important;width:auto!important;
+ --mark-sub:#a7ebe8;stroke:none
 }
-dialog.dreamWelcome::backdrop {
-  background: radial-gradient(ellipse at 38% 32%, #21486a, #0a1a2f 75%);
+dialog.dreamWelcome[open],.roomSpread{
+ --ink:#0b1d36;--paper:#fffaf1;--muted:#44576e;--peach:#ffb081;
+ color:var(--ink);background:var(--paper);display:grid;grid-template-columns:44% minmax(0,1fr);
+ width:min(912px,95vw);padding:0;border:0;border-radius:26px;overflow:hidden;
+ box-shadow:0 24px 90px #020e2070,0 3px #d9d3c7;
+ font:500 16px/1.35 system-ui,sans-serif;text-align:left
 }
-.dreamWelcome .boxPoster {
-  min-height: 0;
-  height:auto;
-  display:grid;
-  background:#140d30;
+dialog.dreamWelcome[open]{max-width:none;margin:auto;max-height:97dvh;overflow:auto}
+dialog.dreamWelcome::backdrop,body.atLobby:has(#board.lineup){
+ background:radial-gradient(ellipse at 40% 35%,#203d62,#09162d 76%);backdrop-filter:none
 }
-.dreamWelcome .boxPoster::before {
-  content:"";
-  inset:10px;
-  border-radius:16px;
-  border:1px solid #fffaf155;
-  position:absolute;
-  z-index:2;
-  pointer-events:none;
+.lid{
+ position:relative;overflow:hidden;isolation:isolate;container-type:size;
+ background:#100d2e;align-self:stretch;min-height:min(548px,58vw,90dvh);
+ display:grid;place-items:end center
 }
-.dreamWelcome .boxPoster img {
-  object-position:center top;
-  object-fit:cover;
+.lid img{display:block;position:absolute;pointer-events:none}
+.lid .ambience{inset:-8%;width:116%;height:116%;object-fit:cover;filter:blur(20px);opacity:.46}
+.lid .cast{
+ width:min(100%,82cqh);height:auto;top:0;left:50%;transform:translateX(-50%);
+ mask-image:linear-gradient(to right,transparent,#000 5%,#000 95%,transparent)
 }
-.dreamWelcome .teach {padding:clamp(24px,3vw,38px); min-width:0}
-.dreamWelcome .teach h2#quickStartTitle {
-  font-size:clamp(24px,3.56vw,38px);
-  letter-spacing:-.04em;
+.lid::after{
+ content:"";position:absolute;inset:0;background:linear-gradient(transparent 51%,#0c103334 63%,#0b0f30df 86%,#0b102d);
+ pointer-events:none
 }
-.dreamWelcome .purpose {font:500 1.035rem/1.45 Bitter,Georgia,serif;color:#3b526a; margin:8px 0 0}
-@media(min-width:731px) {
-  .dreamWelcome .boxPoster { min-height:min(530px,56vw,92dvh) }
+.lid #quickStartTitle{
+ display:grid;place-items:center;position:absolute;inset:auto 0 7%;padding:0;margin:0;
+ color:#fff6df;--mark-sub:#a8eeed;z-index:1;filter:drop-shadow(0 2px 0 #070d20) drop-shadow(0 3px 10px #050c21a6)
 }
-.dreamWelcome .learnRow {
-  padding:16px 0 24px;
-  margin-bottom:24px;
-  border-bottom:1px solid #dbdbd3;
+.lid .wordmark{display:block;width:auto;height:min(29cqw,22cqh);stroke:none}
+.dreamWelcome .teach{width:100%;min-width:0;padding:clamp(23px,3.8vw,50px);align-self:center}
+.dreamWelcome .purpose{
+ font:700 clamp(21px,2.4vw,28px)/1.22 Bitter,Georgia,serif;color:var(--ink);
+ letter-spacing:-.035em;text-align:center;text-wrap:balance;margin:0 0 26px
 }
-.dreamWelcome .teach .qsTeach {
-  display:inline-flex;
-  align-items:center;
-  gap:8px;
-  min-height:44px;
-  padding:8px 15px 8px 11px;
-  color:#15475a;
-  background:#e2f1ef;
-  border:1px solid #bcd8d5;
-  border-radius:12px;
-  box-shadow:none;
-  font:700 .96rem/1.25 system-ui,sans-serif;
+.dreamWelcome .playModes{display:grid;grid-template-columns:1fr;gap:13px}
+.dreamWelcome .playModes .withFriends,.dreamWelcome .playModes .qsStart,.dreamWelcome .resumeTable,.aiOptions .aiDone{
+ display:flex;align-items:center;gap:14px;padding:12px 20px;border:0;border-radius:15px;text-decoration:none;
+ background:var(--ink);color:#fffaf1;width:100%;min-height:60px;justify-content:flex-start;
+ font:750 18px/1.2 system-ui,sans-serif;letter-spacing:-.02em;box-shadow:0 3px 0 #020d1c;
+ transition:background .14s,translate .14s
 }
-.dreamWelcome .teach .qsTeach:hover {background:#d3eae7;color:var(--ink)}
-.dreamWelcome .teach .qsTeach:focus-visible {outline:2px solid #23546b;outline-offset:3px}
-.dreamWelcome .teach .qsTeach:active {translate:0 1px}
-.dreamWelcome .qsTeach svg {
-  width:22px;
-  height:22px;
-  fill:none;
-  stroke:currentColor;
-  stroke-width:1.8;
-  stroke-linejoin:round;
+.dreamWelcome .playModes .withFriends,.dreamWelcome .playModes .qsStart:only-child,.aiOptions .aiDone{
+ background:var(--peach);color:var(--ink);box-shadow:0 3px 0 #be6036
 }
-.dreamWelcome .qsTeach path {fill:currentColor;stroke-width:1}
-.dreamWelcome .tableSize {margin:0}
-.dreamWelcome .tableSize legend {font-size:1rem}
-.dreamWelcome .tableSize small {font:500 .82rem/1.3 system-ui; color:#42546a}
-.dreamWelcome .tableSize div {gap:7px}
-.dreamWelcome .tableSize label {width:min(18%,54px)}
-.dreamWelcome .tableSize span {
-  background:#fffefa;
-  border-color:#d2d6d5;
-  box-shadow:0 2px 0 #d2d6d5;
-  font-size:1.04rem;
+.dreamWelcome .playModes .qsStart:hover{background:#19375a}
+.dreamWelcome .playModes .withFriends:hover,.dreamWelcome .playModes .qsStart:only-child:hover,.aiOptions .aiDone:hover{background:#ffc39f}
+.dreamWelcome .playModes :is(button,a):active,.aiOptions .aiDone:active{translate:0 2px}
+.dreamWelcome .playModes svg{width:24px;height:24px;flex:none}
+.dreamWelcome .playModes svg:last-child{margin-left:auto;width:21px}
+.dreamWelcome .resumeTable{
+ background:#e2efee;color:#12475a;box-shadow:none;border:1px solid #bdd4d7;font-size:16px;
+ margin:0 0 13px;min-height:48px
 }
-.dreamWelcome .tableSize input:checked+span {
-  background:var(--ink);
-  color:var(--mint);
-  box-shadow:0 2px 0 #397d83;
-  border-color:var(--ink);
+.resumeTable small{margin-left:auto;font-size:13px}
+.dreamWelcome .learnRow,.dreamWelcome .teach nav{
+ display:flex;align-items:center;justify-content:space-evenly;gap:8px;margin:14px 0 0
 }
-.dreamWelcome .mixRivals {margin:5px 0 9px;min-height:38px; color:#304760}
-.dreamWelcome .mixRivals input {accent-color:#155459}
-.dreamWelcome .playModes {grid-template-columns:1fr 1.35fr;gap:12px}
-body:has(#board.lineup) .dreamWelcome .teach .qsStart,
-.dreamWelcome .playModes .withFriends {
-  min-height:52px;
-  font:750 1.035rem/1.16 system-ui,sans-serif;
-  border-radius:12px;
-  gap:8px;
-  padding:10px 6px;
-  letter-spacing:-.02em;
-  transition:background-color .18s,translate .18s,box-shadow .18s;
+.dreamWelcome .learnRow button,.dreamWelcome .teach nav a{
+ display:inline-flex;align-items:center;justify-content:center;gap:7px;
+ padding:5px 2px;background:transparent;border:none;color:#214967;box-shadow:none;
+ font:650 15px/1.2 system-ui,sans-serif;min-height:44px;text-decoration:none
 }
-body:has(#board.lineup) .dreamWelcome .teach .qsStart {
-  color:var(--ink);
-  background:var(--peach);
-  box-shadow:inset 0 1px #ffdcc9,0 4px #b35436;
+.dreamWelcome .learnRow svg{height:19px;width:19px}
+.dreamWelcome .teach nav{border-top:1px solid #dadbd9;padding-top:10px;margin-top:12px}
+.dreamWelcome .teach nav a{color:var(--muted);font-size:14px}
+.dreamWelcome .learnRow button:hover,.dreamWelcome .teach nav a:hover{color:var(--ink);text-decoration:underline}
+.dreamWelcome :is(button,a):focus-visible{outline:3px solid #256ab0;outline-offset:3px}
+.dreamWelcome .qsStart:focus-visible{outline-offset:-5px;outline-color:#bbeae8;outline-width:2px}
+.dreamWelcome .aiOptions{
+ background:var(--paper);color:var(--ink);width:min(370px,94vw);border:none;
+ border-radius:22px;padding:24px;box-shadow:0 12px 48px #031a364a
 }
-body:has(#board.lineup) .dreamWelcome .teach .qsStart:hover {background:#ffc7a7}
-body:has(#board.lineup) .dreamWelcome .teach .qsStart:focus-visible {outline:2px solid #73391f;outline-offset:-5px}
-.dreamWelcome .playModes .withFriends {background:var(--ink); box-shadow:0 4px #050c15}
-.dreamWelcome .withFriends svg {
-  width:22px;
-  height:22px;
-  stroke:var(--mint);
-  fill:none;
-  stroke-width:1.85;
-  stroke-linecap:round;
+.aiOptions::backdrop{background:#061328a6;backdrop-filter:blur(4px)}
+.aiOptions h3{font:700 25px Bitter,Georgia,serif;margin:0;letter-spacing:-.03em}
+.aiOptions .tableSize{display:block;min-width:0;width:100%;margin:16px 0 8px}
+.aiOptions .tableSize legend{float:none;font:600 15px system-ui;margin-bottom:10px}
+.aiOptions .tableSize div{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.aiOptions .tableSize label{width:auto}
+.aiOptions .tableSize span{height:46px}
+.aiOptions .mixRivals{display:flex;align-items:center;gap:10px;min-height:48px;font-size:15px}
+.aiOptions .mixRivals input{accent-color:#194964;width:21px;height:21px;margin:0}
+.aiOptions .aiDone{margin-top:12px;justify-content:center;min-height:48px}
+@media(max-width:730px) and (orientation:portrait){
+ dialog.dreamWelcome[open],.roomSpread{
+  grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;
+  width:min(100%,480px);height:min(100dvh,945px);max-height:100dvh;border-radius:0;box-shadow:none
+ }
+ .lid{min-height:0}
+ .lid .cast{width:min(100%,94cqh);top:max(-4cqh,calc(2cqh - 5cqw))}
+ .lid #quickStartTitle{bottom:5%}
+ .lid .wordmark{height:min(27cqw,23cqh)}
+ .lid::after{background:linear-gradient(transparent 48%,#0c103320 57%,#0a1030e3 83%,#0b102d)}
+ .dreamWelcome .teach,.roomSpread .roomPanel{
+  padding:clamp(16px,2.6dvh,28px) clamp(18px,6vw,32px) max(10px,env(safe-area-inset-bottom))
+ }
+ .dreamWelcome .purpose{font-size:clamp(17px,2.45dvh,22px);margin:0 0 clamp(13px,2.4dvh,24px)}
+ .dreamWelcome .playModes>*:is(.qsStart,.withFriends){min-height:clamp(50px,7.1dvh,62px)}
+ .dreamWelcome .learnRow{margin-top:11px}
+ .dreamWelcome .teach nav{margin-top:4px;padding-top:3px}
 }
-body:has(#board.lineup) .dreamWelcome .teach .qsStart:active,
-.dreamWelcome .playModes .withFriends:active {
-  translate:0 3px;
-  box-shadow:0 1px #0a1a2f;
+@media(max-width:365px){
+ .dreamWelcome .learnRow button,.dreamWelcome .teach nav a{font-size:13px}
+ .dreamWelcome .learnRow svg{width:16px}
 }
-.dreamWelcome .teach nav { margin:21px 0 -8px }
-.dreamWelcome .teach nav a {
-  padding:8px 0;
-  font:650 .89rem/1.3 system-ui,sans-serif;
-  color:#385875;
-}
-@media(max-height:760px), (max-width:860px) {
-  .dreamWelcome .teach {padding:22px 24px}
-  .dreamWelcome .learnRow {padding:12px 0 17px;margin-bottom:18px}
-  .dreamWelcome .teach nav {margin-top:15px}
-}
-@media(max-width:730px) {
-  dialog.dreamWelcome[open] {display:block;width:min(454px,96vw);border-radius:17px}
-  .dreamWelcome .boxPoster {
-    height:clamp(108px,calc(100dvh - 452px),min(78vw,338px));
-    container-type:size;background:#0d1545;
-  }
-  .dreamWelcome .boxPoster::before {inset:6px;border-radius:11px}
-  .dreamWelcome .boxPoster img {
-    width:100%;height:162%;top:-7%;
-    object-fit:contain;object-position:center top;
-    background:none;left:50%;transform:translateX(-50%);width:min(100%,116cqh);
-    mask-image:linear-gradient(90deg,transparent,#000 13%,#000 87%,transparent);
-  }
-  .dreamWelcome .teach {padding:20px 18px}
-  .dreamWelcome .teach h2#quickStartTitle {font-size:clamp(20px,7.4vw,33px)}
-  .dreamWelcome .purpose {font-size:.94rem;margin-top:6px}
-  .dreamWelcome .tableSize div {gap:5px}
-  .dreamWelcome .tableSize span {height:40px}
-  body:has(#board.lineup) .dreamWelcome .teach .qsStart,
-  .dreamWelcome .playModes .withFriends {font-size:.95rem;min-height:48px;gap:6px}
-}
-@media(max-width:379px) {
-  .dreamWelcome .teach {padding:16px 13px}
-  .dreamWelcome .withFriends svg {display:none}
-  .dreamWelcome .teach nav a {font-size:.83rem}
+@media(max-height:540px) and (orientation:landscape){
+ dialog.dreamWelcome[open],.roomSpread{width:min(97vw,860px);grid-template-columns:36% minmax(0,1fr);border-radius:17px}
+ .lid{min-height:90dvh}
+ .dreamWelcome .teach{padding:12px 24px}
+ .dreamWelcome .purpose{font-size:18px;margin:0 0 10px}
+ .dreamWelcome .playModes{gap:10px}
+ .dreamWelcome .playModes .withFriends,.dreamWelcome .playModes .qsStart{min-height:44px;padding:8px 16px}
+ .dreamWelcome .learnRow,.dreamWelcome .teach nav{margin:6px 0 0;padding:0}
+ .dreamWelcome .resumeTable{padding-block:7px;min-height:38px;margin-bottom:9px}
 }
 @media(prefers-reduced-motion:no-preference){
-  dialog.dreamWelcome[open] {animation:openLid .38s cubic-bezier(.2,.8,.3,1) both}
-  @keyframes openLid {from {opacity:0;transform:translateY(18px) scale(.98)}}
-}
-.dreamWelcome .purpose {text-wrap:balance}
-.dreamWelcome .mixRivals input {
-  appearance:none;
-  width:34px;
-  height:20px;
-  border:1px solid #758499;
-  border-radius:12px;
-  background:#fff;
-  display:flex;
-  padding:2px;
-}
-.dreamWelcome .mixRivals input::before {
-  content:"";
-  width:14px;
-  height:14px;
-  background:#475c73;
-  border-radius:50%;
-}
-.dreamWelcome .mixRivals input:checked {background:var(--ink); border-color:var(--ink)}
-.dreamWelcome .mixRivals input:checked::before {background:var(--mint); transform:translateX(14px)}
-@media(prefers-reduced-motion:no-preference) {
-  .dreamWelcome .mixRivals input::before {transition:transform .16s}
-}
-@media(forced-colors:active) {
-  .dreamWelcome .mixRivals input {appearance:auto}
-  .dreamWelcome .mixRivals input::before {display:none}
-}
-@media (max-width:730px) and (max-height:715px) {
-  .dreamWelcome .teach {padding-block:14px}
-  .dreamWelcome .learnRow {padding:8px 0 12px;margin-bottom:14px}
-  .dreamWelcome .mixRivals {margin-bottom:3px}
-}
-
-/* Landscape phones open the box side by side, including saved tables. */
-@media (orientation:landscape) and (max-height:535px) {
-  dialog.dreamWelcome[open] {
-    display:grid;width:min(96vw,820px,205dvh);
-    grid-template-columns:min(33%,65dvh) minmax(0,1fr);border-radius:16px;
-  }
-  .dreamWelcome .boxPoster {
-    container-type:normal;display:grid;justify-content:stretch;height:auto;min-height:min(89dvh,44vw);
-  }
-  .dreamWelcome .boxPoster img {
-    width:100%;height:100%;inset:0;transform:none;object-fit:cover;object-position:center top;mask-image:none;
-  }
-  .dreamWelcome .teach {padding:clamp(9px,3dvh,16px) clamp(12px,3vw,24px)}
-  .dreamWelcome .teach h2#quickStartTitle {font-size:clamp(19px,6.3dvh,29px)}
-  .dreamWelcome .teach .purpose {font-size:.87rem;margin-top:4px}
-  .dreamWelcome .learnRow {padding:4px 0;margin-bottom:6px;border:0}
-  .dreamWelcome .teach .qsTeach {min-height:36px;padding:4px 10px;font-size:.86rem}
-  .dreamWelcome .tableSize span {height:36px}
-  .dreamWelcome .tableSize legend {font-size:.9rem}
-  .dreamWelcome .mixRivals {min-height:32px;margin:0}
-  .dreamWelcome .resumeTable {padding:5px 10px;margin-bottom:6px;font-size:15px}
-  body:has(#board.lineup) .dreamWelcome .teach .qsStart,
-  .dreamWelcome .playModes .withFriends {font-size:.93rem;padding:6px;min-height:40px}
-  .dreamWelcome .teach nav {margin:7px 0 -5px}
-  .dreamWelcome .teach nav a {font-size:.81rem;padding:5px 0}
-}
-
-/* Carry the same two-line lettering from the lid into the table and lobby. */
-body header .bar > a h1 .wordmark {
-  display:block!important; height:clamp(26px,3.4vw,36px)!important; width:auto!important;
-  --mark-sub:#a7ebe8;stroke:none;
-}
-.dreamWelcome #quickStartTitle .wordmark {
-  display:block;width:auto;height:clamp(65px,10dvh,96px);--mark-sub:#215566;
-}
-.dreamWelcome .boxPoster .ambience {display:none}
-.roomCover strong .wordmark {
-  display:block;height:clamp(60px,10dvh,88px);width:auto;margin:auto;--mark-sub:#a7ebe8;
-}
-@media (max-width:730px) {
-  .dreamWelcome .boxPoster .ambience {
-    display:block;inset:0;object-fit:cover;object-position:50% 38%;
-    width:100%;height:100%;transform:scale(1.16);filter:blur(14px);opacity:.75;mask-image:none;
-  }
-  .dreamWelcome #quickStartTitle .wordmark{height:clamp(45px,8.4dvh,70px)}
-  .roomCover strong .wordmark{height:clamp(32px,8dvh,67px);margin:0}
-}
-@media (orientation:landscape) and (max-height:535px) {
-  .dreamWelcome .boxPoster .ambience {display:none}
-  .dreamWelcome #quickStartTitle .wordmark{height:clamp(33px,11dvh,50px)}
-  .roomCover strong .wordmark{height:38px}
+ .lid .cast{animation:coverIn .6s cubic-bezier(.15,.77,.32,1) both}
+ .lid #quickStartTitle{animation:stampIn .4s .08s ease-out both}
+ @keyframes coverIn{from{transform:translate(-50%,5px) scale(1.04)}}
+ @keyframes stampIn{from{opacity:0;transform:translateY(6px)}}
 }

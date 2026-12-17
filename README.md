@@ -8,15 +8,15 @@ DJ, diagnose, and defend your way to total Des optimization.
 
 **2–6 players · 72 cards · 16 Deses**
 
-[**Play vs friends**](https://alexqmcdonnell.github.io/des-game/online.html) · [**Play vs AI**](https://alexqmcdonnell.github.io/des-game/?ui=38) · [Review the family edition](https://alexqmcdonnell.github.io/des-game/review.html?ui=38) · [Browse the cards](https://alexqmcdonnell.github.io/des-game/cards.html) · [Rotate the box](https://alexqmcdonnell.github.io/des-game/boxes.html?box=headliner&ui=38.2)
+[**Play vs friends**](https://alexqmcdonnell.github.io/des-game/online.html) · [**Play vs AI**](https://alexqmcdonnell.github.io/des-game/?ui=39) · [Review the family edition](https://alexqmcdonnell.github.io/des-game/review.html?ui=39) · [Browse the cards](https://alexqmcdonnell.github.io/des-game/cards.html) · [Rotate the box](https://alexqmcdonnell.github.io/des-game/boxes.html?box=headliner&ui=39)
 
 Give Jockey three neighbors and he earns three stars. Make one of them Ref and he earns six. Find the best combination of six Deses before everyone fills their team.
 
 <br clear="right">
 
-## Current game · v38
+## Current game · v39
 
-Tap a card and an open spot or drag it onto your team. Hold a card to read it on a phone, or hover with a mouse. When asked to choose a rival, tap anywhere on their team. When asked to pick a Des, tap a highlighted card.
+Tap a card in your hand for a closer look. Tap **Play** and choose a spot, or drag the card straight onto your team from the close-up or your hand. Tap **×** to put it back. You can also hold a card to read it on a phone or hover with a mouse. When asked to choose a rival, tap anywhere on their team. When asked to pick a Des, tap a highlighted card.
 
 The table shows the current decision, with table talk as the bots play. Open **History** to catch up. The top-right menu keeps rules, sound and viewing options within reach.
 
@@ -42,9 +42,9 @@ Lost your connection? Reopen the invite in the same browser on the same device. 
 
 ## Family edition · v32
 
-[Swipe through the cards](https://alexqmcdonnell.github.io/des-game/swipe.html?v=38.2) · [Two-column mobile grid](https://alexqmcdonnell.github.io/des-game/swipe.html?v=38.2#grid) · [16 fronts PDF](design/lineup/review-16.pdf)
+[Swipe through the cards](https://alexqmcdonnell.github.io/des-game/swipe.html?v=39) · [Two-column mobile grid](https://alexqmcdonnell.github.io/des-game/swipe.html?v=39#grid) · [16 fronts PDF](design/lineup/review-16.pdf)
 
-[**Open the complete set**](https://alexqmcdonnell.github.io/des-game/review.html?ui=38) · [Flip the guide](https://alexqmcdonnell.github.io/des-game/guide.html?ui=38) · [Playtest report and puzzles](https://alexqmcdonnell.github.io/des-game/report.html?ui=32.1) · [Two-page report](design/lineup/playtest-report.pdf) · [Offline ZIP](https://github.com/alexqmcdonnell/des-game/archive/refs/tags/family-kit-v32.4.zip)
+[**Open the complete set**](https://alexqmcdonnell.github.io/des-game/review.html?ui=39) · [Flip the guide](https://alexqmcdonnell.github.io/des-game/guide.html?ui=39) · [Playtest report and puzzles](https://alexqmcdonnell.github.io/des-game/report.html?ui=32.1) · [Two-page report](design/lineup/playtest-report.pdf) · [Offline ZIP](https://github.com/alexqmcdonnell/des-game/archive/refs/tags/family-kit-v32.4.zip)
 
 Watch each rival’s cards fan out on their turn. Count the backs before they fold to plan a Spreadsheet steal.
 

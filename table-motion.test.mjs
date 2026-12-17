@@ -1,7 +1,7 @@
 // node --test table-motion.test.mjs
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {drawGroups,handOrigins,backFlights} from './table-motion.mjs'
+import {drawGroups,handOrigins,backFlights,handTravel} from './table-motion.mjs'
 
 const draw=(i,delta)=>({i,delta,msg:'drew '+delta+' card'+(delta===1?'':'s')+'.'})
 
@@ -43,6 +43,17 @@ test('only positive integer deltas count, even when the message says drew',()=>{
 
 
 const hand=(...ids)=>ids.map(id=>({id}))
+
+test('hand reflow preserves both coordinates and scale when a card changes rows',()=>{
+ const first={left:220,top:450,width:100,height:140}
+ const second={left:10,top:600,width:80,height:112}
+ const path=handTravel(first,second)
+ assert.deepEqual(path[0],{translate:'220px -136px',scale:1.25})
+ assert.deepEqual(path.at(-1),{translate:'0px 0px',scale:1})
+ assert.deepEqual(handTravel(second,first)[0],{translate:'-220px 136px',scale:.8})
+ assert.equal(handTravel(first,{...first,width:0,height:0}),undefined)
+ assert.equal(handTravel(first,first),undefined)
+})
 
 test('opening deal and Costco draws land left to right, even if a rival draws next',()=>{
  assert.deepEqual(backFlights([draw(0,1)],4),[{i:0,index:3}])

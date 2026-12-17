@@ -1,6 +1,90 @@
 import {countSteps,scoreFormula,scoreReason} from './score-count.mjs?v=32'
 import {getCard} from './lineup-cards.mjs?v=32.2'
 import {dreamArt} from './dream-face.mjs?v=35'
+
+// An explicit swap can even exchange two copies of the same Des. For a
+// whole Remix only the final layout is public. Keep unchanged copies still
+// and match each remaining card (including a Chef stack) exactly once.
+export function teamSources(before,after,pair){
+ const available=new Set(before.keys())
+ const sources=after.map((card,to)=>{
+  if(!card)return null
+  const from=pair?.includes(to)?pair[1-pair.indexOf(to)]:to
+  if(before[from]?.id!==card.id)return null
+  available.delete(from)
+  return from
+ })
+ return sources.map((source,to)=>{
+  if(source!=null||!after[to])return source
+  for(const from of available)if(before[from]?.id===after[to].id){
+   available.delete(from)
+   return from
+  }
+  return null
+ })
+}
+
+const teamCard=(root,i,s)=>root.querySelector(`.formation[data-owner="${i}"] [data-slot="${s}"] .playing`)
+
+// Measure before replacing the board. A drag starts from the lifted card,
+// and a quick undo starts where the moving cards actually are on screen.
+export function teamOrigins(root,i,row,held){
+ if(document.hidden||matchMedia('(prefers-reduced-motion: reduce)').matches)return null
+ const ghost=held!=null&&root.classList.contains('draggingCard')&&document.querySelector('.desDragGhost')
+ const boxes=row.map((card,s)=>card&&(ghost&&held===s?ghost:teamCard(root,i,s))?.getBoundingClientRect())
+ return {i,row:row.slice(),boxes,dragged:ghost?held:null}
+}
+
+// Opposing paths bend in opposite directions. Move the entire face so
+// that layers of a stack and its count always land together.
+export function slideTeam(root,origins,row,pace,pair){
+ if(!origins)return []
+ const {i,boxes,dragged}=origins
+ const sources=teamSources(origins.row,row,pair)
+ const flights=[]
+ const cards=sources.map((from,to)=>{
+  if(from==null||!boxes[from]?.width)return null
+  const el=teamCard(root,i,to)
+  if(!el)return null
+  const a=boxes[from],b=el.getBoundingClientRect()
+  if(!b.width)return null
+  const x=a.left-b.left+(a.width-b.width)/2,y=a.top-b.top+(a.height-b.height)/2
+  const distance=Math.hypot(x,y)
+  if(distance<1&&Math.abs(a.width-b.width)<1)return null
+  return {el,from,to,x,y,distance,width:b.width,scale:a.width/b.width}
+ }).filter(Boolean)
+ // A slow first decode can leave the current document frame well behind
+ // the redraw. Give every path a shared, fresh start even on that frame.
+ const startTime=performance.now()
+ for(const {el,from,to,x,y,distance,width,scale} of cards){
+  const initial={transform:`translate(${x}px,${y}px) scale(${scale})`}
+  const rest={transform:'none'}
+  if(from===to&&distance<width*.35){
+   // A selection lifts a few pixels, or the whole grid shifts when the
+   // controls change. Keep these cards low and moving in unison.
+   const shift=el.animate([initial,rest],{id:'team-settle',duration:135,easing:'ease-out',fill:'backwards'})
+   shift.startTime=startTime
+   continue
+  }
+  const held=from===dragged,fast=pace==='Fast'&&i!==0
+  const duration=held?190:fast?175:i?550:360
+  const delay=cards.length>2&&!fast?flights.length*25:0
+  const bend=Math.min(.36,width*.46/(distance||1))
+  const tilt=Math.sign(x||y)*Math.min(6,distance/12)
+  const zIndex=held?13:12-flights.length
+  const layer=el.parentElement.animate([{zIndex},{zIndex}],{duration,delay,fill:'backwards'})
+  const flight=el.animate([
+   initial,
+   {transform:`translate(${x*.5+y*bend}px,${y*.5-x*bend}px) rotate(${tilt}deg) scale(1.045)`,boxShadow:'0 10px 18px #03131560',offset:.5},
+   {transform:'translateY(-2px) scale(1.02)',offset:.9},
+   rest
+  ],{id:'team-shift',duration,delay,fill:'backwards',easing:'cubic-bezier(.25,.56,.3,1)'})
+  layer.startTime=flight.startTime=startTime
+  flights.push(flight)
+ }
+ return flights
+}
+
 const escapeName=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 // The results panel summarizes committed cards only. Bonuses include any
 // multiplier, so the featured card and the full score sheet always agree.

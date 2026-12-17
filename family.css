@@ -1,19 +1,3 @@
-/* The cover opens like a spread in the family rulebook. */
-dialog.dreamWelcome[open]{width:min(920px,95vw);max-width:none;max-height:96dvh;margin:auto;display:grid;grid-template-columns:46fr 54fr;overflow:auto;padding:0;border:0;border-radius:23px;box-shadow:0 24px 100px #03132665;color:#102139;background:#fcf9f1;text-align:left;font:400 15px/1.38 Bitter,Georgia,serif}
-.dreamWelcome::backdrop{background:#061931ed;backdrop-filter:blur(12px)}
-.boxPoster{grid-area:1/1;display:flex;min-height:100%;align-items:center;background:#05142a;position:relative;overflow:hidden}
-.boxPoster img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 0}
-.teach{padding:clamp(20px,3vw,38px);align-self:center}
-.teach h2#quickStartTitle{color:inherit;text-align:left;font:400 clamp(26px,3.45vw,37px)/1.08 Bungee,sans-serif;margin:0;letter-spacing:-.03em}
-.teach h2 em{font:inherit;color:#ba432f}
-.teach .purpose{font-size:16px;margin:8px 0;color:#243c58}
-.teach ol{margin:19px 0;padding:0;display:grid;gap:14px;list-style:none}
-.teach li{display:grid;grid-template-columns:40px 1fr;align-items:start;gap:14px;color:#354b63}
-.teach li b{display:block;color:#102139;font-size:16px}
-.teach li svg{background:#dfebf3;color:#174e7b;width:40px;height:40px;border-radius:11px;display:block;padding:7px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
-.teach li svg.attackSword{background:var(--attack-ink);color:var(--attack);fill:currentColor;stroke:none;padding:9px}
-.teach .lastTurn{font-size:14px;margin:14px 0;background:#eee9df;border-radius:10px;padding:12px 14px}
-.lastTurn b{color:#96321f;margin-right:.3em}
 .tableSize{border:0;padding:0;margin:20px 0 15px;display:flex;align-items:center;justify-content:space-between;gap:10px}
 .tableSize legend{float:left;font-size:15px;font-weight:700;line-height:1.08}
 .tableSize small{display:block;margin-top:3px;font-size:12px;font-weight:400}
@@ -23,29 +7,7 @@ dialog.dreamWelcome[open]{width:min(920px,95vw);max-width:none;max-height:96dvh;
 .tableSize span{border:1px solid #bdc9d7;background:white;border-radius:9px;height:42px;display:grid;place-items:center;font:17px Bungee,sans-serif}
 .tableSize input:checked+span{background:#102139;color:#fff;border-color:#102139}
 .tableSize input:focus-visible+span,.tableSize label:hover span{outline:2px solid #2878ac;outline-offset:1px}
-.teach .qsStart{width:100%;font:400 19px/1 Bungee,sans-serif;display:flex;align-items:center;justify-content:center;gap:14px;padding:14px 0;color:#102139;background:#ffbc99;border:none;border-radius:11px;box-shadow:0 4px #b84d37}
-.teach .qsStart span{font:700 22px/1 system-ui}
-.teach .qsStart:hover{background:#ffccad}
-.teach .qsStart:active{translate:0 3px;box-shadow:0 1px #b84d37}
-.teach nav{display:flex;align-items:center;justify-content:center;gap:22px;margin-top:21px;width:auto}
-.teach nav a{font:700 13px Bitter,serif;color:#235682;text-decoration:none}
-.teach nav a:hover{text-decoration:underline}
 body:has(.dreamWelcome[open]){overflow:hidden}
-@media(max-width:720px){
- dialog.dreamWelcome[open]{display:block;width:min(450px,96vw);border-radius:16px;font-size:14px}
- .boxPoster{min-height:0;height:clamp(102px,21dvh,195px);background:linear-gradient(120deg,#061831,#12365b);justify-content:flex-end}
- .boxPoster img{width:52%;height:100%;object-fit:contain;object-position:center left}
- .teach{padding:18px 20px}.teach h2#quickStartTitle{font-size:clamp(21px,6.9vw,30px)}
- .teach .purpose,.teach li b{font-size:14px}.teach .purpose{margin:4px 0}
- .teach ol{gap:10px;margin:14px 0}.teach li{gap:10px}
- .teach .lastTurn{font-size:13px;padding:9px 12px;margin:10px 0}
- .tableSize{margin:12px 0}.tableSize span{height:38px}.teach nav{margin-top:17px;gap:13px}
- .teach .qsStart{padding:10px 0}
-}
-@media(max-height:680px){.teach{padding:16px 20px}.teach ol{margin:10px 0;gap:8px}.teach nav{margin-top:15px}.tableSize{margin:12px 0}}
-body:has(#board.lineup) .dreamWelcome .qsStart{font:400 18px/1 Bungee,sans-serif;outline-color:#316a9e}
-body:has(#board.lineup) .dreamWelcome nav{gap:clamp(12px,4vw,24px)}
-.dreamWelcome .qsStart:focus-visible{outline-offset:-4px;outline-width:1px}
 body:has(#board.lineup){background:#f5f3eb}
 body:has(#board.lineup) header{background:#102139;color:#fffbf0;border:0}
 body:has(#board.lineup) header h1 em{color:#ffbc99}
@@ -160,19 +122,11 @@ body:has(#board.lineup) .lineup .personal .cue[data-signal=turn] h2{max-width:10
  .lineup .personal .handHeading{flex-wrap:wrap}
 }
 .accessibleLabel{position:absolute;clip-path:inset(50%);white-space:nowrap;width:1px;height:1px;overflow:hidden}
-.dreamWelcome .resumeTable{border:0;border-radius:11px;background:#102139;color:#fff;text-align:center;font:18px/1.25 Bungee,sans-serif;width:100%;padding:11px 10px;margin-bottom:9px}
-.dreamWelcome .resumeTable:hover{background:#193961}
-.dreamWelcome .resumeTable small{display:block;color:#dbeaff;font:400 12px/1.25 Bitter,serif;margin:2px auto 0}
-.dreamWelcome .resumeTable:focus-visible{outline:2px solid #2878ac;outline-offset:2px}
-body:has(#board.lineup) .dreamWelcome .resumeTable+.qsStart{background:transparent;color:#214362;font:700 14px/1 Bitter,serif;padding:5px;box-shadow:none}
-.dreamWelcome .resumeTable+.qsStart span{font-size:15px}
 .lineup .position:has(>button:focus-visible),.lineup .personal .hand button:focus-visible{
  outline:3px solid #f68c56;outline-offset:2px;border-radius:6px;
  box-shadow:0 0 0 6px #112744;z-index:4
 }
 .lineup .position>button:focus-visible{outline:0}
-.dreamWelcome .mixRivals{display:flex;align-items:center;gap:8px;width:fit-content;font:600 14px/1.2 system-ui;color:#204264;cursor:pointer;padding:6px 0;margin:-9px 0 10px}
-.dreamWelcome .mixRivals input{width:18px;height:18px;accent-color:#134d7e;cursor:pointer;margin:0}
 #modal .rvBar .rvApproach{display:block;font:600 13px/1.26 system-ui;color:#304d6b;margin-top:3px}
 
 /* Keep a four-card opening hand and Hold badge above the fold on laptops.
@@ -195,18 +149,4 @@ body:has(#board.lineup) .dreamWelcome .resumeTable+.qsStart{background:transpare
  .lineup .personal{row-gap:3px}
  .lineup .personal .pitch{padding-block:5px}
  .lineup .personal .cue[data-signal=turn]{margin:0}
-}
-
-.dreamWelcome .playModes{display:grid;grid-template-columns:1fr 1.25fr;gap:10px}
-.dreamWelcome .playModes .withFriends{
- display:flex;align-items:center;justify-content:center;border-radius:11px;text-align:center;
- color:#fffaf0;background:#102139;box-shadow:0 4px #06111d;font:700 16px/1.15 Bitter,serif;
- padding:8px 6px;text-decoration:none
-}
-.dreamWelcome .playModes .withFriends:hover{background:#204268}
-body:has(#board.lineup) .dreamWelcome .playModes .qsStart{font-size:15px;gap:6px}
-.dreamWelcome .playModes .qsStart span{display:none}
-@media(max-width:400px){
- .dreamWelcome .playModes .withFriends{font-size:14px}
- body:has(#board.lineup) .dreamWelcome .playModes .qsStart{font-size:13px}
 }

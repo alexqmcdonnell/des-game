@@ -1,3 +1,4 @@
+import {menuCover} from '../intro.mjs?v=39'
 // Room URLs contain an invitation only. The random key proving ownership
 // of a seat stays in the player's browser and goes only to the table API.
 import {renderSVG} from '../invite-qr.mjs'
@@ -34,9 +35,7 @@ function visit(code){
  // Hash-only navigations stay in the same document.
  location.reload()
 }
-const artwork=`<div class="roomCover">
- <img src="dream/web/cover.webp?v=38.2" alt="Des as a DJ, doctor, jockey, chef, contractor and pickleball player" fetchpriority="high">
- <div><strong>${document.querySelector('header .wordmark').outerHTML}</strong><span>2–6 players</span></div></div>`
+const artwork=menuCover('roomCover')
 const linkIcon='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.6l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.6l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>'
 const shareIcon='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 15V2m-4 4 4-4 4 4M7 10H4v11h16V10h-3"/></svg>'
 
@@ -58,10 +57,16 @@ function setupQR(url){
     panel.textContent='Use the link or table code to join instead.'
    }
   }
-  panel.hidden=!opening
-  toggle.setAttribute('aria-expanded',String(opening))
-  toggle.querySelector('span').textContent=opening?'Hide QR code':'Show QR code'
-  if(opening)panel.scrollIntoView({block:'nearest'})
+  if(opening){
+   panel.hidden=false
+   toggle.setAttribute('aria-expanded','true')
+   const sheet=$('#roomScan')
+   sheet.onclose=()=>{
+    panel.hidden=true
+    toggle.setAttribute('aria-expanded','false')
+   }
+   sheet.showModal()
+  }
  }
 }
 
@@ -107,28 +112,28 @@ export function connect({endpoint,onState}){
  function form(code='',note=''){
   const last=get(lastKey)
   const resume=valid(last)&&get(seatKey(last))&&last!==code
+  let invited=valid(code)&&!note
   shell(`<h2 id="roomHeading">Play vs friends</h2>
-   <p class="roomIntro"></p>
-   <form id="roomForm">
+   <form id="roomForm" novalidate>
     <div class="roomTabs" role="group" aria-label="Table options">
      <button id="roomCreateTab" type="button">Host a table</button>
      <button id="roomJoinTab" type="button">Join a table</button>
     </div>
-    <label for="roomName">Your name</label>
-    <input id="roomName" required autocomplete="nickname" enterkeyhint="go" maxlength="20" placeholder="Up to 10 letters or numbers" spellcheck="false">
+    <div class="roomNameField">
+     <label for="roomName">Your name</label>
+     <input id="roomName" required autocomplete="nickname" enterkeyhint="go" maxlength="20" placeholder="Name at the table" spellcheck="false" aria-describedby="roomNote">
+    </div>
     <div id="roomCodeField">
      <label for="roomCode">Table code</label>
-     <input id="roomCode" placeholder="Enter a code or paste a link" autocomplete="off" enterkeyhint="go" autocapitalize="characters" spellcheck="false">
+     <input id="roomCode" placeholder="Code or invite link" autocomplete="off" enterkeyhint="go" autocapitalize="characters" spellcheck="false" aria-describedby="roomNote">
+     <button id="changeCode" type="button">Edit</button>
     </div>
     <div id="roomNote" role="status"></div>
     <button class="roomPrimary" id="roomSubmit"></button>
    </form>
-   ${resume?'<button class="roomMinor" id="roomResume">Return to '+format(last)+'</button>':''}
+   ${resume&&!invited?'<button class="roomMinor" id="roomResume">Return to '+format(last)+'</button>':''}
    <div class="roomLinks">
-    <button type="button" class="roomFoot" id="roomTeach" aria-haspopup="dialog">
-     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>
-     How to play
-    </button>
+    <button type="button" class="roomFoot" id="roomTeach" aria-haspopup="dialog">How to play</button>
     <a class="roomFoot" href="index.html">Play vs AI</a>
    </div>`)
   const name=$('#roomName'),input=$('#roomCode'),submit=$('#roomSubmit')
@@ -136,9 +141,11 @@ export function connect({endpoint,onState}){
   name.value=get(savedName)||''
   input.value=valid(code)?format(code):''
   function mode(joining){
-   $('.roomIntro').textContent=joining
-    ?valid(clean(input.value))?'You’re invited. Choose a name to take your seat.':'Enter the table code or paste your friend’s invite link.'
-    :'Choose a name, then invite friends to play on their devices.'
+   $('#roomForm').classList.toggle('invited',invited)
+   $('#roomHeading').textContent=invited?'You’re invited!':'Play vs friends'
+   $('.roomTabs').hidden=invited
+   $('#changeCode').hidden=!invited
+   input.readOnly=invited
    create.setAttribute('aria-pressed',!joining)
    join.setAttribute('aria-pressed',joining)
    $('#roomCodeField').hidden=!joining
@@ -156,7 +163,15 @@ export function connect({endpoint,onState}){
     input.focus()
    }
   }
-  if(resume)$('#roomResume').onclick=()=>visit(last)
+  $('#changeCode').onclick=()=>{
+   invited=false
+   mode(true)
+   input.focus()
+   input.select()
+  }
+  name.oninput=input.oninput=()=>show()
+  input.onblur=()=>{if(valid(clean(input.value)))input.value=format(clean(input.value))}
+  if($('#roomResume'))$('#roomResume').onclick=()=>visit(last)
   let teaching=false
   $('#roomTeach').onclick=async()=>{
    if(request||teaching)return
@@ -171,6 +186,7 @@ export function connect({endpoint,onState}){
    const n=name.value.normalize('NFC').trim(),joining=input.required
    if(!/^[\p{L}\p{N}]{1,10}$/u.test(n)||/^(you|host)$/i.test(n)){
     name.focus()
+    if(!n)return show('Enter your name to play.')
     return show('Choose 1–10 letters or numbers. “You” and “Host” are reserved.')
    }
    const entered=clean(input.value)
@@ -183,12 +199,7 @@ export function connect({endpoint,onState}){
    // form cannot occupy two seats if the first response was lost.
    if(draft?.action!==action||joining&&draft.code!==entered){
     const saved=joining&&get(seatKey(entered))
-    if(!saved){
-     teaching=true
-     try{await teach({firstOnly:true})}
-     finally{teaching=false}
-     if(!submit.isConnected)return
-    }
+    document.activeElement?.blur()
     draft={action,code:joining?entered:newCode(),token:saved||newKey()}
    }
    auth={code:draft.code,token:draft.token}
@@ -200,7 +211,9 @@ export function connect({endpoint,onState}){
   if(form){
    for(const el of form.elements)el.disabled=value
    $('#roomTeach').disabled=value
-   if(value)show($('#roomCode').required?'Joining…':'Creating your table…')
+   const joining=$('#roomCode').required
+   $('#roomSubmit').textContent=value?(joining?'Joining…':'Creating…'):(joining?'Join table':'Create table')
+   if(value)show()
   }
   for(const button of document.querySelectorAll('.roomPanel [data-command]')){
    button.disabled=value||(button.id==='roomStart'&&data.names.length<2)
@@ -210,30 +223,35 @@ export function connect({endpoint,onState}){
   const {code,names,me,status}=data
   const host=me===0,lobby=status==='lobby',finished=status==='finished'
   const canShare=typeof navigator.share==='function'
-  const dealLabel=names.length<2?'Waiting for a player':'Deal the cards'
-  const content=`<h2 id="roomHeading">${lobby?'Your table':finished?'Play again?':'Table details'}</h2>
-   ${lobby?`<p>Share the link, or let friends scan the QR code with their camera.</p>
+  const dealLabel=names.length<2?'Waiting for friends…':'Deal the cards'
+  const content=`<h2 id="roomHeading">${lobby?(host?'Your table':'You’re in!'):finished?'Play again?':'Table details'}</h2>
+   ${lobby?`
     <div class="roomInviteBar">
      <div class="roomCodes">
       <span class="roomCodeLabel">Table code</span><div id="roomInvite" aria-label="Table code">${format(code)}</div>
       <div class="roomTools">
        <button id="roomCopy">${linkIcon}<span aria-live="polite">Copy link</span></button>
        ${canShare?'<button id="roomShare">'+shareIcon+'Share</button>':''}
+       <button id="roomToggleQR" aria-controls="roomQR" aria-haspopup="dialog" aria-expanded="false">${qrIcon}<span>QR code</span></button>
       </div>
       <input id="roomManual" aria-label="Invite link" readonly hidden>
-      <button id="roomToggleQR" aria-controls="roomQR" aria-expanded="false">${qrIcon}<span>Show QR code</span></button>
      </div>
-     <div id="roomQR" role="img" aria-label="Scan this QR code with your phone to join the table" hidden></div>
+     <dialog id="roomScan" aria-labelledby="scanTitle">
+      <h3 id="scanTitle">Scan to join</h3>
+      <div id="roomQR" role="img" aria-label="Scan to join the table" hidden></div>
+      <b>${format(code)}</b>
+      <form method="dialog"><button>Done</button></form>
+     </dialog>
     </div>`:`<p>Table ${format(code)} · Game ${data.game}</p>`}
    <h3>Players <span id="roomCount" aria-live="polite">${names.length} / 6</span></h3>
    <ol id="roomSeats" aria-live="polite" aria-label="Players at this table"></ol>
    <div id="roomNote" role="status"></div>
    ${lobby?host?`<button class="roomPrimary" id="roomStart" data-command ${names.length<2?'disabled':''}>${dealLabel}</button>`:
-    '<p class="roomWait">Waiting for the host to deal.</p>':
+    '<p class="roomWait">Waiting for the host to deal…</p>':
     finished?host?'<button class="roomPrimary" id="roomRematch" data-command>Deal again</button>':'<p class="roomWait">The host can deal another game.</p>':
     '<p class="roomWait">Your seat stays yours. If you leave, reopen the same link in this browser to continue.</p>'}
    ${!storageOK?'<p class="roomWarn">This browser can’t save your seat. Keep this tab open.</p>':''}
-   ${lobby?`<button class="roomFoot" id="roomLeave" data-command>${host?'Close table':'Leave table'}</button>`:
+   ${lobby?`<div class="roomLinks"><button class="roomFoot" id="roomRules" aria-haspopup="dialog">How to play</button><button class="roomFoot" id="roomLeave" data-command>${host?'Close table':'Leave table'}</button></div>`:
     '<div class="roomTools"><button id="roomBack">Back to game</button><a class="roomFoot" href="index.html">Exit game</a></div>'}`
   // Keep the code visible and the share controls focused as people arrive.
   const updating=lobby&&!!$('#roomToggleQR')
@@ -252,17 +270,21 @@ export function connect({endpoint,onState}){
   names.forEach((name,seat)=>{
    const li=document.createElement('li')
    const number=document.createElement('span'),label=document.createElement('b'),detail=document.createElement('small')
-   number.textContent=seat+1
+   const [role,x,y,scale]=[[1,54,34,1.9],[8,34,30,2.7],[13,32,30,1.8],[7,59,41,1.95],[0,54,34,1.9],[4,41,37,1.75]][seat]
+   number.className='seatPortrait'
+   number.setAttribute('aria-hidden','true')
+   number.innerHTML=`<img alt="" src="dream/web/${role}.webp?v=${role===13||role===7?'39':'35'}" style="width:${scale*100}%;transform:translate(-${x}%,-${y}%)">`
+   if(seat===me)li.className='ownSeat'
    label.textContent=name
    detail.textContent=seat===me?(host?'You · Host':'You'):seat===0?'Host':''
-   if(updating&&seat>=previousCount)li.className='roomArrived'
+   if(updating&&seat>=previousCount)li.classList.add('roomArrived')
    li.append(number,label,detail)
    if(lobby&&host&&seat!==me){
     const remove=document.createElement('button')
     remove.setAttribute('aria-label','Remove '+name)
     remove.dataset.remove=seat
     remove.dataset.command='remove'
-    remove.textContent='Remove'
+    remove.textContent='×'
     remove.onclick=()=>send('remove',{seat})
     li.append(remove)
    }
@@ -270,7 +292,10 @@ export function connect({endpoint,onState}){
   })
   if(lobby){
    const url=invite(code)
-   if(!updating)setupQR(url)
+   if(!updating){
+    setupQR(url)
+    $('#roomRules').onclick=()=>teach()
+   }
    const copy=$('#roomCopy')
    copy.onclick=async()=>{
     try{
@@ -341,7 +366,13 @@ export function connect({endpoint,onState}){
   if(!changed&&!refresh)return
   if(data.status==='lobby'){
    roomView()
+   // Reserve the seat before teaching. The deal can start while a guest reads.
+   if(!previous)teach({firstOnly:true})
   }else{
+   if(previous?.status==='lobby'){
+    $('#roomScan[open]')?.close()
+    $('.desTour[open]')?.close()
+   }
    document.body.classList.remove('atLobby')
    if(menu.open&&previous?.game!==data.game)menu.close()
    if(menu.open&&previous?.status!==data.status)roomView()

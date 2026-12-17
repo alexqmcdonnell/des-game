@@ -90,6 +90,8 @@ For a cold first deal comparison, serve revision `53fb4f4` on port 4240 and this
 
 These are local static response sizes without HTTP headers. Actual load times vary with hosting, caching, hardware and network speed. Recorded card sounds load on first use. All 16 thumbnails warm in the background in this measurement, with a maximum of two speculative requests at once. Data saver disables that work. The previous build loaded only the visible cards, at print resolution. Close-ups now use separate larger images.
 
+Run `node qa/hand-focus.cjs` for an offline desktop and touch check of card close-ups, keyboard selection, cancel, play, and drag from the enlarged card.
+
 Run `node qa/onboarding.cjs` against the static server on port 4180 for the first-time flow. It checks four viewport sizes, walkthrough replay and returning players. At 320px it also delays and fails artwork requests while checking that the inline placeholders remain visible.
 
 Run `node qa/benchmark-server.mjs` to compare unchanged room polls at 2, 4 and 6 players. This measures the data passed from SQLite to the server. Browser polling responses were already small.
