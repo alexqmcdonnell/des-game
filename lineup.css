@@ -45,6 +45,15 @@ body:has(.lineup) .spot strong{color:white}
 .fullArt.art2{background:#162539}
 .fullArt.art2 .portrait{transform:translateY(-6cqw)}
 .fullArt.art2 .ability{grid-template-rows:12cqw auto}
+/* Leave the entire hat below the title in print and on the board.
+   Keep all five sodas in frame by fitting the art to the inner border. */
+.fullArt.art11{background:#160d24}
+.fullArt.art11 .portrait{
+ transform-origin:50% 0;transform:translateY(15cqw) scale(.93);
+ mask-image:linear-gradient(transparent,#000 6.5cqw)
+}
+.fullArt.art9{background:#120c11}
+.fullArt.art9 .portrait{transform:translateY(5cqw);mask-image:linear-gradient(transparent,#000 7cqw)}
 /* Leave the chef’s hat below the lettering. Fade the sunburst into the header. */
 .fullArt.art13{background:#cc6310}
 .fullArt.art13 .portrait{transform:translateY(9cqw);mask-image:linear-gradient(transparent,#000 8cqw)}
@@ -78,7 +87,7 @@ body:has(.lineup) .spot strong{color:white}
 .public .boosted .fullArt .topline b{color:#9cffdb}
 .lineup .pitch .public .fullArt:after{background:linear-gradient(#051424dc,transparent 24%,transparent 65%,#041223f2 88%)}
 .lineup .pitch .public .fullArt .topline span{
- display:block;position:absolute;bottom:112cqw;left:0;width:100cqw;transform:none;
+ display:block;position:absolute;bottom:115cqw;left:0;width:100cqw;transform:none;
  text-align:center;font-size:14cqw;line-height:24cqw;letter-spacing:-.1cqw;
  text-shadow:0 .8cqw 1cqw #000;paint-order:stroke fill;-webkit-text-stroke:1.7cqw #071524}
 .lineup .pitch .public .fullArt .topline small{display:none}

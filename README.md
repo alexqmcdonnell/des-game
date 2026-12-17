@@ -10,7 +10,7 @@ Des is a man of many talents. But what is the most optimal combination of his sk
 
 DJ, diagnose, and defend your way to Des domination. Minutes to learn, a lifetime to optimize.
 
-[Play with unlimited hands](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=29) · [Try a six-card hand limit](https://alexqmcdonnell.github.io/des-game/?game=lineup&limit=6&ui=29) · [Browse all 16 Deses](https://alexqmcdonnell.github.io/des-game/cards.html?ui=29.1) · [See all 16 faces together](design/lineup/card-lineup.png) · [Compare type specimens](https://alexqmcdonnell.github.io/des-game/type.html) · [Compare boxes and backs](https://alexqmcdonnell.github.io/des-game/packaging.html?ui=29) · [Read the family rules](lineup.md) · [Print the deck](design/lineup/cards.pdf) · [Print the scorepad](design/lineup/scorepad.pdf)
+[Play with unlimited hands](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=29) · [Try a six-card hand limit](https://alexqmcdonnell.github.io/des-game/?game=lineup&limit=6&ui=29) · [Browse all 16 Deses](https://alexqmcdonnell.github.io/des-game/cards.html?ui=29.4) · [See all 16 faces together](design/lineup/card-lineup.png) · [Compare type specimens](https://alexqmcdonnell.github.io/des-game/type.html) · [Compare boxes and backs](https://alexqmcdonnell.github.io/des-game/packaging.html?ui=29) · [Read the family rules](lineup.md) · [Print the deck](design/lineup/cards.pdf) · [Print the scorepad](design/lineup/scorepad.pdf)
 
 Choose [2](https://alexqmcdonnell.github.io/des-game/?game=lineup&players=2&ui=29), [4](https://alexqmcdonnell.github.io/des-game/?game=lineup&players=4&ui=29) or [6](https://alexqmcdonnell.github.io/des-game/?game=lineup&players=6&ui=29) players on the welcome screen. Three and five also work. Rematches rotate the starting player. See [earlier Chef count tests](CHEF-TEST.md) and [earlier Final swap tests](FINAL-SWAP.md).
 
@@ -160,6 +160,10 @@ The default output folder is `../output/posters/`. Each edition includes a cover
 For the archived designs, with the server on port 4175, run `node packaging/tuck.cjs`, `node packaging/backs.cjs` and `node packaging/sheet.cjs` to regenerate the packaging assets before running `node export-cards.cjs`. Set `CHROMIUM_PATH` for a custom Chromium install.
 
 For the print shop files, run `node export-cards.cjs --png-only`, then `python3 packaging/print-deck.py` and `python3 packaging/printvie.py`. For custom input and output folders, use `python3 packaging/printvie.py --cards path/to/Cards --output path/to/folder`. The scripts use Pillow, ReportLab, pypdf and PyMuPDF. The deck goes to `design/lineup/deck-72.pdf`. The box and its proof go to `../output/pdf/`.
+
+### Portrait framing
+
+Keep the whole head and hat visible below the title and inside the print border. Check each portrait in the gallery, on the player’s board and on a rival’s board. Keep signature props visible above the ability panel. Use the five soft drinks for Bartender and the wide warehouse shot with the whole cart for Costco.
 
 ### Audio
 
