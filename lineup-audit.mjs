@@ -1,17 +1,21 @@
 // Score alternative guesses on exactly the same Audits, without influencing play.
 import assert from 'node:assert/strict'
-import {create,play,bot,seats,cards} from './lineup.mjs?v=20'
+import {create,play,bot,cards} from './lineup.mjs?v=21'
 
+// Optional arguments are game count followed by player count.
+const players=Number(process.argv[3]??4)
+assert(Number.isInteger(players)&&players>=2&&players<=6)
+const seats=Array.from({length:players},(_,k)=>k)
 const games=Number(process.argv[2]??960)
 assert(Number.isSafeInteger(games)&&games>0)
 function sample(){
- return {audits:0,sizes:{},alwaysThree:[0,0,0,0],balanced:[0,0,0,0],fullMemory:[0,0,0,0]}
+ return {audits:0,sizes:{},alwaysThree:Array(players).fill(0),balanced:Array(players).fill(0),fullMemory:Array(players).fill(0)}
 }
 const groups={all:sample(),'1–3':sample(),'4–6':sample(),'7+':sample()}
 for(let k=0;k<games;k++){
  let seed=Math.imul(0x9e3779b1,k+800813)>>>0
  const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
- const g=create(rand,Math.floor(k/24)%4),it=play(g)
+ const g=create(rand,Math.floor(k/(players===2?2:players===3?6:24))%players,players),it=play(g)
  const phases=new Map()
  let step=it.next()
  while(!step.done){
@@ -44,8 +48,8 @@ for(let k=0;k<games;k++){
   if(e.delta)counts[e.i]+=e.delta
  }
 }
-console.log({games,deckSize:cards.reduce((n,c)=>n+c.count,0)})
+console.log({games,players,deckSize:cards.reduce((n,c)=>n+c.count,0)})
 for(const [rounds,s] of Object.entries(groups)){
- const percent=h=>s.audits?+(100*h[3]/s.audits).toFixed(2):null
+ const percent=h=>s.audits?+(100*h[players-1]/s.audits).toFixed(2):null
  console.log(JSON.stringify({rounds,...s,unlockPct:[s.alwaysThree,s.balanced,s.fullMemory].map(percent)}))
 }

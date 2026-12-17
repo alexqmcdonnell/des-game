@@ -159,7 +159,7 @@ export function dealOpening(root,sound,pace){
  const from=deck.getBoundingClientRect(),speed=pace==='Fast'?.45:1
  const cards=[...root.querySelectorAll('.hand [data-hand]')]
  for(let round=0;round<3;round++){
-  for(let j=1;j<4;j++){
+  for(let j=1;j<Number(root.dataset.players);j++){
    const to=root.querySelector('.p'+j+' .hiddenCards')
    if(to?.offsetWidth)deal(root,deck,from,to.getBoundingClientRect(),false,(round*140+j*30)*speed,270*speed)
   }

@@ -175,3 +175,24 @@ main.lineup:not(.shelf){width:min(96%,1280px);padding:10px 0 12px;column-gap:16p
 @media(prefers-reduced-motion:reduce){
  .lineup .hand .playing{transition:none}
 }
+
+.dreamWelcome .gameSize{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 15px;color:#173a45;font:650 15px/1.3 system-ui}
+.dreamWelcome .gameSize select{padding:8px 12px;border:1px solid #abc5c1;border-radius:8px;background:white;color:#113e3c;font:inherit}
+.lineup .rivals{grid-template-columns:repeat(var(--rivals),minmax(0,1fr))}
+.lineup[data-players="2"] .rivals{grid-template-columns:minmax(0,390px);justify-content:center}
+.lineup .p4{--accent:#136a58}.lineup .p5{--accent:#994635}
+.lineup:is([data-players="5"],[data-players="6"]) .profile .teamCount{display:none}
+@media(max-width:770px){
+ .lineup:is([data-players="5"],[data-players="6"]) .rivals{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .lineup[data-players="5"] .rivals{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .lineup:is([data-players="5"],[data-players="6"]) .rivals:not(:has(.available)) .formation.public{--limit:9dvh}
+}
+.lineup .closingNote{margin-bottom:6px;padding:6px 10px;color:#19443d;background:#d7f1e5;border-radius:7px;text-align:center;font-size:13px;font-weight:650}
+.lineup.closingRound .headline strong{display:none}
+@media(max-width:770px){
+ .lineup[data-players="6"] .rivals:not(:has(.available)){grid-template-columns:repeat(6,minmax(0,1fr))}
+ .lineup[data-players="6"] .rivals:not(:has(.available)) .seat{grid-column:span 2}
+ .lineup[data-players="6"] .rivals:not(:has(.available)) .p4{grid-column:2/span 2}
+ .lineup:is([data-players="5"],[data-players="6"]) .pitch .formation.public{--max:clamp(38px,6.2dvh,67px)}
+ .lineup:is([data-players="5"],[data-players="6"]) .rivals:not(:has(.available)) .formation.public{--limit:8dvh}
+}

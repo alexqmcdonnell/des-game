@@ -24,9 +24,9 @@ function rally(p,who){
 
 function audit(p,who){
   const target=escapeText(who(p.target))
-  const step=[0,1,2,3].filter(i=>i!==p.i).indexOf(p.target)+1
+  const step=Array.from({length:p.rivals+1},(_,i)=>i).filter(i=>i!==p.i).indexOf(p.target)+1
   return `<form id="guessForm" class="auditChoice">
-    <div class="auditProgress">${glyph('cards')}<span><b>Guess ${step} of 3</b><small>Get all 3 right to steal a teammate.</small></span></div>
+    <div class="auditProgress">${glyph('cards')}<span><b>Guess ${step} of ${p.rivals}</b><small>Get every count right to steal from each team.</small></span></div>
     <div class="auditControls">
       <div class="auditNumber">
         <button type="button" data-adjust="-1" aria-label="One fewer card">${glyph('less')}</button>

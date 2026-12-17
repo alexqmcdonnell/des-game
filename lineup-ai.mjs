@@ -1,5 +1,5 @@
 // Evaluate the fixed 3×2 team layout using the same geometry as the rules.
-import {cards,score,bonuses,blockSpots,around,vertical,doubles,builds,seats,names,legalSpots,put} from './lineup-cards.mjs?v=20'
+import {cards,score,bonuses,blockSpots,around,vertical,doubles,builds,names,places,put,pile,stackSize,getCard,pancakeId,unwrap} from './lineup-cards.mjs?v=21'
 const slots=[0,1,2,3,4,5]
 function maxIndex(options,rate,rand){
  let best=-Infinity,index=0
@@ -13,7 +13,7 @@ function maxIndex(options,rate,rand){
 // with the same cards can achieve the same best score on the fixed grid.
 const remixes=new Map()
 function remixScore(row){
- const empty=cards.length,sorted=row.map(id=>id??empty).sort((a,b)=>a-b)
+ const empty=pancakeId(cards[13].count)+1,sorted=row.map(id=>id??empty).sort((a,b)=>a-b)
  const key=sorted.reduce((n,id)=>n*(empty+1)+id,0)
  if(remixes.has(key))return remixes.get(key)
  const order=Array(6)
@@ -31,16 +31,22 @@ function remixScore(row){
  remixes.set(key,best)
  return best
 }
-// Reuse each hypothetical placement across all cards in hand.
-function nextGain(row,hand){
+// Extra Chefs are free on a fresh stack. Adding to an existing one
+// consumes the play for a single layer. Keep estimates physical even when
+// Dinner asks about a hypothetical tenth Chef.
+function bundle(row,slot,id,hand,closing=false){
+ return id===13&&!closing&&!stackSize(row[slot])?hand.filter(c=>c===13).length:1
+}
+function nextGain(row,hand,closing=false){
  if(!hand.length)return 0
- const base=score(row)
+ const base=score(row),next=row.slice()
  let best=0
- for(const {slot,point} of legalSpots(row)){
-  const next=put(row,slot,hand[0],point)
-  for(const id of hand){
-   next[slot]=id
+ for(const id of new Set(hand)){
+  for(const {slot} of places(row,id,closing)){
+   if(id===13&&stackSize(row[slot])===cards[13].count)continue
+   next[slot]=pile(row,slot,id,bundle(row,slot,id,hand,closing))
    best=Math.max(best,score(next)-base)
+   next[slot]=row[slot]
   }
  }
  return best
@@ -79,7 +85,7 @@ export function bot(g,q,style='balanced'){
  // A fresh independent uniform draw, even if our opponent already chose.
  if(q.type==='rps'||style==='random')return Math.floor(g.rand()*options.length)
  const r=g.rows[i],hand=g.hands[i]
- const rivals=seats.filter(j=>j!==i)
+ const rivals=(g.seats??g.rows.map((_,j)=>j)).filter(j=>j!==i)
  const total=j=>score(g.rows[j])
  const lead=Math.max(...rivals.map(total))
  const close=rivals.every(j=>!g.rows[j].includes(null))
@@ -90,6 +96,7 @@ export function bot(g,q,style='balanced'){
  const pressure=style==='attack'?1.25:style==='rush'?.35:.74
  const ahead=remaining?(style==='engine'?.64:style==='rush'?0:.43):0
  const pick=rate=>maxIndex(options,rate,g.rand)
+ if(q.type==='stack')return pick(o=>o.count)
  if(q.type==='guess'){
   const n=Math.min(g.handLimit??Infinity,estimate(g,q.target,recall[style]??recall.balanced))
   return Math.max(0,options.findIndex(o=>o.n===n))
@@ -97,15 +104,14 @@ export function bot(g,q,style='balanced'){
  if(q.type==='trim'){
   // Prefer immediate scoring fits, useful powers and one copy of each role.
   const weights=[1,1,0,4,1,4,0,2,1,0,2,1,2,0,1,0]
-  const current=score(r),spots=legalSpots(r)
   const worth=options.map(({id})=>{
-   const gain=Math.max(0,...spots.map(({slot,point})=>score(put(r,slot,id,point))-current))
-   return gain+weights[id]-(hand.filter(c=>c===id).length>1?2:0)
+   const gain=nextGain(r,[id])
+   return gain+weights[id]-(id!==13&&hand.filter(c=>c===id).length>1?2:0)
   })
   return worth.indexOf(Math.min(...worth))
  }
  function want(id){
-  return nextGain(r,[id])+power(id)+(id===5&&!hand.includes(5)?3:0)
+  return nextGain(r,unwrap(id))+power(id)+(id===5&&!hand.includes(5)?3:0)
  }
  // A gift changes the recipient’s board immediately. Only printed stars
  // and position bonuses affect that score, even for a gifted DJ or Disney.
@@ -118,7 +124,7 @@ export function bot(g,q,style='balanced'){
   const cost=damage(j,s,gift)
   // Only public geometry and a previously revealed card affect our
   // estimate of a block. A Defender already on the team cannot react.
-  const spots=blockSpots(victim,s)
+  const spots=c===8?[]:blockSpots(victim,s)
   const chance=!spots.length?0:knownCard(g,j)===5?1:.23
   let blocked=cost
   for(const k of spots)blocked=Math.min(blocked,damage(j,k,5))
@@ -127,18 +133,33 @@ export function bot(g,q,style='balanced'){
  }
  if(q.type==='target')return pick(o=>threat(o.target,o.slot,q.gift))
  if(q.type==='block'){
+  const rally=q.c===8,inspection=q.c===7,dinner=q.c===9
+  const targeted=!rally&&!inspection&&!dinner
+  // The challenge is optional for a Defender holder. Compare the best
+  // public targets on each team, assuming even odds on the throws.
+  const risk=j=>Math.max(0,...slots.filter(k=>g.rows[j][k]!=null).map(k=>damage(j,k)))
+  const rallyLoss=rally?(risk(i)-risk(q.attacker))*.5:0
+  // Do not reveal our Defender or spend it on a request that would miss.
+  if(dinner&&!hand.includes(q.request))return options.findIndex(o=>o.block==='pass')
   return pick(o=>{
    const pass=o.block==='pass'
-   const after=pass?put(r,q.slot,q.gift??null):put(r,o.slot,5)
+   const after=!pass?put(r,o.slot,5):targeted?put(r,q.slot,q.gift??null):r
    const stars=score(after)
-   // Placing Defender can fill the final gap or break an existing combo.
-   if(close&&!after.includes(null))return stars+(stars>lead?100:stars===lead?35:-60)
-   // Blocking spends a card and may take the best position for our next
-   // teammate. Compare the best follow-up visible in our own hand.
+   // A Rally reopens a full board regardless of who wins.
+   if(close&&!after.includes(null)&&!(pass&&rally))return stars+(stars>lead?100:stars===lead?35:-60)
    const rest=hand.slice()
    if(!pass)rest.splice(rest.indexOf(5),1)
+   else if(dinner)rest.splice(rest.indexOf(q.request),1)
+   else if(inspection){
+    // Contractor will probably take one of our best options.
+    const value=rest.map(want)
+    rest.splice(value.indexOf(Math.max(...value)),1)
+   }
    const future=stars+nextGain(after,rest)
-   return pass?future+(steals(q.c)?-1:.45):future
+   if(!pass)return future
+   if(rally)return future-rallyLoss+.35
+   if(inspection||dinner)return future-1
+   return future+(steals(q.c)?-1:.45)
   })
  }
  if(q.type==='rival')return pick(o=>{
@@ -169,16 +190,21 @@ export function bot(g,q,style='balanced'){
  const exposure=c=>Math.max(0,...rivals.flatMap(j=>slots.filter(s=>g.rows[j][s]!=null).map(s=>threat(j,s,null,c))))
  const exposed=attacks?exposure(10):0
  // An Audit is reliable only if our memory covers setup or fresh public
- // reveals for all three rivals. Price in the risk of missing any one.
+ // reveals for every rival. Price in the risk of missing any one.
  const memory=recall[style]??recall.balanced
  const confident=g.log.length<memory||rivals.every(j=>g.log.slice(0,memory-1).some(e=>e.audit?.rivals.includes(j)))
- const prize=attacks&&hand.includes(12)?exposure(12):0
+ // Audit now threatens one teammate from each occupied rival team.
+ const prize=attacks&&hand.includes(12)?rivals.reduce((value,j)=>{
+  const options=slots.filter(s=>g.rows[j][s]!=null).map(s=>threat(j,s,null,12))
+  return value+Math.max(0,...options)
+ },0):0
  let trade
  function place(id,{slot,point}){
-  const row=put(r,slot,id,point)
+  const count=bundle(r,slot,id,hand,g.closing)
+  const row=put(r,slot,pile(r,slot,id,count),point)
   const rest=hand.slice()
-  rest.splice(rest.indexOf(id),1)
-  if(g.closing)return score(row)+(row.includes(null)?nextGain(row,rest):0)
+  for(let k=0;k<count;k++)rest.splice(rest.indexOf(id),1)
+  if(g.closing)return score(row)+(row.includes(null)?nextGain(row,rest,true):0)
   let val=id===1?remixScore(row):score(row)
   const finishes=close&&!row.includes(null)
   if(finishes&&!raid(id)&&id!==8){
@@ -213,17 +239,17 @@ export function bot(g,q,style='balanced'){
  }
  if(q.type==='place')return pick(o=>place(o.id??q.c,o))
  if(q.type==='play'){
-  const ratings=new Map(),spots=legalSpots(r)
+  const ratings=new Map()
   return pick(o=>{
    if(o.pass&&!q.extra)return score(r)+ahead*nextGain(r,hand)+.05
    if(o.pass)return score(r)+(allFull?(total(i)>lead?100:total(i)===lead?35:-60):0)+.05
-   if(!ratings.has(o.id))ratings.set(o.id,Math.max(...spots.map(s=>place(o.id,s))))
+   if(!ratings.has(o.id))ratings.set(o.id,Math.max(...places(r,o.id,g.closing).map(s=>place(o.id,s))))
    return ratings.get(o.id)
   })
  }
  return 0
 }
-const role=id=>cards[id].name.replace(/ Des$/,'')
+const role=id=>stackSize(id)>1?'Chef stack':getCard(id).name.replace(/ Des$/,'')
 // Explain the relationship the bot is aiming for, without announcing
 // a score before the placement, block or rearrangement is committed.
 function pairing(row,s){
@@ -236,6 +262,7 @@ function pairing(row,s){
 }
 export function speech(g,q,index){
  const o=q.options[index],r=g.rows[q.i],id=o.id??q.c
+ if(q.type==='stack')return o.count===1?'I’ll keep the rest for later.':'I’ll stack '+o.count+' Chefs in one play.'
  if(q.type==='trim')return 'I’ll discard '+role(id)+' and keep my best fits.'
  if(q.type==='rps')return 'I’m locking in my throw. First to two!'
  if(q.type==='guess')return 'I count '+o.n+' for '+(q.target?names[q.target]:'you')+'.'
@@ -255,13 +282,14 @@ export function speech(g,q,index){
    'I’ll ask for a missing teammate.',
    'I want to break a rival’s best setup.',
    'I’ll try to replace a rival’s high scorer.',
-   'If I get all three hand sizes right, I can steal a teammate.',
-   'I’m looking for a spot beside a low-value Des.',
-   'I want Cruise above or below a big scorer.',
-   'I want Hiker beside a stronger teammate.'
+   'If every count is right, I can steal from each rival.',
+   'I want a stack I can build on.',
+   'I want Captain above or below a big scorer.',
+   'I want Hiker beside low-star teammates.'
   ][id]
  }
  if(q.type==='place'){
+  if(id===13&&stackSize(r[o.slot]))return 'I’ll use my play to add a Chef to the stack.'
   const goal=pairing(put(r,o.slot,id,o.point),o.slot)
   if(goal)return 'I want '+goal+'.'
   if(r[o.slot]!=null)return 'I’ll swap out '+role(r[o.slot])+' for '+role(id)+'.'
@@ -269,13 +297,16 @@ export function speech(g,q,index){
   return 'I’ll use '+role(id)+'’s power here.'
  }
  if(q.type==='block'){
+  const reason=({7:'keep my hand private',8:'stop the Rally',9:'stop the request'})[q.c]
   if(o.block==='pass'){
+   if(reason)return q.c===8?'I’ll take my chances in the Rally.':'I’ll let that through.'
    if(q.gift==null&&g.rows.every(row=>!row.includes(null)))return 'An open spot keeps the game going.'
    if(q.gift!=null)return 'I’ll take '+role(q.gift)+' and save Defender.'
    return 'I’ll save Defender and let that through.'
   }
-  if(r[o.slot]!=null)return 'I’ll replace '+role(r[o.slot])+' with Defender to save '+role(r[q.slot])+'.'
-  return 'I’ll play Defender beside '+role(r[q.slot])+' to block and fill a gap.'
+  const purpose=reason??('save '+role(r[q.slot]))
+  if(r[o.slot]!=null)return 'I’ll replace '+role(r[o.slot])+' with Defender to '+purpose+'.'
+  return 'I’ll play Defender to '+purpose+' and fill a gap.'
  }
  if(q.type==='remix'){
   if(o.pass)return 'I’ll keep these teammates together.'
@@ -296,6 +327,7 @@ export function speech(g,q,index){
  }
  if(q.type==='rival'){
   const who=o.target?names[o.target]:'you'
+  if(q.c===9)return 'I’ll ask '+who+' for a teammate.'
   if(q.c===8)return 'I’ll challenge '+who+' for a chance to steal.'
   return 'I’ll see what '+who+(o.target?' has':' have')+' in hand.'
  }
@@ -303,7 +335,8 @@ export function speech(g,q,index){
  if(q.type==='inspect')return 'I’ll take the best fit for my lineup.'
  if(q.type==='recover')return 'I’ll recover '+role(id)+' for later.'
  if(q.type==='gift'){
-  if([4,6,13,14,15].includes(id))return 'I’ll give away '+role(id)+' where the neighbors help least.'
+  if(id===13)return 'I’ll give away a single Chef to break up their team.'
+  if([4,6,14,15].includes(id))return 'I’ll give away '+role(id)+' where the neighbors help least.'
   if(id===5)return 'I’ll give them Defender where he can’t block.'
   return 'I can give them '+role(id)+' without triggering '+cards[id].power+'.'
  }

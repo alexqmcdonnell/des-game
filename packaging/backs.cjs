@@ -62,11 +62,7 @@ async function main() {
     await p.waitForSelector('#deck .fullArt')
     const styles=await p.evaluate(async()=>{
       document.body.innerHTML='<div id="proof"></div>'
-      return Promise.all([1,2,3,4,5,6].map(async i=>{
-        const {option}=await import('./packaging/'+i+'.mjs')
-        const {name,back}=option()
-        return {name,back}
-      }))
+      return (await import('./packaging/options.mjs')).options
     })
     await p.addStyleTag({content:`
       @page{size:letter portrait;margin:0}
@@ -84,7 +80,7 @@ async function main() {
     `})
     fs.mkdirSync(path.join(dir,'Backs'),{recursive:true})
     const images=[]
-    for (const [i,{name,back}] of styles.entries()) {
+    for (const {number,name,back} of styles) {
       await p.evaluate(async svg=>{
         const proof=document.getElementById('proof')
         proof.innerHTML=svg
@@ -98,14 +94,14 @@ async function main() {
         await document.fonts.ready
       },back)
       const png=printPNG(await p.locator('#proof').screenshot({omitBackground:true}))
-      const file=path.join(dir,'Backs',(i+1)+' - '+name+'.png')
+      const file=path.join(dir,'Backs',number+' - '+name+'.png')
       fs.writeFileSync(file,png)
       images.push('data:image/png;base64,'+png.toString('base64'))
       console.log(file)
     }
     await p.emulateMedia({media:'print'})
     const positions=await p.evaluate(sheets,images)
-    assert.equal(positions.length,54)
+    assert.equal(positions.length,styles.length*9)
     for (const [i,rect] of positions.entries())
       assert.deepEqual(rect,[48+i%3*240,24+Math.floor(i/3)*336+Math.floor(i/9)*48,240,336,750,1050])
     const pdf=path.join(dir,'Dream-Team-Backs.pdf')

@@ -33,7 +33,7 @@ h1{font:25pt/1.16 bar,sans-serif}
 `
 // Template in millimetres. Main strip runs from x=21 to 205, y=94 to 186.
 // Both lids hinge on the cover. Each 17 mm tongue slides behind the notched rear.
-function sheet({front,spine,back,color,name},i) {
+function sheet({front,spine,back,color,name},i,total) {
  const art=(svg,x,w)=>`<div class="art ${svg===spine?'spine':'front'}" style="top:94mm;left:${x}mm;width:${w}mm;height:92mm">${svg}</div>`
  const ends=[false,true].map(bottom=>{
   const transform=bottom?'translate(0 280) scale(1 -1)':''
@@ -45,7 +45,7 @@ function sheet({front,spine,back,color,name},i) {
    <path d="${ear(21)+ear(113)+lid}" fill="${color}"/>
    <g fill="white" text-anchor="middle" font-family="bar" transform="${bottom?'translate(0 162) scale(1 -1)':''}">
      <text x="172" y="81" font-size="5.6">DES DREAM TEAM</text>
-     <text x="172" y="86.5" font-size="3.1" letter-spacing=".35">4 PLAYERS   •   72 CARDS</text>
+     <text x="172" y="86.5" font-size="3.1" letter-spacing=".35">2–6 PLAYERS   •   72 CARDS</text>
    </g>
    ${lines(cut,fold)}
   </g>`
@@ -59,7 +59,7 @@ function sheet({front,spine,back,color,name},i) {
   </g>`
  }
  return `<article style="--accent:${color}">
-  <div class="heading"><div><div class="eyebrow">DES DREAM TEAM &nbsp; / &nbsp; BOX 0${i} OF 06</div>
+  <div class="heading"><div><div class="eyebrow">DES DREAM TEAM &nbsp; / &nbsp; BOX ${String(i).padStart(2,'0')} OF ${total}</div>
    <h1>${name}</h1></div>
    <div class="measure">Check for 50 mm<div></div></div>
   </div>
@@ -70,11 +70,10 @@ function sheet({front,spine,back,color,name},i) {
   </div>
   ${art(spine,21,26)}${art(spine,113,26)}${art(front,139,66)}
   <div class="rear">
-   <div class="intro"><div class="art">${back}</div><div><h2>Build a team.<br>Win on stars.</h2><b>4 players · 72 cards</b></div></div>
-   <p><b>Start with 3 cards.</b> Build two rows of three Deses.</p>
-   <p><b>On your turn,</b> fill a gap and use your Des’s power. If full, replace a Des or pass. Always draw 1.</p>
-   <p><b>All teams full after a turn?</b> Score each Des. Add bonuses before doubling, at most once. Neighbors share an edge.</p>
-   <p>Add all six scores. <b>Highest score wins!</b></p>
+   <div class="intro"><div class="art">${back}</div><div><h2>Build a team.<br>Win on stars.</h2><b>2–6 players · 72 cards</b></div></div>
+   <p><b>Start with 3 cards.</b> Fill a spot and use its power. If full, replace or pass. Draw 1 to end your turn.</p>
+   <p><b>Pancake Stack.</b> Play any number of Chefs together. Later, spend a play to add one. Each extra Chef adds 2 stars.</p>
+   <p><b>All teams full?</b> Add bonuses, then double each spot at most once. Highest total wins!</p>
   </div>
   <svg class="die" viewBox="0 0 215.9 279.4" xmlns="http://www.w3.org/2000/svg">
    <path d="M21 94L11 99V181L21 186" fill="#e4ebef"/>
@@ -93,9 +92,9 @@ async function build(){
  try{
   const page=await browser.newPage()
   await page.goto('http://localhost:4175/cards.html',{waitUntil:'networkidle'})
-  const options=await page.evaluate(async()=>Promise.all([1,2,3,4,5,6].map(async id=>(await import('./packaging/'+id+'.mjs')).option())))
+  const options=await page.evaluate(async()=>(await import('./packaging/options.mjs')).options)
   const fonts=await page.evaluate(()=>[...document.querySelectorAll('link[rel=stylesheet]')].map(x=>x.outerHTML).join(''))
-  await page.setContent(`<!doctype html><meta charset="utf-8"><title>Des Dream Team · Six printable boxes</title>${fonts}<style>${css}</style><body>${options.map((o,i)=>sheet(o,i+1)).join('')}</body>`,{waitUntil:'networkidle'})
+  await page.setContent(`<!doctype html><meta charset="utf-8"><title>Des Dream Team · Printable boxes</title>${fonts}<style>${css}</style><body>${options.map((o,i)=>sheet(o,i+1,options.length)).join('')}</body>`,{waitUntil:'networkidle'})
   await page.emulateMedia({media:'print'})
   await page.evaluate(async()=>{
    for(const svg of document.querySelectorAll('.spine > svg'))svg.setAttribute("preserveAspectRatio","none")

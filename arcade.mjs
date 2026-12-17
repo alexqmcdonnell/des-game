@@ -1,16 +1,16 @@
-import {scoringExample} from './learn.mjs?v=20'
-import {specialDecision} from './decisions.mjs?v=20'
-import {feedLine} from './feed.mjs?v=20'
-import {installReading} from './longpress.mjs?v=20'
-import {finalTable} from './final.mjs?v=20'
-import {animateTable,dealOpening,fanHand,slideSwap,handPositions} from './table-motion.mjs?v=20'
-import {installDrag} from './drag.mjs?v=20'
-import {dreamFace,dreamArt} from './dream-face.mjs?v=20'
-import {audioControls} from './sound.mjs?v=20'
-import {updateTurn} from './turn.mjs?v=20'
-import {guide} from './guide.mjs?v=20'
-import {intro} from './intro.mjs?v=20'
-import {reveal} from './reveal.mjs?v=20'
+import {scoringExample} from './learn.mjs?v=21'
+import {specialDecision} from './decisions.mjs?v=21'
+import {feedLine} from './feed.mjs?v=21'
+import {installReading} from './longpress.mjs?v=21'
+import {finalTable} from './final.mjs?v=21'
+import {animateTable,dealOpening,fanHand,slideSwap,handPositions} from './table-motion.mjs?v=21'
+import {installDrag} from './drag.mjs?v=21'
+import {dreamFace,dreamArt} from './dream-face.mjs?v=21'
+import {audioControls} from './sound.mjs?v=21'
+import {updateTurn} from './turn.mjs?v=21'
+import {guide} from './guide.mjs?v=21'
+import {intro} from './intro.mjs?v=21'
+import {reveal} from './reveal.mjs?v=21'
 const catalog={
  lineup:['Des Dream Team','Party House · UFO 50',10,'Build a six-card team. Double your stars and sabotage rival lineups.','#08695e'],
  deal:['Des Club Deal','Monopoly Deal',12,'Complete three clubs. Collect rent, trade teammates and block a takeover.','#13815f'],
@@ -25,11 +25,11 @@ const key=new URLSearchParams(location.search).get('game')
 const url=id=>'faces/art'+id+'.webp'
 if(!Object.hasOwn(catalog,key)){
  root.className='shelf'
- root.innerHTML=`<div class="intro"><h2>Pick your game</h2><p>You and three computer rivals. Everyone starts with three cards.</p></div>
+ root.innerHTML=`<div class="intro"><h2>Pick your game</h2><p>Play against computer rivals. Everyone starts with three cards.</p></div>
  <div class="games">${Object.entries(catalog).map(([id,[title,ref,art,hook,color]])=>`<a class="cover" href="?game=${id}" style="--accent:${color}">${id==='lineup'?'<img src="'+dreamArt(5)+'" alt="">':'<img src="'+url(art)+'" alt="">'}<div><small>Inspired by ${ref}</small><h3>${title}</h3><p>${hook}</p></div><b>Play</b></a>`).join('')}
  <a class="cover" href="sevens.html"><img src="${url(4)}" alt=""><div><small>Des original</small><h3>Three Sevens</h3><p>Use powers and shared tricks to make three different trios worth seven.</p></div><b>Play</b></a></div>`
 }else{
- const mod=await import('./'+key+'.mjs?v=20')
+ const mod=await import('./'+key+'.mjs?v=21')
  launch(mod)
 }
 function launch(M){
@@ -62,59 +62,43 @@ function launch(M){
   document.addEventListener('visibilitychange',()=>{if(document.hidden)clearTimeout(timer);else schedule()})
  }
  const me=0, human=i=>i===me
- const who=i=>['You','Ruby','Miles','Vera'][i]
+ const who=i=>key==='lineup'?M.names[i]:['You','Ruby','Miles','Vera'][i]
+ const requested=Number(new URLSearchParams(location.search).get('players'))
+ let players=key==='lineup'&&Number.isInteger(requested)&&requested>=2&&requested<=6?requested:4
  const alias=s=>String(s??'').replace(/\bHost\b/g,'you')
  const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
  const txt=s=>esc(alias(s))
- function start(){
+ function start(welcome=true){
   clearTimeout(timer);modal.close()
   stopReveal()
-  showingIntro=true
-  const first=g?(g.starter+1)%4:0
-  g=M.create(Math.random,first);g.starter=first
+  showingIntro=welcome!==false
+  const first=g?(g.starter+1)%players:0
+  state=null
+  g=key==='lineup'?M.create(Math.random,first,players):M.create(Math.random,first)
+  g.starter=first
+  root.dataset.players=players
+  root.style.setProperty('--rivals',players-1)
   if(six)g.handLimit=6
-  g.lines=['','','','']
+  g.lines=Array(players).fill('')
   stream=M.play(g)
   advance()
-  if(showingIntro)intro(key,()=>{showingIntro=false;if(state.question)sound?.play('turn');if(key==='lineup')dealOpening(root,sound,speed);schedule()},M.cards,dreamFace,six)
+  if(showingIntro)intro(key,n=>{
+   if(key==='lineup'&&n&&n!==players){
+    players=n
+    if(location.protocol.startsWith('http')){
+     const path=new URL(location.href)
+     path.searchParams.set('players',n)
+     history.replaceState(null,'',path)
+    }
+    g=null;showingIntro=false
+    start(false)
+   }
+   showingIntro=false;if(state.question)sound?.play('turn');if(key==='lineup')dealOpening(root,sound,speed);schedule()},M.cards,dreamFace,six,players)
  }
- // The clock starts when the play animation has landed. Swaps, resets
- // and pace changes redraw the board without extending the deadline.
- let mixDeadline=0,mixTimeout
  function mixIndex(){
   return state.question.options.findIndex(o=>o.row.every((id,s)=>id===(mix[s]?.id??null)))
  }
- function mixSeconds(){
-  return mixDeadline?Math.max(0,Math.ceil((mixDeadline-Date.now())/1000)):30
- }
- function lockExpiredMix(){
-  if(!mixDeadline||Date.now()<mixDeadline)return false
-  const index=mixIndex()
-  sound?.play('time')
-  g.log.unshift({i:me,msg:'ran out of time. Remix locked in the current layout.'})
-  submit(index)
-  return true
- }
- function startMix(){
-  if(mixDeadline||!mix||state.question?.type!=='remix')return
-  mixDeadline=Date.now()+30000
-  $('#welcome').disabled=true
-  function tick(){
-   if(!mixDeadline||lockExpiredMix())return
-   const n=mixSeconds(),clock=$('#mixClock')
-   if(clock){
-    clock.textContent='0:'+String(n).padStart(2,'0')
-    clock.classList.toggle('urgent',n<=5)
-   }
-   if(n<=5)sound?.play('tick')
-   mixTimeout=setTimeout(tick,Math.max(1,mixDeadline-Date.now()-(n-1)*1000))
-  }
-  tick()
- }
  function advance(idx){
-  clearTimeout(mixTimeout)
-  mixDeadline=0
-  $('#welcome').disabled=false
   mix=null;swapFrom=null
   clearTimeout(timer)
   const before=g.log.length
@@ -128,7 +112,7 @@ function launch(M){
    const say=M.speech?.(g,q,pending)
    g.lines[q.i]=say||q.title
    const silent=key==='lineup'&&['rps','guess'].includes(q.type)&&
-    (q.type==='guess'?q.target!==[0,1,2,3].find(i=>i!==q.i):q.i!==g.turn||g.log[0]?.msg.includes('threw '))
+    (q.type==='guess'?q.target!==g.seats.find(i=>i!==q.i):q.i!==g.turn||g.log[0]?.msg.includes('threw '))
    if(!silent)g.log.unshift({i:q.i,msg:g.lines[q.i],quote:true})
   }
   receive({...M.view(g,me),turn:g.turn,phase:q?.type,active:q?.i,question:q?.i===me?q:null,winners:g.winners,
@@ -168,7 +152,6 @@ function launch(M){
   const ticket=epoch
   const arriving=v.question&&(!state?.question||state.round!==v.round||state.turn!==v.turn)
   function announce(){
-   if(key==='lineup')startMix()
    if(showingIntro||!sound)return
    if(v.winners.length)sound.play(v.winners.includes(me)?'win':'finish')
    else if(arriving)sound.play($('.cue').dataset.signal==='move'?'respond':'turn')
@@ -229,7 +212,8 @@ function launch(M){
   let content=(simultaneous?group:[event]).map(e=>'<div class="zoom">'+cardHTML(e.card)+'</div>').join('')
   if(key==='lineup'){
    const dest=event.gift!=null?hit:i
-   const out=M.cards[event.removed??event.old]
+   const out=M.getCard(event.removed??event.old)
+   const played=M.getCard(event.placed)??c
    if(discarded){
     title=whose(i)+' hand → Discard pile'
     result='Hand limit · '+c.name+' leaves without using a power.'
@@ -239,16 +223,17 @@ function launch(M){
     result=who(i)+' stopped '+M.cards[event.blocked].name+'. Defender stays on the team.'+(event.blocked===11?' The gift stays in hand.':'')
    }else if(out){
     title=event.gift!=null?who(i)+' · On the House':who(i)+' · Replace'
-    content=transfer(out,'Discard pile','discard')+transfer(c,whose(dest)+' team','team')
+    content=transfer(out,'Discard pile','discard')+transfer(played,whose(dest)+' team','team')
     result=event.gift!=null?giftText(c):effectText(c,dest,state.question?.extra)
    }else if(hit>=0){
     const steal=event.delta>0
     title=whose(hit)+' team → '+(steal?whose(i)+' hand':'Discard pile')
-    result=who(i)+' '+(steal?'took ':'discarded ')+c.name+'. '+(steal?'No power until played. ':'')+(live?who(hit)+' · '+state.players[hit].score+' → '+v.players[hit].score:'')
+    result=who(i)+' '+(steal?'took ':'discarded ')+(c.height>1?'all '+c.height+' Chefs':c.name)+'. '+(steal?'No power until played. ':'')+(live?who(hit)+' · '+state.players[hit].score+' → '+v.players[hit].score:'')
    }else if(msg.startsWith('recovered ')){
     title='Discard pile → '+whose(i)+' hand'
     result=c.name+' can be played later.'
    }else if(msg.startsWith('played ')){
+    if(played.height>1)content='<div class="zoom">'+cardHTML(played)+'</div>'
     const old=state.players[i],now=v.players[i]
     const detail=changes(old.slots,now.slots)
     const drawn=events.filter(e=>e.i===i&&e.msg.startsWith('drew ')).reduce((n,e)=>n+e.delta,0)
@@ -289,7 +274,7 @@ function launch(M){
  }
  function card(c,cls='',hand=-1,points){
   const id=refs.push(c)-1
-  return `<button class="playing ${cls}" aria-label="${esc(c.name+' '+c.badge+' '+(c.suit||c.power)+(key==='lineup'?' · '+c.condition:''))}" data-ref="${id}" data-hand="${hand}" draggable="${key==='lineup'&&hand>=0}">${key==='lineup'?dreamFace(c,points):cardHTML(c)}</button>`
+  return `<button class="playing ${cls}" aria-label="${esc(c.name+(c.height>1?' ×'+c.height:'')+' '+c.badge+' '+(c.suit||c.power)+(key==='lineup'?' · '+c.condition:''))}" data-ref="${id}" data-hand="${hand}" draggable="${key==='lineup'&&hand>=0}">${key==='lineup'?dreamFace(c,points):cardHTML(c)}</button>`
  }
  function stack(a,cls=''){return '<div class="stack '+cls+'">'+a.map(c=>card(c)).join('')+'</div>'}
  function open(title,html,kind='info'){
@@ -312,7 +297,7 @@ function launch(M){
   }
   if(key==='lineup'){
    const timing=c.timing==='score'?'Score from the current layout. Check printed stars only.':
-    c.timing==='guard'?'To block, play Defender from hand beside the target. He stays on your team and can’t block again.':
+    c.timing==='guard'?'Play Defender from your hand when your team or hand is attacked. He stays on your team and can’t block again.':
     'Use once when you play him from your hand onto your team.'
    const cell=el.closest('[data-slot]')
    let explanation='<p>'+timing+'</p>'
@@ -344,7 +329,7 @@ function launch(M){
   const added=M.plus(r,s)
   const subtotal=row[s].stars+(added?' + '+added:'')
   const math=boosts.length?(added?'('+subtotal+')':subtotal)+' × 2':subtotal
-  return {n:M.localScore(r,s),math,addedBy:added?'+'+added+' from '+names(supporters):'',
+  return {n:M.localScore(r,s),math,addedBy:added?'+'+added+' from '+(row[s].height>1?'extra Chefs':names(supporters)):'',
    source:boosts.length?'×2 from '+names(boosts)+(boosts.length>1?' · one double':''):''}
  }
  function breakdown(row){
@@ -358,7 +343,7 @@ function launch(M){
   return '<div class="localScore"><p>Score in any order. Diagonals never count.</p><ol>'+tiles+'</ol>'+
    '<div class="mathTotal"><strong>Total '+sum+' ★</strong></div>'+
    '<div class="mathKey"><p><b>Add first</b> Count every matching neighbor. Check printed stars only.</p>'+
-   '<p><b>Double last</b> Double this Des’s subtotal once, even with both Ref and Cruise.</p></div></div>'
+   '<p><b>Double last</b> Double this Des’s subtotal once, even with both Ref and Captain.</p></div></div>'
  }
  function scoreButton(i){
   if(!showScores()||!i&&mix)return ''
@@ -388,7 +373,7 @@ function launch(M){
   const p=state.question
   if(p?.type==='block'){
    const before=state.players[0].slots,old=before[p.options[k].slot]
-   const protectedName=before[p.slot].name
+   const protectedName=before[p.slot]?.name??(p.c===8?'your team':'your hand')
    const show=(old?transfer(old,'Discard pile','discard'):'')+transfer(M.cards[5],'Your team','team')
    open('Save '+protectedName+'?', '<div class="transferCards">'+show+'</div><p class="transferHint">Defender takes this spot. He can’t block again.</p>'+
     button({label:old?'Replace '+old.name+' and block':'Play Defender and block'},k),'act')
@@ -421,16 +406,17 @@ function launch(M){
   const p=state.question
   if(p?.type==='trim')return 'Keep six. Discards go face up and use no power.'
   if(state.closing)return 'Deck empty. Fill a spot. Only scoring powers apply.'
-  if(p?.type==='block')return who(p.attacker)+' attacks with '+M.cards[p.c].name+'. '+(state.players[0].slots.every(Boolean)?'Replace an outlined neighbor with Defender to block.':'Play Defender in an outlined spot to block.')
+  if(p?.type==='block')return p.hint+' '+(state.players[0].slots.every(Boolean)?'Replace a highlighted teammate to block.':'Place Defender in an empty spot to block.')
+  if(p?.type==='place'&&p.c===13)return p.hint
   if(p?.type==='place'&&p.c===5)return 'Only a Defender held in hand can block.'
   if(p?.type==='place'&&state.players[0].slots.every(Boolean))return 'Choose a teammate to discard and replace.'
   if(p?.type==='place')return p.extra&&p.c===3?'No more extra plays this turn.':state.played.condition
-  if(p?.type==='remix')return swapFrom==null?'Swap any two spots. At zero, this layout locks.':'Swap with '+(mix[swapFrom]?.name||'the empty spot')+'.'
+  if(p?.type==='remix')return swapFrom==null?'Swap any two spots. Finish when ready.':'Swap with '+(mix[swapFrom]?.name||'the empty spot')+'.'
   if(p?.type==='play'&&p.extra)return 'Play one more Des or skip.'
   if(p?.type==='play'&&p.options.some(o=>o.pass))return p.hint
   if(p?.type==='play'&&state.round===1)return 'Choose a card, then an empty spot.'
   if(p?.type==='play')return 'Play into an empty spot, then draw 1.'
-  if(p?.type==='target'&&p.c===12)return 'All three correct! Choose a rival Des to take into your hand.'
+  if(p?.type==='target'&&p.c===12)return 'Perfect count! Take one Des from '+whose(p.j)+' team into your hand.'
   if(p?.type==='rps')return 'Choose your throw. First to two wins a steal.'
   return p?.hint
  }
@@ -453,14 +439,18 @@ function launch(M){
   const p=state.question,o=p.options[k],placing=p.type==='place',j=o.target??0
   const before=state.players[j].slots,outgoing=before[o.slot]
   const incoming=placing?state.played:M.cards[p.gift],steal=(p.c===8||p.c===12)&&!placing
+  if(placing&&incoming.id===13&&outgoing.height){
+   open('Add a Chef?', '<div class="transferCards">'+transfer(incoming,'Your stack','team')+'</div><p>This uses your play. The '+(outgoing.height+1)+' Chefs stay in one spot and move together.</p>'+button({label:'Add to stack'},k),'act')
+   return
+  }
   const title=(incoming?'Replace ':steal?'Steal ':'Discard ')+(j?whose(j)+' ':'')+outgoing.name+'?'
   const show=transfer(outgoing,steal?'Your hand':'Discard pile',steal?'take':'discard')+
    (incoming?transfer(incoming,whose(j)+' team','team'):'')
-  const hint=placing?effectText(incoming,j,p.extra):incoming?giftText(incoming):steal?'Use its power when you play it.':'The spot stays empty.'
+  const hint=outgoing.height>1?'All '+outgoing.height+' Chefs go to '+(steal?'your hand.':'the discard pile.'):(placing?effectText(incoming,j,p.extra):incoming?giftText(incoming):steal?'Use its power when you play it.':'The spot stays empty.')
   const room=!placing&&M.blockSpots(ids(before),o.slot).length
   const confirm=placing?'Play '+incoming.name:incoming?'Give '+incoming.name:steal?'Take into hand':'Send to discard'
   open(title,'<div class="transferCards">'+show+'</div><p class="transferHint">'+esc(hint)+'</p>'+
-    (placing?'':room?'<p>A Defender from hand could block here.</p>':'<p>No room for Defender. This attack can’t be blocked.</p>')+button({label:confirm},k),'act')
+    (placing||p.c===8?'':room?'<p>A Defender from hand could block here.</p>':'<p>No room for Defender. This attack can’t be blocked.</p>')+button({label:confirm},k),'act')
   modal.classList.toggle('danger',!incoming&&!steal)
  }
  function decision(p){
@@ -472,7 +462,7 @@ function launch(M){
     const k=mixIndex()
     return '<button id="undoMix">Reset positions</button><button class="action" id="lockMix" data-action="'+k+'">Finish Remix</button>'
    }
-   if(p.type==='guess'||p.type==='rps')return specialDecision(p,who)
+   if(p.type==='guess'||p.type==='rps')return specialDecision({...p,rivals:players-1},who)
    if(['request','inspect','recover'].includes(p.type)){
     return '<div class="rolePicker">'+opts.map((o,k)=>'<button data-choice="'+k+'"><img src="'+dreamArt(o.id)+'" alt="">'+'<span>'+o.card.name+'</span><b>'+o.card.stars+' ★</b></button>').join('')+'</div>'
    }
@@ -501,7 +491,7 @@ function launch(M){
   if(key==='lineup'&&e.audit){
    const {rivals,guess,actual}=e.audit
    const hits=actual.filter((n,k)=>guess[k]===n).length
-   return '<div class="auditSlip"><b>'+who(e.i)+' · Audit '+hits+'/3</b><span>'+(hits===3?'Perfect count':'No steal')+'</span>'+
+   return '<div class="auditSlip"><b>'+who(e.i)+' · Audit '+hits+'/'+rivals.length+'</b><span>'+(hits===rivals.length?'Perfect count':'No steal')+'</span>'+
     '<div><strong>Rival</strong><strong>Guess</strong><strong>Hand</strong>'+
     rivals.map((j,k)=>'<span>'+who(j)+'</span><span>'+guess[k]+'</span><span class="'+(actual[k]===guess[k]?'right':'wrong')+'">'+actual[k]+(actual[k]===guess[k]?' ✓':' ×')+'</span>').join('')+'</div></div>'
   }
@@ -522,12 +512,14 @@ function launch(M){
   const step=!won&&!p&&(speed==='Step'||key==='lineup')?'<button id="step" aria-label="Advance one move">Next move <span aria-hidden="true">›</span></button>':''
   const tip=six&&p?.type==='trim'?'Tap a card to discard':key==='lineup'&&p?.type==='play'?'Drag or tap to play':key==='lineup'&&p?.type==='place'?'Tap to switch cards':''
   root.dataset.scoring=showScores()?'live':'end'
+  root.classList.toggle('closingRound',key==='lineup'&&!!v.closing&&!won)
   root.dataset.phase=p?.type||(won?'finished':'waiting')
   root.innerHTML=`
   <div class="mat"><div class="headline"><b>Round ${v.round}${six?'<small class="limitFlag">6 max</small>':''}</b><strong>${esc(meta.goal)}</strong>
   ${key==='lineup'&&!won?'<label class="paces scoring">Score <select id="scoring" aria-label="When to show scores"><option value="end">At end</option><option value="live" '+(live?'selected':'')+'>Live</option></select></label>':''}
   ${'<label class="paces">Pace <select id="speed">'+['Normal','Learn','Fast','Step'].map(x=>'<option '+(speed===x?'selected':'')+'>'+x+'</option>').join('')+'</select></label>'}</div>
-  <div class="rivals">${[1,2,3].map(i=>player(i)).join('')}</div>
+  ${key==='lineup'&&v.closing&&!won?'<div class="closingNote" role="status">Final turns · Fill one gap at a time. Only scoring powers apply.</div>':''}
+  <div class="rivals">${v.players.slice(1).map((_,k)=>player(k+1)).join('')}</div>
   ${key==='lineup'?`<div class="arena pitch">
    <div class="lineupHome"><div class="myrow"><h3>Your team <small>${my.slots.filter(Boolean).length}/6</small> ${scoreButton(0)}</h3><span>${mix&&live?'Score after Remix':''}</span></div>${team(0)}</div>
    <div class="pile"><div class="backcard dreamBack" aria-hidden="true"></div><span>Deck · ${g.deck.length}</span></div>
@@ -538,7 +530,7 @@ function launch(M){
   ${['deal','match','draft','boom'].includes(key)?'':'<p class="tableNote">'+txt(v.note)+'</p>'}
   <div class="myrow"><h3>You · ${esc(my.score)}</h3><span>${txt(my.detail)}</span></div>
   ${stack(my.cards,'public yours')}</div>`}
-  <div class="cue ${p||won?'yours':''}"><h2>${title}</h2>${mix?'<time role="timer" aria-label="Remix time remaining" id="mixClock" class="'+(mixSeconds()<=5?'urgent':'')+'">0:'+String(mixSeconds()).padStart(2,'0')+'</time>':''}<span>${won?(key==='lineup'?'All four teams have six Deses.':esc(meta.goal)):p?txt(key==='lineup'?cornerHint():p.hint):''}</span>
+  <div class="cue ${p||won?'yours':''}"><h2>${title}</h2><span>${won?(key==='lineup'?'Every team has six full spots.':esc(meta.goal)):p?txt(key==='lineup'?cornerHint():p.hint):''}</span>
   ${pass>=0?'<button id="passTurn" data-action="'+pass+'">Pass</button>':''}
   ${key==='lineup'&&p?.type==='place'?'<button id="changeDes">Change card</button>':''}
   ${won?'<button id="again">Play again</button>':step}</div>
@@ -558,9 +550,9 @@ function launch(M){
    })
    if(won)root.querySelector('.handarea').innerHTML=finalTable(v,who,scoreButton,total)
    const full=v.players.filter(x=>x.slots.every(Boolean)).length
-   root.querySelector('.headline strong').textContent=won?'All teams complete':v.closing?'Deck empty · Fill the gaps':full?full+' of 4 teams full':'Highest score wins'
+   root.querySelector('.headline strong').textContent=won?'All teams complete':v.closing?'Deck empty · Fill the gaps':full?full+' of '+players+' teams full':'Highest score wins'
   }
-  if($('#undoMix'))$('#undoMix').onclick=()=>{if(lockExpiredMix())return;mix=M.clone(my.slots);swapFrom=null;render()}
+  if($('#undoMix'))$('#undoMix').onclick=()=>{mix=M.clone(my.slots);swapFrom=null;render()}
   if($('#guessForm'))$('#guessForm').onsubmit=e=>{e.preventDefault();submit($('#guessForm input').valueAsNumber)}
   if($('#changeDes'))$('#changeDes').onclick=()=>{if(!cancelReveal)advance(-1)}
   if($('#deckView'))$('#deckView').onclick=()=>{
@@ -615,7 +607,7 @@ function launch(M){
  })
 
  function swapSpot(s,startOnly=false){
-  if(!mix||lockExpiredMix())return
+  if(!mix)return
   const prior=swapFrom
   if(startOnly||swapFrom==null)swapFrom=s
   else{[mix[s],mix[swapFrom]]=[mix[swapFrom],mix[s]];swapFrom=null}

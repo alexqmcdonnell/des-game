@@ -1,15 +1,15 @@
 // Each example describes the score of one card in this exact arrangement.
 // Native radio inputs support touch and arrow keys, even in the offline game.
 const example=[
- [4,1,'1 ★','Ref doubles Jockey. Pickleball is two spots away. Ref keeps his own printed star.'],
- [6,8,'(1 + 3) × 2 = 8 ★','Jockey gets 1 for each of his three neighbors. Ref and Cruise both double him, so apply the double just once.'],
- [8,3,'3 ★','Pickleball keeps his printed 3. Ref is too far away to double him. His 3 helps Hiker below.'],
- [13,3,'1 + 2 = 3 ★','Pancake earns 2 for each neighbor with 0 or 1 printed star. Ref qualifies with 1. Cruise has 2.'],
- [14,2,'2 ★','Cruise doubles Jockey above him. Cruise keeps his own 2. Two Cruises in the same column would each score 4.'],
- [15,4,'2 + 2 = 4 ★','Hiker gets 2 for each neighbor with 3 printed stars. Pickleball has 3. Cruise has 2.']
+ [4,1,'1 ★','Ref doubles both Jockey and Pickleball. Ref keeps his own printed star.'],
+ [6,8,'(1 + 3) × 2 = 8 ★','Jockey gets 1 for each of his three neighbors. The stack counts as one. Ref and Captain both double Jockey, so double just once.'],
+ [13,3,'1 + 2 = 3 ★','Two Chefs share this spot. The first scores 1 and the extra adds 2. The stack counts as one neighbor with 1 printed star.'],
+ [8,6,'3 × 2 = 6 ★','Ref is directly above Pickleball, so double Pickleball’s printed 3.'],
+ [14,2,'2 ★','Captain doubles Jockey above him. Captain keeps his own 2. Two Captains in the same column would each score 4.'],
+ [15,3,'1 + 2 = 3 ★','Hiker gets 2 for each neighbor with 0 or 1 printed star. The Chef stack above counts once. Captain has 2 stars.']
 ]
 export function scoringExample(cards,dreamArt){
- const names=example.map(([id])=>cards[id].name.replace(/ Des$/,''))
+ const names=example.map(([id])=>cards[id].name.replace(/ Des$/,'')+(id===13?' ×2':''))
  const sum=example.reduce((n,[,points])=>n+points,0)
  return `<section class="scoreLesson" aria-label="Scoring example">
   <div class="lessonHint">Choose a Des. <strong>Mint</strong> marks his neighbors.</div>

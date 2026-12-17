@@ -57,7 +57,7 @@ function front(){
  </g>
  ${wings(47,647)}${wings(453,647,-1)}
  <rect x="148" y="611" width="204" height="55" rx="27" fill="${ink}" stroke="${cream}" stroke-width="4"/>
- <text x="250" y="647" font-family="bar" font-size="23" fill="${cream}" text-anchor="middle" letter-spacing="3">CARD GAME</text>
+ <text x="250" y="647" font-family="bar" font-size="23" fill="${cream}" text-anchor="middle" letter-spacing="1.5">2–6 PLAYERS</text>
  ${flash(171,638,6,sky)}${flash(329,638,6,sky)}`)
 }
 function back(){

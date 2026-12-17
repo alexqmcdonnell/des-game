@@ -175,14 +175,14 @@ dialog.dreamWelcome::backdrop {background:#0f2635a6;backdrop-filter:blur(8px)}
 }
 `
 
-function welcome(title,cards,dreamFace,six){
+function welcome(title,cards,dreamFace,six,players){
   const face=id=>'<div class="fanCard">'+dreamFace(cards[id])+'</div>'
   const spark=cls=>'<svg class="spark '+cls+'" viewBox="0 0 32 32"><path d="M16 0Q18 14 32 16Q18 18 16 32Q14 18 0 16Q14 14 16 0"/></svg>'
   return `<style>${dreamStyle}</style>
     <div class="fan" aria-hidden="true">${face(1)}${face(14)}${face(6)}${spark('one')}${spark('two')}</div>
     <div class="dreamHead">
       <h2 id="quickStartTitle">${title}</h2>
-      <p id="dreamGoal">When all four teams have six Deses, the player with the most stars wins.</p>
+      <p id="dreamGoal">When every team fills all six spots, the player with the most stars wins.</p>
     </div>
     <div class="dreamBody">
       <div class="dreamTurn"><h3>On your turn</h3>
@@ -194,11 +194,12 @@ function welcome(title,cards,dreamFace,six){
           <p>Jockey scores ${cards[6].stars+3} here. He starts at ${cards[6].stars} and adds 1 per neighbor.</p>
         </figcaption>
       </figure>
+      ${players?'<label class="gameSize">Players <select id="gameSize" aria-label="Number of players">'+[2,3,4,5,6].map(n=>'<option value="'+n+'" '+(n===players?'selected':'')+'>'+n+' · You + '+(n-1)+' bot'+(n===2?'':'s')+'</option>').join('')+'</select></label>':''}
       <button type="button" class="qsStart" autofocus>Start playing<svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></button>
     </div>`
 }
 
-export function intro(id, done, cards, dreamFace, six=false) {
+export function intro(id, done, cards, dreamFace, six=false, players=null) {
   const [title,art,goal,...steps]=guides[id]
   const image='faces/art'+art+'.webp'
   const dlg=document.createElement('dialog')
@@ -209,7 +210,7 @@ export function intro(id, done, cards, dreamFace, six=false) {
   if(id==='lineup'){
     dlg.classList.add('dreamWelcome')
     dlg.setAttribute('aria-describedby','dreamGoal')
-    dlg.innerHTML=`<style>${style}</style>${welcome(title,cards,dreamFace,six)}`
+    dlg.innerHTML=`<style>${style}</style>${welcome(title,cards,dreamFace,six,players)}`
   }else dlg.innerHTML=`<style>${style}</style>
     <div class="qsHeading">
       ${hero}
@@ -220,7 +221,7 @@ export function intro(id, done, cards, dreamFace, six=false) {
       <ol>${steps.map(([lead,body],i)=>`<li><span>${i+1}</span><div><b>${lead}</b>${body}</div></li>`).join('')}</ol>
       <button type="button" class="qsStart" autofocus>Start playing</button>
     </div>`
-  dlg.addEventListener('close',()=>{dlg.remove();done()},{once:true})
+  dlg.addEventListener('close',()=>{const count=Number(dlg.querySelector('#gameSize')?.value);dlg.remove();done(count)},{once:true})
   dlg.querySelector('button').onclick=()=>dlg.close()
   document.body.append(dlg)
   dlg.showModal()

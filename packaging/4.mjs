@@ -30,7 +30,9 @@ export function option(){
   ${panel(6,228,-30,287,'M284-6H505V327L222 344Z')}
   ${panel(13,-12,413,300,'M-5 416L298 410 224 706H-5Z')}
   ${panel(14,213,380,318,'M308 378L505 382V706H233Z')}
-  <g transform="translate(250 355) rotate(-7)">${logo()}</g>`)
+  <g transform="translate(250 355) rotate(-7)">${logo()}</g>
+  <path d="M109 642H399L386 684H95Z" fill="${ink}" stroke="${ivory}" stroke-width="3"/>
+  <text x="247" y="672" font-family="bar" font-size="25" text-anchor="middle" fill="${ivory}">2–6 PLAYERS   •   72 CARDS</text>`)
  const ray=(angle,width,fill)=>`<path d="M${-width} -520 L0 -69 ${width} -520Z" transform="rotate(${angle})" fill="${fill}"/>`
  const rays=Array.from({length:12},(_,i)=>ray(i*15,34,blue)+ray(i*15+6,5,aqua)).join('')
  const bolt='M-258-348 -149-249 -165-316 -45-167 -113-204 -36-82 -219-246 -168-228Z'

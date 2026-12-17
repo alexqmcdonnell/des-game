@@ -1,0 +1,95 @@
+@import url('fonts/samples/body/body.css');
+/* Upright Latin subsets from Fontsource, bundled with their individual SIL licenses. */
+@font-face{font-family:'Anton';src:url('fonts/samples/title/anton.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Barlow Condensed';src:url('fonts/samples/title/barlow-condensed.woff2') format('woff2');font-weight:800;font-display:swap}
+@font-face{font-family:'Oswald';src:url('fonts/samples/title/oswald.woff2') format('woff2');font-weight:600;font-display:swap}
+@font-face{font-family:'Archivo Black';src:url('fonts/samples/title/archivo-black.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Bungee';src:url('fonts/samples/title/bungee.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Bebas Neue';src:url('fonts/samples/title/bebas-neue.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Lilita One';src:url('fonts/samples/title/lilita-one.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Space Grotesk';src:url('fonts/samples/title/space-grotesk.woff2') format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'Teko';src:url('fonts/samples/title/teko.woff2') format('woff2');font-weight:600;font-display:swap}
+@font-face{font-family:'Russo One';src:url('fonts/samples/title/russo-one.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Staatliches';src:url('fonts/samples/title/staatliches.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'League Spartan';src:url('fonts/samples/title/league-spartan.woff2') format('woff2');font-weight:800;font-display:swap}
+
+/* Compensate for each family’s cap height and the width of longer names. */
+[data-pair="01"]{
+ --display-font:'Anton',sans-serif;--display-weight:400;--rule-font:'Source Serif 4',serif;
+ --name-size:11.37cqw;--ability-size:7.63cqw;--rule-size:6.15cqw;
+ --standard:1;--wide:1;--long:0.99;--longest:0.87
+}
+[data-pair="02"]{
+ --display-font:'Barlow Condensed',sans-serif;--display-weight:800;--rule-font:'Literata',serif;
+ --name-size:13.06cqw;--ability-size:9.32cqw;--rule-size:5.95cqw;
+ --standard:1;--wide:1;--long:0.92;--longest:0.82
+}
+[data-pair="03"]{
+ --display-font:'Oswald',sans-serif;--display-weight:600;--rule-font:'Lora',serif;
+ --name-size:11.51cqw;--ability-size:8.07cqw;--rule-size:6.1cqw;
+ --standard:1;--wide:1;--long:0.97;--longest:0.87
+}
+[data-pair="04"]{
+ --display-font:'Archivo Black',sans-serif;--display-weight:400;--rule-font:'Crimson Pro',serif;
+ --name-size:10.88cqw;--ability-size:7.66cqw;--rule-size:6.9cqw;
+ --standard:0.92;--wide:0.84;--long:0.74;--longest:0.66
+}
+[data-pair="05"]{
+ --display-font:'Bungee',sans-serif;--display-weight:400;--rule-font:'Bitter',serif;
+ --name-size:10.53cqw;--ability-size:6.84cqw;--rule-size:5.9cqw;
+ --standard:0.88;--wide:0.81;--long:0.68;--longest:0.64
+}
+[data-pair="06"]{
+ --display-font:'Bebas Neue',sans-serif;--display-weight:400;--rule-font:'Newsreader',serif;
+ --name-size:13.54cqw;--ability-size:9.32cqw;--rule-size:6.9cqw;
+ --standard:1;--wide:1;--long:0.94;--longest:0.89
+}
+[data-pair="07"]{
+ --display-font:'Lilita One',sans-serif;--display-weight:400;--rule-font:'Fraunces',serif;
+ --name-size:12.45cqw;--ability-size:9.25cqw;--rule-size:6.2cqw;
+ --standard:1;--wide:0.94;--long:0.84;--longest:0.75
+}
+[data-pair="08"]{
+ --display-font:'Space Grotesk',sans-serif;--display-weight:700;--rule-font:'Spectral',serif;
+ --name-size:11.85cqw;--ability-size:8.48cqw;--rule-size:6.5cqw;
+ --standard:0.97;--wide:0.87;--long:0.77;--longest:0.69
+}
+[data-pair="09"]{
+ --display-font:'Teko',sans-serif;--display-weight:600;--rule-font:'Merriweather',serif;
+ --name-size:14.06cqw;--ability-size:10.23cqw;--rule-size:5.85cqw;
+ --standard:1;--wide:1;--long:0.9;--longest:0.8
+}
+[data-pair="10"]{
+ --display-font:'Russo One',sans-serif;--display-weight:400;--rule-font:'PT Serif',serif;
+ --name-size:11.36cqw;--ability-size:8.03cqw;--rule-size:6.15cqw;
+ --standard:0.98;--wide:0.85;--long:0.77;--longest:0.68
+}
+[data-pair="11"]{
+ --display-font:'Staatliches',sans-serif;--display-weight:400;--rule-font:'Alegreya',serif;
+ --name-size:12.69cqw;--ability-size:9.32cqw;--rule-size:6.8cqw;
+ --standard:1;--wide:1;--long:0.89;--longest:0.83
+}
+[data-pair="12"]{
+ --display-font:'League Spartan',sans-serif;--display-weight:800;--rule-font:'Vollkorn',serif;
+ --name-size:12.65cqw;--ability-size:9.09cqw;--rule-size:6.45cqw;
+ --standard:0.97;--wide:0.9;--long:0.79;--longest:0.71
+}
+
+[data-pair] .fullArt .topline :is(span,b){
+ font:var(--display-weight) var(--name-size)/1 var(--display-font);
+ letter-spacing:.07cqw;font-synthesis:none
+}
+[data-pair] .fullArt .topline span{
+ position:absolute;left:0;transform:scaleX(var(--standard))
+}
+[data-pair] .fullArt:is(.art5,.art13) .topline span{transform:scaleX(var(--wide))}
+[data-pair] .fullArt:is(.art7,.art8,.art11) .topline span{transform:scaleX(var(--long))}
+[data-pair] .fullArt.art12 .topline span{transform:scaleX(var(--longest))}
+[data-pair] .fullArt .ability b{
+ font:var(--display-weight) var(--ability-size)/1.1 var(--display-font);
+ letter-spacing:.08cqw;font-synthesis:none
+}
+[data-pair] .fullArt .ability span{
+ font:400 var(--rule-size)/1.2 var(--rule-font);
+ letter-spacing:0;font-synthesis:none
+}

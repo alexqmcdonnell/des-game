@@ -172,7 +172,9 @@ The ZIP includes the Cards folder plus these files from --dir:
   if (!args['check-only']) fs.mkdirSync(path.join(dir,'Cards'),{recursive:true})
   await render(cards,files)
   if (args['check-only'] || args['png-only']) return
-  for (const file of extras) {
+  const {options}=await import('./packaging/options.mjs')
+  const backs=options.map(({name,number})=>path.join('Backs',number+' - '+name+'.png'))
+  for (const file of [...extras,...backs]) {
     if (!fs.statSync(path.join(dir,file),{throwIfNoEntry:false})?.size)
       throw Error('Missing companion file '+path.join(dir,file)+'. Use --png-only to export individual cards.')
   }
@@ -181,7 +183,7 @@ The ZIP includes the Cards folder plus these files from --dir:
   const tmp = fs.mkdtempSync(path.join(path.dirname(output),'.card-pack-'))
   try {
     const archive = path.join(tmp,'cards.zip')
-    execFileSync('zip',['-q',archive,...extras,...files,...fs.readdirSync(path.join(dir,'Backs')).filter(n=>n.endsWith('.png')).map(n=>path.join('Backs',n))],{cwd:dir})
+    execFileSync('zip',['-q',archive,...extras,...files,...backs],{cwd:dir})
     fs.renameSync(archive,output)
     console.log(output)
   } finally {

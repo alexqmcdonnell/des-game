@@ -1,4 +1,4 @@
-import {guides} from './intro.mjs?v=20'
+import {guides} from './intro.mjs?v=21'
 
 // The card gallery is a separate disclosure so a player looking up one card
 // doesn't have to open and scroll through the whole rulebook.
@@ -29,10 +29,10 @@ export function guide(id, fullHtml, example, six=false) {
     <div class="tableGuide">
       <p class="guideGoal">${goal}</p>
       <ol>${steps.map(([lead,body],k)=>`<li><span>${k+1}</span><div><b>${lead}</b>${six?body.replace('Keep extras.','If play continues, everyone discards down to six.'):body}</div></li>`).join('')}</ol>
-      ${id==='lineup'?'<details><summary>When do powers work?</summary><b>From your hand</b><p>Play a Des onto your own team to use his play power once. A stolen card waits in your hand until you play it.</p><b>On your team</b><p>Scoring follows the layout. A gifted Costco keeps his printed star and draws nothing.</p><b>When attacked</b><p>Play Defender from hand beside the target. Fill an empty spot, or replace a neighbor if your team is full. Defender stays and cannot block again.</p></details>':''}
+      ${id==='lineup'?'<details><summary>When do powers work?</summary><b>From your hand</b><p>Play a Des onto your own team to use his play power once. A stolen card waits in your hand until you play it.</p><b>On your team</b><p>Scoring follows the layout. A gifted Costco keeps his printed star and draws nothing.</p><b>When attacked</b><p>When your hand or team is attacked, play Defender in an empty spot. On a full team, replace any Des except the target. Defender stays and cannot block again.</p></details>':''}
       ${id==='lineup'?`<details><summary>How do I score my team?</summary>
-      <p>Score one Des at a time in any order. Start with his printed stars. Add his bonus for each matching neighbor. Check printed stars only. Diagonals don’t count.</p>
-      <p>Double that subtotal once if Ref or Cruise applies. Then move on to the next Des. Add the six scores at the end. Switch to Live during a game to see the running totals.</p>
+      <p>Score one Des at a time in any order. Start with his printed stars. Add his neighbour or stack bonus. Check printed stars only. Diagonals don’t count.</p>
+      <p>Double that subtotal once if Ref or Captain applies. Then move on to the next Des. Add the six scores at the end. Switch to Live during a game to see the running totals.</p>
       ${example}</details>`:''}
       <details><summary>Full rules</summary>${rules}</details>
       ${gallery}

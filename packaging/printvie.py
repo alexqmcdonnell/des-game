@@ -3,7 +3,7 @@ Transcribed against the vendor's 19 x 13 inch flattened sheet at 150 ppi.
 Only the separate proof shows the cutting, scoring and bleed guides.
 """
 from pathlib import Path
-import io, math, fitz
+import argparse, io, math, fitz
 from reportlab.pdfgen.canvas import Canvas
 from reportlab.pdfgen.pathobject import PDFPathObject
 from reportlab.lib.colors import HexColor
@@ -12,7 +12,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT.parent/'output/pdf'
-OUT.mkdir(exist_ok=True,parents=True)
+CARDS=ROOT.parent/'Cards'
 for label,file in [('Title','anton.ttf'),('Copy','BarlowCondensed-SemiBold.ttf'),('Bold','barlow.ttf')]:
     fm.registerFont(TTFont(label,str(ROOT/file)))
 N='#071C32'; INK='#06152A'; M='#72E5D9'; R='#FF6757'; W='#FFF7DF'; B='#104A60'
@@ -75,7 +75,7 @@ folds=[(147,273,147,806),(534,273,534,808),(691,270,691,806),(1078,270,1078,806)
        (148,808,534,808),(151,963,530,963),(543,806,689,806),(1080,806,1226,806),
        (691,341,1078,341)]
 
-def artwork():
+def artwork(cards):
     start()
     # Fill the entire glue panel and extend slightly past the red perimeter.
     fill(N);pen(N,4);c.drawPath(bleed,stroke=1,fill=1)
@@ -104,11 +104,11 @@ def artwork():
     word('SIX SPOTS.',0,384,49,M,tracking=.4)
     word('ONE DREAM TEAM.',0,435,44,W,maxw=346)
     for x in [-129,129]:star(x,363,13,R)
-    for label,angle in [('Pancake',-13),('Ref',13),('Defender',0)]:
+    for label,angle in [('Chef',-13),('Ref',13),('Defender',0)]:
         c.saveState();c.translate(0,725);c.rotate(angle*1.85)
         w=108
         fill(INK);c.roundRect(-w/2-3,-275,w+6,w*1.4+6,8,stroke=0,fill=1)
-        image(ROOT.parent/'Cards'/(label+' Des.png'),-w/2,-272,w,w*1.4)
+        image(cards/(label+' Des.png'),-w/2,-272,w,w*1.4)
         c.restoreState()
     word('Build two rows of three Deses.',0,670,24,W,'Copy',maxw=348)
     word('Double a teammate’s stars, steal',0,699,24,W,'Copy',maxw=348)
@@ -121,7 +121,7 @@ def artwork():
     image(ROOT/'artwork/tall/cover.png',691,270,387,541.8)
     rect(687,755,395,61,N)
     line(692,755,1077,755,M,4)
-    word('4 PLAYERS',797,789,25,W,'Bold',tracking=1.2)
+    word('2–6 PLAYERS',797,789,24,W,'Bold',tracking=1.1,maxw=154)
     star(884,782,11,R)
     word('72 CARDS',966,789,25,W,'Bold',tracking=1.2)
     for x in [792,977]: star(x,313,19,INK);star(x,313,13,W)
@@ -146,8 +146,9 @@ def proof():
     word('Do not print this proof. Use the artwork PDF at actual size.',645,1201,32,N,'Copy')
     return finish()
 
-def export():
-    art=artwork()
+def export(cards=CARDS, output=OUT):
+    output.mkdir(exist_ok=True,parents=True)
+    art=artwork(cards)
     guides=proof()
     for show,suffix in [(False,''),(True,'-Proof')]:
         doc=fitz.open()
@@ -159,6 +160,10 @@ def export():
             page.show_pdf_page(page.rect,guides,0,oc=layer)
         title='Des Dream Team | PrintVie 72'+(' | Proof only' if show else '')
         doc.set_metadata({'title':title,'subject':'19 x 13 inch sheet, unscaled 26.5 mm tuck template'})
-        doc.save(OUT/('Des-Dream-Team-PrintVie'+suffix+'.pdf'),garbage=4,deflate=True)
+        doc.save(output/('Des-Dream-Team-PrintVie'+suffix+'.pdf'),garbage=4,deflate=True)
 if __name__=='__main__':
-    export()
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--cards', type=Path, default=CARDS)
+    parser.add_argument('--output', type=Path, default=OUT, help='Directory for artwork and proof')
+    args=parser.parse_args()
+    export(args.cards, args.output)

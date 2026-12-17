@@ -2,7 +2,45 @@
 
 [Play this edition](https://alexqmcdonnell.github.io/des-game/?game=lineup) · [Rules](lineup.md) · [Earlier editions](design/lineup/previous-playtests.md)
 
-## v20 · 72 cards
+## v21 · 2–6 players, 72 cards
+
+**Four players looks like the best starting point for a physical test.** At that size the bots averaged 29 turns, built a Chef stack in 89% of games and never needed the deck exhaustion rule. The four strategies earned 23–28% of wins each. Two-player games favored the starter. Six-player games often needed the short closing phase.
+
+### Mixed strategies
+
+Each column covers **576 games** with unlimited hands, rotating starts and a mix of Balanced, Rush, Attack and Engine bots. Ties split win credit. A turn includes any extra Disney play. Run `node lineup-size.mjs 576 2,4,6 unlimited mixed`.
+
+| Measure | 2 players | 4 players | 6 players |
+| --- | ---: | ---: | ---: |
+| Mean turns | 12.99 | 29.25 | 44.11 |
+| Turns by which 95% finished | 18 | 38 | 49 |
+| Mean winning stars | 17.71 | 18.72 | 18.26 |
+| Games with a stack of 2+ Chefs | 56.25% | 89.06% | 95.66% |
+| Defender blocks per game, including hand attacks | 1.00 | 2.38 | 3.28 |
+| Perfect Audits | 207 / 303 | 255 / 828 | 207 / 1,406 |
+| Teammates stolen through Audit after blocks | 118 | 446 | 623 |
+| Games needing the closing phase | 0 | 0 | 330 |
+| Tied finishes | 10.07% | 16.84% | 22.57% |
+
+- **Two players.** In a larger check with identical bots, the starter earned 56.64% of wins across 3,456 games. Alternate starts across rematches. Run `node lineup-size.mjs 3456 2 unlimited balanced`.
+- **Four players.** Balanced earned 27.66%, Rush 24.10%, Attack 24.88% and Engine 23.35%. The spread is small enough to keep testing all four. At two players Rush earned 39.58%, so check whether people also struggle with that approach.
+- **Six players.** The deck ran out in 363 games. Of those, 33 already had full teams and 330 needed an average of 1.9 more turns. Keep the simple finish and teach it up front. Fill gaps clockwise, one card at a time, with scoring only.
+
+### Audit and hand size
+
+A separate check used 192 Balanced games per size. Guessing three for every rival worked 31.37%, 1.08% and 0.21% of the time at two, four and six seats. The bots’ limited memory succeeded 81.37%, 31.41% and 16.53%. **Recording every public hand change solved every Audit.** Test whether players naturally track counts and how a five-target steal feels at six seats. The bots cannot tell us how enjoyable that swing is.
+
+In 192 paired deals per size, uncapped hands exceeded six cards at a regular turn start in 34, 94 and 87 games respectively. A strict cap required discards in 40, 105 and 112 games. It changed mean duration by less than a quarter turn at every size. Keep the limit optional while testing whether fewer choices justify the cleanup.
+
+Run `node lineup-audit.mjs 192 4` and `node lineup-limit.mjs 192 4`. Change the last number to 2 or 6 for the other sizes. These checks reuse seeds and should not be added to the main sample as independent games.
+
+### Verification
+
+`node --test lineup-scenarios.mjs` checks opening hands, score order, attack timing, stack handling and closing. `node lineup-test.mjs 192 balanced,balanced,balanced,balanced` runs the tournament with only public data and the acting player’s hand available to the bot. Use one style per player. In 192 games each at two, four and six seats, removing bonuses from the same final teams changed at least one winner in 51%, 81% and 86% of games, including changes to ties. The comparison keeps the moves fixed. It does not predict play under different scoring rules.
+
+## Historical · v20 with 72 cards
+
+Commands below refer to the versions tested at the time.
 
 **The smaller deck kept the pace steady.** Four Balanced bots averaged 29.34 turns against 29.36 with 80 cards. The median stayed at 29 turns and the 95th percentile at 37. Just one of 2,880 games required the deck exhaustion rule.
 

@@ -60,7 +60,7 @@ function front(){
  <path d="M25 597H475" stroke="${red}" stroke-width="11"/>
  </g>
  <g transform="translate(250 629) skewY(-6.5)" fill="${paper}" font-family="bar" font-size="22" text-anchor="middle" letter-spacing="1.7">
- <text x="-143" y="8">4 PLAYERS</text>${star(-71,0,8,red)}
+ <text x="-143" y="8" textLength="114" lengthAdjust="spacingAndGlyphs">2–6 PLAYERS</text>${star(-71,0,8,red)}
  <text y="8">16 DESES</text>${star(71,0,8,red)}<text x="143" y="8">72 CARDS</text>
  </g>`)
 }

@@ -62,7 +62,7 @@ function front(){
   lines('M54 455H446 M54 461H446',1.3)+
   type('Des',250,353,47,90,true)+type('Dream',250,438,88,372,true)+type('Team',250,548,111,366,true)+
   star(250,590,24)+diamond(222,590,5)+diamond(278,590,5)+
-  type('72 CARDS',171,648,17,95)+diamond(250,642,5)+type('4 PLAYERS',329,648,17,107)
+  type('72 CARDS',171,648,17,95)+diamond(250,642,5)+type('2–6 PLAYERS',329,648,17,107)
 }
 function back(){
  const shoulders=mirror(lines('M72 255V174L152 94H184 M62 248V168L146 84H181 M89 262V182L162 109 M41 199V265L126 350 M51 247L154 350 M71 242L179 350',1.8)+
