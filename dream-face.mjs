@@ -3,7 +3,7 @@ import {icon} from './icons.mjs?v=18'
 import {baseId} from './lineup-cards.mjs?v=23'
 export function dreamArt(id){
  const path='dream/'+baseId(id)+'.webp'
- return window.artURL?.(path)??path+'?v=23'
+ return window.artURL?.(path)??path+(baseId(id)===8?'?v=23.2':'?v=23')
 }
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 export function dreamFace(c,points=c.stars){

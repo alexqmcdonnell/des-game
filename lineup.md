@@ -1,5 +1,9 @@
 # Des of All Trades
 
+Des is a man of many talents. But what is the most optimal combination of his skills?
+
+DJ, diagnose, and defend your way to Des domination. Minutes to learn, a lifetime to optimize.
+
 [Play v23 · Unlimited hand](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=23) · [Six-card hand trial](https://alexqmcdonnell.github.io/des-game/?game=lineup&limit=6&ui=23) · 2–6 players · [Live card gallery](https://alexqmcdonnell.github.io/des-game/cards.html) · [Print cards](design/lineup/cards.pdf) · [Scorepad](design/lineup/scorepad.pdf) · [Matchup guide](LINEUP-MATRIX.md)
 
 **Des of All Trades** is the working title. [Compare the cover illustrations and 16 alternate names](https://alexqmcdonnell.github.io/des-game/packaging.html?ui=23).

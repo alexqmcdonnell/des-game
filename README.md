@@ -6,6 +6,10 @@ Eight card games share the same cast of Deses. Des of All Trades seats 2–6 pla
 
 ## Des of All Trades · v23
 
+Des is a man of many talents. But what is the most optimal combination of his skills?
+
+DJ, diagnose, and defend your way to Des domination. Minutes to learn, a lifetime to optimize.
+
 [Play with unlimited hands](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=23) · [Try a six-card hand limit](https://alexqmcdonnell.github.io/des-game/?game=lineup&limit=6&ui=23) · [Browse all 16 Deses](https://alexqmcdonnell.github.io/des-game/cards.html) · [Compare type specimens](https://alexqmcdonnell.github.io/des-game/type.html) · [Compare boxes and backs](https://alexqmcdonnell.github.io/des-game/packaging.html?ui=23) · [Read the family rules](lineup.md) · [Print the deck](design/lineup/cards.pdf) · [Print the scorepad](design/lineup/scorepad.pdf)
 
 Choose [2](https://alexqmcdonnell.github.io/des-game/?game=lineup&players=2&ui=23), [4](https://alexqmcdonnell.github.io/des-game/?game=lineup&players=4&ui=23) or [6](https://alexqmcdonnell.github.io/des-game/?game=lineup&players=6&ui=23) players on the welcome screen. Three and five also work. Rematches rotate the starting player. See [how the number of Chefs affects stacks](CHEF-TEST.md) and [v23 balance at different table sizes](LINEUP-BALANCE.md).

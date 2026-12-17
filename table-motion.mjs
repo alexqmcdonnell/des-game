@@ -1,6 +1,37 @@
+const isDraw=e=>Number.isInteger(e.delta)&&e.delta>0&&e.msg.startsWith('drew ')
+
+// A single move can draw for more than one player, or draw twice for one.
+export function drawGroups(events){
+ const totals=new Map()
+ for(const e of events)if(isDraw(e))totals.set(e.i,(totals.get(e.i)||0)+e.delta)
+ return Array.from(totals,([i,count])=>({i,count}))
+}
+
+function showDrawCount(deck,text,pace,delay=0){
+ if(!deck||!text)return
+ const badge=document.createElement('div')
+ badge.className='drawCount'
+ badge.setAttribute('role','status')
+ badge.textContent=text
+ deck.parentElement.querySelector('.drawCount')?.remove()
+ deck.parentElement.append(badge)
+ const duration=pace==='Fast'?850:pace==='Learn'?2100:1600
+ if(reduced()){
+  setTimeout(()=>badge.remove(),duration)
+  return
+ }
+ const pop=badge.animate([
+  {opacity:0,transform:'translateY(6px) scale(.94)'},
+  {opacity:1,transform:'none',offset:.1},
+  {opacity:1,transform:'none',offset:.83},
+  {opacity:0,transform:'translateY(-4px)'}
+ ],{duration,delay,fill:'both',easing:'ease-out'})
+ pop.onfinish=pop.oncancel=()=>badge.remove()
+}
+
 // All motion is attached to this render. A new decision can replace it at
 // any time, without waiting for a transition or changing the game state.
-export function animateTable(root,oldState,v,events,sound,live=true){
+export function animateTable(root,oldState,v,events,sound,live,who){
  if(!oldState||!events.length||document.hidden)return
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
  const speed=v.pace==='Fast'?.32:1
@@ -41,9 +72,9 @@ export function animateTable(root,oldState,v,events,sound,live=true){
  const draws=[]
  let end=v.hand.length
  for(let k=events.length-1;k>=0;k--){
-  const {i,msg,delta}=events[k]
+  const {i,delta}=events[k]
   if(!(delta>0))continue
-  if(msg.startsWith('drew ')){
+  if(isDraw(events[k])){
    for(let j=1;j<=delta;j++)draws.unshift({i,index:i===0?end-j:null})
   }
   if(i===0)end-=delta
@@ -51,6 +82,8 @@ export function animateTable(root,oldState,v,events,sound,live=true){
  if(!draws.length)return
  const start=gain?135:0
  cue('draw',start)
+ const label=drawGroups(events).map(({i,count})=>who(i)+' drew '+count).join('\n')
+ showDrawCount(deck,label,v.pace,delay+start*speed)
  if(reduce||!deck)return
  const origin=deck.getBoundingClientRect()
  draws.forEach(({i,index},k)=>{
@@ -153,14 +186,16 @@ export function fanHand(root,v,origins){
 
 export function dealOpening(root,sound,pace){
  sound?.play('shuffle')
- if(reduced())return
  const deck=root.querySelector('.shared .backcard')
  if(!deck)return
  const from=deck.getBoundingClientRect(),speed=pace==='Fast'?.45:1
  const cards=[...root.querySelectorAll('.hand [data-hand]')]
- for(let round=0;round<3;round++){
+ if(cards.length)showDrawCount(deck,cards.length+' each',pace)
+ if(reduced())return
+ for(let round=0;round<cards.length;round++){
   for(let j=1;j<Number(root.dataset.players);j++){
-   const to=root.querySelector('.p'+j+' .hiddenCards')
+   let to=root.querySelector('.p'+j+' .hiddenCards')
+   if(!to?.offsetWidth)to=root.querySelector('.p'+j+' .profile')
    if(to?.offsetWidth)deal(root,deck,from,to.getBoundingClientRect(),false,(round*140+j*30)*speed,270*speed)
   }
   const card=cards[round]

@@ -4,15 +4,18 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Des of All Trades · Box studio</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="packaging/studio.css?v=23">
+<link rel="stylesheet" href="packaging/studio.css?v=23.2">
 </head>
 <body>
-<header><a class="brand" href="?game=lineup&amp;ui=23">Des of All Trades</a><nav><a href="cards.html?ui=23">Cards</a><a href="packaging-archive.html">Archive</a><a class="primary" href="?game=lineup&amp;ui=23">Play game</a></nav></header>
+<header><a class="brand" href="./?game=lineup&amp;ui=23.2">Des of All Trades</a><nav><a href="cards.html?ui=23.2">Cards</a><a href="packaging-archive.html">Archive</a><a class="primary" href="./?game=lineup&amp;ui=23.2">Play game</a></nav></header>
 <main>
 <div class="stage">
  <div class="show">
   <button class="wrap" aria-label="Enlarge box front"><span class="spine"></span><span class="front"></span></button>
   <button class="reverse" aria-label="Enlarge card back"></button>
+ </div>
+ <div class="box-side" role="group" aria-label="Box view" hidden>
+  <button id="show-front">Front</button><button id="show-rear">Back</button>
  </div>
  <div class="step"><button id="prev" aria-label="Previous cover">←</button><h1 aria-live="polite"></h1><button id="next" aria-label="Next cover">→</button></div>
 </div>
@@ -21,9 +24,9 @@
  <select id="title"></select>
  <h2>Box art</h2><div class="covers" role="group" aria-label="Box art"></div>
  <h2>Card back</h2><div class="backs" role="group" aria-label="Card back"></div>
- <footer><button id="link">Copy link</button><a href="design/lineup/printvie-proof.pdf?v=23.1" id="proof">Premiere print proof ↗</a></footer>
+ <footer><button id="link">Copy link</button><a href="design/lineup/printvie-proof.pdf?v=23.2" id="proof">Premiere print proof ↗</a></footer>
 </aside>
 </main>
 <dialog aria-label="Enlarged artwork"><button aria-label="Close artwork" id="close">×</button><div id="large"></div></dialog>
-<script type="module" src="packaging/studio.mjs?v=23"></script>
+<script type="module" src="packaging/studio.mjs?v=23.2"></script>
 </body></html>

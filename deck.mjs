@@ -1,10 +1,17 @@
 import {cardSounds} from './sound.mjs?v=23'
 let context,sounds
 import {cards} from './lineup-cards.mjs?v=23'
-import {dreamFace} from './dream-face.mjs?v=23'
+import {dreamFace} from './dream-face.mjs?v=23.2'
 const byId=id=>document.getElementById(id)
 const deck=byId('deck'),reader=byId('reader')
 let current=0
+const slug=c=>c.name.slice(0,-4).toLowerCase()
+function linkCard(card){
+ const url=new URL(location.href)
+ if(card)url.searchParams.set('card',slug(card))
+ else url.searchParams.delete('card')
+ if(url.href!==location.href)history.replaceState(null,'',url)
+}
 function show(i){
  sounds?.stop()
  current=(i+cards.length)%cards.length
@@ -13,6 +20,7 @@ function show(i){
  byId('copies').textContent=c.count+(c.count===1?' copy':' copies')+' in the deck'
  reader.setAttribute('aria-label',c.name+' · '+c.condition)
  if(!reader.open)reader.showModal()
+ linkCard(c)
 }
 for(const c of cards){
  const b=document.createElement('button')
@@ -47,4 +55,7 @@ byId('listen').onclick=()=>{
  context.resume()
  sounds.play(current)
 }
-reader.onclose=()=>sounds?.stop()
+reader.onclose=()=>{sounds?.stop();linkCard(null)}
+const requested=new URLSearchParams(location.search).get('card')
+const selected=cards.find(c=>slug(c)===requested)
+if(selected)show(selected.id)

@@ -20,5 +20,6 @@ export function front(slug,index=0){
 }
 export function spine(slug,index=0){
  const i=editions.indexOf(slug)
+ if(slug==='premiere')return '<svg viewBox="0 0 92 700"><rect width="92" height="700" fill="'+inks[i]+'"/><g transform="translate(46 350) rotate(-90)">'+text(names[index].join(' '),0,17,52,604,'#fff7e1','Bungee')+'</g></svg>'
  return '<svg viewBox="0 0 92 700"><rect width="92" height="700" fill="'+inks[i]+'"/><g transform="translate(46 350) rotate(-90)">'+text(names[index].join(' '),0,17,52,491,'#fff7e1','Bungee')+text('★',-297,17,49,47,colors[i],'sans-serif')+text('★',297,17,49,47,colors[i],'sans-serif')+'</g></svg>'
 }

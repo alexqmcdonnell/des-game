@@ -3,16 +3,19 @@ import {specialDecision} from './decisions.mjs?v=23'
 import {feedLine} from './feed.mjs?v=23'
 import {installReading} from './longpress.mjs?v=23'
 import {finalTable} from './final.mjs?v=23'
-import {animateTable,dealOpening,fanHand,slideSwap,handPositions} from './table-motion.mjs?v=23'
+import {drawGroups,animateTable,dealOpening,fanHand,slideSwap,handPositions} from './table-motion.mjs?v=23.2'
 import {installDrag} from './drag.mjs?v=23'
-import {dreamFace,dreamArt} from './dream-face.mjs?v=23'
+import {dreamFace,dreamArt} from './dream-face.mjs?v=23.2'
 import {audioControls} from './sound.mjs?v=23'
 import {updateTurn} from './turn.mjs?v=23'
 import {guide} from './guide.mjs?v=23'
 import {intro} from './intro.mjs?v=23'
 import {reveal} from './reveal.mjs?v=23'
 const catalog={
- lineup:['Des of All Trades','Party House · UFO 50',10,'Build a six-card team. Double your stars and sabotage rival lineups.','#17385d'],
+ lineup:['Des of All Trades','Party House · UFO 50',10,[
+  'Des is a man of many talents. But what is the most optimal combination of his skills?',
+  'DJ, diagnose, and defend your way to Des domination. Minutes to learn, a lifetime to optimize.'
+ ],'#17385d'],
  deal:['Des Club Deal','Monopoly Deal',12,'Complete three clubs. Collect rent, trade teammates and block a takeover.','#13815f'],
  match:['Des Double Trouble','UNO',8,'Race to empty your hand on two piles. Reverse the play or pass the pressure.','#c23b2b'],
  flip:['Des Double Dare','Flip 7',6,'Keep flipping or bank the points? A repeat could cost you the whole heat.','#155bb7'],
@@ -26,7 +29,7 @@ const url=id=>'faces/art'+id+'.webp'
 if(!Object.hasOwn(catalog,key)){
  root.className='shelf'
  root.innerHTML=`<div class="intro"><h2>Pick your game</h2><p>Play against computer rivals. Everyone starts with three cards.</p></div>
- <div class="games">${Object.entries(catalog).map(([id,[title,ref,art,hook,color]])=>`<a class="cover" href="?game=${id}" style="--accent:${color}">${id==='lineup'?'<img src="'+(window.artURL?.('packaging/posters/premiere.webp')??'packaging/posters/premiere.webp')+'" alt="">':'<img src="'+url(art)+'" alt="">'}<div><small>Inspired by ${ref}</small><h3>${title}</h3><p>${hook}</p></div><b>Play</b></a>`).join('')}
+ <div class="games">${Object.entries(catalog).map(([id,[title,ref,art,hook,color]])=>`<a class="cover" href="?game=${id}" style="--accent:${color}">${id==='lineup'?'<img src="'+(window.artURL?.('packaging/posters/premiere.webp')??'packaging/posters/premiere.webp')+'" alt="">':'<img src="'+url(art)+'" alt="">'}<div><small>Inspired by ${ref}</small><h3>${title}</h3><p>${[hook].flat().join('</p><p>')}</p></div><b>Play</b></a>`).join('')}
  <a class="cover" href="sevens.html"><img src="${url(4)}" alt=""><div><small>Des original</small><h3>Three Sevens</h3><p>Use powers and shared tricks to make three different trios worth seven.</p></div><b>Play</b></a></div>`
 }else{
  const mod=await import('./'+key+'.mjs?v=23')
@@ -161,7 +164,7 @@ function launch(M){
    const origins=key==='lineup'&&old?handPositions(root,old.hand):null
    state=v;sent=false;render()
    if(origins&&events.length)fanHand(root,v,origins)
-   if(key==='lineup'&&!showingIntro)animateTable(root,old,v,events,sound,live)
+   if(key==='lineup'&&!showingIntro)animateTable(root,old,v,events,sound,live,who)
    if(!wait)announce()
   }
   if(modal.open&&modal.dataset.kind==='act')modal.close()
@@ -194,6 +197,7 @@ function launch(M){
   const simultaneous=group.length===4
   const event=simultaneous?group[0]:plays.find(e=>/^(crashed|blocked a crash)/.test(e.msg))||plays[0]
   const {i,card:c,msg}=event
+  const drawn=key==='lineup'?drawGroups(events).find(g=>g.i===i)?.count??0:0
   const discarded=msg.startsWith('discarded ')
   const danger=discarded||/^(removed|stole|replaced) /.test(msg)||/^(crashed|repeated|missed)/.test(msg)
   const backs=key==='lineup'&&$('.p'+i+' .hiddenCards')
@@ -236,9 +240,9 @@ function launch(M){
     if(played.height>1)content='<div class="zoom">'+cardHTML(played)+'</div>'
     const old=state.players[i],now=v.players[i]
     const detail=changes(old.slots,now.slots)
-    const drawn=events.filter(e=>e.i===i&&e.msg.startsWith('drew ')).reduce((n,e)=>n+e.delta,0)
     title=live?whose(i)+' team · '+old.score+' → '+now.score:whose(i)+' team · '+c.name
     result=live?[detail,drawn?'Draw '+drawn:''].filter(Boolean).join(' · ')||txt(msg):effectText(c,i,state.question?.extra)
+    if(!live&&drawn>1)result=who(i)+' drew '+drawn+' cards.'+(c.id===2&&drawn===4?' 3 from Costco + 1 for the turn.':'')
    }else if(msg.startsWith('asked for ')){
     title='Gluten-free Menu → '+whose(i)+' hand'
     result=txt(who(i)+' '+msg)
@@ -257,7 +261,6 @@ function launch(M){
      }
      if(discarded||msg.startsWith('removed '))return $('.middleCards')
      if(/^(stole|recovered|asked for) /.test(msg)){
-      const drawn=events.filter(e=>e.i===i&&e.msg.startsWith('drew ')).reduce((n,e)=>n+e.delta,0)
       return i?$(seat):$('.hand [data-hand="'+(v.hand.length-drawn-1)+'"]')||$('.myrow')
      }
     }

@@ -56,3 +56,25 @@
  22%,62% {opacity:1;transform:translate(-50%,-3px)}
  to {opacity:0;transform:translate(-50%,-12px)}
 }
+
+.lineup .shared .pile:first-child{position:relative}
+.lineup .shared .drawCount{
+ position:absolute;
+ left:50%;
+ bottom:calc(100% - 17px);
+ translate:-50% 0;
+ z-index:21;
+ background:#102139;
+ color:#fff;
+ border:1.5px solid #aadfff;
+ border-radius:9px;
+ box-shadow:0 3px 10px #0c234045;
+ padding:5px 9px;
+ font:650 13px/1.35 system-ui,sans-serif;
+ text-align:center;
+ white-space:pre;
+ pointer-events:none;
+}
+@media(max-width:680px){
+ .lineup .shared .drawCount{bottom:calc(100% - 4px);font-size:12px}
+}

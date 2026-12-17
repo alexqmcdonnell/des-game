@@ -39,8 +39,11 @@ def fit(text, font, width, size):
 EDITIONS = {
     'premiere': (
         '#06152c', '#71edff', '#ff4145', '#fff6de',
-        ('Ref', 'Jockey', 'Chef'),
-        ('CAST YOUR TEAM', 'Put Jockey next to Ref to double', 'his score. Stack Chefs for a bonus.')),
+        (3, 12, 11, 7),
+        ('Des is a man of many talents.',
+         'But what is the most optimal combination of his skills?',
+         'DJ, diagnose, and defend your way to Des domination.',
+         'Minutes to learn, a lifetime to optimize.')),
     'heist': (
         '#111928', '#fff1cf', '#f23927', '#fff1cf',
         ('Contractor', 'Defender', 'Bartender'),
@@ -145,27 +148,110 @@ def marquee(edition, x, y, rotation, width):
     c.restoreState()
 
 
+# The six leads are already on the cover. The two spines and the rear
+# reveal the other ten illustrations through clipped comic panels.
+# Face centres and frame widths are expressed on a 240 × 336 art grid.
+PORTRAITS = {
+    2: (52, 85, 284), 3: (162, 104, 231), 5: (74, 117, 222),
+    7: (162, 121, 204), 8: (78, 100, 380), 9: (156, 116, 195),
+    11: (144, 105, 216), 12: (139, 126, 184), 14: (90, 120, 196),
+    15: (120, 113, 218),
+}
+
+
+def portrait(role, corners, cx, cy):
+    x, y, w = PORTRAITS[role]
+    c = die.c
+    c.saveState()
+    panel = c.beginPath()
+    panel.moveTo(*corners[0])
+    for point in corners[1:]:
+        panel.lineTo(*point)
+    panel.close()
+    c.clipPath(panel, stroke=0)
+    die.image(die.ROOT / 'artwork/tall' / f'{role}.png',
+              cx-x*w/240, cy-y*w/240, w, w*1.4)
+    c.restoreState()
+
+
+def premiere_spine(left, right, roles, facing):
+    ink, title, _, paper, *_ = EDITIONS['premiere']
+    c = die.c
+    a, b = (left, right-48) if facing == 90 else (left+48, right)
+    cx = (a+b)/2
+    for k, role in enumerate(roles):
+        y = 273+k*178
+        top, bottom = (0 if k==0 else 12), (0 if k==2 else 12)
+        portrait(role, [(a,y+top), (b,y-top), (b,y+178-bottom), (a,y+178+bottom)],
+                 cx, y+84)
+    for y in (451,629):
+        die.line(a+1, y+12, b-1, y-12, ink, 6)
+    c.saveState()
+    c.translate(right-24 if facing==90 else left+24, 540)
+    c.rotate(facing)
+    size = fit('DES OF ALL TRADES', 'Bungee', 472, 40)
+    die.word('DES OF ALL TRADES', 0, size*.36, size, paper, 'Bungee', maxw=473)
+    c.restoreState()
+
+
+def premiere_panels():
+    # No ornament on hidden flaps. Keep the title legible from either end.
+    _, title, _, paper, *_ = EDITIONS['premiere']
+    for x,y in ((884.5,193),(340.5,885)):
+        die.word('DES OF', x, y-10, 43, paper, 'Bungee', maxw=328)
+        die.word('ALL TRADES', x, y+36, 45, title, 'Bungee', maxw=328)
+    premiere_spine(534, 691, (14,9,15), 90)
+    premiere_spine(1078, 1232, (5,2,8), -90)
+
+
 def rear(edition, cards):
-    _, title, accent, paper, roles, (heading, line1, line2) = EDITIONS[edition]
+    _, title, accent, paper, roles, copy = EDITIONS[edition]
     c = die.c
     c.saveState()
     c.translate(340.5, 0)
-    die.word(heading, 0, 389, fit(heading, 'Bungee', 337, 36), title, 'Bungee', maxw=338)
-    die.line(-162, 410, 162, 410, accent, 3)
-    for i, role in enumerate(roles):
-        x = (i-1)*115
-        die.fill(title)
-        c.roundRect(x-55, 431, 110, 152, 7, stroke=0, fill=1)
-        die.image(cards / (role+' Des.png'), x-53, 433, 106, 148.4)
-    lines = ('Build two rows of three Deses.', line1, line2)
-    body_size = min(fit(line, 'Bitter', 345, 21) for line in lines)
-    for j, line in enumerate(lines):
-        die.word(line, 0, 622+28*j, body_size, paper, 'Bitter', maxw=346)
-    goal = 'HIGHEST SCORE WINS'
-    die.word(goal, 0, 725, fit(goal, 'Bungee', 334, 30), title, 'Bungee', maxw=335)
+    if edition == 'premiere':
+        lead, question, pitch, tagline = copy
+        die.word(lead, 0, 350, fit(lead, 'BitterBold', 339, 25), title, 'BitterBold', maxw=340)
+        # Keep the question and both halves of the closing pitch together.
+        def pair(sentence, split, y, font='Bitter', color=paper, size=21):
+            pivot = sentence.index(split)
+            lines = (sentence[:pivot].rstrip(), sentence[pivot:])
+            for j, text in enumerate(lines):
+                die.word(text, 0, y+29*j, size, color, font, maxw=341)
+        pair(question, 'combination', 379)
+    else:
+        heading, line1, line2 = copy
+        die.word(heading, 0, 389, fit(heading, 'Bungee', 337, 36), title, 'Bungee', maxw=338)
+        die.line(-162, 410, 162, 410, accent, 3)
+        for i, role in enumerate(roles):
+            x = (i-1)*115
+            die.fill(title)
+            c.roundRect(x-55, 431, 110, 152, 7, stroke=0, fill=1)
+            die.image(cards / (role+' Des.png'), x-53, 433, 106, 148.4)
+    if edition == 'premiere':
+        for i, role in enumerate(roles):
+            x = -193.5+i*96.75
+            a, b = (0 if i==0 else 10), (0 if i==3 else 10)
+            portrait(role, [(x+a,428), (x+96.75+b,428),
+                            (x+96.75-b,580), (x-a,580)], x+48.375, 500)
+        for i in range(1,4):
+            x = -193.5+i*96.75
+            die.line(x+10, 428, x-10, 580, EDITIONS[edition][0], 5)
+        pair(pitch, 'your way', 622)
+        pair(tagline, 'a lifetime', 693, 'BitterBold', title, 24)
+    else:
+        lines = ('Build two rows of three Deses.', line1, line2)
+        body_size = min(fit(line, 'Bitter', 345, 21) for line in lines)
+        for j, line in enumerate(lines):
+            die.word(line, 0, 622+28*j, body_size, paper, 'Bitter', maxw=346)
+        goal = 'HIGHEST SCORE WINS'
+        die.word(goal, 0, 725, fit(goal, 'Bungee', 334, 30), title, 'Bungee', maxw=335)
     die.line(-161, 744, 161, 744, accent, 3)
     die.word('2–6 players', -85, 778, 21, paper, 'BitterBold', maxw=150)
-    emblem(edition, 0, 771, 11)
+    if edition == 'premiere':
+        die.line(0, 761, 0, 780, paper, 1)
+    else:
+        emblem(edition, 0, 771, 11)
     die.word('72 cards', 85, 778, 21, paper, 'BitterBold', maxw=150)
     c.restoreState()
 
@@ -178,15 +264,18 @@ def wrap(edition, front, cards):
     die.pen(ink, 4)
     c.drawPath(die.bleed, stroke=1, fill=1)
     c.clipPath(die.bleed, stroke=0)
-    for x, y in ((613, 200), (1156, 200), (613, 882), (1156, 882)):
-        emblem(edition, x, y, 39)
-    for x, y in ((884, 80), (340, 993)):
-        for j in range(-2, 3):
-            die.star(x+36*j, y, 12 if j==0 else 6, accent if j==0 else title)
-    marquee(edition, 884.5, 193, 0, 344)
-    marquee(edition, 340.5, 885, 0, 344)
-    marquee(edition, 612.5, 539, 90, 480)
-    marquee(edition, 1155, 539, -90, 480)
+    if edition == 'premiere':
+        premiere_panels()
+    else:
+        for x, y in ((613, 200), (1156, 200), (613, 882), (1156, 882)):
+            emblem(edition, x, y, 39)
+        for x, y in ((884, 80), (340, 993)):
+            for j in range(-2, 3):
+                die.star(x+36*j, y, 12 if j==0 else 6, accent if j==0 else title)
+        marquee(edition, 884.5, 193, 0, 344)
+        marquee(edition, 340.5, 885, 0, 344)
+        marquee(edition, 612.5, 539, 90, 480)
+        marquee(edition, 1155, 539, -90, 480)
     rear(edition, cards)
     # Crop to the true fold lines, leaving the source file unmodified.
     with Image.open(front) as png:
@@ -224,6 +313,10 @@ def build(edition, directory, cards):
             assert (embedded['width'], embedded['height']) == png.size
             assert fitz.Pixmap(doc, embedded['xref']).samples == png.convert('RGB').tobytes()
     with wrap(edition, front, cards) as art, die.proof('Bungee', 'BitterBold', 'Bitter') as guide:
+        if edition == 'premiere':
+            # Preserve the full cover and vector lettering. Only the small
+            # portrait windows need downsampling from the full-height masters.
+            art.rewrite_images(dpi_threshold=500, dpi_target=450, quality=96)
         for proof in (False, True):
             name = edition+'-PrintVie'+('-Proof' if proof else '')+'.pdf'
             with fitz.open() as doc:
@@ -237,7 +330,15 @@ def build(edition, directory, cards):
                 assert len(doc) == 1 and doc[0].rect == fitz.Rect(0, 0, 1368, 936)
                 assert len(doc.get_ocgs()) == (2 if proof else 1)
                 assert ('POSITION PROOF' in doc[0].get_text()) == proof
-                assert len(doc[0].get_image_info()) == 4
+                assert len(doc[0].get_image_info()) == (11 if edition == 'premiere' else 4)
+                if edition == 'premiere' and not proof:
+                    description = ' '.join(EDITIONS[edition][-1])
+                    assert description in ' '.join(doc[0].get_text().split())
+                    for label, x0, x1 in [('rear',147,534), ('left',534,691), ('right',1078,1232)]:
+                        clip = fitz.Rect(374.4+.48*x0, 209.28+.48*273,
+                                         374.4+.48*x1, 209.28+.48*806)
+                        doc[0].get_pixmap(matrix=fitz.Matrix(4,4), clip=clip).save(
+                            directory / f'premiere-{label}.png')
                 if proof:
                     preview = doc[0].get_pixmap(matrix=fitz.Matrix(1.5,1.5),clip=fitz.Rect(365,140,995,811))
                     preview.save(directory / f'{edition}-preview.png')
