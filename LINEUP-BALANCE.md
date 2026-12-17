@@ -1,6 +1,6 @@
 # Des Dream Team playtest
 
-[Play this edition](https://alexqmcdonnell.github.io/des-game/?game=lineup) · [Rules](lineup.md) · [Earlier editions](design/lineup/previous-playtests.md)
+[Play this edition](https://alexqmcdonnell.github.io/des-game/?game=lineup) · [Rules](lineup.md) · [Earlier editions](design/lineup/previous-playtests.md) · [Dinner trials](DINNER-TEST.md) · [Chef counts](CHEF-TEST.md)
 
 ## v21 · 2–6 players, 72 cards
 
