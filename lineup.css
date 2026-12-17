@@ -1,0 +1,87 @@
+/* The playtest deck uses only names, ink, stars and inline symbols. */
+.prototype{box-sizing:border-box;position:absolute;inset:0;overflow:hidden;border-radius:7cqw;border:1.2cqw solid var(--tone);color:var(--tone);background:#fff;display:grid;grid-template-rows:27cqw 53cqw 1fr;font-family:system-ui,sans-serif;pointer-events:none;line-height:1.1;text-align:center;letter-spacing:0}
+.prototype .topline{display:flex;align-items:center;justify-content:space-between;gap:3cqw;padding:2cqw 4cqw;background:var(--tone);color:white;font-size:10cqw;font-weight:700;letter-spacing:-.3cqw;text-align:right}
+.prototype .topline b{font-size:13cqw;letter-spacing:-.7cqw;white-space:nowrap}
+.prototype .glyph{display:grid;place-items:center;background:color-mix(in srgb,var(--tone) 7%,white)}
+.prototype svg{width:39cqw;height:39cqw}
+.prototype .ability{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3cqw;padding:2cqw 4cqw}
+.prototype .ability b{font:700 8.4cqw/1.05 system-ui;letter-spacing:-.3cqw}
+.prototype .ability span{font:500 7.5cqw/1.12 system-ui;color:#172429;text-wrap:pretty;letter-spacing:-.16cqw}
+:is(.public,.line,.pile) .prototype{grid-template-rows:32cqw 72cqw 1fr}
+:is(.public,.line,.pile) .prototype .ability{display:none}
+:is(.public,.line,.pile) .prototype .topline{display:contents}
+:is(.public,.line,.pile) .prototype .topline b{order:0;background:var(--tone);font-size:25cqw;letter-spacing:-1cqw}
+:is(.public,.line,.pile) .prototype .topline span{order:2;display:grid;place-items:center;font-size:15cqw;letter-spacing:-.6cqw;line-height:1.03;color:var(--tone)}
+:is(.public,.line,.pile) .prototype .glyph{order:1}
+:is(.public,.line,.pile) .prototype svg{width:53cqw;height:53cqw}
+.lineup .position .boost,.lineup .coverShield{pointer-events:none;position:absolute;z-index:4}
+.lineup .position .boost{background:#ffd774;top:-7px;right:-6px;font-size:12px;font-weight:700}
+.lineup .coverShield{display:grid;place-items:center;left:-6px;top:-7px;width:18px;height:18px;border-radius:50%;background:#196bab;color:white;box-shadow:0 0 0 1px white}
+.lineup .coverShield svg{width:72%;height:72%}
+.lineup .underAttack button{outline:3px solid #cb304c;outline-offset:3px}
+.lineup .position>span{pointer-events:none}
+.lineup .position.selected button{outline-color:#96571b;background:#fff6cc}
+.lineup .formation .position:hover{z-index:5}
+.lineup .position.east:after,.lineup .position.south:before{background:#078268}
+.lineup .hand{flex-wrap:wrap;gap:13px}
+.lineup .hand .playing{width:min(18.5vh,159px,28%)}
+.lineup .hand:has(:nth-child(6)) .playing{width:min(142px,14%)}
+.lineup .hand .playing:hover{z-index:4}
+.lineup .hand .playing.held{box-shadow:0 0 0 5px #b2e6da}
+.lineup .rolePicker{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(45%,181px),1fr));width:100%;gap:6px}
+.lineup .rolePicker button{display:flex;align-items:center;gap:6px;padding:9px;text-align:left;font-size:14px}
+.rolePicker svg{width:24px;height:24px;flex:none;color:#08695e}
+.rolePicker b{margin-left:auto;white-space:nowrap}
+#guessForm{display:flex;gap:8px}
+#guessForm input{width:85px;font-size:20px}
+#lockMix{font-weight:650}
+.counting{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;list-style:none;padding:0;color:#08695e;font-size:13px}
+.counting li{padding:7px 3px;background:#eef6f3;border-radius:8px}
+.counting b{display:block;font-size:20px}
+.lineup .profile .detail{font-size:12px}
+.shelf .shelfGlyph{display:flex;align-items:center;justify-content:center;background:#dcefe8;aspect-ratio:1.65;gap:6%;color:#08695e}
+.shelfGlyph svg{width:24%;height:auto;transform:rotate(-10deg);background:white;padding:5%;border-radius:16%}
+.shelfGlyph svg:nth-child(2){transform:none}
+.shelfGlyph svg:last-child{transform:rotate(10deg)}
+@media(max-width:680px){
+ .shelf .shelfGlyph{aspect-ratio:1.92}
+ .lineup .hand{gap:9px}
+ .lineup .hand .playing,.lineup .hand:has(:nth-child(6)) .playing{width:30%}
+ .lineup .hand:has(:nth-child(4)) .playing{width:22%}
+ .lineup .rolePicker button{font-size:12px;padding:7px}
+ .rolePicker svg{width:18px;height:18px}
+ .lineup .seat .position .boost{font-size:10px;top:-3px;right:-3px}
+ .lineup .seat .coverShield{width:12px;height:12px;left:-4px;top:-2px}
+ .lineup .seat .prototype .topline span{display:none}
+ .lineup .seat .prototype{grid-template-rows:43cqw 1fr}
+ .lineup .seat .prototype .topline b{font-size:34cqw}
+ .lineup .seat .prototype svg{width:78cqw;height:78cqw}
+ .lineup .seat:has(.available) .formation{--gap:9px;--w:7.3vw}
+ .lineup .seat:has(.available){padding-inline:3px}
+ .counting{font-size:11px}
+}
+.lineup .formation.public .position .playing{width:100%;height:auto;margin:0}
+.lineup .formation .prototype .topline span{font-size:14cqw;letter-spacing:-.6cqw}
+.lineup .hand .playing{max-width:166px}
+.lineup .position.available:hover{box-shadow:0 0 0 4px #257f6944;border-radius:7%}
+.lineup .handarea{min-width:0}
+.lineup .line .prototype{color:var(--tone)}
+.lineup .line .prototype .topline b{color:white}
+.prototype .ability span{font-size:8cqw;font-weight:500;letter-spacing:-.2cqw}
+.prototype .ability b{font-size:9cqw}
+.prototype{grid-template-rows:26cqw 46cqw 1fr}
+.prototype .glyph svg{width:36cqw;height:36cqw}
+.lineup .seat .formation .prototype .glyph svg{width:58cqw;height:58cqw}
+.lineup .pitch .prototype .glyph svg{width:50cqw;height:50cqw}
+.results{width:100%;border-collapse:collapse;font-size:14px;text-align:right}
+.results caption{text-align:left;font-weight:650}
+.results th,.results td{padding:5px 10px;border-bottom:1px solid var(--line)}
+.results th{font-size:13px;font-weight:500;color:var(--muted)}
+.results th:first-child,.results td:first-child{text-align:left;font-weight:650}
+.results .victor{color:var(--green);background:#d8efe6;font-weight:650}
+.results .score{position:static;text-align:right;font-size:inherit}
+@media(max-width:680px){
+ .lineup .handarea:has(.results){margin:3px 0 0}
+ .results th,.results td{padding:5px 3px;font-size:12px}
+ .lineup .seat .position .prototype{grid-template-rows:40cqw 1fr}
+}

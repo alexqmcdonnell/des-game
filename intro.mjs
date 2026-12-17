@@ -1,9 +1,10 @@
+import {icon} from './icons.mjs'
 // Per-game quick starts. The longer rules and card guides stay at the table.
 export const guides = {
-  lineup: ['Des Dream Team', 10, 'Score the most stars. Stop when all teams are full at round end, or after nine rounds.',
-    ['Play one Des', 'Choose one of your three cards. Put him in an empty spot or replace a teammate.'],
-    ['Make links', 'Two different Deses of the same suit earn +2 stars for sharing an edge. Diagonals don’t count.'],
-    ['Check his spot', 'The right spot adds two stars or doubles his printed stars. Use any immediate power, then refill your hand to three.']],
+  lineup: ['Des Dream Team', 6, 'Build the six-card team with the most stars.',
+    ['Play one Des', 'Fill a spot or replace a teammate. Use the new Des’s power, then draw one card. Keep any extras.'],
+    ['Look for neighbors', 'Some cards score extra for their neighbors. Count left, right, above and below.'],
+    ['Finish the round', 'Compare scores when all four teams are full or round nine ends.']],
   sevens: ['Three Sevens', 4, 'Make three different sets of three cards that add up to seven.',
     ['Build your team', 'Play one Des and use his power. A Food and a shared Trick are optional.'],
     ['Make a seven', 'Bank one trio per turn. Make 1 + 2 + 4, 1 + 3 + 3 and 2 + 2 + 3 once each.'],
@@ -35,11 +36,15 @@ export const guides = {
 }
 
 const style = `
-.linkExample{margin:10px 0 12px;display:flex;align-items:center;justify-content:center;gap:6px;background:#f0f6f4;border-radius:10px;padding:8px}
-.linkExample span{display:flex;flex-direction:column;align-items:center;color:#374d48;font-size:12px;font-weight:500}
-.linkExample img{width:42px;height:46px;object-fit:cover;object-position:50% 30%;border:2px solid #86278f;border-radius:6px}
-.linkExample b{color:#08695e;font-size:13px}
-@media(max-height:680px){.linkExample img{display:none}}
+.quickStart .exampleRow{margin:14px 0 0;background:#f0f6f4;border-radius:12px;padding:10px;text-align:center}
+.quickStart .exampleRow div{display:flex;align-items:stretch;justify-content:center;gap:4px}
+.quickStart .exampleRow span{display:grid;flex:1;justify-items:center;gap:3px;padding:6px 0;border-radius:7px;background:white;font:500 12px/1.25 system-ui,sans-serif}
+.quickStart .exampleRow span:nth-child(2){color:#07564d;box-shadow:inset 0 0 0 1.5px #08695e}
+.quickStart .exampleRow svg{width:26px;height:26px}
+.quickStart .qsSymbol{display:grid;place-items:center;background:#e9f5f1;color:#08695e}
+.quickStart .qsSymbol svg{width:58%;height:58%}
+.quickStart .exampleRow figcaption{text-wrap:balance;font:500 13px/1.35 system-ui,sans-serif;color:#08695e;margin-top:7px}
+@media(max-height:690px){.quickStart .exampleRow svg{display:none}dialog.quickStart:has(.exampleRow) ol{margin:10px 0 12px;padding-top:10px;gap:8px}}
 dialog.quickStart {
   position:fixed; inset:0; margin:auto; width:min(465px,94vw); max-width:none; max-height:94dvh;
   padding:0; border:0; border-radius:20px; background:white; color:#172429;
@@ -88,18 +93,18 @@ export function intro(id, done) {
   dlg.className='quickStart'
   dlg.setAttribute('aria-labelledby','quickStartTitle')
   dlg.style.setProperty('--focus',({4:'15%',11:'25%',12:'30%'})[art]||'47%')
-  const example=(i,name)=>{
-    const path='faces/art'+i+'.webp'
-    return '<span><img alt="" src="'+(window.artURL?.(path)??path)+'">'+name+'</span>'
-  }
+  const example=(i,name,stars)=>'<span>'+icon(i)+name+' '+stars+'★</span>'
+  const hero=id==='lineup'
+    ? '<div class="qsHero qsSymbol">'+icon(art)+'</div>'
+    : '<div class="qsHero"><img src="'+(window.artURL?.(image)??image)+'" alt=""></div>'
   dlg.innerHTML=`<style>${style}</style>
     <div class="qsHeading">
-      <div class="qsHero"><img src="${window.artURL?.(image)??image}" alt=""></div>
+      ${hero}
       <div><span>How to play</span><h2 id="quickStartTitle">${title}</h2></div>
     </div>
     <div class="qsBody">
       <p class="qsGoal">${goal}</p>
-      ${id==='lineup'?'<div class="linkExample" aria-label="Two Nightlife links earn four bonus stars">'+example(11,'Bartender')+'<b>+2</b>'+example(9,'Dinner')+'<b>+2</b>'+example(11,'Bartender')+'</div>':''}
+      ${id==='lineup'?'<figure class="exampleRow"><div>'+example(0,'Doctor',1)+example(6,'Jockey',3)+example(5,'Defender',2)+'</div><figcaption>Jockey adds 1 star per neighbor. Here he scores 3 + 1 + 1 = 5.</figcaption></figure>':''}
       <ol>${steps.map(([lead,body],i)=>`<li><span>${i+1}</span><div><b>${lead}</b>${body}</div></li>`).join('')}</ol>
       <button type="button" class="qsStart" autofocus>Start playing</button>
     </div>`

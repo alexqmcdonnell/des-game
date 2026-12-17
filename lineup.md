@@ -1,83 +1,91 @@
-# Des Dream Team · Family rules
+# Des Dream Team
 
-[Play Des Dream Team](https://alexqmcdonnell.github.io/des-game/?game=lineup) · Four players · Up to nine rounds
+[Play Des Dream Team](https://alexqmcdonnell.github.io/des-game/?game=lineup) · Four players · Up to nine rounds · [Matchup guide](LINEUP-MATRIX.md)
 
-Build a team in two rows of three. Every turn, decide where a new Des fits and which teammates to keep together. **The team with the most stars wins.** Count printed stars, links and position bonuses.
+Build a team in two rows of three. **The player with the most stars wins.** Each turn, play one Des, use his power and draw one card.
 
-## Set up
+## Your first play
 
-Use **60 cards**, five copies of each Des in the [position bonus table](#position-bonuses). Make three starter piles and shuffle each separately. Deal one card from each pile to every player.
+Try Jockey in the middle of a row. He starts with three stars and earns one more for each neighbor. **Neighbors share an edge** to the left, right, above or below. Diagonals never count.
 
-- Crew uses Doctor, Defender and Home Inspector.
-- Nightlife uses Dinner and Disney.
-- Sports uses Pickleball and Jockey.
+| Left | Middle | Right |
+| --- | --- | --- |
+| Doctor ★1 | Jockey ★3 | Defender ★2 |
+| Empty | Empty | Empty |
 
-Shuffle the leftover starter cards together with all the other cards. Put these 48 cards face down in the middle and leave space for one shared discard pile. This keeps the first round to two decisions, choosing a Des and choosing his spot. Each player needs room for two rows of three cards.
+Jockey now scores **5**. Add Doctor’s one and Defender’s two for **8 stars** on this team. Defender can also protect Jockey. Fill the spot below Jockey and he’ll score one more.
 
-Choose a starting player. Go clockwise around the table once per round. Randomly choose who goes first each new round, even if the same player led the last round.
+## Set up the table
+
+Use **85 cards**, five copies of each of the 17 Deses below. Make three piles using all five copies of each listed Des.
+
+| Starter pile | Deses |
+| --- | --- |
+| 1 | Costco, Defender, Doctor |
+| 2 | Ref, Jockey, Pancake |
+| 3 | Cruise, Hiker |
+
+Shuffle each pile separately and deal one card from each to every player. Everyone starts with three cards and a first turn free of attacks. Shuffle all undealt cards and the remaining nine types together into one 73-card draw pile. Leave space for a shared face-up discard pile and a six-spot team per player. Keep a record of Audit stars.
+
+Keep hand sizes private. For a physical game, use a small screen or hold the cards together behind a larger card. Everyone can see the teams and discards.
 
 ## Take a turn
 
-1. **Play one Des.** Choose a card from your hand and put him anywhere on your team. If you replace a teammate, put that card on top of the discard pile first.
-2. **Resolve his power.** An immediate power happens once, when you play the Des. A position bonus lasts only while its condition holds. Defender waits until an attack.
-3. **Refill to three.** Keep your remaining cards. Draw from the shared deck until you have three. If it runs out, shuffle the discards to make a new deck.
+Choose who goes first. Play clockwise once around the table per round. Randomly choose a starting player each new round. The same player can go first again.
 
-At the end of each round, check whether all four teams have six Deses. If they do, the game ends. If any spot is empty, play another round. Always stop after round nine. Only the final layout scores. Tied leaders share the win.
+1. **Play one Des.** If your hand is empty at the start, draw one first. Choose an empty spot or replace a teammate. Discard the old teammate before using the new Des’s power.
+2. **Use his power.** An immediate power happens once when played. Use it if possible, including attacks. Disney’s second play and DJ’s rearrangement are optional. If there’s no legal target, the Des stays on your team.
+3. **Draw one card.** Keep the rest of your hand, including all extra cards. There’s no hand limit. If the draw pile empties, shuffle the discards into a new pile. If both run out, draw as many as possible.
 
-## Read the board
+**Check at the end of each round.** If all four teams are full, stop. Otherwise play another round, up to nine. After round nine, stop even if some spots are empty. Compare final scores. Tied leaders share the win.
 
-| Left | Center | Right |
-| --- | --- | --- |
-| A1 | A2 | A3 |
-| B1 | B2 | B3 |
+## Scoring
 
-Add the printed stars of each Des on your team. Add **two stars per connection** between two different names in the same suit (Nightlife, Crew or Sports) that share an edge. A diagonal earns nothing. Two copies of the same name never form a link.
+Recalculate whenever a teammate moves, joins or leaves.
 
-Look across each row and then down each column. That gives seven possible connections. The two center spots each have three neighbors. A corner has only two.
+1. **Count printed stars** on your current team.
+2. **Apply doubles.** Ref and Cruise double eligible printed stars. Each Des can receive only one double.
+3. **Add neighbor bonuses** for Jockey, Pancake and Hiker. Use printed stars to check each condition.
+4. **Add Audit stars** you’ve earned, even if Spreadsheet has left your team.
 
-**Example.** Play Bartender at A1, Dinner at A2 and another Bartender at A3. All three are Nightlife. Dinner connects to both Bartenders, earning four bonus stars. Dinner also earns two stars for touching a Bartender. The row scores **11 stars** in all, five printed stars plus four for links and two for Dinner’s position.
+| Des | Stars | Power | How to score |
+| --- | ---: | --- | --- |
+| Jockey | 3 | Photo Finish | +1 for every occupied neighboring spot. |
+| Ref | 0 | Double Points | Double the printed stars of each neighboring Jockey, Pickleball or Curling. |
+| Pancake | 1 | Breakfast Stack | +2 for each neighbor with 0 or 1 printed star. |
+| Cruise | 2 | All Aboard | Double the printed stars of the Des directly above or below Cruise. |
+| Hiker | 2 | Summit | +2 for each neighbor with more printed stars than Hiker. Look for threes. |
 
-### Position bonuses
+**Double only the printed stars.** A card can receive a double only once, even next to both Ref and Cruise. Two Cruises in the same column can each double the other. Bonuses never multiply.
 
-Most Deses add **two stars** when their condition is true, once per card. Costco, Doctor and Jockey instead **double their printed stars**. A double never multiplies a link. Check again whenever a card moves or leaves. These bonuses stack with links. Each copy checks its own position. “Touches” means sharing an edge, just like a link.
+For example, put Ref and Doctor on either side of Jockey. Ref doubles Jockey’s three printed stars to six. Jockey adds two for his two neighbors, so Jockey alone scores **8**.
 
-| Des | Suit | Stars | Power | Where to earn the bonus |
-| --- | --- | ---: | --- | --- |
-| Costco Des | Crew | 1 | Buy in Bulk | **×2** above or below any Crew Des |
-| Defender Des | Crew | 1 | Not Today | Touching a different suit |
-| Home Inspector Des | Crew | 2 | Inspection | Above or below a different suit |
-| Doctor Des | Crew | 3 | Second Opinion | **×2** in the center with different suits on his left and right |
-| Dinner Des | Nightlife | 1 | Gluten-free Menu | Touching a Bartender |
-| DJ Des | Nightlife | 2 | Remix | Making at least two links himself |
-| Bartender Des | Nightlife | 2 | Happy Hour | In the center with a teammate on each side |
-| Disney Des | Nightlife | 3 | FastPass | In a corner with two neighbors whose names differ from each other |
-| Ref Des | Sports | 1 | Red Card | In any corner |
-| Jockey Des | Sports | 2 | Photo Finish | **×2** in a row of three different names |
-| Curling Des | Sports | 2 | Takeout | Touching any Sports Des |
-| Pickleball Des | Sports | 3 | Rally | Above or below any Sports Des |
+## Powers that change your options
 
-Two Pickleball Deses in the same column each earn their own two-star position bonus. They have the same name, so there’s no link between them.
+| Des | Stars | Power | What happens |
+| --- | ---: | --- | --- |
+| Doctor | 1 | Resuscitate | Take any one discard into your hand. If the pile is empty, draw one. |
+| Costco | 0 | Buy in Bulk | Draw three extra cards. Still draw one at turn end. |
+| DJ | 1 | Remix | Rearrange your whole team, including empty spots. Moving a Des never repeats a played power. |
+| Disney | 1 | FastPass | You may play one more Des from hand, including his power. Two plays per turn maximum, even with another Disney. Draw just once at turn end. |
+| Home Inspector | 1 | Inspection | Look privately at one rival’s entire hand and take one card into yours. |
+| Dinner | 2 | Gluten-free Menu | Ask one rival for a Des by name. If they have one, they give you one copy. |
+| Spreadsheet | 0 | Audit | Guess the number of cards in each rival’s hand. Lock in all three guesses before revealing the counts. Earn two permanent stars per exact guess. |
 
-### How DJ earns four extra stars
+Audit stars stay with you even if Spreadsheet leaves your team. For example, guessing 3, 4 and 2 when the actual counts are 3, 5 and 2 earns four stars. Remember who played Costco or spent a Defender.
 
-Play DJ at A3 to complete this team.
+## Attacks and defense
 
-| Row | Left | Center | Right |
-| --- | --- | --- | --- |
-| A | Jockey | Doctor | DJ |
-| B | Pickleball | Disney | Home Inspector |
+| Des | Stars | Power | What happens |
+| --- | ---: | --- | --- |
+| Curling | 2 | Takeout | Discard one Des from a rival’s team. |
+| Bartender | 1 | On the House | Choose a card in your hand. Replace a rival teammate with it and discard the displaced Des. The gift’s immediate power never fires. If blocked, keep the gift. |
+| Pickleball | 3 | Rally | Challenge a rival to rock, paper, scissors. The winner chooses one Des from the loser’s team to take into hand. |
+| Pirate | 0 | Plunder | Choose one Des on a rival’s team and take him into your hand. Play him on a later turn to use his power. |
+| Defender | 2 | Not Today | When one of these four powers targets a teammate, you may discard a Defender to cancel the attack. |
 
-Before Remix, this team has **26 stars**. The printed values add to 15. Jockey and Pickleball form one link for two more. Jockey and Doctor double their printed stars, adding two and three. Pickleball and Home Inspector each add two more.
+**Rally.** Choose secretly and reveal together. Rock beats scissors, scissors beat paper and paper beats rock. Replay ties. The first player to win twice chooses the target. The loser can then block the theft. If the loser has no teammates, nobody takes a card.
 
-Use Remix to swap Disney and Home Inspector. You gain two vertical links, Doctor with Home Inspector and DJ with Disney. Home Inspector loses his bonus because Doctor is also Crew. Disney gains a bonus in the corner. The new total is **30 stars**.
+**Blocking.** Spend one Defender from your hand or from a spot next to the target. A Defender under attack needs another Defender to save him. You may let an attack through. There’s no replacement draw when you block. Defender cannot stop Inspection, Dinner’s request or Audit.
 
-## Extra actions
-
-These seven Deses have an action as well as a position bonus.
-
-- **Dinner** picks up the top discard. If there is none, draw normally. If you replace Jockey with Dinner, you get Jockey back in your hand. You can play him in a better spot next turn.
-- **DJ** lets you swap two spots, even if one is empty. Moving a Des changes his links and position bonuses without repeating his immediate power.
-- You must choose a target for **Ref** or **Curling** if possible. Ref discards one rival Des. **Curling** takes one into your hand. If there are no targets, the Des still joins your team.
-- **Defender** can block Ref or Curling once. Discard him from your hand or team, even if he’s the target. Replace him immediately only if you spent him from your hand.
-- **Costco** lets you look at two new cards, keep one and discard the other. That discard may help the next player with Dinner.
-- **Bartender** trades a random card from your remaining hand for a random card from a rival’s hand. You choose the rival. Defender cannot stop the trade.
+**Why give a rival a card?** Bartender can replace a high-scoring Jockey with a zero-star Costco. The rival loses Jockey’s points and gets no extra cards because you placed Costco as a gift.

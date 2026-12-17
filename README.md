@@ -8,7 +8,7 @@ Eight four-player card games share the same cast of Deses. Pick a game to start 
 
 | Play online | What you're trying to do | Rules and bot results |
 | --- | --- | --- |
-| [Des Dream Team](https://alexqmcdonnell.github.io/des-game/?game=lineup) | Play one Des each round from a hand of three. Link teammates of the same suit and find the best spot for each power. Most stars wins when all teams are full at round end or after nine rounds. | [Dream Team](lineup.md) · [Simulations](LINEUP-BALANCE.md) |
+| [Des Dream Team](https://alexqmcdonnell.github.io/des-game/?game=lineup) | Play a Des, use his power and draw one. Jockey earns one extra star per neighbor. Defender can stop Pirate from stealing him. Compare stars when all teams are full at round end or after nine rounds. | [Rules](lineup.md) · [Matchups](LINEUP-MATRIX.md) · [Simulations](LINEUP-BALANCE.md) |
 | [Des Club Deal](https://alexqmcdonnell.github.io/des-game/?game=deal) | Complete three different clubs by pairing teammates. Collect rent, protect your pairs and raid a rival’s loose cards. | [Club Deal](deal.md) |
 | [Des Double Trouble](https://alexqmcdonnell.github.io/des-game/?game=match) | Empty your hand twice. Match a color or number on either pile, then decide whether to reverse a rally or end it. | [Double Trouble](match.md) |
 | [Des Double Dare](https://alexqmcdonnell.github.io/des-game/?game=flip) | Bank the most points over four heats. Flip for a bonus duo, or stop before a repeat role wipes out your run. | [Double Dare](flip.md) |
@@ -50,7 +50,9 @@ The browser loads JavaScript modules directly. No build step is required. GitHub
 Run any of these commands from the repository root with Node.js. The reports linked above describe the matchups, scoring and tradeoffs. The tests use seeded deals to compare bot policies and check rules. A strong result against these particular bots doesn’t predict how a person will play.
 
 ```sh
+node --test lineup-scenarios.mjs
 node lineup-test.mjs
+node lineup-matrix.mjs
 node deal-test.mjs 5008
 node match-test.mjs 5000
 node flip-test.mjs 5000
@@ -61,6 +63,8 @@ node seven-test.mjs 12000
 ```
 
 In [After Hours](draft.md), watch whether players give up points to keep a useful card away from their neighbor. In [Three Sevens](SEVEN-BALANCE.md), the last seat won more often than the first. Try switching seats between games.
+
+Run `python3 build-lineup.py` to create a standalone, icon-only `Dream-Team.html` in the parent folder.
 
 Run `python3 bundle.py` to create one self-contained HTML file in the parent folder. All eight games run offline.
 

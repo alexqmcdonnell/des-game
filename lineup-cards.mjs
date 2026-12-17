@@ -1,57 +1,68 @@
+// Shared by the physical card reference, interface, bot evaluator and simulator.
 export const seats=[0,1,2,3], names=['You','Ruby','Miles','Vera'], rounds=9
 export const slots=['A1','A2','A3','B1','B2','B3']
 export const edges=[[0,1],[1,2],[3,4],[4,5],[0,3],[1,4],[2,5]]
-const colors={Crew:'#145b9b',Nightlife:'#86278f',Sports:'#12704d'}
+export const neighbors=slots.map((_,s)=>edges.flatMap(([a,b])=>s===a?[b]:s===b?[a]:[]))
+const colors=['#226b74','#663c9e','#196551','#4256aa','#1e394e','#1d5791','#ad491e','#2d6877','#6639a1','#97441d','#a12c38','#852866','#226b53','#9d4c23','#0c7281','#447035','#454064']
 const data=[
- ['Doctor','Crew',3,'Second Opinion','between different suits in a row.'],
- ['DJ','Nightlife',2,'Remix','with 2 or more links to DJ.','You may swap two of your slots.'],
- ['Costco','Crew',1,'Buy in Bulk','above or below a Crew Des.','Draw two. Keep one and discard one.'],
- ['Disney','Nightlife',3,'FastPass','in a corner with two differently named neighbors.'],
- ['Ref','Sports',1,'Red Card','in a corner.','Discard one rival teammate.'],
- ['Defender','Crew',1,'Not Today','beside a different suit.','Discard from hand or team to block one attack.'],
- ['Jockey','Sports',2,'Photo Finish','in a row of three different names.'],
- ['Home Inspector','Crew',2,'Inspection','above or below a different suit.'],
- ['Pickleball','Sports',3,'Rally','above or below a Sports Des.'],
- ['Dinner','Nightlife',1,'Gluten-free Menu','beside Bartender.','Take the top discard.'],
- ['Curling','Sports',2,'Takeout','beside a Sports Des.','Take a rival teammate into your hand.'],
- ['Bartender','Nightlife',2,'Happy Hour','with teammates on both left and right.','Trade random hand cards with a rival.']
+ ['Doctor',1,'Resuscitate','Take any discard. If none, draw one.'],
+ ['DJ',1,'Remix','Rearrange your whole team.'],
+ ['Costco',0,'Buy in Bulk','Draw three extra cards.'],
+ ['Disney',1,'FastPass','Play another Des. Two plays max.'],
+ ['Ref',0,'Double Points','Double adjacent Jockey, Pickleball and Curling.'],
+ ['Defender',2,'Not Today','Discard from hand or beside target to block.'],
+ ['Jockey',3,'Photo Finish','+1 per adjacent teammate.'],
+ ['Home Inspector',1,'Inspection','See a rival’s hand. Take one card.'],
+ ['Pickleball',3,'Rally','Rock, paper, scissors. Win twice to steal a Des.'],
+ ['Dinner',2,'Gluten-free Menu','Name a Des. A rival must give you one if able.'],
+ ['Curling',2,'Takeout','Discard one rival teammate.'],
+ ['Bartender',1,'On the House','Replace a rival Des with one from your hand.'],
+ ['Spreadsheet',0,'Audit','Guess each rival’s hand size. +2 per hit.'],
+ ['Pancake',1,'Breakfast Stack','+2 per adjacent Des worth 0 or 1.'],
+ ['Cruise',2,'All Aboard','Double the Des above or below.'],
+ ['Hiker',2,'Summit','+2 per adjacent 3-star Des.'],
+ ['Pirate',0,'Plunder','Steal one rival teammate into your hand.']
 ]
-export const cards=data.map(([name,suit,stars,power,when,effect],id)=>{
- const multiplier=[0,2,6].includes(id)
- return {id,art:id,name:name+' Des',suit,stars,power,badge:'★'+stars,color:colors[suit],
-  multiplier,condition:(multiplier?'×2 ★ ':'+2 ★ ')+when,
-  text:effect?power+' • '+effect:power}
-})
-export const linked=(a,b)=>a!=null&&b!=null&&a!==b&&cards[a].suit===cards[b].suit
-export const links=row=>edges.filter(([a,b])=>linked(row[a],row[b])).length
-// Bonuses are live. A move can turn a neighbor’s power on or off.
-const neighbors=slots.map((_,s)=>edges.flatMap(([a,b])=>s===a?[b]:s===b?[a]:[]))
-function bonus(row,s){
- const id=row[s],opposite=row[(s+3)%6],column=s%3
- if(id==null)return 0
- const near=neighbors[s]
- if(id===1&&near.filter(k=>linked(id,row[k])).length>=2)return 2
- if(id===2&&cards[opposite]?.suit==='Crew')return cards[id].stars
- if(id===4&&column!==1)return 2
- if(id===5&&near.some(k=>row[k]!=null&&cards[row[k]].suit!==cards[id].suit))return 2
- if(id===9&&near.some(k=>row[k]===11))return 2
- if(id===10&&near.some(k=>cards[row[k]]?.suit==='Sports'))return 2
- if(id===11&&column===1&&row[s-1]!=null&&row[s+1]!=null)return 2
- if(id===0&&column===1){
-  const a=row[s-1],b=row[s+1]
-  if(a!=null&&b!=null&&cards[a].suit!==cards[b].suit)return cards[id].stars
- }
- if(id===3&&column!==1){
-  const side=row[s-column+1]
-  if(side!=null&&opposite!=null&&side!==opposite)return 2
- }
- if(id===6){
-  const a=row[s-column+(column+1)%3],b=row[s-column+(column+2)%3]
-  if(a!=null&&b!=null&&a!==id&&b!==id&&a!==b)return cards[id].stars
- }
- if(id===7&&opposite!=null&&cards[opposite].suit!==cards[id].suit)return 2
- if(id===8&&cards[opposite]?.suit==='Sports')return 2
- return 0
+export const cards=data.map(([name,stars,power,condition],id)=>({
+ id,art:id>=13?id+2:id,name:name+' Des',stars,power,badge:'★'+stars,color:colors[id],
+ text:power,condition,count:5
+}))
+export const protectors=(row,s)=>neighbors[s].filter(k=>row[k]===5)
+export function doubles(a,b,vertical){
+ return (a===4&&(b===6||b===8||b===10))||(a===14&&vertical&&b!=null)
 }
-export const bonuses=row=>row.map((id,s)=>bonus(row,s))
-export const score=row=>row.reduce((n,id,s)=>n+(cards[id]?.stars||0)+bonus(row,s),0)+2*links(row)
+export function builds(a,b){
+ return b!=null&&(a===6||(a===13&&cards[b].stars<2)||(a===15&&cards[b].stars>2))
+}
+export function doubled(row,s){
+ return neighbors[s].some(k=>doubles(row[k],row[s],Math.abs(k-s)===3))
+}
+export function plus(row,s){
+ return neighbors[s].reduce((n,k)=>n+(builds(row[s],row[k])?(row[s]===6?1:2):0),0)
+}
+export function tally(row){
+ const base=row.reduce((n,id)=>n+(cards[id]?.stars||0),0)
+ const boost=row.reduce((n,id,s)=>n+(id!=null&&doubled(row,s)?cards[id].stars:0),0)
+ const addition=row.reduce((n,id,s)=>n+plus(row,s),0)
+ return {base,boost,addition}
+}
+// Pairwise, directed. A flat bonus accrues to the source, a multiplier to the
+// receiver. Only printed stars can be doubled, even between two Cruises.
+function extra(row,s){
+ const id=row[s]
+ if(id==null)return 0
+ let n=0,boost=false
+ for(const k of neighbors[s]){
+  const other=row[k]
+  if(other==null)continue
+  if(builds(id,other))n+=id===6?1:2
+  if(doubles(other,id,Math.abs(k-s)===3))boost=true
+ }
+ return n+(boost?cards[id].stars:0)
+}
+export const bonuses=row=>row.map((_,s)=>extra(row,s))
+export function score(row){
+ let n=0
+ for(let s=0;s<6;s++)if(row[s]!=null)n+=cards[row[s]].stars+extra(row,s)
+ return n
+}
