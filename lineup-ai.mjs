@@ -1,14 +1,7 @@
-// Search every legal landing spot. Positions are A1, A2, A3 / B1, B2, B3.
-import {cards,score as points,bonuses,protectors,neighbors,doubles,doubled,plus,seats,names,rounds} from './lineup-cards.mjs?v=14'
+// Evaluate the fixed 3×2 team layout using the same geometry as the rules.
+import {cards,score,bonuses,protectors,around,vertical,doubles,doubled,plus,seats,names,rounds,positions,put} from './lineup-cards.mjs?v=15'
 const slots=[0,1,2,3,4,5]
-const key=s=>'AB'[Math.floor(s/3)]+(s%3+1)
-function put(row,s,id){
- const next=row.slice()
- next[s]=id
- return next
-}
 function loss(row,s){return score(row)-score(put(row,s,null))}
-function gain(row,s,id){return score(put(row,s,id))-score(row)}
 function maxIndex(options,rate,rand){
  let best=-Infinity,index=0
  options.forEach((o,k)=>{
@@ -17,25 +10,13 @@ function maxIndex(options,rate,rand){
  })
  return index
 }
-// A fixed-size cache saves rescoring the same six slots through different
-// placement and swap sequences. A collision only evicts an older entry.
-const empty=cards.length,radix=empty+1
-const keys=new Uint32Array(8192),values=new Uint8Array(8192)
-function score(row){
- let code=1
- for(let i=0;i<6;i++)code=code*radix+(row[i]??empty)
- const index=(Math.imul(code,2654435761)>>>19)
- if(keys[index]===code)return values[index]
- keys[index]=code
- return values[index]=points(row)
-}
-// DJ can rearrange all six slots. Equivalent sets of cards have the same
-// attainable score, so solve each multiset once and reuse its optimum.
+// DJ rearranges all six positions, including empty ones. Every placement
+// with the same cards can achieve the same best score on the fixed grid.
 const remixes=new Map()
 function remixScore(row){
- const sorted=row.map(id=>id??empty).sort((a,b)=>a-b)
- const code=sorted.reduce((n,id)=>radix*n+id,0)
- if(remixes.has(code))return remixes.get(code)
+ const empty=cards.length,sorted=row.map(id=>id??empty).sort((a,b)=>a-b)
+ const key=sorted.reduce((n,id)=>n*(empty+1)+id,0)
+ if(remixes.has(key))return remixes.get(key)
  const order=Array(6)
  let best=0
  function search(s,used){
@@ -48,14 +29,21 @@ function remixScore(row){
   }
  }
  search(0,0)
- remixes.set(code,best)
+ remixes.set(key,best)
  return best
 }
-// Evaluate another placement using only cards already seen by this player.
-function nextGain(row,hand){
+// Reuse each hypothetical placement across all cards in hand.
+function nextGain(row,hand,extraPlay=false){
+ if(!hand.length)return 0
  const base=score(row)
  let best=0
- for(const id of hand)for(const s of slots)best=Math.max(best,score(put(row,s,id))-base)
+ for(const {slot,point} of positions(row)){
+  const next=put(row,slot,hand[0],point)
+  for(const id of hand){
+   next[slot]=id
+   best=Math.max(best,score(next)-base+(extraPlay&&id===12?6:0))
+  }
+ }
  return best
 }
 // Recall only a short window of public table events for an Audit. If a
@@ -106,9 +94,35 @@ export function bot(g,q,style='balanced'){
  function want(id){
   return nextGain(r,[id])+power(id)+(id===5&&!hand.includes(5)?3:0)
  }
+ // Estimate the recipient’s immediate benefit in stars. The replacement's
+ // position bonuses are already priced into the board. DJ is solvable,
+ // Disney is visible only when defending, and reactive chains are estimates.
+ function giftBenefit(j,s,id,after){
+  if(id==null)return 0
+  const hasHand=()=>j===i?hand.length>0:estimate(g,j,recall[style])>0
+  switch(id){
+   case 0:return remaining?1+.25*cards[g.rows[j][s]].stars:0 // recover the lost Des
+   case 1:return remixScore(after)-score(after)
+   case 2:return remaining?1.5:.25
+   case 3:return j===i?nextGain(after,hand,true):hasHand()?3.5:0
+   case 5:return .5
+   case 7:return remaining?1.75:.5
+   case 8:return .5 // Rally can backfire
+   case 9:return remaining?.75:.25
+   case 10:return 2
+   case 11:return hasHand()?1.5:0
+   case 12:return g.round<=3?4.5:g.round<=6?2.6:2.2
+   case 16:return remaining?3:2
+   default:return 0
+  }
+ }
+ function damage(j,s,gift){
+  const row=g.rows[j],after=put(row,s,gift??null)
+  return score(row)-score(after)-giftBenefit(j,s,gift,after)
+ }
  function threat(j,s,gift){
   const victim=g.rows[j]
-  const cost=score(victim)-score(put(victim,s,gift??null))
+  const cost=damage(j,s,gift)
   const protection=protectors(victim,s).map(k=>loss(victim,k))
   const lossEstimate=Math.min(cost,...protection)
   const steal=steals(q.c)&&remaining?want(victim[s])*.3:0
@@ -116,9 +130,9 @@ export function bot(g,q,style='balanced'){
  }
  if(q.type==='target')return pick(o=>threat(o.target,o.slot,q.gift))
  if(q.type==='block'){
-  const damage=score(r)-score(put(r,q.slot,q.gift??null))
+  const hit=damage(i,q.slot,q.gift)
   const risk=steals(q.c)&&remaining?1:0
-  return pick(o=>o.block==='pass'?-damage-risk+.06:o.block==='hand'?0:-loss(r,o.slot)-.1)
+  return pick(o=>o.block==='pass'?-hit-risk+.06:o.block==='hand'?0:-loss(r,o.slot)-.1)
  }
  if(q.type==='rival')return pick(o=>{
   const j=o.target
@@ -134,45 +148,52 @@ export function bot(g,q,style='balanced'){
   const known=knownCard(g,q.j)
   return pick(o=>o.id===known?100:want(o.id)-2*hand.filter(id=>id===o.id).length)
  }
- if(q.type==='gift'){
-  return pick(o=>{
-   let hit=-Infinity
-   for(const j of rivals)for(const s of slots)if(g.rows[j][s]!=null)
-    hit=Math.max(hit,threat(j,s,o.id))
-   return hit-.3*want(o.id)
-  })
+ // Use the same target search before committing to Bartender and when
+ // choosing a gift. A rival can turn a seemingly weak gift into a counter.
+ function giftRating(id){
+  let hit=-Infinity
+  for(const j of rivals)for(const s of slots)if(g.rows[j][s]!=null)
+   hit=Math.max(hit,threat(j,s,id))
+  return hit===-Infinity?0:hit-(remaining?.3:0)*want(id)
  }
+ if(q.type==='gift')return pick(o=>giftRating(o.id))
  if(q.type==='remix')return pick(o=>score(o.row)+(o.pass?.05:0))
  const attacks=raid(q.c)||options.some(o=>raid(o.id))
  const exposed=attacks?Math.max(0,...rivals.flatMap(j=>slots.filter(s=>g.rows[j][s]!=null).map(s=>threat(j,s)))):0
- function place(id,s){
-  const row=put(r,s,id)
+ let trade
+ function place(id,{slot,point}){
+  const row=put(r,slot,id,point)
   const rest=hand.slice()
   rest.splice(rest.indexOf(id),1)
-  let val=score(row)
-  if(id===1)val+=(remixScore(row)-val)*.98
-  if(id===3&&!q.extra&&rest.length){
-   // The bonus play can't chain another Disney.
-   val+=Math.max(0,...rest.map(x=>nextGain(row,[x])+(x===12?6:0)))
-  }else if(ahead)val+=ahead*nextGain(row,rest)
-  if(close&&!raid(id)&&!row.includes(null)){
-   val=score(row)+(id===1?remixScore(row)-score(row):0)
-   if(val+g.audit[i]>lead)val+=3
+  let val=id===1?remixScore(row):score(row)
+  if(id===11&&rest.length&&rivals.some(j=>g.rows[j].some(x=>x!=null))){
+   if(!trade){
+    const ratings=rest.map(giftRating)
+    const value=Math.max(...ratings)
+    trade={index:ratings.indexOf(value),value}
+   }
+   rest.splice(trade.index,1)
+   val+=pressure*trade.value*(remaining?.55:.88)
   }
+  if(close&&!raid(id)&&!row.includes(null)){
+   if(val+g.audit[i]>lead)val+=3
+  }else if(id===3&&!q.extra&&rest.length){
+   // The bonus play can't chain another Disney.
+   val+=nextGain(row,rest,true)
+  }else if(ahead)val+=ahead*nextGain(row,rest)
   if(id===12)val+=6
   if(id===5&&!rest.includes(5))val-=1.2
-  if(raid(id)&&g.round>1&&(id!==11||rest.length))
-   val+=pressure*(exposed-(id===11?2:0))*(remaining?.55:.88)
+  if((id===10||id===16)&&g.round>1)val+=pressure*exposed*(remaining?.55:.88)
   if(remaining&&[0,2,7].includes(id))val+=.85
   if(id===16&&remaining&&exposed>0)val+=1.3
   return val
  }
- if(q.type==='place')return pick(o=>place(o.id??q.c,o.slot))
+ if(q.type==='place')return pick(o=>place(o.id??q.c,o))
  if(q.type==='play'){
-  const ratings=new Map()
+  const ratings=new Map(),spots=positions(r)
   return pick(o=>{
    if(o.pass)return score(r)+.05
-   if(!ratings.has(o.id))ratings.set(o.id,Math.max(...slots.map(s=>place(o.id,s))))
+   if(!ratings.has(o.id))ratings.set(o.id,Math.max(...spots.map(s=>place(o.id,s))))
    return ratings.get(o.id)
   })
  }
@@ -185,10 +206,10 @@ function position(row,s){
   const n=id===6?extra:extra/2
   return role(id)+' gets +'+extra+' from '+n+(n===1?' neighbor.':' neighbors.')
  }
- const recipient=neighbors[s].find(k=>row[k]!=null&&cards[row[k]].stars&&doubles(id,row[k],Math.abs(k-s)===3))
- if(recipient!==undefined)return role(row[recipient])+' gets double stars at '+key(recipient)+'.'
+ const recipient=around(row,s).find(k=>row[k]!=null&&cards[row[k]].stars&&doubles(id,row[k],vertical(row,s,k)))
+ if(recipient!==undefined)return role(row[recipient])+' gets double stars here.'
  if(cards[id].stars&&doubled(row,s))return role(id)+' gets double stars here.'
- if(id===5&&neighbors[s].some(k=>row[k]!=null))return 'Defender guards adjacent spots.'
+ if(id===5&&around(row,s).some(k=>row[k]!=null))return 'Defender guards adjacent spots.'
  return ''
 }
 export function speech(g,q,index){
@@ -199,7 +220,7 @@ export function speech(g,q,index){
   if(o.pass)return 'I’ll keep this setup and pass.'
   return [
    'I want a second chance at a discard.',
-   'I’ll try rearranging all six spots.',
+   'I’ll rearrange the team for better bonuses.',
    'I want three more options in hand.',
    q.extra?'Disney still adds a star.':'I want two plays this turn.',
    'Ref can double Jockey, Pickleball and Curling.',
@@ -214,31 +235,36 @@ export function speech(g,q,index){
    'Pancake scores next to zeroes and ones.',
    'I want Cruise above or below a big scorer.',
    'I want 3-star neighbors around Hiker.',
-   'I’ll steal a teammate for a future play.'
+   'I’ll detain a rival Des to play later.'
   ][id]
  }
  if(q.type==='place'){
-  const s=o.slot,after=put(r,s,id),earned=gain(r,s,id)
-  if(earned>0)return key(s)+' adds '+earned+(earned===1?' star.':' stars.')+' '+position(after,s)
-  return 'I’ll use '+key(s)+' for '+role(id)+'’s power.'
+  const s=o.slot,after=put(r,s,id,o.point),earned=score(after)-score(r)
+  if(earned>0)return ('That adds '+earned+(earned===1?' star.':' stars.')+' '+position(after,s)).trim()
+  return 'I’ll use '+role(id)+'’s power here.'
  }
  if(q.type==='block'){
+  if(q.gift!=null){
+   if(o.block==='pass')return 'I’ll save Defender and use '+role(q.gift)+'’s '+cards[q.gift].power+'.'
+   return 'I’d rather keep '+role(r[q.slot])+' than take '+role(q.gift)+'’s power.'
+  }
   if(o.block==='pass')return 'I’ll keep Defender and let that through.'
   if(o.block==='hand')return 'I’ll block from hand to keep my lineup.'
-  return 'I’ll spend Defender to protect '+key(q.slot)+'.'
+  return 'I’ll spend Defender to protect '+role(r[q.slot])+'.'
  }
  if(q.type==='remix'){
   const delta=score(o.row)-score(r)
   if(o.pass)return 'I’ll keep my team’s '+score(r)+' stars in place.'
-  return 'Remix rearranges my neighbors for '+delta+' more stars.'
+  return 'Remix earns me '+delta+(delta===1?' more star.':' more stars.')
  }
  if(q.type==='target'){
   const victim=g.rows[o.target],after=put(victim,o.slot,q.gift??null)
   const cost=score(victim)-score(after)
-  const spot=(o.target?names[o.target]+'’s':'your')+' '+key(o.slot)
+  const spot=(o.target?names[o.target]+'’s':'your')+' '+role(victim[o.slot])
   const before=bonuses(victim),now=bonuses(after)
   const broken=before.findIndex((n,s)=>s!==o.slot&&n>now[s])
-  if(q.c===16)return 'I want '+role(id)+' from '+spot+' in my hand.'
+  if(q.c===16)return 'I want '+spot+' in my hand.'
+  if(q.gift!=null&&![4,5,6,13,14,15].includes(q.gift)&&cost>0)return 'Replacing '+spot+' costs '+cost+' star'+(cost===1?'':'s')+' before '+cards[q.gift].power+'.'
   if(broken!==-1)return 'Hitting '+spot+' cuts '+role(victim[broken])+'’s bonus.'
   return cost>0?'I can take '+cost+' stars off '+spot+'.':'I’ll try to change '+spot+'.'
  }
@@ -250,6 +276,12 @@ export function speech(g,q,index){
  if(q.type==='request')return 'I want '+role(id)+' for my next move.'
  if(q.type==='inspect')return 'I’ll take the best fit for my lineup.'
  if(q.type==='recover')return 'I’ll recover '+role(id)+' for later.'
- if(q.type==='gift')return 'I’ll trade away a card I can spare.'
+ if(q.type==='gift'){
+  if([4,6,13,14,15].includes(id))return 'I’ll give away '+role(id)+' where the neighbors help least.'
+  if(id===3)return 'They get a bonus play. I need to break a big combo.'
+  if(id===1)return 'They can reshuffle, so I want their strongest scorer out.'
+  if(id===11)return 'They can send a gift right back. I’ll risk it.'
+  return 'They get '+cards[id].power+'. I’m betting the lost stars matter more.'
+ }
  return 'I’ll look for a stronger lineup.'
 }

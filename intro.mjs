@@ -1,9 +1,9 @@
-import {icon} from './icons.mjs'
+const dreamArt=id=>window.artURL?.('dream/'+id+'.webp')??'dream/'+id+'.webp'
 // Per-game quick starts. The longer rules and card guides stay at the table.
 export const guides = {
   lineup: ['Des Dream Team', 6, 'Build the six-card team with the most stars.',
-    ['Play one Des', 'Fill a spot or replace a teammate. Use the new Des’s power, then draw one card. Keep any extras.'],
-    ['Look for neighbors', 'Some cards score extra for their neighbors. Count left, right, above and below.'],
+    ['Play one Des', 'Use his power, then draw one card. Keep any extras.'],
+    ['Use your six spots', 'Play anywhere or replace a teammate. Neighbors share an edge, never a corner.'],
     ['Finish the round', 'Compare scores when all four teams are full or round nine ends.']],
   sevens: ['Three Sevens', 4, 'Make three different sets of three cards that add up to seven.',
     ['Build your team', 'Play one Des and use his power. A Food and a shared Trick are optional.'],
@@ -40,7 +40,7 @@ const style = `
 .quickStart .exampleRow div{display:flex;align-items:stretch;justify-content:center;gap:4px}
 .quickStart .exampleRow span{display:grid;flex:1;justify-items:center;gap:3px;padding:6px 0;border-radius:7px;background:white;font:500 12px/1.25 system-ui,sans-serif}
 .quickStart .exampleRow span:nth-child(2){color:#07564d;box-shadow:inset 0 0 0 1.5px #08695e}
-.quickStart .exampleRow svg{width:26px;height:26px}
+.quickStart .exampleRow img{width:42px;height:42px;object-fit:cover;object-position:50% 10%;border-radius:6px}
 .quickStart .qsSymbol{display:grid;place-items:center;background:#e9f5f1;color:#08695e}
 .quickStart .qsSymbol svg{width:58%;height:58%}
 .quickStart .exampleRow figcaption{text-wrap:balance;font:500 13px/1.35 system-ui,sans-serif;color:#08695e;margin-top:7px}
@@ -93,9 +93,9 @@ export function intro(id, done) {
   dlg.className='quickStart'
   dlg.setAttribute('aria-labelledby','quickStartTitle')
   dlg.style.setProperty('--focus',({4:'15%',11:'25%',12:'30%'})[art]||'47%')
-  const example=(i,name,stars)=>'<span>'+icon(i)+name+' '+stars+'★</span>'
+  const example=(i,name,stars)=>'<span><img src="'+dreamArt(i)+'" alt="">'+name+' '+stars+'★</span>'
   const hero=id==='lineup'
-    ? '<div class="qsHero qsSymbol">'+icon(art)+'</div>'
+    ? '<div class="qsHero"><img src="'+dreamArt(1)+'" alt=""></div>'
     : '<div class="qsHero"><img src="'+(window.artURL?.(image)??image)+'" alt=""></div>'
   dlg.innerHTML=`<style>${style}</style>
     <div class="qsHeading">

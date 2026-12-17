@@ -8,7 +8,7 @@ Eight four-player card games share the same cast of Deses. Pick a game to start 
 
 | Play online | What you're trying to do | Rules and bot results |
 | --- | --- | --- |
-| [Des Dream Team](https://alexqmcdonnell.github.io/des-game/?game=lineup) | Play a Des, use his power and draw one. Jockey earns one extra star per neighbor. Defender can stop Pirate from stealing him. Compare stars when all teams are full at round end or after nine rounds. | [Rules](lineup.md) · [Matchups](LINEUP-MATRIX.md) · [Simulations](LINEUP-BALANCE.md) |
+| [Des Dream Team](https://alexqmcdonnell.github.io/des-game/?game=lineup) | Play a Des, use his power and draw one. Jockey earns one extra star per neighbor. Defender can stop Officer from detaining him. Compare stars when all teams are full at round end or after nine rounds. | [Rules](lineup.md) · [Matchups](LINEUP-MATRIX.md) · [Simulations](LINEUP-BALANCE.md) |
 | [Des Club Deal](https://alexqmcdonnell.github.io/des-game/?game=deal) | Complete three different clubs by pairing teammates. Collect rent, protect your pairs and raid a rival’s loose cards. | [Club Deal](deal.md) |
 | [Des Double Trouble](https://alexqmcdonnell.github.io/des-game/?game=match) | Empty your hand twice. Match a color or number on either pile, then decide whether to reverse a rally or end it. | [Double Trouble](match.md) |
 | [Des Double Dare](https://alexqmcdonnell.github.io/des-game/?game=flip) | Bank the most points over four heats. Flip for a bonus duo, or stop before a repeat role wipes out your run. | [Double Dare](flip.md) |
@@ -25,6 +25,8 @@ Bank **1 + 2 + 4**, **1 + 3 + 3** and **2 + 2 + 3** once each. Play a Des to joi
 ## At the digital table
 
 - In Dream Team, tap a Des and then an open spot, or drag him into place. Occupied spots prompt before replacing a teammate. Tap a score to check which bonuses are active.
+- A Dream Team gift activates for the recipient. Bartender discards the displaced Des first, so a gifted Doctor can recover him. A block leaves the gift in the giver’s hand. Finish all chained powers before the original player draws. Moving cards with DJ or taking one into hand never triggers a power.
+- Dream Team’s **Sound** button turns audio on or off. Open **Rules** and expand **Card guide** to see all 17 full-art cards, including Officer.
 - Hover over a card or tap it to read it. Choose a highlighted hand card to see the available plays. Other choices appear below the turn prompt.
 - When asked to discard, select a card and confirm. Closing the preview lets you reconsider. A discarded card leaves your hand without using its power.
 - Watch the reveal to see the card and its effect. Tap to skip ahead. Read the game feed for the bots’ intentions and open **Log** to review moves.
@@ -32,6 +34,8 @@ Bank **1 + 2 + 4**, **1 + 3 + 3** and **2 + 2 + 3** once each. Play a Des to joi
 - Choose **Games** to return to the shelf or **Restart** for a fresh deal.
 
 ## Play at a physical table
+
+Print five copies of the two-page [Dream Team playtest proof](design/lineup/cards.pdf) at 100% on US Letter. The 17 cards trim to **2½ × 3½ inches**. Some panels are below 300 ppi, so use these sheets for playtesting. Leave space for two rows of three in front of each player.
 
 Each game’s report above lists its setup and deck requirements. The [printable Three Sevens deck](design/sevens/current.pdf) uses 11 US Letter sheets. Print at actual size and check that each card trims to **2½ × 3½ inches**. Des After Hours uses just the 72 numbered cards on pages 1–8 with [different scoring](draft.md). Other games have their own card lists.
 
@@ -51,7 +55,8 @@ Run any of these commands from the repository root with Node.js. The reports lin
 
 ```sh
 node --test lineup-scenarios.mjs
-node lineup-test.mjs
+node lineup-test.mjs 192
+node lineup-audit.mjs 960
 node lineup-matrix.mjs
 node deal-test.mjs 5008
 node match-test.mjs 5000
@@ -67,6 +72,8 @@ In [After Hours](draft.md), watch whether players give up points to keep a usefu
 Run `python3 build-lineup.py` to create a standalone, icon-only `Dream-Team.html` in the parent folder.
 
 Run `python3 bundle.py` to create one self-contained HTML file in the parent folder. All eight games run offline.
+
+To regenerate the two-page Dream Team proof with Playwright and Chromium installed, run `node print-dream.cjs` with the local server running on port 4173. Set `CHROMIUM_PATH` to use a system Chromium binary. The [source illustrations](artwork/) are packed as WebP textures by `sh dream/export.sh` with ImageMagick. The browser sets the live type and 5∶7 frame.
 
 ## Repository guide
 

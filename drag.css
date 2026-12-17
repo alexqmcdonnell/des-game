@@ -1,0 +1,32 @@
+/* Only playable cards reserve touch gestures. The gaps, rail and rest of the
+   table remain available for vertical scrolling and pinch zoom. */
+.lineup .hand .playing.selectable,
+.lineup:has(#changeDes) .hand .playing,
+.lineup .lineupHome [data-mix] .playing{
+ touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;
+ -webkit-touch-callout:none;-webkit-user-drag:none
+}
+.lineup.draggingCard,.lineup.draggingCard *{cursor:grabbing;user-select:none;-webkit-user-select:none}
+.lineup.draggingCard .playing.dragOrigin{opacity:.32;transform:none}
+.lineup.draggingCard .formation .position.dragTarget{
+ border-radius:7%;box-shadow:0 0 0 3px #fff,0 0 0 7px #008269;
+ z-index:6
+}
+.lineup.draggingCard .position.dragTarget .vacant{
+ background:#006b58;color:white;box-shadow:none
+}
+.lineup.draggingCard .position.dragTarget>span{background:#005c4f;box-shadow:0 0 0 2px white}
+.desDragGhost{
+ position:fixed;top:0;left:0;pointer-events:none;z-index:1100;
+ container-type:inline-size;aspect-ratio:5/7;will-change:transform;
+ filter:drop-shadow(0 8px 7px #112c425c)
+}
+.desDragGhost .fullArt{
+ transform:translate(-50%,-72%) rotate(-4deg);transform-origin:50% 72%;
+ pointer-events:none
+}
+.desDragGhost.touch .fullArt{transform:translate(-50%,-104%) rotate(-4deg)}
+.desDragGhost.overSlot .fullArt{transform:translate(-50%,-107%) rotate(-3deg);opacity:.9}
+@media(prefers-reduced-motion:no-preference){
+ .desDragGhost .fullArt{transition:transform .11s ease-out,opacity .11s}
+}

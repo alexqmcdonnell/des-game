@@ -1,4 +1,4 @@
-import {guides} from './intro.mjs?v=14'
+import {guides} from './intro.mjs?v=15'
 
 // The card gallery is a separate disclosure so a player looking up one card
 // doesn't have to open and scroll through the whole rulebook.

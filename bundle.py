@@ -21,14 +21,26 @@ def uri(name):
 def inline(value):
     return json.dumps(value, ensure_ascii=False).replace('</', r'<\/')
 
+def dream_art():
+    # Use the same path keys as the web client. Missing roles fail at build time.
+    paths = [f'dream/{i}.webp' for i in range(17)]
+    return {path: uri(path) for path in paths}
+
 def css(name):
-    return re.sub(r'''url\(['"]?([^)'"]+)['"]?\)''',
-                  lambda m: 'url('+uri(m[1].split('?')[0])+')', read(name))
+    def embed(match):
+        path=match[2].strip()
+        if path.startswith(('data:', '#')):
+            return match[0]
+        path=(Path(name).parent / re.split('[?#]',path)[0]).as_posix()
+        return 'url("'+uri(path)+'")'
+    return re.sub(r'''url\(\s*(['"]?)([^)'"]+)\1\s*\)''', embed, read(name), flags=re.I)
 
 def page(name):
     html = read(name)
     body = html.split('<body>', 1)[1].split('<script', 1)[0]
     styles = re.findall(r'href="([\w.-]+\.css)(?:\?[^"]*)?"',html)
+    if name=='index.html' and (ROOT/'turn.css').is_file() and 'turn.css' not in styles:
+        styles.append('turn.css')
     if name=='sevens.html' and (ROOT/'sevens.css').is_file() and 'sevens.css' not in styles:
         styles.append('sevens.css')
     return dict(body=body.replace('href="./"', 'href="#shelf"'), styles=styles)
@@ -74,6 +86,7 @@ def build():
         collect(name)
     art={f.relative_to(ROOT).as_posix():uri(f.relative_to(ROOT).as_posix())
          for f in sorted([*(ROOT/'faces').glob('*.webp'), *(ROOT/'cards').glob('p[0-2].webp')])}
+    art.update(dream_art())
     html="""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">

@@ -1,41 +1,24 @@
-"""Build the portable, icon-only Dream Team game.
+"""Build the portable, full-art Dream Team game.
 
 Run python3 build-lineup.py [output.html] from any directory. No dependencies.
 """
-import json
 from pathlib import Path
 import re
 import sys
+from bundle import css, dream_art, inline, page, read
 
 ROOT = Path(__file__).resolve().parent
 LIVE = "https://alexqmcdonnell.github.io/des-game/"
 IMPORT = re.compile(r"""from\s*['"]\./([\w-]+)\.mjs(?:\?[^'"]*)?['"]""")
 
 
-def read(name):
-    return (ROOT / name).read_text(encoding="utf-8")
-
-
-def stylesheet(name):
-    # Shared arcade styles also serve illustrated games with custom fonts.
-    source = re.sub(r"@font-face\s*\{[^}]*\}", "", read(name))
-    source = re.sub(r"(?<= )comic(?=\s*[;}])", "system-ui,sans-serif", source)
-    source = re.sub(r"(?<= )bar(?=\s*[;}])", "system-ui,sans-serif", source)
-    if re.search(r"@import|url\s*\(", source, re.I):
-        raise ValueError(f"External asset in {name}")
-    return source
-
-
 def client():
     js = read("arcade.mjs")
-    # Leave the shared UI intact but omit the game picker and dynamic router.
-    start = js.index("const catalog=")
-    controls = js.index("const $=", start)
-    key = js.index("const key=", controls)
-    launch = js.index("function launch(", key)
-    return (js[:start] + js[controls:key] +
-            "import * as game from './lineup.mjs'\nconst key='lineup'\n"
-            "const url=()=>''\nlaunch(game)\n" + js[launch:])
+    # Preserve the client's art helpers. Only replace game selection and routing.
+    js = re.sub(r"^const key=new URLSearchParams\(location\.search\).*", "const key='lineup'", js, flags=re.M)
+    start = js.index("if(!Object.hasOwn(catalog,key))")
+    launch = js.index("function launch(", start)
+    return js[:start] + "import * as game from './lineup.mjs'\nlaunch(game)\n" + js[launch:]
 
 
 def modules():
@@ -64,16 +47,18 @@ def build(output):
     body = body.replace('href="./"', f'href="{LIVE}"')
     if LIVE not in body:
         raise ValueError("Game navigation changed. Check the Games link.")
-    css = "\n".join(map(stylesheet, ("table.css", "arcade.css", "reveal.css", "lineup.css")))
-    sources = json.dumps(modules(), ensure_ascii=False).replace("</", r"<\/")
+    styles = "\n".join(css(name) for name in page("index.html")["styles"] if name != "shelf.css")
+    sources = inline(modules())
     html = """<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Des Dream Team • Des Decisions</title>
-<style>""" + css + "</style></head><body>" + body + """
+<style>""" + styles + "</style></head><body>" + body + """
 <script>
+const art = """ + inline(dream_art()) + """
+window.artURL = path => art[path]
 const sources = """ + sources + r"""
 const urls = Object.create(null)
 for (const [name, source] of Object.entries(sources)) {

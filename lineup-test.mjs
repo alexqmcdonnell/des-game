@@ -1,7 +1,7 @@
 // node lineup-test.mjs [games per table] [optional comma-separated styles]
 import assert from 'node:assert/strict'
 import {create,play,view} from './lineup.mjs'
-import {cards,score,seats,rounds,bonuses,protectors} from './lineup-cards.mjs'
+import {cards,score,seats,rounds,bonuses,protectors,layout} from './lineup-cards.mjs'
 import {bot,speech} from './lineup-ai.mjs'
 
 const n=Number(process.argv[2]||1152)
@@ -30,9 +30,9 @@ const mean=a=>a.map(x=>fmt(x))
 const copies=Array(17).fill(5)
 assert.equal(cards[16].stars,0)
 assert.deepEqual(cards.map(c=>c.count),copies)
-// Remove surplus Pirates after dealing so the seed preserves the same
+// Remove surplus Officers after dealing so the seed preserves the same
 // opening hands and the relative order of all remaining cards.
-copies[16]=Number(process.env.PIRATES??5)
+copies[16]=Number(process.env.OFFICERS??5)
 assert(Number.isInteger(copies[16])&&copies[16]>=0&&copies[16]<=5)
 const byRole=()=>cards.map(()=>0)
 function count(g){
@@ -83,6 +83,8 @@ function checkState(g,q,state,j){
  for(const i of seats){
   const r=g.rows[i],independent=tally(r)
   assert.equal(r.length,6)
+  assert.deepEqual(layout(r),[0,1,2,100,101,102])
+  assert.deepEqual(ui.players[i].slots.spots,layout(r))
   assert.equal(score(r),independent.total)
   assert.deepEqual(bonuses(r),independent.extra)
   assert.equal(ui.players[i].audit,g.audit[i])
@@ -104,7 +106,7 @@ function tournament(styles){
  const present=byRole(),credits=byRole(),dealt=byRole(),startWins=byRole()
  const triggered=byRole(),onTeam=byRole(),played=byRole(),created=byRole()
  const attempts=byRole(),hits=byRole(),denied={hand:0,board:0,pass:0}
- const events={},duration={}
+ const events={},duration={},gifts=byRole()
  let ties=0,maxMoves=0,checks=0,changed=0,auditStars=0,bonusPlays=0,swaps=0,gain=0,rallies=0,roundCount=0
  for(let k=0;k<n;k++){
   const first=Math.floor(k/orders.length)%4,order=orders[k%orders.length]
@@ -123,7 +125,7 @@ function tournament(styles){
    assert.equal(h.length,3)
    for(const pool of [[2,5,0],[4,6,13],[14,15]])assert.equal(h.filter(c=>pool.includes(c)).length,1)
   }
-  let step=it.next(),moves=0,raid=null,firstThrow=null,extra=false,rally=null
+  let step=it.next(),moves=0,raid=null,firstThrow=null,extra=false,rally=null,turn=first,giftOwner=null
   const turns=zeros(),starts=g.hands.map(h=>h.slice())
   while(!step.done){
    const q=step.value,i=q.i
@@ -132,6 +134,15 @@ function tournament(styles){
    assert(Number.isInteger(j)&&o,'Illegal '+q.type+' in deal '+k)
    events[q.type]=(events[q.type]||0)+1
    if(g.round===1)assert(['play','place','recover'].includes(q.type))
+   if(q.type==='play'&&!q.extra){
+    turn=i
+    giftOwner=null
+   }
+   assert.equal(g.turn,turn)
+   assert.equal(q.giftOrigin??null,giftOwner)
+   if(giftOwner!=null&&q.type!=='block'&&q.type!=='rps'&&!(q.type==='target'&&q.c===8)){
+    assert.equal(i,giftOwner)
+   }
    if(q.type==='play'){
     if(!o.pass){assert.equal(g.hands[i][o.hand],o.id);played[o.id]++}
     if(q.extra){
@@ -143,6 +154,12 @@ function tournament(styles){
      assert(!o.pass)
      assert.equal(g.round,++turns[i])
     }
+   }
+   if(q.type==='place'){
+    const points=layout(g.rows[i])
+    assert.equal(q.options.length,6)
+    assert.deepEqual(q.options.map(o=>o.slot).sort(),[0,1,2,3,4,5])
+    for(const {slot,point} of q.options)assert.equal(point,points[slot])
    }
    if(q.type==='rival'&&q.c===8){
     rallies++
@@ -174,7 +191,7 @@ function tournament(styles){
     assert.equal(g.rows[o.target][o.slot],o.id)
     attempts[q.c]++
     attacks[order[i]]++
-    raid={i,id:o.id,c:q.c,j:o.target,slot:o.slot,before:score(g.rows[o.target]),gift:q.gift}
+    raid={logLength:g.log.length,i,id:o.id,c:q.c,j:o.target,slot:o.slot,before:score(g.rows[o.target]),gift:q.gift}
    }
    if(q.type==='block'){
     assert.equal(raid.j,i)
@@ -195,6 +212,7 @@ function tournament(styles){
      assert.equal(q.options.length,expected)
      assert.equal(new Set(q.options.map(a=>JSON.stringify(a.row))).size,expected)
     }
+    assert.deepEqual(layout(o.row),layout(row))
     assert.deepEqual(o.row.slice().sort(),row.slice().sort())
     if(!o.pass){swaps++;gain+=score(o.row)-score(row)}
    }
@@ -210,12 +228,30 @@ function tournament(styles){
    if(raid&&step.value?.type!=='block'){
     const {i:attacker,id,c,j:victim,slot,before,gift}=raid
     const blocked=q.type==='block'&&o.block!=='pass'
+    if(c===11){
+     const delivered=g.log.slice(0,g.log.length-raid.logLength).filter(e=>e.gift!=null)
+     assert.equal(delivered.length,blocked?0:1)
+     if(!blocked){
+      const event=delivered[0]
+      assert.equal(event.i,attacker)
+      assert.equal(event.gift,gift)
+      assert.equal(event.target,victim)
+      assert.equal(event.removed,id)
+      assert.equal(event.delta,-1)
+     }
+    }
     if(blocked){
      assert.equal(g.rows[victim][slot],id)
      if(o.block==='board')assert.equal(g.rows[victim][o.slot],null)
      if(c===11)assert(g.hands[attacker].includes(gift))
     }else{
      assert.equal(g.rows[victim][slot],c===11?gift:null)
+     if(c===11){
+      gifts[gift]++
+      giftOwner=victim
+      // A gifted FastPass begins a separate, one-play opportunity.
+      if(gift===3)extra=false
+     }
      if(c===8||c===16)assert(g.hands[attacker].includes(id))
      hits[c]++
     }
@@ -265,9 +301,10 @@ function tournament(styles){
    if(top.includes(i)){wins[s]+=1/top.length;opening[place]+=1/top.length;finish[late]+=1/top.length}
   }
  }
- assert.equal(rallies,played[8])
+ assert.equal(rallies,played[8]+gifts[8])
+ assert.equal(sum(gifts),hits[11])
  assert.equal(sum(attempts),sum(hits)+denied.hand+denied.board)
- console.log(JSON.stringify({n,styles,duration,rounds:fmt(roundCount),wins:pct(wins),score:mean(scores),bonus:mean(position),audit:mean(audit),changed:fmt(changed,100),full:pct(full),opening:pct(opening),tiePct:fmt(ties,100),damage:mean(damage),pirates:copies[16],played,attempts,hits,attacks:mean(attacks),finalOrder:pct(finish),finalScore:mean(finishingScores),denied,events,maxMoves,checks,auditStars,bonusPlays,swaps,gain,rallies}))
+ console.log(JSON.stringify({n,styles,duration,rounds:fmt(roundCount),wins:pct(wins),score:mean(scores),bonus:mean(position),audit:mean(audit),changed:fmt(changed,100),full:pct(full),opening:pct(opening),tiePct:fmt(ties,100),damage:mean(damage),officers:copies[16],played,gifts,attempts,hits,attacks:mean(attacks),finalOrder:pct(finish),finalScore:mean(finishingScores),denied,events,maxMoves,checks,auditStars,bonusPlays,swaps,gain,rallies}))
  if(styles.every(s=>s==='balanced')){
   console.table(cards.map(({name},id)=>({
    name,played:played[id],onTeam:onTeam[id],triggered:triggered[id],extra:created[id],
