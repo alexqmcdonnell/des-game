@@ -1,7 +1,7 @@
 import {showHistory} from './logbook.mjs?v=37'
 import {tableMenu} from './table-menu.mjs?v=37'
 import {prompt as actionPrompt,showPrompt} from './prompts.mjs?v=36'
-import {teach} from './teach.mjs?v=36'
+import {teach} from './teach.mjs?v=37.1'
 import {warmCards,warmDetail} from './warm.mjs?v=36'
 import {takeout,showPoint,guardPulse} from './impact.mjs?v=37'
 import {showReplay} from './match-replay.mjs?v=35'
@@ -24,7 +24,7 @@ import {dreamFace,dreamArt,ruleHTML} from './dream-face.mjs?v=35'
 import {audioControls} from './sound.mjs?v=35'
 import {updateTurn} from './turn.mjs?v=32'
 import {guide} from './guide.mjs?v=35'
-import {intro} from './intro.mjs?v=36'
+import {intro} from './intro.mjs?v=37.1'
 import {reveal} from './reveal.mjs?v=35'
 import * as game from './lineup.mjs?v=35'
 const $=s=>document.querySelector(s),root=$('#board'),modal=$('#modal')
@@ -1103,7 +1103,7 @@ function launch(M){
   speed='Normal'
   $('#reset').textContent='Table'
   const endpoint=location.origin+'/api/table'
-  import('./online/lobby.mjs?v=36').then(({connect})=>{
+  import('./online/lobby.mjs?v=37.1').then(({connect})=>{
    room=connect({endpoint,onState:roomState})
   }).catch(()=>{root.textContent='Could not load the table. Refresh to try again.'})
  }else start()

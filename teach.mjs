@@ -7,19 +7,21 @@ function card(id,i){
  const c=cards[id]
  return `<div class="tourCard" style="--i:${i}"><img class="tourArt" alt="" draggable="false" src="${dreamArt(id)}"><b>${c.name.replace(' Des','')}</b></div>`
 }
-function team(final){
- return '<div class="tourTeam">'+[4,final?1:8,6,13,final?8:0,2].map((id,i)=>
-  '<div class="tourSlot">'+(final||i<3?card(id,i):'')+'</div>').join('')+'</div>'
+function hand(){
+ return '<div class="tourFan">'+[4,1,8].map(card).join('')+'</div>'
+}
+function team(ids=[]){
+ return '<div class="tourTeam">'+Array.from({length:6},(_,i)=>
+  '<div class="tourSlot">'+(ids[i]==null?'':card(ids[i],i))+'</div>').join('')+'</div>'
 }
 const scenes=[
- ['Build the best team','Arrange six Deses to score the most ★ points.',
-  ()=>'<div class="tourFan">'+[4,1,8].map(card).join('')+'</div>'],
- ['Fill six spots','Start with 3 cards. Each turn, draw 1 and add a Des to your team.',
-  ()=>team(false)],
+ ['Build the best team','Arrange six Deses to score the most ★ points.',hand],
+ ['Fill six spots','Start with 3 cards in your hand and an empty team. Each turn, draw 1 card, then play 1 Des.',
+  ()=>`<div class="tourSetup"><div>${hand()}<span>Your hand</span></div><div>${team()}<span>Your team</span></div></div>`],
  ['Every Des has a power','Learn as you play. Next to Ref, Pickle scores double. Attacks start in round 2.',
   ()=>'<div class="tourDuo">'+card(4,0)+card(8,1)+'<span class="tourBoost">3 ★ → 6 ★</span></div>'],
  ['Final Optimization','Once every team has six, swap two Deses, replace one from your hand or pass. Then score!',
-  ()=>team(true)]
+  ()=>team([4,1,6,13,8,2])]
 ]
 export function teach({firstOnly=false}={}){
  if(showing)return showing

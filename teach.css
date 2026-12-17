@@ -26,13 +26,17 @@ dialog.desTour::backdrop{background:#041020cb;backdrop-filter:blur(7px)}
 .tourFan .tourCard:nth-child(1){--angle:-15deg;margin-right:calc(-4 * var(--u))}
 .tourFan .tourCard:nth-child(2){z-index:2;margin-top:calc(-7 * var(--u))}
 .tourFan .tourCard:nth-child(3){--angle:15deg;margin-left:calc(-4 * var(--u))}
+.tourSetup{display:flex;gap:calc(9 * var(--u));color:#fffaf1;font:650 clamp(12px,calc(3.5 * var(--u)),16px)/1.2 system-ui}
+.tourSetup>div{display:grid;grid-template-rows:calc(37 * var(--u)) auto;place-items:center;gap:calc(3 * var(--u))}
+.tourSetup .tourFan{--u:calc(var(--unit)*.46)}
+.tourSetup .tourTeam{--u:calc(var(--unit)*.71)}
 .tourDuo{gap:calc(3 * var(--u));padding-bottom:calc(11 * var(--u))}
 .tourDuo .tourCard{width:calc(26 * var(--u))}
 .tourDuo .tourCard:nth-child(2){animation:tourFan .45s both,tourDouble .6s .5s}
 .tourDuo .tourBoost{position:absolute;bottom:0;background:#fff2d5;color:var(--navy);font:700 calc(var(--u)*4.7)/1.1 Bitter,serif;box-shadow:0 5px 15px #06132575;border-radius:30px;padding:calc(2 * var(--u)) calc(4 * var(--u));animation:tourScore .42s .59s cubic-bezier(.2,.9,.25,1.25) backwards}
 .tourTeam{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(2 * var(--u))}
 .tourSlot{position:relative;width:calc(15 * var(--u));aspect-ratio:5/7;background:#00162e55;border-radius:8%;outline:1px dashed #c3ddeb79}
-.tourSlot .tourCard{position:absolute;inset:0;animation:tourPlace .44s calc(.23s * var(--i)) cubic-bezier(.24,.78,.19,1.12) backwards}
+.tourSlot .tourCard{position:absolute;inset:0}
 .tourSlot .tourCard b{font-size:calc(2.05 * var(--u))}
 .desTour[data-step="4"] .tourCard{animation:tourFan .36s both}
 .desTour[data-step="4"] .tourSlot:is(:nth-child(2),:nth-child(5)) .tourCard{animation:tourSwap .86s .47s ease-in-out forwards;z-index:1;--x:67%;--y:109.52%}
@@ -46,7 +50,6 @@ dialog.desTour::backdrop{background:#041020cb;backdrop-filter:blur(7px)}
 .desTour .tourBack{background:#0c20390d;font-size:22px;width:50px;min-height:50px}
 .desTour .tourBack:hover{background:#0c20391a}
 @keyframes tourFan{from{opacity:0;transform:translateY(24%) rotate(0) scale(.87)}}
-@keyframes tourPlace{from{opacity:0;transform:translateY(118%) rotate(-12deg) scale(1.25)}}
 @keyframes tourScore{from{opacity:0;transform:scale(.5) translateY(18%)}}
 @keyframes tourDouble{50%{transform:scale(1.09);box-shadow:0 0 0 3px #fff2d5,0 0 24px #ffdca58c}}
 @keyframes tourSwap{0%{transform:translate(0)}50%{transform:translate(var(--x),calc(var(--y)*.5)) rotate(6deg) scale(1.13)}100%{transform:translateY(var(--y))}}

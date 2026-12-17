@@ -1,7 +1,7 @@
 // Room URLs contain an invitation only. The random key proving ownership
 // of a seat stays in the player's browser and goes only to the table API.
 import {renderSVG} from '../invite-qr.mjs'
-import {teach} from '../teach.mjs?v=36'
+import {teach} from '../teach.mjs?v=37.1'
 
 const $=selector=>document.querySelector(selector)
 const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'

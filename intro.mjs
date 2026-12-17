@@ -1,4 +1,4 @@
-import {teach} from './teach.mjs?v=36'
+import {teach} from './teach.mjs?v=37.1'
 export const guides = {
   lineup: ['Des of All Trades', 6, 'Build the ultimate team of Deses. Highest score wins.',
     ['Deal 3, then draw 1', 'Draw 1 at the start of your turn. Skip this draw only with a full team and 2+ cards in hand. Play one Des and use his power. Keep extras.'],
