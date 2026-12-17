@@ -24,6 +24,10 @@ The full build refreshes print files in `design/lineup/`, models in `design/boxe
 
 Choose at most one shortcut. The full build also runs `packaging/test-pair.py` to create `design/lineup/test-pair.pdf`. This optional single-sided US Letter insert stays separate from the 72-card deck and print book. To regenerate just the insert from existing faces, run `python3 packaging/test-pair.py`.
 
+## Review the card fronts
+
+Run `python3 packaging/swipe.py` after exporting the 16 printed faces. This builds `swipe.html` and `design/lineup/review-16.pdf` in a shared review order. The page layout lives in `packaging/swipe-template.html`. The physical deck order and card counts stay independent. Run `node qa/swipe.cjs` with the local server on port 4180 to check both modes.
+
 ## Edit the sources
 
 - **Cards** — Edit `data` and `copies` in `lineup-cards.mjs`. Keep the 16 role IDs stable and counts totaling 72. Faces use `dream/<id>.webp`, `dream-face.mjs` and `lineup.css`. For a rule change, update `lineup.mjs`, `lineup-ai.mjs` and the relevant scenarios too.

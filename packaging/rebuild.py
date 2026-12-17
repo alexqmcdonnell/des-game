@@ -51,6 +51,7 @@ def build(stage, args):
             finally:
                 server.shutdown()
         run(PY, 'packaging/print-deck.py', '--cards', stage/'Cards', '--letter-backs', PRINT/'home-backs.pdf')
+        run(PY, 'packaging/swipe.py')
         run('node', 'print-dream.cjs', EXPORTED_CARDS=str(stage/'Cards'))
         run(PY, 'packaging/cover-book.py', '--back', stage/'Cards/Card Back.png')
         run(PY, 'design/lineup/scorepad.py')

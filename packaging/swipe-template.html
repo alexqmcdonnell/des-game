@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#081828">
+<title>Des of All Trades · Card review</title>
+<link rel="icon" href="data:,">
+<style>
+@font-face{font-family:Bungee;src:url(fonts/samples/title/bungee.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Bitter;src:url(fonts/samples/body/bitter.woff2) format('woff2');font-display:swap}
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#081828;--paper:#fff4de;--cyan:#8be5ef}
+body{margin:0;background:var(--ink);color:var(--paper);font:600 15px system-ui,sans-serif}
+[hidden]{display:none!important}
+main{height:100vh;height:100dvh;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button,a{cursor:pointer;color:inherit;background:none;text-decoration:none;border:0;touch-action:manipulation;font:inherit;padding:0}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+svg{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8;width:21px;height:21px}
+header,footer,nav,.bar,.tool{display:flex;align-items:center}
+header,footer{width:100%;max-width:1150px;margin:auto;justify-content:space-between;padding:8px 16px;gap:6px}
+header{border-bottom:1px solid #92b4c325}
+.brand{font:16px/1.05 Bungee,sans-serif;letter-spacing:.02em}
+.brand span{color:#ffb394}
+nav{gap:4px}
+.tool,.arrow{min-height:44px;min-width:44px;justify-content:center;gap:6px;border-radius:12px;padding:0 11px}
+.tool{color:#dfecf7;font-size:14px}
+.tool[aria-pressed=true]{background:#25415d;color:var(--cyan)}
+@media(hover:hover){button:not(:disabled):hover,a.tool:hover{color:var(--cyan);background:#24435e}}
+#stage{min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;background:radial-gradient(ellipse at 50% 42%,#1b415c 0%,transparent 72%)}
+#stage::-webkit-scrollbar{display:none}
+.slide{display:grid;place-items:center;flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;padding:10px;min-width:0;min-height:0;grid-template:100% / 100%}
+.slide img{display:block;object-fit:contain;width:100%;height:100%;max-height:1400px;filter:drop-shadow(0 10px 14px #0005);cursor:zoom-in;user-select:none;-webkit-user-drag:none}
+footer{max-width:560px;justify-content:center;padding-bottom:14px;gap:16px}
+.arrow{display:grid;place-items:center;background:#1c344c;width:50px;height:50px;border-radius:50%}
+.arrow svg{width:25px;height:25px}
+.arrow:disabled{opacity:.28;cursor:default}
+#position{width:min(50vw,240px);text-align:center;display:grid;gap:7px;font-variant-numeric:tabular-nums}
+#count{font:15px Bungee,sans-serif}
+#meter{display:flex;gap:3px;height:4px}
+#meter i{flex:1;border-radius:3px;background:#375169}
+#meter i.on{background:var(--cyan)}
+#grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow:auto;align-content:start;width:100%;max-width:1160px;margin:auto;max-height:100%;padding:18px;gap:18px;scroll-padding-top:16px}
+#grid button{border-radius:6%/4.3%;position:relative}
+#grid button[aria-current=true]{outline:2px solid var(--cyan);outline-offset:3px}
+#grid img{display:block;width:100%;height:auto;aspect-ratio:5/7}
+dialog{margin:auto;width:min(92%,430px);background:#fff7e9;color:#0d2033;border:0;border-radius:20px;padding:22px}
+dialog::backdrop{background:#020d1acc}
+.bar{justify-content:space-between}
+h2{font:23px Bungee,sans-serif;margin:0}
+h3{font-size:16px;margin:20px 0 4px}
+#rule{font:20px/1.5 Bitter,serif;user-select:text;margin:10px 0 24px}
+#copy{width:100%;border-radius:10px;background:#16354f;color:white;padding:14px}
+#zoom{position:fixed;inset:0;background:#050e19f5;z-index:2;overflow:auto;overscroll-behavior:contain;cursor:zoom-out}
+#zoom img{width:max(100%,min(1500px,155vw));display:block;margin:auto}
+#closeZoom{position:fixed;right:16px;top:calc(14px + env(safe-area-inset-top));z-index:3;background:#081828ee;color:white;box-shadow:0 1px 8px #0005}
+@media(max-width:820px),(pointer:coarse) and (max-width:1024px){#grid{grid-template-columns:repeat(2,minmax(0,1fr));padding:12px;gap:12px}}
+@media(max-width:570px){header{padding:6px 10px 6px 15px}.brand{font-size:15px}.brand span{display:block;font-size:11px}.tool{padding:0 8px}nav{gap:2px}.slide{padding:8px}.optional{display:none}}
+@media(max-width:360px){.tool{padding:0 5px}header{padding-left:9px;padding-right:6px}.brand{font-size:13px}.brand span{font-size:10px}.tool{font-size:13px}}
+@media(max-height:510px) and (orientation:landscape){
+ main:not(.overview){display:block}
+ main:not(.overview) header,main:not(.overview) footer{position:absolute;top:8px;bottom:8px;width:20%;z-index:1;flex-direction:column;justify-content:center;gap:14px;border:none;padding:0}
+ main:not(.overview) nav{flex-direction:column}
+ main:not(.overview) header{left:0;text-align:center}
+ main:not(.overview) footer{right:0}
+ #stage{height:100%}#position{width:80%}.slide{padding:5px 20%}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<a class="brand" href="review.html?ui=32.3" aria-label="Des of All Trades review">Des <span>of All Trades</span></a>
+<nav aria-label="Review options">
+<button class="tool" id="toggle" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Grid</span></button>
+<button class="tool" id="read"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5h16v3M12 5v14M9 19h6"/></svg>Text</button>
+<a class="tool" title="All 16 fronts as a PDF" href="design/lineup/review-16.pdf?v=32.3" aria-label="Download all 16 fronts as a PDF"><svg class="optional" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>PDF</a>
+</nav>
+</header>
+<section id="stage" aria-label="Swipe between card fronts"></section>
+<section id="grid" aria-label="All 16 Deses" hidden></section>
+<footer>
+<button class="arrow" id="prev" aria-label="Previous card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+<div id="position"><span id="count" aria-live="polite"></span><div id="meter" aria-hidden="true"></div></div>
+<button class="arrow" id="next" aria-label="Next card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+</footer>
+</main>
+<dialog id="textPanel" aria-labelledby="title">
+<div class="bar"><h2 id="title"></h2><button class="tool" id="done" style="color:inherit" aria-label="Close text">✕</button></div>
+<h3 id="power"></h3><p id="rule"></p><button id="copy">Copy card text</button>
+</dialog>
+<div id="zoom" hidden><img alt=""><button class="tool" id="closeZoom">Done</button></div>
+<script>
+const cards=/* CARD DATA */
+const $=s=>document.querySelector(s), stage=$('#stage'),grid=$('#grid'),zoom=$('#zoom'),panel=$('dialog')
+const slug=c=>c.name.slice(0,-4).toLowerCase()
+const label=c=>c.name+' · '+c.stars+'★ · '+c.power
+let index=0,layoutWidth=0
+const reduced=matchMedia('(prefers-reduced-motion:reduce)')
+function image(c,i){
+ const im=new Image(750,1050)
+ im.alt=label(c)+'. '+c.condition
+ im.draggable=false
+ im.loading=i<2?'eager':'lazy'
+ im.src='design/lineup/faces/'+encodeURIComponent(c.name)+'.png?v=32.3'
+ return im
+}
+cards.forEach((c,i)=>{
+ const slide=document.createElement('div'),button=document.createElement('button')
+ slide.className='slide'
+ const img=image(c,i)
+ slide.append(img)
+ img.onclick=e=>enlarge(e,img)
+ stage.append(slide)
+ button.append(image(c,i))
+ button.setAttribute('aria-label',c.name)
+ button.onclick=()=>showCard(i)
+ grid.append(button)
+ $('#meter').append(document.createElement('i'))
+})
+function mark(i){
+ index=Math.min(cards.length-1,Math.max(0,i))
+ $('#prev').disabled=index===0
+ $('#next').disabled=index===cards.length-1
+ $('#count').textContent=(index+1)+' / '+cards.length
+ document.title=cards[index].name+' · Des of All Trades'
+ Array.from(grid.children).forEach((b,k)=>{
+  b.setAttribute('aria-current',k===index)
+  $('#meter').children[k].classList.toggle('on',k<=index)
+  stage.children[k].setAttribute('aria-hidden',k!==index)
+ })
+ if(grid.hidden&&location.protocol!=='file:')history.replaceState(null,'','#'+slug(cards[index]))
+}
+function showCard(i){
+ grid.hidden=true
+ stage.hidden=$('footer').hidden=$('#read').hidden=false
+ $('main').classList.remove('overview')
+ $('#toggle').setAttribute('aria-pressed','false')
+ $('#toggle span').textContent='Grid'
+ mark(i)
+ layoutWidth=stage.clientWidth
+ stage.scrollLeft=index*layoutWidth
+}
+function overview(){
+ stage.hidden=$('footer').hidden=$('#read').hidden=true
+ $('main').classList.add('overview')
+ $('#toggle').setAttribute('aria-pressed','true')
+ $('#toggle span').textContent='Card'
+ grid.hidden=false
+ grid.children[index].scrollIntoView({block:'nearest'})
+ if(location.protocol!=='file:')history.replaceState(null,'','#grid')
+}
+$('#toggle').onclick=()=>grid.hidden?overview():showCard(index)
+function step(delta){
+ const i=Math.min(cards.length-1,Math.max(0,index+delta))
+ stage.scrollTo({left:i*stage.clientWidth,behavior:reduced.matches?'instant':'smooth'})
+}
+$('#prev').onclick=()=>step(-1)
+$('#next').onclick=()=>step(1)
+stage.onscroll=()=>{
+ if(stage.hidden||!stage.clientWidth||stage.clientWidth!==layoutWidth)return
+ const i=Math.round(stage.scrollLeft/layoutWidth)
+ if(i!==index)mark(i)
+}
+new ResizeObserver(()=>{
+ if(!stage.hidden&&stage.clientWidth!==layoutWidth){
+  layoutWidth=stage.clientWidth
+  stage.scrollLeft=index*layoutWidth
+ }
+}).observe(stage)
+function enlarge(e,img){
+ const r=img.getBoundingClientRect(),w=Math.min(r.width,r.height*5/7),h=w*7/5
+ const x=(e.clientX-r.left-(r.width-w)/2)/w,y=(e.clientY-r.top-(r.height-h)/2)/h
+ if(x<0||x>1||y<0||y>1)return
+ const large=$('#zoom img')
+ large.src=img.src
+ large.alt=img.alt
+ large.style.aspectRatio='5/7'
+ zoom.hidden=false
+ $('main').inert=true
+ $('#closeZoom').focus({preventScroll:true})
+ zoom.scrollLeft=x*large.offsetWidth-zoom.clientWidth/2
+ zoom.scrollTop=y*large.offsetHeight-zoom.clientHeight/2
+}
+function unzoom(){zoom.hidden=true;$('main').inert=false}
+zoom.onclick=unzoom
+$('#done').onclick=()=>panel.close()
+$('#read').onclick=()=>{
+ const c=cards[index]
+ $('#title').textContent=c.name
+ $('#power').textContent=c.stars+'★ · '+c.power
+ $('#rule').textContent=c.condition
+ $('#copy').textContent='Copy card text'
+ panel.showModal()
+}
+$('#copy').onclick=async()=>{
+ const c=cards[index],text=label(c)+'\n'+c.condition
+ try{await navigator.clipboard.writeText(text);$('#copy').textContent='Copied'}
+ catch{const range=document.createRange();range.selectNodeContents($('#rule'));window.getSelection().removeAllRanges();window.getSelection().addRange(range);$('#copy').textContent='Select Copy to save the wording'}
+}
+document.addEventListener('keydown',e=>{
+ if(panel.open)return
+ if(!zoom.hidden){if(e.key==='Escape')unzoom();return}
+ if(e.key==='Escape'&&!grid.hidden)showCard(index)
+ if(stage.hidden)return
+ if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){
+  e.preventDefault()
+  if(e.key==='Home'||e.key==='End')showCard(e.key==='Home'?0:cards.length-1)
+  else step(e.key==='ArrowRight'?1:-1)
+ }
+})
+function route(){
+ if(location.hash==='#grid')overview()
+ else showCard(Math.max(0,cards.findIndex(c=>'#'+slug(c)===location.hash)))
+}
+window.addEventListener('hashchange',route)
+route()
+</script>
+</body>
+</html>

@@ -38,6 +38,7 @@ PDFS = {
     'cards.pdf': (HOME, 8, LETTER),
     'home-backs.pdf': (HOME, 1, LETTER),
     'family-guide.pdf': (HOME, 2, LETTER),
+    'review-16.pdf': (ART, 16, (180,252)),
     'cover-book.pdf': (ART, 2, (1160, 620)),
     'playtest-report.pdf': (NOTES, 2, LETTER),
     'test-pair.pdf': (NOTES, 1, LETTER),
@@ -60,6 +61,7 @@ print-all.pdf contains both print formats. Choose your pages before printing.
 149–164   Home deck on eight US Letter sheets, duplex, long-edge flip
 
 01  PLAY
+Open Swipe.html to review the 16 fronts. The Grid button shows all cards.
 Open lineup.html in a browser to play offline against the computer.
 Open Des-of-All-Trades-Gallery.html to browse individual cards and sounds.
 Open boxes.html to spin seven boxes or backs.html to try three designs.
@@ -241,13 +243,16 @@ def home(page="review.html"):
     css = re.sub(r'url\((fonts/[^)]+)\)', lambda m:'url('+uri(m[1])+')',css)
     html = re.sub(r'<link rel="stylesheet" [^>]+>',lambda _: '<style>'+css+'</style>',html)
     html = re.sub(r'src="([^"]+)"',lambda m:'src="'+uri(m[1])+'"',html)
+    if page=='swipe.html':
+        html = re.sub(r'url\((fonts/[^)]+)\)',lambda m:'url('+uri(m[1])+')',html)
+        html = html.replace('design/lineup/faces/',ART+'/Cards/').replace('.png?v=32.3','.png')
     def link(m):
         raw = m[1]
         target = raw.split('?')[0]
         name = Path(target).name
         if target == 'review.html':
             target='Start%20here.html'
-        elif target in ('report.html','guide.html'):
+        elif target in ('report.html','guide.html','swipe.html'):
             target=target.capitalize() + ('#'+raw.split('#',1)[1] if '#' in raw else '')
         elif target == './':
             target = PLAY+'/lineup.html'
@@ -284,6 +289,7 @@ def build(stage, output):
             dest.writestr(TITLE+'/Start here.html',home())
             dest.writestr(TITLE+'/Guide.html',home('guide.html'))
             dest.writestr(TITLE+'/Report.html',home('report.html'))
+            dest.writestr(TITLE+'/Swipe.html',home('swipe.html'))
             for name, source in sorted(files.items()):
                 target = TITLE+'/'+name
                 if source.suffix == '.html' and source.name in ('lineup.html', TITLE+'-Gallery.html'):
@@ -297,11 +303,11 @@ def build(stage, output):
                     compression = ZIP_STORED if source.suffix in ('.glb', '.png') else ZIP_DEFLATED
                     dest.write(source, target, compress_type=compression)
         with ZipFile(archive) as check:
-            require(len(check.infolist()) == len(files)+4, 'Incorrect file count')
+            require(len(check.infolist()) == len(files)+5, 'Incorrect file count')
             corrupt = check.testzip()
             require(corrupt is None, f'ZIP checksum failed for {corrupt}')
         archive.replace(output)
-    print(f'Checked {len(files)+4} files in {output} ({output.stat().st_size / 1e6:.1f} MB)')
+    print(f'Checked {len(files)+5} files in {output} ({output.stat().st_size / 1e6:.1f} MB)')
 
 
 if __name__ == '__main__':
