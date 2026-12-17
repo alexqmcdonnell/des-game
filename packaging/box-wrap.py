@@ -1,11 +1,11 @@
 """Place the six edition.cjs masters on the PrintVie 72-card tuck template.
 
 From the repository root, render the masters with node packaging/edition.cjs,
-then run python3 packaging/box-wrap.py. By default Premiere supplies the shop
+then run python3 packaging/box-wrap.py. By default Headliner supplies the shop
 artwork and a separate position proof. Other editions get clean wraps only.
 
 For a single local test with fold guides, for example:
-    python3 packaging/box-wrap.py voyage --output /tmp/wraps --proofs
+    python3 packaging/box-wrap.py premiere --output /tmp/wraps --proofs
 
 Requires Python 3, Pillow, ReportLab and PyMuPDF. All dimensions use the same
 150 dpi template coordinates as printvie.py. Print the clean PDF at 100%.
@@ -23,9 +23,8 @@ sys.dont_write_bytecode = True
 import printvie as die
 
 # Use the exact fold rectangles that the 3D exporter uses to sample artwork.
-FACES = runpy.run_path(str(Path(__file__).with_name('build-models.py')))['FACES']
-EDITIONS = ('premiere', 'headliner', 'overtime', 'grandstand', 'shortstack',
-            'spotlight', 'finishline')
+models = runpy.run_path(str(Path(__file__).with_name('build-models.py')))
+FACES, EDITIONS = models['FACES'], models['EDITIONS']
 SIZES = {'front': (774, 1072), 'back': (774, 1072),
          'left': (310, 1072), 'right': (310, 1072),
          'top': (774, 310), 'bottom': (774, 310)}
@@ -88,12 +87,12 @@ def export(source, output, editions, proofs=False):
     colors = {slug: inspect(source / slug) for slug in editions}
     with die.proof() as guides:
         for slug, ink in colors.items():
-            premiere = slug == 'premiere'
-            clean = output / ('printvie-72.pdf' if premiere else f'wraps/{slug}.pdf')
-            proof = output / ('printvie-proof.pdf' if premiere else f'wraps/{slug}-proof.pdf')
+            lead = slug == EDITIONS[0]
+            clean = output / ('printvie-72.pdf' if lead else f'wraps/{slug}.pdf')
+            proof = output / ('printvie-proof.pdf' if lead else f'wraps/{slug}-proof.pdf')
             with artwork(source / slug, ink) as art:
                 save(clean, art)
-                if premiere or proofs:
+                if lead or proofs:
                     save(proof, art, guides)
 
 

@@ -21,11 +21,11 @@ import {installReading} from './longpress.mjs?v=32'
 import {finalTable} from './final.mjs?v=35'
 import {drawGroups,renderFans,animateTable,dealOpening,fanHand,slideSwap,handPositions} from './table-motion.mjs?v=34'
 import {installDrag} from './drag.mjs?v=34'
-import {dreamFace,dreamArt,ruleHTML} from './dream-face.mjs?v=35'
+import {dreamFace,dreamArt,ruleHTML} from './dream-face.mjs?v=38.2'
 import {audioControls} from './sound.mjs?v=38.2'
 import {updateTurn} from './turn.mjs?v=32'
 import {guide} from './guide.mjs?v=35'
-import {intro} from './intro.mjs?v=38'
+import {intro} from './intro.mjs?v=38.2'
 import {reveal} from './reveal.mjs?v=35'
 import * as game from './lineup.mjs?v=35'
 const $=s=>document.querySelector(s),root=$('#board'),modal=$('#modal')
@@ -1111,7 +1111,7 @@ function launch(M){
   speed='Normal'
   $('#reset').textContent='Table'
   const endpoint=location.origin+'/api/table'
-  import('./online/lobby.mjs?v=38').then(({connect})=>{
+  import('./online/lobby.mjs?v=38.2').then(({connect})=>{
    room=connect({endpoint,onState:roomState})
   }).catch(()=>{root.textContent='Could not load the table. Refresh to try again.'})
  }else start()

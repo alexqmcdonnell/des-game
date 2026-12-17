@@ -3,9 +3,6 @@ dialog.dreamWelcome[open]{width:min(920px,95vw);max-width:none;max-height:96dvh;
 .dreamWelcome::backdrop{background:#061931ed;backdrop-filter:blur(12px)}
 .boxPoster{grid-area:1/1;display:flex;min-height:100%;align-items:center;background:#05142a;position:relative;overflow:hidden}
 .boxPoster img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 0}
-.boxPoster div{align-self:end;width:100%;padding:18% 8% 7%;z-index:1;display:grid;color:#fff;background:linear-gradient(transparent,#061935 66%)}
-.boxPoster strong{color:#ffbc99;font:400 37px/1 Bungee,sans-serif}
-.boxPoster span{margin-top:5px;font:700 16px/1.25 Bitter,serif}
 .teach{padding:clamp(20px,3vw,38px);align-self:center}
 .teach h2#quickStartTitle{color:inherit;text-align:left;font:400 clamp(26px,3.45vw,37px)/1.08 Bungee,sans-serif;margin:0;letter-spacing:-.03em}
 .teach h2 em{font:inherit;color:#ba432f}
@@ -38,8 +35,6 @@ body:has(.dreamWelcome[open]){overflow:hidden}
  dialog.dreamWelcome[open]{display:block;width:min(450px,96vw);border-radius:16px;font-size:14px}
  .boxPoster{min-height:0;height:clamp(102px,21dvh,195px);background:linear-gradient(120deg,#061831,#12365b);justify-content:flex-end}
  .boxPoster img{width:52%;height:100%;object-fit:contain;object-position:center left}
- .boxPoster div{width:51%;background:none;padding:0 12px 0 0;align-self:center}
- .boxPoster strong{font-size:26px}.boxPoster span{font-size:14px}
  .teach{padding:18px 20px}.teach h2#quickStartTitle{font-size:clamp(21px,6.9vw,30px)}
  .teach .purpose,.teach li b{font-size:14px}.teach .purpose{margin:4px 0}
  .teach ol{gap:10px;margin:14px 0}.teach li{gap:10px}
@@ -47,7 +42,7 @@ body:has(.dreamWelcome[open]){overflow:hidden}
  .tableSize{margin:12px 0}.tableSize span{height:38px}.teach nav{margin-top:17px;gap:13px}
  .teach .qsStart{padding:10px 0}
 }
-@media(max-height:680px){.teach{padding:16px 20px}.teach ol{margin:10px 0;gap:8px}.teach nav{margin-top:15px}.tableSize{margin:12px 0}.boxPoster div{padding-bottom:5%}}
+@media(max-height:680px){.teach{padding:16px 20px}.teach ol{margin:10px 0;gap:8px}.teach nav{margin-top:15px}.tableSize{margin:12px 0}}
 body:has(#board.lineup) .dreamWelcome .qsStart{font:400 18px/1 Bungee,sans-serif;outline-color:#316a9e}
 body:has(#board.lineup) .dreamWelcome nav{gap:clamp(12px,4vw,24px)}
 .dreamWelcome .qsStart:focus-visible{outline-offset:-4px;outline-width:1px}

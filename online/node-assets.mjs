@@ -34,7 +34,7 @@ export function gameAssets(){
  add('index.html')
  add('online.html')
  add('online-host.mjs')
- add('packaging/posters/premiere.webp')
+ add('packaging/posters/headliner.webp')
  for(let i=0;i<16;i++){
   add('dream/'+i+'.webp')
   add('sounds/'+i+'.mp3')

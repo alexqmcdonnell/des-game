@@ -13,7 +13,8 @@ from struct import pack
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
 
 OUT = Path(__file__).resolve().parents[1] / 'design/boxes'
-EDITIONS = 'premiere shortstack headliner finishline spotlight overtime grandstand'.split()
+# First edition supplies the production wrap, the print book and the gallery default.
+EDITIONS = 'headliner premiere shortstack finishline spotlight overtime grandstand'.split()
 # 150 dpi template coordinates. Fold-to-fold sizes differ by a few pixels
 # for fold allowances. Map both spines and both caps to the cap depth.
 DIMS = (387, 536, 155)

@@ -18,9 +18,8 @@ dialog.dreamWelcome::backdrop {
 .dreamWelcome .boxPoster {
   min-height: 0;
   height:auto;
-  background: #061831;
   display:grid;
-  grid-template: 1fr auto / minmax(0,1fr);
+  background:#140d30;
 }
 .dreamWelcome .boxPoster::before {
   content:"";
@@ -32,26 +31,8 @@ dialog.dreamWelcome::backdrop {
   pointer-events:none;
 }
 .dreamWelcome .boxPoster img {
-  width:100%;
-  height:100%;
   object-position:center top;
-  mask-image:linear-gradient(#000 79%, transparent 99%);
-}
-.dreamWelcome .boxPoster div {
-  grid-row:2;
-  text-align:center;
-  padding: 12% 6% 8%;
-  width:100%;
-  background:linear-gradient(transparent,#061831 52%);
-}
-.dreamWelcome .boxPoster strong {
-  color:var(--peach);
-  font-size:clamp(26px,3.2vw,36px);
-}
-.dreamWelcome .boxPoster span {
-  margin-top:7px;
-  color:var(--paper);
-  font-weight:400;
+  object-fit:cover;
 }
 .dreamWelcome .teach {padding:clamp(24px,3vw,38px); min-width:0}
 .dreamWelcome .teach h2#quickStartTitle {
@@ -157,26 +138,16 @@ body:has(#board.lineup) .dreamWelcome .teach .qsStart:active,
 @media(max-width:730px) {
   dialog.dreamWelcome[open] {display:block;width:min(454px,96vw);border-radius:17px}
   .dreamWelcome .boxPoster {
-    display:flex;
-    height:clamp(104px,20dvh,176px);
-    justify-content:flex-end;
-    align-items:center;
+    height:clamp(108px,calc(100dvh - 452px),min(78vw,338px));
+    container-type:size;background:#0d1545;
   }
   .dreamWelcome .boxPoster::before {inset:6px;border-radius:11px}
   .dreamWelcome .boxPoster img {
-    object-position:left center;
-    mask-image:linear-gradient(to right,#000 76%,transparent 99%);
-    width:calc(clamp(104px,20dvh,176px) * .72);
+    width:100%;height:162%;top:-7%;
+    object-fit:contain;object-position:center top;
+    background:none;left:50%;transform:translateX(-50%);width:min(100%,116cqh);
+    mask-image:linear-gradient(90deg,transparent,#000 13%,#000 87%,transparent);
   }
-  .dreamWelcome .boxPoster div {
-    width:calc(100% - clamp(80px,14.4dvh,127px));
-    text-align:left;
-    background:none;
-    padding:0 7% 0 4%;
-    align-self:center;
-  }
-  .dreamWelcome .boxPoster strong {font-size:clamp(24px,7vw,32px)}
-  .dreamWelcome .boxPoster span {font-size:.92rem}
   .dreamWelcome .teach {padding:20px 18px}
   .dreamWelcome .teach h2#quickStartTitle {font-size:clamp(20px,7.4vw,33px)}
   .dreamWelcome .purpose {font-size:.94rem;margin-top:6px}
@@ -194,7 +165,7 @@ body:has(#board.lineup) .dreamWelcome .teach .qsStart:active,
   dialog.dreamWelcome[open] {animation:openLid .38s cubic-bezier(.2,.8,.3,1) both}
   @keyframes openLid {from {opacity:0;transform:translateY(18px) scale(.98)}}
 }
-.dreamWelcome .boxPoster span,.dreamWelcome .purpose {text-wrap:balance}
+.dreamWelcome .purpose {text-wrap:balance}
 .dreamWelcome .mixRivals input {
   appearance:none;
   width:34px;
@@ -234,18 +205,11 @@ body:has(#board.lineup) .dreamWelcome .teach .qsStart:active,
     grid-template-columns:min(33%,65dvh) minmax(0,1fr);border-radius:16px;
   }
   .dreamWelcome .boxPoster {
-    display:grid;justify-content:stretch;height:auto;min-height:min(89dvh,44vw);
+    container-type:normal;display:grid;justify-content:stretch;height:auto;min-height:min(89dvh,44vw);
   }
   .dreamWelcome .boxPoster img {
-    width:100%;object-position:center top;
-    mask-image:linear-gradient(#000 76%,transparent 100%);
+    width:100%;height:100%;inset:0;transform:none;object-fit:cover;object-position:center top;mask-image:none;
   }
-  .dreamWelcome .boxPoster div {
-    width:100%;align-self:end;text-align:center;padding:12% 8% 6%;
-    background:linear-gradient(transparent,#061831 50%);
-  }
-  .dreamWelcome .boxPoster strong {font-size:clamp(18px,5dvh,26px)}
-  .dreamWelcome .boxPoster span {font-size:.77rem;margin-top:4px;text-wrap:balance}
   .dreamWelcome .teach {padding:clamp(9px,3dvh,16px) clamp(12px,3vw,24px)}
   .dreamWelcome .teach h2#quickStartTitle {font-size:clamp(19px,6.3dvh,29px)}
   .dreamWelcome .teach .purpose {font-size:.87rem;margin-top:4px}
@@ -259,4 +223,30 @@ body:has(#board.lineup) .dreamWelcome .teach .qsStart:active,
   .dreamWelcome .playModes .withFriends {font-size:.93rem;padding:6px;min-height:40px}
   .dreamWelcome .teach nav {margin:7px 0 -5px}
   .dreamWelcome .teach nav a {font-size:.81rem;padding:5px 0}
+}
+
+/* Carry the same two-line lettering from the lid into the table and lobby. */
+body header .bar > a h1 .wordmark {
+  display:block!important; height:clamp(26px,3.4vw,36px)!important; width:auto!important;
+  --mark-sub:#a7ebe8;stroke:none;
+}
+.dreamWelcome #quickStartTitle .wordmark {
+  display:block;width:auto;height:clamp(65px,10dvh,96px);--mark-sub:#215566;
+}
+.dreamWelcome .boxPoster .ambience {display:none}
+.roomCover strong .wordmark {
+  display:block;height:clamp(60px,10dvh,88px);width:auto;margin:auto;--mark-sub:#a7ebe8;
+}
+@media (max-width:730px) {
+  .dreamWelcome .boxPoster .ambience {
+    display:block;inset:0;object-fit:cover;object-position:50% 38%;
+    width:100%;height:100%;transform:scale(1.16);filter:blur(14px);opacity:.75;mask-image:none;
+  }
+  .dreamWelcome #quickStartTitle .wordmark{height:clamp(45px,8.4dvh,70px)}
+  .roomCover strong .wordmark{height:clamp(32px,8dvh,67px);margin:0}
+}
+@media (orientation:landscape) and (max-height:535px) {
+  .dreamWelcome .boxPoster .ambience {display:none}
+  .dreamWelcome #quickStartTitle .wordmark{height:clamp(33px,11dvh,50px)}
+  .roomCover strong .wordmark{height:38px}
 }

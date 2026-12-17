@@ -79,7 +79,7 @@ html,body{margin:0!important;padding:0!important;width:1540px!important;min-heig
  background:#f7f6ef!important;color:#101f36!important}
 body>*:not(#deck):not(.sheetTitle){display:none!important}
 body .sheetTitle{display:flex;align-items:center;gap:26px;margin:0 35px;height:112px}
-.sheetTitle strong{font:normal 49px/1 Bungee,sans-serif;letter-spacing:-1px}
+.sheetTitle .wordmark{display:block;width:auto;height:74px;--mark-sub:#215566}
 .sheetTitle span{font:700 24px/1 Bitter,serif;color:#101f36}
 .sheetTitle i{height:2px;flex:1;background:#b9e4fb}
 body main#deck{width:1470px!important;max-width:none!important;margin:0 auto!important;
@@ -109,12 +109,14 @@ def sheet(html, output):
         page.evaluate("""async () => {
           const h = document.createElement('div')
           h.className='sheetTitle'
-          h.innerHTML='<strong>Des of All Trades</strong><i></i><span>16 Deses · 72 cards</span>'
+          h.innerHTML='<i></i><span>16 Deses · 72 cards</span>'
+          h.prepend(document.querySelector('.wordmark').cloneNode(true))
           document.body.prepend(h)
           const images = [...document.querySelectorAll('#deck img')]
           if (images.length !== 16) throw Error('Expected 16 illustrations')
           await Promise.all(images.map(img => {
             img.loading='eager'
+            img.decoding='sync'
             return img.decode()
           }))
           // Force both regular and bold faces to decode, even for unused weights.
@@ -130,7 +132,24 @@ def sheet(html, output):
         }""")
         if errors:
             raise ValueError('Gallery failed offline: '+str(errors[:3])[:500])
-        page.screenshot(path=str(output),full_page=True)
+        # Chromium can postpone painting decoded portraits on the first frame.
+        # Check for the actual illustration in every tile before publishing.
+        from PIL import Image
+        from io import BytesIO
+        for attempt in range(8):
+            page.evaluate('() => new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)))')
+            proof = page.screenshot(full_page=True)
+            with Image.open(BytesIO(proof)) as rendered:
+                missing = []
+                for i in range(16):
+                    x, y = 35+375*(i%4), 112+513*(i//4)
+                    if rendered.crop((x+40,y+95,x+305,y+290)).getcolors(128) is not None:
+                        missing.append(i)
+            if not missing:
+                output.write_bytes(proof)
+                break
+        else:
+            raise ValueError(f'Unpainted card illustrations on sheet: {missing}')
         browser.close()
     print(f'{output} • {output.stat().st_size:,} bytes')
 

@@ -20,7 +20,6 @@ trap 'rm -f "$out"' EXIT
   done
   poster=$(preview cover)
   printf '.roomCover img,.boxPoster img{aspect-ratio:5/7;background:center top/contain no-repeat url(data:image/webp;base64,%s)}\n' "$poster"
-  echo '@media(max-width:730px){.boxPoster img{background-position:left center}}'
   echo '@media(max-width:710px){.roomCover img{background-position:left center}}'
 } > "$out"
 if (( $(wc -c < "$out") > 10000 )); then

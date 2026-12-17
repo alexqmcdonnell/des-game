@@ -1,10 +1,10 @@
-import {cards} from './lineup-cards.mjs?v=32.2'
+import {cards} from './lineup-cards.mjs?v=38.2'
 const byId=id=>document.getElementById(id)
 const scene=byId('scene'),box=byId('box'),shadow=byId('shadow'),status=byId('status')
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
-const manifest=new URL('./design/boxes/manifest.json?v=32.2',import.meta.url)
-const asset=path=>new URL(path+'?v=32.2',manifest).href
-const featured=['premiere','shortstack','headliner','finishline','spotlight','overtime','grandstand']
+const manifest=new URL('./design/boxes/manifest.json?v=38.2',import.meta.url)
+const asset=path=>new URL(path+'?v=38.2',manifest).href
+const featured=['headliner','premiere','shortstack','finishline','spotlight','overtime','grandstand']
 const views={angle:[-12,29],front:[0,0],back:[0,180],left:[0,90],right:[0,-90],top:[-90,0],bottom:[90,180]}
 const sides=[...document.querySelectorAll('[data-side]')]
 const normals={front:[0,0,1],back:[0,0,-1],left:[-1,0,0],right:[1,0,0],top:[0,-1,0],bottom:[0,1,0]}
@@ -13,7 +13,7 @@ const path=new URL(location.href)
 // Retired cover bookmarks may outlive both the manifest and the artwork.
 // Resolve them before loading the gallery so a failed fetch cannot leave a stale link.
 if(path.searchParams.has('box')&&!featured.includes(path.searchParams.get('box'))){
- path.searchParams.set('box','premiere')
+ path.searchParams.set('box',featured[0])
  path.searchParams.delete('side')
  history.replaceState(null,'',path)
 }
@@ -227,8 +227,8 @@ async function show(i){
  status.hidden=true
  notice=setTimeout(()=>{status.hidden=false;status.textContent='Loading '+b.name+'…'},250)
  byId('name').textContent=b.name
- byId('number').textContent='Box '+String(i+1).padStart(2,'0')+' / '+boxes.length+(b.id==='premiere'?'  ·  Official cover':'  ·  New edition')
- byId('printWrap').href='design/lineup/'+(b.id==='premiere'?'printvie-72':'wraps/'+b.id)+'.pdf?v=32.2'
+ byId('number').textContent='Box '+String(i+1).padStart(2,'0')+' / '+boxes.length+(b.id===featured[0]?'  ·  Lead cover':'')
+ byId('printWrap').href='design/lineup/'+(b.id===featured[0]?'printvie-72':'wraps/'+b.id)+'.pdf?v=38.2'
  byId('printWrap').setAttribute('aria-label','Print '+b.name+' box (PDF)')
  byId('download').href=asset(b.glb)
  byId('download').download=b.id+'.glb'

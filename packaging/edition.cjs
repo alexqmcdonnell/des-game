@@ -25,12 +25,13 @@ function approvedTeams(){
  }))
 }
 let frame,medal,rosette
-// Role index → portrait midpoint and image width as a multiple of frame width.
+// Optical centre, eye line and top of hat on the 265 × 371 proof, then
+// preferred magnification. Eye anchors keep the spines and back in register.
 const portraits=[
- [.54,.345,1.7],[.54,.32,1.62],[.273,.272,4.5],[.70,.315,1.9],
- [.43,.385,1.49],[.30,.33,1.86],[.36,.335,1.87],[.68,.355,1.62],
- [.328,.305,3.03],[.665,.323,1.46],[.487,.30,2.48],[.60,.318,1.69],
- [.595,.37,1.45],[.335,.278,1.64],[.373,.348,1.49],[.51,.326,1.68]
+ [144,125,59,1.65], [143,125,63,1.67], [72,92,75,4.45], [181,112,58,1.9],
+ [109,137,61,1.50], [84,129,68,1.83], [94,130,63,1.75], [132,121,79,2.10],
+ [90,113,75,2.97], [174,134,47,1.60], [128,133,68,2.32], [130,87,24,1.85],
+ [150,149,67,1.75], [83,108,38,1.75], [91,144,62,1.68], [132,128,58,1.87]
 ]
 const assets=new Map()
 function source(path){
@@ -54,16 +55,25 @@ function panels([slug,ink,paper,accent,pop,cast]){
  // Clip the remaining ten roles into angled comic panels. Keep art upright
  // on both spines, even though the spine titles read in opposite directions.
  function cameo(k,x,y,w,h){
-  const id=ensemble[k],[cx,cy,scale]=portraits[id]
-  const width=Math.max(scale*w,h/(2.8*Math.min(cy,1-cy)))
-  const px=Math.max(x+w-width,Math.min(x,x+w/2-width*cx))
-  const py=Math.max(y+h-width*1.4,Math.min(y,y+h/2-width*1.4*cy))
+  const id=ensemble[k],[centre,eyes,hat,zoom]=portraits[id]
+  const eyeLine=h*.315
+  // Fill beneath the eyes on the tall side panels. Leave a little sky
+  // over each hat, even on the shorter rear panels.
+  const fit=Math.max(w/265,(h-eyeLine)/(371-eyes),eyeLine/eyes)
+  const scale=Math.max(fit,Math.min(w*zoom/265,(eyeLine-10)/(eyes-hat)))
+  const width=265*scale
+  const px=x+Math.max(w-width,Math.min(0,w/2-scale*centre))
+  const py=y+eyeLine-scale*eyes
   const d=`M${x+19} ${y}h${w-19}v${h-19}l-19 19h${19-w}v${19-h}Z`
   return crop('portrait'+id,d,art(source('artwork/tall/'+id+'.png'),px,py,width,width*1.4))+path(d,'none',accent,4)
  }
  const rim=(x,y,w,h,scale=1)=>group(`translate(${x} ${y})`,frame(w,h,{scale}))
  const svg=(w,h,s)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" stroke-linejoin="round">
  <defs>${gradient('fade',ink,ink,0)+gradient('ice',paper,accent)}</defs>${rect(0,0,w,h,ink)+s}</svg>`
+ // Match the printed edges, compensating for Bungee's different side bearings.
+ const wordmark=(x,y,w,size,sub,gap,colour=accent)=>
+   type('DES',x-w*.007,y,size,w*1.055,paper)+
+   type('OF ALL TRADES',x-w*.001,y+gap+.74*sub,sub,w*1.013,colour)
  function front(){
    // Keep the art on a smaller, undistorted stage. Darken the edge of the
    // night sky so the narrow engraved border never crosses a face or prop.
@@ -75,11 +85,11 @@ function panels([slug,ink,paper,accent,pop,cast]){
      <linearGradient id="horizon" x2="0" y2="1"><stop stop-color="black"/><stop offset=".026" stop-color="white"/><stop offset=".75" stop-color="white"/><stop offset=".91" stop-color="black"/></linearGradient>
      <mask id="stage">${rect(margin,y,width,width*1.4,'url(#softedge)')}</mask><mask id="sky">${rect(margin,y,width,width*1.4,'url(#horizon)')}</mask></defs>
      <g mask="url(#sky)"><g mask="url(#stage)"><image href="${hero}" x="${margin}" y="${y}" width="${width}" height="${width*1.4}" preserveAspectRatio="xMidYMin slice"/></g></g>`
-   const mark=type('Des',387,912,141,323,paper)+type('of All Trades',387,999,89,635,'url(#ice)')
-   const icons=cast.map((id,k)=>medal(id,k<3?82+54*k:584+54*(k-3),866,26)).join('')
+   const mark=wordmark(387,943,350,184,52,15,'url(#ice)')
+   const icons=cast.map((id,k)=>medal(id,k<3?78+48*k:600+48*(k-3),876,22)).join('')
    return poster+shaded(mark,ink,11)+icons+rim(25,25,724,1022,1.04)
  }
- const title=(y,w=624)=>type('Des of All Trades',387,y,60,w,paper)
+ const title=()=>wordmark(387,190,184,80,30,6)+path('M68 173H269M505 173H706','none',accent,2)
  const figures=(y)=>type('2–6 Players',218,y,36,246,paper)+type('72 Cards',551,y,36,207,paper)+rosette(387,y-13,20)
  const lines=[
   'Des is a man of many talents.',
@@ -93,18 +103,18 @@ function panels([slug,ink,paper,accent,pop,cast]){
   // Share one size, colour and weight across both paragraphs.
   const body=lines.map((s,i)=>type(s,387,588+49*i+(i>=3?21:0),38,0,paper,'Bitter')).join('')
   const div=path('M110 858H349M425 858H664','none',accent,2)+rosette(387,858,24)
-  return rim(25,98,724,949)+title(196)+people+body+div+figures(963)
+  return rim(25,98,724,949)+title()+people+body+div+figures(963)
  }
  function spine(reverse){
   const offset=reverse?4:7
-  const bar=type('Des of All Trades',0,22,55,707,paper)
+  const bar=wordmark(0,10,149,62,26,6)+path('M-352 0H-98M98 0H352','none',accent,2)
   const strip=medal(ensemble[offset+(reverse?2:0)],-413,0,40)+bar+medal(ensemble[offset+(reverse?0:2)],413,0,40)
   return group(`translate(${reverse?227:83} 536) rotate(${reverse?-90:90})`,strip)+
     repeat(3,k=>cameo(k+offset,reverse?40:126,44+331*k,144,318))+rim(21,21,268,1030,.75)
  }
  function lid(bottom){
   const cap=bottom?type(slug,387,151,73,447,accent)+type('72 Cards',387,224,42,236,paper):
-    type('Des',387,148,106,241,paper)+type('of All Trades',387,230,69,558,accent)
+    wordmark(387,196,330,175,50,14)
   return rim(24,24,726,262)+cap+medal(cast[bottom?2:0],104,120,48)+medal(cast[bottom?3:1],670,120,48)
  }
  return {front:svg(774,1072,front()),back:svg(774,1072,back()),left:svg(310,1072,spine(true)),right:svg(310,1072,spine(false)),top:svg(774,310,lid(false)),bottom:svg(774,310,lid(true))}

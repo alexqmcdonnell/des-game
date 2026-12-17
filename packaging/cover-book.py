@@ -25,7 +25,7 @@ panel = 240
 bottom = 164
 
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument('--back', type=Path, default=Path('/tmp/set30/Cards/Card Back.png'),
+parser.add_argument('--back', type=Path, default=root/'design/lineup/faces/Card Back.png',
                     help='Poker-size raster proof from export-cards.cjs')
 back = parser.parse_args().back
 
@@ -73,7 +73,6 @@ def header(page, title, subtitle):
     label(1126, 540, subtitle, 'Body', 16, ivory, 'right')
     box(34, 43, 1092, 1, '#d6d0c3')
     label(34, 17, 'Select any cover to spin the box in 3D.', 'Bold', 13, blue)
-    label(1126, 17, 'For Des and everyone trying to keep up.', 'Body', 13, blue, 'right')
 
 
 def cover(c, column):
@@ -84,7 +83,7 @@ def cover(c, column):
     label(x, 131, c['name'], 'Title', 21)
     for k, role in enumerate(c['cast']):
         label(x + (k % 2) * 124, 104 - (k // 2) * 21, names[role], 'Body', 15, blue)
-    pdf.linkURL(site + 'boxes.html?box=' + c['id'], (x, 53, x + panel, bottom + h))
+    pdf.linkURL(site + 'boxes.html?box=' + c['id'] + '&ui=38.2', (x, 53, x + panel, bottom + h))
 
 
 def reverse():

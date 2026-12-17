@@ -90,12 +90,16 @@ def block(*paras,top=192,bottom=12,sz=10.2,inset=10.5):
         top-=gap
 
 panel(0)
-box(0,0,w,h,ink)
-photo('packaging/posters/premiere.webp',0,51,w,189,0)
-box(20,43,134,24,ink)
-label(87,48,'Des of',23,white)
-label(87,25,'All Trades',24,cyan,limit=154)
-label(87,9,'FAMILY GUIDE    /    2–6 PLAYERS',8.1,white,'Strong')
+# Keep the title on Headliner's dark lower margin, below the turntable.
+photo('packaging/posters/headliner.webp',0,0,w,h,1)
+# Match the visible edges, compensating for Bungee's side bearings.
+for text,x,y,size,width,color in [('DES',86.5,29,33,96,white),('OF ALL TRADES',87,18,11,92,cyan)]:
+    pdf.saveState()
+    pdf.translate(x,y)
+    pdf.scale(width/fm.stringWidth(text,'Title',size),1)
+    label(0,0,text,size,color)
+    pdf.restoreState()
+label(87,7,'FAMILY GUIDE    /    2–6 PLAYERS',8.1,white,'Strong')
 
 def arrow(x,y,d=1):
     pdf.setLineWidth(1.5)

@@ -1,5 +1,28 @@
 [
   {
+    "id": "headliner",
+    "name": "Headliner",
+    "width": 65.532,
+    "height": 90.763,
+    "depth": 26.247,
+    "cast": [
+      1,
+      7,
+      0,
+      8,
+      13,
+      6
+    ],
+    "glb": "headliner/headliner.glb",
+    "front": "headliner/front.jpg",
+    "back": "headliner/back.jpg",
+    "left": "headliner/left.jpg",
+    "right": "headliner/right.jpg",
+    "top": "headliner/top.jpg",
+    "bottom": "headliner/bottom.jpg",
+    "thumb": "headliner/thumb.jpg"
+  },
+  {
     "id": "premiere",
     "name": "Premiere",
     "width": 65.532,
@@ -44,29 +67,6 @@
     "top": "shortstack/top.jpg",
     "bottom": "shortstack/bottom.jpg",
     "thumb": "shortstack/thumb.jpg"
-  },
-  {
-    "id": "headliner",
-    "name": "Headliner",
-    "width": 65.532,
-    "height": 90.763,
-    "depth": 26.247,
-    "cast": [
-      1,
-      7,
-      0,
-      8,
-      13,
-      6
-    ],
-    "glb": "headliner/headliner.glb",
-    "front": "headliner/front.jpg",
-    "back": "headliner/back.jpg",
-    "left": "headliner/left.jpg",
-    "right": "headliner/right.jpg",
-    "top": "headliner/top.jpg",
-    "bottom": "headliner/bottom.jpg",
-    "thumb": "headliner/thumb.jpg"
   },
   {
     "id": "finishline",

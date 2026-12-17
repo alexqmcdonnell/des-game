@@ -227,18 +227,24 @@ def main():
         print('Both US Letter guide pages match their cropped proofs and print book.')
         boxes = json.loads((BOXES/'manifest.json').read_text())
         check(sorted(x['id'] for x in boxes)==sorted(CAST),'Unexpected editions')
+        check(boxes[0]['id']=='headliner','Headliner must lead the cover book')
         with sync_playwright() as pw:
             browser = pw.chromium.launch(executable_path=shutil.which('chromium'))
             page = browser.new_page(reduced_motion='reduce')
             page.route('**/*',serve)
             page.goto('http://localhost/boxes.html')
+            page.wait_for_selector('#box .front img')
+            check(page.locator('#download').get_attribute('download')=='headliner.glb',
+                  'Box viewer must open on Headliner')
             for box in boxes:
                 slug = box['id']
                 check(CAST[slug]==box['cast'],slug+' cover roster')
                 model(box,viewer(page,box))
-                if slug=='premiere':
+                if slug=='headliner':
                     wrap(box,book[144])
-                path = 'printvie-72.pdf' if slug=='premiere' else 'wraps/'+slug+'.pdf'
+                path = 'printvie-72.pdf' if slug=='headliner' else 'wraps/'+slug+'.pdf'
+                check(urlsplit(page.locator('#printWrap').get_attribute('href')).path=='design/lineup/'+path,
+                      slug+' viewer linked to wrong wrap')
                 with fitz.open(PRINT/path) as doc:
                     check(len(doc)==1,slug+' wrap length')
                     wrap(box,doc[0])

@@ -51,11 +51,10 @@ README = """DES OF ALL TRADES
 2–6 players  /  72 cards
 
 Extract this folder and open Start here.html for the table, the art and the print files.
-For Des and everyone trying to keep up.
 
 print-all.pdf contains both print formats. Choose your pages before printing.
 1–144     72 poker-size fronts and backs, ready to review at trim size
-145       Premiere box art at the PrintVie template size
+145       Headliner box art at the PrintVie template size
 146–147   Family guide, front and back on US Letter. Flip on the long edge.
 148       Scorepad on US Letter
 149–164   Home deck on eight US Letter sheets, duplex, long-edge flip
@@ -76,7 +75,7 @@ sheet. Check alignment on one sheet before printing the rest. Trim to
 
 03  PRODUCTION
 deck-72.pdf contains 144 poker-size pages, alternating front and back.
-printvie-72.pdf is the clean Premiere box wrap. The six other print
+printvie-72.pdf is the clean Headliner box wrap. The six other print
 wraps are in Other-boxes. Use printvie-proof.pdf only to
 check the fold and cut positions. Ask the printer about the horizontal
 line below the front fold, the 26.5 mm stack and any bleed requirements.
@@ -160,7 +159,7 @@ def collect(stage):
     for entry in listed:
         art = entry['id'] + '.png'
         files[f'{ART}/Originals/Boxes/{art}'] = ROOT/'artwork/posters'/art
-        if entry['id'] == 'premiere':
+        if entry['id'] == listed[0]['id']:
             continue
         slug = entry['id'] + '.pdf'
         files[f'{PRESS}/Other-boxes/{slug}'] = PRINT / 'wraps' / slug
@@ -245,7 +244,8 @@ def home(page="review.html"):
     html = re.sub(r'src="([^"]+)"',lambda m:'src="'+uri(m[1])+'"',html)
     if page=='swipe.html':
         html = re.sub(r'url\((fonts/[^)]+)\)',lambda m:'url('+uri(m[1])+')',html)
-        html = html.replace('design/lineup/faces/',ART+'/Cards/').replace('.png?v=32.3','.png')
+        html = html.replace('design/lineup/faces/',ART+'/Cards/')
+        html = re.sub(r"^ im\.src=(.*?\+)'\.png\?v=.*$", r" im.src=\1'.png'", html, flags=re.M)
     def link(m):
         raw = m[1]
         target = raw.split('?')[0]

@@ -1,6 +1,6 @@
 # Des of All Trades
 
-<a href="https://alexqmcdonnell.github.io/des-game/boxes.html"><img align="right" width="155" src="packaging/posters/premiere.webp" alt="Des and his many talents on the Premiere cover"></a>
+<a href="https://alexqmcdonnell.github.io/des-game/boxes.html"><img align="right" width="155" src="design/boxes/headliner/front.jpg" alt="DJ Des and five teammates on the Headliner cover"></a>
 
 Des is a man of many talents. But what is the most optimal combination of his skills?
 
@@ -8,7 +8,7 @@ DJ, diagnose, and defend your way to total Des optimization.
 
 **2–6 players · 72 cards · 16 Deses**
 
-[**Play vs friends**](https://alexqmcdonnell.github.io/des-game/online.html) · [**Play vs AI**](https://alexqmcdonnell.github.io/des-game/?ui=38) · [Review the family edition](https://alexqmcdonnell.github.io/des-game/review.html?ui=38) · [Browse the cards](https://alexqmcdonnell.github.io/des-game/cards.html) · [Rotate the box](https://alexqmcdonnell.github.io/des-game/boxes.html?box=premiere&ui=32)
+[**Play vs friends**](https://alexqmcdonnell.github.io/des-game/online.html) · [**Play vs AI**](https://alexqmcdonnell.github.io/des-game/?ui=38) · [Review the family edition](https://alexqmcdonnell.github.io/des-game/review.html?ui=38) · [Browse the cards](https://alexqmcdonnell.github.io/des-game/cards.html) · [Rotate the box](https://alexqmcdonnell.github.io/des-game/boxes.html?box=headliner&ui=38.2)
 
 Give Jockey three neighbors and he earns three stars. Make one of them Ref and he earns six. Find the best combination of six Deses before everyone fills their team.
 
@@ -42,7 +42,7 @@ Lost your connection? Reopen the invite in the same browser on the same device. 
 
 ## Family edition · v32
 
-[Swipe through the cards](https://alexqmcdonnell.github.io/des-game/swipe.html?v=32.3) · [Two-column mobile grid](https://alexqmcdonnell.github.io/des-game/swipe.html?v=32.3#grid) · [16 fronts PDF](design/lineup/review-16.pdf)
+[Swipe through the cards](https://alexqmcdonnell.github.io/des-game/swipe.html?v=38.2) · [Two-column mobile grid](https://alexqmcdonnell.github.io/des-game/swipe.html?v=38.2#grid) · [16 fronts PDF](design/lineup/review-16.pdf)
 
 [**Open the complete set**](https://alexqmcdonnell.github.io/des-game/review.html?ui=38) · [Flip the guide](https://alexqmcdonnell.github.io/des-game/guide.html?ui=38) · [Playtest report and puzzles](https://alexqmcdonnell.github.io/des-game/report.html?ui=32.1) · [Two-page report](design/lineup/playtest-report.pdf) · [Offline ZIP](https://github.com/alexqmcdonnell/des-game/archive/refs/tags/family-kit-v32.4.zip)
 
@@ -64,14 +64,14 @@ To try a round on screen, choose a table size. Hover over a played card or tap i
 
 [**Full print book**](design/lineup/print-all.pdf) · [Compare card backs](https://alexqmcdonnell.github.io/des-game/backs.html) · [All seven box designs](design/lineup/cover-book.pdf)
 
-Premiere pairs the six-person cast with Lattice. Turn the card back upside down and its sixteen role symbols line up again.
+Headliner puts DJ Des up front with Chef, Pickle, Doctor, Contractor and Jockey. The deck uses the Lattice back. Turn the card back upside down and its sixteen role symbols line up again.
 
 The [book](design/lineup/print-all.pdf) mixes page sizes. Pick the pages for your printer.
 
 | Pages | Contents |
 | --- | --- |
 | 1–144 | One card per page with its matching reverse on the next page |
-| 145 | Clean Premiere wrap on the PrintVie 72-card template |
+| 145 | Clean Headliner wrap on the PrintVie 72-card template |
 | 146–147 | Foldable guide and scoring example. Print double-sided and flip on the long edge. |
 | 148 | Scorepad |
 | 149–164 | The same deck on eight double-sided US Letter sheets. Flip on the long edge. |

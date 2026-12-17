@@ -35,8 +35,8 @@ function visit(code){
  location.reload()
 }
 const artwork=`<div class="roomCover">
- <img src="dream/web/cover.webp?v=35" alt="Des as a DJ, doctor, ref, chef, contractor and pickleball player" fetchpriority="high">
- <div><strong>Des <em>of</em> All&nbsp;Trades</strong><span>2–6 players</span></div></div>`
+ <img src="dream/web/cover.webp?v=38.2" alt="Des as a DJ, doctor, jockey, chef, contractor and pickleball player" fetchpriority="high">
+ <div><strong>${document.querySelector('header .wordmark').outerHTML}</strong><span>2–6 players</span></div></div>`
 const linkIcon='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.6l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.6l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>'
 const shareIcon='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 15V2m-4 4 4-4 4 4M7 10H4v11h16V10h-3"/></svg>'
 

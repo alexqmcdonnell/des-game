@@ -10,14 +10,14 @@ export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound
  const dlg=document.createElement('dialog')
  dlg.className='quickStart dreamWelcome'
  dlg.setAttribute('aria-labelledby','quickStartTitle')
- const poster='packaging/posters/premiere.webp'
+ const poster='packaging/posters/headliner.webp'
  const seats=[2,3,4,5,6]
  const together=players&&!window.artURL
  dlg.innerHTML=`
- <div class="boxPoster"><img src="${window.artURL?.(poster)??'dream/web/cover.webp?v=35'}" fetchpriority="high" alt="Des as a DJ, doctor, referee, chef, contractor and pickleball player">
- <div><strong>For Des</strong><span>And everyone trying to keep up.</span></div></div>
+ <div class="boxPoster"><img class="ambience" alt="" src="${window.artURL?.(poster)??'dream/web/cover.webp?v=38.2'}"><img src="${window.artURL?.(poster)??'dream/web/cover.webp?v=38.2'}" fetchpriority="high" alt="Des as a DJ, doctor, jockey, chef, contractor and pickleball player">
+ </div>
  <section class="teach">
-  <h2 id="quickStartTitle">Des <em>of</em> All Trades</h2>
+  <h2 id="quickStartTitle">${document.querySelector('header .wordmark').outerHTML}</h2>
   <p class="purpose">Build the highest&#8209;scoring team of six Deses.</p>
   <div class="learnRow">
    <button type="button" class="qsTeach" aria-haspopup="dialog">

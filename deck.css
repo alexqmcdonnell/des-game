@@ -62,8 +62,8 @@ header{background:#102139;border:0}
 .mast{width:min(92%,1420px);min-height:72px;margin:auto;justify-content:space-between}
 .mast a{color:#fffbef;text-decoration:none}
 .mast .brand{font:400 clamp(16px,2vw,24px)/1 Bungee,sans-serif;gap:10px}
-.mast .brand svg{width:40px;height:40px;fill:none;stroke:none;stroke-width:3;stroke-linecap:butt;stroke-linejoin:miter}
-.mast .brand b{color:#ffbc99;font-weight:400}
+.mast .brand svg[aria-hidden]{width:40px;height:40px;fill:none;stroke:none;stroke-width:3;stroke-linecap:butt;stroke-linejoin:miter}
+.mast .brand .wordmark{display:block;height:clamp(33px,9vw,45px);width:auto;flex:none;stroke:none;--mark-sub:#ffbc99}
 .mast nav{gap:clamp(16px,3vw,36px)}
 .mast nav a{padding:12px 0;font:700 15px/1 system-ui,sans-serif;white-space:nowrap}
 .mast nav .playLink{padding:12px 24px;background:#ffbc99;border-radius:8px;color:#102139;font:400 15px/1 Bungee,sans-serif}
@@ -73,8 +73,7 @@ header{background:#102139;border:0}
 @media(max-width:600px){
  .mast{min-height:62px;width:94%}
  .mast .brand{font-size:15px;gap:6px}
- .mast .brand b{display:block;font-size:12px;margin-top:3px}
- .mast .brand svg{width:30px;height:30px}
+ .mast .brand svg[aria-hidden]{width:30px;height:30px}
  .mast nav{gap:14px}
  .mast nav a{font-size:13px}
  .mast nav .playLink{font-size:13px;padding:11px 13px}
@@ -83,8 +82,7 @@ header{background:#102139;border:0}
  .mast nav{gap:9px}
  .mast nav a{font-size:12px}
  .mast .brand{font-size:13px;gap:4px}
- .mast .brand b{font-size:10px}
- .mast .brand svg{width:24px;height:24px}
+ .mast .brand svg[aria-hidden]{width:24px;height:24px}
 }
 @media(max-width:760px){
  .catalogTitle>div{display:grid;gap:4px}
@@ -94,13 +92,12 @@ header{background:#102139;border:0}
  .mast nav{gap:10px}
  .mast nav a{font-size:12px}
  .mast nav .playLink{padding:10px}
- .mast .brand svg{display:none}
+ .mast .brand svg[aria-hidden]{display:none}
  #inspect{font-size:13px;gap:6px;padding:0 10px}
 }
 @media(max-width:360px){
  .mast nav{gap:7px}
  .mast nav .playLink{padding-inline:7px}
- .mast .brand b{font-size:9px}
  #inspect{font-size:12px}
  #inspect svg{display:none}
  .modes button{padding-inline:5px}

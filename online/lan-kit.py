@@ -31,7 +31,7 @@ def add(name):
             add(src[1:] if src.startswith('/') else (path.parent / src).resolve().relative_to(ROOT).as_posix())
 
 for name in ('index.html','online.html','arcade.mjs','online/local.mjs','online/drizzle/0000_rooms.sql',
-             'online/node.mjs','online/README.md','packaging/posters/premiere.webp','sounds/CREDITS.md','Anton-OFL.txt',
+             'online/node.mjs','online/README.md','packaging/posters/headliner.webp','sounds/CREDITS.md','Anton-OFL.txt',
              'BarlowCondensed-OFL.txt','barlow.txt','fonts/samples/body/bitter-OFL.txt','fonts/samples/title/bungee-OFL.txt'):
     add(name)
 for i in range(16):
