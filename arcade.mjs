@@ -1,14 +1,14 @@
 import {showHistory} from './logbook.mjs?v=37'
 import {tableMenu} from './table-menu.mjs?v=37'
-import {prompt as actionPrompt,showPrompt} from './prompts.mjs?v=36'
+import {prompt as actionPrompt,showPrompt} from './prompts.mjs?v=39.3'
 import {teach} from './teach.mjs?v=38'
 import {warmCards,warmDetail} from './warm.mjs?v=36'
 import {takeout,guardPulse} from './impact.mjs?v=39'
 import {rallyTable} from './rally.mjs?v=38'
 import {showReplay} from './match-replay.mjs?v=35'
 import {spectator} from './spectator.mjs?v=33'
-import {recap} from './recap.mjs?v=32'
-import {openRival} from './rival.mjs?v=37'
+import {recap} from './recap.mjs?v=39.3'
+import {openRival} from './rival.mjs?v=39.3'
 import {setupNavigation} from './navigation.mjs?v=37'
 import {newGame,resumeGame,clearGame} from './checkpoint.mjs?v=35'
 import {icon} from './icons.mjs?v=32'
@@ -27,7 +27,7 @@ import {updateTurn} from './turn.mjs?v=32'
 import {guide} from './guide.mjs?v=35'
 import {intro} from './intro.mjs?v=39'
 import {reveal} from './reveal.mjs?v=39'
-import * as game from './lineup.mjs?v=35'
+import * as game from './lineup.mjs?v=39.3'
 const $=s=>document.querySelector(s),root=$('#board'),modal=$('#modal')
 const key='lineup'
 // Keep seat keys on one origin even if the invite starts on GitHub Pages.
@@ -383,7 +383,7 @@ function launch(M){
    const out=M.getCard(event.removed??event.old)
    const played=M.getCard(event.placed)??c
    if(event.trade){
-    title=who(i)+' · DJ trade'
+    title=who(i)+' · DJ swap'
     content=transfer(out,whose(i)+' hand','take')+transfer(c,whose(hit)+' team','team')
     result=(out.height>1?'All '+out.height+' Chefs go into '+(i?whose(i):'your')+' hand. ':'')+'No play powers fire.'
     sound.play('pass')
@@ -393,7 +393,7 @@ function launch(M){
    }else if(event.blocked!=null){
     title=who(i)+' · Attack blocked'
     content=(out?transfer(out,'Discard pile','discard'):'')+transfer(c,whose(i)+' team','team')
-    result=who(i)+' stopped '+M.cards[event.blocked].name+'. Defender now protects adjacent teammates.'+(event.blocked===1?' The offer stays in hand.':event.blocked===11?' The gift stays in hand.':'')
+    result=who(i)+' stopped '+M.cards[event.blocked].name+'. Defender now protects adjacent teammates.'+(event.blocked===1?' The swap card stays in hand.':event.blocked===11?' The gift stays in hand.':'')
    }else if(out){
     title=event.gift!=null?who(i)+' · On the House':who(i)+' · Replace'
     content=transfer(out,'Discard pile','discard')+transfer(played,whose(dest)+' team','team')
@@ -506,7 +506,7 @@ function launch(M){
   return k<0?'':'<button type="button" class="skipAction" data-skip="'+k+'">'+esc(label)+'</button>'
  }
  const skipCopy={
-  'Skip trade':['Skip DJ’s trade?','Your Remix stays. You won’t trade a card with a rival this turn.'],
+  'Skip swap':['Skip DJ’s swap?','Your Remix stays. You won’t swap a card with a rival this turn.'],
   'Skip extra play':['Skip the extra play?','Disney’s FastPass ends. You won’t play another Des or draw 1.']
  }
  function confirmSkip(k){
@@ -576,7 +576,7 @@ function launch(M){
    const {target,id}=p.options[k],offer=M.getCard(p.gift),take=M.getCard(id)
    const detail=take.height>1?'All '+take.height+' Chefs go to your hand. ':''
    const defense=state.players[target].slots.every(Boolean)?'A full team can’t block.':who(target)+' could block with a Defender from hand.'
-   open('Trade with '+who(target)+'?', '<div class="transferCards">'+transfer(offer,whose(target)+' team','team')+transfer(take,'Your hand','take')+'</div><p>'+detail+(offer.id===5?'Defender will guard '+whose(target)+' adjacent teammates. ':'No play powers fire. ')+defense+'</p>'+button({label:'Offer trade'},k),'act')
+   open('Swap with '+who(target)+'?', '<div class="transferCards">'+transfer(offer,whose(target)+' team','team')+transfer(take,'Your hand','take')+'</div><p>'+detail+(offer.id===5?'Defender will guard '+whose(target)+' adjacent teammates. ':'No play powers fire. ')+defense+'</p>'+button({label:'Offer trade'},k),'act')
    return
   }
   if(p?.type==='finalSwap'){
@@ -649,7 +649,7 @@ function launch(M){
  // Explain an unavailable action without disclosing hands or forecasting stars.
  function openingHint(c,v){
   if(!v.peaceful||v.round!==1||!c)return ''
-  if(c.id===1)return 'Rearrange your team. No trade in round 1.'
+  if(c.id===1)return 'Rearrange your team. No swap in round 1.'
   if(c.id===12)return 'No Audit in round 1. Spreadsheet still scores.'
   return c.attack?'No attacks in round 1. '+c.name+' still scores.':''
  }
@@ -663,7 +663,7 @@ function launch(M){
   if(!targets){
    if(c.id===12)return 'You can still guess hand sizes. There are no teammates to steal yet.'
    if(c.id===10||c.id===11)return 'Rival teams are empty. '+c.name+' will just join your team.'
-   if(c.id===1)return 'Rearrange your team. There’s nobody to trade for yet.'
+   if(c.id===1)return 'Rearrange your team. There’s nobody to swap with yet.'
    if(c.id===8)return 'Rival teams are empty. Only your rival can win a card in this Rally.'
   }
   return ruleHTML(c)
@@ -671,7 +671,7 @@ function launch(M){
  function cornerHint(){
   const p=state.question
   if(p?.type==='offer')return 'No '+M.getCard(p.request).name+'. Choose a card to give '+who(p.j)+'.'
-  if(p?.type==='tradeOut')return 'Offer a card from your hand for a rival teammate, or skip the trade.'
+  if(p?.type==='tradeOut')return 'Pick a card from your hand to swap with a rival teammate, or skip the swap.'
   if(p?.type==='recoverTo')return p.options.length===1?p.hint:'Add to hand or tap an empty spot. No play power or stacking.'
   if(p?.type==='trim')return 'Keep six. Discards go face up and use no power.'
   if(p?.type==='finalSwap'){
@@ -684,7 +684,7 @@ function launch(M){
   if(p?.type==='block')return p.hint+' Place Defender to block now and guard his neighbors.'
   if(p?.type==='place'&&p.c===13)return p.hint
   if(p?.type==='place'&&state.players[0].slots.every(Boolean))return 'Choose a teammate to discard and replace.'
-  if(p?.type==='remix')return swapFrom==null?'Swap any two spots. Finish to see trade options.':'Swap with '+(mix[swapFrom]?.name||'the empty spot')+'.'
+  if(p?.type==='remix')return swapFrom==null?'Swap any two spots. Finish to swap with a rival.':'Swap with '+(mix[swapFrom]?.name||'the empty spot')+'.'
   if(p?.type==='play'&&p.options.length===1&&p.options[0].pass)return p.hint
   if(p?.type==='play'&&p.extra)return 'Play a Des, resolve his power, then draw 1. Or skip both.'
   if(p?.type==='play'&&p.options.some(o=>o.pass)){
@@ -694,7 +694,7 @@ function launch(M){
   if(p?.type==='play')return p.hint||''
   if(p?.type==='target'){
    if(p.c===12)return 'Correct guess! Take any teammate from '+whose(p.j)+' team. Defender can’t stop Audit.'
-   const hint=p.trade?'Trade '+M.getCard(p.gift).name+' for a highlighted rival teammate.':p.hint
+   const hint=p.trade?'Swap '+M.getCard(p.gift).name+' with a highlighted rival teammate.':p.hint
    const guarded=state.players.some((player,i)=>i&&(p.j==null||p.j===i)&&player.slots.some((c,s)=>c&&M.isProtected(ids(player.slots),s)))
    return hint+(guarded?' Locked cards are protected.':'')
   }
@@ -752,8 +752,8 @@ function launch(M){
   const tailored=specialDecision({...p,rivals:players-1},who,state)
   if(tailored)return tailored
   {
-   if(p.type==='target'&&p.trade)return '<button id="changeOffer">Change offer</button>'
-   if(p.type==='tradeOut')return skip(opts.findIndex(o=>o.pass),'Skip trade')
+   if(p.type==='target'&&p.trade)return '<button id="changeOffer">Change card</button>'
+   if(p.type==='tradeOut')return skip(opts.findIndex(o=>o.pass),'Skip swap')
    if(p.type==='recoverTo')return button({label:'Take into hand'},opts.findIndex(o=>o.hand===true))
    if(p.type==='offer'||p.type==='rival')return ''
    if(p.type==='trim'||p.type==='play'&&!p.extra)return ''
@@ -846,8 +846,8 @@ function launch(M){
   const target=['target','rival'].includes(p?.type)&&M.cards[p.c]
   const targetCopy=target&&(p.type==='rival'?
    ({7:'Choose a team to inspect',8:'Choose a team to challenge',9:'Choose a team to ask'})[p.c]:
-   ({1:'Pick a Des to trade for '+M.getCard(p.gift)?.name,8:'Choose your Rally prize',10:'Choose a Des to discard',11:'Choose a Des to replace',12:'Choose a Des to steal'})[p.c])
-  const brief=target?'<div class="targetBand"><div class="targetBrief" role="status"><img alt="" src="'+dreamArt(p.c)+'"><div><b>'+esc(targetCopy)+'</b><span>'+esc(p.type==='rival'?({7:'See their hand and take one card.',8:'Win the Rally to steal a Des.',9:'Name a Des after you choose.'})[p.c]:p.trade?'Your offer joins their team.':action.hint)+'</span></div>'+(p.trade?'<button id="changeOffer">Change offer</button>':'')+'</div></div>':''
+   ({1:'Pick a Des to swap with '+M.getCard(p.gift)?.name,8:'Choose your Rally prize',10:'Choose a Des to discard',11:'Choose a Des to replace',12:'Choose a Des to steal'})[p.c])
+  const brief=target?'<div class="targetBand"><div class="targetBrief" role="status"><img alt="" src="'+dreamArt(p.c)+'"><div><b>'+esc(targetCopy)+'</b><span>'+esc(p.type==='rival'?({7:'See their hand and take one card.',8:'Win the Rally to steal a Des.',9:'Name a Des after you choose.'})[p.c]:p.trade?'Your offer joins their team.':action.hint)+'</span></div>'+(p.trade?'<button id="changeOffer">Change card</button>':'')+'</div></div>':''
   document.title=(won?'Results · ':p?(v.turn===me?'Your turn · ':'Your move · '):'')+meta.title
   const step=!online&&!won&&!p?`<div class="botMoves">
    <button id="step" title="Advance one move">Next move</button>
@@ -885,7 +885,7 @@ function launch(M){
    <div class="lineupHome"><div class="myrow"><h3>Your team <small>${my.slots.filter(Boolean).length}/6</small> ${scoreButton(0)}</h3><span>${mix&&live&&!finale?'Score after Remix':''}</span></div>${team(0)}</div>
    </div>
   <div class="cue ${p||won?'yours':''}">${watch||'<h2>'+title+'</h2>'}${won||hint?'<span>'+(won?'Every team has six full spots.':hint)+'</span>':''}
-  ${p?.type==='tradeOut'?skip(opts.findIndex(o=>o.pass),'Skip trade'):''}
+  ${p?.type==='tradeOut'?skip(opts.findIndex(o=>o.pass),'Skip swap'):''}
   ${finalControls(p)}
   ${pass>=0?'<button id="passTurn" data-action="'+pass+'">Pass</button>':''}
   ${p?.type==='place'?'<button title="Change card" aria-label="Change card" id="changeDes">Change card</button>':''}

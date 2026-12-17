@@ -19,9 +19,9 @@ export function prompt(q,state,who,swapping){
    hint=swapping?'Both spots will trade places.':'Swap as often as you like, then finish.'
    break
   case 'tradeOut':
-   title='Pick a card to trade'
+   title='Pick a card to swap'
    hint='Your card joins their team. Their Des joins your hand.'
-   hand='Choose your offer'
+   hand='Choose a card to swap'
    break
   case 'target':
    title=q.trade?'Pick a rival Des to take':c===11?'Pick a rival Des to replace':c===10?'Pick a rival Des to discard':'Steal a rival Des'

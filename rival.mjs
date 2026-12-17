@@ -81,7 +81,7 @@ export function openRival({index,rows,who,approach,question,guards,modal,open,on
    return
   }
   const name=target?(c.height>1?c.height+' Chefs':c.name):who(index)
-  const verb=target?(question.trade?'Trade for ':action.id===11?'Replace ':action.id===10?'Discard ':'Take '):
+  const verb=target?(question.trade?'Swap for ':action.id===11?'Replace ':action.id===10?'Discard ':'Take '):
    action.id===7?'Inspect ':action.id===9?'Ask ':'Challenge '
   choice.textContent=verb+name
  }

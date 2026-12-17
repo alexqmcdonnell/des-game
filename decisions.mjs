@@ -40,7 +40,7 @@ function defend(p,who,state){
   const gift=p.gift!=null?getCard(p.gift):null
   let action='Allow attack',result=p.options[pass].desc
   if(p.c===1||p.c===11){
-    action=p.c===1?'Allow trade':'Allow gift'
+    action=p.c===1?'Allow swap':'Allow gift'
     result=lost+' → '+(p.c===1?name+'’s hand':'discard pile')+'. '+gift.name+' → your team.'
     if(gift.timing==='guard')result+=' Neighbors gain protection.'
     if(gift.timing==='play')result+=' No play power.'
@@ -67,12 +67,12 @@ function defend(p,who,state){
 
 function trade(p){
   const selecting=p.type==='tradeOut'
-  const step=selecting?'Offer a card from hand':'Choose a rival teammate'
-  const result=selecting?'Your offer joins their team.':'Their Des goes into your hand.'
+  const step=selecting?'Pick a card from hand':'Choose a rival teammate'
+  const result=selecting?'Your card takes their spot.':'Their Des goes into your hand.'
   const control=selecting?'class="skipAction" data-skip="'+p.options.findIndex(o=>o.pass)+'"':'id="changeOffer"'
   return `<div class="tradeChoice">
     <div>${selecting?glyph('swap'):portrait(p.gift)}<span><b>${step}</b><small>${result}</small></span></div>
-    <button type="button" ${control}>${selecting?'Skip trade':'Change offer'}</button>
+    <button type="button" ${control}>${selecting?'Skip swap':'Change card'}</button>
   </div>`
 }
 

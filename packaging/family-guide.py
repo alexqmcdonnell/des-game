@@ -146,7 +146,7 @@ polygon(140,175,[(0,11),(8,11),(2,2),(9,2),(-5,-12),(-1,-2),(-8,-2)],red)
 for x in (61,114): arrow(x,168)
 block('<b>Draw 1.</b> Skip if your team is full and you hold 2+ cards.',
       '<b>Play 1 Des.</b> Fill a gap or stack a Chef. Full? You can replace a Des or pass. Discard anyone replaced. Only Defenders? Pass.',
-      '<b>Use his power.</b> Play powers only fire from hand to your team. DJ’s trade and Disney’s extra play are optional.',top=142)
+      '<b>Use his power.</b> Play powers only fire from hand to your team. DJ’s swap and Disney’s extra play are optional.',top=142)
 
 panel(3,'Key rules',red)
 sword(12,179,15)

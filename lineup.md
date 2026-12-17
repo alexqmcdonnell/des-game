@@ -43,7 +43,7 @@ Play clockwise. Each player takes one turn per round. There’s no round limit.
 
 1. **Check for a draw.** Draw one at the start of a regular turn. Skip this draw only if **all six spots are filled and you have at least two cards in hand**. With a full team and one card, draw one to reach two. With an empty hand, draw just one. The rule is the same for two through six players.
 2. **Play or pass.** Save Defender for attacks. If you hold only Defenders after the draw check, pass. Otherwise, fill an empty spot. If your team is full, replace a teammate or pass and keep your hand and team intact. You may instead add one Chef to an existing stack, even with empty spots.
-3. **Use his power.** A play power triggers once, only when you play a Des from your hand onto your own team. Skip it if there’s no legal target. Disney’s extra play, DJ’s trade and DJ’s rearrangement are optional. Name the target of an attack and pause for a possible Defender before moving any cards. Resolve the entire play before continuing.
+3. **Use his power.** A play power triggers once, only when you play a Des from your hand onto your own team. Skip it if there’s no legal target. Disney’s extra play, DJ’s swap and DJ’s rearrangement are optional. Name the target of an attack and pause for a possible Defender before moving any cards. Resolve the entire play before continuing.
 
 There’s no automatic draw at the end of a turn. Disney’s FastPass draw is part of his power. Keep any extra cards from powers. The standard game has no hand limit.
 
@@ -61,7 +61,7 @@ There’s no automatic draw at the end of a turn. Disney’s FastPass draw is pa
 
 - **Start a stack.** Play **one Chef** into an empty spot, or replace another Des on a full team. Even if you have several Chefs, play only one this turn.
 - **Build later.** On a later turn, you can use your play to add **one** Chef from hand to an existing stack, even if you have empty spots. Leave the edges visible so everyone can count the cards. During the scoring-only finish, play just one card into an empty spot.
-- **Move together.** The entire stack occupies one spot. DJ trades or moves it as one. A theft takes the whole stack and a replacement or Takeout discards the whole stack. Separate the cards once in hand or in the discard pile. Doctor recovers only one. Bartender gives just one card, even when replacing a stack.
+- **Move together.** The entire stack occupies one spot. DJ swaps or moves it as one. A theft takes the whole stack and a replacement or Takeout discards the whole stack. Separate the cards once in hand or in the discard pile. Doctor recovers only one. Bartender gives just one card, even when replacing a stack.
 - **Score once.** One Chef scores 2. Two score 4. Three score 6, or 12 across from Captain. A stack counts as one neighbor for Jockey. Its 2 printed stars give Hiker no bonus.
 
 ### Six-card hand trial
@@ -136,7 +136,7 @@ One Ref can double several eligible Deses. Two Captains in the same column can e
 
 For example, start with four cards after your opening draw. Play Disney, Disney and Costco. You have one card left. Draw two for Costco, then one for the second Disney and one for the first. You finish with five.
 
-**Remix.** Rearrange your team first. Swap any two spots, including empty ones, as often as you like. From round 2 onward, you may then give a card from your hand to a rival and take one unprotected teammate from their team into your hand. Take an entire Chef stack and separate the cards in hand. Put your offered card in the vacated spot on the rival’s team. Neither transfer triggers a play power. A block cancels only the trade.
+**Remix.** Rearrange your team first. Swap any two spots, including empty ones, as often as you like. From round 2 onward, you may then swap one card from your hand with one unprotected teammate on a rival’s team. Their Des goes into your hand. Take an entire Chef stack and separate the cards in hand. Put your swapped card in the vacated spot on the rival’s team. Neither transfer triggers a play power. A block cancels only the trade.
 
 ## Attacks, Audit and defense
 
@@ -164,7 +164,7 @@ For example, guess Ruby has three cards, Miles four and Vera two. They reveal **
 
 **Reaction only.** During regular play, keep Defender in hand to block an attack. You can’t play him as your regular Des, use him for FastPass or bring him in from hand during Final swap. Bartender can still give him away and DJ can send him to a rival’s team. Doctor can place him directly from the discard pile into a gap.
 
-**On your team.** He protects teammates directly above, below, left and right. Rivals cannot choose those teammates for DJ’s trade, Skipper, Bartender or a Rally theft. Defenders themselves are always legal targets, even beside each other. Protection follows the layout whenever cards move.
+**On your team.** He protects teammates directly above, below, left and right. Rivals cannot choose those teammates for DJ’s swap, Skipper, Bartender or a Rally theft. Defenders themselves are always legal targets, even beside each other. Protection follows the layout whenever cards move.
 
 For example, place Defender between Jockey and another Defender. The middle Defender protects Jockey and the teammate immediately below him, but not the other Defender or either diagonal. If a rival removes the middle Defender, Jockey loses that protection.
 
@@ -174,7 +174,7 @@ For example, place Defender between Jockey and another Defender. The middle Defe
 | --- | --- |
 | Contractor | Before showing your hand. |
 | Diner | After the request, before saying whether you have the card. A block means you give nothing. |
-| DJ | After seeing the offered card and target. Block the trade only. |
+| DJ | After seeing the swap card and target. Block the swap only. |
 | Pickle | When challenged, before the first throw. A block cancels the entire Rally. |
 | Skipper | After the attacker names your teammate. |
 | Bartender | After the attacker chooses your teammate and shows the replacement, before either card moves. |
