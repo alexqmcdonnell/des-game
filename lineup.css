@@ -48,15 +48,24 @@ body:has(.lineup) .spot strong{color:white}
 /* Leave the chef’s hat below the lettering. Fade the sunburst into the header. */
 .fullArt.art13{background:#cc6310}
 .fullArt.art13 .portrait{transform:translateY(9cqw);mask-image:linear-gradient(transparent,#000 8cqw)}
+/* Each extra Chef sits behind the top card. The numeral counts cards. */
+.chefLayer,.chefLayer~.fullArt{
+ position:absolute;inset:calc(var(--rise) * 4.1cqw) calc((var(--depth) - var(--rise))*2.1cqw) calc((var(--depth) - var(--rise))*4.1cqw) calc(var(--rise)*2.1cqw);
+ border-radius:5.4cqw;pointer-events:none
+}
+.chefLayer{
+ background:#ffedce;box-shadow:inset 0 0 0 max(1px,1.5cqw) #08192c,inset 0 0 0 4cqw #fff6e3,inset 0 0 0 6cqw #b25d1d;
+ transform:rotate(-2deg)
+}
 .fullArt .chefCount{
- position:absolute;top:71cqw;right:6cqw;display:grid;place-items:center;
- padding:1.4cqw 3.6cqw 1.8cqw;border-radius:4cqw;transform:rotate(-5deg);
- background:#ffe04c;color:#09182b;border:1cqw solid #09182b;
- box-shadow:0 1cqw #09182b;font:12cqw/1 Bungee,Impact,sans-serif
+ position:absolute;top:60cqw;right:6cqw;display:grid;place-items:center;
+ box-sizing:border-box;width:18cqw;aspect-ratio:1;border-radius:50%;background:#fff4df;color:#13253c;
+ border:max(1px,1cqw) solid #13253c;box-shadow:0 .8cqw 2cqw #0008;font:10cqw/1 Bungee,Impact,sans-serif
 }
 :is(.public,.line,.pile) .fullArt .chefCount{
- top:auto;bottom:43cqw;right:5cqw;font-size:max(8px,21cqw);border-width:max(1px,1.6cqw)
+ top:auto;bottom:34cqw;right:4cqw;width:max(14px,33cqw);font-size:max(9px,20cqw);border-width:max(1px,1.6cqw)
 }
+:is(.public,.line,.pile) .chefLayer~.fullArt .topline{top:auto;height:36cqw}
 /* One readout per board card. The expanded face always shows printed stars. */
 :is(.public,.line,.pile) .fullArt .ability,
 :is(.public,.line,.pile) .fullArt .topline span,

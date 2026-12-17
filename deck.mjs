@@ -1,7 +1,7 @@
 import {cardSounds} from './sound.mjs?v=25'
 let context,sounds
-import {cards} from './lineup-cards.mjs?v=28'
-import {dreamFace} from './dream-face.mjs?v=28'
+import {cards} from './lineup-cards.mjs?v=29'
+import {dreamFace} from './dream-face.mjs?v=29'
 const byId=id=>document.getElementById(id)
 const deck=byId('deck'),reader=byId('reader')
 let current=0

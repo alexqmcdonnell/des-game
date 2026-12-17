@@ -1,7 +1,7 @@
 // Per-game quick starts. The longer rules and card guides stay at the table.
 export const guides = {
   lineup: ['Des of All Trades', 6, 'Build the ultimate team of Deses. Highest score wins.',
-    ['Deal 3, then draw 1', 'Draw 1 at the start of every regular turn. The first player now has 4 cards. Play one Des and use his power. Keep extras.'],
+    ['Deal 3, then draw 1', 'Draw 1 at the start of your turn. Skip this draw only with a full team and 2+ cards in hand. Play one Des and use his power. Keep extras.'],
     ['Build two rows of three', 'Fill an empty spot or add one Chef to a stack. Once full, you can also replace or pass. Gifts and moves never trigger play powers.'],
     ['Final swap', 'Once every team is full, swap two teammates, replace one from hand or keep your team. Only scoring abilities count.']],
   sevens: ['Three Sevens', 4, 'Make three different sets of three cards that add up to seven.',
@@ -194,7 +194,7 @@ function welcome(title,cards,dreamFace,six,players){
     </div>
     <div class="dreamBody">
       <div class="dreamTurn"><h3>Shuffle once. Deal 3 each.</h3>
-        <p>Draw 1 each turn, including your first. Play one Des and use his power. Team full? Replace or pass.${six?' After each turn, everyone discards down to six.':''}</p>
+        <p>Draw 1 and play a Des. With a full team, draw only if you hold fewer than 2 cards. Then replace or pass.${six?' After each turn, everyone discards down to six.':''}</p>
       </div>
       <figure>
         <div class="neighbors" aria-hidden="true"><i>+1</i><i>${cards[6].stars}★</i><i>+1</i><i></i><i>+1</i><i></i></div>

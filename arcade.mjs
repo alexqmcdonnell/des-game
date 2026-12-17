@@ -1,18 +1,18 @@
 import {icon} from './icons.mjs?v=27'
-import {browseCards} from './fan.mjs?v=28'
-import {showCount} from './count-show.mjs?v=28'
+import {browseCards} from './fan.mjs?v=29'
+import {showCount} from './count-show.mjs?v=29'
 import {scoringExample} from './learn.mjs?v=26'
 import {specialDecision} from './decisions.mjs?v=23'
 import {feedLine} from './feed.mjs?v=23'
 import {installReading} from './longpress.mjs?v=23'
-import {finalTable} from './final.mjs?v=28'
+import {finalTable} from './final.mjs?v=29'
 import {drawGroups,animateTable,dealOpening,fanHand,slideSwap,handPositions} from './table-motion.mjs?v=24'
-import {installDrag} from './drag.mjs?v=27'
-import {dreamFace,dreamArt} from './dream-face.mjs?v=28'
+import {installDrag} from './drag.mjs?v=29'
+import {dreamFace,dreamArt} from './dream-face.mjs?v=29'
 import {audioControls} from './sound.mjs?v=25'
-import {updateTurn} from './turn.mjs?v=24'
+import {updateTurn} from './turn.mjs?v=29'
 import {guide} from './guide.mjs?v=24'
-import {intro} from './intro.mjs?v=27'
+import {intro} from './intro.mjs?v=29'
 import {reveal} from './reveal.mjs?v=23'
 const catalog={
  lineup:['Des of All Trades','Party House · UFO 50',10,[
@@ -35,7 +35,7 @@ if(!Object.hasOwn(catalog,key)){
  <div class="games">${Object.entries(catalog).map(([id,[title,ref,art,hook,color]])=>`<a class="cover" href="?game=${id}" style="--accent:${color}">${id==='lineup'?'<img src="'+(window.artURL?.('packaging/posters/premiere.webp')??'packaging/posters/premiere.webp')+'" alt="">':'<img src="'+url(art)+'" alt="">'}<div><small>Inspired by ${ref}</small><h3>${title}</h3><p>${[hook].flat().join('</p><p>')}</p></div><b>Play</b></a>`).join('')}
  <a class="cover" href="sevens.html"><img src="${url(4)}" alt=""><div><small>Des original</small><h3>Three Sevens</h3><p>Use powers and shared tricks to make three different trios worth seven.</p></div><b>Play</b></a></div>`
 }else{
- const mod=await import('./'+key+'.mjs?v=28')
+ const mod=await import('./'+key+'.mjs?v=29')
  launch(mod)
 }
 function launch(M){
@@ -180,6 +180,20 @@ function launch(M){
   const events=v.log.filter(e=>!e.quote).slice(0,v.newEvents||0).reverse()
   sound?.action(events)
   if(key==='lineup'){
+   const trade=events.find(e=>e.trade&&e.target!=null)
+   if(trade){
+    const {i,from,target,slot}=trade
+    apply()
+    sound.play('pass')
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+     const cards=[[i,from],[target,slot]].map(([j,s])=>root.querySelector('[data-owner="'+j+'"] [data-slot="'+s+'"] .playing'))
+     if(cards.every(Boolean))cards.forEach((card,k)=>{
+      const to=card.getBoundingClientRect(),old=cards[1-k].getBoundingClientRect()
+      card.animate([{transform:'translate('+(old.x-to.x)+'px,'+(old.y-to.y)+'px) scale('+(old.width/to.width)+')',transformOrigin:'top left',opacity:.55},{transform:'none',opacity:1}],{duration:v.pace==='Fast'?240:680,easing:'ease-out'})
+     })
+    }
+    return
+   }
    const move=events.find(e=>e.swap||e.msg.startsWith('rearranged '))
    if(move&&move.i!==me){
     const row=state.players[move.i].slots
@@ -241,6 +255,9 @@ function launch(M){
     const steal=event.delta>0
     title=whose(hit)+' team → '+(steal?whose(i)+' hand':'Discard pile')
     result=who(i)+' '+(steal?'took ':'discarded ')+(c.height>1?'all '+c.height+' Chefs':c.name)+'. '+(steal?'No power until played. ':'')+(live?who(hit)+' · '+state.players[hit].score+' → '+v.players[hit].score:'')
+   }else if(event.offer){
+    title=whose(i)+' hand · Dinner'
+    result=who(i)+' '+txt(msg)
    }else if(msg.startsWith('recovered ')){
     title='Discard pile → '+whose(i)+' hand'
     result=c.name+' can be played later.'
@@ -285,7 +302,7 @@ function launch(M){
  }
  function card(c,cls='',hand=-1,points){
   const id=refs.push(c)-1
-  return `<button class="playing ${cls}" aria-label="${esc(c.name+(c.height>1?' ×'+c.height:'')+' '+c.badge+' '+(c.suit||c.power)+(key==='lineup'?' · '+c.condition:''))}" data-ref="${id}" data-hand="${hand}" draggable="${key==='lineup'&&hand>=0}">${key==='lineup'?dreamFace(c,points):cardHTML(c)}</button>`
+  return `<button class="playing ${cls}" aria-label="${esc(c.name+(c.height>1?', stack of '+c.height+' cards':'')+' '+c.badge+' '+(c.suit||c.power)+(key==='lineup'?' · '+c.condition:''))}" data-ref="${id}" data-hand="${hand}" draggable="${key==='lineup'&&hand>=0}">${key==='lineup'?dreamFace(c,points):cardHTML(c)}</button>`
  }
  function stack(a,cls=''){return '<div class="stack '+cls+'">'+a.map(c=>card(c)).join('')+'</div>'}
  function open(title,html,kind='info'){
@@ -302,6 +319,11 @@ function launch(M){
    open('Discard '+c.name+'?', '<div class="transferCards">'+transfer(c,'Discard pile','discard')+'</div><p>This leaves your hand without using its power.</p>'+actions,'act')
    return
   }
+  if(key==='lineup'&&state.question?.type==='offer'&&actions){
+   const dest=whose(state.question.j)+' hand'
+   open('Give '+c.name+'?', '<div class="transferCards">'+transfer(c,dest,'take')+'</div><p>They can play it on a later turn.</p>'+actions,'act')
+   return
+  }
   if(key==='lineup'&&state.question?.type==='gift'&&actions){
    const {j,slot}=state.question,team=state.players[j].slots
    const outgoing=team[slot]
@@ -313,7 +335,7 @@ function launch(M){
   }
   if(key==='lineup'){
    const timing=c.timing==='score'?'Score from the current layout. Check printed stars only.':
-    c.timing==='guard'?'Play from hand when attacked to block once. On your team, he protects edge neighbors. Defenders can always be targeted.':
+    c.timing==='guard'?'Hold until attacked. You need an empty spot to block. Adjacent means above, below, left or right.':
     'Use once when you play him from your hand onto your team.'
    const cell=el.closest('[data-slot]')
    let explanation='<p>'+timing+'</p>'
@@ -375,13 +397,14 @@ function launch(M){
    const lock=!state.winners.length&&state.phase!=='finalSwap'&&!state.closing&&M.isProtected(r,s)
     ?'<i class="protectedCard" role="img" aria-label="Protected by Defender">'+icon(5)+'</i>':''
    let pick=-1
+   if(!i&&p?.type==='tradeOut')pick=p.options.findIndex(o=>o.slot===s)
    if(blocking)pick=p.options.findIndex(o=>o.block==='place'&&o.slot===s)
    if(remix&&finalHand!=null)pick=p.options.findIndex(o=>o.hand===finalHand&&o.slot===s)
    if(placing)pick=p.options.findIndex(o=>o.point===point)
    if(p?.type==='target'&&i)pick=p.options.findIndex(o=>o.slot===s&&o.target===i)
    // Show only printed values until an arrangement is committed.
    const action=pick>=0?'data-pick="'+pick+'"':remix&&!finalPair?'data-mix="'+s+'"':''
-   const threat=p?.slot===s&&(!i&&p.type==='block'||p.type==='gift'&&p.j===i)
+   const threat=(!i&&p?.trade&&p.type==='target'&&p.from===s)||p?.slot===s&&(!i&&p.type==='block'||p.type==='gift'&&p.j===i)
    const location='grid-column:'+(s%3+1)+';grid-row:'+(Math.floor(s/3)+1)
    const label=(blocking&&pick>=0?'Block here':placing&&pick>=0?'Play here':remix?'Swap here':'Empty spot')+' · '+(s<3?'top ':'bottom ')+['left','center','right'][s%3]
    return '<div data-slot="'+s+'" data-point="'+point+'" style="'+location+'" class="position'+(action?' available':'')+(remix&&(swapFrom===s||finalPair?.includes(s))?' selected':'')+(threat?' underAttack':'')+'" '+action+'>'+
@@ -391,6 +414,12 @@ function launch(M){
  let dropOrigin=null
  function placement(k,origin=null){
   const p=state.question
+  if(p?.type==='tradeOut'){submit(k);return}
+  if(p?.trade&&p.type==='target'){
+   const {target,id}=p.options[k],offer=M.getCard(p.gift),take=M.getCard(id)
+   open('Trade with '+who(target)+'?', '<div class="transferCards">'+transfer(offer,whose(target)+' team','team')+transfer(take,'Your team','take')+'</div><p>Swap spots across teams. No play powers. '+(state.players[target].slots.every(Boolean)?'A full team can’t block.':'Defender can block.')+' You still remix your team.</p>'+button({label:'Offer trade'},k),'act')
+   return
+  }
   if(p?.type==='finalSwap'){
    const {id,old}=p.options[k],out=M.getCard(old)
    const cards=transfer(out,'Discard pile','discard')+transfer(M.cards[id],'Your team','team')
@@ -399,11 +428,11 @@ function launch(M){
    return
   }
   if(p?.type==='block'){
-   const before=state.players[0].slots,old=before[p.options[k].slot]
+   const before=state.players[0].slots
    const protectedName=before[p.slot]?.name??(p.c===8?'your team':'your hand')
-   const show=(old?transfer(old,'Discard pile','discard'):'')+transfer(M.cards[5],'Your team','team')
+   const show=transfer(M.cards[5],'Your team','team')
    open('Save '+protectedName+'?', '<div class="transferCards">'+show+'</div><p class="transferHint">Block now. Defender stays here and protects adjacent teammates, except other Defenders.</p>'+
-    button({label:old?'Replace '+old.name+' and block':'Play Defender and block'},k),'act')
+    button({label:'Play Defender and block'},k),'act')
    return
   }
   if(p?.type==='place'&&!state.players[0].slots[p.options[k].slot]){dropOrigin=origin;submit(k);dropOrigin=null}
@@ -444,6 +473,8 @@ function launch(M){
  }
  function cornerHint(){
   const p=state.question
+  if(p?.type==='offer')return 'No '+M.getCard(p.request).name+'. Choose a card to give '+who(p.j)+'.'
+  if(p?.type==='tradeOut')return 'Pick one of your teammates to trade, or skip straight to Remix.'
   if(p?.type==='trim')return 'Keep six. Discards go face up and use no power.'
   if(p?.type==='finalSwap'){
    if(finalHand!=null)return 'Choose a teammate to discard for '+state.hand[finalHand].name+'. Scoring only.'
@@ -454,18 +485,18 @@ function launch(M){
   if(state.closing)return 'Deck empty. Fill a spot. Only scoring powers apply.'
   if(p?.type==='block')return p.hint+' Place Defender to block now and guard his neighbors.'
   if(p?.type==='place'&&p.c===13)return p.hint
-  if(p?.type==='place'&&p.c===5)return 'Guard adjacent teammates. Defenders stay open to attack.'
   if(p?.type==='place'&&state.players[0].slots.every(Boolean))return 'Choose a teammate to discard and replace.'
-  if(p?.type==='place')return p.extra&&p.c===3?'No more extra plays this turn.':state.played.condition
+  if(p?.type==='place')return p.extra&&p.c===3?'No second FastPass. Still draw 1 after this play.':state.played.condition
   if(p?.type==='remix')return swapFrom==null?'Swap any two spots. Finish when ready.':'Swap with '+(mix[swapFrom]?.name||'the empty spot')+'.'
-  if(p?.type==='play'&&p.extra)return 'Play one more Des or skip.'
+  if(p?.type==='play'&&p.options.length===1&&p.options[0].pass)return p.hint
+  if(p?.type==='play'&&p.extra)return 'Play another Des, then draw 1. Or skip both.'
   if(p?.type==='play'&&p.options.some(o=>o.pass)){
    const stackable=p.options.some(o=>o.id===13)&&state.players[0].slots.some(c=>c?.height)
    return stackable?'Replace, stack a Chef or pass.':p.hint
   }
   if(p?.type==='play')return 'You drew 1. Choose a Des, then an empty spot.'
   if(p?.type==='target'){
-   const hint=p.c===12?'Correct guess! Steal from '+whose(p.j)+' team into your hand.':p.hint
+   const hint=p.trade?'Trade '+M.getCard(p.gift).name+' for a highlighted rival teammate.':p.c===12?'Correct guess! Steal from '+whose(p.j)+' team into your hand.':p.hint
    const guarded=state.players.some((player,i)=>i&&(p.j==null||p.j===i)&&player.slots.some((c,s)=>c&&M.isProtected(ids(player.slots),s)))
    return hint+(guarded?' Locked cards are protected.':'')
   }
@@ -479,7 +510,7 @@ function launch(M){
   return 'Gifts score stars. '+c.power+' won’t activate.'
  }
  function effectText(c,i,extra=false){
-  if(c.id===3&&extra)return 'FastPass already used. No extra play.'
+  if(c.id===3&&extra)return 'Draw 1 to finish the first FastPass.'
   if(c.timing==='score')return c.power+' now scores for '+(i?who(i):'you')+'.'
   if(c.id===5)return 'Defender guards adjacent teammates. He and other Defenders can still be targeted.'
   return state.closing?'Deck empty. Skip play powers.':who(i)+(i?' uses ':' use ')+c.power+' now.'
@@ -519,6 +550,9 @@ function launch(M){
   if(!p)return ''
   const opts=p.options
   if(key==='lineup'){
+   if(p.type==='target'&&p.trade)return '<button id="changeOffer">Change offer</button>'
+   if(p.type==='tradeOut')return button({label:'Skip trade · Remix only'},opts.findIndex(o=>o.pass))
+   if(p.type==='offer')return ''
    if(p.type==='trim'||p.type==='play'&&!p.extra)return ''
    if(p.type==='remix'){
     const k=mixIndex()
@@ -530,6 +564,10 @@ function launch(M){
    }
    if(p.type==='target'||p.type==='place')return ''
    if(p.type==='block'){
+    if(p.c===1){
+     const take=M.getCard(p.gift),give=state.players[0].slots[p.slot]
+     return '<div class="giftNote"><img src="'+dreamArt(take.id)+'" alt=""><span>'+esc(take.name)+' joins your team. '+esc(give.name)+' goes to '+who(p.attacker)+'.</span></div>'+button({label:'Allow trade'},opts.findIndex(o=>o.block==='pass'))
+    }
     const incoming=M.cards[p.gift]
     const detail=incoming?'<div class="giftNote"><img src="'+dreamArt(p.gift)+'" alt=""><span><b>Allow the gift</b> · '+incoming.name+' joins your team.<br>'+esc(giftText(incoming))+'</span></div>':''
     const k=opts.findIndex(o=>o.block==='pass')
@@ -589,7 +627,7 @@ function launch(M){
   const pass=key==='lineup'&&p?.type==='play'&&!p.extra?opts.findIndex(o=>o.pass):-1
   const next=finale?'':decision(p)
   const step=!won&&!p&&(speed==='Step'||key==='lineup')?'<button id="step" aria-label="Advance one move">Next move <span aria-hidden="true">›</span></button>':''
-  const tip=p?.type==='finalSwap'?'Tap or drag to replace':six&&p?.type==='trim'?'Tap a card to discard':key==='lineup'&&p?.type==='play'?'Drag or tap to play':key==='lineup'&&p?.type==='place'?'Tap to switch cards':''
+  const tip=key==='lineup'&&!v.closing&&v.hand.length&&v.hand.every(c=>c.id===5)&&['play','finalSwap'].includes(p?.type)?'Defend only':p?.type==='finalSwap'?'Tap or drag to replace':six&&p?.type==='trim'?'Tap a card to discard':key==='lineup'&&p?.type==='play'?'Drag or tap to play':key==='lineup'&&p?.type==='place'?'Tap to switch cards':''
   root.dataset.scoring=showScores()?'live':'end'
   root.classList.toggle('closingRound',key==='lineup'&&!!v.closing&&!won&&!finale)
   root.classList.toggle('finalSwap',finale)
@@ -601,7 +639,7 @@ function launch(M){
   ${key==='lineup'&&v.closing&&!won&&!finale?'<div class="closingNote" role="status">Final turns · Fill one gap at a time. Only scoring powers apply.</div>':''}
   <div class="rivals">${v.players.slice(1).map((_,k)=>player(k+1)).join('')}</div>
   ${key==='lineup'?`<div class="zones"><section class="shared" aria-label="Shared piles">
-   <div class="pile"><div class="backcard dreamBack" aria-hidden="true"></div><span>Deck · ${g.deck.length}</span></div>
+   <div class="pile"><div class="backcard dreamBack" aria-hidden="true"></div><span title="${g.refilled?'Discards reshuffled once. If this deck runs out, fill gaps without powers.':'Draw pile'}">${g.refilled?'Reshuffled':'Deck'} · ${g.deck.length}</span></div>
    <div class="pile middleCards">${v.center.length?card(v.center[0]):'<div class="emptyPile"></div>'}<button id="deckView">Discard · ${g.trash.length}</button></div>
   </section>
   <section class="personal" aria-label="Your play area"><div class="arena pitch">
@@ -619,7 +657,7 @@ function launch(M){
   ${won?'<button id="again">Play again</button>':step}</div>
   ${next?'<div class="options">'+next+'</div>':''}
   <div class="handarea">${key==='lineup'? `<div class="handHeading"><h2>Your hand <small>${v.hand.length}</small></h2><span>${tip}</span><span class="touchHint">Hold to read</span></div>`:''}<div class="rail"><h2>Your hand</h2><p>${discarding()?'Pick a card to discard, then confirm.':key==='lineup'&&p?.type==='place'?'Tap another card to switch.':handOpts?'Choose a highlighted card.':'Tap a card to read it.'}</p></div>
-  <div class="stack hand">${v.hand.map((c,k)=>card(c,finalHand===k?'held':key==='lineup'&&p?.type==='block'?(c.id===5?'selectable':'dim'):key==='lineup'&&p?.type==='place'&&p.hand===k?'held':opts.some(o=>o.hand===k)?'selectable':handOpts?'dim':'',k)).join('')||'<span>No cards in hand</span>'}</div></div>
+  <div class="stack hand">${v.hand.map((c,k)=>card(c,finalHand===k?'held':key==='lineup'&&p?.type==='block'?(c.id===5?'selectable':'dim'):key==='lineup'&&!v.closing&&c.id===5&&['play','place','finalSwap'].includes(p?.type)?'dim':key==='lineup'&&p?.type==='place'&&p.hand===k?'held':opts.some(o=>o.hand===k)?'selectable':handOpts?'dim':'',k)).join('')||'<span>No cards in hand</span>'}</div></div>
   ${key==='lineup'?'</section></div>':''}
   </div><aside><div class="section"><h2>Game feed</h2><button id="morelog">History</button></div>
   <div class="feed" aria-live="polite">${v.log.slice(0,24).map(logLine).join('')||(key==='lineup'?(p?.type==='place'?'Tap an outlined spot to play. Neighbors share an edge.':live?'Tap a score for the math.':'Only printed stars show until the final count.'):'Tap a highlighted card to preview your move. Rivals explain their plays here.')}</div></aside>
@@ -640,6 +678,7 @@ function launch(M){
   if($('#undoMix'))$('#undoMix').onclick=()=>{mix=M.clone(my.slots);swapFrom=null;finalHand=null;finalPair=null;render()}
   if($('#guessForm'))$('#guessForm').onsubmit=e=>{e.preventDefault();submit($('#guessForm input').valueAsNumber)}
   if($('#changeDes'))$('#changeDes').onclick=()=>{if(!cancelReveal)advance(-1)}
+  $('#changeOffer')?.addEventListener('click',()=>{if(!cancelReveal)advance(-1)})
   $('#browseChoices')?.addEventListener('click',()=>{if(!cancelReveal)showFan(p)})
   $('#deckView')?.addEventListener('click',()=>{if(!cancelReveal)showFan(p?.type==='recover'?p:null)})
   $('#scoring')?.addEventListener('change',e=>{live=e.target.value==='live';render();schedule()})
@@ -677,6 +716,7 @@ function launch(M){
   const pick=b.closest('[data-pick]'),swap=b.closest('[data-mix]')
   if(pick){placement(+pick.dataset.pick);return}
   if(key==='lineup'&&+b.dataset.hand>=0&&['play','place','finalSwap'].includes(state.question?.type)){
+   if(!state.closing&&state.hand[+b.dataset.hand]?.id===5){inspect(refs[b.dataset.ref],+b.dataset.hand,b);return}
    selectDes(+b.dataset.hand);return
   }
   if(swap){
@@ -729,7 +769,7 @@ function launch(M){
  })
  if(key==='lineup')document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&!modal.open&&!showingIntro&&!cancelReveal&&!isDragging()){
-   if(state.question?.type==='place')advance(-1)
+   if(state.question?.type==='place'||state.question?.type==='target'&&state.question.trade)advance(-1)
    else if(finalPair||finalHand!=null||mix&&swapFrom!=null)$('#undoMix')?.click()
   }
  })

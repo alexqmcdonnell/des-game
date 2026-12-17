@@ -1,14 +1,19 @@
-import {dreamArt} from './dream-face.mjs?v=28'
+import {getCard} from './lineup-cards.mjs?v=29'
+import {dreamArt} from './dream-face.mjs?v=29'
 // The results panel summarizes committed cards only. Bonuses include any
 // multiplier, so the featured card and the full score sheet always agree.
 export function finalTable(v,who,scoreButton,total){
  const rows=v.players.map((player,i)=>{
   const team=total(player.slots)
-  // Reverse the committed pair only after the last seat has locked in.
-  const pair=v.log.find(e=>e.i===i&&e.swap)?.swap
-  if(!pair)return {i,points:team,change:'Kept'}
-  const [a,b]=pair,before=player.slots.slice()
-  ;[before[a],before[b]]=[before[b],before[a]]
+  // Reconstruct the whole team so neighboring bonuses change with the move.
+  const move=v.log.find(e=>e.i===i&&(e.swap||e.final))
+  if(!move)return {i,points:team,change:'Kept'}
+  const before=player.slots.slice()
+  if(move.final)before[move.slot]=getCard(move.old)
+  else{
+   const [a,b]=move.swap
+   ;[before[a],before[b]]=[before[b],before[a]]
+  }
   const delta=team-total(before)
   return {i,points:team,change:(delta>0?'+':'')+delta+' ★'}
  }).sort((a,b)=>b.points-a.points)

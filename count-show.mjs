@@ -1,6 +1,6 @@
-import {countSteps} from './score-count.mjs?v=28'
-import {dreamArt} from './dream-face.mjs?v=28'
-import {baseId} from './lineup-cards.mjs?v=28'
+import {countSteps} from './score-count.mjs?v=29'
+import {dreamArt} from './dream-face.mjs?v=29'
+import {baseId} from './lineup-cards.mjs?v=29'
 
 // A read-only performance of a finished match. No decisions or power triggers.
 export function showCount(v,who,sound,onFinish){

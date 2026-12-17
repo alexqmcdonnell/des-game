@@ -81,6 +81,7 @@ export function installDrag(root,{getState,selectDes,placement,swap,clearPeek,bu
   if(!source)return
   const index=remix?+source.closest('[data-mix]').dataset.mix:+source.dataset.hand
   if(block&&getState().hand[index]?.id!==5)return
+  if(!remix&&!block&&!getState().closing&&getState().hand[index]?.id===5)return
   drag={source,index,type,remix,block,state:getState(),pointer:e.pointerId,touch:e.pointerType==='touch',
    startX:e.clientX,startY:e.clientY}
  },true)
