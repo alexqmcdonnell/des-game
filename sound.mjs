@@ -1,9 +1,48 @@
-// Short synthesized cues. Nothing to download, and no calls to the game's RNG.
+// Public card plays have their own recordings. The quieter table sounds
+// are synthesized independently and never touch the game's RNG.
+export function cardSounds(ctx,bus){
+ const clips=new Map()
+ let active,serial=0
+ function load(id){
+  if(!clips.has(id)){
+   const path='sounds/'+id+'.mp3'
+   const embedded=window.artURL?.(path)
+   // Self-contained HTML builds prohibit fetch, including data URLs.
+   const bytes=embedded?Promise.resolve(Uint8Array.from(atob(embedded.split(',')[1]),c=>c.charCodeAt(0)).buffer)
+    :fetch(path).then(r=>{if(!r.ok)throw Error(path);return r.arrayBuffer()})
+   clips.set(id,bytes.then(data=>ctx.decodeAudioData(data)).catch(()=>{clips.delete(id);return null}))
+  }
+  return clips.get(id)
+ }
+ function stop(){
+  serial++
+  if(active){
+   const t=ctx.currentTime
+   active.volume.gain.setTargetAtTime(0,t,.012)
+   active.node.stop(t+.05)
+   active=null
+  }
+ }
+ async function play(id){
+  stop()
+  const request=serial
+  const clip=await load(id)
+  if(!clip||document.hidden||serial!==request)return
+  const node=ctx.createBufferSource(),volume=ctx.createGain()
+  node.buffer=clip
+  node.connect(volume).connect(bus)
+  active={node,volume}
+  node.onended=()=>{if(active?.node===node)active=null}
+  node.start()
+ }
+ return {play,stop,preload:()=>Array.from({length:16},(_,i)=>load(i))}
+}
+
 export function audioControls(nav){
  const Audio=window.AudioContext||window.webkitAudioContext
  if(!Audio)return
  const key='des.dreamTeam.sound'
- let enabled=true,ctx,bus,noise
+ let enabled=true,ctx,bus,noise,samples
  const lastCue=new Map()
  const spacing={draw:.14,pickup:.09,score:.24}
  try{enabled=localStorage.getItem(key)!=='off'}catch{}
@@ -25,6 +64,8 @@ export function audioControls(nav){
     bus=ctx.createGain()
     bus.gain.value=.62
     bus.connect(ctx.destination)
+    samples=cardSounds(ctx,bus)
+    samples.preload()
     noise=ctx.createBuffer(1,Math.floor(ctx.sampleRate*.16),ctx.sampleRate)
     const data=noise.getChannelData(0)
     let seed=23
@@ -101,6 +142,7 @@ export function audioControls(nav){
  }
  toggle.onclick=()=>{
   enabled=!enabled
+  if(!enabled)samples?.stop()
   try{localStorage.setItem(key,enabled?'on':'off')}catch{}
   label()
   if(enabled)unlock()
@@ -108,6 +150,12 @@ export function audioControls(nav){
   if(enabled)play('turn')
  }
  return {play,action(events){
+  // A gift or stolen card never triggers the sound of its play power.
+  const played=events.find(e=>e.card&&(e.msg.startsWith('played ')||e.blocked!=null))
+  if(played&&enabled&&samples&&!document.hidden){
+   samples.play(played.card.id)
+   return
+  }
   const messages=events.map(e=>e.msg)
   if(messages.some(s=>s.startsWith('blocked ')||s.includes(' to block ')))play('block')
   else if(messages.some(s=>/^(stole|removed|detained|replaced) /.test(s)))play('steal')

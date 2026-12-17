@@ -8,10 +8,9 @@ from argparse import ArgumentParser
 import os
 import re
 import shutil
-from bundle import ROOT, css, inline, read, uri
+from bundle import ROOT, STYLE, css, inline, read, uri
 
 IMPORT = re.compile(r"""from\s*['"]\./([\w-]+)\.mjs(?:\?[^'"]*)?['"]""")
-STYLE = re.compile(r"""<link\b[^>]*href=["']([\w.-]+\.css)(?:\?[^'"]*)?["'][^>]*>""", re.I)
 SCRIPT = re.compile(r"""<script\b[^>]*src=["'](?:\./)?deck\.mjs(?:\?[^'"]*)?["'][^>]*>\s*</script>""", re.I)
 
 
@@ -39,7 +38,7 @@ def build(output):
     # Leave the viewer's markup and event handlers intact. Only dependency
     # locations change when launching the downloaded file.
     html = STYLE.sub(lambda m: '<style>' + css(m[1]) + '</style>', read('cards.html').replace('href="type.html"','href="https://alexqmcdonnell.github.io/des-game/type.html"').replace('href="packaging.html"','href="https://alexqmcdonnell.github.io/des-game/packaging.html"'))
-    faces = [f'dream/{i}.webp' for i in range(16)]
+    faces = [f'dream/{i}.webp' for i in range(16)] + [f'sounds/{i}.mp3' for i in range(16)]
     script = '<script type="module">\nconst art = ' + inline({p: uri(p) for p in faces}) + """
 window.artURL = path => art[path]
 const modules = """ + inline(sources()) + r"""
@@ -61,13 +60,12 @@ await import(urls.deck)
 # Reflow the live cards for the sheet only. Each face is exactly 345 by 483.
 SHEET_STYLE = """
 html,body{margin:0!important;padding:0!important;width:1540px!important;min-height:0!important;
- background:#f3f6f5!important;color:#142638!important}
+ background:#f7f6ef!important;color:#101f36!important}
 body>*:not(#deck):not(.sheetTitle){display:none!important}
 body .sheetTitle{display:flex;align-items:center;gap:26px;margin:0 35px;height:112px}
-.sheetTitle strong{font:normal 57px/1 DesTitle,sans-serif;letter-spacing:.3px}
-.sheetTitle em{color:#08695e}
-.sheetTitle span{font:600 25px/1 DesText,sans-serif;color:#08695e;letter-spacing:1px;text-transform:uppercase}
-.sheetTitle i{height:2px;flex:1;background:#b5cdca}
+.sheetTitle strong{font:normal 49px/1 Bungee,sans-serif;letter-spacing:-1px}
+.sheetTitle span{font:700 24px/1 Bitter,serif;color:#101f36}
+.sheetTitle i{height:2px;flex:1;background:#b9e4fb}
 body main#deck{width:1470px!important;max-width:none!important;margin:0 auto!important;
  padding:0 0 35px!important;display:grid!important;grid-template-columns:repeat(4,345px)!important;
  grid-auto-rows:483px!important;gap:30px!important}
@@ -86,7 +84,7 @@ def sheet(html, output):
         page = browser.new_page(viewport={'width':1540, 'height':2169}, offline=True, reduced_motion='reduce')
         page.set_default_timeout(45000)
         page.on('pageerror', lambda e: errors.append(str(e)))
-        url = 'http://localhost/Des-Card-Gallery.html'
+        url = 'http://localhost/Des-of-All-Trades-Gallery.html'
         page.route(url, lambda route: route.fulfill(path=str(html), content_type='text/html; charset=utf-8'))
         page.on('request', lambda req: errors.append(req.url) if req.url != url and not req.url.startswith(('data:', 'blob:')) else None)
         page.goto(url)
@@ -95,7 +93,7 @@ def sheet(html, output):
         page.evaluate("""async () => {
           const h = document.createElement('div')
           h.className='sheetTitle'
-          h.innerHTML='<strong>Des <em>Dream Team</em></strong><i></i><span>16 Deses · 72 cards</span>'
+          h.innerHTML='<strong>Des of All Trades</strong><i></i><span>16 Deses · 72 cards</span>'
           document.body.prepend(h)
           const images = [...document.querySelectorAll('#deck img')]
           if (images.length !== 16) throw Error('Expected 16 illustrations')
@@ -103,6 +101,8 @@ def sheet(html, output):
             img.loading='eager'
             return img.decode()
           }))
+          // Force both regular and bold faces to decode, even for unused weights.
+          await Promise.all([...document.fonts].map(face => face.load()))
           await document.fonts.ready
           const tiles = [...document.querySelectorAll('#deck > button')]
           if (tiles.length !== 16 || document.querySelector('#deck .back').offsetWidth) throw Error('Expected only 16 visible card faces')
@@ -126,7 +126,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     dest = args.output_directory.resolve()
     dest.mkdir(parents=True,exist_ok=True)
-    viewer = dest / 'Des-Card-Gallery.html'
+    viewer = dest / 'Des-of-All-Trades-Gallery.html'
     build(viewer)
     if not args.html_only:
-        sheet(viewer, dest / 'Des-Card-Sheet.png')
+        sheet(viewer, dest / 'Des-of-All-Trades-Sheet.png')

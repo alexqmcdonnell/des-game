@@ -30,7 +30,7 @@ function printPNG(png) {
 // Place the same raster in all nine cells so SVG references cannot cross
 // between copies. The centered grid mirrors onto itself for either duplex flip.
 async function sheets(images) {
-  document.title='Des Dream Team • Card backs • US Letter'
+  document.title='Des of All Trades • Card backs • US Letter'
   document.body.replaceChildren()
   const marks=[]
   for (const x of [48,288,528,768]) for (const y of [24,360,696,1032])
@@ -104,7 +104,7 @@ async function main() {
     assert.equal(positions.length,styles.length*9)
     for (const [i,rect] of positions.entries())
       assert.deepEqual(rect,[48+i%3*240,24+Math.floor(i/3)*336+Math.floor(i/9)*48,240,336,750,1050])
-    const pdf=path.join(dir,'Dream-Team-Backs.pdf')
+    const pdf=path.join(dir,'Des-of-All-Trades-Backs.pdf')
     await p.pdf({path:pdf,preferCSSPageSize:true,format:'Letter',scale:1,printBackground:true,displayHeaderFooter:false})
     console.log(pdf)
   } finally {

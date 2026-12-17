@@ -1,6 +1,6 @@
 // Per-game quick starts. The longer rules and card guides stay at the table.
 export const guides = {
-  lineup: ['Des Dream Team', 6, 'Build the ultimate team of Deses. Highest score wins.',
+  lineup: ['Des of All Trades', 6, 'Build the ultimate team of Deses. Highest score wins.',
     ['Start with 3 cards', 'Play one Des from your hand onto your team. Use his power, then draw 1. Keep extras.'],
     ['Build two rows of three', 'Fill empty spots first. Once full, replace a teammate or pass. Gifts and moves never trigger play powers.'],
     ['Finish with six each', 'After each turn, check the teams. When everyone has six, add up the stars.']],
@@ -79,60 +79,54 @@ dialog.quickStart::backdrop { background:#12282e66; backdrop-filter:blur(5px) }
 // The center card in the fan is also the scoring example below.
 const dreamStyle = `
 dialog.quickStart.dreamWelcome {
-  --navy:#162c3d; --spruce:#075548; --rule:#d8ddd2;
-  width:min(946px,95vw); max-height:96dvh; background:#fffcf4; color:var(--navy);
-  border-radius:22px; box-shadow:0 20px 90px #04162254;
+  --ink:#101f36; --sky:#b9e4fb; --paper:#f7f6ef;
+  width:min(1030px,95vw); max-height:96dvh; background:var(--paper); color:var(--ink);
+  border-radius:18px; box-shadow:0 20px 80px #101f3640;
 }
-dialog.dreamWelcome::backdrop {background:#0f2635a6;backdrop-filter:blur(8px)}
+dialog.dreamWelcome::backdrop {background:#101f367a;backdrop-filter:blur(9px)}
 .dreamWelcome[open] {
-  display:grid; grid-template-columns:49% 51%;
-  grid-template-areas:"fan head" "fan body";
+  display:grid; grid-template-columns:49% 51%; grid-template-areas:"fan head" "fan body";
 }
 .dreamWelcome .fan {
-  grid-area:fan; display:grid; place-items:center; isolation:isolate; position:relative;
-  overflow:hidden; background:radial-gradient(ellipse at 54% 41%,#f4f2d8,#c5e1d4 77%); container-type:inline-size;
-}
-.dreamWelcome .fan::before {
-  content:""; position:absolute; width:88%; aspect-ratio:1; border:1px solid #37756135;
-  border-radius:50%; box-shadow:0 0 0 7cqw #fff3,0 0 0 calc(7cqw + 1px) #37756129;
+  grid-area:fan; display:grid; place-items:center; isolation:isolate; overflow:hidden;
+  background:linear-gradient(155deg,#daeff9,var(--sky)); container-type:inline-size;
 }
 .dreamWelcome .fanCard {
-  width:min(33.5cqw,43dvh); aspect-ratio:5/7; grid-area:1/1; position:relative; container-type:inline-size;
-  border-radius:5%; box-shadow:0 3cqw 5cqw -2cqw #112e40a6;
+  width:min(34cqw,42dvh); aspect-ratio:5/7; grid-area:1/1; position:relative; container-type:inline-size;
+  border-radius:5%; box-shadow:0 3.4cqw 5cqw -2cqw #101f3659;
 }
-.dreamWelcome .fanCard:first-child {transform:translate(-74%,6%) rotate(-14deg)}
-.dreamWelcome .fanCard:nth-child(2) {transform:translate(74%,6%) rotate(14deg)}
+.dreamWelcome .fanCard:first-child {transform:translate(-72%,5%) rotate(-13deg)}
+.dreamWelcome .fanCard:nth-child(2) {transform:translate(72%,5%) rotate(13deg)}
 .dreamWelcome .fanCard:nth-child(3) {transform:translateY(-5%)}
-.dreamWelcome .spark {position:absolute; width:6%; aspect-ratio:1; fill:#bf5039}
-.dreamWelcome .spark.one {left:16%;top:15%}
-.dreamWelcome .spark.two {right:16%;bottom:10%;width:4%}
-.dreamWelcome .dreamHead,.dreamWelcome .dreamBody {padding-inline:clamp(22px,4vw,46px)}
-.dreamWelcome .dreamHead {grid-area:head; padding-top:42px}
-.dreamWelcome h2 {font:400 clamp(36px,5vw,52px)/1.18 DesTitle,Impact,sans-serif;
-  letter-spacing:.01em; margin:0; color:var(--navy)}
-.dreamWelcome .dreamHead p {color:var(--navy); font-size:18px; line-height:1.38; margin:12px 0 0; text-wrap:pretty}
-.dreamWelcome .dreamBody {grid-area:body; padding-bottom:38px}
-.dreamWelcome h3 {font:700 16px/1.2 system-ui,sans-serif; color:var(--spruce); letter-spacing:-.02em; margin:0 0 5px}
-.dreamWelcome p {font:400 15px/1.45 system-ui,sans-serif; color:#344952; margin:0; text-wrap:pretty}
-.dreamWelcome .dreamTurn {padding:19px 0; margin:21px 0 18px; border-block:1px solid var(--rule)}
+.dreamWelcome .dreamHead,.dreamWelcome .dreamBody {padding-inline:clamp(22px,3.7vw,43px)}
+.dreamWelcome .dreamHead {grid-area:head; padding-top:40px}
+.dreamWelcome h2 {font:400 clamp(24px,3.7vw,40px)/1.15 Bungee,Impact,sans-serif;
+  letter-spacing:-.025em; margin:0; color:var(--ink); text-align:left}
+.dreamWelcome .dreamHead p {color:var(--ink); font-size:18px; line-height:1.42; margin:13px 0 0}
+.dreamWelcome .dreamBody {grid-area:body; padding-bottom:36px}
+.dreamWelcome h3,.dreamWelcome .gameSize {font:700 17px/1.25 Bitter,serif; color:var(--ink); margin:0 0 5px}
+.dreamWelcome p {font:400 15px/1.48 system-ui,sans-serif; color:#33445a; margin:0; text-wrap:pretty}
+.dreamWelcome .dreamTurn {padding:20px 0; margin:22px 0 21px; border-block:1px solid #101f3626}
 .dreamWelcome figure {margin:0 0 26px; display:flex; align-items:center; gap:18px}
 .dreamWelcome .neighbors {display:grid; grid-template-columns:repeat(3,1fr); gap:3px; flex:none; width:91px}
-.dreamWelcome .neighbors i {aspect-ratio:5/6; display:grid; place-items:center; background:#daede2;
-  border-radius:4px; color:var(--spruce); font:700 13px/1 system-ui,sans-serif}
-.dreamWelcome .neighbors i:empty {background:none; border:1px dashed #b5bfb6}
-.dreamWelcome .neighbors i:nth-child(2) {background:var(--navy);color:white}
-.dreamWelcome .qsStart {background:var(--spruce);padding:15px;font-weight:650; border-radius:12px}
-.dreamWelcome .qsStart:hover {background:#063f36}
-.dreamWelcome .qsStart svg {width:19px;height:19px;vertical-align:-4px;margin-left:9px}
+.dreamWelcome .neighbors i {aspect-ratio:5/6; display:grid; place-items:center; background:var(--sky);
+  border-radius:4px; color:var(--ink); font:700 13px/1 system-ui,sans-serif}
+.dreamWelcome .neighbors i:empty {background:none; border:1px dashed #101f364f}
+.dreamWelcome .neighbors i:nth-child(2) {background:var(--ink);color:var(--paper)}
+.dreamWelcome .gameSize {display:flex; justify-content:space-between; align-items:center; margin-bottom:16px}
+.dreamWelcome .gameSize select {background:transparent; border:1px solid #101f3659; color:var(--ink);
+  font:500 15px/1.3 system-ui,sans-serif; padding:10px 12px; border-radius:8px; cursor:pointer}
+.dreamWelcome .qsStart {background:var(--ink);color:var(--paper);padding:15px;font-weight:650;border-radius:9px}
+.dreamWelcome .qsStart:hover {background:#223b5a}
+.dreamWelcome .qsStart:focus-visible,.dreamWelcome .gameSize select:focus-visible {outline:3px solid #4183b2;outline-offset:2px}
+.dreamWelcome .qsStart svg {width:19px;height:19px;vertical-align:-4px;margin-left:9px; color:var(--sky)}
 @media(max-width:720px) and (orientation:portrait), (max-width:479px) {
   dialog.quickStart.dreamWelcome {width:min(448px,94vw); grid-template-columns:100%; grid-template-areas:"fan" "head" "body"}
-  .dreamWelcome .fan {height:clamp(110px,29dvh,260px)}
-  .dreamWelcome .fanCard {width:min(31cqw,15.5dvh)}
-  .dreamWelcome .spark.one {left:11%; top:12%}
-  .dreamWelcome .spark.two {right:9%;bottom:12%}
+  .dreamWelcome .fan {height:clamp(100px,27dvh,260px)}
+  .dreamWelcome .fanCard {width:min(33cqw,14.5dvh)}
   .dreamWelcome .dreamHead {padding-top:22px}
   .dreamWelcome .dreamBody {padding-bottom:22px}
-  .dreamWelcome h2 {font-size:clamp(32px,9.7vw,44px)}
+  .dreamWelcome h2 {font-size:min(7.6vw,36px)}
   .dreamWelcome .dreamHead p {font-size:16px;margin-top:8px}
   .dreamWelcome .dreamTurn {padding:13px 0;margin:14px 0}
   .dreamWelcome figure {gap:14px;margin-bottom:19px}
@@ -142,44 +136,58 @@ dialog.dreamWelcome::backdrop {background:#0f2635a6;backdrop-filter:blur(8px)}
   .dreamWelcome[open] {grid-template-columns:40% 60%}
   .dreamWelcome .fanCard {width:min(33.5cqw,36dvh)}
   .dreamWelcome .dreamHead,.dreamWelcome .dreamBody {padding-inline:19px}
+  .dreamWelcome h2 {font-size:min(4.6vw,35px)}
+}
+@media(max-height:730px), (max-width:400px) and (max-height:820px) {
   .dreamWelcome .dreamHead {padding-top:15px}
   .dreamWelcome .dreamBody {padding-bottom:15px}
-  .dreamWelcome h2 {font-size:clamp(30px,10dvh,48px)}
-}
-@media(max-height:680px) {
-  .dreamWelcome .dreamHead {padding-top:14px}
-  .dreamWelcome .dreamBody {padding-bottom:14px}
-  .dreamWelcome .dreamHead p {font-size:15px;margin-top:5px}
-  .dreamWelcome p {font-size:14px;line-height:1.3}
-  .dreamWelcome h3 {font-size:15px;margin-bottom:3px}
-  .dreamWelcome .dreamTurn {margin:10px 0;padding:10px 0}
+  .dreamWelcome .dreamHead p {font-size:15px;margin-top:6px}
+  .dreamWelcome p {font-size:14px;line-height:1.34}
+  .dreamWelcome h3,.dreamWelcome .gameSize {font-size:15px;margin-bottom:3px}
+  .dreamWelcome .dreamTurn {margin:11px 0;padding:11px 0}
   .dreamWelcome figure {gap:12px;margin-bottom:13px}
   .dreamWelcome .neighbors {width:69px}
   .dreamWelcome .neighbors i {font-size:11px}
+  .dreamWelcome .gameSize {margin-bottom:10px}
+  .dreamWelcome .gameSize select {padding-block:7px}
   .dreamWelcome .qsStart {padding:11px}
 }
-@media(max-height:400px) and (orientation:landscape) {
+@media(max-height:455px) and (orientation:landscape), (max-height:650px) and (orientation:portrait) {
   .dreamWelcome[open] {grid-template-columns:37% 63%}
-  .dreamWelcome .dreamHead,.dreamWelcome .dreamBody {padding-inline:14px}
-  .dreamWelcome .dreamHead {padding-top:10px}
-  .dreamWelcome .dreamBody {padding-bottom:10px}
-  .dreamWelcome .dreamHead p,.dreamWelcome p {font-size:13px;line-height:1.25}
-  .dreamWelcome .dreamTurn {margin:7px 0;padding:7px 0}
+  .dreamWelcome .dreamHead,.dreamWelcome .dreamBody {padding-inline:15px}
+  .dreamWelcome .dreamHead {padding-top:11px}
+  .dreamWelcome .dreamBody {padding-bottom:11px}
+  .dreamWelcome .dreamHead p,.dreamWelcome p {font-size:13px;line-height:1.28}
+  .dreamWelcome .dreamTurn {margin:8px 0;padding:8px 0}
   .dreamWelcome figure {gap:10px;margin-bottom:9px}
   .dreamWelcome .qsStart {padding:9px}
 }
-@media(max-height:570px) and (orientation:portrait) {
-  .dreamWelcome .fan {height:24dvh}
-  .dreamWelcome .fanCard {width:12dvh}
-  .dreamWelcome .dreamHead,.dreamWelcome .dreamBody {padding-inline:16px}
+@media(max-height:400px) and (min-width:480px) and (orientation:landscape) {
+  dialog.quickStart.dreamWelcome[open] {
+    grid-template-areas:"fan head" "fan turn" "size example" "start example";
+    grid-template-rows:auto 1fr auto auto; min-height:92dvh;
+    background:linear-gradient(to right,var(--sky) 37%,var(--paper) 37%);
+  }
+  .dreamWelcome .fan {background:transparent}
+  .dreamWelcome .dreamBody {display:contents}
+  .dreamWelcome .dreamHead {padding-top:16px}
+  .dreamWelcome .dreamTurn {grid-area:turn; margin-inline:15px; align-self:center}
+  .dreamWelcome figure {grid-area:example; margin-inline:15px; margin-bottom:12px}
+  .dreamWelcome .gameSize {grid-area:size; margin:0 12px 9px; font-size:13px; gap:4px}
+  .dreamWelcome .gameSize select {padding:8px 2px; font-size:12px; background:var(--paper)}
+  .dreamWelcome .qsStart {grid-area:start; margin:0 12px 12px; width:auto; font-size:14px}
+  .dreamWelcome .fanCard {width:min(32cqw,33dvh)}
+}
+@media(max-height:650px) and (orientation:portrait) {
+  .dreamWelcome .fan {height:22dvh}
+  .dreamWelcome .fanCard {width:11.5dvh}
 }
 `
 
 function welcome(title,cards,dreamFace,six,players){
   const face=id=>'<div class="fanCard">'+dreamFace(cards[id])+'</div>'
-  const spark=cls=>'<svg class="spark '+cls+'" viewBox="0 0 32 32"><path d="M16 0Q18 14 32 16Q18 18 16 32Q14 18 0 16Q14 14 16 0"/></svg>'
   return `<style>${dreamStyle}</style>
-    <div class="fan" aria-hidden="true">${face(1)}${face(14)}${face(6)}${spark('one')}${spark('two')}</div>
+    <div class="fan" aria-hidden="true">${face(1)}${face(14)}${face(6)}</div>
     <div class="dreamHead">
       <h2 id="quickStartTitle">${title}</h2>
       <p id="dreamGoal">When every team fills all six spots, the player with the most stars wins.</p>

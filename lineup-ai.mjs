@@ -1,5 +1,5 @@
 // Evaluate the fixed 3×2 team layout using the same geometry as the rules.
-import {cards,score,bonuses,blockSpots,around,vertical,doubles,builds,names,places,put,pile,stackSize,getCard,pancakeId,unwrap} from './lineup-cards.mjs?v=21'
+import {cards,score,bonuses,blockSpots,around,vertical,doubles,builds,names,places,put,pile,stackSize,getCard,pancakeId,unwrap} from './lineup-cards.mjs?v=22'
 const slots=[0,1,2,3,4,5]
 function maxIndex(options,rate,rand){
  let best=-Infinity,index=0
@@ -274,7 +274,7 @@ export function speech(g,q,index){
    'I’ll rearrange the team for better bonuses.',
    'I want three more options in hand.',
    q.extra?'I’ll use Disney to fill out the team.':'I want two plays this turn.',
-   'Ref can double Jockey, Pickleball and Curling.',
+   'Ref can double Jockey, Pickle and Skipper.',
    'I’ll fill a spot with Defender and give up the block.',
    'I’ll surround Jockey to earn extra stars.',
    'I want to see what a rival is saving.',

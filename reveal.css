@@ -41,7 +41,7 @@
 /* Dream Team keeps each face visible while the table and labels fade apart. */
 .spotlight.teamReveal{background:none;backdrop-filter:none;isolation:isolate}
 .spotlight.teamReveal::before{
- display:block;z-index:-1;mask-image:none;background:#071f24cf;backdrop-filter:blur(4px)
+ display:block;z-index:-1;mask-image:none;background:#07182dd9;backdrop-filter:blur(4px)
 }
 .teamReveal .spot{padding:8px;gap:clamp(8px,1.7vh,16px);max-width:96vw}
 .teamReveal .spot>b,.teamReveal.danger .spot>b{

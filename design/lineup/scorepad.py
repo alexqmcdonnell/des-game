@@ -1,6 +1,8 @@
-"""Print one US Letter sheet per game at 100%. Run with Python and ReportLab."""
+"""Print one US Letter sheet per game at 100%. Run with ReportLab, fontTools and Brotli."""
 from pathlib import Path
 import reportlab
+from io import BytesIO
+from fontTools.ttLib import TTFont as SourceFont
 from math import pi, sin, cos
 from reportlab.pdfgen.canvas import Canvas
 from reportlab.lib.colors import HexColor
@@ -9,14 +11,22 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.lib.pagesizes import letter
 
 root = Path(__file__).resolve().parents[2]
-for font, file in [('Comic','Bangers'),('Bold','barlow'),('Clear','atkinsonhyperlegible')]:
+# Embed the same display and heading fonts used on the cards.
+for font,file in [('Bungee','title/bungee'),('Bitter','body/bitter-bold')]:
+    source=SourceFont(root/'fonts/samples'/(file+'.woff2'))
+    source.flavor=None
+    stream=BytesIO()
+    source.save(stream)
+    stream.seek(0)
+    pdfmetrics.registerFont(TTFont(font,stream))
+for font, file in [('Bold','barlow'),('Clear','atkinsonhyperlegible')]:
     pdfmetrics.registerFont(TTFont(font,str(root/(file+'.ttf'))))
 pdfmetrics.registerFont(TTFont('Body',str(Path(reportlab.__file__).parent/'fonts'/'Vera.ttf')))
 page = Canvas(str(Path(__file__).with_suffix('.pdf')),pagesize=letter, pageCompression=1)
-page.setTitle('Des Dream Team · Family scorepad')
+page.setTitle('Des of All Trades · Family scorepad')
 page.setAuthor('Des Decisions')
 H = letter[1]
-ink, teal, mint, fog, muted, line = '#142739','#08685F','#E5F4EE','#F3F6F7','#415864','#9AB0AE'
+ink, teal, mint, fog, muted, line = '#101F36','#1B4F78','#DDF2FD','#F7F6EF','#455568','#9CAEC5'
 
 def text(x,y,s,size=11,font='Body',color=ink,center=False):
     if font=='Body':
@@ -46,8 +56,8 @@ def star(x,y,r,color):
     page.drawPath(p,fill=1,stroke=0)
 
 star(51,49,21,teal)
-text(79,61,'Des Dream Team',38,'Comic')
-text(318,59,'SCOREPAD',19,'Bold',teal)
+text(79,59,'Des of All Trades',24,'Bungee')
+text(344,58,'SCOREPAD',17,'Bold',teal)
 text(455,55,'DATE',10,'Bold',muted)
 rule(484,57,578,57)
 text(34,88,'Score your six spots in any order.',15,'Clear',teal)
@@ -70,10 +80,10 @@ for i in range(4):
         text(x,top,label,11,'Clear')
         rule(x+67,top+2,x+127,top+2)
     box(x,359,127,36,mint)
-    text(x+7,382,'TOTAL',16,'Comic',teal)
+    text(x+7,382,'TOTAL',12,'Bungee',teal)
     rule(x+56,385,x+119,385,teal)
 
-text(34,429,'Who scores extra?',23,'Comic')
+text(34,429,'Who scores extra?',17,'Bitter')
 text(213,428,'Neighbors share an edge. Diagonals never count.',11)
 rule(34,440,578,440)
 text(34,462,'ADD THIS SPOT’S BONUS',14,'Bold',teal)
@@ -85,13 +95,13 @@ for i,(name,tip) in enumerate([('Jockey','+1 per neighbor.'),('Chef','+2 per ext
 text(34,534,'Each stack is one neighbor with 1 printed star.',11,'Clear',teal)
 text(316,480,'Ref',12,'Bold')
 text(361,480,'Doubles each neighboring Jockey,',11)
-text(361,494,'Pickleball or Curling.',11)
+text(361,494,'Pickle or Skipper.',11)
 text(316,511,'Captain',12,'Bold')
 text(361,511,'Doubles the Des above or below.',11)
 text(316,534,'Double the whole spot score at most once.',11,'Clear',teal)
 rule(34,552,578,552,ink,1.3)
 
-text(34,582,'Ref’s Official Ruling',23,'Comic')
+text(34,582,'Ref’s Official Ruling',17,'Bitter')
 text(236,581,'Ref and Captain both boost Jockey. Double him once.',11)
 def tile(x,y,name,base,total):
     box(x,y,82,24,ink)
@@ -101,7 +111,7 @@ def tile(x,y,name,base,total):
     box(x,y+24,82,40,mint if total!=base else fog)
     text(x+41,y+53,str(total),25,'Bold',teal if total!=base else ink,True)
 
-for i,card in enumerate([('Ref',1,1),('Jockey',1,8),('Chef ×2',1,3),('Pickleball',3,6),('Captain',2,2),('Hiker',1,3)]):
+for i,card in enumerate([('Ref',1,1),('Jockey',1,8),('Chef ×2',1,3),('Pickle',3,6),('Captain',2,2),('Hiker',1,3)]):
     tile(34+i%3*86,599+i//3*68,*card)
 text(161,748,'White = printed stars. Large number = score.',10.5,'Body',muted,True)
 text(308,610,'Jockey',12,'Bold',teal)
@@ -117,5 +127,5 @@ text(308,699,'Bottom row',12,'Bold')
 text(388,699,'6 + 2 + 3 = 11',11)
 box(308,711,270,36,mint)
 star(327,729,10,teal)
-text(350,735,'12 + 11 = 23 stars',20,'Comic',teal)
+text(350,735,'12 + 11 = 23 stars',17,'Bitter',teal)
 page.save()

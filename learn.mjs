@@ -1,10 +1,10 @@
 // Each example describes the score of one card in this exact arrangement.
 // Native radio inputs support touch and arrow keys, even in the offline game.
 const example=[
- [4,1,'1 ★','Ref doubles both Jockey and Pickleball. Ref keeps his own printed star.'],
+ [4,1,'1 ★','Ref doubles both Jockey and Pickle. Ref keeps his own printed star.'],
  [6,8,'(1 + 3) × 2 = 8 ★','Jockey gets 1 for each of his three neighbors. The stack counts as one. Ref and Captain both double Jockey, so double just once.'],
  [13,3,'1 + 2 = 3 ★','Two Chefs share this spot. The first scores 1 and the extra adds 2. The stack counts as one neighbor with 1 printed star.'],
- [8,6,'3 × 2 = 6 ★','Ref is directly above Pickleball, so double Pickleball’s printed 3.'],
+ [8,6,'3 × 2 = 6 ★','Ref is directly above Pickle, so double Pickle’s printed 3.'],
  [14,2,'2 ★','Captain doubles Jockey above him. Captain keeps his own 2. Two Captains in the same column would each score 4.'],
  [15,3,'1 + 2 = 3 ★','Hiker gets 2 for each neighbor with 0 or 1 printed star. The Chef stack above counts once. Captain has 2 stars.']
 ]

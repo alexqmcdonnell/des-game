@@ -1,4 +1,4 @@
-# How many Chefs belong in Dream Team?
+# How many Chefs belong in Des of All Trades?
 
 **Keep nine Chefs in the 72-card deck for the next playtest.** At four players, five copies produced a stack in just under half of games. Nine copies brought that to 88%, with 38.5% of players building at least one stack. Going from eight to nine let another six players per hundred build a stack without materially changing game length.
 

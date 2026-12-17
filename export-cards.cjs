@@ -17,8 +17,8 @@ const {values: args} = parseArgs({options: {
   help: {type:'boolean', short:'h'}
 }})
 const dir = path.resolve(args.dir)
-const output = args.zip ? path.resolve(args.zip) : path.join(dir, 'Dream-Team-Card-Pack.zip')
-const extras = ['Dream-Team-Cards.pdf', 'Dream-Team-Scorepad.pdf', 'Des-Card-Gallery.html', 'Des-Card-Sheet.png', 'Des-Packaging.png', 'Dream-Team-Boxes.pdf', 'Dream-Team-Backs.pdf']
+const output = args.zip ? path.resolve(args.zip) : path.join(dir, 'Des-of-All-Trades-Card-Pack.zip')
+const extras = ['Des-of-All-Trades-Cards.pdf', 'Des-of-All-Trades-Scorepad.pdf', 'Des-of-All-Trades-Gallery.html', 'Des-of-All-Trades-Sheet.png', 'Des-of-All-Trades-Packaging.png', 'Des-of-All-Trades-Boxes.pdf', 'Des-of-All-Trades-Backs.pdf']
 
 // PNG density is pixels per meter. Set 300 dpi without resampling the artwork.
 function printPNG(png) {
@@ -157,7 +157,7 @@ async function main() {
     console.log(`node export-cards.cjs [--url URL] [--dir PATH] [--zip FILE] [--png-only | --check-only]
   --url       Gallery URL, default http://localhost:4175/cards.html
   --dir       Input and output directory, default the repository's parent
-  --zip       Archive path, default Dream-Team-Card-Pack.zip under --dir
+  --zip       Archive path, default Des-of-All-Trades-Card-Pack.zip under --dir
   --png-only  Write just the Cards folder. Skip the ZIP and companion files.
   --check-only  Verify text, fit and font sizes without writing files.
   CHROMIUM_PATH overrides the Playwright browser executable.

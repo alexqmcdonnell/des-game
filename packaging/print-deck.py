@@ -61,10 +61,29 @@ def verify(pdf, folder, sides):
             raise ValueError(f'Wrong side on page {number}, expected {name}')
 
 
+def letter_backs(output, png):
+    """Center nine backs on the same trim marks as print-dream.cjs."""
+    c = Canvas(str(output), pagesize=(612, 792), invariant=True)
+    c.setTitle('Des of All Trades | US Letter | Card backs')
+    c.setAuthor('Des of All Trades')
+    for x in (36, 216, 396):
+        for y in (18, 270, 522):
+            c.drawImage(str(png), x, y, *SIZE, mask='auto')
+    c.setStrokeColorRGB(.37, .4, .44)
+    c.setLineWidth(.4125)
+    for x in (36, 216, 396, 576):
+        for y in (18, 270, 522, 774):
+            c.line(x - 3.75, y, x + 3.75, y)
+            c.line(x, y - 3.75, x, y + 3.75)
+    c.showPage()
+    c.save()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--cards', type=Path, default=ROOT.parent / 'Cards')
     parser.add_argument('--output', type=Path, default=ROOT / 'design/lineup/deck-72.pdf')
+    parser.add_argument('--letter-backs', type=Path, help='Optional nine-up reverse sheet for US Letter')
     args = parser.parse_args()
     sides = sequence()
     for name in set(sides):
@@ -77,14 +96,17 @@ def main():
         pdf = Path(tmp) / 'deck.pdf'
         canvas = Canvas(str(pdf), pagesize=SIZE, invariant=True, pageCompression=1,
                         pdfVersion=(1, 4))
-        canvas.setTitle('Des Dream Team | 72 cards')
-        canvas.setAuthor('Des Dream Team')
+        canvas.setTitle('Des of All Trades | 72 cards')
+        canvas.setAuthor('Des of All Trades')
         for side in sides:
             canvas.drawImage(str(args.cards / side), 0, 0, *SIZE, mask='auto')
             canvas.showPage()
         canvas.save()
         verify(pdf, args.cards, sides)
         pdf.replace(args.output)
+    if args.letter_backs:
+        args.letter_backs.parent.mkdir(exist_ok=True, parents=True)
+        letter_backs(args.letter_backs, args.cards / BACK)
     print(f'Verified {len(sides)} pages at 300 ppi in {args.output}')
 
 

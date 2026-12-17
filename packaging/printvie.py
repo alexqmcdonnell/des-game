@@ -87,22 +87,22 @@ def artwork(cards):
         for j in range(-2,3):star(x+j*33,y,12 if j==0 else 7,R if j==0 else M)
     for x,y in [(884,193),(340,885)]:
         line(x-161,y-54,x+161,y-54,M,3);line(x-161,y+54,x+161,y+54,M,3)
-        word('DES',x-116,y+19,44,W)
-        word('DREAM TEAM',x+40,y+19,44,R,maxw=220)
+        word('DES OF',x-99,y+19,44,W)
+        word('ALL TRADES',x+60,y+19,44,R,maxw=220)
     # Text faces opposite directions on the two spines, following the guide.
     for x,rot in [(612.5,90),(1155,-90)]:
         c.saveState();c.translate(x,539);c.rotate(rot)
         for dy in [-53,53]:
             line(-234,dy,234,dy,M,3)
             line(-183,dy*.86,183,dy*.86,B,2)
-        word('DES',-134,22,50,W)
-        word('DREAM TEAM',45,22,50,R,maxw=250)
+        word('DES OF',-113,22,50,W)
+        word('ALL TRADES',68,22,50,R,maxw=250)
         for side in [-1,1]: star(side*208,0,20,M)
         c.restoreState()
     # Back panel. Keep the area around the thumb notch clear.
     c.saveState();c.translate(340.5,0)
     word('SIX SPOTS.',0,384,49,M,tracking=.4)
-    word('ONE DREAM TEAM.',0,435,44,W,maxw=346)
+    word('MAKE THEM COUNT.',0,435,44,W,maxw=346)
     for x in [-129,129]:star(x,363,13,R)
     for label,angle in [('Chef',-13),('Ref',13),('Defender',0)]:
         c.saveState();c.translate(0,725);c.rotate(angle*1.85)
@@ -125,7 +125,7 @@ def artwork(cards):
     star(884,782,11,R)
     word('72 CARDS',966,789,25,W,'Bold',tracking=1.2)
     for x in [792,977]: star(x,313,19,INK);star(x,313,13,W)
-    for s,y,sz,col in [('DES',330,47,W),('DREAM TEAM',390,46,R)]:
+    for s,y,sz,col in [('DES OF',330,47,W),('ALL TRADES',390,46,R)]:
         word(s,887,y+4,sz,INK,outline=10,tracking=.9)
         word(s,884,y,sz,col,outline=9,tracking=.9,maxw=330)
     return finish()
@@ -138,7 +138,7 @@ def proof():
     c.setDash(7,5)
     for a,b,d,e in folds:line(a,b,d,e,'#00A9E0',2.2)
     c.setDash()
-    word('DES DREAM TEAM     /     72 CARDS     /     PRINTVIE',645,-95,33,N,'Bold',tracking=2)
+    word('DES OF ALL TRADES     /     72 CARDS     /     PRINTVIE',645,-95,33,N,'Bold',tracking=2)
     word('POSITION PROOF ONLY',645,-35,40,N)
     for x,col,lab in [(321,'#F12E54','BLEED'),(620,'#F69A12','CUT'),(923,'#00A9E0','FOLD')]:
         line(x-103,1125,x-51,1125,col,6)
@@ -158,7 +158,7 @@ def export(cards=CARDS, output=OUT):
         if show:
             layer=doc.add_ocg('hiddenLayerWhenFinished',on=1)
             page.show_pdf_page(page.rect,guides,0,oc=layer)
-        title='Des Dream Team | PrintVie 72'+(' | Proof only' if show else '')
+        title='Des of All Trades | PrintVie 72'+(' | Proof only' if show else '')
         doc.set_metadata({'title':title,'subject':'19 x 13 inch sheet, unscaled 26.5 mm tuck template'})
         doc.save(output/('Des-Dream-Team-PrintVie'+suffix+'.pdf'),garbage=4,deflate=True)
 if __name__=='__main__':

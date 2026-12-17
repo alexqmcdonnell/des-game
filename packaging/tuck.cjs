@@ -1,7 +1,7 @@
 // From repo root with the gallery served on localhost:4175, run node packaging/tuck.cjs
 const { chromium } = require('playwright')
 const fs = require('node:fs')
-const out = process.argv[2] || require('node:path').resolve(__dirname,'../../Dream-Team-Boxes.pdf')
+const out = process.argv[2] || require('node:path').resolve(__dirname,'../../Des-of-All-Trades-Boxes.pdf')
 const css = `
 @page{size:letter;margin:0}
 *{box-sizing:border-box}

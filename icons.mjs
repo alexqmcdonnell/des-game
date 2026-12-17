@@ -1,4 +1,4 @@
-// Dream Team card IDs. Labels live next to the symbols, so the SVGs are decorative.
+// Des of All Trades card IDs. Labels live next to the symbols, so the SVGs are decorative.
 const paths = [
   // Doctor · medical cross
   'M9 3h6v6h6v6h-6v6H9v-6H3V9h6Z',
@@ -16,11 +16,11 @@ const paths = [
   'M6 3h4C8 7 7 10 7 12.5a5 5 0 0 0 10 0C17 10 16 7 14 3h4c2 3 3 6.5 3 9.5a9 9 0 0 1-18 0C3 9.5 4 6 6 3ZM5.5 9h.1M5 13h.1M7 17h.1M18.4 9h.1M18.9 13h.1M16.9 17h.1',
   // Home Inspector · house and magnifier
   'M2 10 11 2l9 8M4 9v11h5m9-11v1m1.5 6a4 4 0 1 1-8 0 4 4 0 1 1 8 0m-1 3 3 3',
-  // Pickleball · paddle and ball
+  // Pickle · paddle and ball
   'M9 15c-1.5-3-2-5 1-9l2-2q3-3 6 0l2 2q3 3 0 6l-2 2c-4 3-6 2.5-9 1Zm-1-2-6 6 3 3 6-6M5 17l2 2M7 5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0',
   // Dinner · serving cloche
   'M2 17h20M4 20h16M3 17a9 9 0 0 1 18 0M12 8V4m-2 0h4M7 14q.5-1.6 2-2.5',
-  // Curling · stone and handle
+  // Skipper · stone and handle
   'M7 5h6q3 0 3 3v1M8 9h8a6 6 0 0 1 0 12H8A6 6 0 0 1 8 9ZM2 15h20M5 18h14',
   // Bartender · cocktail
   'M2 5h20L12 15ZM12 15v6m-5 0h10M7 10h10M14 9l5-7',

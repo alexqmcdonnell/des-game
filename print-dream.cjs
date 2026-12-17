@@ -59,7 +59,7 @@ async function main(){
  try{
   const p=await browser.newPage({viewport:{width:816,height:1056}})
   await p.emulateMedia({media:'print'})
-  await p.setContent(`<!doctype html><title>Des Dream Team • 72 cards • US Letter</title><style>
+  await p.setContent(`<!doctype html><title>Des of All Trades • 72 cards • US Letter</title><style>
    @page{size:letter portrait;margin:0}
    html,body{margin:0;padding:0;background:white}
    *{-webkit-print-color-adjust:exact;print-color-adjust:exact;box-sizing:border-box}

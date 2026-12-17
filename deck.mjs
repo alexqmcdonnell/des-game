@@ -1,9 +1,12 @@
-import {cards} from './lineup-cards.mjs?v=21'
-import {dreamFace} from './dream-face.mjs?v=21'
+import {cardSounds} from './sound.mjs?v=22'
+let context,sounds
+import {cards} from './lineup-cards.mjs?v=22'
+import {dreamFace} from './dream-face.mjs?v=22'
 const byId=id=>document.getElementById(id)
 const deck=byId('deck'),reader=byId('reader')
 let current=0
 function show(i){
+ sounds?.stop()
  current=(i+cards.length)%cards.length
  const c=cards[current]
  byId('detail').innerHTML=dreamFace(c)
@@ -32,3 +35,16 @@ reader.onclick=e=>{if(e.target===reader)reader.close()}
 reader.onkeydown=e=>{
  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();show(current+(e.key==='ArrowRight'?1:-1))}
 }
+
+byId('listen').onclick=()=>{
+ if(!context){
+  context=new AudioContext()
+  const bus=context.createGain()
+  bus.gain.value=.62
+  bus.connect(context.destination)
+  sounds=cardSounds(context,bus)
+ }
+ context.resume()
+ sounds.play(current)
+}
+reader.onclose=()=>sounds?.stop()

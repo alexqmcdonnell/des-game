@@ -56,7 +56,7 @@ def build(output):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
-<title>Des Dream Team • Des Decisions</title>
+<title>Des of All Trades • Des Decisions</title>
 <style>""" + styles + "</style></head><body>" + body + """
 <script>
 const art = """ + inline(dream_art()) + """
@@ -72,10 +72,10 @@ import(urls.arcade)
 </script></body></html>
 """
     output.write_text(html, encoding="utf-8")
-    print(f"{output} • Des Dream Team • {output.stat().st_size:,} bytes")
+    print(f"{output} • Des of All Trades • {output.stat().st_size:,} bytes")
 
 
 if __name__ == "__main__":
     paths = [arg for arg in sys.argv[1:] if arg != "--six"]
-    filename = "Dream-Team-Six.html" if "--six" in sys.argv else "Dream-Team.html"
+    filename = "Des-of-All-Trades-Six.html" if "--six" in sys.argv else "Des-of-All-Trades.html"
     build(Path(paths[0]) if paths else ROOT.parent / filename)

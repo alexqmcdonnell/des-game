@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Des Dream Team · Box and back designs</title>
+<link rel="icon" href="data:,">
+<style>
+@font-face{font-family:comic;src:url(Bangers.ttf)}
+@font-face{font-family:bar;src:url(barlow.ttf)}
+@font-face{font-family:DesTitle;src:url(anton.ttf)}
+*{box-sizing:border-box}body{background:#f8f8f4;color:#112638;margin:0 auto;padding:26px 3vw;max-width:1320px;font:16px/1.4 system-ui,sans-serif}
+header,nav{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+nav{gap:18px}h1{font:36px DesTitle;margin:0}em{font-style:normal;color:#066257}
+a{color:#075749;font-weight:600;font-size:14px;text-decoration:none}a:hover{text-decoration:underline}
+main{display:grid;grid-template-columns:repeat(2,1fr);gap:22px;margin:22px auto}
+article{min-width:0}
+.show{width:100%;display:flex;align-items:center;justify-content:center;gap:9%;padding:9% 0;container-type:inline-size;
+ background:radial-gradient(ellipse at 36% 32%,#fff9,transparent 69%),var(--wash);border-radius:16px;border:0;cursor:zoom-in}
+.show:hover{box-shadow:0 0 0 2px var(--ink)}
+.wrap{display:flex;position:relative;width:40%;margin-left:5%;aspect-ratio:5/7;transform:skewY(-3deg);
+ filter:drop-shadow(1.4cqw 2.6cqw 1.4cqw #10253b36)}
+.spine{width:15.3%;height:100%;position:absolute;right:100%;top:0;transform-origin:right center;transform:skewY(24deg);filter:brightness(.77);background:var(--ink)}
+.front{width:100%;height:100%;background:var(--ink)}
+.wrap svg,.reverse svg{display:block;width:100%;height:100%}
+.wrap .spine svg{width:100%;height:100%}
+.front:after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,#ffffff17,transparent 15%,#0000 88%,#0001);box-shadow:inset 1px 0 #ffffff40}
+.reverse{width:33%;aspect-ratio:5/7;border-radius:1.9cqw;overflow:hidden;transform:rotate(6deg);box-shadow:0 2px 0 #fff,0 3px 0 #a7a8a8,1cqw 2cqw 1.8cqw #1219244d}
+h2{font-size:18px;margin:11px 0 1px;display:flex;align-items:center;gap:9px;letter-spacing:-.03em}
+h2 span{color:#537370;font-size:13px;font-variant-numeric:tabular-nums;letter-spacing:0}
+dialog{border:0;max-width:min(95vw,106vh,950px);width:100%;padding:14px;border-radius:16px;background:#fff}
+dialog::backdrop{background:#071629ca}
+dialog .show{cursor:zoom-out;padding:7% 0}
+dialog .wrap,dialog .reverse{transform:none}
+dialog .spine{transform:skewY(14deg)}
+dialog h2:after{content:"Close ×";margin-left:auto;font:600 14px system-ui;color:#115d53;cursor:pointer}
+@media(max-width:1080px){main{grid-template-columns:repeat(2,1fr)}}@media(max-width:740px){main{grid-template-columns:1fr}header{display:grid}nav{gap:12px}body{padding:14px}a{font-size:13px}}
+</style></head>
+<body>
+<header><h1>Des <em>Dream Team</em></h1><nav><a href="?game=lineup&amp;ui=21">Play</a><a href="cards.html?ui=21">Cards</a><a href="type.html?ui=21">Fonts</a><a href="design/lineup/backs.pdf">Print backs</a><a href="design/lineup/boxes.pdf">Print boxes</a></nav></header>
+<main></main><dialog aria-label="Inspect design"></dialog>
+<script type="module">
+const grid=document.querySelector('main'),reader=document.querySelector('dialog')
+import {options as designs} from './packaging/options.mjs?v=21'
+for(const [i,{name,front,back,spine,color,wash}] of designs.entries()){
+ const item=document.createElement('article')
+ item.innerHTML=`<button aria-label="Inspect ${name}" class="show" style="--ink:${color};--wash:${wash}"><span class="wrap"><span class="spine">${spine}</span><span class="front">${front}</span></span><span class="reverse">${back}</span></button><h2><span>${String(i+1).padStart(2,'0')}</span>${name}</h2>`
+ item.querySelectorAll('.spine svg').forEach(el=>el.setAttribute('preserveAspectRatio','none'))
+ grid.append(item)
+ item.querySelector('button').onclick=()=>{
+   if(reader.open)return
+   const loc=document.createComment('placement')
+   item.replaceWith(loc)
+   reader.append(item)
+   history.replaceState(null,'','#'+(i+1))
+   reader.onclose=()=>{
+     loc.replaceWith(item)
+     history.replaceState(null,'',location.pathname+location.search)
+     item.querySelector('button').focus({preventScroll:true})
+   }
+   reader.showModal()
+ }
+}
+reader.onclick=()=>reader.close()
+grid.children[Number(location.hash.slice(1))-1]?.querySelector('button').click()
+</script></body></html>

@@ -10,8 +10,10 @@ export function finalTable(v,who,scoreButton,total){
  const standings=rows.map(({i,points},index)=>{
   if(index===0||rows[index-1].points!==points)rank=index+1
   const won=v.winners.includes(i)
-  return `<tr${won?' class="victor"':''}>
-   <td><span class="finalRank">${rank}</span>${who(i)}${won?'<svg class="finalCup" role="img" aria-label="Winner" viewBox="0 0 20 20"><path d="M5 3h10v4c0 4-2 6-5 6s-5-2-5-6zm0 2H2c0 4 2 5 4 5m9-5h3c0 4-2 5-4 5m-4 3v4m-4 0h8"/></svg>':''}</td>
+  // Resolve from the bottom up. Equal ranks arrive together, including shared wins.
+  const delay=(rows.length-rank)*55
+  return `<tr style="--rank-delay:${delay}ms"${won?' class="victor"':''}>
+   <td role="rowheader"><span class="finalRank">${rank}</span> ${who(i)}${won?'<svg class="finalCup" role="img" aria-label="Winner" viewBox="0 0 20 20"><path d="M5 3h10v4c0 4-2 6-5 6s-5-2-5-6zm0 2H2c0 4 2 5 4 5m9-5h3c0 4-2 5-4 5m-4 3v4m-4 0h8"/></svg>':''}</td>
    <td>${scoreButton(i)}</td>
   </tr>`
  }).join('')
@@ -34,7 +36,7 @@ export function finalTable(v,who,scoreButton,total){
 
 function highlight({i,card,bonus,stars},who){
  const path='dream/'+(card.height?13:card.id)+'.webp'
- const image=globalThis.artURL?.(path)??path+'?v=21'
+ const image=globalThis.artURL?.(path)??path+'?v=22'
  return `<div class="finalHighlight">
   <img src="${image}" alt="">
   <div><small>${i?who(i)+'’s':'Your'} top scorer</small>

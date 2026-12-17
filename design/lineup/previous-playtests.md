@@ -1,4 +1,4 @@
-# Des Dream Team historical playtests
+# Des of All Trades historical playtests
 
 ## Historical family edition · One deck, up to nine rounds
 

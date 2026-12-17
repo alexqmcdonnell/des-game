@@ -1,4 +1,4 @@
-import {guides} from './intro.mjs?v=21'
+import {guides} from './intro.mjs?v=22'
 
 // The card gallery is a separate disclosure so a player looking up one card
 // doesn't have to open and scroll through the whole rulebook.
@@ -36,5 +36,6 @@ export function guide(id, fullHtml, example, six=false) {
       ${example}</details>`:''}
       <details><summary>Full rules</summary>${rules}</details>
       ${gallery}
+      ${id==='lineup'?'<p><a href="https://github.com/alexqmcdonnell/des-game/blob/main/sounds/CREDITS.md" target="_blank" rel="noopener">Sound credits and licenses</a></p>':''}
     </div>`
 }

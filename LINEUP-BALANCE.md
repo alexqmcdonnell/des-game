@@ -1,8 +1,74 @@
-# Des Dream Team playtest
+# Des of All Trades playtest
 
-[Play this edition](https://alexqmcdonnell.github.io/des-game/?game=lineup) · [Rules](lineup.md) · [Earlier editions](design/lineup/previous-playtests.md) · [Dinner trials](DINNER-TEST.md) · [Chef counts](CHEF-TEST.md)
+[Play this edition](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=22) · [Rules](lineup.md) · [Earlier editions](design/lineup/previous-playtests.md) · [Dinner trials](DINNER-TEST.md) · [Chef counts](CHEF-TEST.md)
 
-## v21 · 2–6 players, 72 cards
+## v22 · 2–6 players, 72 cards
+
+**Try four players first.** On fresh deals the four-player games averaged 29 turns. In 576 games the draw pile always lasted to the end, and no bot style earned more than 27.14% win credit per seat. Alternate the starter in a duel. At six players, explain the closing rule before starting.
+
+Pickle and Skipper are the new names for Pickleball and Curling. The powers remain Rally and Takeout. The older reports retain the names used during those tests.
+
+### What changed with the number of players?
+
+Each column covers 576 fresh games with unlimited hands. Two, four and six seats mixed Balanced, Rush, Attack and Engine bots. Three and five seats used all Balanced bots. Different policies can affect comparisons across table sizes. A turn includes any extra Disney play.
+
+| Measure | 2 | 3 | 4 | 5 | 6 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Mean turns | 13.24 | 20.86 | 29.10 | 37.78 | 44.09 |
+| Turns by which 95% finished | 18 | 27 | 38 | 48 | 50 |
+| Mean winning stars | 17.58 | 18.15 | 18.60 | 18.45 | 18.38 |
+| Games with a stack of 2+ Chefs | 56.42% | 79.34% | 86.63% | 94.27% | 96.70% |
+| Defender blocks per game | 1.01 | 1.72 | 2.28 | 3.02 | 3.37 |
+| Perfect Audits / attempts | 205 / 295 | 279 / 588 | 249 / 826 | 277 / 1,209 | 216 / 1,413 |
+| Perfect Audit rate | 69.49% | 47.45% | 30.15% | 22.91% | 15.29% |
+| Successful Audit thefts | 118 | 328 | 447 | 631 | 647 |
+| Games that emptied the draw pile | 0 | 0 | 0 | 56 | 361 |
+| Games needing the closing phase | 0 | 0 | 0 | 46 | 333 |
+| Tied finishes | 11.63% | 14.58% | 17.88% | 21.35% | 18.92% |
+
+An Audit theft counts one target after blocks. A stolen stack may move several physical cards. At six seats, perfect Audits were rare, yet those 216 hits took 647 teammates across the table. Ask players whether remembering five hand sizes feels worth that payoff. The 333 six-player games that needed the closing phase averaged 1.95 extra turns. The 46 five-player games that needed it averaged 1.39.
+
+### Did one strategy dominate?
+
+Win credit splits evenly among tied winners. Rates below divide a style’s credit by the number of seats it occupied. At two seats, the test rotates all pairings. At six, it rotates which two styles appear twice. Only the four-player rows have one seat per style in every game.
+
+| Seats and deal set | Balanced | Rush | Attack | Engine |
+| --- | ---: | ---: | ---: | ---: |
+| 2 · original | 54.69% | 39.58% | 50.35% | 55.38% |
+| 2 · fresh | 48.44% | 47.74% | 51.74% | 52.08% |
+| 4 · original | 27.66% | 24.10% | 24.88% | 23.35% |
+| 4 · fresh | 25.17% | 23.23% | 24.45% | 27.14% |
+| 6 · original | 17.38% | 16.72% | 16.71% | 15.85% |
+| 6 · fresh | 16.20% | 16.16% | 17.11% | 17.20% |
+
+**No strategy led consistently.** Engine moved from last to first at both four and six seats. Rush earned the least credit in both duel samples, but its rate rose by 8.16 percentage points on fresh deals. The larger concern in duels is turn order. Identical Balanced bots split win credit **56.64% to 43.36%** in favor of the starter across 3,456 replayed duels. Try a pair of games with each player opening once.
+
+### Reproduce these checks
+
+The v22 check ran **8,064 games**. Of those, **2,880 used fresh seeds**. Replaying the earlier 1,728 mixed games and 3,456 Balanced duels reproduced the published results. Those 5,184 runs check reproducibility and add no new deals. The simulator hides other hands from each bot, checks legal choices, full teams, winners and all 72 cards, and tests a forced finish separately.
+
+Run the original seeds with Node.js from the repository root.
+
+```sh
+node lineup-size.mjs 576 2,4,6 unlimited mixed
+node lineup-size.mjs 3456 2 unlimited balanced
+```
+
+For the fresh deals, use Bash to change only the random seed offset in the script passed to Node. The source file stays unchanged.
+
+```bash
+for n in 2 3 4 5 6
+do
+  mode=mixed
+  if (( n % 2 ))
+  then
+    mode=balanced
+  fi
+  sed "s/k+800813/k+$((5000000+n*10000))/" lineup-size.mjs | node --input-type=module - 576 "$n" unlimited "$mode"
+done
+```
+
+## Historical · v21 · 2–6 players, 72 cards
 
 **Four players looks like the best starting point for a physical test.** At that size the bots averaged 29 turns, built a Chef stack in 89% of games and never needed the deck exhaustion rule. The four strategies earned 23–28% of wins each. Two-player games favored the starter. Six-player games often needed the short closing phase.
 
@@ -271,3 +337,15 @@ Next, 2,880 games per rule required empty spots first. Seats are listed in openi
 | After each round | Pass left | 33.82 | 26.01 / 24.29 / 25.06 / 24.64% | 8 |
 
 Passing left gave the closest seat shares. Checking after each turn removed the need to track a round leader, saved about three turns and reduced the fixed round’s last-seat advantage.
+
+### Larger 2, 4 and 6 player check
+
+We played another 3,456 mixed-policy matches per size with unlimited hands. Seed offsets were 12,200,000, 12,400,000 and 12,600,000. Wins split equally on ties. An attack attempt counts even if blocked and includes hand attacks and Rally challenges.
+
+| Players | Mean turns | Attacks per game | First seat win credit | Balanced | Rush | Attack | Engine |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2 | 13.15 | 3.79 | 55.70% | 53.27% | 44.94% | 49.62% | 52.17% |
+| 4 | 28.90 | 9.87 | 23.71% | 24.34% | 25.31% | 25.10% | 25.25% |
+| 6 | 43.99 | 15.94 | 13.76% | 16.87% | 16.28% | 17.10% | 16.42% |
+
+Four seats remain the strongest starting point for a family playtest. In duels the first player still has an edge. At six seats the closing rule activated in 56.97% of matches, with an average of 1.89 extra turns when it did. Watch for players losing interest during those last turns. These simulations measure what the bots did. They cannot tell us how enjoyable those turns were.

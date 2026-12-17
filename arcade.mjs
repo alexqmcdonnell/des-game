@@ -1,18 +1,18 @@
-import {scoringExample} from './learn.mjs?v=21'
-import {specialDecision} from './decisions.mjs?v=21'
-import {feedLine} from './feed.mjs?v=21'
-import {installReading} from './longpress.mjs?v=21'
-import {finalTable} from './final.mjs?v=21'
-import {animateTable,dealOpening,fanHand,slideSwap,handPositions} from './table-motion.mjs?v=21'
-import {installDrag} from './drag.mjs?v=21'
-import {dreamFace,dreamArt} from './dream-face.mjs?v=21'
-import {audioControls} from './sound.mjs?v=21'
-import {updateTurn} from './turn.mjs?v=21'
-import {guide} from './guide.mjs?v=21'
-import {intro} from './intro.mjs?v=21'
-import {reveal} from './reveal.mjs?v=21'
+import {scoringExample} from './learn.mjs?v=22'
+import {specialDecision} from './decisions.mjs?v=22'
+import {feedLine} from './feed.mjs?v=22'
+import {installReading} from './longpress.mjs?v=22'
+import {finalTable} from './final.mjs?v=22'
+import {animateTable,dealOpening,fanHand,slideSwap,handPositions} from './table-motion.mjs?v=22'
+import {installDrag} from './drag.mjs?v=22'
+import {dreamFace,dreamArt} from './dream-face.mjs?v=22'
+import {audioControls} from './sound.mjs?v=22'
+import {updateTurn} from './turn.mjs?v=22'
+import {guide} from './guide.mjs?v=22'
+import {intro} from './intro.mjs?v=22'
+import {reveal} from './reveal.mjs?v=22'
 const catalog={
- lineup:['Des Dream Team','Party House · UFO 50',10,'Build a six-card team. Double your stars and sabotage rival lineups.','#08695e'],
+ lineup:['Des of All Trades','Party House · UFO 50',10,'Build a six-card team. Double your stars and sabotage rival lineups.','#17385d'],
  deal:['Des Club Deal','Monopoly Deal',12,'Complete three clubs. Collect rent, trade teammates and block a takeover.','#13815f'],
  match:['Des Double Trouble','UNO',8,'Race to empty your hand on two piles. Reverse the play or pass the pressure.','#c23b2b'],
  flip:['Des Double Dare','Flip 7',6,'Keep flipping or bank the points? A repeat could cost you the whole heat.','#155bb7'],
@@ -26,10 +26,10 @@ const url=id=>'faces/art'+id+'.webp'
 if(!Object.hasOwn(catalog,key)){
  root.className='shelf'
  root.innerHTML=`<div class="intro"><h2>Pick your game</h2><p>Play against computer rivals. Everyone starts with three cards.</p></div>
- <div class="games">${Object.entries(catalog).map(([id,[title,ref,art,hook,color]])=>`<a class="cover" href="?game=${id}" style="--accent:${color}">${id==='lineup'?'<img src="'+dreamArt(5)+'" alt="">':'<img src="'+url(art)+'" alt="">'}<div><small>Inspired by ${ref}</small><h3>${title}</h3><p>${hook}</p></div><b>Play</b></a>`).join('')}
+ <div class="games">${Object.entries(catalog).map(([id,[title,ref,art,hook,color]])=>`<a class="cover" href="?game=${id}" style="--accent:${color}">${id==='lineup'?'<img src="'+(window.artURL?.('packaging/posters/premiere.webp')??'packaging/posters/premiere.webp')+'" alt="">':'<img src="'+url(art)+'" alt="">'}<div><small>Inspired by ${ref}</small><h3>${title}</h3><p>${hook}</p></div><b>Play</b></a>`).join('')}
  <a class="cover" href="sevens.html"><img src="${url(4)}" alt=""><div><small>Des original</small><h3>Three Sevens</h3><p>Use powers and shared tricks to make three different trios worth seven.</p></div><b>Play</b></a></div>`
 }else{
- const mod=await import('./'+key+'.mjs?v=21')
+ const mod=await import('./'+key+'.mjs?v=22')
  launch(mod)
 }
 function launch(M){
@@ -45,7 +45,7 @@ function launch(M){
  $('nav').hidden=false
  root.className='game '+key
  if(key==='lineup'){
-  $('.bar h1').innerHTML='<span class="brandCards" aria-hidden="true">★</span> Des <em>Dream Team</em>'
+  $('.bar h1').innerHTML='<span class="brandCards" aria-hidden="true">★</span> Des <em>of All Trades</em>'
   $('.bar>a').title='Browse games'
   $('#welcome').textContent='How to play'
   $('#rules').textContent='Rules'
@@ -520,10 +520,12 @@ function launch(M){
   ${'<label class="paces">Pace <select id="speed">'+['Normal','Learn','Fast','Step'].map(x=>'<option '+(speed===x?'selected':'')+'>'+x+'</option>').join('')+'</select></label>'}</div>
   ${key==='lineup'&&v.closing&&!won?'<div class="closingNote" role="status">Final turns · Fill one gap at a time. Only scoring powers apply.</div>':''}
   <div class="rivals">${v.players.slice(1).map((_,k)=>player(k+1)).join('')}</div>
-  ${key==='lineup'?`<div class="arena pitch">
-   <div class="lineupHome"><div class="myrow"><h3>Your team <small>${my.slots.filter(Boolean).length}/6</small> ${scoreButton(0)}</h3><span>${mix&&live?'Score after Remix':''}</span></div>${team(0)}</div>
+  ${key==='lineup'?`<div class="zones"><section class="shared" aria-label="Shared piles">
    <div class="pile"><div class="backcard dreamBack" aria-hidden="true"></div><span>Deck · ${g.deck.length}</span></div>
    <div class="pile middleCards">${v.center.length?card(v.center[0]):'<div class="emptyPile"></div>'}<button id="deckView">Discard · ${g.trash.length}</button></div>
+  </section>
+  <section class="personal" aria-label="Your play area"><div class="arena pitch">
+   <div class="lineupHome"><div class="myrow"><h3>Your team <small>${my.slots.filter(Boolean).length}/6</small> ${scoreButton(0)}</h3><span>${mix&&live?'Score after Remix':''}</span></div>${team(0)}</div>
    </div>`:`<div class="arena">
   <div class="section"><h2>${txt(v.caption)}</h2><span>${txt(v.status)}</span></div>
   ${v.center.length?stack(v.center,'middleCards'):'<div class="middleCards"><div class="backcard" aria-label="Deck">D</div></div>'}
@@ -537,6 +539,7 @@ function launch(M){
   ${next?'<div class="options">'+next+'</div>':''}
   <div class="handarea">${key==='lineup'? `<div class="handHeading"><h2>Your hand <small>${v.hand.length}</small></h2><span>${tip}</span><span class="touchHint">Hold to read</span></div>`:''}<div class="rail"><h2>Your hand</h2><p>${discarding()?'Pick a card to discard, then confirm.':key==='lineup'&&p?.type==='place'?'Tap another card to switch.':handOpts?'Choose a highlighted card.':'Tap a card to read it.'}</p></div>
   <div class="stack hand">${v.hand.map((c,k)=>card(c,key==='lineup'&&p?.type==='block'?(c.id===5?'selectable':'dim'):key==='lineup'&&p?.type==='place'&&p.hand===k?'held':opts.some(o=>o.hand===k)?'selectable':handOpts?'dim':'',k)).join('')||'<span>No cards in hand</span>'}</div></div>
+  ${key==='lineup'?'</section></div>':''}
   </div><aside><div class="section"><h2>Game feed</h2><button id="morelog">History</button></div>
   <div class="feed" aria-live="polite">${v.log.slice(0,24).map(logLine).join('')||(key==='lineup'?(p?.type==='place'?'Tap an outlined spot to play. Neighbors share an edge.':live?'Tap a score for the math.':'Only printed stars show until the final count.'):'Tap a highlighted card to preview your move. Rivals explain their plays here.')}</div></aside>
   <div class="foot">${esc(meta.title)} · Solo · Inspired by ${esc(meta.inspiration)}</div>`

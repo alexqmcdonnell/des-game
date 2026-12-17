@@ -5,7 +5,7 @@ export function animateTable(root,oldState,v,events,sound,live=true){
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
  const speed=v.pace==='Fast'?.32:1
  const delay=root.ownerDocument.querySelector('.spotlight')?285*speed:0
- const deck=root.querySelector('.pitch .backcard')
+ const deck=root.querySelector('.shared .backcard')
  const cue=(name,offset=0)=>{
   if(!sound||v.winners?.length)return
   const wait=reduce?0:delay+offset*speed
@@ -27,7 +27,7 @@ export function animateTable(root,oldState,v,events,sound,live=true){
    const change=points(p,s)-points(old,s)
    if(!change)return
    const slot=area.querySelector('[data-slot="'+s+'"]')
-   const color=change>0?'#17b887':'#df6854'
+   const color=change>0?'#62c2ff':'#df6854'
    slot?.animate([
     {boxShadow:'0 0 0 0 transparent'},
     {boxShadow:'0 0 0 3px '+color+', 0 0 15px '+color+'77',offset:.28},
@@ -68,7 +68,7 @@ export function animateTable(root,oldState,v,events,sound,live=true){
    ],{delay:wait+flight*.8,duration:200*speed,fill:'backwards',easing:'ease-out'})
    card.animate([
     {boxShadow:'0 0 0 0 transparent'},
-    {boxShadow:'0 0 0 3px #42c69f, 0 0 18px #32bf9466',offset:.25},
+    {boxShadow:'0 0 0 3px #69bff5, 0 0 18px #3a95ed66',offset:.25},
     {boxShadow:getComputedStyle(card).boxShadow}
    ],{delay:wait+flight,duration:740*speed,easing:'ease-out'})
   }
@@ -154,7 +154,7 @@ export function fanHand(root,v,origins){
 export function dealOpening(root,sound,pace){
  sound?.play('shuffle')
  if(reduced())return
- const deck=root.querySelector('.pitch .backcard')
+ const deck=root.querySelector('.shared .backcard')
  if(!deck)return
  const from=deck.getBoundingClientRect(),speed=pace==='Fast'?.45:1
  const cards=[...root.querySelectorAll('.hand [data-hand]')]

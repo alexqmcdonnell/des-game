@@ -9,12 +9,15 @@ import re
 import sys
 
 ROOT = Path(__file__).resolve().parent
+# Accept nested stylesheets as well as versioned root-level links.
+STYLE = re.compile(r'''<link\b[^>]*href=["']([\w./-]+\.css)(?:\?[^'"]*)?["'][^>]*>''', re.I)
+FONT_TYPES = {'.woff2':'font/woff2', '.woff':'font/woff', '.ttf':'font/ttf', '.otf':'font/otf'}
 OUTPUT = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT.parent / 'Des-Game-Night.html'
 def read(name):
     return (ROOT / name).read_text(encoding='utf-8')
 
 def uri(name):
-    mime = mimetypes.guess_type(name)[0] or 'application/octet-stream'
+    mime = FONT_TYPES.get(Path(name).suffix.lower()) or mimetypes.guess_type(name)[0] or 'application/octet-stream'
     data = base64.b64encode((ROOT / name).read_bytes()).decode('ascii')
     return f'data:{mime};base64,{data}'
 
@@ -23,7 +26,7 @@ def inline(value):
 
 def dream_art():
     # Use the same path keys as the web client. Missing roles fail at build time.
-    paths = [f'dream/{i}.webp' for i in range(16)]
+    paths = [f'dream/{i}.webp' for i in range(16)] + [f'sounds/{i}.mp3' for i in range(16)]
     return {path: uri(path) for path in paths}
 
 def css(name):
@@ -31,14 +34,16 @@ def css(name):
         path=match[2].strip()
         if path.startswith(('data:', '#')):
             return match[0]
-        path=(Path(name).parent / re.split('[?#]',path)[0]).as_posix()
+        asset = re.split('[?#]', path)[0]
+        base = ROOT if asset.startswith('/') else (ROOT / name).parent
+        path = (base / asset.lstrip('/')).resolve().relative_to(ROOT).as_posix()
         return 'url("'+uri(path)+'")'
     return re.sub(r'''url\(\s*(['"]?)([^)'"]+)\1\s*\)''', embed, read(name), flags=re.I)
 
 def page(name):
     html = read(name)
     body = html.split('<body>', 1)[1].split('<script', 1)[0]
-    styles = re.findall(r'href="([\w.-]+\.css)(?:\?[^"]*)?"',html)
+    styles = STYLE.findall(html)
     if name=='index.html' and (ROOT/'turn.css').is_file() and 'turn.css' not in styles:
         styles.append('turn.css')
     if name=='sevens.html' and (ROOT/'sevens.css').is_file() and 'sevens.css' not in styles:
@@ -87,6 +92,7 @@ def build():
     art={f.relative_to(ROOT).as_posix():uri(f.relative_to(ROOT).as_posix())
          for f in sorted([*(ROOT/'faces').glob('*.webp'), *(ROOT/'cards').glob('p[0-2].webp')])}
     art.update(dream_art())
+    art['packaging/posters/premiere.webp']=uri('packaging/posters/premiere.webp')
     html="""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">

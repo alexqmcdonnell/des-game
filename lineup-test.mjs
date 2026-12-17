@@ -1,8 +1,8 @@
 // node lineup-test.mjs [games per table] [optional 2–6 comma-separated styles]
 import assert from 'node:assert/strict'
-import {create,play,view} from './lineup.mjs?v=21'
-import {cards,score,getCard,unwrap,baseId,stackSize,bonuses,blockSpots,layout} from './lineup-cards.mjs?v=21'
-import {bot,speech} from './lineup-ai.mjs?v=21'
+import {create,play,view} from './lineup.mjs?v=22'
+import {cards,score,getCard,unwrap,baseId,stackSize,bonuses,blockSpots,layout} from './lineup-cards.mjs?v=22'
+import {bot,speech} from './lineup-ai.mjs?v=22'
 
 const n=Number(process.argv[2]||1152)
 assert(Number.isSafeInteger(n)&&n>0)

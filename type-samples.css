@@ -4,7 +4,6 @@
 @font-face{font-family:'Barlow Condensed';src:url('fonts/samples/title/barlow-condensed.woff2') format('woff2');font-weight:800;font-display:swap}
 @font-face{font-family:'Oswald';src:url('fonts/samples/title/oswald.woff2') format('woff2');font-weight:600;font-display:swap}
 @font-face{font-family:'Archivo Black';src:url('fonts/samples/title/archivo-black.woff2') format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:'Bungee';src:url('fonts/samples/title/bungee.woff2') format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:'Bebas Neue';src:url('fonts/samples/title/bebas-neue.woff2') format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:'Lilita One';src:url('fonts/samples/title/lilita-one.woff2') format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:'Space Grotesk';src:url('fonts/samples/title/space-grotesk.woff2') format('woff2');font-weight:700;font-display:swap}
@@ -34,11 +33,7 @@
  --name-size:10.88cqw;--ability-size:7.66cqw;--rule-size:6.9cqw;
  --standard:0.92;--wide:0.84;--long:0.74;--longest:0.66
 }
-[data-pair="05"]{
- --display-font:'Bungee',sans-serif;--display-weight:400;--rule-font:'Bitter',serif;
- --name-size:10.53cqw;--ability-size:6.84cqw;--rule-size:5.9cqw;
- --standard:0.88;--wide:0.81;--long:0.68;--longest:0.64
-}
+/* Pair 05 uses the production card styles in lineup.css. */
 [data-pair="06"]{
  --display-font:'Bebas Neue',sans-serif;--display-weight:400;--rule-font:'Newsreader',serif;
  --name-size:13.54cqw;--ability-size:9.32cqw;--rule-size:6.9cqw;
@@ -75,21 +70,23 @@
  --standard:0.97;--wide:0.9;--long:0.79;--longest:0.71
 }
 
-[data-pair] .fullArt .topline :is(span,b){
+[data-pair]:not([data-pair="05"]) .fullArt .topline :is(span,b){
  font:var(--display-weight) var(--name-size)/1 var(--display-font);
  letter-spacing:.07cqw;font-synthesis:none
 }
-[data-pair] .fullArt .topline span{
+[data-pair]:not([data-pair="05"]) .fullArt .topline span{
  position:absolute;left:0;transform:scaleX(var(--standard))
 }
-[data-pair] .fullArt:is(.art5,.art13) .topline span{transform:scaleX(var(--wide))}
-[data-pair] .fullArt:is(.art7,.art8,.art11) .topline span{transform:scaleX(var(--long))}
-[data-pair] .fullArt.art12 .topline span{transform:scaleX(var(--longest))}
-[data-pair] .fullArt .ability b{
+[data-pair]:not([data-pair="05"]) .fullArt:is(.art5,.art13) .topline span{transform:scaleX(var(--wide))}
+[data-pair]:not([data-pair="05"]) .fullArt:is(.art7,.art8,.art11) .topline span{transform:scaleX(var(--long))}
+[data-pair]:not([data-pair="05"]) .fullArt.art12 .topline span{transform:scaleX(var(--longest))}
+[data-pair]:not([data-pair="05"]) .fullArt .ability b{
  font:var(--display-weight) var(--ability-size)/1.1 var(--display-font);
  letter-spacing:.08cqw;font-synthesis:none
 }
-[data-pair] .fullArt .ability span{
+[data-pair]:not([data-pair="05"]) .fullArt .ability span{
  font:400 var(--rule-size)/1.2 var(--rule-font);
  letter-spacing:0;font-synthesis:none
 }
+
+[data-pair]:not([data-pair="05"]) .fullArt .topline span small{font-size:inherit}

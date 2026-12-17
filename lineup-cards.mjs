@@ -6,20 +6,20 @@ export const neighbors=slots.map((_,s)=>edges.flatMap(([a,b])=>s===a?[b]:s===b?[
 const colors=['#ad1633','#7822a9','#9b3921','#3d51af','#282b34','#006b62','#aa4700','#61447c','#507100','#731836','#0c5486','#b12b71','#08703f','#864016','#00717f','#465f27']
 const copies=[4,4,4,4,4,5,5,4,5,4,4,5,3,9,4,4]
 const data=[
- ['Doctor',1,'Resuscitate','Take any card from the discard pile. If empty, draw 1.'],
+ ['Doctor',1,'Resuscitate','Take any card from the Discard pile. If none available, draw 1 card.'],
  ['DJ',2,'Remix','Rearrange your team. Don’t take all night.'],
  ['Costco',1,'Buy in Bulk','Draw 3 cards.'],
- ['Disney',1,'FastPass','Play another Des. Once per turn.'],
- ['Ref',1,'Official Ruling','Double adjacent Pickleball, Curling, and Jockeys. Apply multiplication last.'],
- ['Defender',0,'Not Today','Play on your team to block an attack on your hand or team.'],
- ['Jockey',1,'Photo Finish','+1★ per neighbour.'],
+ ['Disney',1,'FastPass','Play another Des.'],
+ ['Ref',1,'Official Ruling','Double adjacent Pickle, Skipper and Jockey. Apply multiplication last.'],
+ ['Defender',0,'Not Today','Deny an attack on your team or hand. Play when the attack is attempted.'],
+ ['Jockey',1,'Photo Finish','+1★ per neighbor.'],
  ['Contractor',1,'Home Inspection','See a rival’s full hand. Take 1 card.'],
- ['Pickleball',3,'Rally','Best of 3 at rock, paper, scissors. Winner steals 1 Des from the loser’s team.'],
- ['Dinner',3,'Gluten-free Menu','Ask a rival for a Des by name. If it’s in their hand, take 1.'],
- ['Curling',2,'Takeout','Send 1 Des from a rival’s team to the discard pile.'],
- ['Bartender',2,'On the House','Replace a rival’s Des with one from your hand. Discard theirs. No play powers.'],
- ['Spreadsheet',1,'Audit','Guess every rival’s hand size. Get all right to steal 1 Des from each rival’s team.'],
- ['Chef',1,'Pancake Stack','Stack Chefs in one spot. +2★ per extra Chef. Move as one.'],
+ ['Pickle',3,'Rally','Challenge a rival to rock, paper, scissors. Winner steals 1 card from loser’s team. Best 2 out of 3.'],
+ ['Dinner',3,'Gluten-free Menu','Ask a rival for a specific Des from their hand. If they have it, you take it.'],
+ ['Skipper',2,'Takeout','Send 1 rival card to Discard pile.'],
+ ['Bartender',2,'On the House','Replace a rival’s card with one from your hand. Swapped cards do not trigger effects.'],
+ ['Spreadsheet',1,'Audit','Guess rivals’ hand sizes. Steal 1 card from each team if correct.'],
+ ['Chef',1,'Pancake Stack','+2★ for each extra Chef stacked in this spot. Stays together.'],
  ['Captain',2,'All Aboard','Double the Des directly above or below. Apply multiplication last.'],
  ['Hiker',1,'Summit','+2★ per neighbour with 0★ or 1★ printed.']
 ]
