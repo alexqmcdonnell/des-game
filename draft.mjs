@@ -135,10 +135,26 @@ export function bot(g,q,style=['balance','party','crew','sports'][q.i]){
  return scores.indexOf(Math.max(...scores))
 }
 export function speech(g,q){
- const r=counts(g.rows[q.i])
- if(!g.rows[q.i].length)return 'Let’s see what everyone passes.'
- if(r.crew%2)return 'A second Crew could be worth five. Will anyone pass me one?'
- if(r.party>=2)return 'A new Party guest would look good here.'
- if(r.sports)return 'I’m watching the Sports lead.'
- return 'I’m checking what the next player needs.'
+ // Picks are simultaneous. Explain incentives visible before the reveal,
+ // never the chosen card or the cards the next player will receive.
+ const i=q.i,row=g.rows[i],r=counts(row),j=next(g,i),other=counts(g.rows[j])
+ const high=Math.max(...seats.filter(k=>k!==i).map(k=>counts(g.rows[k]).sports))
+ if(!row.length)return [
+  'I’m looking for a flexible start. Three picks follow.',
+  'I want four different Party guests for 11.',
+  'Two Crew pairs would give me 10.',
+  'I’m chasing the four-point Sports bonus.'
+ ][i]
+ if(g.pick===3&&other.crew%2&&r.crew%2===0)
+  return 'I’d rather not pass '+(j?names[j]:'you')+' a five-point Crew pair.'
+ if(r.crew%2)return r.crew===3?'One more Crew would finish two pairs for 10.':'I need a Crew partner to turn zero into five.'
+ if(r.party>=2)return r.party===3?'One new Party guest takes me from 7 to 11.':'A third Party name would take me from 4 to 7.'
+ if(r.sports||i===3){
+  if(r.sports>high)return 'I’m defending my Sports lead for four extra points.'
+  if(r.sports===high)return 'One more Sports card could put me ahead for four.'
+  if(r.sports+1===high)return 'I’m one Sports card from a tie worth two extra.'
+ }
+ if(g.pick===4)return 'Last pick. Matching a rival’s role would add two.'
+ if(r.party)return 'A different Party name takes me from 1 to 4.'
+ return 'My Crew pair is secure. I can chase another five.'
 }

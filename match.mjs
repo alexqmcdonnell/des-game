@@ -168,15 +168,26 @@ export function bot(g,q){
   })
   return pick
 }
+
 export function speech(g,q,index){
   const {card:c,hand,lane}=q.options[index]
-  if(!c)return g.pressure?'No reply. I’ll take the hit.':'Both piles missed. I’ll draw.'
-  if(g.hands[q.i].length===1)return g.wins[q.i]?'Last card. That’s the match!':'I’m going out this hand!'
+  const h=g.hands[q.i]
+  if(!c)return g.pressure?'No match. I’ll draw '+g.pressure+' and end the rally.':'Neither pile works. I have to draw.'
+  if(h.length===1)return g.wins[q.i]?'Last card. That’s the match!':'I’m going out to take this hand!'
   const {to,pressure}=effect(g,c)
-  if(c===wild)return g.pressure?'Defender shuts this down!':'I’ll leave a wild opening.'
-  if(c.badge==='3')return pressure?'Right back at '+name(to)+' for '+pressure+'!':'I’ll reverse toward '+name(to)+'.'
-  if(pressure)return 'Let’s see if '+name(to)+' can answer +'+pressure+'!'
-  if(g.pressure)return 'I’m cooling off that rally.'
-  if(g.hands[q.i].some((x,k)=>k!==hand&&matches(x,g.piles[1-lane])))return 'I’m keeping the other pile open.'
-  return 'I’ll change the '+sides[lane].toLowerCase()+' pile.'
+  const other=g.piles[1-lane],ahead=next(q.i,g.dir)
+  if(c===wild)return g.pressure?'Defender saves me from drawing '+g.pressure+'.':'I’ll leave this pile wild to keep my options open.'
+  if(c.badge==='3'){
+    if(g.hands[ahead].length===1)return 'I’ll reverse before '+name(ahead)+' can go out.'
+    if(pressure)return 'Reverse! Sending +'+pressure+' back to '+name(to)+'.'
+    return 'I’ll switch direction so '+name(to)+' plays next.'
+  }
+  if(pressure){
+    if(g.hands[to].length===1)return name(to)+' has one left. I’ll force a match on '+sides[lane].toLowerCase()+'.'
+    if(g.pressure)return 'I’ll pass the draw risk to '+name(to)+' at +'+pressure+'.'
+    return 'I’ll close the '+sides[1-lane].toLowerCase()+' pile and put '+name(to)+' under pressure.'
+  }
+  if(g.pressure)return 'I’ll end the rally and reopen both piles.'
+  if(h.some((x,k)=>k!==hand&&matches(x,other)))return 'I’ll leave the '+sides[1-lane].toLowerCase()+' pile open for my next turn.'
+  return h.length===2?'One left. I need a match next turn.':'I’ll change the '+sides[lane].toLowerCase()+' pile to '+tag(c)+'.'
 }

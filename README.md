@@ -1,47 +1,67 @@
-# Des Decisions • Three Sevens
+# Des Decisions • Game Night
 
-[Play in your browser](https://alexqmcdonnell.github.io/des-game/) · [Tabletop rules and design bible](DESIGN.md) · [Print the deck](design/sevens/current.pdf) · [Bot playtests](SEVEN-BALANCE.md)
+[**Open the game shelf**](https://alexqmcdonnell.github.io/des-game/)
 
-Des has a different hat for every job. Recruit him three times to make seven, then do it two more ways. Your goal is to bank **1 + 2 + 4**, **1 + 3 + 3** and **2 + 2 + 3** once each.
+Six card games and a bonus game share the same cast of Deses. Pick a game to start with three cards against Ruby, Miles and Vera. Read the short introduction and select **Start playing**. Each game has its own deck, so check **Rules** to see what a familiar face does this time.
 
-Play a Des face up and use his power immediately. You can also take one shared Trick and use one Food card before or after your play. At the end of your turn, bank one new trio if you can. Rivals can mess with your live team, but banked cards stay safe.
+## Pick a game
 
-**Try this opening.** Start with Costco if you have him. He gives you a 2 toward two possible trios and draws one now, then another at the start of every turn he stays live. If you draw Defender, you can keep him hidden to block an attack or play him later as your second 2.
+| Play online | What you're trying to do | Rules and bot results |
+| --- | --- | --- |
+| [Des Club Deal](https://alexqmcdonnell.github.io/des-game/?game=deal) | Complete three different clubs by pairing teammates. Collect rent, protect your pairs and raid a rival’s loose cards. | [Club Deal](deal.md) |
+| [Des Double Trouble](https://alexqmcdonnell.github.io/des-game/?game=match) | Empty your hand twice. Match a color or number on either pile, then decide whether to reverse a rally or end it. | [Double Trouble](match.md) |
+| [Des Double Dare](https://alexqmcdonnell.github.io/des-game/?game=flip) | Bank the most points over four heats. Flip for a bonus duo, or stop before a repeat role wipes out your run. | [Double Dare](flip.md) |
+| [Party Crash](https://alexqmcdonnell.github.io/des-game/?game=boom) | Bank applause while avoiding the cake. When someone reaches eight, finish the round. Highest score wins. | [Party Crash](boom.md) |
+| [Secret Des](https://alexqmcdonnell.github.io/des-game/?game=secret) | Score three correct accusations. Combine private clues with public guesses. A rival who gets caught takes a new identity. | [Secret Des](secret.md) |
+| [Des After Hours](https://alexqmcdonnell.github.io/des-game/?game=draft) | Pick one card in secret and pass two. Build the highest-scoring lineups over three rounds. Matching another player’s pick earns you both an Encore. | [After Hours](draft.md) |
 
-## Play solo
+**Bonus game · [Three Sevens](https://alexqmcdonnell.github.io/des-game/sevens.html)**
 
-Open the game to face Ruby, Miles and Vera. Tap a card to read it and confirm the play. On desktop, hover over played cards for a closer look. Choose **Step** under **Pace** to pause between bot decisions, or **Fast** to move through turns quickly. **Play log** records the action.
+Bank **1 + 2 + 4**, **1 + 3 + 3** and **2 + 2 + 3** once each. Play a Des to join your team and use his power immediately. You may also use one Food card and one shared Trick. Rivals can target your live team, but banked cards stay safe.
 
-## Play at the table
+[Three Sevens design bible and rules](DESIGN.md) · [Bot results](SEVEN-BALANCE.md) · [Print the 99-card deck](design/sevens/current.pdf)
 
-[Print the 99-card deck](design/sevens/current.pdf) at actual size. Each card trims to 2½ × 3½ inches. Deal three numbered Deses to each player, then shuffle Food into the remaining Deses. Reveal three Tricks from the separate Trick deck. The [rules](DESIGN.md) cover powers, blocking and when to bank.
+## At the digital table
 
-## Play with friends
+- Hover over a card or tap it to read it. Choose a highlighted hand card to see the available plays. Other choices appear below the turn prompt.
+- When asked to discard, select a card and confirm. Closing the preview lets you reconsider. A discarded card leaves your hand without using its power.
+- Watch the reveal to see the card and its effect. Tap to skip ahead. Read the game feed for the bots’ intentions and open **Log** to review moves.
+- Under **Pace**, choose **Learn** for more reading time or **Fast** for quicker turns. **Step** waits for you to advance each bot decision and dismiss each reveal.
+- Choose **Games** to return to the shelf or **Restart** for a fresh deal.
 
-1. Choose **Multiplayer** and **Host a room**.
-2. Share the invite link or room code with up to three friends. Guests can open the link directly or enter the code under **Multiplayer** and choose **Join**.
-3. Wait for guests to appear in the lobby, then choose **Start game**. Bots fill empty seats. New guests can only join before the deal.
+## Play at a physical table
 
-Keep the host tab open. A bot replaces a guest who leaves, but leaving as host closes the room. The default room uses a 12-character invite and an encrypted relay through HiveMQ. Choose **Host direct** to use a six-character code and a PeerJS WebRTC connection instead. If one connection method fails, try the other. Solo play needs no room or account.
+Each game’s report above lists its setup and deck requirements. The [printable Three Sevens deck](design/sevens/current.pdf) uses 11 US Letter sheets. Print at actual size and check that each card trims to **2½ × 3½ inches**. Des After Hours uses just the 72 numbered cards on pages 1–8 with [different scoring](draft.md). Other games have their own card lists.
 
 ## Run locally
 
-From the repository root, run the following command and open [localhost:4173](http://localhost:4173/).
+From the repository root, serve the files over HTTP and open [localhost:4173](http://localhost:4173/).
 
 ```sh
 python3 -m http.server 4173
 ```
 
-Run `node seven-test.mjs` for two repeatable bot tournaments with checks on opening hands, legal choices, card counts and valid trios. The site uses browser modules and needs no build step. The root of the `gh-pages` branch serves the published game.
+The browser loads JavaScript modules directly. No build step is required. GitHub Pages serves the root of the `gh-pages` branch.
 
-| File | Purpose |
-| --- | --- |
-| [roles.mjs](roles.mjs) | Card names, numbers, quantities and effects |
-| [seven-engine.mjs](seven-engine.mjs) | Rules and turn resolution |
-| [seven-ai.mjs](seven-ai.mjs) | Bot decisions and table talk |
-| [table.mjs](table.mjs) and [table.css](table.css) | Interactive game table |
-| [rooms.mjs](rooms.mjs) | Room controls and connections |
-| [faces.py](faces.py) and [faces](faces/) | Poker-size print faces and smaller web images |
-| [DESIGN.md](DESIGN.md) | Physical setup, rules, examples and playtest questions |
-| [design/sevens](design/sevens/) | Current print deck and historical design experiments |
-| [artwork](artwork/) | Illustration sources and earlier concepts |
+## Reproduce the simulations
+
+Run any of these commands from the repository root with Node.js. The reports linked above describe the matchups, scoring and tradeoffs. The tests use seeded deals to compare bot policies and check rules. A strong result against these particular bots doesn’t predict how a person will play.
+
+```sh
+node deal-test.mjs 5008
+node match-test.mjs 5000
+node flip-test.mjs 5000
+node boom-test.mjs
+node secret-test.mjs
+node draft-test.mjs 6000
+node seven-test.mjs 12000
+```
+
+In [After Hours](draft.md), watch whether players give up points to keep a useful card away from their neighbor. In [Three Sevens](SEVEN-BALANCE.md), the last seat won more often than the first. Try switching seats between games.
+
+## Repository guide
+
+- [arcade.mjs](arcade.mjs) and [arcade.css](arcade.css) power the shelf and shared table. Each of the six game modules contains its deck, turn rules, bot decisions and player view.
+- [intro.mjs](intro.mjs) shows the opening instructions. [reveal.mjs](reveal.mjs) shows played cards and their effects.
+- Three Sevens has a separate [table](table.mjs), [card list](roles.mjs), [rules engine](seven-engine.mjs) and [bot policies](seven-ai.mjs).
+- [Artwork](artwork/), [rendered faces](faces/) and [the print generator](faces.py) support physical prototyping. [Earlier Three Sevens proposals](design/sevens/) are retained for comparison.

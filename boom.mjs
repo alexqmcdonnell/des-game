@@ -207,11 +207,36 @@ export function bot(g,q){
   }
  })
 }
+
 export function speech(g,q,k){
- const a=q.options[k]
- if(q.type==='trim')return 'Making room for the cards I need.'
- if(q.type==='press')return k?'I’m pushing for another point!':'That’s enough. I’ll bank it.'
- if(q.type==='peek')return 'Let’s see how dangerous this deck is.'
- if(q.type==='target')return 'Time to slow down the competition.'
- return ({0:'A spare Defender would help.',1:'A fresh shuffle might save me.',2:'Three draws for the bulk bonus!',3:'Taking the safe point.',4:'Let’s knock someone back.',6:'I’ll try the other end of the deck.',7:'I want to know what’s coming.',8:'I’ll borrow a card.'})[a.card?.art]||'Straight to the draw.'
+ const a=q.options[k],score=g.points[q.i],total=score+g.pot
+ const best=Math.max(...g.points),loss=g.pot+Math.min(3,score)
+ if(q.type==='trim')return 'I’m cutting '+a.card.name+' to get down to three.'
+ if(q.type==='press'){
+  if(!k){
+   if(total>=GOAL&&total>=best)return 'Banking '+total+' total. Nobody can hit me now.'
+   return 'I’ll keep my '+g.pot+'. A crash would cost me '+loss+'.'
+  }
+  if(total<best&&best>=GOAL)return 'I need '+(best-total)+' more just to tie. I have to push.'
+  if(total+1===GOAL)return 'One safe draw gets me to eight!'
+  if(!score)return 'Nothing banked to lose. I’ll risk the pot.'
+  if(g.peek.length)return 'I checked the next card. I’ll take another point.'
+  return 'I’ll risk '+loss+' for another point and a card.'
+ }
+ if(q.type==='peek')return 'I’m checking how far I can push this turn.'
+ if(q.type==='target'){
+  const j=a.target,points=g.points[j]
+  if(g.log[0].card?.art===4)return points===7?'One point from eight? Back to six.':'I’ll cut that score from '+points+' to '+(points-1)+'.'
+  return g.hands[j].length===1?'I’ll take their last card.':'I’m hoping to steal a Defender.'
+ }
+ return ({
+  0:'I’ll recover a Defender for the required draw.',
+  1:g.top?'I’ll shuffle that cake away from the top.':'I’m shaking up the draw order.',
+  2:score>=4?'A clean sweep gets me to '+(score+4)+'!':'I’ll take three required draws for a shot at four.',
+  3:score===7?'Disney gets me safely to eight!':g.top?'One free point. That cake stays on top.':'I’m skipping the risk for a guaranteed point.',
+  4:'I’m taking a point off a rival before I draw.',
+  6:g.top&&g.deck.length>1?'I’ll dodge the top cake and draw from below.':'I’ll try the bottom of the deck.',
+  7:'I’ll scout the next draws and bury trouble.',
+  8:'I’m raiding a rival’s hand before I draw.'
+ })[a.card?.art]||(g.top?'That cake’s waiting. I’ll take the hit.':q.options.length===1?'No power to play. I have to draw.':'I’m saving my powers for a worse draw.')
 }

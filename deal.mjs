@@ -269,16 +269,37 @@ export function bot(g,q,policy='balanced'){
  options.forEach((o,k)=>{const v=evaluate(o)+g.rand()*.05;if(v>top){top=v;pick=k}})
  return pick
 }
+
 export function speech(g,q,index){
- const o=q.options[index]
- if(q.type==='defend')return o.block?'Defender’s got this one.':'I’ll save my defense.'
- if(q.type==='target')return 'I’m going after '+names[o.target]+'.'
- if(q.type==='pay')return 'I’ll settle up with '+title(o.id)+'.'
- if(q.type==='swap')return 'I can spare '+title(o.id)+'.'
- if(q.type==='recover')return 'I want '+title(o.id)+' back.'
- if(q.type==='discard')return 'I can do without this one.'
- if(o.mode==='end')return 'I’ll hold the rest for next turn.'
- if(o.mode==='bank')return 'I need cash to protect my Deses.'
- if(g.rows[q.i].includes(partner(o.id)))return 'That completes my '+cards[o.id].suit+' club!'
- return ['Time to recover a teammate.','I need a better hand.','I’m stocking up.','I want an extra play.','Let’s break up a plan.','I’ll put Defender to work.','I’m betting on another Des.','Time for a little rent.','Pay up!','Who’s picking up the bill?','Let’s make a trade.','I could use a refill.','I’ll take an exposed Des.','','','Let’s swap.','Back to your hand!','I’ll squeeze in another play.','Rent is due!','Let’s collect some rent.'][o.id]
+ const o=q.options[index],id=o.id,row=g.rows[q.i]
+ const adds=x=>row.includes(partner(x))&&!row.includes(x)
+ if(q.type==='defend'){
+  if(!o.block)return 'I can cover this from the bank.'
+  return o.bill?'I’ll block the bill to protect my team.':'Defender keeps my lineup intact.'
+ }
+ if(q.type==='target'){
+  const name=names[o.target],cash=dollars(g.bank[o.target])
+  if(id===undefined)return cash<amount(g,q.i,q.c)&&exposed(g.rows[o.target]).length
+    ?name+'’s cash won’t cover it. I want a Des.'
+    :'I’ll collect rent from '+name+' to build my bank.'
+  if(q.c===4||q.c===16)return 'I’ll make '+name+' spend a play to bring that Des back.'
+  if(adds(id))return 'I want '+title(id)+' to finish '+cards[id].suit+'.'
+  return complete(g.rows[o.target]).length===2
+    ?name+' needs one club. I’m taking a spare.'
+    :'I’ll take '+title(id)+' and build toward '+cards[id].suit+'.'
+ }
+ if(q.type==='pay'){
+  if(id>=12)return cards[id].value>=o.debt?'This pays the bill and protects my team.':'Cash first. I want to keep my teammates.'
+  if(row.filter(x=>x===id).length>1)return 'I can pay with a spare and keep my pair.'
+  return 'Out of cash. I have to give up a teammate.'
+ }
+ if(q.type==='swap')return 'I’ll trade '+title(id)+' for '+title(o.take)+'.'
+ if(q.type==='recover')return adds(id)?'I can use that to complete '+cards[id].suit+'.':'I’ll recover '+title(id)+' for later.'
+ if(q.type==='discard')return 'I’m clearing space for better plays.'
+ if(o.mode==='end')return 'I’ll save my cards for the next round.'
+ if(o.mode==='bank')return 'That gives me $'+(dollars(g.bank[q.i])+cards[id].value)+' against rent.'
+ if(adds(id))return complete(row).length===2?'That’s my third club!':'That locks in my '+cards[id].suit+' pair.'
+ if(id<12&&row.includes(id))return 'I’ll use a spare for its power.'
+ if(id===5||id===6)return 'I’m setting up a '+cards[id].suit+' pair.'
+ return ['I’ll search the discards for a partner.','I want three fresh chances at a pair.','Two draws should help me find a partner.','I’m going for an extra play.','I want to slow down a rival.','I’ll put Defender on the table and draw.','I’m hoping to draw twice.','I’ll charge rent to put a team at risk.','Time to put pressure on a bank.','I’ll collect $2 to shore up my bank.','I’m looking for a better pairing.','I’ll draw for my next pair.','I want a teammate without spending cash.','','','I’m trading for a better fit.','I’ll delay a rival’s next pair.','Two more cards and another shot at a pair.','My clubs can bring in rent.','I’ll turn my open clubs into rent.'][id]
 }

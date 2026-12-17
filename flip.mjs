@@ -211,14 +211,30 @@ export function bot(g,q,style=['balance','bold','balance','safe'][q.i]){
  const urgency=g.round===heats?(gap>0?Math.min(3,.6*gap):-Math.min(1,-.15*gap)):Math.min(.7,Math.max(-.4,.06*gap))
  return +(estimate+bias+urgency<s)
 }
+
 export function speech(g,q,index){
- const a=q.options[index],i=q.i
- if(a.hand!=null)return 'I’ve picked my opener. Let’s see yours!'
- if(a.target!=null)return ({4:'That run ends here!',8:'One more flip. No backing out!',10:'I’m shaving points off that lead.'})[g.rows[i].at(-1)]
- if(index)return 'Banking '+live(g,i)+'. A '+odds(g,i)+'% bust risk is enough for me.'
- if(g.forced[i])return 'No choice. Here goes!'
- if(g.shield[i])return 'Defender has my back. I’m flipping.'
- if(g.round===heats&&Math.max(...g.scores)>live(g,i)+g.scores[i])return 'I’m behind. Banking now can’t win.'
- if(g.rows[i].length===5)return 'One more for the six-card bonus!'
- return 'I’ll risk a '+odds(g,i)+'% bust for another Des.'
+ const a=q.options[index],i=q.i,row=g.rows[i]
+ // Opening selections stay secret until all four starters are locked.
+ if(a.hand!=null)return 'I’m weighing opening points against the odds of a repeat.'
+ if(a.target!=null){
+  const j=a.target,stake=live(g,j)
+  if(row.at(-1)===4)return 'I’m capping that run at '+stake+' before it grows.'
+  if(row.at(-1)===8)return g.shield[j]?'A forced flip might burn that shield.':'I’ll force a flip with a '+odds(g,j)+'% bust risk.'
+  return 'That run drops from '+stake+' to '+Math.max(0,stake-2)+'.'
+ }
+ const amount=live(g,i),total=g.scores[i]+amount
+ const others=seats.filter(j=>j!==i)
+ const high=Math.max(...others.map(j=>g.scores[j]))
+ if(index){
+  if(g.round===heats&&total>high&&others.every(j=>g.closed[j]))return 'Banking '+amount+' seals the win at '+total+'!'
+  return 'I’ll bank '+amount+' instead of risking a '+odds(g,i)+'% bust.'
+ }
+ if(g.forced[i])return g.shield[i]?'Forced flip. My shield covers a repeat.':'Forced flip! '+amount+' points are on the line.'
+ if(g.round===heats&&high>total)return 'I need '+(high-total)+' more to catch the top score.'
+ if(row.length===finish-1)return 'One fresh name earns the six-card bonus!'
+ if(g.shield[i])return 'My shield covers a repeat. I can safely push.'
+ const partner=row.map(mate).find(c=>c!=null&&!row.includes(c)&&g.left[c])
+ if(partner!=null)return 'I’m chasing '+guide[partner].name+' for a three-point duo.'
+ if(insured(row))return 'Doctor saves three if I bust. I’m pushing.'
+ return 'A '+odds(g,i)+'% bust risk is worth a shot at more points.'
 }

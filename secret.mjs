@@ -168,9 +168,23 @@ export function bot(g,q,style='detective'){
  return best(g.hands[i].map(a=>Math.max(...seats.filter(j=>j!==i).map(j=>plan(a,j)))),g.rand)
 }
 export function speech(g,q,k){
- if(q.type==='guess')return q.options.length===1?'Only one suspect fits!':'I’ll try the likeliest suspect.'
- if(q.type==='peek')return 'I’ll remember that for my next turn.'
- if(q.type==='target')return 'I’m investigating '+names[q.options[k].target]+'.'
- const a=g.hands[q.i][k]
- return a===DJ?'Time to change my disguise.':a===REF?'Two guesses. I like my odds.':a===INSPECT?'I’ll wait a turn for a sure lead.':'I’ll narrow the field before I guess.'
+ const {i,type}=q
+ if(type==='guess'){
+  if(g.score[i]===goal-1)return 'One more hit gets me to three cases.'
+  if(q.hint.startsWith('Try once'))return 'That miss ruled one out. I get a second guess.'
+  return 'I’m counting how many ways each suspect fits the clues.'
+ }
+ if(type==='peek')return 'I’ll need to act before they change disguises.'
+ if(type==='target'){
+  const j=q.options[k].target,who=j?names[j]:'you'
+  if(q.a===INSPECT)return 'I’ll give up my guess to see '+(j?who+'’s':'your')+' identity.'
+  if(q.a===REF)return 'I get two tries against '+who+' if the first misses.'
+  if(q.a===DJ)return 'Fresh disguise. Now I’ll try to catch '+who+'.'
+  return 'I’ll test '+who+' against the group on my card.'
+ }
+ const a=g.hands[i][k]
+ if(a===DJ)return g.heat[i]?'I’m wiping out their clues about me before I guess.':'I’ll change disguises and still get a guess.'
+ if(a===REF)return 'Two guesses give me a better shot at a case.'
+ if(a===INSPECT)return 'I’m trading this guess for a look at the answer.'
+ return 'I’ll check the group '+digits(masks[a]).split(' ').join(', ')+' to narrow my guess.'
 }
