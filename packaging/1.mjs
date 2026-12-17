@@ -17,7 +17,7 @@ export function option(){
    <path d="M401 47l7 23 24 1-20 14 6 23-19-14-20 13 8-22-18-15h24Z"/>
   </g>
   <path d="M0 664H500V700H0Z" fill="#071c32"/>
-  <text x="250" y="689" font-size="20" fill="#c0fff0" font-family="bar" text-anchor="middle" letter-spacing="3">4 PLAYERS   •   80 CARDS</text>
+  <text x="250" y="689" font-size="20" fill="#c0fff0" font-family="bar" text-anchor="middle" letter-spacing="3">4 PLAYERS   •   72 CARDS</text>
  </svg>`
  const spine=`<svg width="100%" height="100%" viewBox="0 0 210 700">
   <rect width="210" height="700" fill="${color}"/>

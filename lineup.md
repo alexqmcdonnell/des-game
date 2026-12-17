@@ -1,6 +1,6 @@
 # Des Dream Team
 
-[Play v19 · Unlimited hand](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=19) · [Six-card hand trial](https://alexqmcdonnell.github.io/des-game/?game=lineup&limit=6&ui=19) · Four players · [Live card gallery](https://alexqmcdonnell.github.io/des-game/cards.html) · [Print cards](design/lineup/cards.pdf) · [Scorepad](design/lineup/scorepad.pdf) · [Matchup guide](LINEUP-MATRIX.md)
+[Play v20 · Unlimited hand](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=20) · [Six-card hand trial](https://alexqmcdonnell.github.io/des-game/?game=lineup&limit=6&ui=20) · Four players · [Live card gallery](https://alexqmcdonnell.github.io/des-game/cards.html) · [Print cards](design/lineup/cards.pdf) · [Scorepad](design/lineup/scorepad.pdf) · [Matchup guide](LINEUP-MATRIX.md)
 
 ## Read aloud
 
@@ -8,19 +8,19 @@
 
 ## Set up the table
 
-Print the [full 80-card deck](design/lineup/cards.pdf) **once** on nine US Letter sheets at actual size. Each card trims to 2½ × 3½ inches. Set aside the scoring helper in the last space on page nine. The 4 × 4 contact sheet shows one of each design for reference. It does not have enough copies to play.
+Print the [full 72-card deck](design/lineup/cards.pdf) **once** on eight US Letter sheets at actual size. Each card trims to 2½ × 3½ inches. The 4 × 4 contact sheet shows one of each design for reference. It does not have enough copies to play.
 
-For single-sided printing, use opaque sleeves. For double-sided printing, select **one** [card back](design/lineup/backs.pdf) and print that same page on the reverse of all nine sheets. Also bring a pencil, a [scorepad](design/lineup/scorepad.pdf) and a 30-second timer for DJ.
+For single-sided printing, use opaque sleeves. For double-sided printing, select **one** [card back](design/lineup/backs.pdf) and print that same page on the reverse of all eight sheets. Also bring a pencil, a [scorepad](design/lineup/scorepad.pdf) and a 30-second timer for DJ.
 
 Use every copy of each listed Des in its starter pile.
 
 | Starter pile | Cards | Total |
 | --- | --- | ---: |
-| 1 | 4 Costco, 5 Defender, 5 Doctor | 14 |
-| 2 | 6 Ref, 5 Jockey, 4 Pancake | 15 |
-| 3 | 5 Cruise, 6 Hiker | 11 |
+| 1 | 4 Costco, 5 Defender, 4 Doctor | 13 |
+| 2 | 5 Ref, 5 Jockey, 5 Pancake | 15 |
+| 3 | 5 Cruise, 5 Hiker | 10 |
 
-Shuffle each pile separately and deal one card from each to every player. Everyone starts with three cards and a first turn free of attacks. Combine the 28 cards left in the starter piles with the 40 cards from the other eight roles. Shuffle these **68 cards** into one shared draw pile. Leave space for a shared face-up discard pile. Give each player two rows of three spots. You may have more than one copy of a Des on your team. Use one scorepad column per player.
+Shuffle each pile separately and deal one card from each to every player. Everyone starts with three cards and a first turn free of attacks. Combine the 26 cards left in the starter piles with the 34 cards from the other eight roles. Shuffle these **60 cards** into one shared draw pile. Leave space for a shared face-up discard pile. Give each player two rows of three spots. You may have more than one copy of a Des on your team. Use one scorepad column per player.
 
 Keep hand sizes private. For a physical game, use a small screen or hold the cards together behind a larger card. Everyone can see the teams and discards. Announce how many cards you draw or give away so everyone can follow the clues for Spreadsheet. Keep the faces of private draws and Inspection cards hidden from other players.
 
@@ -38,7 +38,7 @@ Choose who goes first and keep playing clockwise. There’s no round limit.
 
 ### Six-card hand trial
 
-Compare [unlimited hands](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=19) with the [six-card trial](https://alexqmcdonnell.github.io/des-game/?game=lineup&limit=6&ui=19). Use the same deck, starter piles and turn order. The trial changes only what you keep between turns.
+Compare [unlimited hands](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=20) with the [six-card trial](https://alexqmcdonnell.github.io/des-game/?game=lineup&limit=6&ui=20). Use the same deck, starter piles and turn order. The trial changes only what you keep between turns.
 
 If the game continues after a regular turn, check hands after all powers and the end draw. Start with the active player and go clockwise. Anyone holding more than six chooses cards to discard face up, one at a time, until they have six. Discarding never triggers a power. A player who won a Rally on someone else’s turn may also have to discard.
 
@@ -59,10 +59,10 @@ You only need to add up team scores once, at the end. During play, leave gaps wh
 | Des | Copies | Stars | Power | How to score |
 | --- | ---: | ---: | --- | --- |
 | Jockey | 5 | 1 | Photo Finish | +1 for every occupied neighboring spot. |
-| Ref | 6 | 1 | Official Ruling | Double adjacent Pickleball, Curling, and Jockeys. Apply multiplication last. |
-| Pancake | 4 | 1 | Breakfast Stack | +2 for each neighbor with 0 or 1 printed star. |
+| Ref | 5 | 1 | Official Ruling | Double adjacent Pickleball, Curling, and Jockeys. Apply multiplication last. |
+| Pancake | 5 | 1 | Breakfast Stack | +2 for each neighbor with 0 or 1 printed star. |
 | Cruise | 5 | 2 | All Aboard | Double the subtotal of the Des directly above or below Cruise. |
-| Hiker | 6 | 2 | Summit | +2 for each neighbor with more printed stars than Hiker. Look for threes. |
+| Hiker | 5 | 2 | Summit | +2 for each neighbor with more printed stars than Hiker. Look for threes. |
 
 ### Scorepad example
 
@@ -84,19 +84,19 @@ One Ref can double several eligible Deses. Two Cruises in the same column can ea
 
 | Des | Copies | Stars | Power | What happens |
 | --- | ---: | ---: | --- | --- |
-| Doctor | 5 | 1 | Resuscitate | Take any one discard, even a teammate you just replaced, into hand. If the pile is empty, draw one. |
+| Doctor | 4 | 1 | Resuscitate | Take any one discard, even a teammate you just replaced, into hand. If the pile is empty, draw one. |
 | Costco | 4 | 1 | Buy in Bulk | Draw three extra cards. On your own turn, still draw one at turn end. |
-| DJ | 6 | 2 | Remix | You have 30 seconds to swap any spots, including empty ones. Finish early or keep the layout in place when time runs out. Moving a Des never repeats a power. |
-| Disney | 5 | 1 | FastPass | You may play one extra Des from hand and use his power. Fill an empty spot if possible. You may skip this extra play even if your team has space. No extra draw or third play. |
-| Home Inspector | 5 | 1 | Inspection | Look privately at one rival’s entire hand and take one card into yours. |
-| Dinner | 5 | 3 | Gluten-free Menu | Ask one rival for a Des by name. If they have one, they give you one copy. |
+| DJ | 5 | 2 | Remix | You have 30 seconds to swap any spots, including empty ones. Finish early or keep the layout in place when time runs out. Moving a Des never repeats a power. |
+| Disney | 4 | 1 | FastPass | You may play one extra Des from hand and use his power. Fill an empty spot if possible. You may skip this extra play even if your team has space. No extra draw or third play. |
+| Home Inspector | 4 | 1 | Inspection | Look privately at one rival’s entire hand and take one card into yours. |
+| Dinner | 4 | 3 | Gluten-free Menu | Ask one rival for a Des by name. If they have one, they give you one copy. |
 
 ## Attacks and defense
 
 | Des | Copies | Stars | Power | What happens |
 | --- | ---: | ---: | --- | --- |
-| Curling | 5 | 2 | Takeout | Discard one Des from a rival’s team. |
-| Bartender | 6 | 2 | On the House | Choose a gift from your hand to replace a rival teammate, even if the rival has empty spots. If unblocked, discard the target, then place the gift in that spot. The gift scores normally without using its power. |
+| Curling | 4 | 2 | Takeout | Discard one Des from a rival’s team. |
+| Bartender | 5 | 2 | On the House | Choose a gift from your hand to replace a rival teammate, even if the rival has empty spots. If unblocked, discard the target, then place the gift in that spot. The gift scores normally without using its power. |
 | Pickleball | 5 | 3 | Rally | Challenge a rival to rock, paper, scissors. The winner chooses one Des from the loser’s team to take into hand. |
 | Spreadsheet | 3 | 1 | Audit | Guess all three rivals’ hand sizes correctly to steal one teammate from any rival into your hand. |
 | Defender | 5 | 0 | Not Today | Block Curling, Bartender, Rally or Audit by playing Defender from hand beside the target. He stays on your team. |
@@ -130,8 +130,8 @@ Otherwise discard the target and place the gift in the same spot. The rival take
 
 ## Trying the digital table
 
-The [v19 gallery](https://alexqmcdonnell.github.io/des-game/cards.html) shows all 16 Deses at card, hand and board sizes. Tap a card to read its power and copy count. It also works as a reference during a physical game.
+The [v20 gallery](https://alexqmcdonnell.github.io/des-game/cards.html) shows all 16 Deses at card, hand and board sizes. Tap a card to read its power and copy count. It also works as a reference during a physical game.
 
-In [the game](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=19), tap a card and a highlighted spot or drag the card there. Choose your move from the visible cards, just as you would at the table. Physical scoring hides totals until the end. Switch to live scoring to see score changes after you commit and tap a team score to check the arithmetic. Follow card movements and listen for play and draw cues, or mute them with **Sound**.
+In [the game](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=20), tap a card and a highlighted spot or drag the card there. Choose your move from the visible cards, just as you would at the table. Physical scoring hides totals until the end. Switch to live scoring to see score changes after you commit and tap a team score to check the arithmetic. Follow card movements and listen for play and draw cues, or mute them with **Sound**.
 
 When your team is full, **Pass** keeps it intact. **Skip extra play** declines FastPass, even if you have an empty spot. In either case, draw exactly one card to end the turn.

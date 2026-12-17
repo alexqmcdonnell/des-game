@@ -17,7 +17,7 @@ article{min-width:0}
 .show:hover{box-shadow:0 0 0 2px var(--ink)}
 .wrap{display:flex;position:relative;width:40%;margin-left:5%;aspect-ratio:5/7;transform:skewY(-3deg);
  filter:drop-shadow(1.4cqw 2.6cqw 1.4cqw #10253b36)}
-.spine{width:17%;height:100%;position:absolute;right:100%;top:0;transform-origin:right center;transform:skewY(24deg);filter:brightness(.77);background:var(--ink)}
+.spine{width:15.3%;height:100%;position:absolute;right:100%;top:0;transform-origin:right center;transform:skewY(24deg);filter:brightness(.77);background:var(--ink)}
 .front{width:100%;height:100%;background:var(--ink)}
 .wrap svg,.reverse svg{display:block;width:100%;height:100%}
 .wrap .spine svg{width:100%;height:100%}
@@ -34,12 +34,12 @@ dialog h2:after{content:"Close ×";margin-left:auto;font:600 14px system-ui;colo
 @media(max-width:1080px){main{grid-template-columns:repeat(2,1fr)}}@media(max-width:600px){main{grid-template-columns:1fr}header{display:grid}nav{gap:12px}body{padding:14px}a{font-size:13px}}
 </style></head>
 <body>
-<header><h1>Des <em>Dream Team</em></h1><nav><a href="?game=lineup&amp;ui=19">Play</a><a href="cards.html?ui=19">Cards</a><a href="design/lineup/backs.pdf">Print backs</a><a href="design/lineup/boxes.pdf">Print boxes</a></nav></header>
+<header><h1>Des <em>Dream Team</em></h1><nav><a href="?game=lineup&amp;ui=20">Play</a><a href="cards.html?ui=20">Cards</a><a href="design/lineup/backs.pdf">Print backs</a><a href="design/lineup/boxes.pdf">Print boxes</a></nav></header>
 <main></main><dialog aria-label="Inspect design"></dialog>
 <script type="module">
 const grid=document.querySelector('main'),reader=document.querySelector('dialog')
 const washes=['#c4dada','#e4d9cc','#c5c8d0','#f0dac5','#d8cfe4','#c9e5df']
-const designs=await Promise.all(washes.map(async(_,i)=>(await import('./packaging/'+(i+1)+'.mjs?v=18')).option()))
+const designs=await Promise.all(washes.map(async(_,i)=>(await import('./packaging/'+(i+1)+'.mjs?v=20')).option()))
 for(const [i,{name,front,back,spine,color}] of designs.entries()){
  const item=document.createElement('article')
  item.innerHTML=`<button aria-label="Inspect ${name}" class="show" style="--ink:${color};--wash:${washes[i]}"><span class="wrap"><span class="spine">${spine}</span><span class="front">${front}</span></span><span class="reverse">${back}</span></button><h2><span>0${i+1}</span>${name}</h2>`

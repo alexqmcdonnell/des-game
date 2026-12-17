@@ -61,7 +61,7 @@ function front(){
  </g>
  <g transform="translate(250 629) skewY(-6.5)" fill="${paper}" font-family="bar" font-size="22" text-anchor="middle" letter-spacing="1.7">
  <text x="-143" y="8">4 PLAYERS</text>${star(-71,0,8,red)}
- <text y="8">16 DESES</text>${star(71,0,8,red)}<text x="143" y="8">80 CARDS</text>
+ <text y="8">16 DESES</text>${star(71,0,8,red)}<text x="143" y="8">72 CARDS</text>
  </g>`)
 }
 function back(){

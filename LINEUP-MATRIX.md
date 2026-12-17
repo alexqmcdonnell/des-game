@@ -1,8 +1,8 @@
 # Dream Team · matchup guide
 
-[Unlimited hands](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=19) · [Six-card trial](https://alexqmcdonnell.github.io/des-game/?game=lineup&limit=6&ui=19) · [Rules](lineup.md) · [Scoring engine](lineup-cards.mjs) · [Generate this report](lineup-matrix.mjs)
+[Unlimited hands](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=20) · [Six-card trial](https://alexqmcdonnell.github.io/des-game/?game=lineup&limit=6&ui=20) · [Rules](lineup.md) · [Scoring engine](lineup-cards.mjs) · [Generate this report](lineup-matrix.mjs)
 
-The deck has **16 types and 80 cards**. The tables below cover all 256 ordered pairs.
+The deck has **16 types and 72 cards**. The tables below cover all 256 ordered pairs.
 
 ## Which bonuses stack?
 
@@ -56,11 +56,11 @@ The generator checks all **720** scoring orders for this layout. Every order giv
 | Without Jockey | 31 | Pic Ref Pic / Hik Pic Hik |
 | Without Jockey or Pancake | 31 | Pic Ref Pic / Hik Pic Hik |
 | Unique names, no Jockey | 26 | DJ Cru Ref / Din Hik Pic |
-| At most one Jockey | 31 | Ref Joc Pan / Pan Pan Pan |
+| At most one Jockey | 32 | Joc Pan Pan / Pan Pan Pan |
 | At most two Jockeys | 32 | Ref Joc Pan / Joc Pan Pan |
-| Includes Defender | 27 | Ref Joc Def / Joc Pan Pan |
+| Includes Defender | 29 | Def Pan Pan / Pan Pan Pan |
 
-Each example is a possible arrangement of the physical cards. The search covers all 16,773,559 layouts allowed by the copy counts below. Left-right and top-bottom reflections share a score. The script checks one representative of each of the 4,211,704 reflection classes. A quarter-turn would change Cruise, so vertical and horizontal pairs stay distinct.
+Each example is a possible arrangement of the physical cards. The search covers all 16,773,195 layouts allowed by the copy counts below. Left-right and top-bottom reflections share a score. The script checks one representative of each of the 4,211,580 reflection classes. A quarter-turn would change Cruise, so vertical and horizontal pairs stay distinct.
 
 These ceilings measure scoring potential only. Getting these exact cards while three rivals compete for them is a separate problem. Run [the simulation script](lineup-test.mjs) for bot game outcomes.
 
@@ -68,22 +68,22 @@ These ceilings measure scoring potential only. Getting these exact cards while t
 
 | Key | Des | Copies | ★ | Ability | Effect |
 | --- | --- | --- | --- | --- | --- |
-| Doc | Doctor | 5 | 1 | Resuscitate | Take a discard into hand. If none, draw 1. |
-| DJ | DJ | 6 | 2 | Remix | You have 30 seconds to rearrange your team. |
+| Doc | Doctor | 4 | 1 | Resuscitate | Take a discard into hand. If none, draw 1. |
+| DJ | DJ | 5 | 2 | Remix | You have 30 seconds to rearrange your team. |
 | Cos | Costco | 4 | 1 | Buy in Bulk | Draw 3 extra cards. |
-| Dis | Disney | 5 | 1 | FastPass | Play one more Des. No extra FastPass. |
-| Ref | Ref | 6 | 1 | Official Ruling | Double adjacent Pickleball, Curling, and Jockeys. Apply multiplication last. |
+| Dis | Disney | 4 | 1 | FastPass | Play one more Des. No extra FastPass. |
+| Ref | Ref | 5 | 1 | Official Ruling | Double adjacent Pickleball, Curling, and Jockeys. Apply multiplication last. |
 | Def | Defender | 5 | 0 | Not Today | Play beside the target to block once. Stay there. |
 | Joc | Jockey | 5 | 1 | Photo Finish | +1 per adjacent teammate. |
-| Ins | Home Inspector | 5 | 1 | Inspection | See a rival’s hand. Take 1 card. |
+| Ins | Home Inspector | 4 | 1 | Inspection | See a rival’s hand. Take 1 card. |
 | Pic | Pickleball | 5 | 3 | Rally | Rock, paper, scissors. Win twice to steal. |
-| Din | Dinner | 5 | 3 | Gluten-free Menu | Ask a rival for a Des. Take 1 if they have it. |
-| Cur | Curling | 5 | 2 | Takeout | Discard 1 rival teammate. |
-| Bar | Bartender | 6 | 2 | On the House | Replace a rival Des with a gift. No play power. |
+| Din | Dinner | 4 | 3 | Gluten-free Menu | Ask a rival for a Des. Take 1 if they have it. |
+| Cur | Curling | 4 | 2 | Takeout | Discard 1 rival teammate. |
+| Bar | Bartender | 5 | 2 | On the House | Replace a rival Des with a gift. No play power. |
 | Aud | Spreadsheet | 3 | 1 | Audit | Guess all 3 hand sizes right. Steal 1 rival Des into hand. |
-| Pan | Pancake | 4 | 1 | Breakfast Stack | +2 per neighbor with 0 or 1 printed star. |
+| Pan | Pancake | 5 | 1 | Breakfast Stack | +2 per neighbor with 0 or 1 printed star. |
 | Cru | Cruise | 5 | 2 | All Aboard | Double the Des directly above or below. |
-| Hik | Hiker | 6 | 2 | Summit | +2 per adjacent 3-star Des. |
+| Hik | Hiker | 5 | 2 | Summit | +2 per adjacent 3-star Des. |
 
 ## 1 · Allies
 

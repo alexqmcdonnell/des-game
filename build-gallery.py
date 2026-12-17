@@ -95,7 +95,7 @@ def sheet(html, output):
         page.evaluate("""async () => {
           const h = document.createElement('div')
           h.className='sheetTitle'
-          h.innerHTML='<strong>Des <em>Dream Team</em></strong><i></i><span>16 Deses · 80 cards</span>'
+          h.innerHTML='<strong>Des <em>Dream Team</em></strong><i></i><span>16 Deses · 72 cards</span>'
           document.body.prepend(h)
           const images = [...document.querySelectorAll('#deck img')]
           if (images.length !== 16) throw Error('Expected 16 illustrations')

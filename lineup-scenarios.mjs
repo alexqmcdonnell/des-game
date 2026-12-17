@@ -1,16 +1,16 @@
 // Run with node --test lineup-scenarios.mjs. No bots or UI needed.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {create,play,view} from './lineup.mjs?v=19'
-import {cards,score,localScore,bonuses,blockSpots,positions,legalSpots,around,layout} from './lineup-cards.mjs?v=19'
+import {create,play,view} from './lineup.mjs?v=20'
+import {cards,score,localScore,bonuses,blockSpots,positions,legalSpots,around,layout} from './lineup-cards.mjs?v=20'
 
 const [doctor,dj,costco,disney,ref,defender,jockey,inspector,pickleball,dinner,curling,bartender,sheet,pancake,cruise,hiker]=cards.map(c=>c.id)
 const blank=()=>Array(6).fill(null)
 const counts=ids=>cards.map(({id})=>ids.filter(c=>c===id).length)
-const copies=[5,6,4,5,6,5,5,5,5,5,5,6,3,4,5,6]
+const copies=[4,5,4,4,5,5,5,4,5,4,4,5,3,5,5,5]
 const pack=()=>cards.flatMap(c=>Array(copies[c.id]).fill(c.id))
 const all=g=>[...g.deck,...g.trash,...g.tray,...g.hands.flat(),...g.rows.flat()].filter(c=>c!==null)
-const intact=g=>assert.deepEqual(counts(all(g)),copies,'all 80 cards accounted for')
+const intact=g=>assert.deepEqual(counts(all(g)),copies,'all 72 cards accounted for')
 const pad=a=>Object.assign(blank(),a)
 
 // Set up a reachable decision, with the first element of draws on top.
@@ -50,10 +50,19 @@ function setup(hand,{team=[],rival=[],other=[doctor,dj,sheet],trash=[],draws=[hi
  return {g,get q(){return step.value},pick,place,next}
 }
 
+test('starter piles have 13, 15 and 10 cards before dealing',()=>{
+ const piles=[[costco,defender,doctor],[ref,jockey,pancake],[cruise,hiker]]
+ assert.deepEqual(piles.map(ids=>ids.reduce((n,id)=>n+cards[id].count,0)),[13,15,10])
+ const g=create(()=>.5)
+ assert.deepEqual(piles.map(ids=>g.deck.filter(id=>ids.includes(id)).length),[9,11,6])
+ intact(g)
+})
+
 test('opening hands contain one from each starter pile and no targeted attacks',()=>{
  for(let k=0;k<30;k++){
   const g=create()
-  assert.equal(all(g).length,80)
+  assert.equal(all(g).length,72)
+  assert.equal(g.deck.length,60)
   intact(g)
   for(const h of g.hands){
    assert.equal(h.length,3)
@@ -576,7 +585,7 @@ test('the final team finishes immediately after its normal draw, including share
   const g=create(()=>.5)
   g.rows=[pad(base),...Array.from({length:3},()=>[...base,hiker])]
   for(const i of leaders)g.rows[i][2]=dinner
-  g.hands=[[hiker],[doctor],[dj],[defender]]
+  g.hands=[[hiker],[inspector],[dj],[defender]]
   g.deck=pack()
   for(const id of [...g.rows.flat(),...g.hands.flat()].filter(x=>x!==null))g.deck.splice(g.deck.indexOf(id),1)
   intact(g)
@@ -791,4 +800,19 @@ test('default game keeps the entire hand after an oversized draw',()=>{
  s.place()
  assert.equal(s.g.hands[0].length,8)
  s.next()
+})
+
+test('last draw resolves the hand limit before scoring-only play begins',()=>{
+ const s=setup([costco,ref,dj,cruise,jockey,hiker],{draws:[doctor,dinner,defender,disney]})
+ s.g.handLimit=6
+ s.g.trash.push(...s.g.deck.splice(0,s.g.deck.length-4))
+ s.place()
+ assert.equal(s.g.deck.length,0)
+ assert.equal(s.q.title,'Discard 3 cards')
+ assert(!s.g.closing)
+ for(let j=0;j<3;j++)s.pick('trim')
+ s.next()
+ assert(s.g.closing&&s.q.closing)
+ assert.equal(s.g.hands[0].length,6)
+ assert.equal(s.g.deck.length,0)
 })

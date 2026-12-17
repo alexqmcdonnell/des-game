@@ -1,6 +1,6 @@
 // Run both versions of each seeded deal using the actual engine and Balanced bots.
 import assert from 'node:assert/strict'
-import {bot,cards,create,play,score,seats} from './lineup.mjs'
+import {bot,cards,create,play,score,seats} from './lineup.mjs?v=20'
 
 const games=Number(process.argv[2]??768)
 assert(Number.isSafeInteger(games)&&games>0)
@@ -12,7 +12,7 @@ const sum=a=>a.reduce((n,x)=>n+x,0)
 const ratio=(a,b)=>+(a/b).toFixed(3)
 
 function trial(limit){
- const stats={games,limit:limit??'uncapped',turns:0,sizes:{},max:0,overSix:0,overSeats:0,overGames:0,
+ const stats={games,deckSize:sum(cards.map(c=>c.count)),limit:limit??'uncapped',turns:0,sizes:{},max:0,overSix:0,overSeats:0,overGames:0,
   trimGames:0,trimSeats:0,trims:0,offTurn:0,multi:0,maxDiscard:0,discards:0,discardedByRole:cards.map(()=>0),
   passes:0,attacks:0,blocks:0,recoveries:0,audits:0,unlocks:0,auditTargets:0,auditBlocks:0,totalStars:0,winningStars:0,closing:0}
  for(let k=0;k<games;k++){

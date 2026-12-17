@@ -1,16 +1,16 @@
-import {scoringExample} from './learn.mjs?v=19'
-import {specialDecision} from './decisions.mjs?v=19'
-import {feedLine} from './feed.mjs?v=19'
-import {installReading} from './longpress.mjs?v=19'
-import {finalTable} from './final.mjs?v=19'
-import {animateTable,dealOpening,fanHand,slideSwap,handPositions} from './table-motion.mjs?v=19'
-import {installDrag} from './drag.mjs?v=19'
-import {dreamFace,dreamArt} from './dream-face.mjs?v=19'
-import {audioControls} from './sound.mjs?v=19'
-import {updateTurn} from './turn.mjs?v=19'
-import {guide} from './guide.mjs?v=19'
-import {intro} from './intro.mjs?v=19'
-import {reveal} from './reveal.mjs?v=19'
+import {scoringExample} from './learn.mjs?v=20'
+import {specialDecision} from './decisions.mjs?v=20'
+import {feedLine} from './feed.mjs?v=20'
+import {installReading} from './longpress.mjs?v=20'
+import {finalTable} from './final.mjs?v=20'
+import {animateTable,dealOpening,fanHand,slideSwap,handPositions} from './table-motion.mjs?v=20'
+import {installDrag} from './drag.mjs?v=20'
+import {dreamFace,dreamArt} from './dream-face.mjs?v=20'
+import {audioControls} from './sound.mjs?v=20'
+import {updateTurn} from './turn.mjs?v=20'
+import {guide} from './guide.mjs?v=20'
+import {intro} from './intro.mjs?v=20'
+import {reveal} from './reveal.mjs?v=20'
 const catalog={
  lineup:['Des Dream Team','Party House · UFO 50',10,'Build a six-card team. Double your stars and sabotage rival lineups.','#08695e'],
  deal:['Des Club Deal','Monopoly Deal',12,'Complete three clubs. Collect rent, trade teammates and block a takeover.','#13815f'],
@@ -29,7 +29,7 @@ if(!Object.hasOwn(catalog,key)){
  <div class="games">${Object.entries(catalog).map(([id,[title,ref,art,hook,color]])=>`<a class="cover" href="?game=${id}" style="--accent:${color}">${id==='lineup'?'<img src="'+dreamArt(5)+'" alt="">':'<img src="'+url(art)+'" alt="">'}<div><small>Inspired by ${ref}</small><h3>${title}</h3><p>${hook}</p></div><b>Play</b></a>`).join('')}
  <a class="cover" href="sevens.html"><img src="${url(4)}" alt=""><div><small>Des original</small><h3>Three Sevens</h3><p>Use powers and shared tricks to make three different trios worth seven.</p></div><b>Play</b></a></div>`
 }else{
- const mod=await import('./'+key+'.mjs?v=19')
+ const mod=await import('./'+key+'.mjs?v=20')
  launch(mod)
 }
 function launch(M){

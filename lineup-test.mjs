@@ -1,8 +1,8 @@
 // node lineup-test.mjs [games per table] [optional comma-separated styles]
 import assert from 'node:assert/strict'
-import {create,play,view} from './lineup.mjs'
-import {cards,score,seats,bonuses,blockSpots,layout} from './lineup-cards.mjs'
-import {bot,speech} from './lineup-ai.mjs'
+import {create,play,view} from './lineup.mjs?v=20'
+import {cards,score,seats,bonuses,blockSpots,layout} from './lineup-cards.mjs?v=20'
+import {bot,speech} from './lineup-ai.mjs?v=20'
 
 const n=Number(process.argv[2]||1152)
 assert(Number.isSafeInteger(n)&&n>0)
@@ -29,7 +29,7 @@ const pct=a=>a.map(x=>fmt(x,100))
 const mean=a=>a.map(x=>fmt(x))
 const copies=cards.map(c=>c.count)
 assert.equal(copies.length,16)
-assert.equal(sum(copies),80)
+assert.equal(sum(copies),72)
 assert(copies.every(n=>Number.isInteger(n)&&n>0))
 const byRole=()=>cards.map(()=>0)
 function count(g){
@@ -418,7 +418,7 @@ function tournament(styles){
  passes.total=sum(passes.taken)
  passes.eligible=sum(passes.opportunities)
  passes.rate=passes.eligible?+(100*passes.total/passes.eligible).toFixed(2):0
- console.log(JSON.stringify({n,styles,passes,duration,turnHistogram,turns:fmt(totalTurns),firstFullTurn:fmt(firstFullTurn),firstFullWin:fmt(firstFullWins,100),closings,closingCards,rounds:fmt(roundCount),wins:pct(wins),score:mean(scores),bonus:mean(position),audits,unlocks,changed:fmt(changed,100),full:pct(full),opening:pct(opening),tiePct:fmt(ties,100),damage:mean(damage),played,gifts,attempts,hits,attacks:mean(attacks),finalOrder:pct(finish),finalScore:mean(finishingScores),denied,events,maxMoves,checks,bonusPlays,swaps,gain,rallies}))
+ console.log(JSON.stringify({n,styles,copies,passes,duration,turnHistogram,turns:fmt(totalTurns),firstFullTurn:fmt(firstFullTurn),firstFullWin:fmt(firstFullWins,100),closings,closingCards,rounds:fmt(roundCount),wins:pct(wins),score:mean(scores),bonus:mean(position),audits,unlocks,changed:fmt(changed,100),full:pct(full),opening:pct(opening),tiePct:fmt(ties,100),damage:mean(damage),played,gifts,attempts,hits,attacks:mean(attacks),finalOrder:pct(finish),finalScore:mean(finishingScores),denied,events,maxMoves,checks,bonusPlays,swaps,gain,rallies}))
  if(styles.every(s=>s==='balanced')){
   console.table(cards.map(({name},id)=>({
    name,played:played[id],onTeam:onTeam[id],triggered:triggered[id],extra:created[id],

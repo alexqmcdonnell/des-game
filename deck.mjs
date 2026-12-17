@@ -1,5 +1,5 @@
-import {cards} from './lineup-cards.mjs?v=19'
-import {dreamFace} from './dream-face.mjs?v=19'
+import {cards} from './lineup-cards.mjs?v=20'
+import {dreamFace} from './dream-face.mjs?v=20'
 const byId=id=>document.getElementById(id)
 const deck=byId('deck'),reader=byId('reader')
 let current=0

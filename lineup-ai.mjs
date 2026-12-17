@@ -1,5 +1,5 @@
 // Evaluate the fixed 3×2 team layout using the same geometry as the rules.
-import {cards,score,bonuses,blockSpots,around,vertical,doubles,builds,seats,names,legalSpots,put} from './lineup-cards.mjs?v=19'
+import {cards,score,bonuses,blockSpots,around,vertical,doubles,builds,seats,names,legalSpots,put} from './lineup-cards.mjs?v=20'
 const slots=[0,1,2,3,4,5]
 function maxIndex(options,rate,rand){
  let best=-Infinity,index=0

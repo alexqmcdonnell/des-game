@@ -2,7 +2,36 @@
 
 [Play this edition](https://alexqmcdonnell.github.io/des-game/?game=lineup) · [Rules](lineup.md) · [Earlier editions](design/lineup/previous-playtests.md)
 
-## v19 · mixed deck and Spreadsheet theft
+## v20 · 72 cards
+
+**The smaller deck kept the pace steady.** Four Balanced bots averaged 29.34 turns against 29.36 with 80 cards. The median stayed at 29 turns and the 95th percentile at 37. Just one of 2,880 games required the deck exhaustion rule.
+
+Run `node lineup-test.mjs 960` for three uncapped tournaments of 960 games each. Starting seats and all 24 strategy assignments rotate. Ties share win credit. These results measure bot behavior. Small differences between strategies may reflect the deals.
+
+| Strategy | v20 win share | v19 win share | v20 mean stars |
+| --- | ---: | ---: | ---: |
+| Balanced | 27.23% | 23.69% | 15.70 |
+| Rush | 26.99% | 27.13% | 15.75 |
+| Engine | 22.66% | 25.36% | 15.39 |
+| Attack | 23.12% | 23.83% | 15.47 |
+
+With two simpler rivals, Balanced earned 39.26%, Rush 36.22%, highest printed stars 21.52% and random play 2.99%.
+
+### Four Balanced bots
+
+- Clockwise win shares from the starting seat were 25.46%, 23.62%, 25.76% and 25.16%. First to six earned 24.04%. Removing positional bonuses changed the winning set in 75.31% of games.
+- Defenders stopped 1,369 of 6,827 attacks, up from 1,282 of 6,897. Players passed on 69 of 3,203 eligible turns.
+- `node lineup-audit.mjs 960` replays these games. Bots guessed all three hands in 380 of 1,236 Audits (30.74%, previously 29.20%). Defenders blocked 134, leaving 246 steals. Always guessing three would have succeeded just 3.32% of the time.
+
+### Six-card limit trial
+
+Run `node lineup-limit.mjs 768` for 768 paired deals. Uncapped, 885 of 22,414 turns began above six cards (3.95%). This affected 37.11% of games, up from 32.55%. The largest hand at a turn start held 12 cards.
+
+Enforcing six across all hands after each turn eliminated those large starts. It required 543 cleanups in 364 games (47.40%), including 107 off-turn cleanups. Average turns went from 29.19 to 29.14, winning stars from 18.83 to 18.79, and perfect Audits from 30.07% to 29.59%. The main tradeoff is fewer choices versus extra discards.
+
+## Historical · v19 with 80 cards
+
+The commands and card descriptions below refer to the source versions tested at the time.
 
 **Four Balanced bots averaged 29.36 turns.** Half the games finished by turn 29 and 95% by turn 37. The first player to place a sixth teammate earned 22.74% of shared wins. The final score comes from the six cards and their position bonuses. These tournaments use uncapped hands.
 

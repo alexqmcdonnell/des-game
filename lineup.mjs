@@ -1,12 +1,12 @@
-import {cards,score,localScore,bonuses,seats,names,slots,edges,neighbors,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical} from './lineup-cards.mjs?v=19'
-import {bot,speech} from './lineup-ai.mjs?v=19'
+import {cards,score,localScore,bonuses,seats,names,slots,edges,neighbors,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical} from './lineup-cards.mjs?v=20'
+import {bot,speech} from './lineup-ai.mjs?v=20'
 export {cards,score,localScore,bonuses,seats,names,slots,edges,neighbors,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical,bot,speech}
 
 export const meta={
  title:'Des Dream Team',inspiration:'Family card game',
  goal:'When every team has six, the highest score wins.',
  rules:[
- 'Use the 80-card deck with six copies each of DJ, Ref, Bartender and Hiker, four each of Costco and Pancake, three copies of Spreadsheet and five of each remaining Des. Make three starter piles. The first has Costco, Defender and Doctor. The second has Ref, Jockey and Pancake. The third has Cruise and Hiker. Shuffle each pile and deal everyone one from each. Shuffle all remaining cards together for the shared deck.',
+ 'Use the 72-card deck. Include three copies of Spreadsheet, four each of Doctor, Costco, Disney, Home Inspector, Dinner and Curling, and five of every other Des. Make three starter piles. The first has Costco, Defender and Doctor. The second has Ref, Jockey and Pancake. The third has Cruise and Hiker. Shuffle each pile and deal everyone one from each. Shuffle all remaining cards together for the shared deck.',
  'Choose a starting player and take turns clockwise. If your hand is empty, draw one. Play one Des, resolve his power, then draw one card. Keep all extras.',
  'Your team has two rows of three. Fill an empty spot whenever you can, even on an extra play. With six Deses, replace a teammate or pass. To replace, discard the outgoing Des first. To pass, keep your team, draw one and end your turn. Bartender can replace a rival teammate even if that team has empty spots.',
  'A play power fires once when you play a Des from your hand onto your own team, including a FastPass play. Moving or receiving a Des never fires his play power. After the last effect, block and end draw, check the teams. If all four are full, the game ends immediately. Highest score wins. Tied leaders share the win.',
@@ -253,7 +253,7 @@ export function* play(g){
    if(!rows[i].includes(null))continue
    if(!hands[i].length&&!deck.length)deck.push(...shuffle(trash.splice(0),g.rand))
    if(!hands[i].length&&!deck.length){
-    // With both piles empty, at most 23 of 80 cards are on the table.
+    // With both piles empty, at most 23 of 72 cards are on the table.
     const donor=seats.reduce((a,b)=>hands[b].length>hands[a].length?b:a)
     const k=Math.floor(g.rand()*hands[donor].length)
     hands[i].push(hands[donor].splice(k,1)[0])

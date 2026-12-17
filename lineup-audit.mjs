@@ -1,6 +1,6 @@
 // Score alternative guesses on exactly the same Audits, without influencing play.
 import assert from 'node:assert/strict'
-import {create,play,bot,seats} from './lineup.mjs'
+import {create,play,bot,seats,cards} from './lineup.mjs?v=20'
 
 const games=Number(process.argv[2]??960)
 assert(Number.isSafeInteger(games)&&games>0)
@@ -44,7 +44,7 @@ for(let k=0;k<games;k++){
   if(e.delta)counts[e.i]+=e.delta
  }
 }
-console.log({games})
+console.log({games,deckSize:cards.reduce((n,c)=>n+c.count,0)})
 for(const [rounds,s] of Object.entries(groups)){
  const percent=h=>s.audits?+(100*h[3]/s.audits).toFixed(2):null
  console.log(JSON.stringify({rounds,...s,unlockPct:[s.alwaysThree,s.balanced,s.fullMemory].map(percent)}))

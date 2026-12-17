@@ -1,0 +1,92 @@
+"""Build a 72-card duplex PDF from the PNGs made by export-cards.cjs.
+
+Run python3 packaging/print-deck.py after node export-cards.cjs --png-only.
+Dependencies: Node, Python with Pillow, ReportLab and pypdf.
+"""
+import argparse
+import json
+import subprocess
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from PIL import Image
+from pypdf import PdfReader
+from reportlab import rl_config
+from reportlab.pdfgen.canvas import Canvas
+
+ROOT = Path(__file__).resolve().parents[1]
+SIZE = (180, 252)  # 2.5 x 3.5 in, at 72 points/inch
+PIXELS = (750, 1050)  # 300 pixels/inch
+BACK = 'Card Back.png'
+
+
+def sequence():
+    # Read the actual role names, order and quantities from the game.
+    query = "import {cards} from './lineup-cards.mjs';console.log(JSON.stringify(cards))"
+    cards = json.loads(subprocess.check_output(
+        ['node', '--input-type=module', '-e', query], cwd=ROOT))
+    faces = [c['name'] + '.png' for c in cards for _ in range(c['count'])]
+    if len(faces) != 72 or len(set(faces)) != 16:
+        raise ValueError('Expected 72 cards across 16 roles')
+    return [side for front in faces for side in (front, BACK)]
+
+
+def verify(pdf, folder, sides):
+    # Check all 144 placements, comparing each unique embedded RGB image and
+    # its transparency channel to the uncompressed pixels in the source PNG.
+    reader = PdfReader(pdf)
+    if len(reader.pages) != len(sides):
+        raise ValueError('Page count differs from deck')
+    checked = {}
+    for number, (page, name) in enumerate(zip(reader.pages, sides), 1):
+        if (page.rotation or any(tuple(box) != (0, 0, *SIZE) for box in
+                                 (page.mediabox, page.cropbox, page.trimbox))):
+            raise ValueError(f'Page {number} is not poker size')
+        operations = page.get_contents().operations
+        matrices = [tuple(args) for args, op in operations if op == b'cm']
+        images = [args[0] for args, op in operations if op == b'Do']
+        if (matrices != [(1, 0, 0, 1, 0, 0), (180, 0, 0, 252, 0, 0)]
+                or len(images) != 1):
+            raise ValueError(f'Unexpected image placement on page {number}')
+        image = page['/Resources']['/XObject'][images[0]]
+        ref = image.indirect_reference.idnum
+        if ref not in checked:
+            with Image.open(folder / name) as png:
+                if ((image['/Width'], image['/Height']) != PIXELS or
+                        image.get_data() != png.convert('RGB').tobytes() or
+                        image['/SMask'].get_data() != png.convert('RGBA').getchannel('A').tobytes()):
+                    raise ValueError(f'Page {number} differs from {name}')
+            checked[ref] = name
+        if checked[ref] != name:
+            raise ValueError(f'Wrong side on page {number}, expected {name}')
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--cards', type=Path, default=ROOT.parent / 'Cards')
+    parser.add_argument('--output', type=Path, default=ROOT / 'design/lineup/deck-72.pdf')
+    args = parser.parse_args()
+    sides = sequence()
+    for name in set(sides):
+        with Image.open(args.cards / name) as png:
+            if png.format != 'PNG' or png.size != PIXELS:
+                raise ValueError(f'Expected a 750 x 1050 PNG for {name}')
+    args.output.parent.mkdir(exist_ok=True, parents=True)
+    rl_config.useA85 = False
+    with TemporaryDirectory(dir=args.output.parent) as tmp:
+        pdf = Path(tmp) / 'deck.pdf'
+        canvas = Canvas(str(pdf), pagesize=SIZE, invariant=True, pageCompression=1,
+                        pdfVersion=(1, 4))
+        canvas.setTitle('Des Dream Team | 72 cards')
+        canvas.setAuthor('Des Dream Team')
+        for side in sides:
+            canvas.drawImage(str(args.cards / side), 0, 0, *SIZE, mask='auto')
+            canvas.showPage()
+        canvas.save()
+        verify(pdf, args.cards, sides)
+        pdf.replace(args.output)
+    print(f'Verified {len(sides)} pages at 300 ppi in {args.output}')
+
+
+if __name__ == '__main__':
+    main()

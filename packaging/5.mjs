@@ -26,7 +26,7 @@ function cover(){
  </g>
  <g transform="translate(250 657)" fill="white">
  ${star(0,0,1.8,cyan)}
- <g font-family="bar" font-size="18" letter-spacing="2" text-anchor="middle"><text x="-82" y="6">4 PLAYERS</text><text x="82" y="6">80 CARDS</text></g>
+ <g font-family="bar" font-size="18" letter-spacing="2" text-anchor="middle"><text x="-82" y="6">4 PLAYERS</text><text x="82" y="6">72 CARDS</text></g>
  </g>`)
 }
 function skyline(){

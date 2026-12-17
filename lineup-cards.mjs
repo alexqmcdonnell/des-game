@@ -4,7 +4,7 @@ export const slots=['A1','A2','A3','B1','B2','B3']
 export const edges=[[0,1],[1,2],[3,4],[4,5],[0,3],[1,4],[2,5]]
 export const neighbors=slots.map((_,s)=>edges.flatMap(([a,b])=>s===a?[b]:s===b?[a]:[]))
 const colors=['#ad1633','#7822a9','#9b3921','#3d51af','#282b34','#006b62','#aa4700','#61447c','#507100','#731836','#0c5486','#b12b71','#08703f','#864016','#00717f','#465f27']
-const copies=[5,6,4,5,6,5,5,5,5,5,5,6,3,4,5,6]
+const copies=[4,5,4,4,5,5,5,4,5,4,4,5,3,5,5,5]
 const data=[
  ['Doctor',1,'Resuscitate','Take a discard into hand. If none, draw 1.'],
  ['DJ',2,'Remix','You have 30 seconds to rearrange your team.'],
