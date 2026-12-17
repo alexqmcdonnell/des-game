@@ -4,23 +4,23 @@ export const slots=['A1','A2','A3','B1','B2','B3']
 export const edges=[[0,1],[1,2],[3,4],[4,5],[0,3],[1,4],[2,5]]
 export const neighbors=slots.map((_,s)=>edges.flatMap(([a,b])=>s===a?[b]:s===b?[a]:[]))
 const colors=['#ad1633','#7822a9','#9b3921','#3d51af','#282b34','#006b62','#aa4700','#61447c','#507100','#731836','#0c5486','#b12b71','#08703f','#864016','#00717f','#465f27']
-const copies=[4,4,4,4,4,5,5,4,5,4,4,5,3,9,4,4]
+const copies=[4,4,4,5,4,7,5,4,5,4,4,3,2,9,4,4]
 const data=[
  ['Doctor',1,'Resuscitate','Take any card from the Discard pile. If none available, draw 1 card.'],
  ['DJ',2,'Remix','Rearrange your team. Don’t take all night.'],
  ['Costco',1,'Buy in Bulk','Draw 2 cards.'],
- ['Disney',1,'FastPass','Play another Des.'],
+ ['Disney',2,'FastPass','Play another Des.'],
  ['Ref',1,'Official Ruling','Double ★ for adjacent Pickle, Skipper, and Jockey. (Apply multiplication last.)'],
  ['Defender',0,'Maximum Security','Deny an attack on your team or hand. Play when the attack is attempted.'],
- ['Jockey',1,'Photo Finish','+1★ per neighbor.'],
+ ['Jockey',0,'Photo Finish','+1★ per neighbor.'],
  ['Contractor',1,'Home Inspection','See a rival’s full hand. Take 1 card.'],
  ['Pickle',3,'Rally','Challenge a rival to rock, paper, scissors. Winner steals 1 card from loser’s team. Best 2 out of 3.'],
  ['Dinner',3,'Gluten-free Menu','Ask a rival for a specific Des from their hand. If they have it, you take it.'],
  ['Skipper',2,'Takeout','Send 1 rival card to Discard pile.'],
  ['Bartender',2,'On the House','Send 1 rival card to Discard. Replace it with a card from your hand.'],
  ['Spreadsheet',1,'Audit','Guess each rival’s hand size. For each correct guess, steal 1 Des from their team into your hand.'],
- ['Chef',1,'Pancake Stack','+2★ for each extra Chef stacked in this spot. Stays together.'],
- ['Captain',2,'All Aboard','Double the Des directly above or below. (Apply multiplication last.)'],
+ ['Chef',2,'Pancake Stack','+2★ for each extra Chef stacked in this spot. Stays together.'],
+ ['Captain',2,'All Aboard','Double ★ for the Des directly above or below. (Apply multiplication last.)'],
  ['Hiker',1,'Summit','+2★ per neighbour with 0★ or 1★ on card.']
 ]
 export const cards=data.map(([name,stars,power,condition],id)=>({

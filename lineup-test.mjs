@@ -1,8 +1,8 @@
 // node lineup-test.mjs [games per table] [optional 2–6 comma-separated styles]
 import assert from 'node:assert/strict'
-import {create,play,view} from './lineup.mjs?v=24'
-import {cards,score,getCard,unwrap,baseId,stackSize,bonuses,blockSpots,layout} from './lineup-cards.mjs?v=24'
-import {bot,speech} from './lineup-ai.mjs?v=24'
+import {create,play,view} from './lineup.mjs?v=26'
+import {cards,score,getCard,unwrap,baseId,stackSize,bonuses,blockSpots,layout} from './lineup-cards.mjs?v=26'
+import {bot,speech} from './lineup-ai.mjs?v=26'
 
 const n=Number(process.argv[2]||1152)
 assert(Number.isSafeInteger(n)&&n>0)
@@ -31,6 +31,8 @@ const pct=a=>a.map(x=>fmt(x,100))
 const mean=a=>a.map(x=>fmt(x))
 const copies=cards.map(c=>c.count)
 assert.equal(copies.length,16)
+assert.deepEqual(copies,[4,4,4,5,4,7,5,4,5,4,4,3,2,9,4,4])
+assert.deepEqual(cards.map(c=>c.stars),[1,2,1,2,1,0,0,1,3,3,2,2,1,2,2,1])
 assert.equal(sum(copies),72)
 assert(copies.every(n=>Number.isInteger(n)&&n>0))
 const byRole=()=>cards.map(()=>0)
@@ -117,9 +119,20 @@ function tournament(styles){
   const g=create(seedFor(k),first,players),it=play(g)
   count(g)
   const check=k<6||k%100===0
-  for(const h of g.hands){
-   assert.equal(h.length,3)
-   for(const pool of [[2,5,0],[4,6,13],[14,15]])assert.equal(h.filter(c=>pool.includes(c)).length,1)
+  assert.equal(g.deck.length,72-3*players)
+  assert(g.hands.every(h=>h.length===3))
+  // Reassemble the deck top-first and verify the entire seeded shuffle,
+  // including the next draw after three clockwise laps.
+  const topFirst=g.deck.slice().reverse()
+  for(let lap=2;lap>=0;lap--)for(let offset=players-1;offset>=0;offset--){
+   topFirst.unshift(g.hands[(first+offset)%players][lap])
+  }
+  const pool=cards.flatMap(c=>Array(c.count).fill(c.id)),random=seedFor(k)
+  for(const id of topFirst){
+   const index=Math.floor(random()*pool.length)
+   assert.equal(id,pool[index])
+   pool[index]=pool.at(-1)
+   pool.pop()
   }
   const starts=g.hands.map(h=>h.slice())
   let step=it.next(),moves=0,raid=null,firstThrow=null,extra=false,rally=null,turn=first

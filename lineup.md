@@ -4,9 +4,9 @@ Des is a man of many talents. But what is the most optimal combination of his sk
 
 DJ, diagnose, and defend your way to Des domination. Minutes to learn, a lifetime to optimize.
 
-[Play v24 · Unlimited hand](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=24) · [Six-card hand trial](https://alexqmcdonnell.github.io/des-game/?game=lineup&limit=6&ui=24) · 2–6 players · [Live card gallery](https://alexqmcdonnell.github.io/des-game/cards.html) · [Print cards](design/lineup/cards.pdf) · [Scorepad](design/lineup/scorepad.pdf) · [Matchup guide](LINEUP-MATRIX.md)
+[Play v26 · Unlimited hand](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=26) · [Six-card hand trial](https://alexqmcdonnell.github.io/des-game/?game=lineup&limit=6&ui=26) · 2–6 players · [Live card gallery](https://alexqmcdonnell.github.io/des-game/cards.html) · [Print cards](design/lineup/cards.pdf) · [Scorepad](design/lineup/scorepad.pdf) · [Matchup guide](LINEUP-MATRIX.md)
 
-**Des of All Trades** is the working title. [Compare the cover illustrations and 16 alternate names](https://alexqmcdonnell.github.io/des-game/packaging.html?ui=24).
+**Des of All Trades** is the working title. [Compare the cover illustrations and 16 alternate names](https://alexqmcdonnell.github.io/des-game/packaging.html?ui=26).
 
 ## Read aloud
 
@@ -18,26 +18,22 @@ Print the [full 72-card deck](design/lineup/cards.pdf) **once** on eight US Lett
 
 For single-sided printing, use opaque sleeves. For double-sided printing, select **one** [card back](design/lineup/backs.pdf) and print that same page on the reverse of all eight sheets. Also bring a pencil and a [scorepad](design/lineup/scorepad.pdf).
 
-Use every copy of each listed Des in its starter pile.
+1. Choose the first player and **shuffle all 72 cards together once**.
+2. Starting with the first player, deal one card face down at a time clockwise until everyone has three. Duplicates are fine.
+3. Put the remaining deck face down in the middle as the shared draw pile. The first player draws one more card before choosing a play.
 
-| Starter pile | Cards | Total |
-| --- | --- | ---: |
-| 1 | 4 Costco, 5 Defender, 4 Doctor | 13 |
-| 2 | 4 Ref, 5 Jockey, 9 Chef | 18 |
-| 3 | 4 Captain, 4 Hiker | 8 |
-
-Shuffle each pile separately and deal one card from each to every player. Everyone starts with three cards. Shuffle the remaining starter cards and the 33 cards from the other eight roles into one shared draw pile. The first player draws a fourth before playing. That draw can bring an attack into play immediately. Leave space for a shared face-up discard pile. Give each player two rows of three spots. You may have more than one copy of a Des on your team. Use one scorepad column per player. Print a second sheet for five or six.
+Leave space for a shared face-up discard pile. Give each player two rows of three spots. You may have more than one copy of a Des on your team. Use one scorepad column per player. Print a second sheet for five or six.
 
 | Players | 2 | 3 | 4 | 5 | 6 |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Cards dealt | 6 | 9 | 12 | 15 | 18 |
-| Shared draw pile | 66 | 63 | 60 | 57 | 54 |
+| Before the first draw | 66 | 63 | 60 | 57 | 54 |
 
 Keep hand sizes private. For a physical game, use a small screen or hold the cards together behind a larger card. Everyone can see the teams and discards. Announce how many cards you draw or give away so everyone can follow the clues for Spreadsheet. Only the chosen rival and Contractor’s player see the hand during Home Inspection. Keep private draws hidden.
 
 ## Take a turn
 
-Choose who goes first and keep playing clockwise. There’s no round limit.
+Play clockwise from the first player. There’s no round limit.
 
 1. **Draw one card.** Do this at the start of every regular turn, including your first. Even with an empty hand, draw just one.
 2. **Play or pass.** Fill an empty spot. If your team is full, replace a teammate or pass and keep your hand and team intact. You may instead add one Chef to an existing stack, even with empty spots.
@@ -54,11 +50,11 @@ There’s no draw at the end of a turn, even if you pass. FastPass grants an ext
 - **Start a stack.** Play **one Chef** into an empty spot, or replace another Des on a full team. Even if you have several Chefs, play only one this turn.
 - **Build later.** On a later turn, you can use your play to add **one** Chef from hand to an existing stack, even if you have empty spots. Leave the edges visible so everyone can count the cards. During the final fill after the deck runs out, play just one card into an empty spot.
 - **Move together.** The entire stack occupies one spot. DJ moves it as one. A theft takes the whole stack and a replacement or Takeout discards the whole stack. Separate the cards once in hand or in the discard pile. Doctor recovers only one. Bartender gives just one card, even when replacing a stack.
-- **Score once.** Two Chefs together score 3. Add a third on another turn to score 5. Across from Captain, those three score 10. For Hiker or Jockey next door, every stack is one neighbor with 1 printed star.
+- **Score once.** One Chef scores 2. Two score 4. Three score 6, or 12 across from Captain. A stack counts as one neighbor for Jockey. Its 2 printed stars give Hiker no bonus.
 
 ### Six-card hand trial
 
-Compare [unlimited hands](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=24) with the [six-card trial](https://alexqmcdonnell.github.io/des-game/?game=lineup&limit=6&ui=24). Use the same deck, starter piles and turn order. The trial changes only what you keep between turns.
+Compare [unlimited hands](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=26) with the [six-card trial](https://alexqmcdonnell.github.io/des-game/?game=lineup&limit=6&ui=26). Use the same deck, deal and turn order. The trial changes only what you keep between turns.
 
 If the game continues after a regular turn, check hands after all powers resolve. Start with the active player and go clockwise. Anyone holding more than six chooses cards to discard face up, one at a time, until they have six. Discarding never triggers a power. A player who won a Rally on someone else’s turn may also have to discard.
 
@@ -84,26 +80,26 @@ The highest score wins. Tied leaders share the win. During play, leave gaps wher
 
 | Des | Copies | Stars | Power | How to score |
 | --- | ---: | ---: | --- | --- |
-| Jockey | 5 | 1 | Photo Finish | +1 for every occupied neighboring spot. |
+| Jockey | 5 | 0 | Photo Finish | +1 for every occupied neighboring spot. |
 | Ref | 4 | 1 | Official Ruling | Double ★ for adjacent Pickle, Skipper, and Jockey.<br><small>(Apply multiplication last.)</small> |
-| Chef | 9 | 1 | Pancake Stack | +2★ for each extra Chef stacked in this spot. Stays together. |
-| Captain | 4 | 2 | All Aboard | Double the Des directly above or below.<br><small>(Apply multiplication last.)</small> |
+| Chef | 9 | 2 | Pancake Stack | +2★ for each extra Chef stacked in this spot. Stays together. |
+| Captain | 4 | 2 | All Aboard | Double ★ for the Des directly above or below.<br><small>(Apply multiplication last.)</small> |
 | Hiker | 4 | 1 | Summit | +2★ per neighbour with 0★ or 1★ on card. |
 
 ### Scorepad example
 
 | Left | Center | Right |
 | --- | --- | --- |
-| Ref **1** | Jockey **8** | Chef ×2 **3** |
-| Pickle **6** | Captain **2** | Hiker **3** |
+| Ref **1** | Jockey **6** | Chef ×2 **4** |
+| Pickle **6** | Captain **2** | Hiker **1** |
 
-- **Jockey** has three neighbors. Ref and Captain both reach him, so he doubles once for **(1 + 3) × 2 = 8**.
-- **Chef** has one extra card in the stack and earns **1 + 2 = 3**.
+- **Jockey** has three neighbors. Ref and Captain both reach him, so he doubles once for **(0 + 3) × 2 = 6**.
+- **Chef** has one extra card in the stack and earns **2 + 2 = 4**.
 - **Pickle** sits below Ref and scores **3 × 2 = 6**.
-- **Hiker** sees one stack with 1 printed star and scores **1 + 2 = 3**. Captain has 2 printed stars.
+- **Hiker** keeps his **1** printed star. Chef and Captain each show 2, so neither qualifies.
 - **Ref and Captain** score their printed values.
 
-The top row gives **1 + 8 + 3 = 12**. The bottom row gives **6 + 2 + 3 = 11**. Add the rows for **23 stars**. All 720 orders of scoring these six spots give the same total.
+The top row gives **1 + 6 + 4 = 11**. The bottom row gives **6 + 2 + 1 = 9**. Add the rows for **20 stars**. All 720 orders of scoring these six spots give the same total.
 
 One Ref can double several eligible Deses. Two Captains in the same column can each double the other.
 
@@ -114,7 +110,7 @@ One Ref can double several eligible Deses. Two Captains in the same column can e
 | Doctor | 4 | 1 | Resuscitate | Take any one discard, even a teammate you just replaced, into hand. If the pile is empty, draw one. |
 | Costco | 4 | 1 | Buy in Bulk | Draw 2 cards. |
 | DJ | 4 | 2 | Remix | Swap any spots, including empty ones, as often as you like. Finish when you’re ready. Moving a Des never repeats a power. |
-| Disney | 4 | 1 | FastPass | You may play one extra Des from hand and use his power. Follow normal placement rules, including stacking. You may skip this extra play even if your team has space. No extra draw or third play. |
+| Disney | 5 | 2 | FastPass | You may play one extra Des from hand and use his power. Follow normal placement rules, including stacking. You may skip this extra play even if your team has space. No extra draw or third play. |
 
 ## Attacks and defense
 
@@ -123,10 +119,10 @@ One Ref can double several eligible Deses. Two Captains in the same column can e
 | Contractor | 4 | 1 | Home Inspection | Look privately at one rival’s entire hand and take one card into yours. |
 | Dinner | 4 | 3 | Gluten-free Menu | Ask one rival for a Des by name. If they have one, they give you one copy. |
 | Skipper | 4 | 2 | Takeout | Discard one Des from a rival’s team. |
-| Bartender | 5 | 2 | On the House | Choose a rival teammate to discard, then choose a replacement from your hand. If unblocked, discard the target, then place the gift in that spot. The gift scores normally without using its power. |
+| Bartender | 3 | 2 | On the House | Choose a rival teammate to discard, then choose a replacement from your hand. If unblocked, discard the target, then place the gift in that spot. The gift scores normally without using its power. |
 | Pickle | 5 | 3 | Rally | Challenge a rival to rock, paper, scissors. The winner chooses one Des from the loser’s team to take into hand. |
-| Spreadsheet | 3 | 1 | Audit | Guess each rival’s hand size. For each correct guess, steal 1 Des from their team into your hand. |
-| Defender | 5 | 0 | Maximum Security | Play Defender from hand to stop one attack on your hand or team. He stays on your team. |
+| Spreadsheet | 2 | 1 | Audit | Guess each rival’s hand size. For each correct guess, steal 1 Des from their team into your hand. |
+| Defender | 7 | 0 | Maximum Security | Play Defender from hand to stop one attack on your hand or team. He stays on your team. |
 
 **Rally.** The challenged rival may block before the first throw. If they accept, choose secretly and reveal together. Rock beats scissors, scissors beat paper and paper beats rock. Replay ties. The first player to win twice chooses the target. Neither player can block after the Rally starts. If the loser has no teammates, nobody takes a card.
 
@@ -165,8 +161,8 @@ Otherwise discard the target and place the gift in the same spot. The rival take
 
 ## Trying the digital table
 
-The [v24 gallery](https://alexqmcdonnell.github.io/des-game/cards.html) shows all 16 Deses at card, hand and board sizes. Tap a card to read its power and copy count. Bungee sets names and star values. Bitter Bold identifies each power, with regular Bitter for its instructions. It also works as a reference during a physical game.
+The [v26 gallery](https://alexqmcdonnell.github.io/des-game/cards.html) shows all 16 Deses at card, hand and board sizes. Tap a card to read its power and copy count. Bungee sets names and star values. Bitter Bold identifies each power, with regular Bitter for its instructions. It also works as a reference during a physical game.
 
-In [the game](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=24), tap a card and a highlighted spot or drag the card there. Choose your move from the visible cards, just as you would at the table. Physical scoring hides totals until the end. Switch to live scoring to see score changes after you commit and tap a team score to check the arithmetic. Follow card movements and listen for play and draw cues, or mute them with **Sound**.
+In [the game](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=26), tap a card and a highlighted spot or drag the card there. Choose your move from the visible cards, just as you would at the table. Physical scoring hides totals until the end. Switch to live scoring to see score changes after you commit and tap a team score to check the arithmetic. Follow card movements and listen for play and draw cues, or mute them with **Sound**.
 
 When your team is full, **Pass** keeps it intact. **Skip extra play** declines FastPass, even if you have an empty spot. Neither choice gives another draw.

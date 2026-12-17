@@ -1,17 +1,17 @@
-import {browseCards} from './fan.mjs?v=25'
-import {showCount} from './count-show.mjs?v=24'
-import {scoringExample} from './learn.mjs?v=23'
+import {browseCards} from './fan.mjs?v=26'
+import {showCount} from './count-show.mjs?v=26'
+import {scoringExample} from './learn.mjs?v=26'
 import {specialDecision} from './decisions.mjs?v=23'
 import {feedLine} from './feed.mjs?v=23'
 import {installReading} from './longpress.mjs?v=23'
 import {finalTable} from './final.mjs?v=24'
 import {drawGroups,animateTable,dealOpening,fanHand,slideSwap,handPositions} from './table-motion.mjs?v=24'
 import {installDrag} from './drag.mjs?v=24'
-import {dreamFace,dreamArt} from './dream-face.mjs?v=24'
+import {dreamFace,dreamArt} from './dream-face.mjs?v=26'
 import {audioControls} from './sound.mjs?v=25'
 import {updateTurn} from './turn.mjs?v=24'
 import {guide} from './guide.mjs?v=24'
-import {intro} from './intro.mjs?v=24'
+import {intro} from './intro.mjs?v=26'
 import {reveal} from './reveal.mjs?v=23'
 const catalog={
  lineup:['Des of All Trades','Party House · UFO 50',10,[
@@ -34,7 +34,7 @@ if(!Object.hasOwn(catalog,key)){
  <div class="games">${Object.entries(catalog).map(([id,[title,ref,art,hook,color]])=>`<a class="cover" href="?game=${id}" style="--accent:${color}">${id==='lineup'?'<img src="'+(window.artURL?.('packaging/posters/premiere.webp')??'packaging/posters/premiere.webp')+'" alt="">':'<img src="'+url(art)+'" alt="">'}<div><small>Inspired by ${ref}</small><h3>${title}</h3><p>${[hook].flat().join('</p><p>')}</p></div><b>Play</b></a>`).join('')}
  <a class="cover" href="sevens.html"><img src="${url(4)}" alt=""><div><small>Des original</small><h3>Three Sevens</h3><p>Use powers and shared tricks to make three different trios worth seven.</p></div><b>Play</b></a></div>`
 }else{
- const mod=await import('./'+key+'.mjs?v=24')
+ const mod=await import('./'+key+'.mjs?v=26')
  launch(mod)
 }
 function launch(M){

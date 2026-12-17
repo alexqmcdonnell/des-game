@@ -3,8 +3,8 @@
 // Each limit replays the same seeds, opening leader and clockwise mix of styles.
 // A complete 288-game block balances seats, pairings and styles at 2, 4 and 6 players.
 import assert from 'node:assert/strict'
-import {create,play,bot,score} from './lineup.mjs?v=24'
-import {cards,unwrap,stackSize} from './lineup-cards.mjs?v=24'
+import {create,play,bot,score} from './lineup.mjs?v=26'
+import {cards,unwrap,stackSize} from './lineup-cards.mjs?v=26'
 
 const [count='288',sizes='2,4,6',limits='unlimited,6',mode='mixed']=process.argv.slice(2)
 const games=Number(count)

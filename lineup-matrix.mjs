@@ -72,7 +72,7 @@ const gifts=[
  'No removal. Ref can still double Skipper.',
  'No second gift.',
  'No guesses or theft. Check for a neighboring Hiker.',
- 'One printed star. The gift replaces the target, even a stack. A later Chef play can build on it.',
+ 'Two printed stars. The gift replaces the target, even a stack. A later Chef play can build on it.',
  'Double the card in the opposite row of the same column if it has no other double.',
  'Gain two stars per neighbor showing zero or one. Use printed values, even beside a doubled card.'
 ]
@@ -142,7 +142,7 @@ const cases=[
  example('Ref at the hub',center(null,6,8,10),center(4,6,8,10),'One new body feeds Jockey. Ref doubles three local subtotals.'),
  example('Second whistle',[4,6,null,null,null,null],[4,6,4,null,null,null],'Another occupied neighbor matters to Jockey. Another multiplier does not.'),
  example('Two Captains',center(14),center(14,null,null,14),'Facing Captains double one another. Put them side by side instead and both stay at two.'),
- example('Chef stack',center(13,15,null,14),center(pancakeId(2),15,null,14),'On a later turn, add one Chef for two more stars, doubled by Captain. Hiker still sees one low neighbor.'),
+ example('Chef stack',center(13,15,null,14),center(pancakeId(2),15,null,14),'On a later turn, add one Chef for two more stars, doubled by Captain. Chef has two printed stars, so Hiker gets no bonus.'),
  example('Hiker threshold',center(15,13,null,14),center(15,13,5,14),'Defender gives Hiker +2. Captain doubles Hiker’s whole subtotal.'),
  example('Remix with blanks',[6,null,4,1,null,8],[6,4,8,1,null,null],'Use DJ to place Ref between two athletes. No play powers repeat.'),
  example('One Audit hit',center(6,4,15),center(null,4,15),'This rival’s count was right and they did not block. Take Jockey into hand even if you missed another count.'),
@@ -230,8 +230,8 @@ const refHub=worked(center(4,6,8,10),[(jockey+1)*2,ref,pickle*2,0,curl*2,0])
 const captains=worked(center(14,null,null,14),[0,captain*2,0,0,captain*2,0])
 const pancakes=worked(center(pancakeId(3),null,null,14),[0,(pancake+4)*2,0,0,captain,0])
 const summit=(hiker+4)*2
-const hikers=worked(center(15,13,13,14),[pancake,summit,pancake,0,captain,0])
-const pad=[4,6,pancakeId(2),8,14,15],individual=[ref,(jockey+3)*2,pancake+2,pickle*2,captain,hiker+2]
+const hikers=worked(center(15,0,2,14),[value[0],summit,value[2],0,captain,0])
+const pad=[4,6,pancakeId(2),8,14,15],individual=[ref,(jockey+3)*2,pancake+2,pickle*2,captain,hiker]
 const padTotal=worked(pad,individual)
 function checkOrders(left,sum=0){
  if(!left.length){
@@ -248,20 +248,20 @@ function checkOrders(left,sum=0){
 }
 const orders=checkOrders(pad.map((_,k)=>k))
 assert.equal(orders,720)
-const document=`# Des of All Trades · v24 matchup guide
+const document=`# Des of All Trades · v26 matchup guide
 
-[Unlimited hands](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=24) · [Six-card trial](https://alexqmcdonnell.github.io/des-game/?game=lineup&limit=6&ui=24) · [Rules](lineup.md) · [Scoring engine](lineup-cards.mjs) · [Generate this report](lineup-matrix.mjs)
+[Unlimited hands](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=26) · [Six-card trial](https://alexqmcdonnell.github.io/des-game/?game=lineup&limit=6&ui=26) · [Rules](lineup.md) · [Scoring engine](lineup-cards.mjs) · [Generate this report](lineup-matrix.mjs)
 
 The deck has **${n} types and ${copies} cards**. The pair tables use one card per spot and cover all ${n*n} ordered pairs.
 
 ## Which bonuses stack?
 
-**Score each spot in any order. Add its own stack or neighbor bonus to its printed stars, then double the subtotal at most once.** Check neighbors using their printed stars only. Each Jockey and Hiker counts its own qualifying neighbors. A Chef stack is one neighbor with one printed star. Two cards can both score from the same neighbor. Count shared edges only and recalculate when a card moves or leaves.
+**Score each spot in any order. Add its own stack or neighbor bonus to its printed stars, then double the subtotal at most once.** Check neighbors using their printed stars only. Each Jockey and Hiker counts its own qualifying neighbors. A Chef stack is one neighbor with two printed stars. Two cards can both score from the same neighbor. Count shared edges only and recalculate when a card moves or leaves.
 
 | Power | How often it counts |
 | --- | --- |
 | Ref · Official Ruling | Each adjacent Jockey, Pickle or Skipper doubles its own subtotal. One Ref may help all three. |
-| Captain · All Aboard | Double the Des directly above or below. If Ref already doubles that Des, Captain adds nothing. Two Refs also give only one double. |
+| Captain · All Aboard | Double ★ for the Des directly above or below. If Ref already doubles that Des, Captain adds nothing. Two Refs also give only one double. |
 | Jockey · Photo Finish | +1 to this Jockey per occupied edge. Two adjacent Jockeys each gain one. |
 | Chef · Pancake Stack | +2 per extra Chef in this spot. Start with one Chef. On a later turn, add one Chef as your play, even with open spots. |
 | Hiker · Summit | +2 to this Hiker per neighbor with zero or one printed star. Check printed stars even when a neighbor has been doubled. |
@@ -273,7 +273,7 @@ The deck has **${n} types and ${copies} cards**. The pair tables use one card pe
 | Ref **${individual[0]}** | Jockey **${individual[1]}** | Chef ×2 **${individual[2]}** |
 | Pickle **${individual[3]}** | Captain **${individual[4]}** | Hiker **${individual[5]}** |
 
-Jockey has three neighbors. Ref and Captain both reach him, so he scores **(${jockey} + 3) × 2 = ${individual[1]}**. The extra Chef adds two. Hiker gains two for one low neighbor above him. Ref also doubles Pickle.
+Jockey has three neighbors. Ref and Captain both reach him, so he scores **(${jockey} + 3) × 2 = ${individual[1]}**. The extra Chef adds two. Hiker gains nothing because both Chef and Captain show two printed stars. Ref also doubles Pickle.
 
 The generator checks all **${orders}** scoring orders for this layout. Every order gives **${individual.join(' + ')} = ${padTotal} stars**.
 
@@ -282,8 +282,8 @@ The generator checks all **${orders}** scoring orders for this layout. Every ord
 | Ref between Jockey and Pickle, with Skipper below Ref | Jockey gets (${jockey} + 1) × 2 = ${(jockey+1)*2}. Pickle and Skipper each double their printed stars. Add Ref’s ${ref}. | ${refHub} |
 | Ref left of Jockey, Captain below him, no other cards | Jockey scores (${jockey} + 2) × 2 = ${(jockey+2)*2}. Add Ref and Captain. | ${overlap} |
 | Captain directly above Captain | They double each other once each. Both score 2 × 2 = 4. | ${captains} |
-| Three Chefs stacked above Captain | The stack scores (1 + 2 + 2) × 2 = 10. Add Captain’s two. | ${pancakes} |
-| Hiker between two single Chefs, with Captain below Hiker | Hiker scores (${hiker} + 2 + 2) × 2 = ${summit}. Both Chefs add one each, Captain two. | ${hikers} |
+| Three Chefs stacked above Captain | The stack scores (${pancake} + 2 + 2) × 2 = ${(pancake+4)*2}. Add Captain’s two. | ${pancakes} |
+| Hiker between Doctor and Costco, with Captain below Hiker | Hiker scores (${hiker} + 2 + 2) × 2 = ${summit}. Doctor and Costco add one each, Captain two. | ${hikers} |
 
 **Play powers only trigger when you play a Des from your hand onto your own team.** A card taken into hand waits for that play. A gift scores normally. A gifted Defender cannot block. Moving Costco with DJ gives no extra draw. If Doctor later recovers Costco and you play him onto your own team, draw two extra cards. Each correct Audit guess lets you take one teammate into hand from that rival if they have a teammate and do not block. No guesses score stars. After the last draw, finish the turn normally. Fill remaining gaps without stacking or play powers. Once all teams are full, each player gets one optional Final swap before scoring. Stacks move intact.
 
@@ -371,8 +371,8 @@ ${table(['Situation','Before','After','Team ★','Why'],cases)}
 
 ## Playtest decisions
 
-1. **Give Jockey a stress test.** Keep the deck and starter piles fixed. Compare the current rules with a limit of one Jockey per team. Record the first player to get Jockey, the number each player kept, final standings and how often the limit strands a card. Compare the +1 rule against the former +2 rule in a separate trial with the same starting hands. The ceiling alone cannot establish a dominant strategy.
-2. **Test whether Audit rewards memory or arithmetic.** Everyone starts with three. Drawing one card and playing one preserves that count. Passing with a full team adds one card. Costco adds two, Disney usually spends one extra, and a successful hand transfer changes two counts. Ask one group to track public actions and another to play casually. Compare correct guesses per rival, blocks and successful thefts. The [v22 playtests](LINEUP-BALANCE.md) required every guess to be right before any theft. Keep those results separate. Run \`node lineup-limit.mjs 768\` to compare the same 768 starting deals with unlimited hands and the six-card trial. A forced discard can narrow the next guess or give Doctor a new target.
+1. **Give Jockey a stress test.** Use the same shuffled deck order and first player in both runs. Compare the current rules with a limit of one Jockey per team. Record the first player to get Jockey, the number each player kept, final standings and how often the limit strands a card. Compare the +1 rule against the former +2 rule in a separate trial with the same starting hands. The ceiling alone cannot establish a dominant strategy.
+2. **Test whether Audit rewards memory or arithmetic.** Shuffle all 72 cards once. Starting with the first player, deal one card at a time clockwise until everyone has three. Drawing one card and playing one preserves that count. Passing with a full team adds one card. Costco adds two, Disney usually spends one extra, and a successful hand transfer changes two counts. Ask one group to track public actions and another to play casually. Compare correct guesses per rival, blocks and successful thefts. The [v22 playtests](LINEUP-BALANCE.md) required every guess to be right before any theft. Keep those results separate. Run \`node lineup-limit.mjs 768\` to compare the same 768 starting deals with unlimited hands and the six-card trial. A forced discard can narrow the next guess or give Doctor a new target.
 3. **Measure the cost of attacking.** Log blocked and unblocked attacks separately, actual team stars lost on both sides, which teammate was replaced and whether stolen cards were ever played. Compare Pickle and Skipper on sparse and crowded teams. Count how often a stolen Des is played later, and how often Doctor recovers Skipper’s target. For Audit, record how many rival teams lost a card. For Rally, distinguish a blocked challenge from an accepted duel and record who won each duel.
 4. **Check gift choices.** Record the score change from each replacement. Track how often a gift helps a neighboring scorer. Count blocked attempts separately.
 5. **Test a comeback from an empty hand.** After a hand theft or a surprise block, check that a player starting empty draws one and can act. Track how often this leaves exactly one legal choice of Des and whether the choice of slot still feels meaningful.
