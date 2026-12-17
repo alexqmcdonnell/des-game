@@ -1,0 +1,180 @@
+import {rooms} from './rooms.mjs'
+const catalog={
+ deal:['Des Club Deal','Monopoly Deal',12,'Complete three clubs. Collect rent, trade teammates and block a takeover.','#13815f'],
+ match:['Des Double Trouble','UNO',8,'Race to empty your hand on two piles. Reverse the play or pass the pressure.','#c23b2b'],
+ flip:['Des Double Dare','Flip 7',6,'Keep flipping or bank the points? A repeat could cost you the whole heat.','#155bb7'],
+ boom:['Party Crash','Exploding Kittens',1,'Bank applause and set up a rival to draw the dreaded carrot cake.','#8e3189'],
+ secret:['Secret Des','Love Letter',7,'Use private clues and public guesses to unmask your rivals.','#9c4117'],
+ draft:['Des After Hours','Sushi Go!',11,'Pick one, pass two. Build combos while keeping an eye on your neighbor.','#006778']
+}
+const $=s=>document.querySelector(s),root=$('#board'),modal=$('#modal')
+const key=new URLSearchParams(location.search).get('game')
+const url=id=>'faces/art'+id+'.webp'
+if(!Object.hasOwn(catalog,key)){
+ root.className='shelf'
+ root.innerHTML=`<div class="intro"><h2>Pick your game</h2><p>Four seats · Three cards each · Play against bots or invite friends</p></div>
+ <div class="games">${Object.entries(catalog).map(([id,[title,ref,art,hook,color]])=>`<a class="cover" href="?game=${id}" style="--accent:${color}"><img src="${url(art)}" alt=""><div><small>Inspired by ${ref}</small><h3>${title}</h3><p>${hook}</p></div><b>Play</b></a>`).join('')}</div>
+ <a class="bonus" href="sevens.html"><strong>Bonus game · Three Sevens</strong> <span>Build three trios, each worth seven.</span> <b>Play</b></a>`
+}else{
+ const mod=await import('./'+key+'.mjs?v=5')
+ launch(mod)
+}
+function launch(M){
+ const {meta}=M
+ document.title=meta.title+' • Des Decisions'
+ $('.issue').textContent=meta.title
+ $('nav').hidden=false
+ root.className='game '+key
+ let g,stream,q,pending,serial=0,timer,state,me=0,speed='Normal',sent=false,refs=[],peek
+ const room=rooms({start,move,drop,receive})
+ const human=i=>!i||room.links.has(i)
+ const who=i=>i===me?'You':['Host','Ruby','Miles','Vera'][i]
+ const alias=s=>String(s??'').replace(/\b(You|Host)\b/g,me?'Host':'You')
+ const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+ const txt=s=>esc(alias(s))
+ function start(){
+  clearTimeout(timer);modal.close()
+  const first=g?(g.starter+1)%4:0
+  g=M.create(Math.random,first);g.starter=first
+  g.lines=['','','','']
+  stream=M.play(g)
+  advance()
+ }
+ function advance(idx){
+  clearTimeout(timer)
+  const n=stream.next(idx)
+  q=n.done?null:n.value
+  serial++
+  plan()
+ }
+ function plan(){
+  if(q&&!human(q.i)){
+   pending=M.bot(g,q)
+   const say=M.speech?.(g,q,pending)
+   g.lines[q.i]=say||q.title
+  }
+  for(const i of [0,...room.links.keys()]){
+   const v={...M.view(g,i),me:i,serial,active:q?.i,question:q?.i===i?q:null,winners:g.winners,
+    log:g.log.slice(0,75),people:[0,...room.links.keys()],lines:g.lines}
+   if(i)room.links.get(i).send(v)
+   else receive(v)
+  }
+  schedule()
+ }
+ function schedule(){
+  clearTimeout(timer)
+  if(q&&!human(q.i)&&speed!=='Step'&&!room.guest)
+   timer=setTimeout(botStep,speed==='Fast'?270:1650)
+ }
+ function botStep(){
+  if(room.waiting||room.guest||!q||human(q.i))return
+  if(!room.code&&(modal.open||$('#lobby').open)){schedule();return}
+  advance(pending)
+ }
+ function drop(i){g.lines[i]='I’ll take over!';plan()}
+ function move(i,idx,token){
+  if(q?.i===i&&serial===token&&Number.isInteger(idx)&&idx>=0&&idx<q.options.length)advance(idx)
+ }
+ function submit(idx){
+  if(sent||!state.question)return
+  sent=true;modal.close()
+  if(room.guest)room.send(idx,state.serial)
+  else move(me,idx,state.serial)
+ }
+ function receive(v){
+  if(modal.open&&modal.dataset.kind==='act')modal.close()
+  me=v.me;state=v;sent=false;render()
+ }
+ function cardHTML(c){
+  const a=+c.art, color=/^#[0-9a-f]{6}$/i.test(c.color)?c.color:'#245284'
+  return `<div class="poker" style="--suit:${color}"><div class="nameplate" style="font-size:${Math.min(12,145/c.name.length)}cqw">${esc(c.name)}</div><img src="${url(a>=0&&a<15?a:1)}" alt=""><b class="pip" style="font-size:${Math.min(20,39/String(c.badge).length)}cqw">${esc(c.badge)}</b><strong>${esc(c.suit)}</strong><span style="font-size:${c.text.length>86?6.2:c.text.length>59?7:8}cqw">${esc(c.text)}</span></div>`
+ }
+ function card(c,cls='',hand=-1){
+  const id=refs.push(c)-1
+  return `<button class="playing ${cls}" aria-label="${esc(c.name+' '+c.badge+' '+c.suit)}" data-ref="${id}" data-hand="${hand}">${cardHTML(c)}</button>`
+ }
+ function stack(a,cls=''){return '<div class="stack '+cls+'">'+a.map(c=>card(c)).join('')+'</div>'}
+ function open(title,html,kind='info'){
+  clearPeek()
+  modal.dataset.kind=kind
+  modal.innerHTML='<button class="close" aria-label="Close">×</button><h2>'+txt(title)+'</h2>'+html
+  if(!modal.open)modal.showModal()
+  modal.scrollTop=0
+ }
+ function inspect(c,k){
+  const actions=state.question?.options.map((o,i)=>o.hand===k&&k>=0?button(o,i):'').join('')
+  open(c.name,`<div class="zoom">${cardHTML(c)}</div><p>${esc(c.text)}</p>${actions||''}`,actions?'act':'info')
+ }
+ function button(o,i){
+  const t=Number.isInteger(o.target)?who(o.target):''
+  return `<button data-action="${i}" class="action">${o.card?'<img src="'+url(+o.card.art)+'" alt="">':''}<span><b>${t&&!alias(o.label).includes(t)?t+' · ':''}${txt(o.label)}</b>${o.desc?'<small>'+txt(o.desc)+'</small>':''}</span></button>`
+ }
+ function player(i){
+  const p=state.players[i],active=state.active===i
+  return `<article class="seat p${i} ${active?'lit':''}"><div class="profile">${i?'<img src="cards/p'+(i-1)+'.webp" alt="">':'<b class="avatar">H</b>'}<div><h3>${who(i)} <small>${state.people.includes(i)?'LIVE':'AI'}</small></h3><div class="detail">${txt(p.detail)}</div></div><strong class="score">${esc(p.score)}</strong></div>
+  ${p.cards?.length?stack(p.cards,'public'):''}
+  <div class="bubble">${state.people.includes(i)?active?'Making a choice…':'At the table':txt(state.lines[i]||'Waiting for my turn.')}</div></article>`
+ }
+ function logLine(e){
+  return `<div class="line">${e.card?card(e.card):''}<div><b>${who(e.i)}</b> ${txt(e.msg)}</div></div>`
+ }
+ function render(){
+  clearPeek()
+  if(!modal.open)refs=[]
+  const v=state,p=v.question,a=v.active,my=v.players[me],won=v.winners?.length
+  const title=won?v.winners.map(who).join(' & ')+(v.winners.length===1&&v.winners[0]!==me?' wins!':' win!'):p?txt(p.title):who(a)+'’s turn'
+  const opts=p?.options||[], handOpts=opts.some(o=>Number.isInteger(o.hand))
+  const next=opts.map((o,i)=>Number.isInteger(o.hand)?'':button(o,i)).join('')
+  root.innerHTML=`
+  <div class="headline"><b>Round ${v.round}</b><strong>${esc(meta.goal)}</strong>
+  ${room.guest?'<span>Room '+room.code+'</span>':'<label class="paces">Pace <select id="speed">'+['Normal','Fast','Step'].map(x=>'<option '+(speed===x?'selected':'')+'>'+x+'</option>').join('')+'</select></label>'}</div>
+  <div class="rivals">${[1,2,3].map(i=>player((i+me)%4)).join('')}</div>
+  <div class="surface"><div class="arena">
+  <div class="section"><h2>${txt(v.caption)}</h2><span>${txt(v.status)}</span></div>
+  ${stack(v.center,'middleCards')}<p class="tableNote">${txt(v.note)}</p>
+  <div class="myrow"><h3>You · ${esc(my.score)}</h3><span>${txt(my.detail)}</span></div>
+  ${stack(my.cards,'public yours')}</div>
+  <aside><div class="section"><h2>Play by play</h2><button id="morelog">Full log</button></div>
+  <div class="feed" aria-live="polite">${v.log.slice(0,4).map(logLine).join('')||'<p>Each move will appear here. Set pace to <b>Step</b> to take it one move at a time.</p>'}</div></aside></div>
+  <div class="cue ${p||won?'yours':''}"><h2>${title}</h2><span>${won?esc(meta.goal):p?txt(p.hint):v.people.includes(a)?'Waiting for '+who(a)+'…':txt(v.lines[a])}</span>
+  ${won&&!room.guest?'<button id="again">Play again</button>':!won&&!room.guest&&speed==='Step'&&!v.people.includes(a)?'<button id="step">Next move</button>':''}</div>
+  ${next?'<div class="options">'+next+'</div>':''}
+  <div class="handarea"><div class="rail"><h2>Your hand</h2><p>${handOpts?'Choose a highlighted card.':'Tap a card to read it.'}</p></div>
+  <div class="stack hand">${v.hand.map((c,k)=>card(c,opts.some(o=>o.hand===k)?'selectable':handOpts?'dim':'',k)).join('')||'<span>No cards in hand</span>'}</div></div>
+  <div class="foot">${esc(meta.title)} · ${room.code?'Room '+room.code:'Solo'} · Inspired by ${esc(meta.inspiration)}</div>`
+  $('#speed')?.addEventListener('change',e=>{speed=e.target.value;render();schedule()})
+  $('#step')?.addEventListener('click',botStep)
+  $('#again')?.addEventListener('click',start)
+  $('#morelog').onclick=historyLog
+ }
+ function historyLog(){open('Play log',state.log.map(logLine).join('')||'No plays yet.')}
+ $('#history').onclick=historyLog
+ $('#friends').onclick=room.open
+ $('#rules').onclick=()=>open(meta.title,'<div class="rules"><b>'+esc(meta.goal)+'</b>'+meta.rules.map(t=>'<p>'+esc(t)+'</p>').join('')+'</div><h3>Card guide</h3>'+stack(meta.guide,'gallery'))
+ $('#reset').onclick=()=>{
+  if(room.guest)return room.open()
+  open('Deal again?','<p>Start a fresh game at this table.</p><button id="deal" class="gold">New game</button>')
+  $('#deal').onclick=start
+ }
+ document.addEventListener('click',e=>{
+  const b=e.target.closest('button')
+  if(!b)return
+  if(b.matches('.close'))modal.close()
+  if(b.dataset.ref!=null)inspect(refs[b.dataset.ref],+b.dataset.hand)
+  if(b.dataset.action!=null)submit(+b.dataset.action)
+ })
+ function clearPeek(){peek?.remove()}
+ document.addEventListener('pointerover',e=>{
+  const el=e.target.closest('[data-ref]')
+  if(!el||e.pointerType==='touch')return
+  clearPeek()
+  peek=document.createElement('div');peek.className='zoom preview'
+  peek.innerHTML=cardHTML(refs[el.dataset.ref])
+  ;(el.closest('dialog')||document.body).append(peek)
+  const rect=el.getBoundingClientRect(),w=peek.offsetWidth
+  peek.style.left=Math.max(6,rect.right+w+12<innerWidth?rect.right+8:rect.left-w-8)+'px'
+  peek.style.top=Math.max(6,Math.min(innerHeight-w*1.4-8,rect.top+rect.height/2-w*.7))+'px'
+ })
+ for(const event of ['pointerout','click','scroll','keydown'])document.addEventListener(event,clearPeek,true)
+ start();room.init()
+}

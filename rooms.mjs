@@ -4,7 +4,8 @@ import {seats,names} from './seven-engine.mjs'
 const leave='<button class="gold" id="leave">Leave and play solo</button>'
 const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 const valid=id=>/^[A-HJ-NP-Z2-9]{6}(?:[A-HJ-NP-Z2-9]{6})?$/.test(id)
-const roomID=id=>'des-decisions-3-'+id
+const mode=new URLSearchParams(location.search).get('game') || 'seven'
+const roomID=id=>'des-decisions-'+mode+'-'+id
 export function rooms({start,receive,move,drop}){
 const links=new Map()
 let peer,host,code='',me=0,waiting=false,deadline
@@ -22,7 +23,7 @@ function exitRoom(reason=''){
  const old=peer
  modal.close();waiting=false;peer=host=null;code='';me=0;links.clear()
  old?.destroy()
- history.replaceState(null,'',location.pathname)
+ history.replaceState(null,'',location.pathname+location.search)
  start()
  if(reason)show('Room closed','<p>'+reason+'</p><button class="gold" id="retry">Multiplayer</button>')
 }
@@ -77,7 +78,7 @@ function connect(id,size=12){
  waiting=true
  code=id||Array.from(crypto.getRandomValues(new Uint8Array(size)),n=>chars[n%chars.length]).join('')
  lobby('Room '+code,'<p>Connecting…</p>')
- const active=peer=code.length===12?new Relay(code,!!id):new Peer(id?undefined:roomID(code),{secure:true})
+ const active=peer=code.length===12?new Relay(mode+code,!!id):new Peer(id?undefined:roomID(code),{secure:true})
  const fail=reason=>{if(peer===active)exitRoom(reason)}
  deadline=setTimeout(()=>fail('Couldn’t reach the room. Check the code or try another network.'),25000)
  active.on('error',e=>{

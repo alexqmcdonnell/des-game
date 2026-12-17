@@ -145,8 +145,8 @@ function render(){
  ${current?entry(current):'<p>Follow each move here. Choose Step to advance the bots yourself.</p>'}</div>
  </aside></div>
  <div class="cue ${p||win?'yours':''}" aria-live="polite"><h2>${title}</h2><span>${hint}</span>
- ${canEnd>=0?`<button id="finish" data-opt="${canEnd}">${ready.length?'Bank a seven':'End turn'} →</button>`:''}
- ${!room.guest&&bot&&pace==='Step'?'<button id="step">Next move →</button>':''}
+ ${canEnd>=0?`<button id="finish" data-opt="${canEnd}">${ready.length?'Bank a seven':'End turn'}</button>`:''}
+ ${!room.guest&&bot&&pace==='Step'?'<button id="step">Next move</button>':''}
  ${win&&!room.guest?'<button id="again">Deal again</button>':''}</div>
  <div class="handarea"><div class="rail"><h2>Your hand</h2><span>${v.hand.length} cards</span><p>${mine?'Tap a card to read and play it.':'Tap any card to read it.'}</p></div>
  <div class="hand">${v.hand.map(c=>face(c,option(c)>=0?'legal':'')).join('')||'No cards in hand'}</div></div>

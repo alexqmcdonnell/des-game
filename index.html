@@ -1,14 +1,11 @@
-<!doctype html>
-<html lang="en"><head>
+<!doctype html><html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Des Decisions • Three Sevens</title>
-<link rel="stylesheet" href="table.css"><link rel="stylesheet" href="rooms.css">
-<link rel="icon" href="faces/4.webp">
-</head>
-<body>
-<header><div class="bar"><h1>Des <em>Decisions</em></h1><span class="issue">Three Sevens</span>
-<nav><button id="rules">How to play</button><button id="log">Play log</button><button id="friends">Multiplayer</button><button id="reset">New game</button></nav></div></header>
-<main id="board"></main>
-<dialog id="modal"></dialog><dialog id="lobby"></dialog>
-<script src="paho-mqtt-min.js"></script><script src="peerjs.min.js"></script><script type="module" src="table.mjs"></script>
+<title>Des Decisions • Game Night</title>
+<link rel="icon" href="faces/1.webp">
+<link rel="stylesheet" href="table.css?v=5"><link rel="stylesheet" href="arcade.css?v=5"><link rel="stylesheet" href="rooms.css">
+</head><body>
+<header><div class="bar"><a href="./"><h1>Des <em>Decisions</em></h1></a><span class="issue">Game Night</span>
+<nav hidden><a class="nav" href="./">Games</a><button id="rules">Rules</button><button id="history">Log</button><button id="friends">Multiplayer</button><button id="reset">New game</button></nav></div></header>
+<main id="board"></main><dialog id="modal"></dialog><dialog id="lobby"></dialog>
+<script src="paho-mqtt-min.js"></script><script src="peerjs.min.js"></script><script type="module" src="arcade.mjs?v=5"></script>
 </body></html>

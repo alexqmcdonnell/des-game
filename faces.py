@@ -145,6 +145,7 @@ def render(card):
         art=food(i==13)
     else:
         art=trick(name,i)
+    if i < 15: art.save(f"faces/art{i}.webp",quality=92)
     face.paste(art,(24,131))
     if i<13 or value:
         w=146 if i==4 else 205
