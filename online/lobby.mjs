@@ -62,6 +62,7 @@ export function connect({endpoint,onState}){
    if(note)note.textContent=msg
   }
   // A non-modal banner leaves the board readable during an interruption.
+  if(msg&&recover)document.querySelector('dialog.rallyChoice[open]')?.close()
   message.textContent=msg
   retry.hidden=!recover
   banner.hidden=!msg||!data||data.status==='lobby'||menu.open
@@ -79,7 +80,7 @@ export function connect({endpoint,onState}){
   const last=get(lastKey)
   const resume=valid(last)&&get(seatKey(last))&&last!==code
   shell(`<h2 id="roomHeading">Play with friends</h2>
-   <p>Build a team of six Deses. Highest score wins.</p>
+   <p class="roomIntro">Host a game and share the link, or join with a friend’s code.</p>
    <form id="roomForm">
     <div class="roomTabs" role="group" aria-label="How to play">
      <button id="roomCreateTab" type="button">Host a table</button>
@@ -95,7 +96,7 @@ export function connect({endpoint,onState}){
     <button class="roomPrimary" id="roomSubmit"></button>
    </form>
    ${resume?'<button class="roomMinor" id="roomResume">Return to '+format(last)+'</button>':''}
-   <a class="roomFoot" href="./">Play against bots</a>`)
+   <a class="roomFoot" href="./">Back to solo play</a>`)
   const name=$('#roomName'),input=$('#roomCode'),submit=$('#roomSubmit')
   const create=$('#roomCreateTab'),join=$('#roomJoinTab')
   name.value=get(savedName)||''
@@ -153,7 +154,7 @@ export function connect({endpoint,onState}){
   const content=`<h2 id="roomHeading">${lobby?'Your table':finished?'Play again?':'Table details'}</h2>
    ${lobby?`<p>Share the link or code so friends can join on their own devices.</p>
     <div class="roomInviteBar">
-     <div id="roomInvite" aria-label="Table code">${format(code)}</div>
+     <span class="roomCodeLabel">Table code</span><div id="roomInvite" aria-label="Table code">${format(code)}</div>
      <div class="roomTools">
       <button id="roomCopy">${linkIcon}<span>Copy link</span></button>
       ${canShare?'<button id="roomShare">'+shareIcon+'Share</button>':''}
@@ -161,7 +162,7 @@ export function connect({endpoint,onState}){
      <input id="roomManual" aria-label="Invite link" readonly hidden>
     </div>`:`<p>Table ${format(code)} · Game ${data.game}</p>`}
    <h3>Players <span>${names.length} / 6</span></h3>
-   <ol id="roomSeats"></ol>
+   <ol id="roomSeats" aria-live="polite" aria-label="Players at this table"></ol>
    <div id="roomNote" role="status"></div>
    ${lobby?host?`<button class="roomPrimary" id="roomStart" data-command ${names.length<2?'disabled':''}>${names.length===1?'Waiting for a player':'Deal the cards'}</button>`:
     '<p class="roomWait">Waiting for the host to deal.</p>':

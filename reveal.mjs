@@ -99,7 +99,7 @@ function landCards(veil,destinations,starts,speed){
    // The updated board is already in place. Uncover the destination just
    // as the moving face arrives, then settle it without changing its layout.
    if(!hidden)face.animate([{opacity:0},{opacity:1}],{delay:duration*.78,duration:duration*.22,fill:'backwards'})
-   face.animate([{filter:'brightness(1.35)'},{filter:'brightness(1)'}],
+   face.animate([{filter:'brightness(1.14)'},{filter:'brightness(1)'}],
     {delay:duration,duration:230*speed,easing:'ease-out'})
   }else frames.push({transform:'translateY(28px) scale(.6)',opacity:0})
   return card.animate(frames,{duration,easing:'cubic-bezier(.38,0,.22,1)',fill:'forwards'})
@@ -112,8 +112,9 @@ export function reveal({content,title,result,source,departure,land,kind='',pause
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
  const lineup=!!document.querySelector('#board.lineup')
  const veil=document.createElement('div')
- veil.className='spotlight '+kind+(lineup?' teamReveal':'')
- veil.innerHTML='<button class="spot" aria-label="Continue"><b>'+title+'</b><div class="focusCards">'+content+'</div><strong>'+result+'</strong><small>'+(pause?'Tap to continue':'Tap to skip')+'</small></button>'
+ veil.className='spotlight '+kind+(pause?' paused':'')+(lineup?' teamReveal':'')
+ const prompt=pause?'Continue':matchMedia('(pointer: coarse)').matches?'Tap to skip':'Click to skip'
+ veil.innerHTML='<button class="spot" aria-label="Continue"><b>'+title+'</b><div class="focusCards">'+content+'</div><strong>'+result+'</strong><small>'+prompt+'</small></button>'
  document.body.append(veil)
  const block=veil.querySelector('.focusCards')
  const button=veil.querySelector('button')
@@ -152,9 +153,19 @@ export function reveal({content,title,result,source,departure,land,kind='',pause
     const from=cardBounds(origin),to=card.getBoundingClientRect()
     originEdge(veil,from,speed)
     const start=from?.height?fit(to,from):'scale(.6)'
-    return card.animate([{transform:start,opacity:from?.height?1:0},
-     {transform:'scale(1.025) rotate('+(k?1:-1)+'deg)',offset:.79,opacity:1},
-     {transform:'none',opacity:1}],{duration:320*speed,easing:'cubic-bezier(.32,.45,.24,1)'})
+    // Tilt away from the source, then square up for reading. Only the
+    // public face moves. Labels and the table stay level throughout.
+    const turn=from?.left>to.left?1:-1
+    const frames=[{transform:start,opacity:from?.height?1:0}]
+    if(from?.width&&faces.length===1){
+     const lerp=(a,b)=>a+(b-a)*.56
+     const arc={left:lerp(from.left,to.left),top:lerp(from.top,to.top)-14,
+      width:lerp(from.width,to.width),height:lerp(from.height,to.height)}
+     frames.push({transform:fit(to,arc)+' rotate('+turn*3+'deg)',offset:.44})
+    }
+    frames.push({transform:'scale(1.017) rotate('+turn*.65+'deg)',offset:.8,opacity:1},
+     {transform:'none',opacity:1})
+    return card.animate(frames,{duration:320*speed,easing:'cubic-bezier(.32,.45,.24,1)'})
    })
    entrance={cancel:()=>flights.forEach(a=>a.cancel())}
   }else{

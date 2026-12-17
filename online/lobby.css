@@ -1,5 +1,5 @@
 /* Match the Premiere cover and the cream rules sheet at the solo table. */
-body.atLobby:has(#board.lineup){background:radial-gradient(ellipse at 54% 17%,#15375a,#07182f 74%);color:#102139}
+body.atLobby:has(#board.lineup){background:radial-gradient(ellipse at 38% 32%,#21486a,#0a1a2f 75%);color:#0a1a2f}
 body.atLobby>header{display:none}
 body.atLobby main#board{
  width:100%;max-width:none;min-height:100dvh;display:grid;place-items:center;
@@ -7,23 +7,24 @@ body.atLobby main#board{
 }
 .roomSpread{
  width:min(868px,100%);display:grid;grid-template-columns:minmax(0,45fr) minmax(0,55fr);
- border-radius:23px;overflow:hidden;background:#fcf9f1;box-shadow:0 20px 80px #030a1b65
+ border-radius:23px;overflow:hidden;background:#fffaf1;box-shadow:0 30px 100px #0006,0 4px 0 #d4ccbc
 }
 .roomCover{
- position:relative;isolation:isolate;display:grid;align-items:end;min-height:520px;
- background:#05152b;color:#fffaf0
+ position:relative;isolation:isolate;display:grid;align-items:end;min-height:clamp(470px,60vw,570px);
+ background:#061831;color:#fffaf1
 }
+.roomCover::before{content:"";position:absolute;inset:10px;pointer-events:none;border:1px solid #fffaf155;border-radius:16px}
 .roomCover img{
  position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center top;z-index:-1
 }
 .roomCover div{
- background:linear-gradient(transparent,#05152bef 52%,#05152b);padding:28% 5% 8%;text-align:center
+ background:linear-gradient(transparent,#061831ef 52%,#061831);padding:16% 5% 8%;text-align:center
 }
 .roomCover strong{font:400 clamp(1.56rem,3.5vw,2rem)/1.14 Bungee,sans-serif;letter-spacing:-.03em}
-.roomCover em{font:inherit;color:#ffbc99}
+.roomCover em{font:inherit;color:#ffb388}
 .roomCover span{display:block;margin-top:6px;color:#f9decf;font:700 1rem/1.4 Bitter,Georgia,serif}
 .roomPanel,dialog#roomMenu{
- font:400 1rem/1.46 Bitter,Georgia,serif;color:#102139;background:#fcf9f1;text-align:left;
+ font:400 1rem/1.46 Bitter,Georgia,serif;color:#0a1a2f;background:#fffaf1;text-align:left;
  align-self:center;padding:clamp(24px,3.1vw,40px)
 }
 .roomPanel h2#roomHeading{
@@ -31,16 +32,20 @@ body.atLobby main#board{
  letter-spacing:-.045em;margin:0
 }
 .roomPanel p{margin:8px 0 20px;color:#364b63;font:400 1rem/1.44 Bitter,Georgia,serif}
+.roomPanel .roomIntro{text-wrap:pretty}
+.roomPanel :is(button,input){transition:background-color .16s,box-shadow .16s,translate .16s}
+.roomPanel input:focus-visible{outline:2px solid #21606b;outline-offset:0;box-shadow:0 0 0 5px #d9efe9}
+.roomCodeLabel{display:block;color:#72e0cf;font:700 .79rem/1.25 system-ui,sans-serif;letter-spacing:.11em;text-transform:uppercase;margin-bottom:6px}
 .roomPanel p.roomWait,.roomPanel .roomWarn{
  padding:12px 14px;border-radius:9px;font:500 .9375rem/1.4 system-ui,sans-serif;
  color:#23446b;background:#e6eef5;margin:14px 0 0
 }
 .roomPanel .roomWarn{background:#ffecdd;color:#862b1d}
 .roomPanel button,.roomPanel input,#roomBanner button{
- color:#102139;border:1px solid #b9c8d5;font:600 1rem/1.2 system-ui,sans-serif;min-height:44px;
+ color:#0a1a2f;border:1px solid #b9c8d5;font:600 1rem/1.2 system-ui,sans-serif;min-height:44px;
  border-radius:10px;padding:10px 14px;background:#fff;box-shadow:none
 }
-.roomPanel button:hover:not(:disabled){color:#102139;background:#e8f1f9}
+.roomPanel button:hover:not(:disabled){color:#0a1a2f;background:#e8f1f9}
 .roomPanel button:disabled{cursor:default}
 .roomPanel :is(button,a,input):focus-visible{outline:3px solid #3977b2;outline-offset:2px}
 .roomPanel label{font:700 1rem/1.3 Bitter,Georgia,serif;display:block;margin:17px 0 7px}
@@ -49,20 +54,20 @@ body.atLobby main#board{
 .roomPanel input:disabled,.roomPanel .roomTabs button:disabled{opacity:.8}
 .roomTabs{
  padding:4px;display:grid;gap:4px;grid-template-columns:repeat(2,minmax(0,1fr));
- background:#e4e9ee;border-radius:13px;margin-bottom:20px
+ background:#ededeb;border-radius:13px;margin-bottom:20px
 }
 .roomTabs button{border:0;padding:8px 4px;font-size:.9375rem;color:#425570;background:transparent}
 .roomTabs button[aria-pressed=true],.roomTabs button[aria-pressed=true]:hover:not(:disabled){
- color:white;background:#102139;box-shadow:0 2px 4px #10213924
+ color:#72e0cf;background:#0a1a2f;box-shadow:0 2px 4px #0a1a2f24
 }
 body:has(#board.lineup) .roomPanel .roomPrimary{
- margin-top:21px;min-height:51px;width:100%;font:400 1.08rem/1.2 Bungee,sans-serif;
- color:#102139;background:#ffbc99;box-shadow:0 4px #b84d37;border:0;border-radius:11px
+ margin-top:21px;min-height:51px;width:100%;font:750 1.035rem/1.2 system-ui,sans-serif;
+ color:#0a1a2f;background:#ffb388;box-shadow:inset 0 1px #ffdcc9,0 4px #b35436;border:0;border-radius:11px
 }
 body:has(#board.lineup) .roomPanel .roomPrimary:hover:not(:disabled){background:#ffceaf}
 body:has(#board.lineup) .roomPanel .roomPrimary:active:not(:disabled){translate:0 2px;box-shadow:0 2px #b84d37}
 body:has(#board.lineup) .roomPanel .roomPrimary:disabled{
- background:#e4e9ee;color:#425570;box-shadow:none;font:650 1rem/1.3 system-ui,sans-serif
+ background:#d9efe9;color:#145561;box-shadow:none;opacity:1;font:650 1rem/1.3 system-ui,sans-serif
 }
 .roomPanel .roomMinor{margin-top:16px;width:100%}
 .roomPanel .roomFoot,.roomPanel button.roomFoot{
@@ -70,7 +75,7 @@ body:has(#board.lineup) .roomPanel .roomPrimary:disabled{
  color:#235682;text-decoration:none;background:none;border:0;font:650 .9375rem/1.4 system-ui,sans-serif
 }
 .roomPanel .roomFoot:hover,.roomPanel button.roomFoot:hover:not(:disabled){background:none;text-decoration:underline}
-.roomInviteBar{padding:16px;background:#102139;border-radius:14px;color:#fcf9f1;text-align:center}
+.roomInviteBar{padding:16px;background:#0a1a2f;border-radius:14px;color:#fffaf1;text-align:center}
 #roomInvite{
  font:700 clamp(1.37rem,4vw,1.75rem)/1.15 ui-monospace,monospace;letter-spacing:.1em;
  white-space:nowrap;user-select:all
@@ -80,6 +85,16 @@ body:has(#board.lineup) .roomPanel .roomPrimary:disabled{
 .roomTools svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .roomTools .roomFoot{margin:0}
 #roomManual{margin-top:12px}
+#roomStart:disabled:before,.roomWait:before{
+ content:"";display:inline-block;width:8px;height:8px;background:#1e7969;border-radius:50%;
+ vertical-align:middle;margin-right:9px
+}
+@media(prefers-reduced-motion:no-preference){
+ .roomSpread:has(#roomForm),.roomPanel #roomCodeField:not([hidden]){animation:roomOpen .3s cubic-bezier(.2,.8,.3,1) both}
+ #roomStart:disabled:before,.roomWait:before{animation:roomWaiting 2s ease-in-out infinite}
+ @keyframes roomOpen{from{opacity:0;transform:translateY(9px)}}
+ @keyframes roomWaiting{50%{box-shadow:0 0 0 4px #1e796922}}
+}
 .roomPanel h3{display:flex;justify-content:space-between;margin:20px 0 6px;font:700 1rem/1.4 Bitter,Georgia,serif}
 .roomPanel h3 span{color:#48617c;font:600 .9375rem/1.45 system-ui,sans-serif}
 #roomSeats{list-style:none;padding:0;margin:0}
@@ -89,7 +104,7 @@ body:has(#board.lineup) .roomPanel .roomPrimary:disabled{
 }
 #roomSeats li>span{
  display:grid;place-items:center;min-width:27px;height:27px;
- color:#fffaf0;background:#274769;border-radius:50%;font:400 .875rem/1 Bungee,sans-serif
+ color:#72e0cf;background:#0a1a2f;border-radius:50%;font:400 .875rem/1 Bungee,sans-serif
 }
 #roomSeats li b{overflow-wrap:anywhere;min-width:0}
 #roomSeats li small{margin-left:auto;white-space:nowrap;font-size:.875rem;color:#425570}
@@ -105,15 +120,16 @@ dialog#roomMenu::backdrop{background:#061931c7;backdrop-filter:blur(6px)}
  position:fixed;bottom:max(14px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
  z-index:90;width:max-content;max-width:94vw;display:flex;align-items:center;gap:10px;
  font:600 .9375rem/1.35 system-ui,sans-serif;padding:10px 14px;
- border-radius:12px;background:#102139;color:#fff;box-shadow:0 4px 15px #1021394f
+ border-radius:12px;background:#0a1a2f;color:#fff;box-shadow:0 4px 15px #0a1a2f4f
 }
 #roomBanner button{font-size:.9375rem;min-height:40px}
 @media(max-width:710px){
  .roomSpread{grid-template-columns:minmax(0,1fr);max-width:450px;border-radius:17px}
- .roomCover{min-height:0;height:clamp(102px,20dvh,174px);background:linear-gradient(105deg,#0c2440,#06142c)}
- .roomCover img{width:46%;height:100%;object-position:0 50%}
- .roomCover div{margin-left:42%;align-self:center;text-align:left;padding:0 16px 0 0;background:none}
- .roomCover strong{font-size:clamp(1.3rem,6.5vw,1.88rem)}
+ .roomCover::before{inset:6px;border-radius:11px}
+ .roomCover{min-height:0;height:clamp(102px,20dvh,174px);background:#061831}
+ .roomCover img{width:auto;height:100%;object-position:0 50%;mask-image:linear-gradient(to right,#000 83%,transparent 99%)}
+ .roomCover div{margin-left:calc(clamp(102px,20dvh,174px)*.72 + 20px);align-self:center;text-align:left;padding:0 16px 0 0;background:none}
+ .roomCover strong{font-size:clamp(1.18rem,6.45vw,1.88rem)}
  .roomCover span{font-size:.9375rem}
  .roomPanel,dialog#roomMenu{padding:22px 20px}
  .roomPanel h2#roomHeading{font-size:1.7rem}
@@ -157,6 +173,7 @@ html[data-online] :is(.rvBar h2,.cue h2,.feed,.rallyChoice,.transferHint,.turnTa
 }
 @media(max-height:640px) and (max-width:710px){
  .roomCover{height:93px}
+ .roomCover div{margin-left:88px}
  .roomTabs{margin:8px 0 12px}
  .roomPanel p{margin:6px 0 12px;font-size:.9375rem}
  .roomPanel label{margin:10px 0 6px}

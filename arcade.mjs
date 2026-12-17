@@ -1,3 +1,4 @@
+import {takeout,showPoint,guardPulse} from './impact.mjs?v=34'
 import {showReplay} from './match-replay.mjs?v=32.2'
 import {spectator} from './spectator.mjs?v=33'
 import {recap} from './recap.mjs?v=32'
@@ -5,22 +6,22 @@ import {openRival} from './rival.mjs?v=32.2'
 import {setupNavigation} from './navigation.mjs?v=32'
 import {newGame,resumeGame,clearGame} from './checkpoint.mjs?v=32.2'
 import {icon} from './icons.mjs?v=32'
-import {browseCards} from './fan.mjs?v=32'
-import {showCount} from './count-show.mjs?v=32.2'
+import {browseCards} from './fan.mjs?v=34'
+import {showCount} from './count-show.mjs?v=34'
 import {scoringExample} from './learn.mjs?v=32'
-import {specialDecision} from './decisions.mjs?v=32.2'
+import {specialDecision} from './decisions.mjs?v=34'
 import {feedLine} from './feed.mjs?v=32'
 import {installReading} from './longpress.mjs?v=32'
-import {finalTable} from './final.mjs?v=32.2'
-import {drawGroups,renderFans,animateTable,dealOpening,fanHand,slideSwap,handPositions} from './table-motion.mjs?v=32.4'
-import {installDrag} from './drag.mjs?v=32'
+import {finalTable} from './final.mjs?v=34'
+import {drawGroups,renderFans,animateTable,dealOpening,fanHand,slideSwap,handPositions} from './table-motion.mjs?v=34'
+import {installDrag} from './drag.mjs?v=34'
 import {dreamFace,dreamArt,ruleHTML} from './dream-face.mjs?v=32'
 import {audioControls} from './sound.mjs?v=32'
 import {updateTurn} from './turn.mjs?v=32'
 import {guide} from './guide.mjs?v=32.2'
-import {intro} from './intro.mjs?v=33'
-import {reveal} from './reveal.mjs?v=32'
-import * as game from './lineup.mjs?v=33'
+import {intro} from './intro.mjs?v=34'
+import {reveal} from './reveal.mjs?v=34'
+import * as game from './lineup.mjs?v=34'
 const $=s=>document.querySelector(s),root=$('#board'),modal=$('#modal')
 const key='lineup'
 // Keep seat keys on one origin even if the invite starts on GitHub Pages.
@@ -86,6 +87,12 @@ function launch(M){
    return
   }
   sent=true
+  if(p.type==='rps'){
+   const choice=$('.rallyThrows [data-action="'+idx+'"]')
+   choice?.setAttribute('aria-pressed','true')
+   const status=$('.rallyPoints small')
+   if(status)status.textContent='Sending throw…'
+  }
   root.setAttribute('aria-busy','true')
   room.move(selection?[selection.index,idx]:idx)
  }
@@ -187,7 +194,7 @@ function launch(M){
   clearTimeout(timer)
   if(showingIntro||cancelReveal||!q||human(q.i)||speed==='Step')return
   // Let people read strategic decisions. Advance bookkeeping promptly.
-  const delay=q.type==='rps'?780:q.type==='guess'?800:
+  const delay=q.type==='rps'?420:q.type==='guess'?800:
     q.type==='recover'||q.type==='inspect'?800:
     q.type==='rival'&&q.c===9?420:!g.lines[q.i]?480:
     q.type==='place'?1900:q.type==='play'?2850:3100
@@ -274,7 +281,27 @@ function launch(M){
   if(modal.open&&modal.dataset.kind==='act')modal.close()
   // Animate only cards announced in the public log, never a private peek or pick.
   const events=v.log.filter(e=>!e.quote).slice(0,v.newEvents||0).reverse()
-  sound?.action(events)
+  const motion=!document.hidden&&!matchMedia('(prefers-reduced-motion: reduce)').matches
+  const point=events.find(e=>e.point)
+  const impact=events.find(e=>e.msg.startsWith('removed '))
+  function finish(){
+   if(ticket!==epoch)return
+   cancelReveal=null
+   if(queued){
+    const next=queued
+    queued=null
+    roomState(next)
+   }else{announce();schedule()}
+  }
+  if(point&&state&&!modal.open&&!showingIntro&&!document.hidden&&
+    (point.i===me||point.point.opponent===me)&&!events.some(e=>e.card)){
+   clearPeek()
+   cancelReveal=showPoint(point,who,sound,motion,v.pace,()=>{
+    if(ticket===epoch){apply(true);finish()}
+   })
+   return
+  }
+  if(!impact||!motion)sound?.action(events)
   {
    const move=events.find(e=>e.swap||e.msg.startsWith('rearranged '))
    if(move&&move.i!==me){
@@ -311,6 +338,16 @@ function launch(M){
   const seat=i===me?'.myrow':'.p'+i+(backs?.offsetWidth?' .hiddenCards':' .profile')
   const spot=(player,slot)=>$((player?'.p'+player:'.pitch')+' [data-slot="'+slot+'"]')
   const targetCard=event.target!=null&&event.gift==null&&spot(event.target,event.slot)?.querySelector('.playing')
+  if(event===impact&&targetCard&&motion){
+   const shot=state.log.find(e=>e.i===i&&e.placed===10)
+   const actor=shot&&spot(i,shot.slot)?.querySelector('.playing:has(.art10)')
+   if(actor){
+    cancelReveal=takeout({actor,target:targetCard,discard:$('.middleCards .playing,.middleCards .emptyPile'),
+     name:c.name,sound,pace:v.pace,land:()=>apply(true),finish})
+    return
+   }
+   sound?.action(events)
+  }
   const selected=i===me&&event.hand!=null&&$('.hand [data-hand="'+event.hand+'"]')
   const departure=(event.gift!=null||event.old!=null)?spot(event.target??i,event.slot)?.querySelector('.playing'):null
   const donor=msg.startsWith('asked for ')&&events.find(e=>e.delta===-1)
@@ -383,6 +420,7 @@ function launch(M){
      }
      if(event.slot!=null&&(event.recovered||msg.startsWith('played ')||event.blocked!=null||event.gift!=null)){
       const incoming=spot(event.gift!=null?hit:i,event.slot)
+      if(event.blocked!=null&&motion)guardPulse(incoming)
       return event.old!=null||event.removed!=null?[$('.middleCards'),incoming]:incoming
      }
      if(discarded||msg.startsWith('removed '))return $('.middleCards')
@@ -393,15 +431,7 @@ function launch(M){
     const row=i===me?'.yours':'.p'+i+' .public'
     return findCard('.middleCards',c)||(!discarded&&findCard(row,c))||findCard('.feed',c)||$(seat)
    },
-   finish(){
-    if(ticket!==epoch)return
-    cancelReveal=null
-    if(queued){
-     const next=queued
-     queued=null
-     roomState(next)
-    }else{announce();schedule()}
-   }
+   finish
   })
  }
  function cardHTML(c){return dreamFace(c)}
@@ -758,7 +788,8 @@ function launch(M){
   if(!modal.open)refs=[]
   const v=state,p=v.question,a=v.active,my=v.players[me],won=v.winners?.length
   const finale=v.phase==='finalSwap'
-  const watch=!p&&!won&&q?spectator({online,type:q.type,i:q.i,j:q.j,c:q.c,wins:q.wins,target:q.target,turn:v.turn,
+  const locked=!p&&q?.type==='rps'&&q.j===me
+  const watch=locked?'<div class="throwLocked"><b>Throw locked in</b><span>Waiting for '+esc(who(q.i))+'…</span></div>':!p&&!won&&q?spectator({online,type:q.type,i:q.i,j:q.j,c:q.c,wins:q.wins,target:q.target,turn:v.turn,
    players,lastEvent:v.log.find(e=>!e.quote),lastThrow:v.log.find(e=>!e.quote&&e.msg.startsWith('threw '))},who):''
   const recent=!online&&p&&(p.type==='play'&&!p.extra||p.type==='finalSwap')?
    recap(g.log.slice(0,g.log.length-session.lastStart),who,M.getCard,
@@ -861,6 +892,11 @@ function launch(M){
   }
   {
    updateTurn(state)
+   const duel=root.querySelector('dialog.rallyChoice')
+   if(duel){
+    duel.showModal()
+    if(online)duel.addEventListener('close',()=>{if(duel.isConnected)$('#board .openRally')?.focus({preventScroll:true})})
+   }
    focusChoice(v,focusId)
    // Make a reserve card identifiable without covering the illustration.
    if(p?.type==='finalSwap'||(!v.closing&&['play','place'].includes(p?.type))){
@@ -1002,7 +1038,7 @@ function launch(M){
   speed='Normal'
   $('#reset').textContent='Table'
   const endpoint=location.origin+'/api/table'
-  import('./online/lobby.mjs?v=33').then(({connect})=>{
+  import('./online/lobby.mjs?v=34').then(({connect})=>{
    room=connect({endpoint,onState:roomState})
   }).catch(()=>{root.textContent='Could not load the table. Refresh to try again.'})
  }else start()

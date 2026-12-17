@@ -221,7 +221,7 @@ function turnUp(card,delay,duration,back){
  ],{delay,duration,easing:'ease-out'})
  const glint=card.animate([
   {boxShadow:'0 0 0 0 transparent'},
-  {boxShadow:'0 0 0 2px #67aeec,0 4px 13px #17446e42',offset:.25},
+  {boxShadow:'0 0 0 2px #72e0cf,0 5px 13px #0a1a2f45',offset:.25},
   {boxShadow:getComputedStyle(card).boxShadow}
  ],{delay:delay+duration*.52,duration:duration*2.7,easing:'ease-out'})
  finishOnInput(card,flip||edges,()=>{
@@ -265,8 +265,9 @@ function deal(root,deck,origin,target,delay,duration,transfer=false){
  root.append(back)
  const flight=back.animate([
   {transform:'none',opacity:1},
-  {transform:'translate('+dx*.54+'px,'+(dy*.54-lift)+'px) rotate('+turn*8+'deg) scale('+(1+scale)*.55+')',opacity:1,offset:.5},
-  {transform:'translate('+dx*.94+'px,'+(dy*.94-lift*.25)+'px) rotate('+turn*2+'deg) scale('+scale+')',opacity:.98,offset:.83},
+  {transform:'translate('+dx*.08+'px,'+(dy*.08-lift*.45)+'px) rotate('+turn*4+'deg) scale(1.045)',opacity:1,offset:.14},
+  {transform:'translate('+dx*.54+'px,'+(dy*.54-lift)+'px) rotate('+turn*7+'deg) scale('+(1+scale)*.55+')',opacity:1,offset:.52},
+  {transform:'translate('+dx*.94+'px,'+(dy*.94-lift*.25)+'px) rotate('+turn*2+'deg) scale('+scale+')',opacity:.98,offset:.8},
   {transform:'translate('+dx+'px,'+dy+'px) scale('+scale+')'+(personal?' perspective(580px) rotateY(80deg)':''),opacity:0}
  ],{delay,duration,easing:'cubic-bezier(.26,.42,.42,1)'})
  flight.onfinish=flight.oncancel=()=>back.remove()
@@ -426,8 +427,13 @@ export function renderFans(root,v,old,events,who){
     const frames=drawn?[shift(before),shift(count-drawn),shift(count)]:[shift(before),shift(count)]
     back.animate(frames,{duration:(drawn?landing+435:235)*(fast?.32:1),easing:'ease-in-out'})
    }
-   if(closing)back.animate([{}, {transform:'scale(.88)',opacity:.8}],
-    {delay:hold,duration:fold,fill:'forwards',easing:'ease-in-out'})
+   // Let the outside cards tuck in first. Keep the end of the fold fixed
+   // so the visual cue and its accessible count disappear together.
+   if(closing){
+    const lag=(1-Math.abs(arc))*.2*fold
+    back.animate([{}, {transform:'scale(.88)',opacity:.8}],
+     {delay:hold+lag,duration:fold-lag,fill:'forwards',easing:'cubic-bezier(.45,0,.2,1)'})
+   }
   }
   // Every render replaces the seat. Expiry only ever touches its own fan.
   if(closing)setTimeout(()=>{

@@ -1,0 +1,119 @@
+/* Final count. Each segment corresponds to a spot in reading order. */
+dialog.scoreShow{
+ --gold:#ffb388;--blue:#72e0cf;--navy:#0a1a2f;--peach:#ffb388;
+ border:1px solid #b7d7e333;border-radius:24px;
+ background:radial-gradient(ellipse at 50% 40%,#203c53,transparent 64%),var(--navy);
+ box-shadow:0 24px 78px #02091599;color:#fffaf1;text-align:center;
+}
+.scoreShow::backdrop{background:#040e1edb;backdrop-filter:blur(12px)}
+.scoreShow .countTools{border-color:#dceaf322}
+.scoreShow .countTools b{color:#fffaf1}
+.scoreShow .countTools button,.scoreShow .countTeams button{
+ border:1px solid #c4e7f329;background:#ffffff08;color:#d3e1ed;border-radius:11px;
+}
+.scoreShow .countTools .countPause{color:var(--navy);background:#fffaf1}
+.scoreShow.countPaused .countTools .countPause{background:var(--blue)}
+.scoreShow .countTitle{min-width:0}
+.scoreShow .countTitle small{font:700 12px/1.25 Bitter,Georgia,serif;letter-spacing:.01em}
+.scoreShow .countHead h2{
+ font-weight:750;letter-spacing:-.025em;color:inherit;
+ text-overflow:ellipsis;overflow:hidden;white-space:nowrap;
+}
+.scoreShow button.countTile{color:#fffaf1;text-align:center}
+.scoreShow .countTile:not(.countActive,.countLink,.counted){opacity:.64}
+.scoreShow .countTile.countActive{box-shadow:0 0 0 3px #fffaf1,0 10px 24px #020b1eaa}
+.scoreShow .countTile.countX,.scoreShow .countTile.countBooster{
+ box-shadow:0 0 0 3px var(--gold),0 0 18px #ffb38842;
+}
+.scoreShow .countTile b{font-size:16cqw}
+.scoreShow .countTile[data-plus]::before{inset:auto auto 22% 5%}
+.scoreShow .countTile.counted:not(.countLink) b{background:#0a1a2ff0;color:var(--blue)}
+.scoreShow.teamTallied .countTile.counted b{background:var(--gold);color:var(--navy)}
+.scoreShow .countTile::after{background:linear-gradient(#03122645,transparent 35%,#06152420 61%,#020c1bfa)}
+.scoreShow .countFly{box-shadow:0 3px 16px #0109165c;font-size:21px}
+.scoreShow[data-stage=add] .countFly{background:var(--blue)}
+.countTrack{
+ display:flex;gap:5px;height:3px;
+ margin:15px auto 0;width:calc(3 * var(--tile) + 2 * var(--gap));
+}
+.countTrack i{flex:1;border-radius:4px;background:#ffffff22}
+.countTrack .current{background:var(--gold)}
+.countTrack .earned{background:var(--blue)}
+.scoreShow .countRead{
+ background:transparent;box-shadow:none;color:#fffaf1;margin:5px auto;
+ padding:5px 1px;min-height:88px;
+}
+.scoreShow .countRead b{color:#fffaf1}
+.scoreShow .countRead div{color:var(--blue)}
+.scoreShow:is([data-stage=double],.teamTallied) .countRead div{color:var(--gold)}
+.scoreShow .countRead small{color:#c1d2df;font-weight:500}
+.scoreShow .countTeams button{display:grid;grid-template-columns:minmax(0,1fr);padding-inline:3px}
+.scoreShow .countTeams button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scoreShow .countTeams .countNow{background:#72e0cf17;color:var(--blue);border-color:#72e0cf99}
+.scoreShow .countTeams .countDone{background:#fffaf112;color:#fffaf1}
+.scoreShow #countHelp{color:#aabdcf}
+@media(hover:hover){
+ .scoreShow .countTools button:hover,.scoreShow .countTeams button:hover{
+  background:#243e55;border-color:#ccf4ff70;color:#fffaf1;
+ }
+ .scoreShow button.countTile:hover{opacity:1}
+}
+@media(max-height:700px){
+ .scoreShow .countTrack{margin-top:11px}
+ .scoreShow .countRead{min-height:72px;margin-block:2px}
+}
+@media(max-height:445px) and (min-width:480px){
+ .scoreShow .countTrack{display:none}
+ .scoreShow .countTeams button{display:flex}
+ .scoreShow .countTitle{max-width:100%}
+}
+@media(prefers-reduced-motion:no-preference){
+ .countTrack i,.scoreShow .countTile{transition:background .18s ease,opacity .2s ease,transform .16s ease,box-shadow .16s ease}
+ .scoreShow:not(.countPaused)[data-stage=base] .countRead,
+ .scoreShow:not(.countPaused)[data-stage=total] .countRead{animation:resultRise .2s ease-out}
+ @keyframes resultRise{from{opacity:.35;transform:translateY(5px)}}
+}
+.finalRibbon{
+ position:fixed;pointer-events:none;z-index:1000;background:#ffb388;
+ height:9px;width:5px;border-radius:1px;
+}
+.finalRibbon:nth-child(3n+1){background:#28b8aa}
+.finalRibbon:nth-child(3n+2){background:#6297c8}
+
+/* Results stay readable after the animation ends, including shared wins. */
+.lineup .matchFinal{
+ --final-ink:#0a1a2f;--final-blue:#183c52;
+ border:1px solid #10213925;background:#fffdf8;box-shadow:0 4px 18px #0a1a2f08;
+}
+.lineup .matchFinal .results th{font:700 13px/1.2 Bitter,serif}
+.lineup .matchFinal .results .victor{background:#fce4d4}
+.lineup .matchFinal .results .victor td:first-child{box-shadow:inset 3px 0 #ec8a50}
+.lineup .matchFinal .finalRank{background:#e7ecee;color:var(--final-ink)}
+.lineup .matchFinal .victor .finalRank{background:var(--final-ink);color:#ffb388}
+.lineup .matchFinal .finalCup{fill:#ffb388;stroke:#55290e}
+.lineup .matchFinal .results td:first-child{overflow-wrap:anywhere}
+.lineup .matchFinal .results .swapDelta{font-variant-numeric:tabular-nums}
+.lineup .matchFinal .results .score{white-space:nowrap}
+.lineup .matchFinal .results .score:is(:hover,:focus-visible){background:#ddf6f1;box-shadow:0 0 0 1px #27776f}
+.matchFinal .finalHighlight{background:var(--final-ink);color:#fffaf1}
+.matchFinal .finalHighlight small{color:#72e0cf;overflow-wrap:anywhere}
+.matchFinal .finalHighlight strong{color:#ffb388}
+.matchFinal .finalHighlight span{font-variant-numeric:tabular-nums}
+.lineup .matchFinal #matchReplay{background:#122941;color:#fffaf1}
+.lineup .matchFinal #matchReplay span{color:#80e3d3}
+.lineup .matchFinal #matchReplay:hover{background:#1f405b}
+.lineup[data-phase=finished] #replayCount{background:#0a1a2f;color:#fffaf1;border-radius:9px}
+.lineup[data-phase=finished] #replayCount:hover{background:#1f405b}
+@container (max-width:390px){
+ .lineup .matchFinal .results th{font-size:12px}
+}
+.scoreShow .countBooster span::before{inset:auto 5% 130% auto}
+.lineup .matchFinal .results .victor td{background-color:#fce4d4}
+/* The winner and next deal are the only decisions left in the turn strip. */
+.lineup[data-phase=finished] .personal .cue[data-signal]>span:not(.turnTag){display:none}
+.lineup[data-phase=finished] .personal .cue .turnTag{background:#fce4d4;color:#633516}
+.lineup[data-phase=finished] .personal .cue .turnTag::before{color:#633516}
+.lineup[data-phase=finished] .personal .cue[data-signal] #again{
+ background:#0a1a2f;color:#fffaf1;border-radius:9px;min-height:39px;
+}
+.lineup[data-phase=finished] .personal .cue[data-signal] #again:hover{background:#183c52;filter:none}

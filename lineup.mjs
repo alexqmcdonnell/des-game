@@ -201,7 +201,7 @@ export function* play(g,labels=names){
    const [a,b]=throws
    const victor=a===b?null:(a-b+3)%3===1?0:1
    if(victor!=null)wins[victor]++
-   log(i,'threw '+options[a].label+' against '+owner(j)+' '+options[b].label+'. '+(victor==null?'Tie.':labels[[i,j][victor]]+' won the point.')+' '+(j===local?wins.slice().reverse():wins).join('–')+'.')
+   log(i,'threw '+options[a].label+' against '+owner(j)+' '+options[b].label+'. '+(victor==null?'Tie.':labels[[i,j][victor]]+' won the point.')+' '+(j===local?wins.slice().reverse():wins).join('–')+'.',undefined,0,{point:{opponent:j,throws,wins:wins.slice()}})
   }
   const winner=wins[0]===2?i:j
   const at=(g.round-1)*seats.length+(g.turn-g.first+seats.length)%seats.length

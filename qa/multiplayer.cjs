@@ -1,6 +1,7 @@
 // Start the server with node online/local.mjs. Chromium + Playwright, no test hooks.
 // node qa/multiplayer.cjs [http://127.0.0.1:4193/online.html] [2 6]
-// Two seats play to the scores and a rematch. Other sizes test the lobby, deal and first move.
+// Two seats play to a rematch. Other sizes stop after one move unless FULL=1.
+// MOTION=1 enables animations on all devices.
 const assert=require('node:assert/strict')
 const {chromium}=require('playwright')
 const {setTimeout:sleep}=require('node:timers/promises')
@@ -12,7 +13,7 @@ const names=['Alex','Jo','Ren','Dave','Mia','Zoe']
 async function device(browser,i,errors){
  const touch=i%2===1
  const p=await browser.newPage({viewport:touch?{width:390,height:844}:{width:1280,height:800},
-   hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
+   hasTouch:touch,isMobile:touch,reducedMotion:process.env.MOTION==='1'?'no-preference':'reduce'})
  p.setDefaultTimeout(12000)
  const c={p,name:names[i],data:null,
   hit:(selector,k=0)=>p.locator(selector).nth(k)[touch?'tap':'click'](),
@@ -80,6 +81,7 @@ async function sync(clients,rev,errors){
   assert.equal(data.names[data.me],name)
   for(const key of ['seed','moves','keys','deck','hands','token'])assert(!(key in data||key in data.snapshot||key in data.snapshot.v),key+' leaked')
   const {v}=data.snapshot
+  assert.equal(v.openCount,data.status==='finished'?0:clients[(i+v.turn)%clients.length].data.snapshot.v.hand.length)
   const phase=v.question?.type||(data.status==='finished'?'finished':'waiting')
   if(!v.question)assert.equal(v.played,null)
   assert(v.players.every(player=>!player.cards.length&&!player.hand))
@@ -129,7 +131,8 @@ async function choose({p,hit,shown,data}){
   case 'block':await hit(vacancy);break
   case 'remix':case 'finalSwap':await hit('#lockMix');break
   case 'tradeOut':case 'gift':case 'trim':case 'offer':await hit('.hand .selectable');break
-  case 'rps':await hit('.rallyThrows button',data.me);break
+  // Use opposing throws even when the two seats are three positions apart.
+  case 'rps':await hit('.rallyThrows button',data.snapshot.v.turn===0?0:1);break
   case 'guess':
    assert.equal(await p.locator('.hiddenCards.spread').count(),0)
    await hit('#guessForm button[type=submit]');break
@@ -154,7 +157,7 @@ async function exercise(browser,n){
   assert(active===host)
   assert.deepEqual(clients.map(c=>c.data.snapshot.v.hand.length),[4,...Array(n-1).fill(3)])
   console.log('PASS',n,'independent browsers, invite, seating, first deal and private hands')
-  if(n!==2){
+  if(n!==2&&process.env.FULL!=='1'){
    const {rev}=active.data
    await choose(active)
    await sync(clients,rev+1,errors)
@@ -163,7 +166,7 @@ async function exercise(browser,n){
   }
   const events={}
   let resumed=false
-  for(let i=0;i<180&&active;i++){
+  for(let i=0;i<350&&active;i++){
    const {rev,snapshot}=active.data
    const phase=snapshot.v.question.type
    if(active===guest&&!resumed){
@@ -181,17 +184,28 @@ async function exercise(browser,n){
    active=await sync(clients,rev+1,errors)
   }
   assert(!active&&resumed,'Game did not finish after reconnect')
-  assert.equal(events.finalSwap,2)
-  const scores=await Promise.all(clients.map(c=>c.p.locator('.results [data-points]').allTextContents()))
-  assert.equal(scores[0].length,n)
-  assert.deepEqual(scores[0],scores[1])
+  assert.equal(events.finalSwap,n)
+  const scores=await Promise.all(clients.map(async c=>{
+   if(await c.shown('.scoreShow .countSkip'))await c.hit('.scoreShow .countSkip')
+   const {v}=c.data.snapshot
+   const rows=await c.p.locator('.results [data-points]').evaluateAll(els=>els.map(el=>({
+    seat:+el.dataset.points,score:el.textContent,winner:el.closest('tr').classList.contains('victor')
+   })))
+   assert.equal(new Set(rows.map(row=>row.seat)).size,n)
+   for(const {seat,score,winner} of rows){
+    assert.equal(score,v.players[seat].score)
+    assert.equal(winner,v.winners.includes(seat))
+   }
+   return rows.map(row=>row.score)
+  }))
+  for(const score of scores.slice(1))assert.deepEqual(score,scores[0])
   const {rev,game}=host.data
   await host.hit('#again')
   await host.hit('#roomRematch')
   const next=await sync(clients,rev+1,errors)
   assert(next===guest&&next.data.game===game+1,'Rematch should rotate the opener')
   assert.deepEqual(errors,[])
-  console.log('PASS reconnect, synchronized choices, both final swaps, scores and rematch',events)
+  console.log('PASS reconnect, synchronized choices, all final swaps, scores and rematch',events)
  }catch(e){
   console.error('Failure at',clients.map(c=>[c.name,c.data?.rev,c.data?.snapshot.v.question?.type]),errors)
   throw e

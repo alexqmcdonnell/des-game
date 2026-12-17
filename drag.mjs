@@ -6,6 +6,7 @@ export function installDrag(root,{getState,canSelectHand,selectDes,placement,swa
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  function clearTarget(d){
   if(!d.target)return
+  d.hint?.remove()
   d.target.classList.remove('dragTarget')
   delete d.target.dataset.drop
  }
@@ -15,6 +16,7 @@ export function installDrag(root,{getState,canSelectHand,selectDes,placement,swa
   drag=null
   cancelAnimationFrame(frame)
   frame=0
+  d.snapMotion?.cancel()
   if(returnCard===true&&d.ghost&&d.origin?.isConnected&&!reduced.matches){
    const a=d.ghost.getBoundingClientRect(),b=d.origin.getBoundingClientRect()
    // An outside drop keeps the selection, without submitting a play.
@@ -53,6 +55,23 @@ export function installDrag(root,{getState,canSelectHand,selectDes,placement,swa
   const prev=d.state.players[0].slots[+cell.dataset.slot]
   return d.type!=='finalSwap'&&prev?.height&&d.state.hand[d.index]?.id===13?'Stack':'Replace'
  }
+ // Keep the action outside the card and the player's fingertip. There is
+ // usually space beside the whole grid. On narrow phones use its other row.
+ function showDrop(d,grid,box){
+  const hint=d.hint
+  const w=hint.offsetWidth,h=hint.offsetHeight
+  const right=box.left+box.width/2>grid.left+grid.width/2+1
+  const edge=d.team.querySelector('[data-slot="'+(right?2:0)+'"]').getBoundingClientRect()
+  let x=right?edge.right+10:edge.left-w-10
+  let y=box.top+(box.height-h)/2
+  if(x<5||x+w>innerWidth-5){
+   x=box.left+(box.width-w)/2
+   y=box.top<grid.top+grid.height/2?box.bottom+10:box.top-h-10
+   if(d.target.querySelector('.playing'))y=box.bottom+10
+  }
+  hint.style.left=Math.round(Math.max(5,Math.min(innerWidth-w-5,x)))+'px'
+  hint.style.top=Math.round(Math.max(5,Math.min(innerHeight-h-5,y)))+'px'
+ }
  function paint(){
   frame=0
   const d=drag
@@ -77,23 +96,33 @@ export function installDrag(root,{getState,canSelectHand,selectDes,placement,swa
    if(next){
     next.dataset.drop=dropLabel(d,next)
     next.classList.add('dragTarget')
+    d.hint??=document.createElement('div')
+    d.hint.className='dropHint'
+    d.hint.setAttribute('aria-hidden','true')
+    d.hint.dataset.action=d.hint.textContent=next.dataset.drop
+    document.body.append(d.hint)
    }
    d.ghost.classList.toggle('overSlot',!!next)
   }
   // The face follows the pointer directly until it enters a valid spot.
   // There it tracks the slot, with slight give as the pointer moves.
   const box=next?.getBoundingClientRect()
+  if(box)showDrop(d,bounds,box)
   const scale=box?box.width/d.width:1
   const occupied=next?.querySelector('.playing')
-  const x=box?box.left+(occupied?box.width*.33:0)+.09*(d.x-box.left-box.width/2):d.x-d.width/2
+  const x=box?box.left+(occupied?box.width*.33:0)+.06*(d.x-box.left-box.width/2):d.x-d.width/2
   const y=box?box.top-(occupied?box.height*.52:0)+.09*(d.y-box.top-box.height/2):Math.max(3,d.y-d.width*(d.touch?1.49:1))
   const transform='translate3d('+x+'px,'+y+'px,0) scale('+scale+')'
-  if(next&&d.ghost.style.transform&&d.snap!==next&&!reduced.matches){
+  if((!d.ghost.style.transform||next&&d.snap!==next)&&!reduced.matches){
+   // Animate a shrinking offset from the old rect, so even during lift
+   // the card follows each new pointer position without a delayed jump.
+   const old=d.ghost.style.transform?d.ghost.getBoundingClientRect():d.lift
    d.snap=next
-   const from=getComputedStyle(d.ghost).transform
    d.snapMotion?.cancel()
-   d.snapMotion=d.ghost.animate([{transform:from},{transform}],{duration:95,easing:'cubic-bezier(.2,.8,.4,1)'})
-  }else if(!next){d.snapMotion?.cancel();d.snap=null}
+   const ratio=old.width/(scale*d.width)
+   const from={translate:(old.x-x*ratio)+'px '+(old.y-y*ratio)+'px',scale:ratio}
+   d.snapMotion=d.ghost.animate([from,{translate:'0px 0px',scale:1}],{duration:100,easing:'cubic-bezier(.2,.8,.4,1)'})
+  }else if(!next&&d.snap){d.snapMotion?.cancel();d.snap=null}
   d.ghost.style.transform=transform
  }
  function begin(d){
@@ -104,7 +133,8 @@ export function installDrag(root,{getState,canSelectHand,selectDes,placement,swa
   const ghost=document.createElement('div')
   ghost.className='desDragGhost'+(d.touch?' touch':'')
   ghost.setAttribute('aria-hidden','true')
-  d.width=Math.min(d.source.getBoundingClientRect().width,120)
+  d.lift=d.source.getBoundingClientRect()
+  d.width=Math.min(d.lift.width,120)
   ghost.style.width=d.width+'px'
   // Include the layered paper and count when lifting a Chef stack.
   for(const layer of d.source.querySelectorAll(':scope > .fullArt,:scope > .chefLayer'))ghost.append(layer.cloneNode(true))

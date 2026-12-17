@@ -9,9 +9,9 @@ export function browseCards({p,trash,cards,who,modal,open,sound,initial=0,rememb
  const n=entries.length
  if(!n)return open('Discard pile','<p>No discards yet.</p>')
  const title=fromPile?'Discard pile':ask?'Ask '+who(p.j)+' for a Des':who(p.j)+'’s hand'
- const hint=!p?'Most recent discard first.':ask?'Ask by name. If it’s missing, '+who(p.j)+' chooses what to give you.':
-  p.type==='inspect'?'See the whole hand. Take one card for yourself.':
-  'Choose a discard, then add it to your hand or an empty spot.'
+ const hint=!p?'Newest discard first.':ask?'If they don’t have it, they choose what to give.':
+  p.type==='inspect'?'Choose one card to take into your hand.':
+  'Pick a card, then choose your hand or an empty spot.'
  // Jump directly to a name without rearranging the physical pile. Duplicates
  // still point to separate positions, even when recovery uses the same action.
  const jump=n>5?'<select class="fanJump" aria-label="Find a card by name"><option value="">Find card</option>'+
@@ -27,7 +27,7 @@ export function browseCards({p,trash,cards,who,modal,open,sound,initial=0,rememb
    <div class="fanStrip">${entries.map(({card},i)=>`<button data-index="${i}" aria-label="View ${card.name}, ${i+1} of ${n}"><img draggable="false" src="${dreamArt(card.id)}" alt=""></button>`).join('')}</div>
    <button class="fanNext" aria-label="Next card">${arrow}</button>
    </div>`:''}
-  <div class="fanFoot">${jump}<span aria-live="polite" aria-atomic="true"></span>${p?'<button class="fanConfirm"></button>':''}</div>`,p?'act':'info')
+  <div class="fanFoot"><span aria-live="polite" aria-atomic="true"></span>${jump}${p?'<button class="fanConfirm"></button>':''}</div>`,p?'act':'info')
  const fan=modal.querySelector('.cardFan'),faces=[...fan.children]
  const strip=modal.querySelector('.fanStrip'),confirm=modal.querySelector('.fanConfirm')
  const jumpList=modal.querySelector('.fanJump')
@@ -52,6 +52,7 @@ export function browseCards({p,trash,cards,who,modal,open,sound,initial=0,rememb
    face.style.setProperty('--offset',side*(d===0?0:d===1?70:d===2?108:146)+'%')
    face.style.setProperty('--lean',side*Math.min(3,d)*8+'deg')
    face.style.setProperty('--fall',Math.min(3,d)*7+'%')
+   // The strip and the live readout provide equivalent keyboard access.
    face.setAttribute('aria-hidden',String(d!==0))
    if(strip){
     strip.children[i].setAttribute('aria-pressed',String(!d))
@@ -66,7 +67,7 @@ export function browseCards({p,trash,cards,who,modal,open,sound,initial=0,rememb
    modal.querySelector('.fanNext').disabled=at===n-1
   }
   const status=modal.querySelector('.fanFoot span')
-  status.textContent=n===1?'Only card':(at+1)+' of '+n
+  status.textContent=n===1?'1 card':(at+1)+' / '+n
   const description=document.createElement('span')
   description.className='fanReadout'
   description.textContent='. '+card.name+'. '+card.power+'. '+card.condition
@@ -95,6 +96,7 @@ export function browseCards({p,trash,cards,who,modal,open,sound,initial=0,rememb
  let start=null,dragged=false
  fan.onpointerdown=e=>{
   if(e.button||!e.isPrimary||n<2)return
+  if(e.pointerType==='mouse')e.preventDefault()
   start=e.clientX;dragged=false
   e.target.setPointerCapture(e.pointerId)
  }
@@ -116,6 +118,7 @@ export function browseCards({p,trash,cards,who,modal,open,sound,initial=0,rememb
   if(e.type==='pointerup'&&Math.abs(dx)>30){dragged=true;select(at-Math.sign(dx))}
  }
  fan.onclick=e=>{if(!dragged)browse(e)}
+ if(strip)fan.style.cursor='grab'
  if(!reduce){
   const source=document.querySelector(fromPile?'.shared .middleCards':ask?'.personal .pitch':'.seat.p'+p.j)
   const a=source?.getBoundingClientRect(),b=fan.getBoundingClientRect()

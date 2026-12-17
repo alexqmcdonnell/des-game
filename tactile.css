@@ -1,0 +1,101 @@
+/* The same mint edge connects the chosen card, legal spots and landing.
+   No layout shifts — especially on short phones with a scrolling hand. */
+.lineup,.teamReveal,.desDragGhost{
+ --lift-ink:#0a1a2f;--lift-ivory:#fffbef;--lift-mint:#72e0cf;--lift-peach:#ffb388
+}
+.lineup .personal .hand .playing.held:not(.dragOrigin){
+ outline:2px solid var(--lift-ink);outline-offset:2px;
+ box-shadow:0 0 0 3px var(--lift-mint),0 4px 0 2px var(--lift-ink),0 10px 14px #0a1a2f38;
+ rotate:0deg;translate:0 -4px;transform:none;z-index:5
+}
+.lineup .personal .hand .playing.dragOrigin{
+ outline:none;translate:none;rotate:0deg;transform:none;opacity:.23;
+ box-shadow:0 0 0 2px var(--lift-ink)
+}
+.lineup .personal .pitch .formation .position.available:not(.selected) button:focus-visible{
+ outline:2px solid var(--lift-ivory);outline-offset:2px;box-shadow:0 0 0 5px var(--lift-ink)
+}
+.lineup:is([data-phase=place],[data-phase=recoverTo],[data-phase=remix]) .personal .pitch .available:not(.selected) .vacant{
+ color:var(--lift-mint);background:#72e0cf1a;border:1.5px solid #72e0cfca;
+ box-shadow:inset 0 0 0 1px #72e0cf33;font-weight:500
+}
+.lineup:is([data-phase=place],[data-phase=finalSwap],[data-phase=remix]) .personal .pitch .position.available:not(.selected) .playing{
+ outline:2px solid var(--lift-mint);outline-offset:1px
+}
+@media(hover:hover){
+ .lineup:not(.discarding,.draggingCard) .personal .hand .playing.selectable:hover{
+  outline:2px solid var(--lift-ink);outline-offset:1px;transform:none;
+  box-shadow:0 2px var(--lift-ivory),0 4px var(--lift-ink),0 9px 16px #0a1a2f47
+ }
+ .lineup:is([data-phase=place],[data-phase=recoverTo],[data-phase=remix]):not(.draggingCard) .personal .pitch .available:not(.selected):hover .vacant{
+  background:var(--lift-mint);color:var(--lift-ink);outline:2px solid var(--lift-ivory)
+ }
+}
+.lineup.draggingCard .personal .pitch .formation .position.dragTarget{
+ box-shadow:0 0 0 3px var(--lift-mint),0 0 0 5px var(--lift-ink),0 7px 16px #0005
+}
+.lineup.draggingCard .personal .pitch .formation .position.dragTarget button{outline:none}
+.lineup.draggingCard .personal .pitch .position.dragTarget::after{display:none}
+.desDragGhost,.returningCard{border-radius:7%;filter:drop-shadow(0 11px 10px #0a1a2f62)}
+.desDragGhost.overSlot{filter:drop-shadow(0 3px 3px #0a1a2f55)}
+.dropHint{
+ position:fixed;pointer-events:none;z-index:1101;white-space:nowrap;
+ font:700 12px/1.2 system-ui,sans-serif;color:#0a1a2f;background:#72e0cf;
+ box-shadow:0 0 0 2px #0a1a2f,0 4px 10px #0a1a2f55;
+ border-radius:7px;padding:5px 9px
+}
+.dropHint[data-action=Replace],.dropHint[data-action=Block]{background:#ffb388}
+.lineup .playing>.landingEdge{border-color:var(--lift-mint)}
+.lineup .motionNote{
+ color:var(--lift-ivory);background:var(--lift-ink);border-color:var(--lift-mint);
+ border-radius:6px;box-shadow:0 2px 4px #0a1a2f30
+}
+.lineup .motionNote::before{background:#18546a;box-shadow:-2px 1px 0 var(--lift-mint)}
+.lineup .dreamBack.tableDeal{
+ box-shadow:0 1px 0 var(--lift-ivory),0 2px 0 var(--lift-ink),0 7px 10px #0a1a2f52
+}
+
+/* Frame the public face the same way on personal plays and rival turns. */
+.spotlight.teamReveal::before{
+ background:radial-gradient(ellipse at 50% 45%,#16395de3,#071528f5 80%);
+ backdrop-filter:blur(5px)
+}
+.teamReveal .originEdge{box-shadow:0 0 0 2px var(--lift-mint),0 0 15px #72e0cf73}
+body:has(#board.lineup) .teamReveal .spot>b{
+ color:var(--lift-mint);font-size:clamp(16px,2.2vw,23px);letter-spacing:.01em
+}
+body:has(#board.lineup) .teamReveal.danger .spot>b{color:var(--lift-peach)}
+body:has(#board.lineup) .teamReveal .spot>strong{
+ color:var(--lift-ivory);font-size:clamp(16px,1.65vw,21px);max-width:min(44ch,90vw)
+}
+.teamReveal .focusCards .zoom{
+ box-shadow:0 0 0 1px #fffbef91,0 2px 0 #e1d8bf,0 4px 1px #071324,0 18px 24px #0005
+}
+.teamReveal .focusCards>.zoom:only-child{width:min(41dvh,74vw,342px)}
+.teamReveal .spot>small{
+ padding:6px 14px;letter-spacing:0;font:600 13px/1.2 system-ui,sans-serif;
+ border-radius:8px;color:#e4effb;background:#ffffff0d;border:1px solid #ffffff38
+}
+.teamReveal.paused .spot>small{color:var(--lift-ink);background:var(--lift-mint);border-color:transparent}
+.teamReveal .focusCards .transferCard>b{background:var(--lift-mint);color:var(--lift-ink)}
+.teamReveal .focusCards .transferCard.discard>b{background:var(--lift-peach)}
+.teamReveal .focusCards .transferCard.take>b{background:var(--lift-ivory)}
+@media(max-height:610px){
+ body:has(#board.lineup) .teamReveal .spot>b{font-size:15px}
+ body:has(#board.lineup) .teamReveal .spot>strong{font-size:14px;line-height:1.22;max-width:90vw}
+ .teamReveal .focusCards>.zoom:only-child{width:min(31dvh,62vw)}
+ .teamReveal .spot>small{font-size:12px;padding:3px 8px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .lineup .personal .hand .playing.held:not(.dragOrigin){animation:liftDes 180ms cubic-bezier(.25,.7,.3,1)}
+ .lineup .personal .hand .playing.selectable:active{scale:.98}
+ .dropHint{animation:showDrop 120ms ease-out}
+ .lineup .playing>.landingEdge{animation-name:rimLight}
+ @keyframes liftDes{from{translate:0 1px;rotate:var(--lean)}75%{translate:0 -5px}}
+ @keyframes showDrop{from{opacity:0;scale:.94}}
+ @keyframes rimLight{
+  0%{opacity:0;scale:.985}
+  18%{opacity:1;scale:1;box-shadow:0 0 9px #72e0cf70}
+  100%{opacity:0;scale:1.11}
+ }
+}

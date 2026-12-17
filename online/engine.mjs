@@ -47,6 +47,7 @@ function perspective(names,me){
   // Only the owner needs a departure slot for animating their face-up cards.
   if(e.i===me&&e.hand!=null)entry.hand=e.hand
   if(e.audit)entry.audit={...e.audit,rivals:e.audit.rivals.map(seat)}
+  if(e.point)entry.point={...e.point,opponent:seat(e.point.opponent)}
   if(e.rally)entry.rally={...e.rally,pair:e.rally.pair.map(seat)}
   return entry
  }

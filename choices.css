@@ -1,0 +1,196 @@
+/* Decision controls belong to the player mat. Keep the public seat colour
+   and the same sword as the printed cards, even during a response. */
+.lineup .options {
+ --ink-choice:#0a1a2f;
+ --edge-choice:#c4d0d8;
+ --lift-choice:0 2px 0 #0a1a2f18,0 4px 8px #0a1a2f08;
+}
+.lineup .options.turnFocus {background:none;padding-inline:0}
+.lineup .options :is(.rallyChoice,.auditChoice,.defendChoice,.tradeChoice,.rivalChoice) {
+ --move-ink:var(--ink-choice);
+ --move-mute:#486075;
+ --move-accent:#204765;
+}
+.lineup .options button:not(.action) {
+ min-height:44px;
+ border-color:var(--edge-choice);
+ box-shadow:var(--lift-choice);
+ font-weight:650;
+}
+.lineup .options button:focus-visible,#modal:has(.cardFan) button:focus-visible {
+ outline:3px solid #127672;
+ outline-offset:2px;
+}
+.lineup .options button:not(.action,#browseChoices):enabled:hover {
+ background:#eefbf9;
+ border-color:#198578;
+ box-shadow:0 2px 0 #198578;
+}
+.lineup .options button:enabled:active {box-shadow:none;transform:translateY(2px)}
+.lineup .options #guessForm.auditChoice .action,
+.lineup .options :is(#browseChoices,#lockMix,.action),
+#modal .fanFoot .fanConfirm,#modal:has(.transferCards):not(.danger)>.action {
+ background:#0a1a2f;
+ color:#fffaf1;
+ min-height:46px;
+ padding:11px 18px;
+ border:0;
+ border-radius:11px;
+ font:700 15px/1.22 system-ui,sans-serif;
+ box-shadow:0 2px 0 #081328,0 4px 8px #0a1a2f18;
+}
+.lineup .options #guessForm.auditChoice .action:hover,
+.lineup .options :is(#browseChoices,#lockMix,.action):hover,
+#modal .fanFoot .fanConfirm:hover,#modal:has(.transferCards):not(.danger)>.action:hover {
+ background:#19415c;
+ color:white;
+}
+.options .movePortrait {width:40px;height:56px;object-fit:cover;border:2px solid #0a1a2f;border-radius:6px;box-shadow:0 3px 5px #0a1a2f25;transform:rotate(-5deg)}
+.lineup .options .moveAttack {
+ display:inline-flex;vertical-align:middle;align-items:center;gap:3px;
+ background:var(--attack-ink);color:var(--attack);margin-right:4px;padding:2px 6px;border-radius:5px
+}
+.options .moveAttack svg {width:15px;height:15px}
+.options .rivalChoice>div {align-items:stretch}
+.lineup .options .rivalChoice button {flex:1 1 auto;min-width:90px;max-width:175px}
+.lineup .options .rivalChoice i {flex:none}
+.options .rivalChoice b span,.options .rallyPoints b {overflow-wrap:anywhere}
+.options .rivalChoice b span {min-width:0}
+.lineup .options .rivalChoice button:hover {background:color-mix(in srgb,var(--accent) 6%,white);box-shadow:0 2px 0 var(--accent);border-color:var(--accent)}
+.lineup .options .defendChoice button {background:#fff8f1;border-color:#e2beac}
+.lineup .options .defendChoice button:hover {background:#ffede2;border-color:#bf704b;box-shadow:0 2px 0 #bf704b}
+.lineup .options .defendChoice button b {color:#8b391e}
+.lineup .options .defendChoice>div {justify-content:end}
+.options .rallyPoints {background:#0a1a2f;color:#fffaf1;border-radius:10px}
+.lineup .options .rallyPoints small {color:#d7e6ef}
+.options .rallyPoints>span {min-width:0}
+.options .winDots {flex:none}
+.options .winDots i {background:transparent;border:1.5px solid #8da4b7}
+.options .winDots .won {background:#72e0cf;border-color:#72e0cf}
+.options .rallyPoints>span:last-child .won {background:#ffb388;border-color:#ffb388}
+.lineup .options .rallyThrows svg {color:var(--ink-choice)}
+.lineup .options .rallyThrows b {font-family:Bitter,serif}
+.options .auditProgress b {display:flex;align-items:center;gap:8px}
+.options .auditProgress span {display:flex;gap:3px}
+.options .auditProgress i {width:9px;height:6px;background:#dde5eb;border-radius:3px}
+.options .auditProgress .done {background:#348a80}
+.options .auditProgress .now {background:var(--ink-choice);width:16px}
+.lineup .options .auditNumber button {box-shadow:none}
+.lineup .options .auditNumber button:enabled:hover {background:#e2f9f6;box-shadow:none}
+.lineup .options #guessForm.auditChoice input {font-family:Bungee,system-ui;font-weight:400}
+@media(max-width:560px){
+ .lineup .options .rivalChoice button {min-width:84px;max-width:168px}
+ .lineup .options .rivalChoice b {flex-wrap:wrap}
+ .lineup .options .defendChoice>div {justify-content:center}
+ .options .movePortrait {width:30px;height:42px}
+ .lineup .options .tradeChoice .movePortrait {display:none}
+ .options .auditProgress {justify-content:center}
+ .options .auditProgress small {text-align:center}
+}
+@media(max-width:370px){
+ .options .auditProgress span {display:none}
+ .lineup .options #guessForm.auditChoice .action {font-size:14px;padding-inline:12px}
+}
+
+/* A real modal keeps keyboard and pointer play on the three throws only. */
+.options .openRally:has(+dialog[open]) {display:none}
+.lineup .options dialog.rallyChoice {
+ width:min(440px,95vw);
+ max-height:96dvh;
+ background:#fffaf1;
+ padding:clamp(12px,4vw,22px);
+ border-radius:20px;
+ box-shadow:0 20px 90px #020d1c66;
+}
+.lineup .options dialog.rallyChoice::backdrop,
+#modal:has(.cardFan,.transferCards)::backdrop {
+ background:#05172ac7;
+ backdrop-filter:blur(6px);
+}
+.lineup .options .rallyChoice .rallyClose {
+ position:absolute;top:4px;right:4px;width:44px;padding:0;font-size:24px;
+ border:0;box-shadow:none;background:transparent;color:#29475f;
+}
+.lineup .options .rallyChoice .rallyClose:hover {background:#0a1a2f0b;color:#0a1a2f}
+.rallyBanner {display:flex;gap:15px;align-items:center;text-align:left;justify-content:center;padding:0 26px 14px 2px}
+.lineup .options .rallyBanner b {display:block;font:400 28px/1.2 Bungee,system-ui}
+.lineup .options .rallyBanner .movePortrait {width:51px;height:71px}
+.lineup .options .rallyBanner span {font:700 14px/1.2 Bitter,serif}
+.options dialog .rallyPoints {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.65fr) minmax(0,1fr);padding:10px;gap:5px;min-height:66px;margin-bottom:13px;overflow-wrap:anywhere}
+.options dialog .rallyPoints>span {flex-direction:column;gap:5px;max-width:none}
+.options dialog .rallyPoints>span:last-child {flex-direction:column}
+.lineup .options .rallyPoints b {font-size:14px;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.lineup .options dialog .rallyPoints small {font:600 13px/1.25 system-ui}
+.options dialog .rallyThrows {gap:8px}
+.lineup .options dialog .rallyThrows button {flex-direction:column;gap:7px;padding:15px 0 12px;text-align:center}
+.lineup .options dialog .rallyThrows svg {width:38px;height:38px;stroke-width:1.65}
+.lineup .options dialog .rallyThrows b {font-size:16px}
+.lineup .options dialog .rallyThrows small {margin-top:2px}
+.lineup .options dialog .rallyThrows button:hover {background:#ddf8f3}
+@media(max-width:360px) {
+ .lineup .options dialog .rallyThrows b {font-size:14px}
+ .lineup .options dialog .rallyThrows small {font-size:11px}
+ .options dialog .rallyThrows {gap:5px}
+}
+@media(max-height:400px) {
+ .lineup .options dialog.rallyChoice {padding:12px}
+ .lineup .options .rallyBanner .movePortrait {width:35px;height:49px}
+ .rallyBanner {padding-bottom:10px}
+ .lineup .options dialog .rallyThrows button {padding:8px 0}
+}
+@media(prefers-reduced-motion:no-preference){
+ .lineup .options button {transition:transform .14s,box-shadow .14s,background .14s}
+ .rallyChoice[open] .rallyThrows svg {animation:rallyLift .29s cubic-bezier(.15,.84,.3,1.4) both}
+ .rallyChoice[open] .rallyThrows button:nth-child(2) svg {animation-delay:55ms}
+ .rallyChoice[open] .rallyThrows button:nth-child(3) svg {animation-delay:105ms}
+ .rallyChoice[open] .won {animation:rallyPop .22s ease-out}
+ .rallyChoice[open] .rallyThrows button:hover {transform:translateY(-3px)}
+ .rallyChoice[open] .rallyThrows button:active {transform:scale(.96)}
+ @keyframes rallyLift {from {transform:translateY(9px) rotate(-12deg) scale(.68);opacity:0}}
+ @keyframes rallyPop {from {transform:scale(1.7)}}
+}
+
+/* The middle card is the only one taken. Keep its full name on a
+   separate line from the search control when horizontal space runs out. */
+#modal:has(.cardFan) {
+ background:#fffaf1;color:#0a1a2f;
+ width:min(670px,96vw);
+ border-radius:20px;
+ --card:min(306px,65vw,max(155px,calc((96dvh - 275px)/1.4)));
+}
+#modal:has(.cardFan) .close {top:7px;right:7px;border:0}
+#modal:has(.cardFan) .fanHint {padding-inline:16px;color:#45576d}
+#modal .cardFan .fanCard.current {box-shadow:0 7px 18px #0a1a2f47}
+#modal .cardFan .fanCard:not(.current) {filter:brightness(.75) saturate(.8)}
+#modal .cardFan .fanCard:not(.current):hover {filter:brightness(.96)}
+#modal .cardFan:has(>.fanCard:only-child) .fanCard {cursor:default}
+#modal .fanStrip button {opacity:.76}
+#modal .fanStrip [aria-pressed=true] {opacity:1;outline-color:#0a1a2f}
+#modal .fanStrip button:hover {opacity:1}
+#modal .fanNav :is(.fanPrev,.fanNext) {background:white;color:#0a1a2f;border:1px solid #c4d0d8}
+#modal .fanNav :is(.fanPrev,.fanNext):enabled:hover {background:#e2f9f6;border-color:#198578}
+#modal .fanFoot {padding:0 18px;gap:12px}
+#modal .fanFoot .fanJump {border-color:#c4d0d8;color:#0a1a2f}
+#modal .fanFoot span {color:#244361}
+#modal .fanFoot .fanConfirm:active {transform:translateY(1px);box-shadow:none}
+@media(max-width:540px){
+ #modal:has(.cardFan) {--card:min(270px,65vw,max(146px,calc((96dvh - 305px)/1.4)));padding-block:14px}
+ #modal .fanFoot:has(.fanJump) {display:grid;grid-template-columns:auto 1fr;gap:8px 20px;align-items:center}
+ #modal .fanFoot .fanJump {justify-self:end;max-width:155px;min-height:38px}
+ #modal .fanFoot .fanConfirm {grid-column:1/-1;font-size:15px;padding:10px 8px}
+ #modal .fanFoot:has(.fanJump) {padding:0 14px}
+ #modal .fanFoot {margin-top:6px}
+}
+@media(max-height:500px) and (min-width:541px){
+ #modal:has(.cardFan) {
+  display:grid;grid-template-columns:45% minmax(0,1fr);align-content:center;
+  --card:min(240px,30vw,calc((94dvh - 68px)/1.4));
+  padding:10px 0;
+ }
+ #modal:has(.cardFan):not([open]) {display:none}
+ #modal .cardFan {grid-column:1;grid-row:1/5}
+ #modal .fanNav {min-width:0}
+ #modal:has(.cardFan) h2 {margin:8px 42px 6px 12px;font-size:17px}
+ #modal .fanFoot {display:flex;flex-wrap:wrap;gap:6px}
+ #modal .fanFoot .fanConfirm {flex-basis:100%}
+}

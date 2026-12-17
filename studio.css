@@ -1,0 +1,97 @@
+/* Table effects use the same artwork as the cards in the grid. */
+body .spotlight.iceShot{background:linear-gradient(#03112226,#03112247);backdrop-filter:none;overflow:hidden;isolation:isolate;animation:none}
+body .spotlight.iceShot::before{content:none}
+body .iceShot .icePiece{position:absolute;inset:0 auto auto 0;aspect-ratio:5/7;filter:drop-shadow(0 7px 12px #03091570);container-type:inline-size;pointer-events:none}
+body .iceShot .icePiece:first-of-type{box-shadow:0 0 0 2px #fff,0 0 14px 5px #ffb388a3;border-radius:6%}
+body .iceShot>i{position:absolute;height:3px;width:24px;opacity:0;background:linear-gradient(90deg,#fbfffc,#86ecff);transform-origin:left;border-radius:50%;box-shadow:0 0 5px #fff}
+body .iceShot>button{position:absolute;z-index:1;bottom:max(15px,env(safe-area-inset-bottom));max-width:93%;border:1px solid #fff4;background:#0b1a2ff7;color:#fffaf1;box-shadow:0 8px 32px #030e2266;border-radius:12px;padding:12px 18px;font:700 16px/1.3 Bitter,serif}
+body dialog.pointShow[open]{margin:auto;width:min(420px,93vw);border:1px solid #ffffff30;border-radius:22px;background:#0d2037;color:#fffaf1;text-align:center;padding:26px 16px;box-shadow:0 20px 85px #061224aa;cursor:pointer}
+body .pointShow::backdrop{background:#071323a6;backdrop-filter:blur(6px)}
+.pointShow .duelRow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;font:600 15px/1.2 system-ui}
+.pointShow .duelRow b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pointShow .duelRow strong{font:400 27px/1 Bungee,sans-serif}
+.pointShow .duelRow i{display:grid;place-items:center;width:min(21vw,92px);aspect-ratio:1;margin:12px auto;border-radius:50%;background:#fff1}
+.pointShow .duelRow svg{width:56%;height:56%}
+.pointShow .tookPoint i{background:#fffbf3;color:#0b1c30;box-shadow:0 0 0 4px #fff2}
+.pointShow .duelReason{color:#c0cddd;font:500 14px/1.4 system-ui;margin:24px 0 4px}
+.pointShow>strong{font:700 22px/1.25 Bitter,serif}
+
+/* One quiet tabletop. Ivory marks your play space. The thin rail ties
+   the opponents' seats and the feed together without colour coding turns. */
+body:has(#board.lineup):not(.atLobby){
+ --cloth:#0e1d30;--thread:rgba(219,232,248,.15);--paper:#fffdf9;
+ background:radial-gradient(ellipse at 40% 3%,#213449 0,transparent 78%),var(--cloth);
+ background-attachment:fixed;min-height:100dvh
+}
+body:has(#board.lineup):not(.atLobby) header{background:#0b192b;border-bottom:1px solid #fff1}
+body:has(#board.lineup):not(.atLobby) header h1 em{color:#f2ece2}
+body:has(#board.lineup):not(.atLobby) header :is(button,.nav){color:#d6e0ea;font-weight:600}
+body:has(#board.lineup):not(.atLobby) header #reset{background:#fff1;box-shadow:inset 0 0 0 1px #fff3;color:#fffaf1}
+body:has(#board.lineup):not(.atLobby) header :is(button,.nav):hover{background:#fff2;color:white}
+#board.lineup .headline,#board.lineup .headline strong{color:#c0cbd7}
+#board.lineup .headline b{color:#fffaf1;letter-spacing:0}
+#board.lineup .headline :is(select,button),#board.lineup .shared #deckView,#board.lineup #morelog{
+ background:#ffffff0c;border:1px solid #ffffff30;color:#f3f6fa;border-radius:8px;box-shadow:none;cursor:pointer
+}
+#board.lineup .headline :is(select,button):hover,#board.lineup .shared #deckView:hover,#board.lineup #morelog:hover{background:#ffffff20}
+#board.lineup .headline option{color:#16273a;background:white}
+#board.lineup .headline .paces{color:#c5cdd8}
+#board.lineup .seat,#board.lineup .shared,#board.lineup aside{
+ background:linear-gradient(128deg,#ffffff06,#ffffff02),#0a18295e;
+ border:1px solid var(--thread);box-shadow:0 2px 5px #05112217;color:#f8f8f7
+}
+#board.lineup .seat{--accent:#93acbf;transition:background-color .24s,border-color .24s}
+#board.lineup .seat:is(.lit,.counting){background-color:#ffffff12;border-color:#f4f2eba8;box-shadow:inset 0 2px #fffaf1b3,0 2px 14px #05122224}
+#board.lineup .profile h3,#board.lineup .profile .rivalName{color:#f2f6fa}
+#board.lineup .profile .rivalName{text-decoration:none}
+#board.lineup .profile .rivalName:hover{text-decoration:underline}
+#board.lineup .profile i,#board.lineup .feed .feedMark{background:#ffffff12;color:#f2f6fa;box-shadow:inset 0 0 0 1px #fff3}
+#board.lineup .lit .profile i{background:#fffaf1;color:#1c2c3f}
+#board.lineup .profile .teamCount,#board.lineup .shared .pile{color:#c7d1dc;font-weight:550}
+#board.lineup .profile button.score{background:#ffffff16;color:#fff}
+#board.lineup .seat .position:not(.available) .vacant,#board.lineup .shared .emptyPile,
+#board.lineup .pitch .position:not(.available) .vacant{
+ border:1px solid #c1d5e326;background:#04101e47;box-shadow:inset 0 1px 4px #030d1d24
+}
+#board.lineup .seat .position.available .playing{outline:2px solid var(--attack,#ffb388);outline-offset:1px}
+#board.lineup .shared{background-color:#06132675}
+#board.lineup .personal{border-color:#ffffff30;background:var(--paper);box-shadow:0 10px 25px #030e2126,inset 0 1px 0 #fff}
+#board.lineup .personal:has(>.cue[data-signal=bot]){background:#dbe1e6}
+#board.lineup .personal .pitch{background:radial-gradient(ellipse at 50% 20%,#2c4054,#14253a 95%);box-shadow:inset 0 2px 9px #00132a70,0 1px #fff}
+#board.lineup .pitch .myrow h3{font-weight:700;color:#f3f3f0}
+#board.lineup .pitch .myrow small{color:#cdd6df}
+#board.lineup .handHeading h2{color:#182b43}
+#board.lineup .personal .cue[data-signal=turn] .turnTag{background:#15273c;color:#fffaf1}
+#board.lineup .personal .cue[data-signal=turn] h2{letter-spacing:-.03em}
+#board.lineup .personal .cue[data-signal=turn] .turnTag:before{color:#fffaf1}
+#board.lineup .personal .handarea{border-top-color:#0c243423}
+#board.lineup .personal .pitch .available .vacant{background:#ffffff0e;border:1px dashed #fff9;box-shadow:none;color:#fff}
+#board.lineup .personal .pitch .available:is(:hover,.dragTarget) .vacant{background:#fffcf0;color:#152a43}
+#board.lineup aside .section{border-bottom-color:var(--thread)}
+#board.lineup aside .section h2{color:#fffaf1}
+#board.lineup .feed,#board.lineup .feed .feedEntry{color:#d8e1ec;--seat:#e1e6ee;border-color:#ffffff1a}
+#board.lineup .feed .feedEntry :is(.feedBy,strong){color:#fffaf1}
+#board.lineup .feed .feedEntry .feedText{color:inherit}
+#board.lineup .feed .feedQuote .feedText{background:#ffffff09;border-color:var(--thread)}
+#board.lineup .feed .feedNote{color:#b9c7d5}
+#board.lineup .feed .feedPoints{color:#b0ecdf}
+#board.lineup .feed .feedPoints.negative{color:#ffc2b4}
+#board.lineup .feed #recap{background:#ffffff0d;color:#f0f4fa;box-shadow:inset 0 0 0 1px #ffffff18}
+#board.lineup .feed #recap :is(b,em){color:#fffaf1}
+#board.lineup .feed #recap:hover{background:#fff2}
+#board.lineup :is(.headline,.seat,.shared,aside) button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media(max-width:970px){
+ #board.lineup aside:has(.feed){background:transparent;border:none;box-shadow:none}
+ #board.lineup .feed .feedQuote .feedText{background:none}
+ #board.lineup .feed .feedEntry{background:#ffffff08}
+}
+@media(prefers-reduced-motion:reduce){#board.lineup .seat{transition:none}}
+#board.lineup .feed :is(.seatFeed0+.seatFeed0,.seatFeed1+.seatFeed1,.seatFeed2+.seatFeed2,.seatFeed3+.seatFeed3,.seatFeed4+.seatFeed4,.seatFeed5+.seatFeed5) .feedMark{background:none;box-shadow:none}
+#board.lineup .feed .feedMark::before{background:#ffffff30}
+#board.lineup .throwLocked{display:grid;gap:6px;text-align:inherit;font:700 20px/1.18 Bitter,serif}
+#board.lineup .throwLocked span{font:500 14px/1.25 system-ui}
+#board.lineup .rallyThrows button[aria-pressed=true]{background:#15273b;color:#fffaf1;box-shadow:inset 0 0 0 1px white}
+#board.lineup .rallyThrows button[aria-pressed=true] *{color:inherit}
+@media(max-width:970px){
+ #board.lineup .throwLocked{gap:1px;font-size:16px}
+}

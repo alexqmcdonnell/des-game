@@ -8,19 +8,21 @@ DJ, diagnose, and defend your way to total Des optimization.
 
 **2–6 players · 72 cards · 16 Deses**
 
-[**Play against the bots**](https://alexqmcdonnell.github.io/des-game/?ui=32.4) · [Review the family edition](https://alexqmcdonnell.github.io/des-game/review.html?ui=32.4) · [Browse the cards](https://alexqmcdonnell.github.io/des-game/cards.html) · [Rotate the box](https://alexqmcdonnell.github.io/des-game/boxes.html?box=premiere&ui=32)
+[**Play with friends**](https://alexqmcdonnell.github.io/des-game/online.html) · [**Play against the bots**](https://alexqmcdonnell.github.io/des-game/?ui=32.4) · [Review the family edition](https://alexqmcdonnell.github.io/des-game/review.html?ui=32.4) · [Browse the cards](https://alexqmcdonnell.github.io/des-game/cards.html) · [Rotate the box](https://alexqmcdonnell.github.io/des-game/boxes.html?box=premiere&ui=32)
 
 Give Jockey three neighbors and he earns three stars. Make one of them Ref and he earns six. Find the best combination of six Deses before everyone fills their team.
 
 <br clear="right">
 
-## Play with friends · v33
+## Play with friends
 
-[Hosted multiplayer](https://des-of-all-trades-tables.hyperagent-b-3028.chatgpt.site/) requires access to the table service. Host a room and share the invitation with 1–5 friends. Guests use separate browsers. Keep the original browser to reconnect.
+Open the [public lobby](https://des-of-all-trades-tables.hyperagent-b-3028.chatgpt.site/) on your phone or computer. Each player just needs a browser and an internet connection. You can play from different networks without an account or download.
 
-[Home Wi-Fi kit](https://github.com/alexqmcdonnell/des-game/archive/refs/tags/home-wifi-v33.zip) · [How to host, join and reconnect](online/README.md)
+1. Choose **Host a table**, enter a nickname and tap **Create table**.
+2. Send the invite link to 1–5 friends. Anyone with the link or ten-character code can join before the deal.
+3. Check the names, then tap **Deal the cards**.
 
-The Wi-Fi kit works independently of the hosted service. One computer runs Node.js 24. Phones only need a browser.
+Lost your connection? Reopen the invite in the same browser on the same device. [How to join, reconnect and play again](online/README.md)
 
 ## Family edition · v32
 
