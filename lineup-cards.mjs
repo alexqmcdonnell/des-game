@@ -17,7 +17,7 @@ const data=[
  ['Pickle',3,'Rally','Challenge a rival to rock, paper, scissors. Winner steals 1 card from loser’s team. Best 2 out of 3.'],
  ['Dinner',3,'Gluten-free Menu','Ask a rival for a specific Des from their hand. If they have it, you take it.'],
  ['Skipper',2,'Takeout','Send 1 rival card to Discard pile.'],
- ['Bartender',2,'On the House','Discard 1 Des from a rival’s team. Fill that spot from your hand. The new Des only scores.'],
+ ['Bartender',2,'On the House',"Replace 1 rival card with a card from your hand. Rival's card goes to Discard."],
  ['Spreadsheet',1,'Audit','Guess each rival’s hand size. Steal 1 card from their team for each correct answer.'],
  ['Chef',1,'Pancake Stack','+2★ for each extra Chef stacked in this spot. Stays together.'],
  ['Captain',2,'All Aboard','Double the Des directly above or below. (Apply multiplication last.)'],
