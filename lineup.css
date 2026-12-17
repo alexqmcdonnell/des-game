@@ -41,9 +41,9 @@
 .fullArt.art12 .topline span{transform:scaleX(.76)}
 body:has(.lineup) .spot>b{color:#b1f8de}
 body:has(.lineup) .spot strong{color:white}
-/* Frame Des and the loaded basket above Buy in Bulk. */
+/* Keep the cart wheels clear of the short Buy in Bulk panel. */
 .fullArt.art2{background:#162539}
-.fullArt.art2 .portrait{transform-origin:53% 20%;transform:translateY(-4cqw) scale(1.34)}
+.fullArt.art2 .portrait{transform:translateY(-6cqw)}
 .fullArt.art2 .ability{grid-template-rows:12cqw auto}
 /* Leave the chef’s hat below the lettering. Fade the sunburst into the header. */
 .fullArt.art13{background:#cc6310}
