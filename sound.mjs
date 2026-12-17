@@ -6,10 +6,11 @@ export function cardSounds(ctx,bus){
  function load(id){
   if(!clips.has(id)){
    const path='sounds/'+id+'.mp3'
+   const version=id===13?'?v=38.2':id===3?'?v=25':''
    const embedded=window.artURL?.(path)
    // Self-contained HTML builds prohibit fetch, including data URLs.
    const bytes=embedded?Promise.resolve(Uint8Array.from(atob(embedded.split(',')[1]),c=>c.charCodeAt(0)).buffer)
-    :fetch(id===3?path+'?v=25':path).then(r=>{if(!r.ok)throw Error(path);return r.arrayBuffer()})
+    :fetch(path+version).then(r=>{if(!r.ok)throw Error(path);return r.arrayBuffer()})
    clips.set(id,bytes.then(data=>ctx.decodeAudioData(data)).catch(()=>{clips.delete(id);return null}))
   }
   return clips.get(id)

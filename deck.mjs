@@ -1,4 +1,4 @@
-import {cardSounds} from './sound.mjs?v=32'
+import {cardSounds} from './sound.mjs?v=38.2'
 import {cards} from './lineup-cards.mjs?v=32.2'
 import {dreamArt,dreamFace,sword} from './dream-face.mjs?v=32'
 
