@@ -1,16 +1,14 @@
 // node simulations/disney-draw.mjs 1152 [2,4,6]
 // One paired unit = one seed, deal, seat order and set of mixed policies.
 import assert from 'node:assert/strict'
-import {readFile} from 'node:fs/promises'
-// Instrument an in-memory copy of the v27 engine. This keeps draws inside
+import {snapshot} from './snapshot.mjs'
+// Instrument a private copy of the v27 engine. This keeps draws inside
 // resolve(), before the engine checks deck exhaustion or advances the turn.
 // The pre-draw must happen before playOne builds the new hand options.
-const url=new URL('../lineup.mjs',import.meta.url)
-const source=await readFile(url,'utf8')
-const hook='if(c===3&&!extra)yield* playOne(i,true)'
-assert.equal(source.split(hook).length,2,'Review Disney implementation before rerunning')
-const experiment=source.replace(/from '(\.\/[^']+)'/g,(_,path)=>"from '"+new URL(path,url).href+"'")
- .replace(hook,`if(c===3&&!extra){
+const {create,play,bot,score,getCard}=await snapshot('v27',source=>{
+ const hook='if(c===3&&!extra)yield* playOne(i,true)'
+ assert.equal(source.split(hook).length,2,'Review Disney implementation before rerunning')
+ return source.replace(hook,`if(c===3&&!extra){
    function bonus(){
     const old=deck.length
     draw(i,1)
@@ -21,7 +19,7 @@ const experiment=source.replace(/from '(\.\/[^']+)'/g,(_,path)=>"from '"+new URL
    if(g.trial==='after'&&g.accepted)bonus()
    g.trial=null
   }`)
-const {create,play,bot,score,getCard}=await import('data:text/javascript;base64,'+Buffer.from(experiment).toString('base64'))
+})
 const N=Number(process.argv[2]??1152),sizes=(process.argv[3]??'2,4,6').split(',').map(Number)
 const styles=['balanced','attack','rush','engine']
 assert(Number.isInteger(N)&&N>=2)

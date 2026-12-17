@@ -2,11 +2,8 @@
 // v27, five two-star Disney cards, one shuffle and hand replacement finale.
 // Only the temporary trial copy draws after an actual FastPass play.
 import assert from 'node:assert/strict'
-import {mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs'
-import {tmpdir} from 'node:os'
-import {join} from 'node:path'
-import {pathToFileURL} from 'node:url'
-import * as base from '../lineup.mjs'
+import {snapshot} from './snapshot.mjs'
+const base=await snapshot('v27')
 
 const n=Number(process.argv[2]),games=Number(process.argv[3]||2160)
 const styles=['balanced','rush','attack','engine'],orders=[]
@@ -22,17 +19,13 @@ enumerate()
 assert(Number.isInteger(games)&&games>0&&games%orders.length===0)
 assert.equal(base.cards[3].count,5)
 assert.equal(base.cards[3].stars,2)
-const dir=mkdtempSync(join(tmpdir(),'des-fastpass-'))
-try{
- for(const file of ['lineup.mjs','lineup-ai.mjs','lineup-cards.mjs']){
-  let source=readFileSync(new URL('../'+file,import.meta.url),'utf8')
-  if(file==='lineup.mjs'){
-   const action='  if(!g.closing)yield* resolve(i,c,extra)\n }\n function* resolve(i,c,extra=false){'
-   assert.equal(source.split(action).length,2,'Unexpected playOne implementation')
-   assert.equal(source.split('  if(c===3&&!extra)yield* playOne(i,true)\n }').length,2,'Check FastPass chain rule')
-   assert(source.includes('hands[(first+offset)%playerCount].push(deck.pop())'))
-   assert(source.includes("options.push({hand,id,slot,old,row,label:'Replace '"))
-   source=source.replace(action,`  if(!g.closing)yield* resolve(i,c,extra)
+const trial=await snapshot('v27',source=>{
+ const action='  if(!g.closing)yield* resolve(i,c,extra)\n }\n function* resolve(i,c,extra=false){'
+ assert.equal(source.split(action).length,2,'Unexpected playOne implementation')
+ assert.equal(source.split('  if(c===3&&!extra)yield* playOne(i,true)\n }').length,2,'Check FastPass chain rule')
+ assert(source.includes('hands[(first+offset)%playerCount].push(deck.pop())'))
+ assert(source.includes("options.push({hand,id,slot,old,row,label:'Replace '"))
+ return source.replace(action,`  if(!g.closing)yield* resolve(i,c,extra)
   if(extra){
    g.bonusAttempts++
    if(deck.length)g.bonusDraws++
@@ -40,21 +33,17 @@ try{
   }
  }
  function* resolve(i,c,extra=false){`)
-  }
-  writeFileSync(join(dir,file),source)
- }
- const trial=await import(pathToFileURL(join(dir,'lineup.mjs')))
- checkTriggers(trial)
- const data=[]
- for(let k=0;k<games;k++){
-  const order=orders[k%orders.length]
-  const pair=[run(base,k,order),run(trial,k,order)]
-  assert.equal(pair[0].deal,pair[1].deal)
-  if(!pair[1].draws&&!pair[1].extras)assert.deepEqual(pair[0].table,pair[1].table)
-  data.push(pair)
- }
- console.log(JSON.stringify(report(data),null,2))
-}finally{rmSync(dir,{recursive:true,force:true})}
+})
+checkTriggers(trial)
+const data=[]
+for(let k=0;k<games;k++){
+ const order=orders[k%orders.length]
+ const pair=[run(base,k,order),run(trial,k,order)]
+ assert.equal(pair[0].deal,pair[1].deal)
+ if(!pair[1].draws&&!pair[1].extras)assert.deepEqual(pair[0].table,pair[1].table)
+ data.push(pair)
+}
+console.log(JSON.stringify(report(data),null,2))
 
 // Draw Disney first. If used, take the first other card as the extra play.
 // The next seat's choice must follow, including after an extra Disney.

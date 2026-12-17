@@ -1,7 +1,8 @@
 // node simulations/disney-plays.mjs [games per size] [comma-separated sizes]
 // Match the mixed-style seed and seat rotation in interaction.mjs.
 import assert from 'node:assert/strict'
-import {create,play,bot,cards,score,stackSize} from '../lineup.mjs'
+import {snapshot} from './snapshot.mjs'
+const {create,play,bot,cards,score,stackSize}=await snapshot('v26')
 
 const N=Number(process.argv[2]||1152)
 assert(Number.isSafeInteger(N)&&N>0)

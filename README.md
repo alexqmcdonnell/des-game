@@ -4,15 +4,15 @@
 
 Eight card games share the same cast of Deses. Des of All Trades seats 2–6 players. The other games seat four. Pick a game to start with three cards against the bots. Read the short introduction and select **Start playing**. Each game has its own deck, so check **Rules** to see what a familiar face does this time.
 
-## Des of All Trades · v28
+## Des of All Trades · v29
 
 Des is a man of many talents. But what is the most optimal combination of his skills?
 
 DJ, diagnose, and defend your way to Des domination. Minutes to learn, a lifetime to optimize.
 
-[Play with unlimited hands](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=28) · [Try a six-card hand limit](https://alexqmcdonnell.github.io/des-game/?game=lineup&limit=6&ui=28) · [Browse all 16 Deses](https://alexqmcdonnell.github.io/des-game/cards.html?ui=28) · [Compare type specimens](https://alexqmcdonnell.github.io/des-game/type.html) · [Compare boxes and backs](https://alexqmcdonnell.github.io/des-game/packaging.html?ui=28) · [Read the family rules](lineup.md) · [Print the deck](design/lineup/cards.pdf) · [Print the scorepad](design/lineup/scorepad.pdf)
+[Play with unlimited hands](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=29) · [Try a six-card hand limit](https://alexqmcdonnell.github.io/des-game/?game=lineup&limit=6&ui=29) · [Browse all 16 Deses](https://alexqmcdonnell.github.io/des-game/cards.html?ui=29) · [Compare type specimens](https://alexqmcdonnell.github.io/des-game/type.html) · [Compare boxes and backs](https://alexqmcdonnell.github.io/des-game/packaging.html?ui=29) · [Read the family rules](lineup.md) · [Print the deck](design/lineup/cards.pdf) · [Print the scorepad](design/lineup/scorepad.pdf)
 
-Choose [2](https://alexqmcdonnell.github.io/des-game/?game=lineup&players=2&ui=28), [4](https://alexqmcdonnell.github.io/des-game/?game=lineup&players=4&ui=28) or [6](https://alexqmcdonnell.github.io/des-game/?game=lineup&players=6&ui=28) players on the welcome screen. Three and five also work. Rematches rotate the starting player. See [earlier Chef count tests](CHEF-TEST.md) and [earlier Final swap tests](FINAL-SWAP.md).
+Choose [2](https://alexqmcdonnell.github.io/des-game/?game=lineup&players=2&ui=29), [4](https://alexqmcdonnell.github.io/des-game/?game=lineup&players=4&ui=29) or [6](https://alexqmcdonnell.github.io/des-game/?game=lineup&players=6&ui=29) players on the welcome screen. Three and five also work. Rematches rotate the starting player. See [earlier Chef count tests](CHEF-TEST.md) and [earlier Final swap tests](FINAL-SWAP.md).
 
 Des of All Trades is designed for a physical table. Pick a spot using the stars and powers printed on the cards. The default **physical scoring** mode highlights legal moves and keeps totals hidden until the end. Switch to **live scoring** to see current totals and score changes as you play.
 
@@ -20,7 +20,7 @@ Des of All Trades is designed for a physical table. Pick a spot using the stars 
 
 **Watch the final count.** After the last player decides, each team scores one spot at a time, with yours last. Listen for each Des, follow the highlighted neighbors and watch doubles land after additions. A Chef stack scores as one spot. Switch between 1× and 2×, mute, or skip to the standings. **Replay count** repeats the locked result. With reduced motion enabled, use Replay count to start it manually.
 
-The [v26 and v27 playtest report](PLAYTEST-26.md) compares the two finishes. In v26 you could swap two teammates or keep your layout. Starting with v27 you can also replace one teammate from your hand. Earlier tests cover the [72-card rebalance](BALANCE-PASS.md), [multipliers](MULTIPLIERS.md) and [all 16 Deses](ROLE-TESTS.md).
+See the [v29 balance report](BALANCE-29.md) for the current rules. The earlier [v26 and v27 playtest report](PLAYTEST-26.md) compares the two finishes. In v26 you could swap two teammates or keep your layout. Starting with v27 you can also replace one teammate from your hand. Earlier tests cover the [72-card rebalance](BALANCE-PASS.md), [multipliers](MULTIPLIERS.md) and [all 16 Deses](ROLE-TESTS.md).
 
 **Try both hand rules.** In the standard game you keep every extra card. In the trial, if the game continues after a regular turn, anyone over six chooses discards after all powers resolve. Even a rival who won a Rally may have to discard. Watch how this changes what Doctor can recover and how easy it is to track hands for Spreadsheet.
 
@@ -30,7 +30,7 @@ The live gallery uses the same card faces as the game. Bungee sets the names and
 
 | Play online | What you're trying to do | Rules and bot results |
 | --- | --- | --- |
-| [Des of All Trades](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=28) | Draw one before playing. Fill two rows of three. With a full team, replace a teammate, stack a Chef or pass. When a turn ends with every team full, each player can swap two teammates, replace one from hand or keep their team. Then the highest score wins. | [Rules](lineup.md) · [Matchups](LINEUP-MATRIX.md) · [v26 and v27 tests](PLAYTEST-26.md) |
+| [Des of All Trades](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=29) | Draw one unless your team is full and you hold at least two cards. Fill two rows of three. With a full team, replace a teammate, stack a Chef or pass. When a turn ends with every team full, each player can swap two teammates, replace one from hand or keep their team. Then the highest score wins. | [Rules](lineup.md) · [Matchups](LINEUP-MATRIX.md) · [v29 tests](BALANCE-29.md) |
 | [Des Club Deal](https://alexqmcdonnell.github.io/des-game/?game=deal) | Complete three different clubs by pairing teammates. Collect rent, protect your pairs and raid a rival’s loose cards. | [Club Deal](deal.md) |
 | [Des Double Trouble](https://alexqmcdonnell.github.io/des-game/?game=match) | Empty your hand twice. Match a color or number on either pile, then decide whether to reverse a rally or end it. | [Double Trouble](match.md) |
 | [Des Double Dare](https://alexqmcdonnell.github.io/des-game/?game=flip) | Bank the most points over four heats. Flip for a bonus duo, or stop before a repeat role wipes out your run. | [Double Dare](flip.md) |
@@ -46,17 +46,20 @@ Bank **1 + 2 + 4**, **1 + 3 + 3** and **2 + 2 + 3** once each. Play a Des to joi
 
 ## At the digital table
 
-- **Draw first.** Shuffle all 72 cards once. Starting with the first player, deal one card at a time clockwise until everyone has three. Draw one at the start of every regular turn, including your first. The opening player chooses from four cards. No draw at turn end or for an extra FastPass play. Playing Costco activates **Buy in Bulk** and draws two additional cards.
-- In Des of All Trades, tap a Des and then a legal spot, or drag him into place. Fill empty spots first unless adding to a Chef stack. On a regular turn with all six spots filled, replace a teammate, add one Chef to a stack or choose **Pass**. Passing keeps your team and hand intact, including the card you already drew.
-- You can always skip Disney’s optional **FastPass** play, even with empty spots. Skipping it gives no extra draw. DJ lets you rearrange your team without a timer. Choose **Finish Remix** when you’re happy with the layout. With live scoring on, tap a score to check which bonuses are active.
+- **Check for a draw.** Shuffle all 72 cards once. Starting with the first player, deal one card at a time clockwise until everyone has three. At the start of each regular turn, draw one unless your team is full and you have at least two cards in hand. Even with a full team, draw one if you hold zero or one card. The opening player chooses from four cards. There’s no automatic draw at turn end. Playing Costco activates **Buy in Bulk** and draws two additional cards.
+- In Des of All Trades, tap a Des and then a legal spot, or drag him into place. Fill empty spots first unless adding to a Chef stack. On a regular turn with all six spots filled, replace a teammate, add one Chef to a stack or choose **Pass**. If you have only Defenders, pass even with empty spots. Passing keeps your team and hand intact.
+- **Disney’s FastPass.** Play one extra Des other than Defender from hand, resolve his power, then draw one card. Skip the extra play and you skip the draw. FastPass works once per turn, even if your second Des is another Disney.
+- **DJ’s Remix.** You may trade any teammate, even DJ himself, for an unprotected rival teammate. Exchange their spots, keeping stacks intact. Neither card uses a play power. Whether you trade, skip or get blocked, rearrange your own team without a timer. Choose **Finish Remix** when you’re happy with the layout. With live scoring on, tap a score to check which bonuses are active.
 - **Chef’s Pancake Stack.** Start with one Chef. On a later turn, use your play to add one more, even if you still have empty spots. Each stack scores 2 plus 2 per extra Chef. It counts as one neighbor with 2 printed stars. Hiker earns 2 per neighbor showing 0 or 1. Move a stack together, then separate the cards if they reach a hand or the discard pile.
-- **Last draw.** Finish the turn normally, even if the pile ran out on the opening draw. If gaps remain, fill one per turn clockwise. Skip full teams, play powers and stacking. Draw only if your hand is empty.
-- **Final swap.** When a turn ends with every team full, go clockwise once, starting to the left of the player whose turn just ended. Swap two of your teammates, replace one with a card from your hand, or keep your team. Move stacks intact when swapping. If replacing, discard the entire outgoing spot. No stacking, draws or play powers. Score after everyone decides.
+- **Refill once.** If you need to draw from an empty deck, shuffle the discards once into a new draw pile and finish drawing. Also do this if the deck is empty at turn end and any team still has gaps. If all teams are full at turn end, go straight to Final swap.
+- **If the deck is still empty** at turn end because there are no discards or you’ve used the refill, fill any gaps clockwise with any card, including Defender, one per turn. Skip full teams, play powers and stacking. Draw only if your hand is empty.
+- **Final swap.** When a turn ends with every team full, go clockwise once, starting to the left of the player whose turn just ended. Swap two of your teammates, replace one with a card other than Defender from your hand, or keep your team. Move stacks intact when swapping. If replacing, discard the entire outgoing spot. No stacking, draws or play powers. Score after everyone decides.
 - **Score each spot in any order.** Add its neighbor or stack bonus to its printed stars. Double that subtotal last, at most once. Always check neighbors by their printed stars. Sum the six spot scores. In the [worked example](lineup.md#scorepad-example), all 720 scoring orders give 20.
-- **Spreadsheet’s Audit.** Guess each rival’s hand size, then reveal all counts together. Resolve correct guesses in order. For each hit, choose one Des from that rival’s team to take into your hand. Skip empty teams. Each rival can block separately. A miss only protects that rival.
-- **Play powers trigger when you play a Des on your own team during a regular turn, including FastPass.** Bartender’s gifts score normally. A gifted Disney gives no extra play. A gifted Defender protects his new neighbors. Moving a teammate with DJ or taking a card into hand never triggers a play power.
-- **Protect teammates.** Play Defender normally, receive him as a gift or use him to block. While on the team, he keeps rivals from targeting teammates directly above, below, left or right. Defenders themselves are always fair targets, even beside each other.
-- **Block from hand.** Play Defender in any empty spot to stop an attack on your hand or team. If your team is full, replace any teammate except the target. Block Contractor before showing your hand, Dinner before answering and Pickle before the first throw. For Skipper and each Audit theft, block when the target is named. For Bartender, choose the target first, then show the replacement. The rival can block before either card moves. Defender stays on the team with zero printed stars. Each new block needs another Defender from hand.
+- **Dinner’s Gluten-free Menu.** Ask a rival who has cards in hand for one Des by name. A block ends the request. If they don’t block, they must give you one copy if they have it or a card of their choice if they don’t.
+- **Spreadsheet’s Audit.** Guess each rival’s hand size, then reveal all counts together. Resolve correct guesses in order. For each hit, choose one Des from that rival’s team to take into your hand. Skip empty teams. Each rival with an open spot can block separately. A miss only protects that rival.
+- **Play powers trigger when you play a Des on your own team during a regular turn, including FastPass.** Bartender’s gifts score normally. A gifted Disney gives no extra play or draw. A gifted Defender protects his new neighbors. Moving a teammate with DJ or taking a card into hand never triggers a play power.
+- **Protect teammates.** Defender joins your team when he blocks, arrives as a gift or comes through a trade. While on the team, he keeps rivals from targeting teammates directly above, below, left or right. Defenders themselves are always fair targets, even beside each other.
+- **Block from hand.** During regular play, Defender is a reaction only. Place him in any empty spot to stop an attack on your hand or team. A full team cannot block. Block Contractor before showing your hand, Dinner before answering and Pickle before the first throw. For DJ, block after both teammates are named. For Skipper and each Audit theft, block when the target is named. For Bartender, choose the target first, then show the replacement. The rival can block before either card moves. Defender stays on the team with zero printed stars. Each new block needs another Defender from hand.
 - After you play, follow the card to its destination. Short sounds mark draws, plays, passes and blocks. Live scoring also calls attention to score changes. The **Sound** button saves your preference on this device. Open **Rules** and expand **Card guide** to read any of the 16 Deses.
 - Hover over a card or tap it to read it. Choose a highlighted hand card to see the available plays. Other choices appear below the turn prompt.
 - When asked to discard, select a card and confirm. Close the confirmation to reconsider. A discarded card leaves your hand without using its power.
@@ -86,7 +89,7 @@ The browser loads JavaScript modules directly. No build step is required. GitHub
 
 ## Reproduce the simulations
 
-Run any of these commands from the repository root with Node.js. The current v28 rules use one shuffled deck, a draw before each regular turn and a Final swap before scoring. The [v23 playtests](LINEUP-BALANCE.md) used a turn-end draw. The reports linked above describe the matchups, scoring and tradeoffs. The tests use seeded deals to compare bot policies and check rules. A strong result against these particular bots doesn’t predict how a person will play.
+Run any of these commands from the repository root with Node.js. The current v29 rules use one shuffled deck, a draw when you start a regular turn with an empty spot or fewer than two cards in hand, and a Final swap before scoring. With reaction-only Defender, only eight of 2,880 timing simulations needed the scoring-only finish. All eight were at six seats. The [v23 playtests](LINEUP-BALANCE.md) used a turn-end draw. The reports linked above describe the matchups, scoring and tradeoffs. The tests use seeded deals to compare bot policies and check rules. A strong result against these particular bots doesn’t predict how a person will play.
 
 ```sh
 node --test lineup-scenarios.mjs
@@ -94,6 +97,7 @@ node lineup-test.mjs 192
 node lineup-size.mjs 576 2,4,6 unlimited mixed
 node lineup-size.mjs 3456 2 unlimited balanced
 node lineup-limit.mjs 768
+node simulations/duration.mjs current 576 2,3,4,5,6
 node lineup-audit.mjs 960
 node lineup-matrix.mjs
 node deal-test.mjs 5008
@@ -133,7 +137,7 @@ To regenerate the full eight-page Des of All Trades deck with Node.js 22+, Playw
 
 The current pairing is **01 Premiere** with **01 Six Stars**. [View the box proof](design/lineup/printvie-proof.pdf) or use the [clean box artwork](design/lineup/printvie-72.pdf) and the [72-card alternating deck](design/lineup/deck-72.pdf). Bungee sets the box titles, Bitter sets the rear text and Bitter Bold sets the player and card counts. The box exporter needs fontTools and Brotli to embed the same fonts as the digital cards.
 
-[Compare the ensemble covers](https://alexqmcdonnell.github.io/des-game/packaging.html?ui=28). Try 11 illustrations, three reversible backs and 16 alternate names alongside the working title, Des of All Trades. The [earlier packaging gallery](packaging-archive.html) and [type specimens](type.html) remain available for comparison.
+[Compare the ensemble covers](https://alexqmcdonnell.github.io/des-game/packaging.html?ui=29). Try 11 illustrations, three reversible backs and 16 alternate names alongside the working title, Des of All Trades. The [earlier packaging gallery](packaging-archive.html) and [type specimens](type.html) remain available for comparison.
 
 For home printing, use the earlier gallery’s designs. The [box templates](design/lineup/boxes.pdf) and [card backs](design/lineup/backs.pdf) use matching page numbers. For a double-sided deck, print one chosen back page eight times, once behind each sheet of Deses. Print a single test sheet first to check alignment. Print one box page at 100%. Check the thickness of your stack of 72 unsleeved cards before cutting the box.
 

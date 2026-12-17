@@ -1,6 +1,7 @@
 // Re-score each shuffled v26 finish three ways. Only the final swap can change.
 import assert from 'node:assert/strict'
-import {create,play,bot,baseId,tally,score,cards} from '../lineup.mjs'
+import {snapshot} from './snapshot.mjs'
+const {create,play,bot,baseId,tally,score,cards}=await snapshot('v26')
 const games=Number(process.argv[2]??1152)
 assert(Number.isInteger(games)&&games>0)
 assert.deepEqual(cards.map(c=>c.count),[4,4,4,5,4,7,5,4,5,4,4,3,2,9,4,4])

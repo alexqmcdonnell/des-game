@@ -1,7 +1,8 @@
 // node simulations/disney-value.mjs 1152 [2,4,6]
 // One paired unit = one seed, deal, seat order and set of mixed policies.
 import assert from 'node:assert/strict'
-import {create,play,bot,score,getCard} from '../lineup.mjs'
+import {snapshot} from './snapshot.mjs'
+const {create,play,bot,score,getCard}=await snapshot('v27')
 const N=Number(process.argv[2]??1152),sizes=(process.argv[3]??'2,4,6').split(',').map(Number)
 const styles=['balanced','attack','rush','engine']
 assert(Number.isInteger(N)&&N>=2)

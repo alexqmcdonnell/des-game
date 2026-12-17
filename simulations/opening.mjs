@@ -2,7 +2,8 @@
 // Enumerate the physical deals exactly, then let the unchanged balanced bots
 // play two rounds with each setup, including reactions and the first draw.
 import assert from 'node:assert/strict'
-import {cards,create,play,score,bot,pancakeId} from '../lineup.mjs'
+import {snapshot} from './snapshot.mjs'
+const {cards,create,play,score,bot,pancakeId}=await snapshot('v26')
 const deck=cards.flatMap(c=>Array(c.count).fill(c.id))
 assert.equal(deck.length,72)
 const groups=[[2,5,0],[4,6,13],[14,15]]

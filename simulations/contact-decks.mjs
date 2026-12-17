@@ -2,7 +2,8 @@
 // Each trial uses the same shuffle indices, leader and styles for all five decks.
 // node simulations/contact-decks.mjs 576 [2,4,6]
 import assert from 'node:assert/strict'
-import {create,play,bot,cards,pancakeId,unwrap} from '../lineup.mjs'
+import {snapshot} from './snapshot.mjs'
+const {create,play,bot,cards,pancakeId,unwrap}=await snapshot('v28')
 
 const N=Number(process.argv[2]||576)
 assert(Number.isSafeInteger(N)&&N>0)

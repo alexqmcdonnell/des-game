@@ -1,6 +1,7 @@
 // One process per variant so DJ's memoized scores never cross rule sets.
 import assert from 'node:assert/strict'
-import {create,play,bot,cards,getCard,pancakeId,stackSize,around,doubled,tally,score} from '../lineup.mjs'
+import {snapshot} from './snapshot.mjs'
+const {create,play,bot,cards,getCard,pancakeId,stackSize,around,doubled,tally,score}=await snapshot('v26')
 const [variant='v26',count='1152']=process.argv.slice(2),games=Number(count)
 assert(['v25','v26-piles','v26'].includes(variant)&&Number.isInteger(games)&&games>0)
 const current=variant!=='v25'

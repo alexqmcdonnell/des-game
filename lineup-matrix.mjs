@@ -55,15 +55,15 @@ for(const a of ids)for(const b of ids.slice(a))for(const c of ids){
   r.min=Math.min(n,r.min)
  }
 }
-const verbs={8:'duel',10:'cut',11:'swap',12:'audit'}
+const verbs={1:'trade',8:'duel',10:'cut',11:'swap',12:'audit'}
 const attacks=Object.keys(verbs).map(Number)
 const fields=new Set([4,6,13,14,15])
 // Gifts retain ongoing effects without triggering play powers.
 const gifts=[
  'No recovery. The displaced card stays in the discard pile.',
- 'No rearrangement. The gift stays in the target’s spot.',
+ 'No trade or rearrangement. The gift stays in the target’s spot.',
  'No extra draw. Check for Hiker nearby.',
- 'No extra play.',
+ 'No extra play or draw.',
  'Double each eligible neighbor once, even if Ref arrives as a gift.',
  'Zero printed stars. Protect adjacent teammates except Defenders.',
  'Count every occupied neighbor. With three neighbors, Jockey earns three bonus stars.',
@@ -90,9 +90,9 @@ function ally(i,j){
  if(i===5)codes.push('hand')
  if(i===5&&j!==5)codes.push('guard')
  if(i===0)codes.push('revive')
- if(i===1&&(fields.has(j)||[5,8,10].includes(j)))codes.push('move')
+ if(i===1)codes.push('offer','move')
  if(i===2)codes.push(j===11?'supply':'dig')
- if(i===3)codes.push(j===3?'cap':'play')
+ if(i===3&&j!==5)codes.push(j===3?'cap':'play')
  if(i===7&&j===9)codes.push('scout')
  if(i===7&&j===12)codes.push('count')
  if(i===9&&j===12)codes.push('track')
@@ -107,7 +107,7 @@ function ally(i,j){
 for(const i of ids)for(const j of ids)for(const v of [true,false])assert.equal(bonus(i,j,v)+bonus(j,i,v),pair(i,j,v))
 function rival(i,j){
  const out=[]
- if(i===0&&[5,10,11].includes(j))out.push('recover')
+ if(i===0&&[10,11].includes(j))out.push('recover')
  if(i===5&&(attacks.includes(j)||j===7||j===9))out.push('block')
  if(i===7||i===9)out.push(i===7?'see':'ask')
  if(attacks.includes(i)){
@@ -136,8 +136,8 @@ assert.deepEqual(guarded.map((_,slot)=>isProtected(guarded,slot)),[true,false,fa
 assert(!isProtected(remove(guarded,1),0))
 assert.deepEqual(blockSpots(openTeam,1),[3,4,5])
 assert.deepEqual(blockSpots(openTeam,null),[3,4,5])
-assert.deepEqual(blockSpots(fullTeam,null),[0,1,2,3,4,5])
-assert.deepEqual([...blockSpots(fullTeam,1)].sort(),[0,2,3,4,5])
+assert.deepEqual(blockSpots(fullTeam,null),[])
+assert.deepEqual(blockSpots(fullTeam,1),[])
 assert.deepEqual(blockSpots(boxedIn,1),[3,5])
 function block(row,target,slot){
  assert(!isProtected(row,target))
@@ -149,17 +149,17 @@ const cases=[
  example('Second whistle',[4,6,null,null,null,null],[4,6,4,null,null,null],'Another occupied neighbor matters to Jockey. Another multiplier does not.'),
  example('Two Captains',center(14),center(14,null,null,14),'Facing Captains double one another. Put them side by side instead and both stay at two.'),
  example('Chef stack',center(13,15,null,14),center(pancakeId(2),15,null,14),'On a later turn, add one Chef for two more stars, doubled by Captain. Chef has two printed stars, so Hiker gets no bonus.'),
- example('Hiker threshold',center(15,13,null,14),center(15,13,5,14),'Defender gives Hiker +2. Captain doubles Hiker’s whole subtotal.'),
+ example('Hiker threshold',center(15,13,null,14),center(15,13,5,14),'Block an attack beside Hiker to give him +2. Captain doubles Hiker’s whole subtotal.'),
+ example('Trade DJ himself',[4,1,null,null,null,null],[4,8,null,null,null,null],'Trade DJ for an unprotected Pickle. Ref doubles Pickle, but there is no Rally. You can still rearrange your team.'),
  example('Remix with blanks',[6,null,4,1,null,8],[6,4,8,1,null,null],'Use DJ to place Ref between two athletes. No play powers repeat.'),
  example('One Audit hit',center(6,4,15),center(null,4,15),'This rival’s count was right and they did not block. Take Jockey into hand even if you missed another count.'),
  example('Unblocked Rally theft',center(6,4,15),center(null,4,15),'Jockey goes to the Rally winner’s hand. Doctor cannot retrieve him there. The winner must play him later to score him.'),
  example('Final replacement',[4,6,pancakeId(2),8,14,15],[4,6,2,8,14,15],'Discard both Chefs to put Costco in their spot. Costco gives no draw. His one printed star adds two to Hiker.'),
- example('Pass with a full team',fullTeam,fullTeam,'Keep all six teammates and the card you drew at the start of your turn. You can pass even if a card in your hand could replace a teammate.'),
+ example('Pass with a full team',fullTeam,fullTeam,'Start with one card, draw one and pass to keep both. If you still have a full team and two cards next turn, skip that draw.'),
  example('Open a path',guarded,remove(guarded,1),'Skipper can target the middle Defender even beside another Defender. Removing him exposes Jockey and Hiker. Captain stays protected.'),
  example('Block from a corner',boxedIn,block(boxedIn,1,3),'Skipper targets Jockey. Play a fresh Defender from hand in either open corner, even diagonally. This stops the attack, but Jockey is still a legal target next time.'),
  example('Block into a gap',openTeam,block(openTeam,1,4),'Play Defender from hand below Jockey. Defender now protects Jockey and adds a neighbor to his doubled score.'),
- example('Full team • replace Doctor',fullTeam,block(fullTeam,1,2),'To save Jockey, discard Doctor and play Defender from hand in the same spot.'),
- example('Full team • replace Ref',fullTeam,block(fullTeam,1,0),'Hiker still counts Defender after he replaces Ref. Captain still doubles Jockey.'),
+ example('Full team • no block',fullTeam,remove(fullTeam,1),'Skipper targets Jockey. With no open spot you cannot block, even with Defender in hand. The attack opens a spot for a future block.'),
  example('Expensive gift',center(2,...context),center(6,...context),'Giving away Jockey beside Ref can hand the game to a rival.'),
  example('Gifted Spreadsheet',center(6,...context),center(12,...context),'No Audit occurs. Spreadsheet can still help a neighboring Hiker.')
 ]
@@ -256,9 +256,9 @@ function checkOrders(left,sum=0){
 }
 const orders=checkOrders(pad.map((_,k)=>k))
 assert.equal(orders,720)
-const document=`# Des of All Trades · v28 matchup guide
+const document=`# Des of All Trades · v29 matchup guide
 
-[Unlimited hands](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=28) · [Six-card trial](https://alexqmcdonnell.github.io/des-game/?game=lineup&limit=6&ui=28) · [Rules](lineup.md) · [Scoring engine](lineup-cards.mjs) · [Generate this report](lineup-matrix.mjs)
+[Unlimited hands](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=29) · [Six-card trial](https://alexqmcdonnell.github.io/des-game/?game=lineup&limit=6&ui=29) · [Rules](lineup.md) · [Scoring engine](lineup-cards.mjs) · [Generate this report](lineup-matrix.mjs)
 
 The deck has **${n} types and ${copies} cards**. The pair tables use one card per spot and cover all ${n*n} ordered pairs.
 
@@ -293,9 +293,15 @@ The generator checks all **${orders}** scoring orders for this layout. Every ord
 | Three Chefs stacked above Captain | The stack scores (${pancake} + 2 + 2) × 2 = ${(pancake+4)*2}. Add Captain’s two. | ${pancakes} |
 | Hiker between Doctor and Costco, with Captain below Hiker | Hiker scores (${hiker} + 2 + 2) × 2 = ${summit}. Doctor and Costco add one each, Captain two. | ${hikers} |
 
-**Play powers trigger when you play a Des on your own team during a regular turn, including FastPass.** A card taken into hand waits for that play. A gift scores normally. A gifted Defender protects his new neighbors. Moving Costco with DJ gives no extra draw. If Doctor later recovers Costco and you play him onto your own team, draw two extra cards. Each correct Audit guess lets you take one teammate into hand from that rival if they have a teammate and do not block. No guesses score stars. After the last draw, finish the turn normally. Fill remaining gaps without stacking or play powers.
+**Draw one at the start of a regular turn unless your team is full and you hold at least two cards.** With zero or one card, always draw one on a regular turn. Powers still work normally.
 
-**Final swap.** When a turn ends with every team full, start to the left of the player whose turn just ended. Go clockwise once. Each player can swap two of their teammates, replace one with a card from hand or keep their layout. Swap stacks intact. A replacement discards the entire outgoing spot. No stacking, draws or play powers. Apply scoring effects after everyone decides.
+**Defender is a reaction only.** You need an empty spot to block. You cannot play him as your regular Des or with FastPass. If your hand holds only Defenders, pass even with gaps. Bartender can still give him as a gift, and DJ can trade him between teams.
+
+**Play powers trigger when you play a Des on your own team during a regular turn, including FastPass.** A card taken into hand waits for a later play or reaction. A gift scores normally. A gifted Defender protects his new neighbors. Moving Costco with DJ gives no extra draw. If Doctor later recovers Costco and you play him onto your own team, draw two extra cards. Each correct Audit guess lets you take one teammate into hand from that rival if they have a teammate and do not block. No guesses score stars.
+
+**Refill once during regular play.** When a draw needs another card and the deck is empty, shuffle the discards into a new draw pile, even between Costco’s two draws. Finish the turn with whatever cards are available. If all teams are full at turn end, go straight to Final swap. Otherwise, use the refill at turn end if the deck is empty and the refill is still available. If the deck remains empty, fill remaining gaps with any card, even Defender, without stacking or play powers.
+
+**Final swap.** When a turn ends with every team full, start to the left of the player whose turn just ended. Go clockwise once. Each player can swap two of their teammates, replace one with a card other than Defender from hand or keep their layout. Swap stacks intact. A replacement discards the entire outgoing spot. No stacking, draws or play powers. Apply scoring effects after everyone decides.
 
 ## How to use the 3 × 2 layout
 
@@ -304,9 +310,10 @@ The generator checks all **${orders}** scoring orders for this layout. Every ord
 - **Attack the middle of the formation.** Against Jockey–Ref–Jockey over Skipper–Jockey–Skipper, Skipper removes ${score(peak)-score(remove(peak,4))} stars by discarding the lower Jockey, ${score(peak)-score(remove(peak,1))} by discarding Ref and ${score(peak)-score(remove(peak,0))} by discarding the upper left Jockey. Count what the survivors lose.
 - **Make a gift count.** With Ref, Jockey and Hiker around the target, replacing Jockey with Costco costs the rival ${costs[6]-costs[2]} stars. Costco gives them no draw. Skipper removes ${costs[6]} stars and opens a spot.
 - **Choose between Skipper and Pickle.** Skipper discards the target, so Doctor can recover it. Pickle puts the prize into the winner’s hand, but a lost Rally exposes your own team. Block Skipper when the target is named. Block Rally before the first throw or accept the result.
-- **Time your Audit.** Track how Costco, FastPass, Defender and passes change hands. Guess each rival’s hand size, then reveal all counts together. Resolve hits in guess order using those original counts. Take one Des from each correctly guessed rival’s team. Skip empty teams. Each rival can block independently. A miss affects only that rival.
-- **Protect a key teammate.** Play Defender normally or use him to block. Rivals must choose an unprotected teammate for Skipper, Bartender, Rally thefts and Audit thefts. Defenders can always be targeted. Remove one to open a path to a valuable neighbor.
-- **Use a block to improve your team.** Play Defender into any gap beside Hiker for two extra stars before doubling. On a full team, keep the target and replace a low scorer.
+- **Use FastPass to fill two gaps.** Play Disney, then another Des from hand. Resolve the second power and any blocks before drawing one for FastPass. For example, starting with four cards after your opening draw, play Disney and Costco, draw two for Costco and one for Disney, and finish with five. Skip the extra play and you skip the draw.
+- **Time your Audit.** Watch for skipped draws and track how Costco, FastPass and Defender change hand sizes. Guess each rival’s hand size, then reveal all counts together. Resolve hits in guess order using those original counts. Take one Des from each correctly guessed rival’s team. Skip empty teams. Each rival with an empty spot can block independently. A miss affects only that rival.
+- **Protect a key teammate.** Use Defender to block, or bring him onto your team through a trade. Rivals must choose an unprotected teammate for DJ’s trade, Skipper, Bartender, Rally thefts and Audit thefts. Defenders can always be targeted. Remove one to open a path to a valuable neighbor.
+- **Use a block to improve your team.** Play Defender into any gap beside Hiker for two extra stars before doubling. On a full team, you cannot block.
 
 ## Full teams
 
@@ -314,7 +321,7 @@ ${census()}
 
 The first table uses one card per spot. The second allows stacks. Both start with all ${assignments.toLocaleString('en-US')} layouts allowed by the copy counts below. Left-right and top-bottom reflections share a score. The script checks one representative of each of the ${classes.toLocaleString('en-US')} reflection classes. A quarter-turn would change Captain, so vertical and horizontal pairs stay distinct.
 
-These ceilings measure scoring potential only. Getting these exact cards while rivals compete for them is a separate problem. Run [the simulation script](lineup-test.mjs) for bot game outcomes.
+These ceilings measure scoring potential only. Getting these exact cards while rivals compete for them is a separate problem. See the [v29 balance report](BALANCE-29.md) for bot game outcomes.
 
 ## Card key
 
@@ -331,9 +338,9 @@ ${matrix(ally)}
 The words describe timing and options. A sequence can take several turns.
 
 - **guard** means a Defender on the team keeps rivals from targeting the column teammate while they share an edge. This also applies to a gifted Defender. Two Defenders cannot protect each other.
-- **hand** means a Defender kept in hand can protect the column teammate against a targeted attack. Decide whether to block a Rally before anyone throws.
+- **hand** means a Defender kept in hand can block an attack on the column teammate if you have an empty spot. Decide whether to block a Rally before anyone throws.
 - **revive** takes that Des from discard into hand. **seed** means a displaced card can become Doctor’s next pickup. **repeat** means Doctor can reclaim a discarded Spreadsheet and playing it again allows another attempt at every guess.
-- **move** lets DJ reposition Defender, a scorer, multiplier or recipient without triggering a play power. **play** lets Disney play that teammate immediately from hand. **cap** means a second Disney cannot authorize a third play.
+- **offer** means DJ can trade this teammate, even himself, for an unprotected rival teammate. Exchange whole spots, including stacks. Neither card uses a play power. **move** lets you rearrange your own team afterward, even if you skipped the trade or the rival blocked it. **play** lets Disney play that teammate immediately from hand. **cap** means two Disneys give you one FastPass draw in total and no third play.
 - **dig** draws two extra chances to find that Des. **supply** gives Bartender more gift options. In Bartender’s row, **live** marks gifts with ongoing scoring bonuses or protection. **skip** means the gift cannot activate a play power or block an attack. Every gift contributes its printed stars and counts as a neighbor. Check the gift table before choosing.
 - **scout** lets Contractor identify a second card for Dinner to request later. **count** gives an exact snapshot for a future Audit. **track** requires adjusting the count after a transfer. Intervening plays can spoil both plans.
 
@@ -341,11 +348,11 @@ The words describe timing and options. A sequence can take several turns.
 
 Read the **row as your Des** and the **column as a rival’s Des**. A move may need the rival card in hand, on the team or already discarded. A dot means neither direction has a specific interaction modeled here. Passive scoring still affects the race.
 
-- **see** and **ask** target a card in hand. Block Contractor before revealing your hand. Otherwise Contractor sees the whole hand and chooses one card. Block Dinner after the request, before answering whether you have the named card.
-- **cut** discards the column teammate. **duel** requires winning Rally first and sends the target to hand. Losing lets the rival choose one of yours. **audit** takes one teammate into hand from a rival whose hand size you guessed correctly. Other guesses have no effect on that theft. Each number here measures one team’s loss. **swap** discards the target and places the gift there. The gift scores normally without triggering a play power.
+- **see** and **ask** target a card in hand. Block Contractor before revealing your hand. Otherwise Contractor sees the whole hand and chooses one card. Dinner asks a rival with a nonempty hand for a Des by name. Block before answering. Otherwise give one copy if you have it, or a card of your choice if you don’t.
+- **trade** exchanges one of DJ’s teammates for the column teammate. You can trade DJ himself. **cut** discards the column teammate. **duel** requires winning Rally first and sends the target to hand. Losing lets the rival choose one of yours. **audit** takes one teammate into hand from a rival whose hand size you guessed correctly. Other guesses have no effect on that theft. Each number here measures one team’s loss. **swap** discards the target and places the gift there. The gift scores normally without triggering a play power.
 - The number after these verbs is the **largest removal loss in the neighborhood test below**, before blocks or a replacement. **↓** shows the reverse exposure if the rival attacks your row card. Two labels describe different plays. Never add them. A theft also gives its winner a card to use later.
-- **block** means play Defender from hand into any empty spot. On a full team, replace any teammate except the target. Stop Rally before the first throw. Neither player may block the result. Stop Skipper or an Audit theft when the attacker chooses a teammate. For Bartender, wait until the attacker names the target and shows the replacement, then block before either card moves. Defender stays for zero printed stars without a replacement draw. **placed** means the targeted Defender is already on the team. He can always be targeted. Only a different Defender from hand can block.
-- **recover** points to Doctor reclaiming a discard left by a block or attack. **track** marks a power that can alter hand counts beyond the usual draw and play.
+- **block** means play Defender from hand into any empty spot. Full teams cannot block. Stop Rally before the first throw. Neither player may block the result. Stop DJ’s trade after both teammates are named, before either moves. Stop Skipper or an Audit theft when the attacker chooses a teammate. For Bartender, wait until the attacker names the target and shows the replacement, then block before either card moves. Defender stays for zero printed stars without a replacement draw. **placed** means the targeted Defender is already on the team. He can always be targeted. Only a different Defender from hand can block.
+- **recover** points to Doctor reclaiming a discard left by an attack. **track** marks a power that can alter hand counts beyond the usual draw and play.
 
 ${matrix(rival)}
 
@@ -384,10 +391,10 @@ ${table(['Situation','Before','After','Team ★','Why'],cases)}
 ## Playtest decisions
 
 1. **Give Jockey a stress test.** Use the same shuffled deck order and first player in both runs. Compare the current rules with a limit of one Jockey per team. Record the first player to get Jockey, the number each player kept, final standings and how often the limit strands a card. Compare the +1 rule against the former +2 rule in a separate trial with the same starting hands. The ceiling alone cannot establish a dominant strategy.
-2. **Test whether Audit rewards memory or arithmetic.** Shuffle all 72 cards once. Starting with the first player, deal one card at a time clockwise until everyone has three. Drawing one card and playing one preserves that count. Passing with a full team adds one card. Costco adds two, Disney usually spends one extra, and a successful hand transfer changes two counts. Ask one group to track public actions and another to play casually. Compare correct guesses per rival, blocks and successful thefts. The [v22 playtests](LINEUP-BALANCE.md) required every guess to be right before any theft. Keep those results separate. Run \`node lineup-limit.mjs 768\` to compare the same 768 starting deals with unlimited hands and the six-card trial. A forced discard can narrow the next guess or give Doctor a new target.
+2. **Test whether Audit rewards memory or arithmetic.** Shuffle all 72 cards once. Starting with the first player, deal one card at a time clockwise until everyone has three. Drawing one card and playing one preserves that count. A full team with at least two cards in hand skips the draw, so passing keeps the count steady and replacing a teammate costs one card before powers. With a full team and one card, draw one and pass to keep two. Starting empty, draw only one. Costco adds two. FastPass spends one extra card and draws one back if a card is available after any refill. Count the second Des’s power separately. A successful hand transfer changes two counts. Ask one group to track public actions and another to play casually. Compare correct guesses per rival, blocks and successful thefts. The [v22 playtests](LINEUP-BALANCE.md) required every guess to be right before any theft. Keep those results separate. Run \`node lineup-limit.mjs 768\` to compare the same 768 starting deals with unlimited hands and the six-card trial. A forced discard can narrow the next guess or give Doctor a new target.
 3. **Measure the cost of attacking.** Log blocked and unblocked attacks separately, actual team stars lost on both sides, which teammate was replaced and whether stolen cards were ever played. Compare Pickle and Skipper on sparse and crowded teams. Count how often a stolen Des is played later, and how often Doctor recovers Skipper’s target. For Audit, record how many rival teams lost a card. For Rally, distinguish a blocked challenge from an accepted duel and record who won each duel.
 4. **Check gift choices.** Record the score change from each replacement. Track how often a gift helps a neighboring scorer. Count blocked attempts separately.
-5. **Test a comeback from an empty hand.** After a hand theft or a surprise block, check that a player starting empty draws one and can act. Track how often this leaves exactly one legal choice of Des and whether the choice of slot still feels meaningful.
+5. **Test a comeback from an empty hand.** After a hand theft or a surprise block, check that a player starting empty draws one and can play or must pass with Defender. Track how often this leaves exactly one legal choice of Des and whether the choice of slot still feels meaningful.
 
 Regenerate with \`node lineup-matrix.mjs\`. Scores are deterministic engine comparisons. Timing notes interpret the rules. This report assigns no probabilities or win rates to individual matchups.
 `

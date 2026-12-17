@@ -1,9 +1,10 @@
-// node simulations/attention.mjs 1152 2,4,6
+// node simulations/attention.mjs 576 2,4,6
 // Four runs per deal. Rotate the trial player independently of the starting
 // seat. Keep random target selection on a separate stream from the deal.
 import assert from 'node:assert/strict'
-import {create,play,bot,score} from '../lineup.mjs'
-const count=Number(process.argv[2]||1152)
+import {snapshot} from './snapshot.mjs'
+const {create,play,bot,score}=await snapshot('v29')
+const count=Number(process.argv[2]||576)
 const sizes=(process.argv[3]||'2,4,6').split(',').map(Number)
 function random(seed){
  return ()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
@@ -42,6 +43,7 @@ function trial(n,k,mode){
      pick=opts.indexOf(safe[bot({...view,rand:other},{...q,options:safe},'balanced')])
     }
    }
+   if(mode==='avoidConflict'&&q.type==='tradeOut')pick=opts.findIndex(o=>o.pass)
    if(mode==='ignoreHistory'){
     if(q.type==='guess')pick=opts.findIndex(o=>o.n===3)
     if(q.type==='request'||(q.type==='rival'&&q.c!==8))

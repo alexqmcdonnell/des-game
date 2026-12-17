@@ -1,7 +1,8 @@
 // Isolate variants in fresh processes to avoid cross-deck AI score caches.
 // for v in v25 piles swap six starter; do node simulations/interaction.mjs "$v" 576; done
 import assert from 'node:assert/strict'
-import {create,play,bot,cards,getCard,pancakeId} from '../lineup.mjs'
+import {snapshot} from './snapshot.mjs'
+const {create,play,bot,cards,getCard,pancakeId}=await snapshot('v26')
 
 const [variant='plain',games='1152',sizes='2,4,6']=process.argv.slice(2)
 const N=Number(games)

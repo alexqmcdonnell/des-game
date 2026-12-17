@@ -1,4 +1,5 @@
 // node simulations/contact-rules.mjs random 576 2,4,6
+// Pass v28 as the fourth argument to use the published v28 deck instead.
 // Load the v27 engine in memory. Keep the deal, seeds, player policies and
 // event accounting in interaction.mjs as controls, with no browser changes.
 import assert from 'node:assert/strict'
@@ -6,7 +7,8 @@ import {execFileSync} from 'node:child_process'
 const [variant='plain',games='576',sizes='2,4,6']=process.argv.slice(2)
 assert(['plain','random','give','redraw','dj'].includes(variant))
 const root=new URL('../',import.meta.url)
-const commit='b1bcc492d62858abd52e53071855a0c9f647f075'
+const latest=process.argv[5]==='v28'
+const commit=latest?'a3147ae514a333563a3878880abfe2e6a49b8a5f':'b1bcc492d62858abd52e53071855a0c9f647f075'
 const read=f=>execFileSync('git',['show',commit+':'+f],{cwd:root,encoding:'utf8'})
 const moduleURL=s=>'data:text/javascript;base64,'+Buffer.from(s).toString('base64')
 function patch(source,from,to){
@@ -19,6 +21,10 @@ let sim=read('simulations/interaction.mjs')
 sim=patch(sim,"const [variant='plain',games='1152',sizes='2,4,6']=process.argv.slice(2)",
  "const variant='plain',games="+Number(games)+",sizes="+JSON.stringify(sizes))
 sim=patch(sim,'const out={variant,n,N}',"const out={variant:'"+variant+"',n,N}")
+if(latest){
+ sim=patch(sim,'plain:[4,4,4,5,4,7,5,4,5,4,4,3,2,9,4,4]', 'plain:[3,3,3,5,4,7,5,5,6,4,5,4,2,8,4,4]')
+ sim=patch(sim,'h<=9','h<=8')
+}
 if(['random','give'].includes(variant)){
  // On a miss the named player can still block. An empty hand gives nothing.
  const fallback=variant==='random'?'Math.floor(g.rand()*hands[j].length)':"(yield* ask(j,'trim','Choose a gift','Give one card.',hands[j].map((id,k)=>({...choice(id),k})))).k"
@@ -68,6 +74,7 @@ if(variant==='dj'){
     const team=rows[j]
     for(let a=0;a<5;a++)for(let b=a+1;b<6;b++){
      if(team[a]==null||team[b]==null||team[a]===team[b])continue
+     ${latest?'if(isProtected(team,a)||isProtected(team,b))continue':''}
      const row=clone(team)
      ;[row[a],row[b]]=[row[b],row[a]]
      options.push({target:j,a,b,row})
@@ -83,8 +90,9 @@ if(variant==='dj'){
    }`)
  game=patch(game,'blockSpots(rows[j],slot).map','blockSpots(rows[j],slot).filter(k=>c!==1||k!==request).map')
  ai=patch(ai,'const after=!pass?put(r,o.slot,5):targeted?',`const after=!pass?put(r,o.slot,5):q.c===1?put(put(r,q.slot,r[q.request]),q.request,r[q.slot]):targeted?`)
+ if(latest)ai=patch(ai,"score(o.row)+(remaining?cover(o.row):0)+(o.pass?.05:0)","score(o.row)+(o.pass?.05:0)")
  ai=patch(ai,"if(q.type==='remix')return pick(o=>score(o.row)+(o.pass?.05:0))",`if(q.type==='remix')return pick(o=>{
-  if(o.target==null)return score(o.row)+(o.pass?.05:0)
+  if(o.target==null)return score(o.row)+${latest?'(remaining?cover(o.row):0)+':''}(o.pass?.05:0)
   const rival=total(o.target)
   return total(i)+pressure*(rival-score(o.row))-.42*(lead-rival)
  })`)
@@ -97,8 +105,8 @@ if(variant==='dj'){
 }
 // Both modules must resolve the same frozen card definitions, including their counts.
 const cardsURL=moduleURL(read('lineup-cards.mjs'))
-const withCards=s=>patch(s,"from './lineup-cards.mjs?v=26'","from '"+cardsURL+"'")
+const withCards=s=>patch(s,latest?"from './lineup-cards.mjs?v=28'":"from './lineup-cards.mjs?v=26'" ,"from '"+cardsURL+"'")
 const aiURL=moduleURL(withCards(ai))
-game=patch(withCards(game),"from './lineup-ai.mjs?v=27'","from '"+aiURL+"'")
+game=patch(withCards(game),latest?"from './lineup-ai.mjs?v=28'":"from './lineup-ai.mjs?v=27'","from '"+aiURL+"'")
 sim=patch(sim,"from '../lineup.mjs'","from '"+moduleURL(game)+"'")
 await import(moduleURL(sim))

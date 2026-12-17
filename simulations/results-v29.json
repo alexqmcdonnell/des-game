@@ -1,0 +1,710 @@
+{
+  "mixed": [
+    {
+      "n": 2,
+      "N": 720,
+      "contactPct": 52.34,
+      "halfWidth": 1,
+      "perGame": {
+        "rallies": 2.21,
+        "steal": 2.18,
+        "remove": 1.07,
+        "handLost": 1.46,
+        "extra": 1.47,
+        "blocks": 1.32,
+        "bar": 0.65,
+        "trade": 0.51,
+        "turns": 14.22,
+        "contact": 7.44,
+        "dry": 0.94,
+        "preFirst": 0.17,
+        "zero": 0.01,
+        "hot": 4.31,
+        "closing": 0,
+        "empty": 0,
+        "reshuffle": 0,
+        "tie": 0.11,
+        "finalUpset": 0.08,
+        "pts": 17.8,
+        "multi": 0.6,
+        "winMulti": 0.75,
+        "winFlat": 0.78,
+        "winStack": 0.09,
+        "pass": 0.12,
+        "onlyGuards": 0.03,
+        "skipExtra": 0.04
+      },
+      "seats": [
+        51.11,
+        48.89
+      ],
+      "phases": [
+        {
+          "turns": 2880,
+          "choices": 3.34,
+          "single": 0.97,
+          "contact": 62.05,
+          "full": 0
+        },
+        {
+          "turns": 4277,
+          "choices": 3.4,
+          "single": 3.58,
+          "contact": 52.12,
+          "full": 4.37
+        },
+        {
+          "turns": 3080,
+          "choices": 3.41,
+          "single": 7.69,
+          "contact": 43.57,
+          "full": 25.91
+        }
+      ],
+      "rates": {
+        "onlyGuards": 2.78,
+        "dry": 93.61,
+        "preFirst": 16.53,
+        "zero": 1.11,
+        "closing": 0,
+        "empty": 0,
+        "reshuffle": 0,
+        "tie": 11.39,
+        "finalUpset": 7.78,
+        "multi": 60.42,
+        "winMulti": 75.49,
+        "winFlat": 78.06,
+        "winStack": 8.96
+      }
+    },
+    {
+      "n": 3,
+      "N": 720,
+      "contactPct": 53.58,
+      "halfWidth": 0.74,
+      "perGame": {
+        "extra": 2.42,
+        "bar": 1.3,
+        "blocks": 1.99,
+        "handLost": 2.33,
+        "trade": 0.95,
+        "rallies": 3.6,
+        "steal": 4.08,
+        "skipExtra": 0.04,
+        "remove": 1.87,
+        "turns": 23.22,
+        "contact": 12.44,
+        "dry": 0.77,
+        "preFirst": 0.19,
+        "zero": 0,
+        "hot": 5.43,
+        "closing": 0,
+        "empty": 0,
+        "reshuffle": 0,
+        "tie": 0.12,
+        "finalUpset": 0.13,
+        "pts": 18.85,
+        "multi": 0.61,
+        "winMulti": 0.83,
+        "winFlat": 0.78,
+        "winStack": 0.12,
+        "onlyGuards": 0.04,
+        "pass": 0.16
+      },
+      "seats": [
+        27.8,
+        35.72,
+        36.48
+      ],
+      "phases": [
+        {
+          "turns": 4320,
+          "choices": 3.36,
+          "single": 1.16,
+          "contact": 64.68,
+          "full": 0
+        },
+        {
+          "turns": 6475,
+          "choices": 3.46,
+          "single": 2.32,
+          "contact": 53.68,
+          "full": 4.51
+        },
+        {
+          "turns": 5925,
+          "choices": 3.27,
+          "single": 7.09,
+          "contact": 45.37,
+          "full": 31.41
+        }
+      ],
+      "rates": {
+        "onlyGuards": 4.03,
+        "dry": 77.36,
+        "preFirst": 19.31,
+        "zero": 0.23,
+        "closing": 0,
+        "empty": 0,
+        "reshuffle": 0,
+        "tie": 12.22,
+        "finalUpset": 12.78,
+        "multi": 61.48,
+        "winMulti": 82.55,
+        "winFlat": 77.82,
+        "winStack": 12.31
+      }
+    },
+    {
+      "n": 4,
+      "N": 720,
+      "contactPct": 53.86,
+      "halfWidth": 0.56,
+      "perGame": {
+        "rallies": 4.87,
+        "steal": 5.98,
+        "trade": 1.38,
+        "handLost": 3.39,
+        "blocks": 2.77,
+        "extra": 3.39,
+        "remove": 2.7,
+        "bar": 1.85,
+        "turns": 32.57,
+        "contact": 17.54,
+        "dry": 0.54,
+        "preFirst": 0.22,
+        "zero": 0,
+        "hot": 6.27,
+        "closing": 0,
+        "empty": 0,
+        "reshuffle": 0,
+        "tie": 0.17,
+        "finalUpset": 0.15,
+        "pts": 19.22,
+        "multi": 0.58,
+        "winMulti": 0.86,
+        "winFlat": 0.8,
+        "winStack": 0.12,
+        "pass": 0.35,
+        "onlyGuards": 0.08,
+        "skipExtra": 0.06
+      },
+      "seats": [
+        23.25,
+        23.07,
+        27.47,
+        26.22
+      ],
+      "phases": [
+        {
+          "turns": 5760,
+          "choices": 3.36,
+          "single": 0.68,
+          "contact": 67.2,
+          "full": 0
+        },
+        {
+          "turns": 8640,
+          "choices": 3.45,
+          "single": 2.59,
+          "contact": 53.47,
+          "full": 4.29
+        },
+        {
+          "turns": 9050,
+          "choices": 3.13,
+          "single": 8.18,
+          "contact": 45.72,
+          "full": 37.14
+        }
+      ],
+      "rates": {
+        "onlyGuards": 8.33,
+        "dry": 54.31,
+        "preFirst": 22.36,
+        "zero": 0.38,
+        "closing": 0,
+        "empty": 0.14,
+        "reshuffle": 0,
+        "tie": 17.08,
+        "finalUpset": 15.14,
+        "multi": 58.06,
+        "winMulti": 85.89,
+        "winFlat": 80.09,
+        "winStack": 12.01
+      }
+    },
+    {
+      "n": 5,
+      "N": 720,
+      "contactPct": 53.36,
+      "halfWidth": 0.45,
+      "perGame": {
+        "rallies": 6.26,
+        "extra": 4.48,
+        "blocks": 3.6,
+        "bar": 2.41,
+        "steal": 8.42,
+        "handLost": 4.28,
+        "remove": 3.61,
+        "trade": 1.86,
+        "turns": 42.75,
+        "contact": 22.81,
+        "dry": 0.4,
+        "preFirst": 0.22,
+        "zero": 0,
+        "hot": 6.97,
+        "closing": 0,
+        "empty": 0.01,
+        "reshuffle": 0,
+        "tie": 0.17,
+        "finalUpset": 0.15,
+        "pts": 19.73,
+        "multi": 0.59,
+        "winMulti": 0.87,
+        "winFlat": 0.82,
+        "winStack": 0.13,
+        "pass": 0.53,
+        "skipExtra": 0.08,
+        "onlyGuards": 0.13
+      },
+      "seats": [
+        19.12,
+        18.55,
+        22.55,
+        19.19,
+        20.59
+      ],
+      "phases": [
+        {
+          "turns": 7200,
+          "choices": 3.39,
+          "single": 0.65,
+          "contact": 68.06,
+          "full": 0
+        },
+        {
+          "turns": 10800,
+          "choices": 3.53,
+          "single": 1.98,
+          "contact": 53.64,
+          "full": 3.77
+        },
+        {
+          "turns": 12779,
+          "choices": 3.13,
+          "single": 8.55,
+          "contact": 44.85,
+          "full": 39.99
+        }
+      ],
+      "rates": {
+        "onlyGuards": 13.33,
+        "dry": 39.86,
+        "preFirst": 22.08,
+        "zero": 0.17,
+        "closing": 0,
+        "empty": 0.69,
+        "reshuffle": 0.42,
+        "tie": 17.5,
+        "finalUpset": 14.72,
+        "multi": 58.78,
+        "winMulti": 87.48,
+        "winFlat": 81.98,
+        "winStack": 13.25
+      }
+    },
+    {
+      "n": 6,
+      "N": 720,
+      "contactPct": 52.75,
+      "halfWidth": 0.36,
+      "perGame": {
+        "rallies": 7.83,
+        "steal": 11.19,
+        "extra": 5.41,
+        "handLost": 5.54,
+        "blocks": 4.54,
+        "trade": 2.4,
+        "remove": 4.44,
+        "bar": 3.08,
+        "onlyGuards": 0.24,
+        "pass": 1.02,
+        "turns": 54.69,
+        "contact": 28.85,
+        "dry": 0.26,
+        "preFirst": 0.22,
+        "zero": 0,
+        "hot": 7.69,
+        "closing": 0.02,
+        "empty": 0.39,
+        "reshuffle": 0.34,
+        "tie": 0.18,
+        "finalUpset": 0.2,
+        "pts": 20.26,
+        "multi": 0.6,
+        "winMulti": 0.91,
+        "winFlat": 0.83,
+        "winStack": 0.14,
+        "skipExtra": 0.11
+      },
+      "seats": [
+        16.89,
+        16.86,
+        18.44,
+        16.54,
+        14.09,
+        17.18
+      ],
+      "phases": [
+        {
+          "turns": 8640,
+          "choices": 3.38,
+          "single": 0.76,
+          "contact": 68.32,
+          "full": 0
+        },
+        {
+          "turns": 12960,
+          "choices": 3.53,
+          "single": 2.08,
+          "contact": 54.77,
+          "full": 3.87
+        },
+        {
+          "turns": 17780,
+          "choices": 3.04,
+          "single": 9.93,
+          "contact": 43.72,
+          "full": 43.99
+        }
+      ],
+      "rates": {
+        "onlyGuards": 24.44,
+        "dry": 26.11,
+        "preFirst": 21.94,
+        "zero": 0.09,
+        "closing": 1.94,
+        "empty": 39.31,
+        "reshuffle": 33.89,
+        "tie": 17.64,
+        "finalUpset": 20.28,
+        "multi": 59.77,
+        "winMulti": 90.79,
+        "winFlat": 82.77,
+        "winStack": 13.9
+      }
+    }
+  ],
+  "attention": [
+    {
+      "n": 2,
+      "count": 576,
+      "stats": [
+        {
+          "mode": "normal",
+          "win": 45.833,
+          "delta": 0,
+          "ci": 0,
+          "points": 16.01,
+          "changed": 0,
+          "attacks": 3.649,
+          "forced": 0,
+          "correct": 69.444
+        },
+        {
+          "mode": "randomTargets",
+          "win": 36.632,
+          "delta": -9.201,
+          "ci": 3.566,
+          "points": 15.747,
+          "changed": 72.743,
+          "attacks": 3.53,
+          "forced": 0,
+          "correct": 68.421
+        },
+        {
+          "mode": "avoidConflict",
+          "win": 26.823,
+          "delta": -19.01,
+          "ci": 4.644,
+          "points": 15.243,
+          "changed": 97.917,
+          "attacks": 1.252,
+          "forced": 1.252,
+          "correct": 75
+        },
+        {
+          "mode": "ignoreHistory",
+          "win": 46.181,
+          "delta": 0.347,
+          "ci": 1.881,
+          "points": 15.974,
+          "changed": 26.389,
+          "attacks": 3.627,
+          "forced": 0,
+          "correct": 33.562
+        }
+      ]
+    },
+    {
+      "n": 4,
+      "count": 576,
+      "stats": [
+        {
+          "mode": "normal",
+          "win": 22.425,
+          "delta": 0,
+          "ci": 0,
+          "points": 16.102,
+          "changed": 0,
+          "attacks": 4.132,
+          "forced": 0,
+          "correct": 57.527
+        },
+        {
+          "mode": "randomTargets",
+          "win": 16.204,
+          "delta": -6.221,
+          "ci": 3.885,
+          "points": 15.83,
+          "changed": 97.396,
+          "attacks": 4.014,
+          "forced": 0,
+          "correct": 58.833
+        },
+        {
+          "mode": "avoidConflict",
+          "win": 13.021,
+          "delta": -9.404,
+          "ci": 3.775,
+          "points": 14.925,
+          "changed": 99.653,
+          "attacks": 1.333,
+          "forced": 1.333,
+          "correct": 44.781
+        },
+        {
+          "mode": "ignoreHistory",
+          "win": 22.989,
+          "delta": 0.564,
+          "ci": 3.108,
+          "points": 16.125,
+          "changed": 64.931,
+          "attacks": 4.078,
+          "forced": 0,
+          "correct": 41.885
+        }
+      ]
+    },
+    {
+      "n": 6,
+      "count": 576,
+      "stats": [
+        {
+          "mode": "normal",
+          "win": 14.771,
+          "delta": 0,
+          "ci": 0,
+          "points": 16.493,
+          "changed": 0,
+          "attacks": 4.536,
+          "forced": 0,
+          "correct": 55.545
+        },
+        {
+          "mode": "randomTargets",
+          "win": 9.939,
+          "delta": -4.832,
+          "ci": 3.321,
+          "points": 16.016,
+          "changed": 98.785,
+          "attacks": 4.339,
+          "forced": 0,
+          "correct": 54.592
+        },
+        {
+          "mode": "avoidConflict",
+          "win": 6.351,
+          "delta": -8.42,
+          "ci": 3.116,
+          "points": 14.932,
+          "changed": 99.306,
+          "attacks": 1.3,
+          "forced": 1.3,
+          "correct": 44.531
+        },
+        {
+          "mode": "ignoreHistory",
+          "win": 13.354,
+          "delta": -1.418,
+          "ci": 3.18,
+          "points": 16.354,
+          "changed": 77.778,
+          "attacks": 4.474,
+          "forced": 0,
+          "correct": 40.99
+        }
+      ]
+    }
+  ],
+  "balanced": [
+    {
+      "n": 3,
+      "N": 2160,
+      "contactPct": 54.32,
+      "halfWidth": 0.42,
+      "perGame": {
+        "extra": 2.49,
+        "steal": 4.12,
+        "blocks": 2.05,
+        "handLost": 2.39,
+        "trade": 0.94,
+        "turns": 22.96,
+        "contact": 12.47,
+        "dry": 0.75,
+        "preFirst": 0.21,
+        "zero": 0.01,
+        "hot": 5.41,
+        "closing": 0,
+        "empty": 0,
+        "reshuffle": 0,
+        "tie": 0.14,
+        "finalUpset": 0.14,
+        "pts": 18.61,
+        "multi": 0.6,
+        "winMulti": 0.83,
+        "winFlat": 0.79,
+        "winStack": 0.1,
+        "rallies": 3.52,
+        "bar": 1.22,
+        "remove": 1.91,
+        "skipExtra": 0.05,
+        "pass": 0.15,
+        "onlyGuards": 0.05
+      },
+      "seats": [
+        32.08,
+        32.4,
+        35.52
+      ],
+      "phases": [
+        {
+          "turns": 12960,
+          "choices": 3.38,
+          "single": 0.73,
+          "contact": 65.51,
+          "full": 0
+        },
+        {
+          "turns": 19405,
+          "choices": 3.5,
+          "single": 2.21,
+          "contact": 54,
+          "full": 4.42
+        },
+        {
+          "turns": 17220,
+          "choices": 3.31,
+          "single": 6.52,
+          "contact": 46.25,
+          "full": 31.2
+        }
+      ],
+      "rates": {
+        "dry": 74.63,
+        "preFirst": 20.93,
+        "zero": 0.51,
+        "closing": 0,
+        "empty": 0,
+        "reshuffle": 0,
+        "tie": 13.61,
+        "finalUpset": 14.12,
+        "multi": 59.92,
+        "winMulti": 83.14,
+        "winFlat": 78.62,
+        "winStack": 10
+      }
+    },
+    {
+      "n": 6,
+      "N": 2160,
+      "contactPct": 53.34,
+      "halfWidth": 0.21,
+      "perGame": {
+        "handLost": 5.58,
+        "rallies": 7.71,
+        "steal": 11.19,
+        "blocks": 4.6,
+        "remove": 4.52,
+        "extra": 5.6,
+        "trade": 2.35,
+        "bar": 3.12,
+        "turns": 54.13,
+        "contact": 28.88,
+        "dry": 0.24,
+        "preFirst": 0.23,
+        "zero": 0,
+        "hot": 7.74,
+        "closing": 0.01,
+        "empty": 0.4,
+        "reshuffle": 0.34,
+        "tie": 0.18,
+        "finalUpset": 0.2,
+        "pts": 20.15,
+        "multi": 0.59,
+        "winMulti": 0.9,
+        "winFlat": 0.83,
+        "winStack": 0.14,
+        "pass": 0.88,
+        "skipExtra": 0.09,
+        "onlyGuards": 0.27
+      },
+      "seats": [
+        15.79,
+        16.13,
+        17.32,
+        15.59,
+        17.06,
+        18.11
+      ],
+      "phases": [
+        {
+          "turns": 25920,
+          "choices": 3.39,
+          "single": 0.79,
+          "contact": 69.17,
+          "full": 0
+        },
+        {
+          "turns": 38880,
+          "choices": 3.56,
+          "single": 1.99,
+          "contact": 54.81,
+          "full": 3.79
+        },
+        {
+          "turns": 52130,
+          "choices": 3.05,
+          "single": 9.38,
+          "contact": 44.38,
+          "full": 43.52
+        }
+      ],
+      "rates": {
+        "dry": 24.26,
+        "preFirst": 23.33,
+        "zero": 0.15,
+        "closing": 1.06,
+        "empty": 40.32,
+        "reshuffle": 33.61,
+        "tie": 18.01,
+        "finalUpset": 20.37,
+        "multi": 58.97,
+        "winMulti": 90.49,
+        "winFlat": 82.82,
+        "winStack": 14.36
+      }
+    }
+  ]
+}

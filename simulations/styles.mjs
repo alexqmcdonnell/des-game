@@ -1,13 +1,9 @@
 // node simulations/styles.mjs 6 2160 > /tmp/styles-6.json
-// Every run uses an isolated v26 module tree so the AI cannot share cached
+// Isolate v26 and v27 module trees so the AI cannot share cached
 // layout scores with a different printing of the same numbered cards.
 import assert from 'node:assert/strict'
-import {execFileSync} from 'node:child_process'
-import {mkdtempSync,rmSync,writeFileSync} from 'node:fs'
-import {tmpdir} from 'node:os'
-import {join} from 'node:path'
-import {fileURLToPath,pathToFileURL} from 'node:url'
-import * as current from '../lineup.mjs'
+import {snapshot} from './snapshot.mjs'
+const current=await snapshot('v27')
 
 const n=Number(process.argv[2]),games=Number(process.argv[3]||2160)
 const styles=['balanced','rush','attack','engine'],orders=[]
@@ -26,30 +22,23 @@ assert(Number.isSafeInteger(games)&&games>0&&games%orders.length===0)
 // opening, closing and every position in between, including duplicate seats.
 for(let i=0;i<n;i++)for(const style of styles)
  assert.equal(orders.filter(x=>x[i]===style).length,orders.length/styles.length)
-const dir=mkdtempSync(join(tmpdir(),'des-styles-'))
-try{
- for(const file of ['lineup.mjs','lineup-ai.mjs','lineup-cards.mjs']){
-  const cwd=fileURLToPath(new URL('../',import.meta.url))
-  writeFileSync(join(dir,file),execFileSync('git',['show','0cd6a9d:'+file],{cwd}))
+const old=await snapshot('v26')
+const rows=[]
+for(let k=0;k<games;k++){
+ const order=orders[k%orders.length]
+ const pair=[run(old,k,order),run(current,k,order)]
+ // The two policies and decks should reach exactly the same final boards
+ // and hands, even if the extra choice changes what happens next.
+ for(let i=0;i<n;i++){
+  const before=pair[0].table[i],after=pair[1].table[i]
+  assert.equal(before.state,after.state)
+  assert.equal(before.stars,after.bestSwap)
+  assert(after.stars>=before.stars)
+  assert.equal(after.stars>before.stars,!!after.replace)
  }
- const old=await import(pathToFileURL(join(dir,'lineup.mjs')))
- const rows=[]
- for(let k=0;k<games;k++){
-  const order=orders[k%orders.length]
-  const pair=[run(old,k,order),run(current,k,order)]
-  // The two policies and decks should reach exactly the same final boards
-  // and hands, even if the extra choice changes what happens next.
-  for(let i=0;i<n;i++){
-   const before=pair[0].table[i],after=pair[1].table[i]
-   assert.equal(before.state,after.state)
-   assert.equal(before.stars,after.bestSwap)
-   assert(after.stars>=before.stars)
-   assert.equal(after.stars>before.stars,!!after.replace)
-  }
-  rows.push(pair)
- }
- console.log(JSON.stringify(report(rows),null,2))
-}finally{rmSync(dir,{recursive:true,force:true})}
+ rows.push(pair)
+}
+console.log(JSON.stringify(report(rows),null,2))
 
 function run(M,k,order){
  let seed=Math.imul(0x9e3779b1,k+908727+n*52000)>>>0

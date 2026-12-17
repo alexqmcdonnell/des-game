@@ -1,7 +1,8 @@
 // node simulations/finale.mjs [games per table size] [comma-separated sizes]
 // Each game supplies identical teams and hands to both finale rules.
 import assert from 'node:assert/strict'
-import {create,play,bot,cards,score,tally,baseId,unwrap} from '../lineup.mjs'
+import {snapshot} from './snapshot.mjs'
+const {create,play,bot,cards,score,tally,baseId,unwrap}=await snapshot('v27')
 
 const N=Number(process.argv[2]||1152)
 assert(Number.isSafeInteger(N)&&N>0)
