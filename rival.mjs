@@ -1,10 +1,10 @@
-import {dreamFace,ruleHTML} from './dream-face.mjs?v=31.4'
-import {baseId,getCard,isProtected,slots} from './lineup-cards.mjs?v=31.4'
-import {icon} from './icons.mjs?v=31.4'
+import {dreamFace,ruleHTML} from './dream-face.mjs?v=32'
+import {baseId,getCard,isProtected,slots} from './lineup-cards.mjs?v=32'
+import {icon} from './icons.mjs?v=32'
 
 // The inspector takes only the public team rows, not the game or its history.
 // Keep option indices in the original order, including when browsing across seats.
-export function openRival({index,rows,who,question,guards,modal,open,onPick}){
+export function openRival({index,rows,who,approach,question,guards,modal,open,onPick}){
  if(!Number.isInteger(index)||index<1||index>=rows.length)return
  const target=question?.type==='target',rival=question?.type==='rival'
  const action=target||rival?getCard(question.c):null
@@ -49,6 +49,12 @@ export function openRival({index,rows,who,question,guards,modal,open,onPick}){
  }
  function render(){
   title.textContent=who(index)+'’s team'
+  if(approach?.(index)){
+   const note=document.createElement('small')
+   note.className='rvApproach'
+   note.textContent=approach(index)
+   title.append(note)
+  }
   modal.setAttribute('aria-label',title.textContent)
   const row=rows[index]
   board.innerHTML=row.map((id,s)=>{

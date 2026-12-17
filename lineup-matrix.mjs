@@ -264,9 +264,9 @@ function checkOrders(left,sum=0){
 }
 const orders=checkOrders(pad.map((_,k)=>k))
 assert.equal(orders,720)
-const document=`# Des of All Trades · v31 matchup guide
+const document=`# Des of All Trades · v32 matchup guide
 
-[Unlimited hands](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=31) · [Six-card trial](https://alexqmcdonnell.github.io/des-game/?game=lineup&limit=6&ui=31) · [Rules](lineup.md) · [Scoring engine](lineup-cards.mjs) · [Generate this report](lineup-matrix.mjs)
+[Unlimited hands](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=32) · [Six-card trial](https://alexqmcdonnell.github.io/des-game/?game=lineup&limit=6&ui=32) · [Rules](lineup.md) · [Scoring engine](lineup-cards.mjs) · [Generate this report](lineup-matrix.mjs)
 
 The deck has **${n} types and ${copies} cards**. The pair tables use one card per spot and cover all ${n*n} ordered pairs. N/A marks the impossible Spreadsheet pair, as the deck contains just one.
 

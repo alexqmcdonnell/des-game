@@ -1,0 +1,67 @@
+// Local or hosted review pages. Optional ARTIFACTS points to an existing folder.
+const {chromium}=require('playwright'),assert=require('node:assert/strict'),path=require('node:path')
+const base=process.argv[2]||'http://localhost:4180/', out=process.env.ARTIFACTS
+;(async()=>{
+ const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium'})
+ try{
+ const errors=[]
+ for(const w of [1280,390,320,768,1024]){
+  const touch=w<=768
+  const p=await b.newPage({viewport:{width:w,height:touch?800:840},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
+  p.on('pageerror',e=>errors.push(e.message))
+  p.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url())})
+  async function shot(name,fullPage=false){
+   if(out)await p.screenshot({path:path.join(out,name+w+'.jpg'),quality:88,fullPage})
+  }
+  const click=async s=>p.locator(s).first()[touch?'tap':'click']()
+  async function visit(s,selector){
+   await p.goto(base+s)
+   await p.waitForSelector(selector,{state:'attached'})
+   await p.evaluate(()=>document.fonts.ready)
+   const dims=await p.evaluate(()=>[document.documentElement.scrollWidth,document.body.scrollHeight])
+   assert(dims[0]<=w+1,s+' overflow '+w)
+  }
+  await visit('review.html?ui=32','.allPrint')
+  assert.equal(await p.locator('a.feature').count(),4)
+  await shot('home',true)
+  await visit('guide.html?ui=32','.paper button')
+  await shot('rules',true)
+  for(const side of ['front','back']){
+   await click('[data-side='+side+']')
+   assert.equal(await p.locator('.paper img:visible').count(),1)
+   assert.match(await p.locator('.paper img:visible').getAttribute('src'),new RegExp(side+'.png'))
+   await click('.paper button')
+   for(let i=0;i<6;i++){
+    assert.match(await p.locator('dialog output').innerText(),new RegExp((i+1)+' / 6'))
+    if(i===4)await shot('enlarged-'+side)
+    await click('#next')
+   }
+   await click('#done')
+  }
+  await visit('?ui=32&players=4','.qsStart')
+  await shot('welcome')
+  if(!process.env.SKIP_REPORT){
+   await visit('report.html?ui=32','#puzzle')
+   await shot('report',true)
+   for(const i of [1,0,2,3,5,4]){
+    await click('[data-prize="'+i+'"]')
+    assert.match(await p.locator('#answer').innerText(),new RegExp(['20','17','22','17','13','17'][i]))
+   }
+   await click('#final-puzzle>summary')
+   const {put,score}=await import('../lineup.mjs')
+   const ruby=[14,1,15,11,4,15]
+   assert.equal(score(ruby),17)
+   for(const i of [0,2,3,4,5,1]){
+    await click('[data-out="'+i+'"]')
+    assert.equal(await p.locator('#subResult h3').textContent(),'Ruby '+score(put(ruby,i,6))+' · Miles 21')
+   }
+   await shot('jockey',true)
+   await click('#undoSub')
+   assert.equal(await p.locator('[data-out="1"] span').textContent(),'DJ · 2')
+  }
+  console.log(w,'reviewed')
+  await p.close()
+ }
+ assert.deepEqual(errors,[])
+ }finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

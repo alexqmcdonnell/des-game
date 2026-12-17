@@ -11,6 +11,7 @@ const os=require('node:os')
 const {chromium,devices}=require('playwright')
 const [base='http://127.0.0.1:4180/',...cases]=process.argv.slice(2)
 const reduce=process.env.REDUCE==='1',live=process.env.LIVE==='1'
+const mixed=process.env.MIXED==='1',checkRecap=process.env.RECAP==='1'
 const pace=process.env.PACE||'Fast'
 assert(['Fast','Normal','Learn'].includes(pace),'PACE must be Fast, Normal or Learn')
 const seed=Number(process.env.SEED??0)
@@ -62,8 +63,17 @@ async function test(browser,scenario){
    await page.keyboard.press('Space')
   }else await hit(seats)
   assert.equal(await loc('.tableSize input:checked').inputValue(),n)
+  if(mixed&&keyboard){await loc('[name=mixed]').focus();await page.keyboard.press('Space')}
+  else if(mixed)await hit('[name=mixed]')
   await hit('.qsStart')
   await ready()
+  if(mixed){
+   assert.equal(new URL(page.url()).searchParams.get('rivals'),'mixed')
+   await hit('.rivalName')
+   assert.match(await loc('.rvApproach').innerText(),/Rush|Engine|Attack/)
+   await hit('#modal .close')
+  }
+  let reviews=0
   assert.equal(await loc('#speed').inputValue(),pace)
   assert.equal(await page.locator('.formation').count(),players)
   assert.equal(await page.locator('.hand .playing').count(),4)
@@ -90,6 +100,24 @@ async function test(browser,scenario){
    assert(state.overflow<=1,'Horizontal page overflow '+state.overflow)
    assert.deepEqual(errors,[])
    if(phase==='finished')break
+   if(checkRecap&&await loc('#recap').isVisible()){
+    reviews++
+    const headline=await loc('#recap span').innerText()
+    assert.doesNotMatch(headline,/undefined|null|★|let the attack through/)
+    await hit('#recap')
+    assert.match(await loc('#modal').innerText(),/Since your last play/)
+    assert.doesNotMatch(await loc('#modal').innerText(),/undefined|null|★|let the attack through/)
+    await hit('#newsHistory')
+    assert.match(await loc('#modal').innerText(),/Play log/)
+    await hit('#modal .close')
+    if(reviews===2&&await page.evaluate(()=>localStorage.getItem('des.lineup.resume.v1')!==null)){
+     await page.reload()
+     await hit('.resumeTable')
+     await ready()
+     assert.equal(await loc('#recap span').innerText(),headline,'Recap changed after resume')
+     if(live)await page.selectOption('#scoring','live')
+    }
+   }
    if(!live)assert.equal(state.scores,0,'Hidden score revealed')
    if(device==='mouse'&&!hovered&&phase==='play'&&await loc('.yours .playing').isVisible()&&await loc('.rivals .playing').isVisible()){
     for(const area of ['.yours','.rivals']){
@@ -159,6 +187,7 @@ async function test(browser,scenario){
   }
   assert.equal(phase,'finished')
   assert.equal(events.finalSwap,1)
+  if(checkRecap)assert(reviews>0)
   if(!reduce){
    await loc('.scoreShow[open]').waitFor()
    await loc('.scoreShow').waitFor({state:'detached',timeout:players*25000})
@@ -174,6 +203,37 @@ async function test(browser,scenario){
    assert.equal(points.reduce((a,b)=>a+b),totals[i])
    await hit('#modal .close')
   }
+  await hit('#matchReplay')
+  assert.equal(await page.locator('.replayScores button').count(),players)
+  const range=loc('.scrub input')
+  await range.focus()
+  await page.keyboard.press('End')
+  const actual=(await page.locator('.replayScores strong').allTextContents()).map(Number).sort((a,b)=>b-a)
+  assert.deepEqual(actual,totals)
+  assert.equal(await page.locator('.replayTile img').count(),6)
+  const turnSummary=await loc('.replaySummary').textContent()
+  for(let i=0;i<6;i++){
+   const spot='.replayTile[data-spot="'+i+'"]'
+   const expected=await loc(spot+' b').textContent()
+   await hit(spot)
+   assert.equal(await loc(spot).getAttribute('aria-pressed'),'true')
+   assert((await loc('.replaySummary b').textContent()).endsWith(expected))
+  }
+  await hit('.replayTile[data-spot="5"]')
+  assert.equal(await loc('.replaySummary').textContent(),turnSummary)
+  await range.focus()
+  await page.keyboard.press('Home')
+  await hit('[data-when=before]')
+  const zeroes=(await page.locator('.replayScores strong').allTextContents()).map(Number)
+  assert.deepEqual(zeroes,Array(players).fill(0))
+  await hit('[data-when=after]')
+  await hit('.jumpTurns button')
+  await hit('.replayScores button',players-1)
+  assert.equal(await loc('.replayScores button:last-child').getAttribute('aria-pressed'),'true')
+  const overflow=await loc('#modal').evaluate(m=>m.scrollWidth-m.clientWidth)
+  assert(overflow<=1,'Replay overflow '+overflow)
+  if(process.env.ARTIFACTS)await page.screenshot({path:path.join(out,'replay-'+tag+'.png')})
+  await hit('#modal .close')
   await hit('#replayCount')
   await hit('.countPause')
   assert.equal(await loc('.countPause').getAttribute('aria-label'),'Resume count')
@@ -194,7 +254,7 @@ async function test(browser,scenario){
   assert.deepEqual(errors,[])
   await loc('.qsStart').waitFor()
   assert.equal(await loc('.tableSize input:checked').inputValue(),n)
-  console.log('PASS',tag,JSON.stringify({totals,events}))
+  console.log('PASS',tag,JSON.stringify({totals,events,reviews}))
  }catch(e){
   await page.screenshot({path:path.join(out,'family-'+tag+'.png'),fullPage:true}).catch(()=>{})
   console.error('FAIL',tag,phase,last,JSON.stringify(events),errors,e.stack.slice(0,850))

@@ -1,0 +1,26 @@
+/* A single live region already surrounds the cue. Keep these readouts
+   non-interactive and separate from the player's throw controls. */
+.lineup .cue .spectator{
+ width:min(100%,210px);min-width:0;color:#173654;
+ font:500 13px/1.25 system-ui,sans-serif;text-align:left
+}
+.spectator>b{display:block;font:700 16px/1.2 Bitter,Georgia,serif;margin-bottom:5px}
+.spectator .watchSides,.spectator .watchTrack{display:flex;gap:6px}
+.spectator .watchSide{
+ flex:1;min-width:0;border-radius:8px;padding:4px 7px;background:#f9fbff;
+ border:1px solid #bdcedf;font-weight:650
+}
+.watchSide>div:first-child,.auditWatch>b+div{display:flex;justify-content:space-between;align-items:center;gap:4px}
+.watchSide strong,.auditWatch strong{font-variant-numeric:tabular-nums;font-size:15px}
+.spectator .watchSide.point{background:#e1f5ef;border-color:#579588;color:#064f46}
+.spectator .watchSign{display:flex;min-height:16px;align-items:center;gap:4px;margin-top:2px;font-weight:500;font-size:12px}
+.watchSign svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8}
+.spectator .watchTrack{margin-top:6px;gap:4px}
+.watchTrack i{height:5px;flex:1;background:#b7c5d6;border-radius:4px}
+.watchTrack i.lit{background:#09695e}
+@media(max-width:680px){
+ .lineup .cue .spectator{width:min(100%,224px)}
+ .spectator>b{text-align:center;font-size:14px;margin-bottom:3px}
+ .spectator .watchSide{padding:2px 7px}
+ .spectator .watchTrack{margin:3px 0}
+}

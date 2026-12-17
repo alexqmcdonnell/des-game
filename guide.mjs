@@ -1,5 +1,5 @@
-import {sword} from './dream-face.mjs?v=31.4'
-import {guides} from './intro.mjs?v=31.4'
+import {sword} from './dream-face.mjs?v=32'
+import {guides} from './intro.mjs?v=32'
 
 // The card gallery is a separate disclosure so a player looking up one card
 // doesn't have to open and scroll through the whole rulebook.

@@ -1,9 +1,9 @@
 // All card lettering, emblems and frames stay separate from the art.
-import {icon} from './icons.mjs?v=31.4'
-import {baseId} from './lineup-cards.mjs?v=31.4'
+import {icon} from './icons.mjs?v=32'
+import {baseId} from './lineup-cards.mjs?v=32'
 export function dreamArt(id){
  const art=baseId(id),path='dream/'+art+'.webp'
- return window.artURL?.(path)??path+'?v=31.4'
+ return window.artURL?.(path)??path+'?v=32'
 }
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 // A single vector mark survives printing and does not depend on emoji fonts.

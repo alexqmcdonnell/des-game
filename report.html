@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#102139">
+<meta name="description" content="Play through a real decision. See how the 72-card family deck performed in duels and at four and six seats.">
+<title>Des of All Trades · Playtest report</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="review.css?v=32">
+</head>
+<body>
+<svg width="0" height="0" class="symbols" aria-hidden="true">
+ <symbol id="arrow" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+ <symbol id="star" viewBox="0 0 32 32"><path fill="currentColor" d="m16 1 4.6 9.8L31 12.1l-7.5 7.5L25.3 30 16 25 6.7 30l1.8-10.4L1 12.1l10.4-1.3Z"/></symbol>
+</svg>
+<header>
+  <div class="mast">
+    <a class="brand" href="review.html?ui=32">
+      <svg viewBox="0 0 48 48" width="40" height="40" aria-hidden="true" fill="none" stroke-width="3">
+        <rect x="6" y="10" width="23" height="32" rx="3" transform="rotate(-17 17 26)" fill="#ffbc99" stroke="#ffbc99"/>
+        <g transform="rotate(9 30 23)"><rect x="17" y="5" width="25" height="36" rx="4" fill="#102139" stroke="#102139" stroke-width="7"/>
+        <rect x="17" y="5" width="25" height="36" rx="4" stroke="#fffbef"/>
+        <path d="M24 16h6q5 0 5 5v4q0 5-5 5h-6z" stroke="#fffbef" stroke-width="4"/></g>
+      </svg>
+      <span>Des <b>of All Trades</b></span>
+    </a>
+    <nav aria-label="Contents"><a href="review.html?ui=32">All files</a><a class="playLink" href="./?ui=32">Play</a></nav>
+  </div>
+</header>
+<main class="report wrap">
+ <div class="reportLead">
+  <p class="eyebrow">Des of All Trades · Playtest report</p>
+  <h2>The steal that cost ten stars</h2>
+  <p>It’s round eight. You just won a Rally, but you’re behind <b>16 to 23</b>. One card on the other team will put you ahead. Which Des do you take?</p>
+ </div>
+ <section class="challenge" id="puzzle" aria-label="A real decision from a simulated duel">
+  <div class="prizes">
+   <button data-prize="0"><img src="dream/9.webp" alt=""><span>Dinner · 3</span></button>
+   <button data-prize="1"><img src="dream/8.webp" alt=""><span>Pickle · 3</span></button>
+   <button data-prize="2"><img src="dream/0.webp" alt=""><span>Doctor · 1</span></button>
+   <button data-prize="3"><img src="dream/8.webp" alt=""><span>Pickle · 3</span></button>
+   <button data-prize="4"><img src="dream/4.webp" alt=""><span>Ref · 1</span></button>
+   <button data-prize="5"><img src="dream/8.webp" alt=""><span>Pickle · 3</span></button>
+  </div>
+  <div class="case">
+   <p class="eyebrow">Your rival’s team</p>
+   <div id="answer" role="status" aria-live="polite"><h3>Choose a card</h3><p>Take one teammate into your hand. You won’t score him this turn.</p></div>
+   <details><summary>Need a hint?</summary>Each Pickle scores 3. Ref doubles every Pickle sharing an edge with him. Which card has three neighbours?</details>
+   <button id="resetPuzzle" hidden>Try again</button>
+  </div>
+ </section>
+ <section class="resultsSection">
+  <p class="eyebrow">72,000 games · Balanced bots</p>
+  <h2>How often does the lead change?</h2>
+  <p><b>Start with four players.</b> Over half the turns involved a rival. In five games out of six, someone knocked the sole leader out of first after round four. The average game took 31 turns across the whole table.</p>
+  <div class="metricTable"><table>
+   <thead><tr><th scope="col">At the table</th><th scope="col">2 seats</th><th scope="col">4 seats</th><th scope="col">6 seats</th></tr></thead>
+   <tbody>
+    <tr><th scope="row">Turns per game</th><td>13.4</td><td>30.6</td><td>50.5</td></tr>
+    <tr><th scope="row">Turns targeting a rival</th><td>50.9%</td><td>52.7%</td><td>51.8%</td></tr>
+    <tr><th scope="row">Turns with a single loss of 3+ stars</th><td>19.7%</td><td>26.6%</td><td>27.8%</td></tr>
+    <tr><th scope="row">Turns with a single loss of 5+ stars</th><td>6.6%</td><td>10.3%</td><td>12.1%</td></tr>
+   </tbody>
+   <tbody>
+    <tr><th scope="row">Outright lead changes per game</th><td>3.45</td><td>8.31</td><td>11.56</td></tr>
+    <tr><th scope="row">Of those, from 3+ stars behind</th><td>1.44</td><td>3.85</td><td>5.55</td></tr>
+    <tr class="topMetric"><th scope="row">Games with a late steal or hit that toppled the leader</th><td>29.8%</td><td>82.9%</td><td>96.2%</td></tr>
+    <tr><th scope="row">Player making the hit took the lead outright</th><td>29.8%</td><td>53.4%</td><td>58.4%</td></tr>
+    <tr><th scope="row">Winner trailed by 4+ stars after four rounds</th><td>15.4%</td><td>30.6%</td><td>37.0%</td></tr>
+    <tr><th scope="row">Final swap displaced all previous leaders</th><td>9.1%</td><td>17.6%</td><td>21.5%</td></tr>
+   </tbody>
+  </table></div>
+  <details open><summary>What counts as a lead change?</summary>
+   <p>A lead change means a different sole leader when a turn ends before the finale. Moving into or out of a tie doesn’t count. The next row counts the times the new leader had trailed by at least three at the start of that turn.</p>
+   <p>For late hits, starting in round five, a single completed move had to drop the sole leader below first. Falling into a tie didn’t count. A third player can inherit the lead. In the next row the player taking or replacing the card had to move into first alone. Both late-hit percentages use all games.</p>
+   <p>A turn includes extra plays and reactions. We count emergency turns that fill gaps. A blocked attack counts as contact. For damage we count the largest single loss, even if the challenger lost a Rally.</p>
+   <p>Only games still going after four rounds count toward the comeback row. That left 23,407 duels, 23,998 four-player games and 24,000 six-player games. Only a solo win qualifies. The last row compares leaders before any final swaps with the winners afterward.</p>
+   <p>Each size used 24,000 deals, one shuffled deck, rotating starters and the regular draw rule. Bots saw public events and their own hands. At most, a game percentage here has about ±0.64 percentage points of sampling uncertainty at 95% confidence. Human behaviour could differ much more.</p>
+  </details>
+ </section>
+ <section class="resultsSection">
+   <p class="eyebrow">At the table · Four games I played</p>
+   <h2>What the numbers missed</h2>
+   <p>I played these games against the bots, choosing moves through the same controls you’ll use. Two additional self-play duels are in the play notes. These were AI playtests. A family group hasn’t tried the print copy yet.</p>
+   <div class="gameStories">
+    <div><img src="dream/11.webp" alt=""><b>Duel · 12–12</b><p>I gave Ruby a zero-star Defender to spoil her score. He also fed her Hiker. That “bad” gift was worth checking twice.</p></div>
+    <div><img src="dream/4.webp" alt=""><b>Four · 20–18–14–12</b><p>I took Vera’s Ref instead of another Pickle. He doubled two sports cards and gave Hiker a third low-star neighbour. That team is on the back of the guide.</p></div>
+    <div><img src="dream/15.webp" alt=""><b>Six · 15 against 19</b><p>Ruby’s Audit took my protected Hiker. I nearly missed it between turns. Felix won with a six-star Jockey. That’s why the game now highlights what happened to your team.</p></div>
+   </div>
+   <details class="bonusPuzzle" id="final-puzzle"><summary>Try my last game · Can you beat 21 with a zero-star Jockey?</summary>
+    <p>Take Ruby’s seat. You have 17 stars and one final replacement. Which teammate should Jockey replace to win?</p>
+    <section class="challenge" aria-label="Ruby’s final swap">
+     <div class="prizes">
+      <button data-out="0"><img src="dream/14.webp" alt=""><span>Captain · 2</span></button>
+      <button data-out="1"><img src="dream/1.webp" alt=""><span>DJ · 2</span></button>
+      <button data-out="2"><img src="dream/15.webp" alt=""><span>Hiker · 1</span></button>
+      <button data-out="3"><img src="dream/11.webp" alt=""><span>Bartender · 2</span></button>
+      <button data-out="4"><img src="dream/4.webp" alt=""><span>Ref · 1</span></button>
+      <button data-out="5"><img src="dream/15.webp" alt=""><span>Hiker · 1</span></button>
+     </div>
+     <div class="case">
+      <div class="substitute"><img id="subArt" src="dream/6.webp" alt=""><div><b>Jockey · 0</b><p>+1 per neighbour</p></div></div>
+      <div id="subResult" role="status"><h3>Choose a teammate</h3><p>Numbers on cards are printed stars. Count shared edges. Each card can double once.</p></div>
+      <details><summary>Check the other powers</summary>Ref doubles adjacent Jockeys. Captain doubles the card below him. Each Hiker earns two extra stars per neighbour with zero or one printed star.</details>
+      <button id="undoSub" hidden>Put the team back</button>
+     </div>
+    </section>
+   </details>
+ </section>
+ <section class="resultsSection">
+  <p class="eyebrow">Decisions for the family deck</p>
+  <h2>What I’d keep</h2>
+  <div class="findings">
+   <h3>Keep a way back in</h3>
+   <p>In 48,000 more four-player games, someone seven or more stars behind after round four still had a <b>24.8% win share</b>, including split ties. After round six that fell to 17.1%. By the final swap it was 0.2%. Take the risk while there’s still time to rebuild.</p>
+   <h3>Make the leader work for it</h3>
+   <p>When four-player bots ignored a rival’s standing for the first four rounds, the lead changed hands 7.98 times per game, down from 8.31. The round-four leader still had about a 27% win share in both tests. Chasing the leader early adds drama without deciding the game.</p>
+   <h3>Look past the printed stars</h3>
+   <p>On 14,400 matched four-player deals, choosing a random target on the same rival’s team earned an 18.5% win share. Picking the biggest printed number won 21.3%. Looking for the biggest drop across the whole layout won <b>24.4%</b>. Tied players split the win. These tests used the previous bots and the same card mix.</p>
+   <h3>One Audit, four DJs</h3>
+   <p>Moving a copy from Spreadsheet to DJ cut six-player reshuffles from <b>31.3% to 18.2%</b> and saved about three turns. The price was a 0.6 percentage point drop in turns dealing at least three stars of damage. That comparison used mixed strategies before the latest bot update. With the new Balanced bots, 16.9% of six-player games needed a reshuffle. Just 33 out of 24,000 needed the emergency finish.</p>
+   <h3>One double per spot</h3>
+   <p>Apply bonuses first. A well-placed Ref can double multiple cards, but no card can double twice. At four seats <b>86.0% of wins</b> came from teams that scored a double. A doubled Pickle appeared in 42.7% of wins. Keep an eye on that pair. At four seats, a single hit also cost at least two stars on neighbouring cards in 95.4% of games.</p>
+   <h3>A vulnerable finish</h3>
+   <p>Keep the option to replace a Des or swap two teammates at the end. In 81.8% of four-player games someone gained three or more stars in the finale. Save a card that can rescue two different layouts.</p>
+   <h3>One final chance</h3>
+   <p>I tried allowing a free position swap instead of playing a card once your team fills. At six seats, contact with rivals on those turns fell from 39.0% to 36.5%. Late lead changes barely moved. Save the free swap for the finale.</p>
+   <h3>Skipper’s clean hit</h3>
+   <p>I tested letting a victim slide another teammate into the gap. Replaying 33,650 Takeouts with the best immediate repair cut the number of hits worth five stars or more by 31.7%. Six-player games gained almost four pauses for fewer than two useful slides. Keep the hole open.</p>
+  </div>
+ </section>
+ <section class="resultsSection">
+  <p class="eyebrow">Next family playtest</p>
+  <h2>What I’d watch</h2>
+  <div class="findings">
+   <h3>A harder hit</h3>
+   <p>Keep the family deck for game one. In game two, try a Hiker in place of one Costco and a Skipper in place of one Contractor. Across 331,776 games I tested each change alone and together. At four Balanced seats the pair raised late sword attacks that toppled the leader from <b>12.7 to 13.5 per 100 late turns</b>. Rival contact slipped from 52.7% to 52.2%. At six seats reshuffles rose from 17.5% to 18.4%. <a href="design/lineup/test-pair.pdf?v=32">Print the two optional inserts and comparison sheet</a>.</p>
+   <h3>Pickle rematches</h3>
+   <p>Bots now favour another opponent after a recent Rally. With one unchanged Balanced guest, the share of games with a same-pair rematch within one lap fell from <b>34.7% to 15.1%</b> at four seats and <b>36.4% to 12.0%</b> at six. The printed rules stay the same.</p>
+   <h3>Two-player loops</h3>
+   <p>In duels the bots now try other plays before repeating Pickle. With a Balanced guest, quick chains of three Rallies fell from 1.7% to 1.1%. With a guest chasing Pickle as both play and prize, they fell from 14.9% to 13.3%. If this still gets old in person, try giving up a second consecutive Pickle prize voluntarily.</p>
+   <h3>Cut a Pickle?</h3>
+   <p>Trading one Pickle for Bartender cut quick rematches from 9.6% to 7.2% of mixed-strategy duels. At four seats, hits of three or more stars dropped from 26.6 to 25.4 per 100 turns. I’d keep six Pickles for now.</p>
+   <h3>When to show your hand</h3>
+   <p>Choosing good open spots built stronger early teams. In four- and six-player tests, that didn’t reliably win more games than random placement with the same card choices. Exposed combos drew attacks. Try saving the card that links a pair until you can protect it.</p>
+   <h3>Different ways to win</h3>
+   <p>Mixing three rival strategies changed the winner set on 71% of matched four-player deals. It barely changed which kinds of teams won overall. The game offers mixed rivals as a choice. Tap a name to see who is chasing points, building a hand or disrupting the table.</p>
+   <h3>Time between turns</h3>
+   <p>At six seats, half the players started at least two turns with full teams. In 72.6% of those repeat turns the player improved their score. The digital game offers <b>To my move</b> and stops at your reactions. At the table, time the longest wait and notice whether players are still watching.</p>
+  </div>
+  <details><summary>How long should we allow?</summary>
+   <p>Budgeting 25–40 seconds per turn and five minutes for setup and scoring gives roughly 11–14 minutes for two, 18–26 for four and 26–39 for six. Long games, learning the cards or arguing over which Des is the most like Dad can easily add time. These are planning estimates.</p>
+  </details>
+ </section>
+ <div class="reportButtons"><a href="design/lineup/playtest-report.pdf?v=32">Two-page report · PDF</a><a class="play" href="./?ui=32">Play a game →</a><a href="guide.html?ui=32#back">Score the 20-star team</a><a href="review.html?ui=32">All files</a></div>
+ <details class="sources"><summary>Methods and raw results</summary>
+  <a href="https://github.com/alexqmcdonnell/des-game/blob/main/simulations/swings.mjs">Lead-change study</a>
+  <a href="https://github.com/alexqmcdonnell/des-game/blob/main/simulations/swings.jsonl">72,000 game results</a>
+  <a href="https://github.com/alexqmcdonnell/des-game/blob/main/simulations/swings-v31.jsonl">Puzzle deal · duel 3</a>
+  <a href="https://github.com/alexqmcdonnell/des-game/blob/main/simulations/standings/README.md">144,000 games · Who came back?</a>
+  <a href="https://github.com/alexqmcdonnell/des-game/blob/main/simulations/count-confirmation/README.md">Two-card experiment</a>
+  <a href="https://github.com/alexqmcdonnell/des-game/blob/main/simulations/swing-decks/README.md">Placement and pressure</a>
+  <a href="https://github.com/alexqmcdonnell/des-game/blob/main/simulations/targeting/README.md">Target selection</a>
+  <a href="https://github.com/alexqmcdonnell/des-game/blob/main/simulations/RALLY-COOLDOWN.md">Rally adjustments</a>
+  <a href="https://github.com/alexqmcdonnell/des-game/blob/main/simulations/late-swap/README.md">Regular swaps</a>
+  <a href="https://github.com/alexqmcdonnell/des-game/blob/main/NIGHT-DECK.md">Deck comparison</a>
+  <a href="https://github.com/alexqmcdonnell/des-game/blob/main/FAMILY-MIX.md">Rally stress test</a>
+  <a href="https://github.com/alexqmcdonnell/des-game/blob/main/simulations/mixed-table.md">Mixed strategies</a>
+  <a href="https://github.com/alexqmcdonnell/des-game/blob/main/simulations/slide/README.md">Skipper experiment</a>
+  <a href="https://github.com/alexqmcdonnell/des-game/blob/main/simulations/full-teams.md">Full-team turns</a>
+  <a href="https://github.com/alexqmcdonnell/des-game/blob/main/PLAYNOTES.md">Play notes</a>
+ </details>
+</main>
+<script>
+ const cards=[...document.querySelectorAll('[data-prize]')]
+ const output=document.querySelector('#answer'),again=document.querySelector('#resetPuzzle')
+ const prompt=output.innerHTML
+ function choose(i){
+  cards.forEach((b,k)=>b.setAttribute('aria-pressed',i===k))
+  if(i==null){output.innerHTML=prompt;again.hidden=true;return}
+  const who=['Dinner','Pickle','Doctor','Pickle','Ref','Pickle'][i]
+  const rival=[20,17,22,17,13,17][i]
+  const why={Ref:'Ref costs just one star himself. All three Pickles lose their doubles, costing nine more. You took the lead by three.',Pickle:'Each Pickle was worth six beside Ref. Taking one leaves your rival ahead by one. Can you break more than one double?',Dinner:'Dinner costs three. He leaves all three doubles intact.',Doctor:'Doctor costs a single star. The three Pickles still score six each.'}
+  output.innerHTML='<h3>You 16 · Rival '+rival+'</h3><p>'+who+' goes to your hand. '+why[who]+'</p>'
+  again.hidden=false
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+    output.animate([{opacity:.3,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:220})
+ }
+ cards.forEach((b,k)=>b.onclick=()=>choose(k))
+ again.onclick=()=>{choose(null);cards[0].focus()}
+ // Ruby's actual final six, before the scoring-only replacement.
+ const swaps=[...document.querySelectorAll('[data-out]')]
+ const message=document.getElementById('subResult'),initial=message.innerHTML
+ const undo=document.getElementById('undoSub')
+ const original=swaps.map(b=>({image:b.firstElementChild.src,label:b.lastElementChild.textContent}))
+ const reasons=[
+  'Jockey earns two. Without Captain, Bartender also drops from four to two.',
+  'Three neighbours give Jockey three stars. Ref doubles him to six. Hiker gains two for sitting beside Jockey. DJ cost two, so you gained six. That’s how Ruby won.',
+  'The top Hiker earned three. Jockey has only two neighbours there and Ref is diagonal.',
+  'Captain and Ref can both double Jockey here. Only one double counts. Jockey earns the same four as Bartender.',
+  'Jockey gains three from neighbours but loses Ref’s double. Hiker on the right keeps his bonus.',
+  'Two neighbours give Jockey two and Ref doubles him to four. That Hiker was already worth five.'
+ ]
+ function trySub(i){
+  swaps.forEach((b,k)=>{
+   const sub=i===k
+   b.setAttribute('aria-pressed',sub)
+   b.firstElementChild.src=sub?document.getElementById('subArt').src:original[k].image
+   b.lastElementChild.textContent=sub?'Jockey · 0':original[k].label
+  })
+  message.innerHTML=i===null?initial:'<h3>Ruby '+[15,23,16,17,19,16][i]+' · Miles 21</h3><p>'+reasons[i]+'</p>'
+  undo.hidden=i===null
+ }
+ swaps.forEach((b,k)=>{
+  const spot=(k<3?'top':'bottom')+' '+['left','middle','right'][k%3]
+  b.setAttribute('aria-label','Replace '+original[k].label.split(' · ')[0]+', '+spot+', with Jockey')
+  b.onclick=()=>trySub(b.getAttribute('aria-pressed')==='true'?null:k)
+ })
+ undo.onclick=()=>{trySub(null);swaps[0].focus()}
+ function openLinkedPuzzle(){
+  if(location.hash!=='#final-puzzle')return
+  const puzzle=document.getElementById('final-puzzle')
+  puzzle.open=true
+  puzzle.scrollIntoView({block:'start'})
+ }
+ addEventListener('hashchange',openLinkedPuzzle)
+ openLinkedPuzzle()
+</script>
+</body></html>

@@ -1,5 +1,5 @@
 // Evaluate the fixed 3×2 team layout using the same geometry as the rules.
-import {cards,score,localScore,bonuses,blockSpots,isProtected,around,vertical,doubles,builds,names,places,put,pile,stackSize,getCard,pancakeId,unwrap} from './lineup-cards.mjs?v=31.4'
+import {cards,score,localScore,bonuses,blockSpots,isProtected,around,vertical,doubles,builds,names,places,put,pile,stackSize,getCard,pancakeId,unwrap} from './lineup-cards.mjs?v=32'
 const slots=[0,1,2,3,4,5]
 // Duel Rally preferences, measured in bot rating points only (RALLY.md).
 // A stronger tactical play can still win, and printed scores never change.

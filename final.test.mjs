@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {finalTable} from './final.mjs'
-import {getCard,pancakeId,score} from './lineup-cards.mjs?v=31.4'
+import {getCard,pancakeId,score} from './lineup-cards.mjs?v=32'
 
 test('final standings distinguish hand changes, swaps and keeping the team',()=>{
  const slots=[4,8,0,1,3,9].map(getCard) // Ref doubles Pickle.

@@ -2,9 +2,9 @@
 
 DJ, diagnose, and defend your way to total Des optimization.
 
-[Play v31 · Unlimited hand](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=31.4) · [Six-card hand trial](https://alexqmcdonnell.github.io/des-game/?game=lineup&limit=6&ui=31.4) · 2–6 players · [Live card gallery](https://alexqmcdonnell.github.io/des-game/cards.html?ui=31.4) · [Print cards](design/lineup/cards.pdf) · [Scorepad](design/lineup/scorepad.pdf) · [Matchup guide](LINEUP-MATRIX.md)
+[Play v32 · Unlimited hand](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=32) · [Six-card hand trial](https://alexqmcdonnell.github.io/des-game/?game=lineup&limit=6&ui=32) · 2–6 players · [Live card gallery](https://alexqmcdonnell.github.io/des-game/cards.html?ui=32) · [Print cards](design/lineup/cards.pdf) · [Scorepad](design/lineup/scorepad.pdf) · [Matchup guide](LINEUP-MATRIX.md)
 
-[Spin the seven boxes](https://alexqmcdonnell.github.io/des-game/boxes.html?compare=1&ui=31.4) · [Compare card backs](https://alexqmcdonnell.github.io/des-game/backs.html) · [Full print book](design/lineup/print-all.pdf)
+[Spin the seven boxes](https://alexqmcdonnell.github.io/des-game/boxes.html?compare=1&ui=32) · [Compare card backs](https://alexqmcdonnell.github.io/des-game/backs.html) · [Full print book](design/lineup/print-all.pdf)
 
 ## Read aloud
 
@@ -27,7 +27,7 @@ Leave space for a shared face-up discard pile. Give each player two rows of thre
 | Cards dealt | 6 | 9 | 12 | 15 | 18 |
 | Before the first draw | 66 | 63 | 60 | 57 | 54 |
 
-Keep hand sizes private. For a physical game, use a small screen or hold the cards together behind a larger card. Everyone can see the teams and discards. Announce how many cards you draw or give away so everyone can follow the clues for Spreadsheet. Only the chosen rival and Contractor’s player see the hand during Home Inspection. Keep private draws hidden.
+Keep hand sizes private. For a physical game, use a small screen or hold the cards together behind a larger card. Everyone can see the teams and discards. Announce how many cards you draw or give away so everyone can follow the clues for Spreadsheet. Only the chosen rival and Contractor’s player see the hand during Home Inspection. Keep private draws hidden. Announce the names of both the Des requested at Dinner and the Des actually received. Contractor keeps his choice private.
 
 ## Take a turn
 
@@ -58,7 +58,7 @@ There’s no automatic draw at the end of a turn. Disney’s FastPass draw is pa
 
 ### Six-card hand trial
 
-Compare [unlimited hands](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=31.4) with the [six-card trial](https://alexqmcdonnell.github.io/des-game/?game=lineup&limit=6&ui=31.4). Use the same deck, deal and turn order. The trial changes only what you keep between turns.
+Compare [unlimited hands](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=32) with the [six-card trial](https://alexqmcdonnell.github.io/des-game/?game=lineup&limit=6&ui=32). Use the same deck, deal and turn order. The trial changes only what you keep between turns.
 
 If the game continues after a regular turn, check hands after all powers resolve. Start with the active player and go clockwise. Anyone holding more than six chooses cards to discard face up, one at a time, until they have six. Discarding never triggers a power. A player who won a Rally on someone else’s turn may also have to discard.
 
@@ -132,7 +132,7 @@ For example, start with four cards after your opening draw. Play Disney, Disney 
 
 ## Attacks, Audit and defense
 
-**A sword marks an Attack.** DJ, Contractor, Pickle, Dinner, Skipper and Bartender can be blocked. Spreadsheet’s Audit ignores both kinds of defense.
+**Only a move labelled 🗡️ Attack can be blocked.** DJ, Contractor, Pickle, Dinner, Skipper and Bartender can be blocked. Spreadsheet’s Audit ignores both kinds of defense.
 
 | Des | Copies | Stars | Power | What happens |
 | --- | ---: | ---: | --- | --- |
@@ -166,7 +166,7 @@ For example, place Defender between Jockey and another Defender. The middle Defe
 | --- | --- |
 | Contractor | Before showing your hand. |
 | Dinner | After the request, before saying whether you have the card. A block means you give nothing. |
-| DJ | After the rearrangement, before the trade. Block the trade only. |
+| DJ | After seeing the offered card and target. Block the trade only. |
 | Pickle | When challenged, before the first throw. A block cancels the entire Rally. |
 | Skipper | After the attacker names your teammate. |
 | Bartender | After the attacker chooses your teammate and shows the replacement, before either card moves. |
@@ -175,7 +175,7 @@ The attack on you stops. Defender stays with zero printed stars. He still counts
 
 ## Bartender’s gifts
 
-**Gifts score normally without using their play powers.** Choose a rival teammate to discard first. Then choose a replacement from your hand. Let the rival block before either card moves. If blocked, keep the gift in hand. The target stays put.
+**Gifts score normally without using their play powers.** If you have no card left to give, skip the whole exchange. Choose a rival teammate to discard first. Then choose a replacement from your hand. Let the rival block before either card moves. If blocked, keep the gift in hand. The target stays put.
 
 Otherwise discard the target and place the gift in the same spot. The rival takes no action and draws no card. Score the gift and its neighbors in their final positions.
 
@@ -190,8 +190,8 @@ Otherwise discard the target and place the gift in the same spot. The rival take
 You can resume a game in the same browser for up to seven days. The game saves confirmed choices. If you close the page partway through a move, you may need to choose the target or confirm a swap again. Starting a new game replaces that save. Private browsing or disabled storage can prevent saving.
 
 
-The [v31 gallery](https://alexqmcdonnell.github.io/des-game/cards.html?ui=31.4) shows all 16 Deses at card, hand and board sizes. Tap a card to read its power and copy count. Bungee sets names and star values. Bitter Bold identifies each power, with regular Bitter for its instructions. It also works as a reference during a physical game.
+The [v31 gallery](https://alexqmcdonnell.github.io/des-game/cards.html?ui=32) shows all 16 Deses at card, hand and board sizes. Tap a card to read its power and copy count. Bungee sets names and star values. Bitter Bold identifies each power, with regular Bitter for its instructions. It also works as a reference during a physical game.
 
-In [the game](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=31.4), tap a card and a highlighted spot or drag the card there. Choose your move from the visible cards, just as you would at the table. Physical scoring hides totals until the end. Switch to live scoring to see score changes after you commit and tap a team score to check the arithmetic. Follow card movements and listen for play and draw cues, or mute them with **Sound**.
+In [the game](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=32), tap a card and a highlighted spot or drag the card there. Choose your move from the visible cards, just as you would at the table. Physical scoring hides totals until the end. Switch to live scoring to see score changes after you commit and tap a team score to check the arithmetic. Follow card movements and listen for play and draw cues, or mute them with **Sound**.
 
 When your team is full, **Pass** keeps it intact. If you hold only Defenders, pass even with open spots. **Skip extra play** declines FastPass, even if you have an empty spot. Neither choice gives another draw.

@@ -1,6 +1,6 @@
-import {countSteps,scoreFormula,scoreReason} from './score-count.mjs?v=31.4'
-import {getCard} from './lineup-cards.mjs?v=31.4'
-import {dreamArt} from './dream-face.mjs?v=31.4'
+import {countSteps,scoreFormula,scoreReason} from './score-count.mjs?v=32'
+import {getCard} from './lineup-cards.mjs?v=32'
+import {dreamArt} from './dream-face.mjs?v=32'
 // The results panel summarizes committed cards only. Bonuses include any
 // multiplier, so the featured card and the full score sheet always agree.
 export function finalTable(v,who,scoreButton,total){
@@ -45,6 +45,7 @@ export function finalTable(v,who,scoreButton,total){
    <tbody>${standings}</tbody>
   </table>
   ${best?highlight(best,who,v.players[best.i].slots):''}
+  <button type="button" id="matchReplay">Match replay <span>Explore every turn →</span></button>
  </section>`
 }
 

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#102139">
+<meta name="description" content="Read both sides of the printed guide and explore an example of scoring in Des of All Trades.">
+<title>Des of All Trades · Family guide</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="review.css?v=32">
+</head>
+<body>
+<svg width="0" height="0" class="symbols" aria-hidden="true">
+ <symbol id="arrow" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+ <symbol id="star" viewBox="0 0 32 32"><path fill="currentColor" d="m16 1 4.6 9.8L31 12.1l-7.5 7.5L25.3 30 16 25 6.7 30l1.8-10.4L1 12.1l10.4-1.3Z"/></symbol>
+</svg>
+<header>
+  <div class="mast">
+    <a class="brand" href="review.html?ui=32">
+      <svg viewBox="0 0 48 48" width="40" height="40" aria-hidden="true" fill="none" stroke-width="3">
+        <rect x="6" y="10" width="23" height="32" rx="3" transform="rotate(-17 17 26)" fill="#ffbc99" stroke="#ffbc99"/>
+        <g transform="rotate(9 30 23)"><rect x="17" y="5" width="25" height="36" rx="4" fill="#102139" stroke="#102139" stroke-width="7"/>
+        <rect x="17" y="5" width="25" height="36" rx="4" stroke="#fffbef"/>
+        <path d="M24 16h6q5 0 5 5v4q0 5-5 5h-6z" stroke="#fffbef" stroke-width="4"/></g>
+      </svg>
+      <span>Des <b>of All Trades</b></span>
+    </a>
+    <nav aria-label="Contents"><a href="review.html?ui=32">All files</a><a class="playLink" href="./?ui=32">Play</a></nav>
+  </div>
+</header>
+<main class="guidePage wrap">
+ <div class="caption">
+  <div>
+   <p class="eyebrow">Des of All Trades</p>
+   <h2>Family guide</h2>
+   <p>Pick a panel to read it up close. Flip the sheet to see how a team scores.</p>
+  </div>
+  <div class="turner" aria-label="Sheet side" role="group">
+   <button type="button" aria-pressed="true" data-side="front">Front · Rules</button>
+   <button type="button" aria-pressed="false" data-side="back">Back · Scoring</button>
+  </div>
+  <div class="inkLinks">
+   <a href="design/lineup/family-guide.pdf?v=32">Print both sides <small>PDF</small></a>
+   <a href="design/lineup/scorepad.pdf?v=32">Scorepad <small>PDF</small></a>
+  </div>
+ </div>
+ <div class="paper" id="paper">
+   <img src="design/lineup/guide-front.png?v=32" width="1566" height="1440" alt="Family guide. Select a panel to read the rules.">
+   <img src="design/lineup/guide-back.png?v=32" width="1566" height="1440" alt="The top row scores 11 and the bottom row scores 9, for 20 stars in all." hidden>
+ </div>
+ <div class="printTips"><b>At home</b> · Print at actual size on US Letter. Flip on the long edge, trim, then fold along the dotted lines.</div>
+</main>
+<dialog class="panelReader" aria-label="Read a panel">
+ <div class="panelZoom"><img alt=""></div>
+ <div class="panelControls">
+  <button id="prev" aria-label="Previous panel">←</button>
+  <output aria-live="polite"></output>
+  <button id="next" aria-label="Next panel">→</button>
+  <button id="done">Done</button>
+ </div>
+</dialog>
+<script>
+const sheet=document.querySelector('#paper'), reader=document.querySelector('dialog')
+const pics=[...sheet.querySelectorAll('img')], tabs=[...document.querySelectorAll('[data-side]')]
+const titles=[['Cover','Setup','On your turn','Key rules','Finale','Scoring'],['Skipper Des','Ref Des','Pickle Des','Costco Des','Hiker Des','Contractor Des']]
+const reading=[
+ ['Des of All Trades. Family guide for two to six players.',
+  'Highest score wins. Build two rows of three. Shuffle all 72 cards and deal three each. Hide hands and counts. Pick a starter and play clockwise. Draw face down and discard face up. Shuffle discards once if the deck runs out. If still empty at turn end, fill gaps in turn with any Des. Draw only if out of cards. Scoring powers only.',
+  'Draw one unless your team is full and you hold at least two cards. Fill a gap or stack a Chef. With a full team, replace a Des or pass. Discard anyone replaced. Holding only Defenders? Pass. Play powers only fire from hand to your team. DJ’s trade and Disney’s extra play are optional.',
+  'The sword marks an attack. When attacked, play Defender into a gap to block. He guards neighbours except other Defenders. Block Rally before the first throw. First to two wins. Replay ties. Audit ignores Defender. Guess all hand counts before anyone reveals. Doctor takes a discard into hand or a gap, without using its play power. Add one Chef per turn. Stacks move together.',
+  'When a turn ends with all teams full, go clockwise once from the next player. Swap two teammates, replace one from hand or keep your team. No draws, stacking or play powers. Defender stays in hand.',
+  'Score each spot. Add bonuses first, then double at most once. Neighbours share an edge. Jockey gets three stars for three neighbours. Ref doubles that to six. Add all six scores. Highest total wins. Tied leaders share the win.'],
+ ['Skipper earns four stars. Ref doubles his two.',
+  'Ref earns one star and doubles Skipper and Pickle.',
+  'Pickle earns six stars. Ref doubles his three. The top row scores eleven.',
+  'Costco earns one printed star.',
+  'Hiker earns seven stars. Start with one. Add two for each one-star neighbour, Costco, Ref and Contractor.',
+  'Contractor earns one printed star. The bottom row scores nine. This team earns twenty stars.']
+]
+let current=0, panel=0
+const areas=titles[0].map((_,i)=>{
+ const b=document.createElement('button')
+ b.addEventListener('click',()=>openPanel(i))
+ sheet.append(b)
+ return b
+})
+function flip(i,update=true){
+ current=i
+ tabs.forEach((t,k)=>{t.setAttribute('aria-pressed',k===i);pics[k].hidden=k!==i})
+ areas.forEach((b,k)=>b.setAttribute('aria-label','Enlarge '+titles[i][k]))
+ if(update){
+   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+    sheet.animate([{transform:'perspective(1200px) rotateY(-52deg)',opacity:.35},{transform:'none',opacity:1}],{duration:285,easing:'ease-out'})
+   location.hash=i?'back':'front'
+ }
+}
+tabs.forEach((t,i)=>t.onclick=()=>flip(i))
+function openPanel(i){
+ panel=(i+6)%6
+ const img=reader.querySelector('img')
+ img.src=pics[current].src
+ img.style.left=(-100*(panel%3))+'%'
+ img.style.top=(-100*Math.floor(panel/3))+'%'
+ img.alt=reading[current][panel]
+ // Page badges span two columns. In the one-panel reading view keep
+ // only the score for this card. The full sheet shows every connection.
+ const frame=img.parentElement
+ frame.dataset.edges=!current?'':panel%3===0?'right':panel%3===2?'left':'both'
+ frame.style.setProperty('--paper-tone',panel%2?'#fff':'#f5f6f3')
+ reader.querySelector('output').textContent=(current?'Back':'Front')+' · '+(panel+1)+' / 6'
+ if(!reader.open)reader.showModal()
+}
+document.getElementById('prev').onclick=()=>openPanel(panel-1)
+document.getElementById('next').onclick=()=>openPanel(panel+1)
+document.getElementById('done').onclick=()=>reader.close()
+reader.addEventListener('click',e=>{if(e.target===reader)reader.close()})
+document.addEventListener('keydown',e=>{
+ if(!['ArrowLeft','ArrowRight'].includes(e.key))return
+ if(reader.open)openPanel(panel+(e.key==='ArrowRight'?1:-1))
+ else flip(1-current)
+})
+function loadSide(){flip(+(location.hash==='#back'),false)}
+window.addEventListener('hashchange',loadSide)
+loadSide()
+</script>
+</body></html>

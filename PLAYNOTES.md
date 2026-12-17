@@ -1,5 +1,35 @@
 # Des of All Trades • At the kitchen table
 
+## Four games from the player’s seat
+
+I chose the plays through the same browser controls you use, against the game's scripted opponents. I could see my own hand, public cards and announcements. I left the running score off. These are individual AI playtests. We'll need family games to judge the pace, the banter and how it feels when everyone piles on.
+
+### Two players · A bad gift · 12–12
+
+I started with Chef, Bartender and two Defenders after my draw. I used one Defender to stop Dinner and gave the other to Ruby through Bartender, hoping a zero would hurt her. He fed her Hiker instead. I guessed three cards in her hand with Spreadsheet and took the protected Hiker. Later I got my Jockey back with Contractor and saved him for the middle at the end. Ruby brought in Disney for a tie.
+
+**What I learned**  A gift can give a rival two more stars and protection. The confirmation now spells out how a Defender joins the other team and who can still block the offer.
+
+### Four players · The better prize · 20–18–14–12
+
+Disney got me an early Contractor play. Vera blocked it. I gave Ruby my Chef at Dinner and watched her add him to a stack. Then I lost Disney in a Rally. Later I won a Rally and took Vera’s Ref instead of another Pickle. Between Pickle and Skipper he doubled both. Hiker sat under Ref and between Costco and Contractor. All three neighbours counted. I kept the arrangement despite holding two Captains. This is the 20-star team on the back of the family guide.
+
+**What I learned**  The most useful prize may have a single printed star. I also caught a Rally result that read backwards from the player's side. The new feedback identifies both throws and names the point winner.
+
+### Six players · A very public theft · 19–16–16–15–15–13
+
+Contractor found Skipper in Felix’s hand. I blocked Vera’s inspection, then used Skipper to send Ruby’s Captain to discard. I wanted Doctor to recover him but someone beat me to it. My Hiker was worth seven beside Jockey, Contractor and Defender. Ruby stole him with Audit. I nearly missed it on the phone because the next turn highlighted my draw. Doctor recovered a Pickle onto my team, bypassing the Rally. I played another Pickle, lost to Miles, and filled the gap with Captain. I ended on 15. Felix’s six-star Jockey helped him win.
+
+**What I learned**  I needed to know who took my card and why the lock failed. The new turn recap prioritizes changes to your team. Audit is the exception to Defender’s protection.
+
+### Four players · Six stars from a zero · 23–21–17–11
+
+Ruby took my opening Chef and later sent a zero-star Defender to replace a doubled Pickle. I recovered a Hiker and Ruby traded him away from me. I kept two Refs and eventually won a Pickle back in a long Rally. I passed with my team full and used my last replacement to slide him between the Refs. Six stars, even with both Refs. I finished third on 17.
+
+Miles had led on 20 with a ten-star Hiker. Ruby went from 17 to 23 by replacing DJ with a Jockey in the top middle. He earned three stars for his neighbours and Ref doubled him to six. Removing DJ cost two stars, but the Hiker on his right gained two from the new neighbour. Ruby beat Miles by two.
+
+**What I learned**  That result made more sense when I compared the two layouts. In Match replay, jump to the final swap, select Ruby, switch between Before and After and tap the scoring cards. Every card now shows its arithmetic on that turn.
+
 ## Two deliberate duels
 
 I chose the moves for both seats in two games of the v30 engine. I used the acting hand, the teams and the recent public moves. No bot picked a play. I could remember both hands as I switched seats, so these games cannot test real secrecy, bluffing or how people choose throws. Both games used the regular 72-card deck and the normal hand rules.

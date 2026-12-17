@@ -46,7 +46,7 @@ main.lineup:not(.shelf){width:min(96%,1280px);padding:10px 0 12px;column-gap:16p
 .lineup .pitch .underAttack button{outline:3px solid #ff866f}
 .lineup .pitch .pile{gap:9px;color:#e0eeff;font-size:13px;font-weight:600;white-space:nowrap}
 .lineup .emptyPile{border:1.5px dashed #b9d5f18a}
-.lineup .dreamBack{background:#071c32 url(dream/team-back.svg?v=31.4) center/cover no-repeat;border-radius:6%;border:0;
+.lineup .dreamBack{background:#071c32 url(dream/team-back.svg?v=32) center/cover no-repeat;border-radius:6%;border:0;
  box-shadow:0 1px 0 1px #d3e0d4,0 3px 0 1px #102b36,0 5px 0 #d3e0d4,0 8px 10px #061c2377}
 .lineup .pitch .pile #deckView{background:#0c203db3;color:#e8f4ff;border-color:#b0dbff61;font-weight:600}
 .lineup .pitch .pile #deckView:hover{background:#eef7ff;color:#143755}
@@ -137,7 +137,7 @@ main.lineup:not(.shelf){width:min(96%,1280px);padding:10px 0 12px;column-gap:16p
 .lineup .seat.counting{outline:3px solid var(--accent);outline-offset:-2px}
 .lineup .rivalMat{position:relative}
 .lineup .hiddenCards{position:absolute;width:29px;height:39px;top:50%;left:5%;translate:0 -50%;pointer-events:none}
-.lineup .hiddenCards i{position:absolute;inset:0;background:#071c32 url(dream/team-back.svg?v=31.4) center/cover;border-radius:8%;box-shadow:0 0 0 .65px #c2d3d5,0 2px 4px #04182442}
+.lineup .hiddenCards i{position:absolute;inset:0;background:#071c32 url(dream/team-back.svg?v=32) center/cover;border-radius:8%;box-shadow:0 0 0 .65px #c2d3d5,0 2px 4px #04182442}
 .lineup .hiddenCards i:first-child{transform:translate(-6px,1px) rotate(-15deg)}
 .lineup .hiddenCards i:last-child{transform:translate(6px,2px) rotate(14deg)}
 .lineup .rivals .seat{container-type:inline-size}
@@ -347,4 +347,15 @@ body:has(#board.lineup) .transferCard>b {font-family:var(--heading);font-weight:
  position:absolute;top:0;left:50%;transform:translate(-50%,-50%);white-space:nowrap;
  padding:4px 9px;border:1px solid white;background:#124579;color:white;
  font:600 13px/1.2 system-ui,sans-serif;border-radius:7px
+}
+
+/* One step and the optional jump share a single row during rival moves. */
+.lineup .botMoves{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.lineup .personal .cue[data-signal=bot] .botMoves button{
+ min-height:36px;padding:7px 10px;white-space:nowrap;font:650 14px/1.1 system-ui,sans-serif
+}
+.lineup .personal .cue #jump{background:#f7fbff;border:1px solid #8ca8c0;color:#173654}
+.lineup .personal .cue #jump:hover{filter:none;background:#cce6ff}
+@media(max-width:970px){
+ .lineup .personal .cue[data-signal=bot] .botMoves button{font-size:12px;padding:6px 8px}
 }

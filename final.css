@@ -225,3 +225,117 @@ button.countLink{box-shadow:0 0 0 3px var(--blue),0 0 17px #aee1ff65}
  .countRead div{font-size:14px}
  #countHelp{display:none}
 }
+
+.lineup #matchReplay{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#122f51;color:#fff;border:0;border-radius:0;padding:14px 16px;line-height:1.25;font:700 16px Bitter,serif}
+.lineup #matchReplay span{font:600 13px system-ui;color:#b8deff}
+.lineup #matchReplay:hover{background:#1c4a7b}
+.lineup #matchReplay:focus-visible{outline-offset:-4px;outline-color:#9af6ff}
+#modal[data-kind=replay]{width:min(95vw,690px);max-width:96vw;padding:22px;background:#faf9f5;max-height:96dvh;color:#102139}
+#modal[data-kind=replay] h2{font:400 23px Bungee,sans-serif;letter-spacing:0;text-align:left;margin:0 35px 16px 0}
+#modal[data-kind=replay] button:focus-visible{outline:3px solid #0092c7;outline-offset:2px}
+.replay{font:15px/1.4 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.replay button{line-height:1.2;color:#123251;background:#fff;border:1px solid #ccd6e1;border-radius:9px;padding:9px 11px}
+.replay button:hover{background:#e7effb}
+.replay :is(.jumpTurns,.scrub,.replayHead,.replayHead>div){display:flex;align-items:center;gap:6px}
+.replay .jumpTurns{flex-wrap:wrap}
+.replay .jumpTurns button{font-size:14px;min-height:40px;flex:auto}
+.replay .scrub{gap:14px;justify-content:space-between;margin-block:14px 8px}
+.replay .scrub button{font-size:30px;min-width:42px;line-height:1;padding:3px 9px 10px}
+.replay .scrub button:disabled{opacity:.38}
+.replay .scrub label{flex:1;display:grid;text-align:center;font-size:14px;font-weight:700}
+.replay .scrub input{width:100%;height:24px;margin:0;padding:0;accent-color:#175689}
+.replaySummary{padding:11px 14px;background:#e5f3ff;border-radius:9px;color:#13324e;height:5.75em;line-height:1.36;overflow:auto;text-align:left;overscroll-behavior:contain}
+.replaySummary strong{color:#0b5e50}
+.replayFields{display:grid;grid-template-columns:minmax(150px,1fr) minmax(0,2.1fr);gap:18px;margin-top:14px;align-items:start}
+.replayScores{display:grid;gap:7px}
+.replayScores button{display:grid;grid-template-columns:1fr 28px 30px;text-align:left;align-items:center;min-height:48px;padding:10px;color:#203750;font-weight:600}
+.replayScores button strong{text-align:right;font-size:18px}
+.replayScores small{font-weight:700;font-size:13px;text-align:right}
+.replayScores .gain{color:#00624b}
+.replayScores .loss{color:#b03831}
+.replayScores button[aria-pressed=true],.replayHead button[aria-pressed=true]{background:#15385f;color:white;border-color:#15385f}
+.replayScores button[aria-pressed=true] .gain{color:#8aebd8}
+.replayScores button[aria-pressed=true] .loss{color:#ffae99}
+.replayHead{justify-content:space-between;margin-bottom:9px}
+.replayHead b{font:700 18px Bitter,serif}
+.replayHead button{font-size:14px}
+.replayTeam{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.replayTile{display:grid;position:relative;overflow:hidden;isolation:isolate;aspect-ratio:5/6;border-radius:10px;box-shadow:inset 0 0 0 1px #bccbda;background:#e8edf2;color:white;text-align:left}
+.replayTile img{width:100%;height:100%;object-fit:cover;object-position:center 15%;position:absolute;z-index:-1}
+.replayTile span{align-self:end;padding:24% 7px 7px;background:linear-gradient(transparent,#03172df5 75%);font-size:14px;font-weight:750;line-height:1.1}
+.replayTile>span:only-child{align-self:center;background:none;color:#425972;text-align:center;padding:0}
+.replayTile b{position:absolute;inset:3px 3px auto auto;background:#0c223df2;border-radius:7px;padding:3px 7px;font-size:14px}
+.replayTile::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none}
+.replayTile.replaced::after{box-shadow:inset 0 0 0 4px #ff8061}
+.replayTile.affected::after{box-shadow:inset 0 0 0 4px #54afff}
+.replayHint{font-size:13px;color:#41566c;text-align:center;margin:12px auto 0}
+@media(max-width:610px){
+ #modal[data-kind=replay]{padding:14px}
+ #modal[data-kind=replay] h2{font-size:18px;margin:4px 32px 12px 0}
+ .replay .jumpTurns{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+ .replay .jumpTurns button{font-size:13px;padding:7px 5px;min-height:37px}
+ .replay .scrub{margin:10px auto 7px;gap:9px}
+ .replay .scrub output{font-size:13px}
+ .replaySummary{font-size:14px;padding:8px 10px}
+ .replayFields{display:flex;flex-direction:column;gap:9px;margin-top:9px}
+ .replayFields>div{width:100%}
+ .replayScores{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ .replayScores:has(button:last-child:nth-child(2)),.replayScores:has(button:last-child:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))}
+ .replayScores button{font-size:13px;gap:2px;grid-template-columns:1fr auto auto;padding:6px;min-height:40px}
+ .replayScores button strong{font-size:14px}
+ .replayScores small{font-size:12px}
+ .replayTeam{gap:5px;max-width:366px;margin:auto}
+ .replayHead{margin-bottom:7px}
+ .replayHead b{font-size:15px}
+ .replayHead button{min-height:36px;font-size:13px}
+ .replayTile b{font-size:12px;padding:2px 4px}
+ .replayTile span{font-size:12px;padding-inline:5px}
+ .replayHint{font-size:12px;margin-top:8px}
+}
+@media(max-width:355px){
+ .lineup #matchReplay{font-size:14px;padding:14px 10px}
+ .lineup #matchReplay span{font-size:12px}
+ .replayScores button{font-size:12px;padding:4px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .replayTile.replaced,.replayTile.affected{animation:replayNew .26s ease-out}
+ @keyframes replayNew{from{transform:translateY(6px);opacity:.7}}
+}
+@media(max-width:610px){
+ #modal .replay .jumpTurns{display:grid;grid-template-columns:1fr 1fr}
+ .replay .jumpTurns button:last-child:nth-child(odd){grid-column:1/-1}
+ .replayScores button{column-gap:4px}
+ .replayScores small:empty{display:none}
+}
+@media(max-width:610px) and (max-height:765px){
+ #modal[data-kind=replay]{padding:12px}
+ #modal[data-kind=replay] h2{margin:2px 36px 10px 0}
+ #modal[data-kind=replay] .close{top:6px;right:9px}
+ .replay .jumpTurns button{padding:5px 3px;min-height:34px}
+ .replay .scrub{margin:6px auto}
+ .replaySummary{font-size:13px;padding:7px 9px;height:5.25em;line-height:1.33}
+ .replayFields{gap:5px;margin-top:6px}
+ .replayScores button{min-height:36px;padding:4px 6px}
+ .replayTeam{max-width:min(100%,calc((100dvh - 439px) * 1.4));min-width:235px}
+ .replayHead{margin:0 0 4px}
+ .replayTile{aspect-ratio:1/1.05}
+ .replayHint{margin-top:6px;font-size:11px}
+}
+@media(max-height:615px) and (max-width:610px){
+ .replayTile{aspect-ratio:1.12}
+ .replayTile b{font-size:11px}
+ .replayTile span{font-size:11px}
+ .replaySummary{font-size:12px}
+ .replayHint{display:none}
+}
+/* A scored card doubles as the button for its calculation in Match replay. */
+.replayTeam button.replayTile{width:100%;padding:0;border:0;background:#102139;color:white;font:inherit;text-align:left;line-height:1}
+.replayTeam button.replayTile:hover::after,.replayTeam button.replayTile[aria-pressed=true]::after{box-shadow:inset 0 0 0 4px #57e4d6}
+.replayTeam .unrelated img{opacity:.46}
+.replayTeam .unrelated b{color:#c5d4df}
+@media(prefers-reduced-motion:no-preference){.replayTile img{transition:opacity .16s}}
+
+@media(min-width:611px) and (max-height:750px){
+ #modal[data-kind=replay]{padding:14px 20px}
+ .replayTile{aspect-ratio:1/1.08}
+}

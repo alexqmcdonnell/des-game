@@ -1,5 +1,5 @@
-import {cards,getCard,baseId,stackSize,pancakeId,unwrap,places,pile,score,localScore,bonuses,seats,names,slots,edges,neighbors,isProtected,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical} from './lineup-cards.mjs?v=31.4'
-import {bot,speech} from './lineup-ai.mjs?v=31.4'
+import {cards,getCard,baseId,stackSize,pancakeId,unwrap,places,pile,score,localScore,bonuses,seats,names,slots,edges,neighbors,isProtected,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical} from './lineup-cards.mjs?v=32'
+import {bot,speech} from './lineup-ai.mjs?v=32'
 export {cards,getCard,baseId,stackSize,pancakeId,unwrap,places,pile,score,localScore,bonuses,seats,names,slots,edges,neighbors,isProtected,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical,bot,speech}
 
 export const meta={
@@ -168,7 +168,7 @@ export function* play(g){
   else trash.push(...removed)
   if(replace){
    hands[i].splice(hand,1)
-   log(i,'replaced '+owner(j)+' '+name(id)+' with '+name(gift)+'. '+name(id)+' is discarded. The gift only scores.',gift,-1,{gift,removed:id,target:j,slot,hand})
+   log(i,'replaced '+owner(j)+' '+name(id)+' with '+name(gift)+'. '+name(id)+' goes to discard.'+(gift===5?' Defender now guards adjacent teammates.':''),gift,-1,{gift,removed:id,target:j,slot,hand})
   }else{
    const destination=steal?' into '+owner(i)+' hand.':' to the discard pile.'
    log(i,(steal?'stole ':'removed ')+name(id)+' from '+owner(j)+' team'+destination,id,steal?removed.length:0,{target:j,slot})

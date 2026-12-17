@@ -74,3 +74,19 @@
  .lineup .feed .feedQuote{background:color-mix(in srgb,var(--seat) 6%,white)}
  .lineup .feed .feedQuote .feedBy,.lineup .feed .feedQuote .feedText{display:inline;background:none;margin:0;padding:0}
 }
+
+/* One useful headline at handoff. The full history stays in chronological
+   groups behind the recap and remains available through the main log. */
+.lineup #recap{display:flex;width:100%;align-items:center;gap:8px;justify-content:space-between;text-align:left;background:#e1f1ff;color:#102e49;border:0;border-radius:10px;margin:12px 0 0;padding:12px 13px;font:600 14px/1.38 system-ui;white-space:normal;box-shadow:none}
+.lineup #recap:hover{background:#cbe6ff}
+.lineup #recap b{font-weight:450}
+.lineup #recap em{font-style:normal;font-weight:730;color:#155483;white-space:nowrap}
+#modal .newsList{margin:8px 0;padding:0;list-style:none;font:15px/1.45 system-ui;text-align:left}
+#modal .newsList li{padding:9px 12px;border-bottom:1px solid #dde5ed}
+#modal .newsList .yourNews,#modal .latestDraw{text-align:left;color:#102e49;background:#e1f1ff;border-radius:8px;font-weight:700}
+#modal .latestDraw{padding:12px;font-size:16px}
+#modal #newsHistory{background:#164b72;color:white;padding:12px 15px;border-radius:8px}
+@media(max-width:970px){
+ .lineup #recap{margin:0;padding:7px 10px;min-height:42px;font-size:13px}
+ .lineup .feed #recap~.line{display:none}
+}

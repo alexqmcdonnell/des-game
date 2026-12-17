@@ -1,4 +1,4 @@
-import {historyRecorder} from './match-history.mjs?v=31.4'
+import {historyRecorder} from './match-history.mjs?v=32'
 // One local table. Bump VERSION if a rule, bot, option ordering or RNG change
 // would give an old sequence of choices a different meaning.
 const VERSION=1, KEY='des.lineup.resume.v'+VERSION
@@ -182,3 +182,6 @@ export function resumeGame(M,{players,six=false}={}){
  release(raw)
  return null
 }
+
+// Use the same public view for bot tournaments and live play.
+export {botView}

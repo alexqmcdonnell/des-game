@@ -176,3 +176,28 @@ body:has(#board.lineup) .dreamWelcome .resumeTable+.qsStart{background:transpare
  box-shadow:0 0 0 6px #112744;z-index:4
 }
 .lineup .position>button:focus-visible{outline:0}
+.dreamWelcome .mixRivals{display:flex;align-items:center;gap:8px;width:fit-content;font:600 14px/1.2 system-ui;color:#204264;cursor:pointer;padding:6px 0;margin:-9px 0 10px}
+.dreamWelcome .mixRivals input{width:18px;height:18px;accent-color:#134d7e;cursor:pointer;margin:0}
+#modal .rvBar .rvApproach{display:block;font:600 13px/1.26 system-ui;color:#304d6b;margin-top:3px}
+
+/* Keep a four-card opening hand and Hold badge above the fold on laptops.
+   Keep the large target grids when a rival is being challenged. */
+@media(min-width:971px) and (max-height:820px){
+ .lineup .personal{padding-block:9px;row-gap:7px}
+ .lineup .personal .pitch{padding-block:7px}
+ .lineup .personal .pitch .formation.public{margin-block:6px 1px}
+ body:has(#board.lineup) .lineup .personal .handHeading{margin-bottom:9px}
+ .lineup .personal .handarea{padding-top:6px}
+ .lineup .rivals:not(:has(.available)) .seat .formation.public{--limit:12dvh}
+}
+@media(min-width:971px) and (max-height:750px){
+ .lineup:not(.finalSwap) .zones .personal .pitch .formation.public{--limit:23dvh}
+ .lineup .rivals:not(:has(.available)) .seat{padding-block:5px}
+ .lineup .personal .hand .playing{width:min(17dvh,22.5%)}
+}
+@media(max-width:680px) and (max-height:735px){
+ body:has(#board.lineup) .lineup .personal .handHeading{margin-bottom:7px}
+ .lineup .personal{row-gap:3px}
+ .lineup .personal .pitch{padding-block:5px}
+ .lineup .personal .cue[data-signal=turn]{margin:0}
+}

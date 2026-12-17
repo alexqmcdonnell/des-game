@@ -228,7 +228,7 @@ test('bots and dialogue get only their own hand and public evidence, including o
   table.log.push(
    {quote:true,msg:'private marker'},
    {i:0,delta:0,msg:'let the attack through.'},
-   {i:0,delta:-1,count:1,placed:8,hand:2,private:'private marker'},
+   {i:0,delta:-1,count:1,placed:8,hand:2,msg:'played Pickle.',private:'private marker'},
    {i:0,delta:0,trade:true,obtained:0,hand:1},
    {i:1,delta:0,audit:{rivals:[0],actual:[4],private:'private marker'}},
    {i:0,delta:1,card:'private marker'})
@@ -295,5 +295,45 @@ test('mixed tables keep priorities across refreshes and re-deals without changin
   const saved=resumeGame(M,{players})
   assert.deepEqual(snapshot(saved),snapshot(mixed))
   assert.equal(saved.lastStart,mixed.lastStart)
+ }
+})
+
+test('old and updated Rally checkpoints keep their own choices through reload and finale',t=>{
+ const storage=memory(t),time=1700000000000
+ t.mock.method(Date,'now',()=>time)
+ // Captured with newGame at 45c0aab (untagged) and 4617145 (policy 2).
+ // Seat 0 starts and always picks index 0. Freeze just before the first
+ // different bot choice, preserving the original checksums and move indices.
+ const cases=[
+  // A private Defender pass (index 6) already happened before this play.
+  {seed:211,players:4,moves:[0,0,0,0,0,6,0,1,0,0,0,1,1],type:'play',
+   old:[570533480,[2],'place',[10,17,15,17]],live:[1998393217,[1],'place',[10,14,14,13]]},
+  // The old rival choice asks us to block. The new rival privately passes
+  // (index 5), so the next visible decision must be the first throw.
+  {seed:797,players:3,moves:[0,0,2,2,0,2,0,2,0,0,2,0,0,0,1,3],type:'rival',
+   old:[2954881046,[0],'block',[10,13,18]],live:[3085257439,[1,5],'rps',[8,18,16]]}
+ ]
+ for(const {seed,players,moves,type,old,live} of cases){
+  for(const [tag,[check,added,next,scores]] of [[{},old],[{policy:2},live]]){
+   const data={v:1,time,seed,players,first:0,six:false,moves,...tag,check}
+   storage.raw=JSON.stringify(data)
+   const s=resumeGame(M)
+   assert.ok(s,'failed to restore seed '+seed+' checksum '+check)
+   assert.deepEqual([s.q.type,s.q.i,s.pending],[type,1,added[0]])
+   s.advance(s.pending)
+   assert.equal(s.q.type,next)
+   const updated=JSON.parse(storage.raw)
+   assert.equal(updated.policy,tag.policy)
+   assert.deepEqual(updated.moves,[...moves,...added])
+   const resumed=resumeGame(M)
+   assert.deepEqual(snapshot(resumed),snapshot(s))
+   assert.deepEqual(resumed.frames,s.frames)
+   for(let i=0;resumed.q;i++){
+    assert.ok(i<1000)
+    resumed.advance(resumed.pending??0)
+   }
+   assert.deepEqual(resumed.g.rows.map(row=>M.score(row)),scores)
+   assert.equal(storage.raw,null)
+  }
  }
 })

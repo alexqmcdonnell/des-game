@@ -1,4 +1,4 @@
-import {score} from './lineup-cards.mjs?v=31.4'
+import {score} from './lineup-cards.mjs?v=32'
 
 // Public, completed turns only. Reactions and FastPass stay with the turn
 // that triggered them. Checkpoint replay rebuilds the same history in memory.

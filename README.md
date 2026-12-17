@@ -6,15 +6,21 @@ DJ, diagnose, and defend your way to total Des optimization.
 
 **2–6 players · 72 cards · 16 Deses**
 
-[**Play against the bots**](https://alexqmcdonnell.github.io/des-game/) · [Review the family edition](https://alexqmcdonnell.github.io/des-game/review.html?ui=31.4) · [Browse the cards](https://alexqmcdonnell.github.io/des-game/cards.html) · [Rotate the box](https://alexqmcdonnell.github.io/des-game/boxes.html?box=premiere&ui=31.4)
+[**Play against the bots**](https://alexqmcdonnell.github.io/des-game/?ui=32) · [Review the family edition](https://alexqmcdonnell.github.io/des-game/review.html?ui=32) · [Browse the cards](https://alexqmcdonnell.github.io/des-game/cards.html) · [Rotate the box](https://alexqmcdonnell.github.io/des-game/boxes.html?box=premiere&ui=32)
 
 Give Jockey three neighbors and he earns three stars. Make one of them Ref and he earns six. Find the best combination of six Deses before everyone fills their team.
 
 <br clear="right">
 
+## Family edition · v32
+
+[**Open the complete set**](https://alexqmcdonnell.github.io/des-game/review.html?ui=32) · [Flip the guide](https://alexqmcdonnell.github.io/des-game/guide.html?ui=32) · [Playtest report and puzzles](https://alexqmcdonnell.github.io/des-game/report.html?ui=32) · [Two-page report](design/lineup/playtest-report.pdf) · [Offline ZIP](https://github.com/alexqmcdonnell/des-game/releases/download/family-v32/Des-of-All-Trades.zip)
+
+Choose Balanced bots or mix rival strategies. **To my move** fast-forwards the table and stops at your next decision, including a chance to block. Open **Recap** to see what happened while you waited. After the count, open **Match replay** and tap a card to see how it scored on any turn. A resumed game keeps its original bot behaviour.
+
 ## Around the table
 
-Start with the [one-page family guide](design/lineup/family-guide.pdf). Keep the [full rules](lineup.md) handy for card powers and attack timing.
+Start with the [two-sided family guide](design/lineup/family-guide.pdf). Keep the [full rules](lineup.md) handy for card powers and attack timing.
 
 1. **[Setup](lineup.md#set-up-the-table)** · Shuffle all 72 cards. Deal three each and leave room for two rows of three per player.
 2. **[Main gameplay](lineup.md#take-a-turn)** · Draw one unless your team is full and you hold at least two cards. Play a Des into a gap and use his power. Save Defender for attacks.
@@ -34,8 +40,9 @@ The [book](design/lineup/print-all.pdf) mixes page sizes. Pick the pages for you
 | --- | --- |
 | 1–144 | One card per page with its matching reverse on the next page |
 | 145 | Clean Premiere wrap on the PrintVie 72-card template |
-| 146–147 | Foldable guide and scorepad |
-| 148–163 | The same deck on eight double-sided US Letter sheets. Flip on the long edge. |
+| 146–147 | Foldable guide and scoring example. Print double-sided and flip on the long edge. |
+| 148 | Scorepad |
+| 149–164 | The same deck on eight double-sided US Letter sheets. Flip on the long edge. |
 
 
 Use US Letter paper at **100% actual size**. Test one sheet before printing the full set.
@@ -53,12 +60,18 @@ The [72-card deck](design/lineup/deck-72.pdf) alternates each face with its back
 
 ## Design and playtesting
 
+- [Lead changes](simulations/swings.mjs) measures rival contact, upsets and comebacks over [72,000 games](simulations/swings.jsonl). The [round-by-round study](simulations/standings/README.md) follows early leaders and losing positions.
+- [Rally testing](simulations/RALLY-COOLDOWN.md) explains why bots vary their challenges. [Target choice](simulations/targeting/README.md) compares three ways to pick a prize.
+- [Testing two card changes](simulations/count-confirmation/README.md) compares the family deck with a more aggressive mix. The [optional sleeve sheet](design/lineup/test-pair.pdf) stays separate from the 72-card print book.
+
 - [Deck comparison](NIGHT-DECK.md) covers 290,736 simulated games. Moving one copy from Spreadsheet to DJ cut the six-player reshuffle rate from 31.3% to 18.2% with mixed bots. Roughly 52% of turns still involved another player. See [seat order and repeated attacks](FAIR-START.md) and the [table diary](TABLE-DIARY.md).
 - [Play notes](PLAYNOTES.md) walk through decisions at the table. [Attack simulations](ATTACKS.md) report results for v30. Bot results describe the strategies tested and may differ from family play.
 - The [matchup guide](LINEUP-MATRIX.md) lists copy counts, scoring combinations, tradeoffs and worked examples. [All 16 faces](design/lineup/card-lineup.png) fit on one reference image.
 - [Cards and scoring](lineup-cards.mjs), [turn rules](lineup.mjs) and [bot decisions](lineup-ai.mjs) drive the digital game. See [sound credits](sounds/CREDITS.md) for sources and licenses.
 
 ## Run and verify
+
+See the [build instructions](packaging/README.md) to regenerate the physical game, offline edition and review ZIP.
 
 From the repository root, run `python3 -m http.server 4173` and open [localhost:4173](http://localhost:4173/). The browser loads the modules directly. To make a portable offline copy, run `python3 build-lineup.py ../Des-of-All-Trades.html`.
 

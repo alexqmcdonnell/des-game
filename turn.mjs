@@ -23,7 +23,7 @@ export function updateTurn(state) {
     tag.className = 'turnTag'
     tag.textContent = over ? 'Final' : response ? 'Your move' : 'Your turn'
     cue.prepend(tag)
-  } else if (response) {
+  } else if (response && title) {
     title.textContent = title.textContent.replace(/’s turn$/, '’s move')
   }
 

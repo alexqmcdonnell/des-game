@@ -3,7 +3,7 @@
 Run `python3 packaging/book.py` after rebuilding the six source PDFs in
 design/lineup. Requires Node.js, pypdf 6 and Pillow. Output is print-all.pdf
 in that directory. The production deck starts on page 1. For home printing,
-select only pages 148–163 at actual size, duplex, flipping on the long edge.
+select only pages 149–164 at actual size, duplex, flipping on the long edge.
 """
 
 import json
@@ -22,9 +22,9 @@ POKER, WRAP, LETTER = (180, 252), (1368, 936), (612, 792)
 SECTIONS = [
     ('deck-72', 144, POKER, 'Production deck · 72 cards · 2½ × 3½ in'),
     ('printvie-72', 1, WRAP, 'PrintVie box wrap · 19 × 13 in'),
-    ('family-guide', 1, LETTER, 'Family guide · US Letter'),
+    ('family-guide', 2, LETTER, 'Family guide · Front and back'),
     ('scorepad', 1, LETTER, 'Scorepad · US Letter'),
-    ('cards', 8, LETTER, 'Home alternative · US Letter · pages 148–163'),
+    ('cards', 8, LETTER, 'Home alternative · US Letter · pages 149–164'),
     ('home-backs', 1, LETTER, None),
 ]
 
@@ -112,7 +112,8 @@ def build():
 
     for name, _, size, title in SECTIONS[1:4]:
         mark(title)
-        copy(books[name].pages[0], size)
+        for sheet in books[name].pages:
+            copy(sheet, size)
     # Keep the source artwork layer visible and printable in the combined file.
     oc = books['printvie-72'].root_object['/OCProperties']
     writer.root_object[NameObject('/OCProperties')] = oc.clone(writer)
@@ -148,12 +149,12 @@ def build():
         writer.write(temp)
         verify(temp, bookmarks, originals, hashes)
         temp.replace(output)
-    print(f'{output} · {output.stat().st_size/1048576:.1f} MiB · 163 pages · {len(bookmarks)} bookmarks')
+    print(f'{output} · {output.stat().st_size/1048576:.1f} MiB · 164 pages · {len(bookmarks)} bookmarks')
 
 
 def verify(path, bookmarks, originals, hashes):
     book = PdfReader(path)
-    require(len(book.pages) == len(originals) == 163, 'Missing pages')
+    require(len(book.pages) == len(originals) == 164, 'Missing pages')
     wrap_art_only(book)
 
     def destinations(items):

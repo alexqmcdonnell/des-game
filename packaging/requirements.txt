@@ -1,0 +1,7 @@
+Brotli>=1.1
+fonttools>=4.55
+Pillow>=11
+playwright>=1.52
+pymupdf>=1.25
+pypdf>=6,<7
+reportlab>=4.3

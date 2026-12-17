@@ -2,6 +2,7 @@
 
 Run python3 build-gallery.py [output_directory]. Set CHROMIUM_PATH to select
 your browser, or install Chromium with Python Playwright. No web server needed.
+DES_KIT=1 sets relative links for the extracted review ZIP instead of GitHub Pages.
 """
 from pathlib import Path
 from argparse import ArgumentParser
@@ -38,9 +39,21 @@ def build(output):
     # Leave the viewer's markup and event handlers intact. Only dependency
     # locations change when launching the downloaded file.
     html = STYLE.sub(lambda m: '<style>' + css(m[1]) + '</style>', read('cards.html'))
-    html = html.replace('href="./"', 'href="lineup.html"')
-    for page_name in ('boxes.html','review.html'):
-        html = html.replace(f'href="{page_name}"',f'href="https://alexqmcdonnell.github.io/des-game/{page_name}"')
+    # A single downloaded gallery links back to the site. The full kit
+    # instead resolves links relative to the extracted 01-Play directory.
+    kit = os.getenv('DES_KIT') == '1'
+    local = {
+        './': 'lineup.html', 'boxes.html': 'boxes.html', 'backs.html': 'backs.html',
+        'review.html': '../Start%20here.html', 'design/lineup/deck-72.pdf': '../03-Production/deck-72.pdf'
+    }
+
+    def link(match):
+        target = match[1]
+        dest = (local[target.partition('?')[0]] if kit else
+                'https://alexqmcdonnell.github.io/des-game/' + target.removeprefix('./'))
+        return f'href="{dest}"'
+
+    html = re.sub(r'<a\b[^>]*>', lambda tag: re.sub(r'href="([^"]+)"', link, tag[0]), html)
     faces = [f'dream/{i}.webp' for i in range(16)] + [f'sounds/{i}.mp3' for i in range(16)]
     script = '<script type="module">\nconst art = ' + inline({p: uri(p) for p in faces}) + """
 window.artURL = path => art[path]

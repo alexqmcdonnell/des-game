@@ -1,6 +1,6 @@
 // A single pointer gesture survives the board re-render that exposes destinations.
 // Ordinary taps and keyboard clicks stay with the existing button handlers.
-export function installDrag(root,{getState,selectDes,placement,swap,clearPeek,busy}){
+export function installDrag(root,{getState,canSelectHand,selectDes,placement,swap,clearPeek,busy}){
  let drag=null,frame=0,suppressClick=false
 
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
@@ -132,7 +132,7 @@ export function installDrag(root,{getState,selectDes,placement,swap,clearPeek,bu
   if(!source)return
   const index=remix?+source.closest('[data-mix]').dataset.mix:+source.dataset.hand
   if(block&&getState().hand[index]?.id!==5)return
-  if(!remix&&!block&&!getState().closing&&getState().hand[index]?.id===5)return
+  if(!remix&&!block&&!canSelectHand(index))return
   drag={source,index,type,remix,block,state:getState(),pointer:e.pointerId,touch:e.pointerType==='touch',
    startX:e.clientX,startY:e.clientY}
  },true)

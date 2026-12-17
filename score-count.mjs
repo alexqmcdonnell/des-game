@@ -1,4 +1,4 @@
-import {slots as cells, around, builds, doubles, getCard, plus, vertical} from './lineup-cards.mjs?v=31.4'
+import {slots as cells, around, builds, doubles, getCard, plus, vertical} from './lineup-cards.mjs?v=32'
 
 // Keep one step per board spot, including empty spots. A stack's extra layers
 // contribute to add, while sources only identifies neighboring cards.
