@@ -31,6 +31,8 @@ Leave space for a shared face-up discard pile. Give each player two rows of thre
 
 Keep hand sizes private. For a physical game, use a small screen or hold the cards together behind a larger card. Everyone can see the teams and discards. Announce how many cards you draw or give away so everyone can follow the clues for Spreadsheet. Only the chosen rival and Contractor’s player see the hand during Home Inspection. Keep private draws hidden. Announce the names of both the Des requested at Dinner and the Des actually received. Contractor keeps his choice private.
 
+In the digital game, watch the backs of a rival’s cards during their turn. Count them just before they fold together, then track any cards that change hands. When Spreadsheet asks for guesses, every rival’s hand is closed.
+
 ## Take a turn
 
 Play clockwise from the first player. There’s no round limit.
