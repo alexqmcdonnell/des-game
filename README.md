@@ -24,7 +24,7 @@ Bank **1 + 2 + 4**, **1 + 3 + 3** and **2 + 2 + 3** once each. Play a Des to joi
 
 ## At the digital table
 
-- In Dream Team, tap a Des and then an open spot, or drag him into place. Occupied spots prompt before replacing a teammate. Tap a score to check which bonuses are active.
+- In Dream Team, tap a Des and then an open spot, or drag him into place. Occupied spots prompt before replacing a teammate. With DJ, drag a teammate to another spot to swap, then choose **Finish Remix**. Tap a score to check which bonuses are active.
 - A Dream Team gift activates for the recipient. Bartender discards the displaced Des first, so a gifted Doctor can recover him. A block leaves the gift in the giver’s hand. Finish all chained powers before the original player draws. Moving cards with DJ or taking one into hand never triggers a power.
 - Dream Team’s **Sound** button turns audio on or off. Open **Rules** and expand **Card guide** to see all 17 full-art cards, including Officer.
 - Hover over a card or tap it to read it. Choose a highlighted hand card to see the available plays. Other choices appear below the turn prompt.
@@ -69,7 +69,7 @@ node seven-test.mjs 12000
 
 In [After Hours](draft.md), watch whether players give up points to keep a useful card away from their neighbor. In [Three Sevens](SEVEN-BALANCE.md), the last seat won more often than the first. Try switching seats between games.
 
-Run `python3 build-lineup.py` to create a standalone, icon-only `Dream-Team.html` in the parent folder.
+Run `python3 build-lineup.py` to create a standalone, full-art `Dream-Team.html` in the parent folder.
 
 Run `python3 bundle.py` to create one self-contained HTML file in the parent folder. All eight games run offline.
 
