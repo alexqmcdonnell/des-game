@@ -2,7 +2,7 @@
 
 **Proposed for the next family test.** Keep 72 cards. Give Disney 2★ and one extra play, Jockey 0★ and Chef 2★. Add two Defenders and one Disney. Remove two Bartenders and one Spreadsheet. Keep all other powers and stars, including both doubles. Costco still draws two extra cards, which carry over until spent or taken.
 
-The hosted game and print files retain the current values while these changes are under review.
+This report used the [v25 code](https://github.com/alexqmcdonnell/des-game/tree/1e2e4b2). The proposed values are now live. The [v26 tests](PLAYTEST-26.md) also use a single shuffled deck for the opening deal.
 
 | Des | Current | Proposed | Why |
 |---|---|---|---|
