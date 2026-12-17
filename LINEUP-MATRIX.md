@@ -93,7 +93,7 @@ These ceilings measure scoring potential only. Getting these exact cards while r
 | Pic | Pickle | 5 | 3 | Rally | Challenge a rival to rock, paper, scissors. Winner steals 1 card from loser’s team. Best 2 out of 3. |
 | Din | Dinner | 4 | 3 | Gluten-free Menu | Ask a rival for a specific Des from their hand. If they have it, you take it. |
 | Cur | Skipper | 4 | 2 | Takeout | Send 1 rival card to Discard pile. |
-| Bar | Bartender | 5 | 2 | On the House | Replace a rival’s card with one from your hand. Swapped cards do not trigger effects. |
+| Bar | Bartender | 5 | 2 | On the House | Discard 1 Des from a rival’s team. Fill that spot from your hand. The new Des only scores. |
 | Aud | Spreadsheet | 3 | 1 | Audit | Guess each rival’s hand size. Steal 1 card from their team for each correct answer. |
 | Chf | Chef | 9 | 1 | Pancake Stack | +2★ for each extra Chef stacked in this spot. Stays together. |
 | Cap | Captain | 4 | 2 | All Aboard | Double the Des directly above or below.<br><small>(Apply multiplication last.)</small> |

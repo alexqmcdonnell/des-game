@@ -5,7 +5,7 @@ import {installReading} from './longpress.mjs?v=23'
 import {finalTable} from './final.mjs?v=23'
 import {drawGroups,animateTable,dealOpening,fanHand,slideSwap,handPositions} from './table-motion.mjs?v=23.2'
 import {installDrag} from './drag.mjs?v=23'
-import {dreamFace,dreamArt} from './dream-face.mjs?v=23.2'
+import {dreamFace,dreamArt} from './dream-face.mjs?v=23.3'
 import {audioControls} from './sound.mjs?v=23'
 import {updateTurn} from './turn.mjs?v=23'
 import {guide} from './guide.mjs?v=23'
@@ -32,7 +32,7 @@ if(!Object.hasOwn(catalog,key)){
  <div class="games">${Object.entries(catalog).map(([id,[title,ref,art,hook,color]])=>`<a class="cover" href="?game=${id}" style="--accent:${color}">${id==='lineup'?'<img src="'+(window.artURL?.('packaging/posters/premiere.webp')??'packaging/posters/premiere.webp')+'" alt="">':'<img src="'+url(art)+'" alt="">'}<div><small>Inspired by ${ref}</small><h3>${title}</h3><p>${[hook].flat().join('</p><p>')}</p></div><b>Play</b></a>`).join('')}
  <a class="cover" href="sevens.html"><img src="${url(4)}" alt=""><div><small>Des original</small><h3>Three Sevens</h3><p>Use powers and shared tricks to make three different trios worth seven.</p></div><b>Play</b></a></div>`
 }else{
- const mod=await import('./'+key+'.mjs?v=23')
+ const mod=await import('./'+key+'.mjs?v=23.3')
  launch(mod)
 }
 function launch(M){
@@ -295,7 +295,7 @@ function launch(M){
    return
   }
   if(key==='lineup'&&state.question?.type==='gift'&&actions){
-   open('Give '+c.name+'?', '<div class="transferCards">'+transfer(c,'Rival’s team','team')+'</div><p>'+esc(giftText(c))+' Choose a rival Des to replace.</p>'+actions,'act')
+   open('Give '+c.name+'?', '<div class="transferCards">'+transfer(c,'Rival’s team','team')+'</div><p>'+esc(giftText(c))+' Choose a rival Des to discard.</p>'+actions,'act')
    return
   }
   if(key==='lineup'){

@@ -1,5 +1,5 @@
-import {cards,getCard,baseId,stackSize,pancakeId,unwrap,places,pile,score,localScore,bonuses,seats,names,slots,edges,neighbors,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical} from './lineup-cards.mjs?v=23'
-import {bot,speech} from './lineup-ai.mjs?v=23'
+import {cards,getCard,baseId,stackSize,pancakeId,unwrap,places,pile,score,localScore,bonuses,seats,names,slots,edges,neighbors,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical} from './lineup-cards.mjs?v=23.3'
+import {bot,speech} from './lineup-ai.mjs?v=23.3'
 export {cards,getCard,baseId,stackSize,pancakeId,unwrap,places,pile,score,localScore,bonuses,seats,names,slots,edges,neighbors,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical,bot,speech}
 
 export const meta={
@@ -123,11 +123,11 @@ export function* play(g){
   let gift,hand
   if(replace){
    if(!hands[i].length){log(i,'had no card left to give.');return}
-   const pick=yield* ask(i,'gift','On the House','Choose a card for a rival’s team. The gift only scores.',
+   const pick=yield* ask(i,'gift','On the House','Choose a gift. Next, discard a rival Des to make room for it.',
     hands[i].map((id,hand)=>({...choice(id),hand,label:'Give '+name(id)})),{c})
    gift=pick.id;hand=pick.hand
   }
-  const hint=steal?'Take the target into your hand for a later play.':replace?'Replace the target with '+name(gift)+'. No play power fires.':'Send the target to the discard pile.'
+  const hint=steal?'Take the target into your hand for a later play.':replace?'Discard the target. '+name(gift)+' takes its spot and only scores.':'Send the target to the discard pile.'
   const {target:j,slot,id}=yield* ask(i,'target',verb+' a rival Des',hint,targets,{c,gift,j:rival})
   log(i,'targeted '+owner(j)+' '+name(id)+(replace?' with '+name(gift):'')+'.')
   if(c!==8&&(yield* block(i,j,c,slot,{gift,verb})))return
