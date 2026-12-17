@@ -103,10 +103,11 @@ $('#reset').onclick=()=>{
  $('#deal').onclick=start
 }
 
+import {Relay} from './relay.mjs'
 // The host owns the turn generator. Guests can only return an index for their prompt.
 const leave='<button class="gold" id="leave">Leave and play solo</button>'
 const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
-const valid=id=>/^[A-HJ-NP-Z2-9]{6}$/.test(id)
+const valid=id=>/^[A-HJ-NP-Z2-9]{6}(?:[A-HJ-NP-Z2-9]{6})?$/.test(id)
 const roomID=id=>'des-decisions-2-'+id
 let deadline
 function exitRoom(reason=''){
@@ -126,7 +127,7 @@ modal.addEventListener('cancel',e=>{if(modal.dataset.kind==='lobby')e.preventDef
 function displayRoom(){
  const link=new URL(location.href)
  link.hash=code
- lobby('Room '+code,`<p>Share this link or the six-letter code. Keep this tab open while playing.</p>
+ lobby('Room '+code,`<p>Share this link or the room code. Keep this tab open while playing.</p>
  <input readonly id="invite" aria-label="Room link" value="${link.href}" style="width:100%;font:inherit;padding:8px">
  <p><button id="copy">Copy link</button></p>
  <p>You’re hosting · ${links.size+1}/4 players</p>
@@ -167,16 +168,18 @@ function admit(connection){
   connection.on('error',drop)
  })
 }
-function connect(id){
+function connect(id,size=12){
  clearTimeout(timer)
  waiting=true
- code=id||Array.from(crypto.getRandomValues(new Uint8Array(6)),n=>chars[n%chars.length]).join('')
+ code=id||Array.from(crypto.getRandomValues(new Uint8Array(size)),n=>chars[n%chars.length]).join('')
  lobby('Room '+code,'<p>Connecting…</p>')
- const active=peer=new Peer(id?undefined:roomID(code),{secure:true})
+ const active=peer=code.length===12?new Relay(code,!!id):new Peer(id?undefined:roomID(code),{secure:true})
  const fail=reason=>{if(peer===active)exitRoom(reason)}
  deadline=setTimeout(()=>fail('Couldn’t reach the room. Check the code or try another network.'),25000)
  active.on('error',e=>{
-  if(!waiting||peer!==active)return
+  if(peer!==active)return
+  if(active instanceof Relay){fail('The room relay disconnected. Try a direct room or play solo.');return}
+  if(!waiting)return
   if(e.type==='peer-unavailable')fail('No room found. Check that the host is still waiting.')
   else if(!active.open||id)fail('The room service didn’t connect. Try again or play solo.')
  })
@@ -214,16 +217,17 @@ document.addEventListener('click',e=>{
 $('#friends').onclick=()=>{
  if(code){show('Room '+code,'<p>'+(me?'You’re playing as '+names[me]+'. Leaving lets an AI take over.':'You’re hosting. Leaving closes the room for everyone.')+'</p>'+leave);return}
  show('Multiplayer',`<p>Play a new game with up to three friends. Anyone with the code can join before the deal.</p>
- <button class="gold" id="make">Host a room</button>
+ <button class="gold" id="make">Host a room</button><p>Uses an encrypted relay. For a peer-to-peer connection, <button id="direct">Host direct</button></p>
  <form id="join"><p>Already have a code?</p>
- <input id="roomcode" placeholder="Room code" autocomplete="off" aria-label="Room code" maxlength="6" required style="width:9em;text-transform:uppercase;font:inherit;padding:8px">
+ <input id="roomcode" placeholder="Room code" autocomplete="off" aria-label="Room code" maxlength="12" required style="width:12em;text-transform:uppercase;font:inherit;padding:8px">
  <button>Join</button></form>`)
  $('#make').onclick=()=>connect()
+ $('#direct').onclick=()=>connect(null,6)
  $('#join').onsubmit=e=>{
   e.preventDefault()
   const field=$('#roomcode'),id=field.value.trim().toUpperCase()
   if(valid(id))connect(id)
-  else{field.setCustomValidity('Enter a six-character room code.');field.reportValidity();field.oninput=()=>field.setCustomValidity('')}
+  else{field.setCustomValidity('Enter a 6 or 12 character room code.');field.reportValidity();field.oninput=()=>field.setCustomValidity('')}
  }
 }
 start()
