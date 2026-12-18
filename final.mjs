@@ -260,18 +260,18 @@ export function previewFinalPlay(root,option,k,origin){
 // Keep the real slot button as the hit target. Render the proposed face over
 // it and hide the hand copy until the next state is drawn.
 export function previewPlacement(root,dest,source,card,origin){
- if(!source)return
+ // Doctor can replace a teammate directly from discard, with no hand source.
  const prior=root.querySelector('.finalPreview')
- const start=(origin||prior||source).getBoundingClientRect()
+ const start=(origin||prior||source)?.getBoundingClientRect()
  prior?.remove()
- source.classList.add('inPreview')
+ source?.classList.add('inPreview')
  const preview=document.createElement('span')
  preview.className='playing finalPreview'
  preview.setAttribute('aria-hidden','true')
  preview.innerHTML=dreamFace(card)
  dest.append(preview)
  const end=preview.getBoundingClientRect()
- if(start.width&&end.width&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ if(start?.width&&end.width&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
   const dx=start.left-end.left+(start.width-end.width)/2
   const dy=start.top-end.top+(start.height-end.height)/2
   preview.animate([{transform:'translate('+dx+'px,'+dy+'px) scale('+start.width/end.width+') rotate(-5deg)'},{transform:'none'}],

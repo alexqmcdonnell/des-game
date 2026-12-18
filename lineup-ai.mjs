@@ -1,5 +1,5 @@
 // Evaluate the fixed 3×2 team layout using the same geometry as the rules.
-import {attackableTeam,cards,score,localScore,blockSpots,isProtected,places,put,pile,stackSize,pancakeId,unwrap,growth,lawnId,disturbed,PEACE_ROUNDS} from './lineup-cards.mjs?v=83'
+import {recoverySlots,attackableTeam,cards,score,localScore,blockSpots,isProtected,places,put,pile,stackSize,pancakeId,unwrap,growth,lawnId,disturbed,PEACE_ROUNDS} from './lineup-cards.mjs?v=83'
 const slots=[0,1,2,3,4,5]
 // Duel Rally preferences, measured in bot rating points only (RALLY.md).
 // A stronger tactical play can still win, and printed scores never change.
@@ -275,7 +275,7 @@ export function bot(g,q,style='balanced',policy=2){
  }
  function bestRecovery(row,id){
   let best=recovery(row,id,null)
-  for(const s of slots)if(row[s]==null)best=Math.max(best,recovery(row,id,s))
+  for(const s of recoverySlots(row,g.rules))best=Math.max(best,recovery(row,id,s))
   return best
  }
  if(q.type==='recover')return pick(o=>bestRecovery(r,o.id))

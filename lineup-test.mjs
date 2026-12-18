@@ -408,7 +408,7 @@ function tournament(styles){
    if(q.type==='recover')assert(g.trash.includes(o.id))
    if(q.type==='recoverTo'){
     assert.deepEqual(q.options.filter(a=>a.hand).map(a=>a.id),[q.id])
-    assert.deepEqual(q.options.filter(a=>!a.hand).map(a=>a.slot),g.rows[i].flatMap((id,k)=>id==null?[k]:[]))
+    assert.deepEqual(q.options.filter(a=>!a.hand).map(a=>a.slot),g.rows[i].flatMap((id,k)=>id==null||g.rules>=10&&!g.rows[i].includes(null)?[k]:[]))
     assert(q.options.every(a=>a.id===q.id))
     if(!o.hand&&firstFull===null&&g.rows[i].filter(id=>id==null).length===1){
      firstFull=i

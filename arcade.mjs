@@ -791,7 +791,18 @@ function launch(M){
  let dropOrigin=null
  function placement(k,origin=null){
   const p=state.question
-  if(p?.type==='recoverTo'){submit(k);return}
+  if(p?.type==='recoverTo'){
+   const {slot,id}=p.options[k]
+   const old=state.players[0].slots[slot]
+   if(!old){submit(k);return}
+   const cell=root.querySelector('.yours [data-pick="'+k+'"]')
+   const incoming=M.getCard(id)
+   const name=old.height>1?old.height+' Chefs':old.name
+   const warning=lawnLoss(old.growth)
+   stageChoice(cell.querySelector('button'),k,'Replace '+name+' with '+incoming.name+'?','Confirm',warning,warning?'openingChoice':'')
+   previewPlacement(root,cell,null,incoming)
+   return
+  }
   if(p?.targetFirst&&p.type==='target'){
    clearPeek()
    sound?.play('pickup')
@@ -928,7 +939,7 @@ function launch(M){
   const p=state.question
   if(p?.type==='offer')return p.c===16?'Choose a card to give '+who(p.j)+'.':'No '+M.getCard(p.request).name+'. Choose a card to give '+who(p.j)+'.'
   if(p?.type==='tradeOut')return p.hint
-  if(p?.type==='recoverTo')return p.options.length===1?p.hint:'Add to hand or tap an empty spot. No play power or stacking.'
+  if(p?.type==='recoverTo')return p.hint
   if(p?.type==='trim')return ''
   if(p?.type==='finalSwap'){
    if(finalPair)return ''

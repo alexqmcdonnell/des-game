@@ -1,8 +1,8 @@
-import {attackableTeam,disturbed,YOGA,STILL,stillId,variants,SANTA,LAWN,PEACE_ROUNDS,lawnId,growth,gain,echoes,cards,getCard,baseId,stackSize,pancakeId,unwrap,places,pile,score,localScore,bonuses,seats,names,slots,edges,neighbors,isProtected,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical} from './lineup-cards.mjs?v=83'
+import {recoverySlots,attackableTeam,disturbed,YOGA,STILL,stillId,variants,SANTA,LAWN,PEACE_ROUNDS,lawnId,growth,gain,echoes,cards,getCard,baseId,stackSize,pancakeId,unwrap,places,pile,score,localScore,bonuses,seats,names,slots,edges,neighbors,isProtected,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical} from './lineup-cards.mjs?v=83'
 import {bot} from './lineup-ai.mjs?v=83'
 export {attackableTeam,disturbed,YOGA,STILL,stillId,variants,SANTA,LAWN,PEACE_ROUNDS,lawnId,growth,gain,echoes,cards,getCard,baseId,stackSize,pancakeId,unwrap,places,pile,score,localScore,bonuses,seats,names,slots,edges,neighbors,isProtected,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical,bot}
 
-export const RULES=9
+export const RULES=10
 // Only an uncommitted second choice can be undone. Earlier saves pick
 // the outgoing hand card before choosing a rival teammate.
 export function canCancel(q){
@@ -22,7 +22,7 @@ export const meta={
  'Score each occupied spot separately, in any order. Always read printed stars, never a teammate’s total. Ref’s Official Ruling doubles adjacent Jockey, Pickle and Skipper. Captain doubles the teammate directly above or below. Apply one double at most, even with several doublers.',
  'Start with printed stars and add every matching adjacent card bonus. Adjacent means sharing an edge. Diagonals never count. Jockey gets 1 star per adjacent card. Hiker gets 2 per adjacent card with 0 or 1 printed star. A Chef stack counts as an adjacent card with 2 printed stars. These bonuses stack. Double this subtotal last if Ref or Captain applies. Recount when the team changes.',
  'Play one Chef to start a Pancake Stack worth 2 stars. On a later turn, you may add one Chef to a stack instead of filling a spot. Even with FastPass, play only one Chef per turn. Each extra Chef adds 2 stars. Captain doubles the whole stack. A stack fills one spot and moves together. If stolen or discarded, all its Chefs go to the same destination as individual cards.',
- 'Doctor adds any discard to your hand or an empty spot on your team. A recovered teammate joins without a play power or stacking. Skip recovery if the pile is empty. Costco draws two cards. Disney lets you play another Des, resolve his power, then draw one card. Skip the extra play and you skip its draw. A second Disney can grant another extra play. Draw once for each extra play you completed.',
+ 'Doctor adds any discard to your hand or an empty spot on your team. If your team is full, you can replace a teammate instead. A recovered teammate joins without a play power or stacking. Skip recovery if the pile is empty. Costco draws two cards. Disney lets you play another Des, resolve his power, then draw one card. Skip the extra play and you skip its draw. A second Disney can grant another extra play. Draw once for each extra play you completed.',
  'A sword marks a blockable Attack. A lightning bolt marks a Special Attack, which Defender cannot block. DJ rearranges his own team first, including empty spots. He can then swap one card from his hand with an unprotected rival teammate. The teammate goes into his hand, including every Chef in a stack. The card from hand takes that spot without activating its play power. Blocking stops only the swap.',
  'Contractor privately sees one rival’s hand and takes a card. Diner asks a rival with cards in hand for a specific Des by name. They give you one copy if they have it. Otherwise they choose another card to give you. Investor’s Special Attack is Due Diligence. Guess one rival’s hand size at a time. Reveal their count immediately. On a hit, take one Des from their team into your hand before guessing again. Skip teams with fewer than two teammates. Due Diligence can take protected teammates.',
  'Skipper discards a rival teammate. For Bartender, choose a rival teammate first, then choose his replacement from your hand. The rival may block after seeing the gift. If unblocked, discard the target and put the gift in his spot. Gifts score normally but never activate a play power. A gifted Disney grants no extra play. Pickle challenges a rival to Rock, Paper, Scissors. Ties replay. The first to two wins chooses one Des from the loser’s team to steal into hand.',
@@ -415,17 +415,22 @@ export function* play(g,labels=names){
    const pool=[...new Set(trash.slice().reverse())]
    const {id}=yield* ask(i,'recover','Resuscitate','Choose a discard for your hand or team.',pool.map(choice),{c})
    const destinations=[{id,hand:true,label:'Add to hand'}]
-   rows[i].forEach((old,slot)=>{
-    if(old==null)destinations.push({id,slot,label:'Add to team'})
-   })
-   const {slot}=yield* ask(i,'recoverTo','Recover '+name(id),destinations.length===1?'Team full. Add this card to your hand.':'Choose an empty spot or add to hand. No play power fires.',destinations,{c,id})
+   const row=rows[i]
+   for(const slot of recoverySlots(row,g.rules)){
+    destinations.push({id,slot,label:row[slot]==null?'Add to team':'Replace '+name(row[slot])})
+   }
+   const hint=destinations.length===1?'Team full. Add this card to your hand.':
+    row.includes(null)?'Choose an empty spot or add to hand. No play power fires.':'Replace a teammate or add to hand.'
+   const {slot}=yield* ask(i,'recoverTo','Recover '+name(id),hint,destinations,{c,id})
    trash.splice(trash.lastIndexOf(id),1)
    if(slot==null){
     hands[i].push(id)
     log(i,'recovered '+name(id)+' into '+owner(i)+' hand.',id,1)
    }else{
-    rows[i][slot]=id
-    log(i,'recovered '+name(id)+' onto '+owner(i)+' team. No play power fires.',id,0,{recovered:true,placed:id,slot,old:null})
+    const old=row[slot]
+    if(old!=null){release(i,slot);trash.push(...unwrap(old))}
+    row[slot]=id
+    log(i,'recovered '+name(id)+' onto '+owner(i)+' team'+(old==null?'':', replacing '+name(old))+'. No play power fires.',id,0,{recovered:true,placed:id,slot,old})
    }
   }
   if(c===1){

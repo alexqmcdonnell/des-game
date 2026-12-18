@@ -38,6 +38,11 @@ export const variants={yoga:'still',lawnStep:2,lawnMax:4,lawnWilt:true,santa:'gi
 export function attackableTeam(row,rules){
  return !(rules>=9)||row.filter(c=>c!=null).length>=2
 }
+// A full team can replace a teammate with Doctor's recovery in new games.
+export function recoverySlots(row,rules){
+ const open=row.flatMap((id,s)=>id==null?[s]:[])
+ return rules>=10&&!open.length?row.map((_,s)=>s):open
+}
 const swordPowers=new Set([1,7,8,9,10,11])
 const specialPowers=new Set([12])
 export const PEACE_ROUNDS=2

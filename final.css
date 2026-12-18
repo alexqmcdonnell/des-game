@@ -250,8 +250,9 @@ button.countLink{box-shadow:0 0 0 3px var(--blue),0 0 17px #aee1ff65}
 .finalTeam .scoreMark.up,.finalTeam .acrossRows .both::before{--dir:-90deg}
 .finalTeam .scoreMark.down,.finalTeam .acrossRows .both{--dir:90deg}
 .finalTeam .scoreOwn{
- position:absolute;bottom:26%;right:7%;pointer-events:none;width:auto;min-width:22px;
- padding:0 3px;--disc:var(--ui-tint)
+ position:absolute;bottom:26%;right:7%;pointer-events:none;--disc:var(--ui-tint);
+ display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;
+ aspect-ratio:auto;height:2.25em;min-width:2.25em;width:max-content;padding:0 .28em;border-radius:999px
 }
 #board.lineup .emptyScore{border:1px dashed #fffaf15c;border-radius:7%;background:#091b3166}
 #board.lineup .finalSlot .playing:hover{transform:none}

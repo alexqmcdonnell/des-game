@@ -223,6 +223,47 @@ test('Doctor on a full team skips the opening draw but can recover a deep discar
  }
 })
 
+test('Doctor can swap a recovery into any full-team slot without triggering another play',()=>{
+ for(const slot of [0,1,2,3,4,5]){
+  const s=setup([doctor,dj],{team:[captain,costco,hiker,diner,contractor,pancakeId(2)],trash:[disney],rules:10})
+  s.place()
+  s.pick('recover',o=>o.id===disney)
+  assert.deepEqual(s.q.options.map(o=>o.hand?'hand':o.slot),['hand',0,1,2,3,4,5])
+  const old=s.g.rows[0][slot]
+  s.pick('recoverTo',o=>o.slot===slot)
+  s.next()
+  assert.deepEqual(s.g.hands[0],[dj])
+  assert.equal(s.g.rows[0][slot],disney)
+  assert.deepEqual(s.g.trash,[captain,...unwrap(old)])
+  assert.equal(s.g.log.find(e=>e.recovered).old,old)
+ }
+})
+
+test('Doctor filling the sixth spot can replace a grown lawn and releases all its tucks',()=>{
+ const s=setup([doctor],{team:[null,lawnId(1),ref,pickle,diner,hiker],trash:[chef],rules:10})
+ s.g.tucked[0][1].push(s.g.deck.shift())
+ const [tuck]=s.g.tucked[0][1]
+ s.place()
+ s.pick('recover')
+ s.pick('recoverTo',o=>o.slot===1)
+ s.next()
+ assert.deepEqual(s.g.rows[0].slice(),[doctor,chef,ref,pickle,diner,hiker])
+ assert.deepEqual(s.g.trash,[tuck,lawn])
+ assert.deepEqual(s.g.tucked[0][1],[])
+})
+
+test('Full-team recovery keeps hand first and preserves the old rule in existing games',()=>{
+ for(const rules of [9,10]){
+  const s=setup([doctor,dj],{team:[captain,costco,hiker,diner,contractor,chef],rules})
+  s.place()
+  s.pick('recover')
+  assert.equal(s.q.options.length,rules===9?1:7)
+  s.pick('recoverTo',o=>o.hand)
+  s.next()
+  assert.deepEqual(s.g.hands[0],[dj,captain])
+ }
+})
+
 test('Doctor does not draw when the discard pile is empty',()=>{
  const s=setup([doctor,dj,jockey],{draws:[sheet,hiker]})
  s.place();s.next()
@@ -2184,7 +2225,7 @@ test('Saved rule 4 games retain the original four-card mowing limit',()=>{
 
 test('When all loose cards are tucked, final swaps still finish with no phantom draw',()=>{
  const g=create(()=>.5,0,2)
- assert.equal(g.rules,9)
+ assert.equal(g.rules,10)
  const loose=pack()
  loose.splice(loose.indexOf(lawn),1)
  g.rows[0][0]=lawnId(loose.length)
