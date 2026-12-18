@@ -1,7 +1,7 @@
-import {analyze} from './match-history.mjs?v=42'
-import {getCard,localScore} from './lineup-cards.mjs?v=42'
-import {countSteps,scoreFormula,scoreReason} from './score-count.mjs?v=42'
-import {dreamArt} from './dream-face.mjs?v=42'
+import {analyze} from './match-history.mjs?v=43'
+import {getCard,localScore} from './lineup-cards.mjs?v=43'
+import {countSteps,scoreFormula,scoreReason} from './score-count.mjs?v=43'
+import {dreamArt} from './dream-face.mjs?v=43'
 
 const signed=d=>d>0?'+'+d:d<0?'−'+Math.abs(d):''
 const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')

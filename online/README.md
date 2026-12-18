@@ -83,7 +83,7 @@ npx wrangler@4 dev --local --port 8787
 
 In another terminal, run `node qa/multiplayer.cjs http://127.0.0.1:8787/online.html 2 6`.
 
-For a future release, create one D1 database named `des-tables` in the target Cloudflare account. Add its ID as `database_id` in the existing DB entry in `wrangler.jsonc`. Apply the migrations with `npx wrangler@4 d1 migrations apply DB --remote` and deploy with `npx wrangler@4 deploy`. Reuse the same database for updates. Verify a fresh invitation, private hands, a reconnect and a rematch on the workers.dev address before changing the lobby link. Old seat keys stay on the old host.
+For a first deployment on the Free plan, choose Workers & Pages → Create application → GitHub. Select only this repository, Worker name `des-game`, branch `main`, and the repository root. Set the build command to `npm run build && npm run check:worker` and the deploy command to `npm run deploy`. Use Node 24. Wrangler provisions the DB binding on initial deploy and applies the schema. Keep the Worker name, account and database binding stable across deployments. Verify a fresh invitation, private hands, a reconnect and a rematch on the workers.dev address before changing the lobby link. Old seat keys stay on the old host.
 
 ### Publish through Sites
 

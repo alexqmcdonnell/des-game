@@ -1,6 +1,6 @@
-import {cardSounds,soundFor} from './sound.mjs?v=42'
-import {cards} from './lineup-cards.mjs?v=42'
-import {dreamArt,dreamFace,sword} from './dream-face.mjs?v=42'
+import {cardSounds,soundFor} from './sound.mjs?v=43'
+import {cards} from './lineup-cards.mjs?v=43'
+import {dreamArt,dreamFace,sword} from './dream-face.mjs?v=43'
 
 const byId=id=>document.getElementById(id)
 const deck=byId('deck'),reader=byId('reader'),toggle=byId('attacks')
@@ -23,7 +23,7 @@ function linkCard(card){
  if(url.href!==location.href)history.replaceState(null,'',url)
 }
 
-// The sheet exporter reads precisely these sixteen unmodified buttons + one back.
+// The sheet exporter reads precisely these twenty unmodified buttons + one back.
 for(const c of cards){
  const b=document.createElement('button')
  b.className='playing'

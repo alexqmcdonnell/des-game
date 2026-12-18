@@ -1,6 +1,6 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict')
 const base=process.argv[2]||'http://localhost:4180/'
-const expected='Ref Pickle DJ Doctor Skipper Contractor Diner Bartender Chef Costco Disney Defender Jockey Captain Hiker Spreadsheet'.split(' ')
+const expected='Ref Pickle DJ Doctor Skipper Contractor Diner Bartender Chef Costco Disney Defender Jockey Captain Hiker Spreadsheet Santa Livie Yoga'.split(' ').concat('Lawn Care')
 ;(async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium'})
  try{for(const width of [390,320,768,1280]){
@@ -15,7 +15,7 @@ const expected='Ref Pickle DJ Doctor Skipper Contractor Diner Bartender Chef Cos
  await p.waitForSelector('#stage .slide')
  await p.evaluate(()=>document.fonts.ready)
  const check=async i=>{
-  await p.waitForFunction(i=>document.querySelector('#count').textContent===(i+1)+' / 16',i)
+  await p.waitForFunction(i=>document.querySelector('#count').textContent===(i+1)+' / 20',i)
   const el=p.locator('#stage img').nth(i)
   await el.evaluate(im=>im.decode())
   const r=await el.boundingBox()
@@ -27,8 +27,8 @@ const expected='Ref Pickle DJ Doctor Skipper Contractor Diner Bartender Chef Cos
  await shot('first')
  await hit('#toggle')
  const pos=await p.locator('#grid button').evaluateAll(bs=>bs.map(b=>b.offsetTop))
- assert.equal(pos.length,16)
- assert.equal(new Set(pos).size,touch?8:4)
+ assert.equal(pos.length,expected.length)
+ assert.equal(new Set(pos).size,touch?10:5)
  await p.evaluate(()=>Promise.all([...document.querySelectorAll('#grid img')].slice(0,6).map(el=>el.decode())))
  await shot('grid')
  await hit('#grid button:nth-child(7)')
@@ -55,7 +55,7 @@ const expected='Ref Pickle DJ Doctor Skipper Contractor Diner Bartender Chef Cos
   await hit('#prev')
   await check(0)
  }
- for(let i=1;i<16;i++){await hit('#next');await check(i)}
+ for(let i=1;i<expected.length;i++){await hit('#next');await check(i)}
  await hit('#toggle')
  await hit('#grid button:first-child')
  await check(0)

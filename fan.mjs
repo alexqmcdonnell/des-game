@@ -1,4 +1,4 @@
-import {dreamFace,dreamArt} from './dream-face.mjs?v=42'
+import {dreamFace,dreamArt} from './dream-face.mjs?v=43'
 
 // The fan holds physical copies. Recovery options identify a role, while
 // inspection options identify an exact hand index. Keep those indices intact.

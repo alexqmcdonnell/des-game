@@ -1,6 +1,6 @@
 // Audit only the public evidence a Diner bot actually used at request time.
 // Hidden hands are consulted by the observer AFTER the choice is locked in.
-import {create,play,bot} from './lineup.mjs?v=42'
+import {create,play,bot} from './lineup.mjs?v=43'
 import assert from 'node:assert/strict'
 
 const games=Number(process.argv[2]||1200)

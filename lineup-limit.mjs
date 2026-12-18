@@ -1,6 +1,6 @@
 // Run both versions of each seeded deal using the actual engine and Balanced bots.
 import assert from 'node:assert/strict'
-import {bot,cards,create,play,score,unwrap} from './lineup.mjs?v=42'
+import {bot,cards,create,play,score,unwrap} from './lineup.mjs?v=43'
 
 // Optional arguments are game count followed by player count.
 const players=Number(process.argv[3]??4)

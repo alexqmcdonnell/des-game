@@ -18,7 +18,7 @@ The full build refreshes print files in `design/lineup/`, models in `design/boxe
 
 | Flag | When to use it |
 | --- | --- |
-| `--cards` | Card copy, counts, face layout or guide changed. Rebuild the print materials and kit using existing backs and box assets. |
+| `--cards` | Card copy, counts, face layout or guide changed. Rebuild the 90-card faces, PDFs, guide and gallery sheet. The 72-card box and archive kit remain separate. |
 | `--package-only` | Only the digital game or review notes changed. Reuse existing print files and faces to assemble the offline kit. |
 | `--output PATH` | Choose a different ZIP destination in any mode. Generated assets still go into the repository. |
 
@@ -26,11 +26,11 @@ Choose at most one shortcut. The full build also runs `packaging/test-pair.py` t
 
 ## Review the card fronts
 
-Run `python3 packaging/swipe.py` after exporting the 16 printed faces. This builds `swipe.html` and `design/lineup/review-16.pdf` in a shared review order. The page layout lives in `packaging/swipe-template.html`. The physical deck order and card counts stay independent. Run `node qa/swipe.cjs` with the local server on port 4180 to check both modes.
+Run `python3 packaging/swipe.py` after exporting the 20 printed faces. This builds `swipe.html` and `design/lineup/review-20.pdf` in a shared review order. The page layout lives in `packaging/swipe-template.html`. The physical deck order and card counts stay independent. Run `node qa/swipe.cjs` with the local server on port 4180 to check both modes.
 
 ## Edit the sources
 
-- **Cards** — Edit `data` and `copies` in `lineup-cards.mjs`. Keep the 16 role IDs stable and counts totaling 72. Faces use `dream/<id>.webp`, `dream-face.mjs` and `lineup.css`. For a rule change, update `lineup.mjs`, `lineup-ai.mjs` and the relevant scenarios too.
+- **Cards** — Edit `data` and `copies` in `lineup-cards.mjs`. Keep the 20 role IDs stable and counts totaling 90. Faces use `dream/<id>.webp`, `dream-face.mjs` and `lineup.css`. For a rule change, update `lineup.mjs`, `lineup-ai.mjs` and the relevant scenarios too.
 - **Covers** — Replace the matching `artwork/posters/<slug>.png`. Adjust colors, crops and panel layout in `packaging/edition.cjs`. Supporting portraits use `artwork/tall/<id>.png`. Each cover features six of seven approved roles, with each role omitted once across the set. Keep rosters in sync with `packaging/build-models.py` and `qa/print-preflight.py`.
 - **Guide** — Edit the printed rules and examples in `packaging/family-guide.py`. Check the same rules in `lineup.md`, `guide.mjs` and `intro.mjs`. Edit the score sheet in `design/lineup/scorepad.py`.
 
