@@ -204,6 +204,11 @@ async function checkHover(page,phase){
        issues.push(['Yoga label',tag.textContent,box.left,box.bottom,stars.top])
       if(getComputedStyle(cell,'::after').animationName!=='none')issues.push('Yoga moving with reduced motion')
      }
+     for(const badge of visible('.yours .protectedCard')){
+      const cell=badge.closest('.position')
+      const stars=cell.querySelector('.topline b')?.getBoundingClientRect()
+      if(stars&&badge.getBoundingClientRect().bottom>stars.top+1)issues.push(['lock over team stars',cell.dataset.slot])
+     }
      for(const score of visible('.rivals .seat .position .topline b')){
       const cell=score.closest('.position'),r=score.getBoundingClientRect()
       if(parseFloat(getComputedStyle(score).fontSize)<9)issues.push('tiny rival number')
@@ -232,6 +237,7 @@ async function checkHover(page,phase){
       if((primary||secondary)&&!el.matches(':hover')&&
          (style.color!==ink||style.backgroundColor!==(primary?accent:white)))
        issues.push([name,style.color,style.backgroundColor])
+      if(innerWidth<innerHeight&&el.matches('#lockMix,#undoMix')&&el.offsetHeight<44)issues.push(['small swap control',name])
       if(el.offsetHeight<(el.matches('.skipAction,.ui-quiet')?34:38))issues.push([name,'short button',el.offsetHeight])
      }
      if(!report){

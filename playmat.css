@@ -324,6 +324,9 @@ body:has(#board.lineup) .transferCard>b {font-family:var(--ui-sans);font-weight:
  width:clamp(17px,29%,24px);aspect-ratio:1;border-radius:50%;pointer-events:none;
  color:white;background:#124579;border:1.5px solid white;box-shadow:0 1px 3px #071d3666
 }
+/* Keep the lower star value clear even in the compact hand-size prompt. */
+.lineup .yours .position .protectedCard{width:clamp(12px,27%,22px);bottom:31%}
+.lineup .yours .position[data-mow] .protectedCard{bottom:56%}
 .lineup .protectedCard svg{display:block;width:77%;height:77%;stroke-width:2.25}
 .peekProtection{
  position:absolute;top:0;left:50%;transform:translate(-50%,-50%);white-space:nowrap;

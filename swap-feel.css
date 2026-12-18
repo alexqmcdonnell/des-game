@@ -44,8 +44,8 @@
  }
  #board.lineup.finalSwap .mat .personal .cue[data-signal] .swapActions:has(button+button){grid-area:1/2/3/3}
  #board.lineup.finalSwap .mat .personal .cue[data-signal]:has(.swapActions button+button) h2{text-align:left}
- #board.lineup:is([data-phase=remix],[data-phase=finalSwap]) .mat .personal .cue .swapActions button{
-  padding-inline:8px!important
+ #board.lineup:is([data-phase=remix],[data-phase=finalSwap]) .mat .personal .cue .swapActions :is(#lockMix,#undoMix){
+  min-height:44px!important;padding-inline:8px!important
  }
 }
 @media(orientation:portrait) and (max-width:430px){

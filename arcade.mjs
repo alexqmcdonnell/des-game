@@ -1026,7 +1026,7 @@ function launch(M){
   {
    if(p.type==='target'&&p.trade)return '<button id="changeOffer">Change card</button>'
    if(p.type==='tradeOut')return skip(opts.findIndex(o=>o.pass),'Skip attack')
-   if(p.type==='recoverTo')return button({label:'Take into hand'},opts.findIndex(o=>o.hand===true))
+   if(p.type==='recoverTo')return '<button type="button" class="action" data-action="'+opts.findIndex(o=>o.hand===true)+'">Add to hand</button>'
    if(p.type==='offer'||p.type==='rival')return ''
    if(p.type==='endTurn')return ''
    if(p.type==='mow')return skip(opts.findIndex(o=>o.pass),'Skip mowing')

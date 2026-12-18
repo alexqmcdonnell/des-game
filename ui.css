@@ -491,7 +491,7 @@ body header #tableSettings:has(#sound[aria-pressed=false]) #testSound{display:no
 #board.lineup .mat .personal .cue[data-signal]:has(.alternative) h2{grid-area:1/1;text-align:left}
 #board.lineup .mat .personal .cue[data-signal]:has(.alternative)>span{grid-area:2/1}
 #board.lineup .mat .personal .cue[data-signal]:has(.alternative) .abilitySource{display:none}
-#board.lineup .mat .personal .cue[data-signal] .alternative button{white-space:normal;max-width:35vw;padding:7px 11px!important}
+#board.lineup .mat .personal .cue[data-signal] .alternative button{text-align:center;white-space:normal;max-width:max(116px,35vw);padding:7px 11px!important}
 #board.lineup .mat .personal .cue[data-signal] .alternative .defendChoice{width:auto}
 #board.lineup .mat .personal .cue[data-signal]:not(:has(>span:not(:empty))) h2{align-self:center}
 #board.lineup .mat .personal .cue[data-signal]:has(.alternative):not(:has(>span:not(:empty))) h2{grid-row:1/3}

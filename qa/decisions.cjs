@@ -54,6 +54,11 @@ const base=process.argv[2]||'http://127.0.0.1:4180/'
    await p.waitForSelector(spot+' .finalPreview .art15')
    assert(!await hand.isVisible())
    await p.waitForTimeout(320)
+   if(touch){
+    const cancel=await p.locator('.cancelMove').boundingBox(),play=await p.locator('.commitMove').boundingBox()
+    assert.equal(play.y,cancel.y)
+    assert(Math.abs(play.width-cancel.width)<1&&play.width>=width*.4&&play.height>=44)
+   }
    await shot('replace')
    await hit('.cancelMove')
    await hand.waitFor({state:"visible"})
