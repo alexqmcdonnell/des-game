@@ -400,7 +400,7 @@ test('DJ keeps the provisional pick private, cancels only step two and replays b
   if(status===200)state=result
  }
  const prompt=()=>state.snapshot.v.question
- assert.equal(state.snapshot.v.rules,10)
+ assert.equal(state.snapshot.v.rules,11)
  assert.equal(prompt().type,'target')
  assert.equal(prompt().options.at(-1).pass,true)
  await move(-1,400)
@@ -435,7 +435,7 @@ test('DJ keeps the provisional pick private, cancels only step two and replays b
 
 test('One last rally keeps picks private across reconnects and awards a single trophy after a tied count',async t=>{
  const {start,act}=setup(t)
- let state=await start(3,12)
+ let state=await start(3,34)
  for(let k=0;k<300&&state.status==='playing';k++){
   assert.equal(state.snapshot.highlight,null)
   const seats=await Promise.all([0,1,2].map(i=>act(i,'poll')))

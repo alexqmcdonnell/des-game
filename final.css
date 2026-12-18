@@ -1,4 +1,4 @@
-/* Final count. The six buttons follow the actual positions on the team. */
+/* Final count. The six cards follow the actual positions on the team. */
 body:has(.scoreShow[open]){overflow:hidden}
 dialog.scoreShow{
  --gold:var(--ui-accent);--blue:var(--ui-paper);--navy:var(--ui-ink);--highlight:var(--ui-accent,#20e1d2);--gap:clamp(8px,1.45dvh,13px);
@@ -10,15 +10,13 @@ dialog.scoreShow{
  font:500 15px/1.3 var(--ui-sans);font-variant-numeric:tabular-nums;
 }
 .scoreShow::backdrop{background:#050f20e8;backdrop-filter:blur(9px)}
-.scoreShow button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.scoreShow button:focus-visible{outline:3px solid white;outline-offset:2px}
 .countTools,.countTeams{display:flex;align-items:center;gap:7px}
 .countTools{margin-bottom:16px;justify-content:center}
 .countHead h2{font:700 clamp(20px,5.6vw,27px)/1.15 var(--ui-sans);color:#fff;margin:0}
 .countHead .countTotal{font:clamp(24px,7vw,34px)/1.1 Bungee,sans-serif;color:var(--gold);white-space:nowrap}
 .countHead strong{display:inline-block;font-weight:400}
 .countMat{display:grid;grid-template-columns:repeat(3,var(--tile));gap:var(--gap);justify-content:center}
-button.countTile{
+.countTile{
  padding:0;border:0;position:relative;aspect-ratio:5/7;isolation:isolate;border-radius:8%;background:#09213f;
  box-shadow:0 0 0 1px #bed4e477,0 4px 10px #04112780;container-type:inline-size;
  transition:transform .16s ease,box-shadow .16s ease;
@@ -30,7 +28,7 @@ button.countTile{
 .countTile span{position:absolute;inset:auto 0 5%;font:400 12cqw/1.2 Bungee,Impact,sans-serif;white-space:nowrap;letter-spacing:-.02em;text-shadow:0 1px 3px #081222}
 .countTile:not(.countActive,.countLink,.counted){opacity:.74}
 .countTile.countActive{z-index:2;transform:translateY(-2%) scale(1.04);box-shadow:0 0 0 3px white,0 7px 24px #05131f}
-button.countLink{box-shadow:0 0 0 3px var(--blue),0 0 17px #aee1ff65}
+.countTile.countLink{box-shadow:0 0 0 3px var(--blue),0 0 17px #aee1ff65}
 .counted b,.countActive b{background:var(--blue);color:var(--navy)}
 .countTile.countX{box-shadow:0 0 0 3px var(--gold),0 0 26px #20e1d273}
 .countX b,.teamTallied .countTile b{color:#231904;background:var(--gold)}
@@ -40,17 +38,15 @@ button.countLink{box-shadow:0 0 0 3px var(--blue),0 0 17px #aee1ff65}
 }
 .countBooster span::before{content:"×2";inset:auto auto 130% 5%;background:var(--gold);text-shadow:none}
 .countBooster{box-shadow:0 0 0 2px var(--gold)}
-.countActive:focus-visible{outline-color:var(--highlight)}
 .scoreShow .countFly{position:absolute;translate:-50% -50%;z-index:4;font-size:26px;padding:5px 8px;pointer-events:none;background:var(--gold);color:#121d33}
 .countTeams{gap:5px;margin-top:16px}
-.countTeams button{flex:1;min-width:0;min-height:46px;padding:6px 1px;border:1px solid #91b9e24d;border-radius:9px;background:#081a33a6;display:grid;gap:3px;font-size:13px;color:#c3d4e8;font-weight:600}
+.countTeams>div{flex:1;min-width:0;min-height:46px;padding:6px 1px;border:1px solid #91b9e24d;border-radius:9px;background:#081a33a6;display:grid;gap:3px;font-size:13px;color:#c3d4e8;font-weight:600}
 .countTeams b{font:17px/1.2 Bungee,sans-serif}
 .countTeams .countNow{color:var(--gold);border-color:var(--ui-accent,#20e1d2);background:#293b52}
 .countTeams .countDone{color:#f3f9ff}
 #replayCount{background:#173e66;border:0;color:white;font-size:13px;font-weight:650;padding:8px 12px}
 #replayCount:hover{background:#225884}
 @media(hover:hover){
- .countTeams button:hover{background:#355d8b;color:white}
  .countTile:hover{opacity:1;outline:2px solid white;outline-offset:2px}
 }
 @media(prefers-reduced-motion:no-preference){
@@ -59,13 +55,13 @@ button.countLink{box-shadow:0 0 0 3px var(--blue),0 0 17px #aee1ff65}
  .teamTallied .countTile:nth-child(3n) b{animation-delay:110ms}
 }
 @keyframes starPop{0%{transform:scale(.86)}50%{transform:scale(1.15)}}
-@media(prefers-reduced-motion:reduce){button.countTile,.countTile.countActive{transition:none;transform:none}}
+@media(prefers-reduced-motion:reduce){.countTile,.countTile.countActive{transition:none;transform:none}}
 @media(max-width:450px){
  .countTools{gap:5px}
- .countTeams button{font-size:12px}
+ .countTeams>div{font-size:12px}
 }
 @media(max-width:365px){
- .countTeams button{font-size:11px}
+ .countTeams>div{font-size:11px}
  .countTeams b{font-size:15px}
 }
 @media(max-height:670px){
@@ -73,7 +69,7 @@ button.countLink{box-shadow:0 0 0 3px var(--blue),0 0 17px #aee1ff65}
  .countTools{margin-bottom:12px}
  .countHead h2{font-size:20px}
  .countHead .countTotal{font-size:23px}
- .countTeams button{min-height:40px;gap:1px;padding:3px 1px;font-size:11px}
+ .countTeams>div{min-height:40px;gap:1px;padding:3px 1px;font-size:11px}
  .countTeams b{font-size:14px}
 }
 @media(max-height:445px) and (min-width:480px){
@@ -81,7 +77,7 @@ button.countLink{box-shadow:0 0 0 3px var(--blue),0 0 17px #aee1ff65}
  .countMat{grid-column:1;grid-row:1/3;margin-block:6px}
  .countTools{margin-bottom:0;align-self:end}
  .countTeams{align-self:start;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
- .countTeams button{display:flex;align-items:center;justify-content:center;gap:6px}
+ .countTeams>div{display:flex;align-items:center;justify-content:center;gap:6px}
  .countTeams:has(>:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 

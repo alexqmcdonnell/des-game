@@ -1,8 +1,8 @@
-import {recoverySlots,attackableTeam,disturbed,YOGA,STILL,stillId,variants,SANTA,LAWN,PEACE_ROUNDS,lawnId,growth,gain,echoes,cards,getCard,baseId,stackSize,pancakeId,unwrap,places,pile,score,localScore,bonuses,seats,names,slots,edges,neighbors,isProtected,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical} from './lineup-cards.mjs?v=83'
+import {recoverySlots,attackableTeam,disturbed,YOGA,STILL,stillId,variants,SANTA,LAWN,PEACE_ROUNDS,lawnId,growth,scoringFor,gain,echoes,cards,getCard,baseId,stackSize,pancakeId,unwrap,places,pile,score,localScore,bonuses,seats,names,slots,edges,neighbors,isProtected,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical} from './lineup-cards.mjs?v=83'
 import {bot} from './lineup-ai.mjs?v=83'
-export {attackableTeam,disturbed,YOGA,STILL,stillId,variants,SANTA,LAWN,PEACE_ROUNDS,lawnId,growth,gain,echoes,cards,getCard,baseId,stackSize,pancakeId,unwrap,places,pile,score,localScore,bonuses,seats,names,slots,edges,neighbors,isProtected,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical,bot}
+export {attackableTeam,disturbed,YOGA,STILL,stillId,variants,SANTA,LAWN,PEACE_ROUNDS,lawnId,growth,scoringFor,gain,echoes,cards,getCard,baseId,stackSize,pancakeId,unwrap,places,pile,score,localScore,bonuses,seats,names,slots,edges,neighbors,isProtected,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical,bot}
 
-export const RULES=10
+export const RULES=11
 // Only an uncommitted second choice can be undone. Earlier saves pick
 // the outgoing hand card before choosing a rival teammate.
 export function canCancel(q){
@@ -51,10 +51,8 @@ export function create(rand=Math.random,first=0,playerCount=4,copies=cards.map(c
   rows:seats.map(()=>Object.assign(Array(6).fill(null),{spots:[0,1,2,100,101,102]})),log:[],winners:[],round:1,turn:first,played:null,closing:false}
 }
 const sign=x=>(x>0?'+':'')+x+' ★'
-const card=getCard
 const name=id=>id==null?'an empty spot':stackSize(id)>1?'stack of '+stackSize(id)+' Chefs':getCard(id).name+(growth(id)?' (+'+growth(id)+'★)':'')
-const choice=id=>({id,card:card(id),label:name(id),desc:getCard(id).condition})
-const total=(g,i)=>score(g.rows[i])
+const total=(g,i)=>scoringFor(g.rules).score(g.rows[i])
 
 // Enumerate distinct arrangements once. The original layout is always first.
 function arrangements(row){
@@ -74,6 +72,7 @@ function arrangements(row){
  return options
 }
 export function view(g,me){
+ const {getCard:card,bonuses}=scoringFor(g.rules)
  return {peaceful:!!g.peaceful,rules:g.rules|0,round:g.round,turnNumber:g.turnNumber,closing:g.closing,played:card(g.played),
   players:g.seats.map(i=>{
    const row=g.rows[i],extra=bonuses(row),points=extra.reduce((a,b)=>a+b,0)
@@ -95,6 +94,8 @@ export function placePrompt(row,c,closing,extra,hand){
   })),c,extra,hand}
 }
 export function* play(g,labels=names){
+ const {score,getCard:card}=scoringFor(g.rules)
+ const choice=id=>({id,card:card(id),label:name(id),desc:card(id).condition})
  // A solo game speaks to seat zero. Shared games supply table-local labels
  // so every viewer can read events from their own seat without global state.
  const local=labels===names?0:null

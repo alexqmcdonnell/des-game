@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {table} from './engine.mjs'
-import {placePrompt,score} from '../lineup.mjs'
+import {placePrompt,scoringFor} from '../lineup.mjs'
 
 const names=['Rose','DJ','Kai','Des']
 const open=(seed,first=2)=>table({seed,first,names,peaceful:false,rules:8})
@@ -177,10 +177,10 @@ test('rules 7 rooms keep all guesses before the first target',()=>{
 
 test('Each seat can finish and replay the same match from its own perspective',()=>{
  const phases=new Set()
- for(const n of [2,3,4,5,6]){
+ for(const rules of [0,11])for(const n of [2,3,4,5,6]){
   const moves=[]
   const roster=['J','Des','Ana','Pat','Jo','Ji'].slice(0,n)
-  const config={seed:187+n,names:roster,first:n-1,moves,peaceful:true}
+  const config={seed:187+n,names:roster,first:n-1,moves,peaceful:true,rules}
   const t=table(config)
   let events=0
   while(t.q){
@@ -227,7 +227,7 @@ test('Each seat can finish and replay the same match from its own perspective',(
    assert.equal(v.active,null)
    assert.equal(v.openCount,0)
    assert.equal(frames.filter(f=>f.final).length,n)
-   assert.deepEqual(frames.at(-1).rows.map(score),v.players.map(p=>parseInt(p.score)))
+   assert.deepEqual(frames.at(-1).rows.map(scoringFor(v.rules).score),v.players.map(p=>parseInt(p.score)))
    assert.deepEqual(v.winners,t.g.winners.map(i=>(i-me+n)%n))
    assert.doesNotMatch(JSON.stringify(frames),/let the attack through|"hand":|@\d@/)
    assert(v.log.filter(e=>e.i!==0).every(e=>e.hand==null))
@@ -306,7 +306,7 @@ test('A fifth tuck survives multiplayer replay while a saved four-tuck deal keep
 
 test('Careful Growth offers only hand cards in a new online game',()=>{
  const t=table({seed:6,names:['A','B']})
- assert.equal(t.g.rules,10)
+ assert.equal(t.g.rules,11)
  play(t,19)
  pick(t,'endTurn',o=>o.pass)
  play(t,0)

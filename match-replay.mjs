@@ -1,5 +1,5 @@
 import {analyze} from './match-history.mjs?v=55'
-import {getCard,localScore} from './lineup-cards.mjs?v=55'
+import {scoringFor} from './lineup-cards.mjs?v=55'
 import {countSteps,scoreFormula,scoreReason} from './score-count.mjs?v=55'
 import {dreamArt} from './dream-face.mjs?v=55'
 
@@ -7,8 +7,9 @@ const signed=d=>d>0?'+'+d:d<0?'−'+Math.abs(d):''
 const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 
 // This inspector is constructed only from the final standings.
-export function showReplay({frames,modal,open,who}){
- const result=analyze(frames)
+export function showReplay({frames,modal,open,who,rules}){
+ const {getCard,localScore}=scoringFor(rules)
+ const result=analyze(frames,rules)
  if(!result)return
  const {moves,hit,best,changes,finale}=result
  const choices=[]
@@ -78,7 +79,7 @@ export function showReplay({frames,modal,open,who}){
    get('.replaced')?'Coral marks a change.':'Choose a team.'
   const tap=get('button[data-spot]')?' Tap a card for the math.':''
   hint.textContent=label+tap
-  const slots=row.map(id=>getCard(id)),steps=countSteps(slots)
+  const slots=row.map(id=>getCard(id)),steps=countSteps(slots,rules)
   // A tap shows how this spot scored at this point in the replay. Keep
   // focus on the same button and preserve the timeline position.
   inspect=button=>{

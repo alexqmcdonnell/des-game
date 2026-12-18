@@ -93,8 +93,8 @@ The highest score wins. Tied leaders play **One last rally**. Play Rock, Paper, 
 **Score one spot at a time, in any order.** Look only at that card and the cards directly above, below, left and right. Ignore diagonals. Always check the stars printed on a card, even if you already scored it.
 
 1. Start with this Des’s **printed stars**.
-2. **Add this spot’s bonus.** Count qualifying adjacent cards for Jockey or Hiker. Count extra cards in a Chef stack, Lawn Care’s growth and Yoga’s pose.
-3. **Double last.** If Ref, Captain or Deja Vu doubles this Des, multiply the whole subtotal by two. Do this only once, even if more than one applies.
+2. **Add this spot’s bonus.** Count qualifying adjacent cards for Jockey or Hiker. Concert adds 2★ per 2★ teammate immediately to the left or right. Count extra cards in a Chef stack, Lawn Care’s growth and Yoga’s pose.
+3. **Double last.** If Ref or Captain doubles this Des, multiply the whole subtotal by two. Do this only once, even if more than one applies.
 
 **Your team score is the sum of the six spot scores.** Only cards on your team count.
 
@@ -105,7 +105,7 @@ The highest score wins. Tied leaders play **One last rally**. Play Rock, Paper, 
 | Chef | 7 | 2 | Pancake Stack | +2★ for each extra Chef stacked in this spot. Stays together. |
 | Captain | 4 | 2 | All Aboard | Double ★ for the Des directly above or below.<br><small>(Apply multiplication last.)</small> |
 | Hiker | 4 | 1 | Summit | +2★ per adjacent card with 0★ or 1★. |
-| Concert | 5 | 2 | 🎵 Deja Vu | Double ★ if you have another Concert on your team |
+| Concert | 5 | 2 | 🎵 Deja Vu | +2★ for each teammate directly to the left or right with 2★ printed. |
 | Yoga | 4 | 1 | Hold the Pose | +3★ if you keep your team unchanged during Final Optimization. |
 | Lawn Care | 4 | 1 | Careful Growth | Once per turn, you may place 1 card from your hand under this card. +1★ for each card. (cards are discarded if Lawn Care moves) |
 

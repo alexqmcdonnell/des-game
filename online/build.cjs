@@ -23,6 +23,9 @@ async function bundle(){
  const ui=await build({...shared,entryPoints:['arcade.mjs'],write:false,plugins:[{
   name:'browser-files',
   setup(b){
+   // The release has one card catalogue and scorer. Browser cache versions
+   // on individual imports must not bundle extra copies of the same rules.
+   b.onResolve({filter:/^\.\/lineup-cards\.mjs\?v=\d+$/},args=>({path:resolve(args.resolveDir,'lineup-cards.mjs')}))
    b.onLoad({filter:/\.mjs(\?.*)?$/},args=>{
     const path=args.path.slice(root.length).replaceAll('\\','/')
     if(!assets.has(path))throw Error('Missing client file '+path)

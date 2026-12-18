@@ -28,6 +28,8 @@ const names=['Alex','Mia','Tom','Moe','Sam','Max'],code='ABCDEF2345'
    rev++
    if(!reduce){
     await p.waitForSelector('.iceShot')
+    const duration=await p.locator('.icePiece').first().evaluate(el=>el.getAnimations()[0].effect.getTiming().duration)
+    assert(me===0?duration>=800:duration<800,'Skipper has a longer wind-up only for the owner')
     assert.equal(await p.locator('.iceShot button:visible').count(),0)
     if(chatFirst)assert.equal(await p.locator('.chatCall').isVisible(),true)
    }

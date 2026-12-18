@@ -6,14 +6,14 @@ dialog.scoreShow{
  box-shadow:0 24px 78px #02091599;color:#fffaf1;text-align:center;
 }
 .scoreShow::backdrop{background:#040e1edb;backdrop-filter:blur(12px)}
-.scoreShow .countTeams button{
+.scoreShow .countTeams>div{
  border:1px solid #c4e7f329;background:#ffffff08;color:#d3e1ed;border-radius:11px;
 }
 .scoreShow .countHead h2{
  font-weight:750;letter-spacing:-.025em;color:inherit;
  text-overflow:ellipsis;overflow:hidden;white-space:nowrap;
 }
-.scoreShow button.countTile{color:#fffaf1;text-align:center}
+.scoreShow .countTile{color:#fffaf1;text-align:center}
 .scoreShow .countTile:not(.countActive,.countLink,.counted){opacity:.82}
 .scoreShow .countTile.countActive{box-shadow:0 0 0 3px #fffaf1,0 10px 24px #020b1eaa}
 .scoreShow .countTile.countX,.scoreShow .countTile.countBooster{
@@ -26,18 +26,15 @@ dialog.scoreShow{
 .scoreShow .countTile::after{background:linear-gradient(#03122645,transparent 35%,#06152420 61%,#020c1bfa)}
 .scoreShow .countFly{box-shadow:0 3px 16px #0109165c;font-size:21px}
 .scoreShow[data-stage=add] .countFly{background:var(--blue)}
-.scoreShow .countTeams button{min-height:44px;display:grid;grid-template-columns:minmax(0,1fr);padding-inline:3px}
-.scoreShow .countTeams button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scoreShow .countTeams>div{min-height:44px;display:grid;grid-template-columns:minmax(0,1fr);padding-inline:3px}
+.scoreShow .countTeams>div span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .scoreShow .countTeams .countNow{background:#72e0cf17;color:var(--blue);border-color:#72e0cf99}
 .scoreShow .countTeams .countDone{background:#fffaf112;color:#fffaf1}
 @media(hover:hover){
- .scoreShow .countTeams button:hover{
-  background:#243e55;border-color:#ccf4ff70;color:#fffaf1;
- }
- .scoreShow button.countTile:hover{opacity:1}
+ .scoreShow .countTile:hover{opacity:1}
 }
 @media(max-height:445px) and (min-width:480px){
- .scoreShow .countTeams button{display:flex}
+ .scoreShow .countTeams>div{display:flex}
 }
 @media(prefers-reduced-motion:no-preference){
  .scoreShow .countTile{transition:background .18s ease,opacity .2s ease,transform .16s ease,box-shadow .16s ease}

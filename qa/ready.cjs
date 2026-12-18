@@ -12,7 +12,7 @@ async function checkpoint(players,tie){
   setItem:(key,value)=>storage.set(key,value),
   removeItem:key=>storage.delete(key)
  }})
- const table=newGame(game,{seed:tie?51:players===6?41:1,players})
+ const table=newGame(game,{seed:tie?84:players===6?58:1,players})
  while(table.q&&(table.q.i!==0||table.q.type!=='finalSwap'))table.advance(table.pending??0)
  assert.equal(table.q?.finalIndex,players-1)
  assert.equal(storage.size,1)
@@ -53,6 +53,7 @@ async function run(browser,players,width,height,first,reduce,tie=false){
   await page.tap('#lockMix')
   const ready=page.locator('#readyCount')
   await ready.waitFor()
+  assert.equal(await ready.evaluate(el=>getComputedStyle(el,'::before').animationName),reduce?'none':'readyShine')
   if(first)await ready.tap()
   const status=page.locator('.rivals .seat .profile .seatStatus')
   assert.equal(await status.count(),players-1)
@@ -86,8 +87,11 @@ async function run(browser,players,width,height,first,reduce,tie=false){
    assert.match(await page.locator('.countTile span').first().evaluate(el=>getComputedStyle(el).fontFamily),/Bungee/)
    await page.hover('.countTile')
    await page.waitForSelector('.scoreShow .scoringPeek .ability')
+   const counting=await page.locator('.countHead h2').innerText()
+   await page.locator('.countTeams > :last-child').tap()
    await page.locator('.countTile').last().tap()
-   await page.waitForSelector('.scoreShow[data-stage=total]')
+   assert.equal(await page.locator('.countHead h2').innerText(),counting)
+   assert.equal(await page.locator('.countTile:last-child.countActive').count(),0)
    await page.keyboard.press('Escape')
   }
   if(tie){

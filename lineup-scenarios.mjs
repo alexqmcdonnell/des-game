@@ -2069,12 +2069,35 @@ test('FastPass can spend Defender as the extra play and still draws',()=>{
 const [santa,concert,yoga,lawn]=[16,17,18,19]
 import {lawnId,stillId,growth} from './lineup-cards.mjs'
 
-test('Deja Vu doubles every Concert once a second Concert joins the team',()=>{
- assert.equal(cards[concert].condition,'Double ★ if you have another Concert on your team')
+test('Deja Vu counts only immediate horizontal teammates with 2 printed stars',()=>{
+ assert.equal(cards[concert].power,'Deja Vu')
+ assert.equal(cards[concert].stars,2)
  assert.equal(score(pad([concert])),2)
- assert.equal(score(pad([concert,null,null,null,null,concert])),8)
- // Ref cannot double Concert twice.
- assert.equal(localScore(pad([concert,ref,concert]),0),4)
+ assert.equal(score(pad([concert,null,null,null,null,concert])),4)
+ assert.equal(score(pad([concert,dj])),6)
+ assert.equal(score(pad([concert,concert,concert])),14)
+ assert.equal(localScore(pad([concert,null,dj,dj]),0),2)
+ assert.equal(localScore(pad([null,null,concert,dj]),2),2)
+ assert.equal(localScore(pad([null,null,dj,concert]),3),2)
+ assert.equal(localScore(pad([dj,concert,disney,null,dj]),1),6)
+ assert.equal(localScore(pad([lawnId(1),concert,pancakeId(3)]),1),4)
+ assert.equal(localScore(pad([dj,concert,concert,null,captain]),1),12)
+})
+
+test('Saved games and bots keep their original Deja Vu rule across tables',()=>{
+ const options=[{pass:true,row:pad([concert,ref,dj])},{row:pad([concert,dj,ref])}]
+ for(const rules of [11,10,11]){
+  const g=create(()=>.45,0,2)
+  g.rules=rules
+  g.rows[0]=pad([concert,dj,concert])
+  g.rows[1]=pad([concert,null,concert])
+  const [a,b]=view(g,0).players
+  assert.equal(a.slots[0].power,'Deja Vu')
+  assert.match(a.slots[0].condition,rules===11?/left or right/:/another Concert/)
+  assert.equal(a.score,'10 ★')
+  assert.equal(b.score,rules===11?'4 ★':'8 ★')
+  assert.equal(bot(g,{type:'finalSwap',i:0,options}),rules===11?1:0)
+ }
 })
 
 test('Santa works in round 1: the chosen player picks the card to give',()=>{
@@ -2225,7 +2248,7 @@ test('Saved rule 4 games retain the original four-card mowing limit',()=>{
 
 test('When all loose cards are tucked, final swaps still finish with no phantom draw',()=>{
  const g=create(()=>.5,0,2)
- assert.equal(g.rules,10)
+ assert.equal(g.rules,11)
  const loose=pack()
  loose.splice(loose.indexOf(lawn),1)
  g.rows[0][0]=lawnId(loose.length)

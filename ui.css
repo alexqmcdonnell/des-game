@@ -190,9 +190,22 @@
 /* One shared handoff to the final count. Keep every seat in place. */
 #board.lineup[data-phase=countReady] .mat .personal .cue[data-signal]>h2{display:none}
 #board.lineup .cue .readyGate{
- display:grid;align-items:center;justify-items:center;width:min(100%,360px);min-height:46px;order:5
+ display:grid;align-items:center;justify-items:center;width:min(100%,360px);min-height:var(--ready-height,52px);order:5
 }
-#board.lineup .cue #readyCount{width:100%;min-height:44px!important}
+#board.lineup[data-phase=countReady] .mat .personal .cue #readyCount{
+ position:relative;isolation:isolate;overflow:hidden;width:100%;min-height:var(--ready-height,52px)!important;
+ font:750 18px/1.15 var(--ui-sans)!important;border-radius:14px!important;
+ box-shadow:0 3px 0 var(--ui-teal)!important;touch-action:manipulation
+}
+#board.lineup[data-phase=countReady] .mat .personal .cue #readyCount:active{translate:0 2px;box-shadow:0 1px 0 var(--ui-teal)!important}
+@media(prefers-reduced-motion:no-preference){
+ #board.lineup .cue #readyCount:enabled::before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(112deg,transparent 31%,#ffffff38 43%,#fff9 48%,#ffffff38 51%,transparent 65%);
+  animation:readyShine 2.3s ease-in-out infinite
+ }
+ @keyframes readyShine{0%{transform:translateX(-80%)}55%,100%{transform:translateX(80%)}}
+}
 #board.lineup .readyGate .readyWait{font:600 16px/1.3 var(--ui-sans);color:var(--ui-teal)}
 #board.lineup .seatStatus{
  display:inline-flex;align-items:center;justify-content:center;gap:4px;flex:none;
@@ -209,6 +222,11 @@
  #board.lineup[data-phase=countReady] .mat .rivals .seat .profile{flex-direction:column;gap:0;padding-bottom:3px}
 }
 @media(orientation:portrait) and (max-width:680px){
+ #board.lineup[data-phase=countReady]:not(.pickingTeam) .mat{
+  --rival-h:clamp(118px,24%,32vw + 66px);
+  grid-template-rows:var(--rival-h) auto minmax(0,calc(93vw + 126px));align-content:space-evenly
+ }
+ #board.lineup[data-phase=countReady][data-players="2"]:not(.pickingTeam) .mat{--rival-h:clamp(118px,100% - 93vw - 156px,36%)}
  #board.lineup[data-phase=countReady]:is([data-players="5"],[data-players="6"]):not(.pickingTeam) .mat{--rival-h:max(186px,36%)}
 }
 @media(orientation:landscape) and (max-width:760px){

@@ -1,5 +1,5 @@
 import {countSteps,scoreFormula,scoreReason} from './score-count.mjs?v=55'
-import {gain,getCard} from './lineup-cards.mjs?v=60'
+import {gain,getCard,vertical} from './lineup-cards.mjs?v=60'
 import {dreamArt,dreamFace} from './dream-face.mjs?v=83'
 
 // An explicit swap can even exchange two copies of the same Des. For a
@@ -101,9 +101,9 @@ export function scoreEdges(steps,slots){
   else marks.push({direction,value})
  }
  for(const {slot,sources,boosters,echo} of steps){
-  for(const source of sources)mark(source,slot,'+'+gain(slots[slot].id,slots[source].id))
+  for(const source of sources)mark(source,slot,'+'+gain(slots[slot].id,slots[source].id,vertical(slots,slot,source)))
   // Several teammates can qualify, but a subtotal only doubles once.
-  // Prefer an unoccupied edge. Concert's own echo is shown on the card.
+  // Prefer an unoccupied edge. Legacy Concert doubles appear on the card.
   if(!echo&&boosters.length)mark(boosters.find(k=>!sources.includes(k))??boosters[0],slot,'×2')
  }
  return [...edges.values()].map(({start,vertical,marks})=>
@@ -152,7 +152,7 @@ export function finalTable(v,who,scoreButton,total,cardButton=null,avatar=()=>''
   </tr>`
  }).join('')
  const lineups=teams.map(({i,points,slots,best})=>{
-  const steps=countSteps(slots)
+  const steps=countSteps(slots,v.rules)
   const cells=slots.map((c,s)=>{
    // An exhausted deck can leave an empty spot. Never collapse it and
    // shift the other five cards away from their scoring neighbors.
@@ -181,7 +181,7 @@ export function finalTable(v,who,scoreButton,total,cardButton=null,avatar=()=>''
     <tbody>${standings}</tbody>
    </table>
    ${playButton}
-   ${teams.map(({i,best,slots})=>best?`<div data-show-team="${i}"${hidden(i)}>${highlight(best,who,slots)}</div>`:'').join('')}
+   ${teams.map(({i,best,slots})=>best?`<div data-show-team="${i}"${hidden(i)}>${highlight(best,who,slots,v.rules)}</div>`:'').join('')}
    <div class="resultActions">
     <button type="button" id="matchReplay" class="ui-secondary">Match replay</button>
     <button type="button" id="replayCount" class="ui-secondary">Replay count</button>
@@ -196,9 +196,9 @@ export function selectFinalTeam(root,index){
  for(const panel of root.querySelectorAll('[data-show-team]'))panel.hidden=panel.dataset.showTeam!==index
 }
 
-function highlight({i,s,card,stars},who,slots){
+function highlight({i,s,card,stars},who,slots,rules){
  const label=card.height>1?card.height+' Chefs':card.name
- const steps=countSteps(slots),step=steps[s]
+ const steps=countSteps(slots,rules),step=steps[s]
  const explanation=scoreReason(step,steps,slots)
  const image=dreamArt(card.id)
  return `<div class="finalHighlight">

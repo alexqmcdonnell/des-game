@@ -30,6 +30,15 @@ const code='ABCDEF2345',me=2
    const button=p.locator('#readyCount')
    await button.waitFor()
    await p.evaluate(()=>document.fonts.ready)
+   assert.equal(await button.textContent(),'Ready')
+   await p.locator('.ticker').getByText('Ready for final scoring?',{exact:true}).waitFor()
+   if(width<height)assert(await button.evaluate(el=>{
+    const {left,right,top,bottom}=el.getBoundingClientRect(),paper=el.closest('.personal')
+    const cards=Array.from(paper.querySelectorAll('.pitch .position'),card=>card.getBoundingClientRect())
+    const gap=cards[0].top-bottom,box=paper.getBoundingClientRect()
+    return Math.abs(cards[0].left-left)<1&&Math.abs(cards[2].right-right)<1&&gap>=9&&gap<=20
+     &&top>box.top&&cards[5].bottom<box.bottom
+   }),'Ready button and team should line up and fit together')
    const seats=p.locator('.seat .seatStatus')
    const check=async()=>{
     const actual=await seats.evaluateAll(rows=>rows.map(row=>{

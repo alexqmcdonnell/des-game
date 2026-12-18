@@ -671,9 +671,18 @@ body:has(#board.lineup .mat) header .bar .roundInfo{margin-inline:auto}
 #board.lineup[data-phase=countReady] .mat .personal .handarea{display:none}
 #board.lineup[data-phase=countReady] .mat .personal .cue[data-signal]{flex-direction:column;flex-wrap:nowrap}
 @media(max-width:970px) and (orientation:portrait){
- #board.lineup[data-phase=countReady] .mat .personal:has(.readyGate){grid-template-rows:auto minmax(0,1fr)}
- #board.lineup[data-phase=countReady] .mat .personal .pitch{grid-row:2/-1}
- #board.lineup[data-phase=countReady] .mat .personal .pitch .formation.public{--w:min(30cqw,calc((100cqh - var(--gap) - 4px)/2.8))}
+ /* Keep the button and team together, sized to whichever dimension runs out first. */
+ #board.lineup[data-phase=countReady] .mat .personal:has(.readyGate){
+  --ready-height:clamp(44px,6.5dvh,56px);--ready-space:clamp(10px,1.8dvh,17px);
+  --ready-gap:clamp(5px,1dvh,9px);
+  --ready-card:min(calc((100cqw - 2 * var(--ready-gap) - 6px)/3),
+   calc((100cqh - var(--ready-height) - var(--ready-space) - var(--ready-gap) - 6px)/2.8));
+  display:flex;flex-direction:column-reverse;justify-content:center;align-items:center;gap:var(--ready-space);container-type:size
+ }
+ #board.lineup[data-phase=countReady] .mat .personal .cue[data-signal]{padding:0;border:none}
+ #board.lineup[data-phase=countReady] .mat .personal .cue .readyGate{width:calc(3 * var(--ready-card) + 2 * var(--ready-gap))}
+ #board.lineup[data-phase=countReady] .mat .personal .pitch .lineupHome{height:auto;container-type:normal}
+ #board.lineup[data-phase=countReady] .mat .personal:has(.readyGate) .pitch .lineupHome .formation.public{--w:var(--ready-card);--gap:var(--ready-gap)}
 }
 @media(min-width:971px),(orientation:landscape){
  #board.lineup[data-phase=countReady] .mat .personal .cue[data-signal]{grid-area:1/2/4/3}

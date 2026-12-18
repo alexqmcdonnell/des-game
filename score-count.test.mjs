@@ -160,3 +160,18 @@ test('the final count never opens while a player can still act',async()=>{
  showCount({winners:[],phase:'finalSwap'},fail,{},fail)
  showCount({phase:'play'},fail,{},fail)
 })
+
+test('Deja Vu uses horizontal sources before Captain, with the original double on saved games',()=>{
+ const slots=[1,17,17,5,14,0].map(getCard)
+ const team=countSteps(slots)
+ assert.deepEqual(team[1].sources,[0,2])
+ assert.deepEqual(team[1].boosters,[4])
+ assert.deepEqual(team[2].sources,[1])
+ assert.equal(scoreFormula(team[1]),'(2 + 4) × 2 = 12 ★')
+ assert.match(scoreReason(team[1],team,slots),/2★ teammate directly left or right · Captain doubles it/)
+ assert.equal(countFrames(team).at(-1).total,21)
+ const saved=countSteps(slots,10)
+ assert.equal(saved[1].points,4)
+ assert.deepEqual(saved[1].sources,[])
+ assert.equal(doubleReason(saved[2],slots),'Deja Vu doubles it')
+})

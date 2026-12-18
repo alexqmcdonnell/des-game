@@ -1,5 +1,5 @@
 // Evaluate the fixed 3×2 team layout using the same geometry as the rules.
-import {recoverySlots,attackableTeam,cards,score,localScore,blockSpots,isProtected,places,put,pile,stackSize,pancakeId,unwrap,growth,lawnId,disturbed,PEACE_ROUNDS} from './lineup-cards.mjs?v=83'
+import {recoverySlots,attackableTeam,cards,scoringFor,blockSpots,isProtected,places,put,pile,stackSize,pancakeId,unwrap,growth,lawnId,disturbed,PEACE_ROUNDS} from './lineup-cards.mjs?v=83'
 const slots=[0,1,2,3,4,5]
 // Duel Rally preferences, measured in bot rating points only (RALLY.md).
 // A stronger tactical play can still win, and printed scores never change.
@@ -18,7 +18,7 @@ function recentPickle(log,i){
 const exposedSlots=row=>slots.filter(s=>row[s]!=null&&!isProtected(row,s))
 // A small positional preference, never an actual scoring bonus. Once play
 // ends only the printed stars and position bonuses matter.
-function cover(row){
+function protectedValue(row,localScore){
  if(!row.includes(5))return 0
  let protectedStars=0
  for(const s of slots)if(row[s]!=null&&isProtected(row,s))protectedStars+=localScore(row,s)
@@ -34,15 +34,18 @@ function maxIndex(options,rate,rand){
 }
 // DJ rearranges all six positions. Since v6 a grown Lawn Care loses
 // its bonus when moved, so the starting layout can change the best score.
-const remixes=new Map()
-function remixScore(row,rules){
+// Identical layouts can have different optima in saved games using the
+// original Concert rule. Keep their memoized results separate.
+const remixes=new Map(),legacyRemixes=new Map()
+function remixScore(row,rules,score){
  // Saved bot turns depend on the old fixed-width key. New games must
  // distinguish every stack from empty spaces, even above 31.
  const empty=rules>=5?-1:pancakeId(cards[13].count)+1
  const sorted=row.map(id=>id??empty).sort((a,b)=>a-b)
  const anchored=rules>=6&&row.some(growth)
+ const cache=rules<11?legacyRemixes:remixes
  const key=anchored?'v6:'+row.join(','):rules>=5?sorted.join(','):sorted.reduce((n,id)=>n*(empty+1)+id,0)
- if(remixes.has(key))return remixes.get(key)
+ if(cache.has(key))return cache.get(key)
  const order=Array(6)
  let best=0
  function search(s,used){
@@ -55,10 +58,10 @@ function remixScore(row,rules){
   }
  }
  search(0,0)
- remixes.set(key,best)
+ cache.set(key,best)
  return best
 }
-function nextGain(row,hand,closing=false){
+function bestGain(row,hand,closing,score){
  if(!hand.length)return 0
  const base=score(row),next=row.slice()
  let best=0
@@ -102,6 +105,9 @@ function power(id){
 const raid=id=>id===10||id===11||id===12
 const steals=id=>id===8||id===12
 export function bot(g,q,style='balanced',policy=2){
+ const {score,localScore}=scoringFor(g.rules)
+ const cover=row=>protectedValue(row,localScore)
+ const nextGain=(row,hand,closing=false)=>bestGain(row,hand,closing,score)
  const {i,options}=q
  if(options.length<2)return 0
  if(q.type==='finalSwap'){
@@ -317,7 +323,7 @@ export function bot(g,q,style='balanced',policy=2){
   const rest=hand.slice()
   rest.splice(rest.indexOf(id),1)
   if(g.closing)return score(row)+(row.includes(null)?nextGain(row,rest,true):0)
-  let val=id===1?remixScore(row,g.rules):score(row)
+  let val=id===1?remixScore(row,g.rules,score):score(row)
   // Keep an attacker for round three when another opening scores similarly.
   if(cards[id].attack&&(g.peaceful&&g.round<=PEACE_ROUNDS||!targets.length))
    return val+ahead*nextGain(row,rest)-.85

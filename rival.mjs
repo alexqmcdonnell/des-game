@@ -1,11 +1,12 @@
 import {dreamFace,sword} from './dream-face.mjs?v=83'
-import {attackableTeam,getCard,isProtected,slots} from './lineup-cards.mjs?v=83'
+import {attackableTeam,scoringFor,isProtected,slots} from './lineup-cards.mjs?v=83'
 import {icon} from './icons.mjs?v=43'
 
 // The inspector takes only public rows. Neither a lock nor the possibility
 // of blocking tells us whether somebody has a Defender in their hand.
 export function openRival({index,rows,who,question,guards,smallTeamNotice,rules,modal,open,onPick}){
  if(!Number.isInteger(index)||index<1||index>=rows.length)return
+ const {getCard}=scoringFor(rules)
  const target=question?.type==='target',rival=question?.type==='rival'
  const action=target||rival?getCard(question.c):null
  const legal=s=>target||rival

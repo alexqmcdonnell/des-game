@@ -120,7 +120,7 @@ export function animateTable(root,oldState,v,events,sound,live,who){
   const anchor=root.querySelector(i?'.p'+i:'.handHeading h2')
   const target=recipient(root,i,index)
   const transfer=from!=null
-  const duration=(transfer?355:310)*speed
+  const duration=(from===0?870:transfer?355:310)*speed
   const note=notes.get(i)??{count:0,anchor,when:wait+duration*.72,from}
   note.count++
   notes.set(i,note)
@@ -132,6 +132,7 @@ export function animateTable(root,oldState,v,events,sound,live,who){
   // transfer followed by a draw. Closed packets never disclose a count.
   const tail=flights.slice(k).filter(next=>next.i===i).length
   deal(root,visible?origin:source,target,wait,duration,from,-tail)
+  if(from===0)wait+=duration*.65
  }
  for(const [i,{count,anchor,when,from}] of notes){
   const label=from==null?who(i)+' drew '+count:
@@ -294,10 +295,17 @@ function deal(root,origin,target,delay,duration,from,fanIndex=-1){
  // Enter from the left, lift over the table and settle at the actual card
  // width. Only the owner sees the second half of the turn around its edge.
  const land='translate('+dx+'px,'+dy+'px) rotate('+tilt+') scale('+scale+')'
+ // Give an involuntary hand loss the same lift and pause on the owner's
+ // screen. Only the common back travels, including on the owner's device.
+ const pickup=from===0?[
+  {transform:'perspective(580px) rotateY(-89deg)',opacity:1,easing:'ease-out'},
+  {transform:'translateY(-18px) rotate('+turn*5+'deg) scale(1.1)',offset:.21},
+  {transform:'translateY(-21px) rotate('+turn*3+'deg) scale(1.1)',offset:.4,easing:'ease-in'}
+ ]:[{transform:'none',opacity:1,easing:'ease-in'}]
  const flight=back.animate([
-  {transform:from===0?'perspective(580px) rotateY(-89deg)':'none',opacity:1,easing:'ease-in'},
-  {transform:'translate('+dx*.18+'px,'+(dy*.18-lift*.72)+'px) rotate('+turn*5+'deg) scale('+(1.08+.18*(scale-1))+')',opacity:1,offset:.25},
-  {transform:'translate('+dx*.62+'px,'+(dy*.62-lift)+'px) rotate('+turn*7+'deg) scale('+(1.09+.62*(scale-1))+')',opacity:1,offset:.51,easing:'ease-out'},
+  ...pickup,
+  {transform:'translate('+dx*.18+'px,'+(dy*.18-lift*.72)+'px) rotate('+turn*5+'deg) scale('+(1.08+.18*(scale-1))+')',opacity:1,offset:from===0?.57:.25},
+  {transform:'translate('+dx*.62+'px,'+(dy*.62-lift)+'px) rotate('+turn*7+'deg) scale('+(1.09+.62*(scale-1))+')',opacity:1,offset:from===0?.75:.51,easing:'ease-out'},
   {transform:land,opacity:1,offset:personal?.78:.96,easing:'ease-in'},
   {transform:land+(personal?' perspective(580px) rotateY(90deg)':''),opacity:1}
  ],{delay,duration})

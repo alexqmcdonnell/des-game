@@ -136,7 +136,7 @@ export function updateTicker(board,old,events,who,faces,state,onTurn,prompt,mile
  function decision(){
   const row=document.createElement('strong'),line=document.createElement('span')
   if(board.dataset.phase==='countReady'){
-   line.append('Final Optimization complete')
+   line.append(title)
   }else if(calculating){
    line.className='thinking'
    specialAttack(line)

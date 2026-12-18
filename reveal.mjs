@@ -85,7 +85,25 @@ function markLanding(face,delay,fast){
  setTimeout(()=>edge.remove(),delay+(fast?310:520))
 }
 
-const travelTime=(rival,pair)=>rival?460:pair?350:280
+const travelTime=(rival,pair,loss)=>loss?890:rival?460:pair?350:280
+
+// On the losing seat, show which card came loose before it crosses the
+// table. Keep the lifted face inside the viewport, including corner slots.
+function pluck(frames,from,a,to){
+ const dx=to.left+to.width/2-a.left-a.width/2
+ const tilt=dx<0?-1:1
+ const width=a.width*1.17,height=a.height*1.17
+ const left=Math.max(6,Math.min(innerWidth-width-6,a.left+(a.width-width)/2))
+ const top=Math.max(6,a.top+(a.height-height)/2-Math.min(18,a.height*.15))
+ const lifted=fit(from,{left,top,width,height})
+ const arc={left:left*.59+to.left*.41,top:top*.59+to.top*.41-20,
+  width:width*.59+to.width*.41,height:height*.59+to.height*.41}
+ frames.push(
+  {transform:fit(from,a)+' scale(.95)',offset:.08,easing:'cubic-bezier(.18,.7,.26,1)'},
+  {transform:lifted+' rotate('+tilt*5+'deg)',offset:.29,easing:'ease-out'},
+  {transform:lifted+' rotate('+tilt*3+'deg)',offset:.46,easing:'ease-in'},
+  {transform:fit(from,arc)+' rotate('+tilt*8+'deg)',offset:.66,easing:'ease-out'})
+}
 
 function landCards(veil,destinations,starts,speed,slot,fromRival=false){
  const cards=[...veil.querySelectorAll('.focusCards .zoom')]
@@ -98,11 +116,16 @@ function landCards(veil,destinations,starts,speed,slot,fromRival=false){
  const rects=faces.map(face=>endpoint(face,slot))
  const cross=rects[0]?.left>rects[1]?.left
  const transfer=veil.classList.contains('relocate')
- const duration=(transfer?390:travelTime(fromRival,cards.length>1))*speed
- const easing=transfer?'cubic-bezier(.32,.08,.35,1)':'cubic-bezier(.38,0,.22,1)'
+ const loss=veil.classList.contains('localLoss')
+ const travel=(transfer?390:travelTime(fromRival,cards.length>1,loss))*speed
+ const curve=transfer?'cubic-bezier(.32,.08,.35,1)':'cubic-bezier(.38,0,.22,1)'
  veil.style.setProperty('--depart',105*speed+'ms')
  veil.classList.add('landing')
  return cards.map((card,i)=>{
+  // On a swap the replacement follows the lift, then lands just as the
+  // outgoing card reaches the rival. The destination stays covered until then.
+  const delay=loss&&i?travel*.4:0,duration=travel-delay
+  const easing=loss&&!i?'linear':curve
   const face=faces[i],from=card.getBoundingClientRect(),to=rects[i]
   const start=fit(from,starts[i])
   const frames=[{transform:start,opacity:1}]
@@ -113,7 +136,9 @@ function landCards(veil,destinations,starts,speed,slot,fromRival=false){
    const end=fit(from,to)
    // Keep the faces apart. When swapping sides, separate them vertically
    // before crossing, then align with the destination columns before landing.
-   if(fromRival&&i===cards.length-1){
+   if(loss&&!i){
+    pluck(frames,from,starts[i],to)
+   }else if(fromRival&&i===cards.length-1){
     // Lift a generic card back from the fan. Even on a six-seat phone
     // board, give the announced face a moment of scale before it settles.
     const a=starts[i],dx=to.left+to.width/2-a.left-a.width/2
@@ -122,7 +147,7 @@ function landCards(veil,destinations,starts,speed,slot,fromRival=false){
     const left=Math.max(6,Math.min(innerWidth-w-6,a.left+(a.width-w)/2+dx*.62))
     const top=Math.max(8,(a.top+to.top)/2+(a.height+to.height)/4-h/2-9)
     const edge={left:(a.left+left)/2,top:(a.top+top)/2,width:(a.width+w)/2,height:(a.height+h)/2}
-    flip(card,true,{duration,easing})
+    flip(card,true,{duration,easing,delay})
     frames.push({transform:fit(from,edge)+' scaleX(.035)',offset:.3},
      {transform:fit(from,{left,top,width:w,height:h})+' rotate('+Math.sign(dx)*4+'deg)',offset:.55})
    }else if(cards.length===1){
@@ -159,7 +184,7 @@ function landCards(veil,destinations,starts,speed,slot,fromRival=false){
     ],{delay:duration*.9,duration:450*speed,easing:'ease-out'})
    }else if(!hidden){
     frames.push({transform:end+' scale(1.042) rotate(1deg)',offset:.85})
-    markLanding(face,duration*.88,speed<1)
+    markLanding(face,delay+duration*.88,speed<1)
    }
    frames.push({transform:end,opacity:hidden?0:1,offset:1})
    // The updated board is already in place. Uncover the destination just
@@ -168,11 +193,11 @@ function landCards(veil,destinations,starts,speed,slot,fromRival=false){
    // the new count as the top card touches down.
    const stack=face?.closest('.position')&&face.querySelector('.chefCount:not(.growthCount)')
    const arrival=stack||face
-   if(!hidden)arrival?.animate([{opacity:0},{opacity:1}],{delay:duration*.78,duration:duration*.22,fill:'backwards'})
+   if(!hidden)arrival?.animate([{opacity:0},{opacity:1}],{delay:delay+duration*.78,duration:duration*.22,fill:'backwards'})
    face?.animate([{filter:'brightness(1.14)'},{filter:'brightness(1)'}],
-    {delay:duration,duration:230*speed,easing:'ease-out'})
+    {delay:travel,duration:230*speed,easing:'ease-out'})
   }else frames.push({transform:'translateY(28px) scale(.6)',opacity:0})
-  return card.animate(frames,{duration,easing,fill:'forwards'})
+  return card.animate(frames,{delay,duration,easing,fill:'both'})
  })
 }
 
@@ -188,6 +213,7 @@ export function reveal({event,content,title,result,source,departure,land,direct=
   let cancelled=false,flights=[],overlay
   const fromRival=source?.matches?.('.profile,.hiddenCards')
   const pair=event.old!=null||event.removed!=null
+  const loss=event.i!==0&&(event.target===0||source?.matches?.('.hand [data-hand]'))
   const starts=pair?[cardBounds(departure),cardBounds(source)]:[cardBounds(source)]
   const slot=oldSlot(event)
   queueMicrotask(()=>{
@@ -199,8 +225,11 @@ export function reveal({event,content,title,result,source,departure,land,direct=
     overlay=document.createElement('div')
     overlay.className='directPlay teamReveal'
     overlay.setAttribute('aria-hidden','true')
-    overlay.dataset.travel=travelTime(fromRival,pair)*speed
+    if(loss)overlay.classList.add('localLoss')
+    overlay.dataset.travel=travelTime(fromRival,pair,loss)*speed
     overlay.innerHTML='<div class="focusCards">'+content+'</div>'
+    // Keep the same title and bottom stars as the departing teammate.
+    if(loss&&event.target===0)for(const face of overlay.querySelectorAll('.zoom'))face.classList.add('public')
     document.body.append(overlay)
    }
    const dest=land()

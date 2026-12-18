@@ -1,9 +1,10 @@
-import {score,getCard,baseId,localScore,stillId,LAWN,YOGA} from './lineup-cards.mjs?v=55'
+import {scoringFor,getCard,baseId,stillId,LAWN,YOGA} from './lineup-cards.mjs?v=55'
 
 // One placement and the resolution of its power make one play. A FastPass
 // follow-up, mowing, and a rival winning a Rally start separate actions.
 // Keep only public card IDs and player indices, never a hand or an option.
-function highlightCandidate(before,rows,events,owner,round,final){
+function highlightCandidate(before,rows,events,owner,round,final,rules){
+ const {score,localScore}=scoringFor(rules)
  const play=events.find(e=>e.count===1||e.final||e.swap||e.mowed!=null)
  const hits=events.filter(e=>e.target!=null)
  const block=events.find(e=>e.blocked!=null)
@@ -52,7 +53,7 @@ export function historyRecorder(){
     next.type==='target'&&next.c===8&&next.i!==owner)){
    const events=g.log.slice(0,g.log.length-marker).reverse()
    previous??=g.rows.map(()=>Array(6).fill(null))
-   const play=highlightCandidate(previous,g.rows,events,owner,round,wasFinal)
+   const play=highlightCandidate(previous,g.rows,events,owner,round,wasFinal,g.rules)
    // Biggest swing first. Prefer contested plays on ties, then the latest.
    if(play&&(!highlight||play.swing>highlight.swing||
      play.swing===highlight.swing&&play.priority>=highlight.priority))highlight=play
@@ -76,7 +77,8 @@ export function historyRecorder(){
  return {frames,step,get highlight(){return highlight}}
 }
 
-export function analyze(frames){
+export function analyze(frames,rules){
+ const {score}=scoringFor(rules)
  if(!frames.length)return null
  const empty=frames[0].rows.map(()=>Array(6).fill(null))
  const moves=frames.map((f,k)=>{

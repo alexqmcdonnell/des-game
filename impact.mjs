@@ -33,7 +33,7 @@ export function guardPulse(slot,threat,pace){
 
 // Use a temporary layer outside the table. The receiving snapshot rebuilds
 // the board, so keeping either moving card inside it would cut off its path.
-export function takeout({actor,target,sound,pace,land,finish}){
+export function takeout({actor,target,local=false,sound,pace,land,finish}){
  const layer=document.createElement('div')
  layer.className='spotlight iceShot'
  const button=document.createElement('button')
@@ -54,13 +54,14 @@ export function takeout({actor,target,sound,pace,land,finish}){
  const end={x:innerWidth+30,y:innerHeight*.4,w:42}
  const bound=(p,w)=>({x:Math.max(w*.52,Math.min(innerWidth-w*.52,p.x)),
   y:Math.max(w*.72,Math.min(innerHeight-w*.72,p.y)),w})
- const aim=bound(hit,Math.max(hit.w,width*.57))
+ // Give the owner time to recognize the selected teammate before impact.
+ const aim=local?bound({...hit,y:hit.y-12},hit.w*1.12):bound(hit,Math.max(hit.w,width*.57))
  const launch=bound(start,width)
- const t=pace==='Fast'?685:pace==='Learn'?1690:1280
+ const t=(pace==='Fast'?685:pace==='Learn'?1690:1280)*(local?1.45:1)
  const move=(p,angle)=>'translate3d('+(p.x-width/2)+'px,'+(p.y-width*.7)+'px,0) rotate('+angle+'deg) scale('+p.w/width+')'
  const piece=original=>{
   const shell=document.createElement('div')
-  shell.className='icePiece'
+  shell.className='icePiece public'
   shell.style.width=width+'px'
   for(const part of original.querySelectorAll(':scope > .chefLayer,:scope > .fullArt')){
    shell.append(part.cloneNode(true))
@@ -74,6 +75,7 @@ export function takeout({actor,target,sound,pace,land,finish}){
  const shift=(p,n,w)=>({x:p.x+dx/d*n,y:p.y+dy/d*n,w})
  const contact=shift(aim,-aim.w*.65,aim.w*1.1)
  const victim=piece(target),skipper=piece(actor)
+ if(local)victim.style.zIndex='1'
  document.body.append(layer)
  const covered=new Map()
  function cover(el){
@@ -120,8 +122,17 @@ export function takeout({actor,target,sound,pace,land,finish}){
   }
   const kick=bound(shift(aim,aim.w*.74),aim.w*1.12)
   const arc=bound({x:(kick.x+end.x)/2,y:(kick.y+end.y)/2-34},width*.74)
-  fly(skipper,[[0,contact,5],[.23,shift(launch,d*.38,width*.72),-10],[.9,home],[1,home]],t*.56)
-  fly(victim,[[0,aim],[.22,kick,-18],[.54,arc,13],[.94,end],[1,end]],t*.56).onfinish=()=>{
+  // A brief compression at contact, then a clean separation. Only the
+  // owner sees the longer follow-through and the flash on the vacated spot.
+  const recoil=local?[[.08,shift(aim,5,aim.w*.96),-4],[.16,shift(aim,8,aim.w),-5]]:[]
+  if(local){
+   nextTable?.vacancy?.animate([
+    {boxShadow:'inset 0 0 0 3px #20e1d2, inset 0 0 22px #20e1d280',offset:.24},
+    {boxShadow:'inset 0 0 0 1px #20e1d200, inset 0 0 0 #20e1d200'}
+   ],{duration:t*.55,easing:'ease-out'})
+  }
+  fly(skipper,[[0,contact,5],[local?.36:.23,shift(launch,d*.38,width*.72),-10],[.9,home],[1,home]],t*.56)
+  fly(victim,[[0,aim],...recoil,[local?.38:.22,kick,-18],[local?.7:.54,arc,13],[.94,end],[1,end]],t*.56).onfinish=()=>{
    if(closed)return
    uncover()
    victim.remove();skipper.remove()
@@ -129,7 +140,7 @@ export function takeout({actor,target,sound,pace,land,finish}){
    button.focus({preventScroll:true})
   }
  }
- fly(victim,[[0,hit],[.55,aim],[1,aim]],t*.44)
+ fly(victim,local?[[0,hit],[.32,aim,-4],[.79,aim,-2],[1,aim]]:[[0,hit],[.55,aim],[1,aim]],t*.44)
  fly(skipper,[[0,start],[.46,launch,-6],[.7,shift(launch,-12,width),-8],[1,contact,5]],t*.44).onfinish=collide
  layer.onclick=next
  return cleanup

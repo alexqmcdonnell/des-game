@@ -25,7 +25,7 @@ const data=[
  ['Hiker',1,'Summit','+2★ per adjacent card with 0★ or 1★.'],
  // Expansion roles. See ART-BIBLE.md for the approved portraits.
  ['Santa',2,'Christmas Spirit','A player of your choice gives you any card from their hand.'],
- ['Concert',2,'Deja Vu','Double ★ if you have another Concert on your team'],
+ ['Concert',2,'Deja Vu','+2★ for each teammate directly to the left or right with 2★ printed.'],
  ['Yoga',1,'Hold the Pose','+3★ if you keep your team unchanged during Final Optimization.'],
  ['Lawn Care',1,'Careful Growth','Once per turn, you may place 1 card from your hand under this card. +1★ for each card. (cards are discarded if Lawn Care moves)']
 ]
@@ -122,45 +122,55 @@ export const blockSpots=(row,s)=>s!=null&&row[s]==null?[]:cells.filter(c=>row[c.
 export function doubles(a,b,vertical){
  return (a===4&&(b===6||b===8||b===10))||(a===14&&vertical&&b!=null)
 }
-// Stars a card gains from one adjacent card: Jockey from anyone, Hiker from
-// 0–1 printed stars, and anyone from an adjacent Yoga.
-export function gain(a,b){
- if(a==null||b==null)return 0
- return (a===6?1:0)+(a===15&&getCard(b).stars<2?2:0)+(variants.yoga==='support'&&baseId(b)===YOGA?1:0)
-}
-export function builds(a,b){return gain(a,b)>0}
-// Deja Vu: each Concert doubles itself when the team has two or more.
-export const echoes=(row,s)=>baseId(row[s])===CONCERT&&row.filter(id=>baseId(id)===CONCERT).length>1
-export function doubled(row,s){
- return echoes(row,s)||around(row,s).some(k=>doubles(row[k],row[s],vertical(row,s,k)))
-}
-const ownBonus=id=>stackSize(id)>1?2*(stackSize(id)-1):id===stillId?STILL:growth(id)
-export function plus(row,s){
- return around(row,s).reduce((n,k)=>n+gain(row[s],row[k]),ownBonus(row[s]))
-}
-export function tally(row){
- const base=row.reduce((n,id)=>n+(getCard(id)?.stars||0),0)
- const boost=row.reduce((n,id,s)=>n+(id!=null&&doubled(row,s)?getCard(id).stars+plus(row,s):0),0)
- const addition=row.reduce((n,id,s)=>n+plus(row,s),0)
- return {base,boost,addition}
-}
-// Pairwise, directed. A flat bonus accrues to the source, a multiplier to the
-// receiver. Double the local subtotal once. Never read another card’s total.
-export function localScore(row,s){
- const id=row[s]
- if(id==null)return 0
- let n=ownBonus(id),boost=echoes(row,s)
- for(const k of neighbors[s]){
-  const other=row[k]
-  if(other==null)continue
-  n+=gain(id,other)
-  if(doubles(other,id,vertical(row,s,k)))boost=true
+// A saved match must keep its original card text, legal tiebreakers and
+// scores. Bind the rules once, without changing other games on this worker.
+function makeScoring(legacy){
+ const deck=legacy?cards.slice():cards
+ if(legacy)deck[CONCERT]={...cards[CONCERT],condition:'Double ★ if you have another Concert on your team'}
+ const card=legacy?id=>id===CONCERT?deck[id]:getCard(id):getCard
+ const echoes=(row,s)=>legacy&&row[s]===CONCERT&&row.filter(id=>id===CONCERT).length>1
+ // The same edge determines both the score and its on-screen pointer.
+ function gain(a,b,isVertical){
+  if(a==null||b==null)return 0
+  const side=!legacy&&a===CONCERT&&!isVertical&&getCard(b).stars===2
+  return (a===6?1:0)+(a===15&&getCard(b).stars<2?2:0)+(side?2:0)+(variants.yoga==='support'&&baseId(b)===YOGA?1:0)
  }
- return (getCard(id).stars+n)*(boost?2:1)
+ function builds(a,b,isVertical){return gain(a,b,isVertical)>0}
+ function doubled(row,s){
+  return echoes(row,s)||around(row,s).some(k=>doubles(row[k],row[s],vertical(row,s,k)))
+ }
+ const ownBonus=id=>stackSize(id)>1?2*(stackSize(id)-1):id===stillId?STILL:growth(id)
+ function plus(row,s){
+  return around(row,s).reduce((n,k)=>n+gain(row[s],row[k],vertical(row,s,k)),ownBonus(row[s]))
+ }
+ function tally(row){
+  const base=row.reduce((n,id)=>n+(getCard(id)?.stars||0),0)
+  const boost=row.reduce((n,id,s)=>n+(id!=null&&doubled(row,s)?getCard(id).stars+plus(row,s):0),0)
+  const addition=row.reduce((n,id,s)=>n+plus(row,s),0)
+  return {base,boost,addition}
+ }
+ // Pairwise, directed. A flat bonus accrues to the source, a multiplier to the
+ // receiver. Double the local subtotal once. Never read another card’s total.
+ function localScore(row,s){
+  const id=row[s]
+  if(id==null)return 0
+  let n=ownBonus(id),boost=echoes(row,s)
+  for(const k of neighbors[s]){
+   const other=row[k]
+   if(other==null)continue
+   n+=gain(id,other,vertical(row,s,k))
+   if(doubles(other,id,vertical(row,s,k)))boost=true
+  }
+  return (getCard(id).stars+n)*(boost?2:1)
+ }
+ const bonuses=row=>row.map((id,s)=>id==null?0:localScore(row,s)-getCard(id).stars)
+ function score(row){
+  let n=0
+  for(let s=0;s<6;s++)n+=localScore(row,s)
+  return n
+ }
+ return {cards:deck,getCard:card,gain,builds,echoes,doubled,plus,tally,localScore,bonuses,score}
 }
-export const bonuses=row=>row.map((id,s)=>id==null?0:localScore(row,s)-getCard(id).stars)
-export function score(row){
- let n=0
- for(let s=0;s<6;s++)n+=localScore(row,s)
- return n
-}
+const current=makeScoring(false),original=makeScoring(true)
+export const scoringFor=rules=>rules<11?original:current
+export const {gain,builds,echoes,doubled,plus,tally,localScore,bonuses,score}=current

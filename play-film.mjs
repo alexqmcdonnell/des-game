@@ -1,4 +1,4 @@
-import {getCard,localScore} from './lineup-cards.mjs?v=60'
+import {getCard,scoringFor} from './lineup-cards.mjs?v=60'
 import {dreamArt} from './dream-face.mjs?v=60'
 import {teamSources} from './final.mjs?v=82'
 
@@ -14,7 +14,8 @@ export function playButton(play,who,avatar){
 
 // Rebuild each affected lineup from the public snapshots. Matching copies
 // stay in place, so a single swap or removal remains easy to follow.
-export function playFilm(play,who,avatar,sound){
+export function playFilm(play,who,avatar,sound,rules){
+ const {localScore}=scoringFor(rules)
  const dialog=document.createElement('dialog')
  dialog.className='playFilm'
  dialog.setAttribute('aria-labelledby','filmTitle')
