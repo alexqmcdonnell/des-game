@@ -25,36 +25,46 @@ dialog.desTour::backdrop{background:#041020cb;backdrop-filter:blur(7px)}
 .tourFan,.tourDuo{display:flex;align-items:center;justify-content:center;position:relative}
 .tourFan .tourCard,.tourDuo .tourCard{width:calc(26 * var(--u));transform-origin:50% 90%;animation:tourFan .55s cubic-bezier(.2,.85,.32,1.1) backwards;animation-delay:calc(.08s * var(--i));transform:rotate(var(--angle,0deg))}
 .tourFan .tourCard:nth-child(1){--angle:-15deg;margin-right:calc(-4 * var(--u))}
-.tourFan .tourCard:nth-child(2){z-index:2;margin-top:calc(-7 * var(--u))}
-.tourFan .tourCard:nth-child(3){--angle:15deg;margin-left:calc(-4 * var(--u))}
+.tourFan .tourCard:nth-child(2):not(:last-child){z-index:2;margin-top:calc(-7 * var(--u))}
+.tourFan .tourCard:last-child{--angle:15deg;margin-left:calc(-4 * var(--u))}
 .tourSetup{display:flex;gap:calc(9 * var(--u));color:#fffaf1;font:650 clamp(12px,calc(3.5 * var(--u)),16px)/1.2 system-ui}
 .tourSetup>div{display:grid;grid-template-rows:calc(37 * var(--u)) auto;place-items:center;gap:calc(3 * var(--u))}
-.tourSetup .tourFan{--u:calc(var(--unit)*.46)}
+.tourSetup .tourFan{--u:calc(var(--unit)*.46);width:calc(70 * var(--u))}
 .tourSetup .tourTeam{--u:calc(var(--unit)*.71)}
 .tourDuo{gap:calc(3 * var(--u));padding-bottom:calc(11 * var(--u))}
 .tourDuo .tourCard{width:calc(26 * var(--u))}
 /* Keep printed values on the cards and the earned bonus below the pair. */
-.tourDuo .tourCard:has(.tourStars) b{
+.tourStage .tourCard:has(.tourStars) b{
  inset:0 0 auto;padding:7% 0 18%;background:linear-gradient(#061325ef,transparent);
  text-shadow:0 1px 2px #061325
 }
-.tourDuo .tourStars{
+.tourStage .tourStars{
  position:absolute;inset:auto 0 0;display:flex;align-items:center;justify-content:center;gap:.12em;
  padding:22% 0 7%;color:white;background:linear-gradient(transparent,#061325ef 60%);
  font:400 calc(6 * var(--u))/1 Bungee,sans-serif
 }
-.tourDuo .tourStars svg{width:.82em;height:.82em}
+.tourStage .tourStars svg{width:.82em;height:.82em}
 .tourDuo .tourCard:nth-child(2){animation:tourFan .45s both,tourDouble .6s .5s}
 .tourDuo .tourBoost{position:absolute;bottom:0;background:#e1f1fc;color:var(--navy);font:700 calc(var(--u)*4.7)/1.1 Bitter,serif;box-shadow:0 5px 15px #06132575;border-radius:30px;padding:calc(2 * var(--u)) calc(4 * var(--u));animation:tourScore .42s .59s cubic-bezier(.2,.9,.25,1.25) backwards}
 .tourTeam{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(2 * var(--u))}
 .tourSlot{position:relative;width:calc(15 * var(--u));aspect-ratio:5/7;background:#00162e55;border-radius:8%;outline:1px dashed #c3ddeb79}
 .tourSlot .tourCard{position:absolute;inset:0}
 .tourSlot .tourCard b{font-size:calc(2.05 * var(--u))}
+.tourSlot .tourCard .tourStars{font-size:calc(4.25 * var(--u))}
+.desTour[data-step="1"] .tourTeam{--u:calc(1.12 * var(--unit))}
+.tourSetup .tourSlot .tourCard{z-index:3}
 .desTour[data-step="1"] .tourCard{animation:tourSettle .38s calc(.045s * var(--i)) ease-out backwards}
 @keyframes tourSettle{from{transform:translateY(10%) scale(.93)}}
 .desTour[data-step="5"] .tourCard{animation:tourFan .36s both}
-.desTour[data-step="5"] .tourSlot:is(:nth-child(2),:nth-child(5)) .tourCard{animation:tourSwap .86s .47s ease-in-out forwards;z-index:1;--x:67%;--y:109.52%}
-.desTour[data-step="5"] .tourSlot:nth-child(5) .tourCard{--x:-67%;--y:-109.52%}
+.tourFinish{display:grid;justify-items:center;gap:calc(3 * var(--u))}
+.tourFinish .tourTeam{position:relative;--col-gap:calc(4 * var(--u));--row-gap:calc(4 * var(--u));gap:var(--row-gap) var(--col-gap)}
+.tourFinish .scoreMark{width:calc(5 * var(--u));font-size:calc(2.6 * var(--u))}
+.tourFinish .tourTotal{color:var(--ui-accent);font:400 calc(5 * var(--u))/1 Bungee,sans-serif}
+.tourMoving .tourSlot:is(:nth-child(2),:nth-child(5)) .tourCard{animation:tourSwap .86s 1s ease-in-out forwards;z-index:4;--x:67%;--y:119.05%}
+.tourMoving .tourSlot:nth-child(5) .tourCard{--x:-67%;--y:-119.05%}
+@media(prefers-reduced-motion:no-preference){
+ .tourScored .acrossColumns .scoreMark,.tourScored .tourSlot:nth-child(2) .tourStars,.tourScored+.tourTotal{animation:tourScore .4s ease-out backwards}
+}
 .desTour .tourCopy{padding:24px 25px 10px;text-align:center;min-height:160px}
 .desTour #tourTitle{color:var(--navy);font:750 clamp(21px,6vw,27px)/1.16 Bitter,serif;letter-spacing:-.035em;margin:0 0 10px;text-transform:none}
 .desTour #tourText{text-wrap:balance;color:#37475b;font:500 clamp(15px,4vw,17px)/1.45 system-ui;margin:0 auto;max-width:35ch}

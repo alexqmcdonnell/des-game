@@ -163,7 +163,7 @@
 /* The standings grow with the team cards; the page scrolls instead of clipping. */
 #board.lineup[data-phase=finished]{
  height:auto!important;min-height:100%;
- --again-height:clamp(56px,7.6dvh,66px);
+ --again-height:clamp(56px,7.6svh,66px);
  --again-bottom:calc(16px + env(safe-area-inset-bottom,0px));
  --again-space:calc(var(--again-height) + var(--again-bottom) + 12px)
 }
@@ -188,29 +188,31 @@
 #board.lineup[data-phase=finished] :is(.mat,.zones,.personal,.handarea,.matchFinal){height:auto!important;max-height:none!important;overflow:visible!important}
 
 /* One shared handoff to the final count. Keep every seat in place. */
-#board.lineup .cue .readyGate{display:grid;gap:10px;justify-items:center;width:min(100%,480px);flex-basis:100%;order:5}
-#board.lineup .readyList{
- display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;width:100%;list-style:none;margin:0;padding:0
+#board.lineup[data-phase=countReady] .mat .personal .cue[data-signal]>h2{display:none}
+#board.lineup .cue .readyGate{
+ display:grid;align-items:center;justify-items:center;width:min(100%,360px);min-height:46px;order:5
 }
-#board.lineup .readyList li{
- display:flex;align-items:center;min-width:0;gap:5px;padding:6px 8px;border:1px solid var(--ui-line);
- border-radius:10px;font:500 14px/1.25 var(--ui-sans);color:var(--ui-muted);background:#fff
+#board.lineup .cue #readyCount{width:100%;min-height:44px!important}
+#board.lineup .readyGate .readyWait{font:600 16px/1.3 var(--ui-sans);color:var(--ui-teal)}
+#board.lineup .seatStatus{
+ display:inline-flex;align-items:center;justify-content:center;gap:4px;flex:none;
+ font:500 clamp(12px,1.4vw,14px)/1.25 var(--ui-sans);color:#c3cfdd
 }
-#board.lineup .readyList li b{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:inherit}
-#board.lineup .readyList .playerIcon{margin:0}
-#board.lineup .readyList li .check{margin-left:auto;visibility:hidden}
-#board.lineup .readyList li.isReady{background:var(--ui-tint);border-color:#73bcb4;color:var(--ui-ink)}
-#board.lineup .readyList li.isReady .check{visibility:visible;font-weight:700;color:var(--ui-teal)}
-#board.lineup .readyAction{display:grid;min-height:46px;align-items:center;width:100%}
-#board.lineup .readyAction .readyWait{margin:0;font:500 15px/1.3 var(--ui-sans);color:var(--ui-muted)}
-#board.lineup .readyAction #readyCount{width:100%;min-height:44px!important}
-@media(min-width:410px),(orientation:landscape){
- #board.lineup .readyList:has(li:nth-child(5)),#board.lineup .readyList:has(li:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+#board.lineup .seatStatus.isReady{color:var(--ui-accent)}
+#board.lineup :is(.seatStatus,.readyWait).isReady::before{
+ content:"";display:inline-block;width:.68em;height:.34em;transform:translateY(-.1em) rotate(-45deg);
+ border:solid currentColor;border-width:0 0 2px 2px
 }
-@media(max-height:420px) and (orientation:landscape){
- #board.lineup .cue .readyGate{gap:3px}
- #board.lineup .readyList{gap:3px}
- #board.lineup .readyList li{padding:2px 5px;font-size:12px}
+#board.lineup .readyWait.isReady::before{margin-right:.45em;vertical-align:middle}
+#board.lineup[data-phase=countReady] .mat .rivals .seat .profile{gap:8px;flex-wrap:nowrap}
+@media(orientation:portrait),(max-width:760px){
+ #board.lineup[data-phase=countReady] .mat .rivals .seat .profile{flex-direction:column;gap:0;padding-bottom:3px}
+}
+@media(orientation:portrait) and (max-width:680px){
+ #board.lineup[data-phase=countReady]:is([data-players="5"],[data-players="6"]):not(.pickingTeam) .mat{--rival-h:max(186px,36%)}
+}
+@media(orientation:landscape) and (max-width:760px){
+ #board.lineup[data-phase=countReady]:not(.pickingTeam) .mat{--rival-h:max(88px,30%)}
 }
 
 /* Lawn Care growth and Yoga's pose sit where a Chef stack shows its count. */
@@ -275,7 +277,7 @@
 #board .matchFinal .lineupColumn{min-width:0;display:grid;align-content:center;background:radial-gradient(ellipse at top,#254767,#0c2039);padding:22px;border-radius:0 0 20px 0;color:white}
 .matchFinal .lineupTitle{margin:0 auto 16px}
 .matchFinal .lineupTitle strong{font:22px Bungee;color:var(--ui-accent);white-space:nowrap}
-#board .finalTeam{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));position:relative;isolation:isolate;gap:var(--row-gap) var(--col-gap);--row-gap:clamp(20px,3.2vw,26px);--col-gap:clamp(10px,1.7vw,15px);width:min(100%,max(335px,55dvh));margin:auto}
+#board .finalTeam{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));position:relative;isolation:isolate;gap:var(--row-gap) var(--col-gap);--row-gap:clamp(20px,3.2vw,26px);--col-gap:clamp(10px,1.7vw,15px);width:min(100%,max(335px,55svh));margin:auto}
 #board .finalSlot{aspect-ratio:5/7;min-width:0;position:relative}
 #board .finalSlot .playing{display:block;width:100%;height:100%;margin:0;position:absolute;inset:0;rotate:none;transform:none;padding:0;container-type:inline-size;border:0;background:none}
 #board .finalSlot .playing:hover{transform:translateY(-3px)}
@@ -298,9 +300,9 @@
  #board .matchFinal .lineupTitle h3,.matchFinal .standingsHead h3{font-size:18px}
  #board .matchFinal .scoreColumn>[data-show-team]{order:2;margin:12px}
  #board .matchFinal .resultActions{order:3;margin:0 12px 12px}
- /* Allow a 45px row per player. Short phones keep readable cards and scroll. */
+ /* Size once against the small viewport. Hiding the browser bars must not grow the cards as the results scroll. */
  #board .matchFinal .lineupColumn{
-  --lineup-fit:clamp(261px,100dvh - var(--head) - var(--again-space) - 150px - (var(--rivals) + 1)*45px,360px)
+  --lineup-fit:clamp(261px,100svh - var(--head) - var(--again-space) - 150px - (var(--rivals) + 1)*45px,360px)
  }
  #board .matchFinal :is(.finalTeam,.lineupTitle){max-width:var(--lineup-fit)}
 }
@@ -643,7 +645,7 @@ body dialog.playFilm footer .ui-primary{min-height:44px;min-width:104px}
  font:400 clamp(16px,6vw,22px)/1 Bungee,sans-serif;background:linear-gradient(transparent,var(--ui-ink))
 }
 
-#board :is(.teamSelect,.readyList) .playerIcon{--face-edge:currentColor}
+#board .teamSelect .playerIcon{--face-edge:currentColor}
 #board.lineup[data-phase=play] .mat .personal .cue[data-signal]:has(> #passTurn):has(> span){
  display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;
  gap:2px 8px;text-align:left;align-items:center;

@@ -1,3 +1,5 @@
+import {scoreEdges} from './final.mjs?v=84'
+import {countSteps} from './score-count.mjs?v=55'
 import {dreamArt,star} from './dream-face.mjs?v=83'
 import {cards} from './lineup-cards.mjs?v=83'
 
@@ -11,21 +13,74 @@ function card(id,i,showStars=false){
 function hand(){
  return '<div class="tourFan">'+[4,1,8].map((id,i)=>card(id,i)).join('')+'</div>'
 }
-function team(ids=[]){
+function team(ids=[],showStars=false){
  return '<div class="tourTeam">'+Array.from({length:6},(_,i)=>
-  '<div class="tourSlot">'+(ids[i]==null?'':card(ids[i],i))+'</div>').join('')+'</div>'
+  '<div class="tourSlot">'+(ids[i]==null?'':card(ids[i],i,showStars))+'</div>').join('')+'</div>'
+}
+// Move the actual middle card, keeping the team and labels in place.
+function playFromHand(setup){
+ const fan=setup.querySelector('.tourFan')
+ const played=fan.children[1],slot=setup.querySelector('.tourSlot')
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return slot.append(played)
+ setTimeout(()=>{
+  if(!setup.isConnected)return
+  const cards=[...fan.children],starts=cards.map(c=>c.getBoundingClientRect())
+  slot.append(played)
+  for(const [i,card] of cards.entries()){
+   const a=starts[i],b=card.getBoundingClientRect()
+   const x=a.left-b.left+(a.width-b.width)/2,y=a.top-b.top+(a.height-b.height)/2
+   if(card===played){
+    card.animate([
+     {transform:'translate('+x+'px,'+y+'px) scale('+(a.width/b.width)+')'},
+     {transform:'translate('+x*.63+'px,'+(y*.63-b.height*.26)+'px) rotate(7deg) scale(1.22)',offset:.42},
+     {transform:'scale(1.04)',offset:.85},
+     {transform:'none'}
+    ],{duration:650,easing:'cubic-bezier(.35,0,.22,1)'})
+   }else card.animate([{translate:x+'px 0'},{translate:'none'}],{delay:125,duration:320,fill:'backwards',easing:'ease-out'})
+  }
+ },1050)
+}
+// Use the results screen's scoring and edge directions at both endpoints.
+const example=[4,1,2,10,8,13]
+function scoreSwap(stage){
+ const grid=stage.querySelector('.tourTeam'),total=stage.querySelector('.tourTotal')
+ const slots=example.map(id=>cards[id])
+ grid.classList.add('finalTeam')
+ function score(){
+  const steps=countSteps(slots)
+  grid.querySelectorAll('.scoreEdge').forEach(el=>el.remove())
+  grid.insertAdjacentHTML('beforeend',scoreEdges(steps,slots))
+  grid.querySelectorAll('.tourStars').forEach((el,i)=>el.firstChild.data=steps[i].points)
+  return steps.reduce((sum,step)=>sum+step.points,0)+' ★'
+ }
+ const start=score()
+ total.textContent=start
+ function settle(){
+  grid.classList.remove('tourMoving')
+  const a=grid.children[1],b=grid.children[4]
+  a.append(b.firstChild)
+  b.append(a.firstChild)
+  ;[slots[1],slots[4]]=[slots[4],slots[1]]
+  total.textContent=start+' → '+score()
+  grid.classList.add('tourScored')
+ }
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return settle()
+ grid.classList.add('tourMoving')
+ grid.children[1].firstChild.addEventListener('animationend',settle,{once:true})
 }
 const scenes=[
  ['Build the optimal team','Arrange six Des cards to score the most ★ points.',
-  ()=>team([4,8,6,13,1,2])],
+  ()=>team([4,8,6,13,1,2],true)],
  ['Fill six spots','Start with 3 cards in your hand and an empty team. Each turn, draw 1 card, then play 1 Des.',
   ()=>`<div class="tourSetup"><div>${hand()}<span>Your hand</span></div><div>${team()}<span>Your team</span></div></div>`],
- ['Every Des has a power','Powers activate when the card is played. At final scoring, Hiker gets +2★ for each neighbor with 0★ or 1★. Next to Defender, he scores 3★.',
+ ['Every Des has a power','Powers activate when the card is played.',
   ()=>'<div class="tourDuo">'+card(5,0,true)+card(15,1,true)+'<span class="tourBoost">1 ★ → 3 ★</span></div>'],
  ['Watch out for attacks','Starting in round 3, some cards can attack. Some attacks can be blocked.',
   ()=>'<div class="tourDuo">'+card(10,0)+card(5,1)+'<span class="tourBoost">Blocked!</span></div>'],
- ['Final Optimization','When all teams are full, make one last move to perfect your team. Then calculate final scores! May the best Des win.',
-  ()=>team([4,1,6,13,8,2])]
+ ['Final Optimization','When all teams are full, make one last move to perfect your team.',
+  ()=>team(example,true)],
+ ['Make every star count','Move Pickle next to Ref to double Pickle’s stars. May the best Des win!',
+  ()=>'<div class="tourFinish">'+team(example,true)+'<div class="tourTotal"></div></div>']
 ]
 export function teach({firstOnly=false}={}){
  if(showing)return showing
@@ -50,6 +105,9 @@ export function teach({firstOnly=false}={}){
    const [title,body,render]=scenes[i]
    el('.tourCount').innerHTML='<span>How to play</span> '+(i+1)+' / '+scenes.length
    el('.tourStage').innerHTML=render()
+   const setup=el('.tourSetup'),finish=el('.tourFinish')
+   if(setup)playFromHand(setup)
+   if(finish)scoreSwap(finish)
    el('#tourTitle').textContent=title
    el('#tourText').textContent=body
    el('.tourNext').textContent=i===scenes.length-1?(firstOnly?'Let’s play':'Got it'):'Next  →'

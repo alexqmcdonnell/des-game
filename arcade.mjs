@@ -118,6 +118,12 @@ function launch(M){
    tiebreak?.sync(remoteTie)
    return
   }
+  // A check-in changes only that seat. Keep the board, focus and local
+  // button intact until the last vote starts the count.
+  if(!fresh&&readyGate()&&data.ready?.length<players){
+   for(const seat of data.ready)confirmReady(seat)
+   return
+  }
   if(fresh){
    tiebreak?.close()
    tiebreak=null
@@ -139,7 +145,7 @@ function launch(M){
   })
   myName=data.names[data.me]
   if(fresh)countDone=remoteTie?.champion!=null
-  readyInfo=Array.isArray(data.ready)?{ready:data.ready,me:data.me,names:data.names}:null
+  readyInfo=Array.isArray(data.ready)?{ready:data.ready.slice(),me:data.me}:null
   selection=mix=swapFrom=finalHand=finalPair=null
   g={log:v.log,trash}
   session={frames,highlight}
@@ -370,7 +376,7 @@ function launch(M){
   const apply=(wait=false)=>{
    const old=state
    if(!online&&v.winners.length&&!old?.winners?.length){
-    readyInfo={ready:[],me,names:M.names.slice(0,players),done:conclude}
+    readyInfo={ready:[],me,done:conclude}
     v.countOrder=v.players.map((_,k)=>(g.first+k)%players)
    }
    // Motion preferences only change the reveal. Every seat still votes.
@@ -1083,7 +1089,7 @@ function launch(M){
   return `<article class="seat p${i} ${tooSmall?'belowMinimum':''} ${k>=0?'canChoose':choosing?'unavailable':''} ${active?'lit':''} ${auditing?'counting':''}">
    <div class="profile"><h3><button type="button" class="rivalName" ${pick} aria-label="${esc(label)}" title="${esc(label)}">${playerIcon(playerFaces[i])}<span class="playerName">${who(i)}</span></button></h3>
    <span class="teamCount" aria-label="${p.slots.filter(Boolean).length} of 6 played">${p.slots.filter(Boolean).length}/6</span>
-   ${choosing?'':scoreButton(i)}</div><div class="rivalMat" ${choosing||tooSmall?'inert':''}>${team(i)}<div class="hiddenCards" aria-hidden="true"></div></div>${tooSmall?'<span class="attackMinimum">'+smallTeamNotice+'</span>':''}</article>`
+   ${readyGate()?readyStatus(i):choosing?'':scoreButton(i)}</div><div class="rivalMat" ${choosing||tooSmall?'inert':''}>${team(i)}<div class="hiddenCards" aria-hidden="true"></div></div>${tooSmall?'<span class="attackMinimum">'+smallTeamNotice+'</span>':''}</article>`
  }
  function logLine(e){
   if(e.audit){
@@ -1111,23 +1117,20 @@ function launch(M){
   readyInfo.ready.push(i)
   if(!readyGate())return readyInfo.done()
   // Don't rebuild a button under the player's finger when a rival checks in.
-  root.querySelectorAll('.readyList li')[i].classList.add('isReady')
-  if(readyInfo.ready.includes(me))root.querySelector('.readyAction').innerHTML=readyAction()
+  const relative=(i-readyInfo.me+players)%players
+  if(!relative)root.querySelector('.readyGate').innerHTML=readyAction()
+  else root.querySelector('.p'+relative+' .seatStatus').outerHTML=readyStatus(relative)
+ }
+ function readyStatus(i){
+  // Online votes use room seats, while the board starts at the viewer.
+  const ready=readyInfo.ready.includes((readyInfo.me+i)%players)
+  return '<span class="seatStatus'+(ready?' isReady':'')+'" role="status" aria-label="'+esc(who(i))+'">'+
+   (ready?'Ready':'Waiting')+'</span>'
  }
  function readyAction(){
-  const {ready,me:seat,names}=readyInfo
-  if(!ready.includes(seat))return '<button type="button" id="readyCount" class="ui-primary">I’m ready</button>'
-  const waiting=names.filter((_,i)=>!ready.includes(i))
-  const label=waiting.length===1?esc(waiting[0]):waiting.length+' players'
-  return '<p class="readyWait" role="status">Waiting for '+label+'…</p>'
- }
- function readyPanel(){
-  const {ready,me:seat,names}=readyInfo
-  const chips=names.map((n,i)=>{
-   const icon=playerIcon(playerFaces[(i-seat+players)%players])
-   return '<li class="'+(ready.includes(i)?'isReady':'')+'">'+icon+'<b>'+esc(i===seat?'You':n)+'</b><span class="check">✓</span></li>'
-  }).join('')
-  return '<div class="readyGate"><ul class="readyList" aria-label="Players ready">'+chips+'</ul><div class="readyAction">'+readyAction()+'</div></div>'
+  return readyInfo.ready.includes(readyInfo.me)?
+   '<span class="readyWait isReady" role="status">You’re ready</span>':
+   '<button type="button" id="readyCount" class="ui-primary">I’m ready</button>'
  }
  function finalControls(p){
   if(p?.type!=='finalSwap')return ''
@@ -1206,7 +1209,7 @@ function launch(M){
   root.classList.toggle('takingOffer',!!p?.trade)
   root.classList.toggle('fullHand',v.hand.length>5)
   const noAttacks=v.peaceful&&!v.closing&&v.round<=M.PEACE_ROUNDS
-  roundInfo.innerHTML=won?'Results':readyGate()?'Ready for results':finale?
+  roundInfo.innerHTML=won?'Results':readyGate()?'Ready for results?':finale?
    '<b>Final Optimization</b><span>'+(v.finalIndex+1)+'/'+players+'</span>':
    'Round '+v.round+(noAttacks?' · No attacks':'')
   if(online)$('#reset').title='Your seat · '+myName
@@ -1226,7 +1229,7 @@ function launch(M){
   ${p?.type==='endTurn'?'<button id="passTurn" data-action="0">End turn</button>':''}
   ${pass>=0?'<button id="passTurn" data-action="'+pass+'">Pass</button>':''}
   ${p?.type==='place'?'<button title="Change card" aria-label="Change card" id="changeDes">Change card</button>':''}
-  ${readyGate()?readyPanel():step}</div>
+  ${readyGate()?'<div class="readyGate">'+readyAction()+'</div>':step}</div>
   ${next?'<div class="options">'+next+'</div>':''}
   <div class="handarea" aria-label="Your hand"><div class="handHeading"><h2>Your hand <small>${v.hand.length}</small></h2><span>${tip}</span><span class="touchHint">${'Hold to read'}</span></div><div class="rail"><h2>Your hand</h2><p>${discarding()?'Pick a card to discard, then confirm.':p?.type==='place'?'Tap another card to switch.':handOpts?'Choose a highlighted card.':'Tap a card to read it.'}</p></div>
   <div class="stack hand">${v.hand.map((c,k)=>card(c,finalHand===k?'held':p?.type==='block'?(c.id===5?'selectable':'dim'):['play','place','finalSwap'].includes(p?.type)&&!canSelectHand(k)?'dim':(p?.type==='place'||p?.type==='target'&&p.trade)&&p.hand===k?'held':opts.some(o=>o.hand===k)?'selectable':handOpts?'dim':'',k)).join('')}</div></div>

@@ -22,22 +22,47 @@ const base=process.argv[2]||'http://127.0.0.1:4180/'
    assert.deepEqual(await p.locator('.tableSize input').evaluateAll(radios=>radios.map(r=>
     [Number(r.value),r.labels[0].innerText.trim()])),[[2,'1'],[3,'2'],[4,'3'],[5,'4'],[6,'5']])
    await p.locator('.aiDone').tap()
-   for(let i=1;i<=5;i++){
+   for(let i=1;i<=6;i++){
     const tour=p.locator('.desTour[data-step="'+i+'"]')
     await tour.waitFor({timeout:3000})
-    if(i===1)assert.equal(await tour.locator('#tourTitle').innerText(),'Build the optimal team')
+    if(i===1){
+     assert.equal(await tour.locator('#tourTitle').innerText(),'Build the optimal team')
+     assert.deepEqual(await tour.locator('.tourStars').allTextContents(),['1','3','0','2','2','1'])
+     assert.equal(await tour.locator('.tourStars svg:visible').count(),6)
+    }
     if(i===1||i===5)assert.equal(await tour.locator('.tourSlot .tourCard').count(),6)
     if(i===3){
-     assert.match(await tour.locator('#tourText').textContent(),/^Powers activate when the card is played\. At final scoring, Hiker gets/)
+     assert.equal(await tour.locator('#tourText').textContent(),'Powers activate when the card is played.')
      assert.deepEqual(await tour.locator('.tourStars').allTextContents(),['0','1'])
      assert.equal(await tour.locator('.tourStars svg:visible').count(),2)
      assert.equal(await tour.locator('.tourBoost').textContent(),'1 ★ → 3 ★')
     }
     if(i===4)assert.equal(await tour.locator('#tourText').textContent(),'Starting in round 3, some cards can attack. Some attacks can be blocked.')
-    if(i===5)assert.match(await tour.innerText(),/May the best Des win/)
+    if(i===6){
+     if(width!==320){
+      assert.equal(await tour.locator('.scoreMark').count(),1)
+      assert.equal(await tour.locator('.tourTotal').textContent(),'13 ★')
+     }
+     await tour.locator('.tourScored').waitFor({timeout:4000})
+     assert.equal(await tour.locator('.scoreMark').count(),2)
+     assert.equal(await tour.locator('.scoreMark.right').count(),1)
+     assert.equal(await tour.locator('.scoreMark.down').count(),1)
+     assert.equal(await tour.locator('.tourTotal').textContent(),'13 ★ → 16 ★')
+     assert.deepEqual(await tour.locator('.tourStars').allTextContents(),['1','6','1','4','2','2'])
+     assert.match(await tour.innerText(),/May the best Des win/)
+    }
     if(i===2){
-     assert.equal(await tour.locator('.tourFan .tourCard').count(),3)
-     assert.equal(await tour.locator('.tourSlot:empty').count(),6)
+     const hand=tour.locator('.tourFan .tourCard')
+     if(width!==320){
+      assert.equal(await hand.count(),3)
+      assert.equal(await tour.locator('.tourSlot:empty').count(),6)
+     }
+     const played=tour.locator('.tourSlot .tourCard')
+     await played.waitFor()
+     await played.evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished)))
+     assert.equal(await played.locator('b').textContent(),'DJ')
+     assert.equal(await hand.count(),2)
+     assert.equal(await tour.locator('.tourSlot:empty').count(),5)
     }
     const ok=await tour.evaluate(el=>{
      const b=el.querySelector('.tourNext').getBoundingClientRect()

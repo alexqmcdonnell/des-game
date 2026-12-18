@@ -45,7 +45,7 @@ async function run(browser,players,width,height,first,reduce,tie=false){
     for(const record of records)for(const el of record.addedNodes)
      if(el.matches?.('.scoreShow'))readyTrace.shows++
     if(!document.querySelector('.readyGate')||document.querySelector('.scoreShow'))return
-    const n=document.querySelectorAll('.readyList li.isReady').length
+    const n=document.querySelectorAll('.seatStatus.isReady,.readyGate .isReady').length
     if(readyTrace.counts.at(-1)!==n)readyTrace.counts.push(n)
     if(document.querySelector('.matchFinal,[data-points],.scoreStamp'))readyTrace.leak=true
    }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']})
@@ -54,19 +54,24 @@ async function run(browser,players,width,height,first,reduce,tie=false){
   const ready=page.locator('#readyCount')
   await ready.waitFor()
   if(first)await ready.tap()
-  const list=page.locator('.readyList li')
-  assert.equal(await list.count(),players)
-  assert.equal(await list.first().locator('b').innerText(),'You')
-  assert.equal(await list.locator('.playerIcon').count(),players)
+  const status=page.locator('.rivals .seat .profile .seatStatus')
+  assert.equal(await status.count(),players-1)
+  assert.equal(await page.locator('.readyList,.readyGate .playerIcon').count(),0)
+  assert.equal(await page.locator('.rivals .profile .playerIcon').count(),players-1)
   if(first){
-   assert(await list.first().evaluate(el=>el.classList.contains('isReady')))
-   await page.waitForSelector('.readyWait')
+   await page.waitForSelector('.readyWait.isReady')
    assert.equal(await ready.count(),0)
+   assert.deepEqual(await status.allTextContents(),Array(players-1).fill('Waiting'))
   }else{
-   await page.waitForFunction(n=>document.querySelectorAll('.readyList .isReady').length===n,players-1)
+   await page.waitForFunction(n=>document.querySelectorAll('.seatStatus.isReady').length===n,players-1)
    assert(await ready.isEnabled())
-   assert(!await list.first().evaluate(el=>el.classList.contains('isReady')))
+   assert.deepEqual(await status.allTextContents(),Array(players-1).fill('Ready'))
   }
+  assert(await status.evaluateAll(items=>items.every(el=>{
+   const label=el.getBoundingClientRect(),seat=el.closest('.seat')
+   const box=seat.getBoundingClientRect(),card=seat.querySelector('.position').getBoundingClientRect()
+   return label.left>=box.left&&label.right<=box.right&&label.bottom<=card.top+1&&card.height>12
+  })),'Ready states should fit above the cards within each seat')
   assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).backgroundColor),'rgb(11, 29, 54)')
   await capture(first?'waiting':'last')
   assert.equal(await page.locator('.matchFinal,.scoreShow,[data-points],.scoreStamp').count(),0)

@@ -213,7 +213,7 @@ button.countLink{box-shadow:0 0 0 3px var(--blue),0 0 17px #aee1ff65}
    Keep the same 3 × 2 grid and the same hit targets even on the smallest phone. */
 #board.lineup .matchFinal.results{background:var(--ui-paper);color:var(--ui-ink)}
 #board.lineup .matchFinal .lineupColumn{background:linear-gradient(155deg,#163659,var(--ui-ink) 80%);color:var(--ui-paper)}
-#board.lineup .matchFinal .lineupTitle{width:min(100%,max(335px,55dvh))}
+#board.lineup .matchFinal .lineupTitle{width:min(100%,max(335px,55svh))}
 #board.lineup .matchFinal .lineupTitle strong{color:var(--ui-accent)}
 #board.lineup .matchFinal .finalHighlight{
  background:var(--ui-tint);border-radius:var(--ui-radius);gap:12px;color:var(--ui-ink)

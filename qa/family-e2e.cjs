@@ -120,7 +120,7 @@ async function test(browser,scenario){
    assert.deepEqual(errors,[])
    if(phase==='finished')break
    if(phase==='countReady'){
-    assert.equal(await page.locator('.readyList li').count(),players)
+    assert.equal(await page.locator('.rivals .seatStatus').count(),players-1)
     assert.equal(await page.locator('.scoreShow,.results').count(),0)
     await hit('#readyCount')
     await page.waitForSelector(reduce?'.results,.lastRally':'.scoreShow[open]')
