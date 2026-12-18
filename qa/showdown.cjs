@@ -65,7 +65,7 @@ const capture=async(p,id)=>{
   await c.waitForSelector('.lastRally')
   assert(!await c.locator('.lastRally button').first().isVisible())
   assert.equal(await a.locator('.lastRally,.results').count(),0)
-  await a.tap('.countSkip')
+  await a.keyboard.press('Escape')
   await a.waitForSelector('.lastRally')
   await capture(a,'rally')
   await capture(c,'watch')
@@ -87,7 +87,7 @@ const capture=async(p,id)=>{
   await deal(db,table,6,5)
   for(const [w,h,reduce] of [[390,844,false],[320,568,true],[844,390,true]]){
    const p=await device(browser,0,w,h,reduce)
-   if(!reduce)await p.tap('.countSkip')
+   if(!reduce)await p.keyboard.press('Escape')
    const button=p.locator('#playOfGame')
    await button.waitFor()
    assert.match(await button.innerText(),/9★ swing/)

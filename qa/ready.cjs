@@ -83,7 +83,7 @@ async function run(browser,players,width,height,first,reduce,tie=false){
    await page.waitForSelector('.scoreShow .scoringPeek .ability')
    await page.locator('.countTile').last().tap()
    await page.waitForSelector('.scoreShow[data-stage=total]')
-   await page.tap('.countSkip')
+   await page.keyboard.press('Escape')
   }
   if(tie){
    await page.waitForSelector('.lastRally')

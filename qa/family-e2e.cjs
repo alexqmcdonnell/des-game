@@ -323,7 +323,7 @@ async function test(browser,scenario){
   await page.keyboard.press('ArrowLeft')
   await page.keyboard.press('ArrowRight')
   assert.equal(await loc('.countTotal strong').innerText(),first,'Replay changed a banked score')
-  await hit('.countSkip')
+  await page.keyboard.press('Escape')
   await hit('#again')
   assert.deepEqual(errors,[])
   await hit('.qsStart')

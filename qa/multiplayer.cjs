@@ -285,7 +285,7 @@ async function exercise(browser,n){
    await Promise.all(clients.map(c=>c.p.waitForSelector(process.env.MOTION?'.scoreShow[open]':'.results,.lastRally',{timeout:15000})))
   }
   const scores=await Promise.all(clients.map(async c=>{
-   if(await c.shown('.scoreShow .countSkip'))await c.hit('.scoreShow .countSkip')
+   if(await c.shown('.scoreShow[open]'))await c.p.keyboard.press('Escape')
    for(let i=0;i<n*3;i++){
     await c.p.waitForSelector('.results,.lastRally button:enabled',{timeout:45000})
     if(await c.shown('.results'))break

@@ -23,39 +23,23 @@ export function showCount(v,who,sound,onFinish){
   <div class="countHead countTools">
    <h2></h2>
    <div class="countTotal"><strong>0</strong> ★</div>
-   <button class="countSkip" aria-label="Skip to results">Results ›</button>
   </div>
   <div class="countMat" role="group" aria-label="Inspect a card score">
    ${teams[0].slots.map(()=>'<button class="countTile"><img alt=""><span></span><b></b></button>').join('')}
   </div>
-  <div class="countTrack" aria-hidden="true">${teams[0].slots.map(()=>'<i></i>').join('')}</div>
-  <div class="countRead" role="status" aria-atomic="true"><span class="accessibleLabel"></span><div></div><span class="accessibleLabel"></span></div>
+  <div class="countRead accessibleLabel" role="status" aria-atomic="true"><span class="accessibleLabel"></span><div></div><span class="accessibleLabel"></span></div>
   <div class="countTeams" role="group" aria-label="Replay a team">
    ${teams.map(()=>'<button><span></span><b>–</b></button>').join('')}
   </div>
-  <div id="countHelp" hidden>Tap a card for the math or a team to replay.</div>`
+  <div id="countHelp" hidden>Tap a card to revisit its score or a team to replay.</div>`
  const el=s=>dialog.querySelector(s),number=el('.countHead strong')
  const tiles=[...el('.countMat').children],seats=[...el('.countTeams').children]
- const marks=[...el('.countTrack').children]
  seats.forEach((seat,k)=>{
   seat.querySelector('span').textContent=teams[k].name
   seat.title=teams[k].title
  })
  let team=0,frame=0,loaded=-1,ended=false,timer
  const clearPreview=scoringPreview(dialog,'.countTile',el=>teams[team].slots[tiles.indexOf(el)])
- const toggle=document.getElementById('sound')
- if(toggle){
-  const mute=document.createElement('button')
-  mute.className='countMute'
-  const sync=()=>{
-   mute.innerHTML=toggle.innerHTML
-   mute.title=toggle.title
-   mute.setAttribute('aria-label',toggle.title)
-  }
-  mute.onclick=()=>{toggle.click();sync()}
-  sync()
-  el('.countSkip').before(mute)
- }
  function finish(celebrate=false){
   if(ended)return
   ended=true
@@ -76,7 +60,6 @@ export function showCount(v,who,sound,onFinish){
    show()
   },delay)
  }
- el('.countSkip').onclick=()=>finish()
  dialog.oncancel=e=>{e.preventDefault();finish()}
 
  function pulse(node,scale=1.15){
@@ -118,7 +101,6 @@ export function showCount(v,who,sound,onFinish){
   const doubled=step?.double&&(phase==='double'||phase==='bank')
   const added=step?.add&&phase!=='base'
   dialog.dataset.stage=phase
-  marks.forEach((mark,k)=>mark.className=done||k<slot||k===slot&&phase==='bank'?'earned':k===slot?'current':'')
   if(loaded!==team){
    clearPreview()
    loaded=team
