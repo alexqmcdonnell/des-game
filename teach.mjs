@@ -20,7 +20,7 @@ const scenes=[
   ()=>team([4,8,6,13,1,2])],
  ['Fill six spots','Start with 3 cards in your hand and an empty team. Each turn, draw 1 card, then play 1 Des.',
   ()=>`<div class="tourSetup"><div>${hand()}<span>Your hand</span></div><div>${team()}<span>Your team</span></div></div>`],
- ['Every Des has a power','Hiker gets +2★ for each neighbor with 0★ or 1★. Place him next to Defender and he goes from 1★ to 3★.',
+ ['Every Des has a power','Powers activate when the card is played. At final scoring, Hiker gets +2★ for each neighbor with 0★ or 1★. Next to Defender, he scores 3★.',
   ()=>'<div class="tourDuo">'+card(5,0,true)+card(15,1,true)+'<span class="tourBoost">1 ★ → 3 ★</span></div>'],
  ['Watch out for attacks','Starting in round 3, some cards can attack. Some attacks can be blocked.',
   ()=>'<div class="tourDuo">'+card(10,0)+card(5,1)+'<span class="tourBoost">Blocked!</span></div>'],

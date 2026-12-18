@@ -28,7 +28,7 @@ const base=process.argv[2]||'http://127.0.0.1:4180/'
     if(i===1)assert.equal(await tour.locator('#tourTitle').innerText(),'Build the optimal team')
     if(i===1||i===5)assert.equal(await tour.locator('.tourSlot .tourCard').count(),6)
     if(i===3){
-     assert.match(await tour.innerText(),/Hiker gets/)
+     assert.match(await tour.locator('#tourText').textContent(),/^Powers activate when the card is played\. At final scoring, Hiker gets/)
      assert.deepEqual(await tour.locator('.tourStars').allTextContents(),['0','1'])
      assert.equal(await tour.locator('.tourStars svg:visible').count(),2)
      assert.equal(await tour.locator('.tourBoost').textContent(),'1 ★ → 3 ★')

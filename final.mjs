@@ -213,7 +213,7 @@ function highlight({i,s,card,stars},who,slots){
 }
 
 export function lawnLoss(count){
- return count?'Lawn Care loses '+count+'★ and its tucked cards.':''
+ return count?'Lawn Care loses '+count+'★ if it moves.':''
 }
 
 // Reuse the instruction line as destinations change, including after Undo.

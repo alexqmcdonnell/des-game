@@ -211,8 +211,7 @@ function launch(M){
  function updateSwapHint(hint){
   const loss=mix.reduce((n,c,s)=>n+(losesGrowth(s)?c.growth:0),0)
   const selected=state.rules>=6&&swapFrom!=null&&mix[swapFrom]?.growth
-  const warning=loss?lawnLoss(loss):selected?'Moving Lawn Care costs '+selected+'★.':''
-  swapHint(root.querySelector('.personal .cue'),hint,warning)
+  swapHint(root.querySelector('.personal .cue'),hint,lawnLoss(loss||selected))
  }
  function mixIndex(){
   return state.question.options.findIndex(o=>o.row.every((id,s)=>id===(mix[s]?.id??null)))

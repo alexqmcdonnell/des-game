@@ -40,13 +40,14 @@ const names=['Alex','Jo','Ren','Dave','Mia','Zoe'],code='ABCDEF2345'
    const settle=()=>p.locator('.formation.yours').evaluate(el=>Promise.allSettled(
     el.getAnimations({subtree:true}).filter(a=>a.id.startsWith('team-')).map(a=>a.finished)))
    const cell=s=>'.yours [data-slot="'+s+'"] button'
+   const warning=stars=>'Lawn Care loses '+stars+'★ if it moves.'
    const check=async(label,stars)=>{
     await settle()
     const confirm=p.locator('.cue #lockMix,.cue .commitMove')
     const id=await confirm.getAttribute('aria-describedby')
     assert.ok(id,label+' missing warning at '+width)
     const helper=p.locator('#'+id)
-    assert.match(await helper.innerText(),new RegExp('Lawn Care loses '+stars+'★'))
+    assert.equal(await helper.innerText(),warning(stars))
     assert(await helper.evaluate(el=>{
      const a=el.getBoundingClientRect(),b=document.querySelector('.cue #lockMix,.cue .commitMove').getBoundingClientRect()
      return a.width>0&&a.height>0&&a.left>=0&&a.right<=innerWidth+1&&a.top>=0&&a.bottom<=innerHeight&&
@@ -68,7 +69,7 @@ const names=['Alex','Jo','Ren','Dave','Mia','Zoe'],code='ABCDEF2345'
      await hit('.cancelMove')
     }else{
      await hit(cell(slot))
-     assert.match(await p.locator('.cue .lawnWarning').innerText(),/Moving Lawn Care costs/)
+     assert.equal(await p.locator('.cue .lawnWarning').innerText(),warning(stars))
      await hit(cell(0))
      await check(phase,stars)
      await hit('#undoMix')
