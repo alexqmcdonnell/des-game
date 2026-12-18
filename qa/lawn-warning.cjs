@@ -36,10 +36,16 @@ const names=['Alex','Jo','Ren','Dave','Mia','Zoe'],code='ABCDEF2345'
     if(location.protocol!=='about:')localStorage.setItem('des.online.seat.'+code,'1'.repeat(64))
    },code)
    const hit=s=>p.locator(s)[touch?'tap':'click']()
+   // Measure and interact with the actual landing spots after a swap or Undo.
+   const settle=()=>p.locator('.formation.yours').evaluate(el=>Promise.allSettled(
+    el.getAnimations({subtree:true}).filter(a=>a.id.startsWith('team-')).map(a=>a.finished)))
    const cell=s=>'.yours [data-slot="'+s+'"] button'
    const check=async(label,stars)=>{
+    await settle()
     const confirm=p.locator('.cue #lockMix,.cue .commitMove')
-    const helper=p.locator('#'+await confirm.getAttribute('aria-describedby'))
+    const id=await confirm.getAttribute('aria-describedby')
+    assert.ok(id,label+' missing warning at '+width)
+    const helper=p.locator('#'+id)
     assert.match(await helper.innerText(),new RegExp('Lawn Care loses '+stars+'★'))
     assert(await helper.evaluate(el=>{
      const a=el.getBoundingClientRect(),b=document.querySelector('.cue #lockMix,.cue .commitMove').getBoundingClientRect()
@@ -66,6 +72,7 @@ const names=['Alex','Jo','Ren','Dave','Mia','Zoe'],code='ABCDEF2345'
      await hit(cell(0))
      await check(phase,stars)
      await hit('#undoMix')
+     await settle()
      assert.equal(await p.locator('.cue .lawnWarning').count(),0)
      if(phase==='finalSwap'){
       // A player can disturb the lawn without picking up Lawn Care itself.
@@ -82,6 +89,8 @@ const names=['Alex','Jo','Ren','Dave','Mia','Zoe'],code='ABCDEF2345'
        await send('touchEnd',[])
        await check('drag',stars)
        await hit('#undoMix')
+       await settle()
+       assert.equal(await p.locator('.cue .lawnWarning').count(),0)
        await finger.detach()
       }
       await hit('.hand [data-hand="'+question.options.find(o=>o.hand!=null).hand+'"]')
