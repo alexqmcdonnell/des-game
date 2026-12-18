@@ -11,7 +11,7 @@ const data=[
  ['Costco',1,'Buy in Bulk','Draw 2 cards.'],
  ['Disney',2,'FastPass','Play another Des, then draw 1 card.'],
  ['Ref',1,'Official Ruling','Double ★ for adjacent Pickle, Skipper, and Jockey. (Apply multiplication last.)'],
- ['Defender',0,'Maximum Security','When attacked, play into an empty slot to block. Adjacent teammates are safe from attacks.'],
+ ['Defender',0,'Maximum Security','Play anytime, or when attacked play into an empty slot to block. Adjacent teammates are safe from attacks.'],
  ['Jockey',0,'Photo Finish','+1★ per neighbour.'],
  ['Contractor',1,'Home Inspection','Attack: See a rival’s full hand. Take any 1 card.'],
  ['Pickle',3,'Rally','Attack: Challenge a rival to rock paper scissors. Winner takes 1 card from loser’s team and adds to their hand.'],

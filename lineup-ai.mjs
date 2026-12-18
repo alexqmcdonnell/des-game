@@ -59,7 +59,6 @@ function nextGain(row,hand,closing=false){
  const base=score(row),next=row.slice()
  let best=0
  for(const id of new Set(hand)){
-  if(id===5&&!closing)continue
   for(const {slot} of places(row,id,closing)){
    if(id===13&&stackSize(row[slot])===cards[13].count)continue
    next[slot]=pile(row,slot,id)
@@ -322,7 +321,7 @@ export function bot(g,q,style='balanced',policy=2){
    // Disney may pass if the extra play would cost us the lead.
    const margin=val-lead
    if(margin>=0)return val+(margin>0?100:35)
-   if(id===3&&rest.some(c=>c!==5))return val+nextGain(row,rest)
+   if(id===3&&rest.length)return val+nextGain(row,rest)
    return val-30
   }
   if(id===11&&rest.length&&rivals.some(j=>g.rows[j].some(x=>x!=null))){
@@ -339,10 +338,10 @@ export function bot(g,q,style='balanced',policy=2){
    rest.splice(trade.index,1)
    val+=pressure*trade.value*(remaining?.55:.88)
   }
-  if(id===3&&rest.some(c=>c!==5)){
+  if(id===3&&rest.length){
    // Each completed extra play earns a draw, even within a chain.
    val+=nextGain(row,rest)+.3
-   if(rest.includes(3)&&rest.filter(c=>c!==5).length>1)val+=1
+   if(rest.includes(3)&&rest.length>1)val+=1
   }else if(ahead)val+=ahead*nextGain(row,rest)
   if(id===12){
    // One correct count is enough to reopen a board.
@@ -425,11 +424,11 @@ export function speech(g,q,index){
  if(q.type==='rps')return 'I’m locking in my throw. First to two!'
  if(q.type==='guess')return 'I count '+o.n+(o.n===1?' card':' cards')+' in '+possessive(q.target)+' hand.'
  if(q.type==='play'){
-  if(o.pass)return q.extra?'I’ll skip the extra play.':r.includes(null)?'I have no regular play. I’ll pass.':'I’ll pass and keep my lineup.'
+  if(o.pass)return q.extra?'I’ll skip the extra play.':r.includes(null)?'I’ll keep my Defender to block. I’ll pass.':'I’ll pass and keep my lineup.'
   if(g.peaceful&&g.round===1&&(cards[id].attack||id===12))
    return id===1?'I can remix now. Trading starts next round.':'I’ll play '+role(id)+' for the stars. No attacks yet.'
   if(g.closing)return 'I’ll fill a gap with '+role(id)+' for the stars.'
-  if(id===3&&!g.hands[q.i].some((c,k)=>k!==o.hand&&c!==5))return 'No extra play this time. Disney still scores.'
+  if(id===3&&g.hands[q.i].length<2)return 'No extra play this time. Disney still scores.'
   const noTarget=g.rows.every((row,i)=>i===q.i||row.every(c=>c==null))
   if(id===1&&(g.hands[q.i].length===1||noTarget))return 'I’ll use DJ to rearrange my team.'
   if(id===11&&(g.hands[q.i].length===1||noTarget))return 'I’m playing Bartender for the stars.'

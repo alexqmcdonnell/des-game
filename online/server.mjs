@@ -136,6 +136,7 @@ async function serve(db,body){
     room.moves=[]
     // Pin the rule at deal time so old move indices retain their meaning.
     room.peaceful=true
+    room.rules=2
     engine=table(room)
    }else if(action==='move'){
     if(room.status!=='playing')fail(409,'There is no active turn.')

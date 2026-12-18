@@ -37,7 +37,7 @@ test('only a committed human play saves, and a new welcome deal leaves it alone'
  const saved=JSON.parse(storage.raw)
  assert.deepEqual(saved.moves,[0,-1,0,0])
  assert.equal(saved.peaceful,true)
- assert.deepEqual(Object.keys(saved).sort(),['check','first','moves','peaceful','players','policy','seed','six','time','v'])
+ assert.deepEqual(Object.keys(saved).sort(),['check','first','moves','peaceful','players','policy','rules','seed','six','time','v'])
  newGame(M,{players:6})
  assert.equal(resumeGame(M,{players:6}),null)
  assert.equal(resumeGame(M,{six:true}),null)
@@ -80,7 +80,7 @@ test('reload in private choices, Rally, trade cancellation, hand limits and fina
   if(q.type==='block'&&q.options[choice].block==='pass')passes.push(choice)
   return choice
  }}
- for(const [players,seed,six] of [[2,0,false],[4,0,false],[6,0,false],[2,5,true],[4,3,true],[4,7,true],[6,3,true]]){
+ for(const [players,seed,six] of [[2,0,false],[2,1,false],[4,0,false],[6,0,false],[2,5,true],[4,3,true],[4,7,true],[6,3,true]]){
   const first=seed%players
   let s=newGame(observed,{players,first,seed,six}),cancelled=false,turns=0
   const actions=[]
@@ -227,7 +227,7 @@ test('bots and dialogue get only their own hand and public evidence, including o
  let table,decisions=0,lines=0
  function check(view,q){
   assert.deepEqual(Object.keys(view).sort(),
-   ['closing','first','handLimit','hands','log','peaceful','rand','round','rows','seats','trash','turn'])
+   ['closing','first','handLimit','hands','log','peaceful','rand','round','rows','rules','seats','trash','turn'])
   assert.equal(view.peaceful,table.peaceful)
   assert.deepEqual(view.hands,table.hands.map((hand,i)=>i===q.i?hand:null))
   assert.notEqual(view.hands[q.i],table.hands[q.i])
@@ -322,7 +322,7 @@ test('old and updated Rally checkpoints keep their own choices through reload an
  const cases=[
   // A private Defender pass (index 6) already happened before this play.
   {seed:211,players:4,moves:[0,0,0,0,0,6,0,1,0,0,0,1,1],type:'play',
-   old:[570533480,[2],'place',[10,17,17,17]],live:[1998393217,[1],'place',[10,14,14,13]]},
+   old:[570533480,[2],'place',[10,17,15,17]],live:[1998393217,[1],'place',[10,14,14,13]]},
   // The old rival choice asks us to block. The new rival privately passes
   // (index 5), so the next visible decision must be the first throw.
   {seed:797,players:3,moves:[0,0,2,2,0,2,0,2,0,0,2,0,0,0,1,3],type:'rival',

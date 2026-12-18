@@ -628,7 +628,7 @@ function launch(M){
  function canSelectHand(k){
   const p=state.question
   if(p?.type==='finalSwap')return !finalPair&&p.options.some(o=>o.hand===k)
-  return state.closing||state.hand[k]?.id!==5
+  return state.closing||state.rules>=2||state.hand[k]?.id!==5
  }
  function selectDes(k,dragging=false){
   if(sent||cancelReveal||showingIntro||!canSelectHand(k))return
@@ -672,7 +672,7 @@ function launch(M){
  function placementHint(c,v){
   if(openingHint(c,v))return openingHint(c,v)
   if(c.id===0&&!v.center.length)return 'The discard pile is empty. Doctor will just join your team.'
-  if(c.id===3&&!v.hand.some((h,k)=>k!==v.question.hand&&h.id!==5))
+  if(c.id===3&&!v.hand.some((h,k)=>k!==v.question.hand&&(v.rules>=2||h.id!==5)))
    return 'No other Des to play. You won’t draw for FastPass.'
   if(c.id===11&&v.hand.length===1)return 'No card left to give. Bartender will just join your team.'
   const targets=v.players.slice(1).some(r=>r.slots.some(Boolean))
@@ -707,7 +707,7 @@ function launch(M){
    const stackable=p.options.some(o=>o.id===13)&&state.players[0].slots.some(c=>c?.height)
    return stackable?'Replace, stack a Chef or pass.':p.hint
   }
-  if(p?.type==='play')return p.hint||''
+  if(p?.type==='play')return p.hint||(state.peaceful&&state.round===1?'Round 1 is for building. Attacks and Audit don’t trigger until round 2.':'')
   if(p?.type==='target'){
    if(p.c===12)return 'Correct guess! Take any teammate from '+whose(p.j)+' team. Defender can’t stop Audit.'
    const hint=p.trade?'Swap '+M.getCard(p.gift).name+' with a highlighted rival teammate.':p.hint
@@ -870,7 +870,7 @@ function launch(M){
    <button id="jump" title="Skip ahead to your next decision, including reactions">To my move</button>
   </div>`:''
   const tip=p?.type==='finalSwap'?(handOpts?'Tap or drag to replace':''):
-   p?.type==='play'&&!v.closing&&v.hand.every(c=>c.id===5)?'Defend only':
+   p?.type==='play'&&!v.closing&&v.rules<2&&v.hand.every(c=>c.id===5)?'Defend only':
    six&&p?.type==='trim'?'Tap a card to discard':p?.type==='play'?'<span class="dragLead">Drag or </span>tap to play':p?.type==='place'?'Tap to switch cards':''
   const showRule=p?.type==='place'&&!state.closing&&p.c!==13&&!my.slots.every(Boolean)
   const hint=action?esc(action.hint):showRule?placementHint(v.played,v):p?txt(cornerHint()):''
@@ -882,7 +882,7 @@ function launch(M){
   root.classList.toggle('pickingTeam',!!target)
   root.classList.toggle('fullHand',v.hand.length>5)
   roundInfo.innerHTML=won?'Results':finale?'Final swap · '+(v.finalIndex+1)+'/'+players:
-   '<b>Round '+v.round+'</b>'+(v.peaceful&&v.round===1?'<span>No attacks</span>':'')
+   '<b>Round '+v.round+'</b>'+(v.peaceful&&v.round===1?'<span class="noAttacks">No attacks until round 2</span>':'')
   if(online)$('#reset').title='Your seat · '+myName
   const event=v.log.find(e=>e.audit||e.quote||(!e.msg.startsWith('drew ')&&!e.msg.startsWith('gave up ')))
   const update=event?logLine(event):''
@@ -997,7 +997,16 @@ function launch(M){
    duel.sync(q,v,!online&&speed==='Step'?root.querySelector('.botMoves'):null)
    focusChoice(v,focusId)
    // Make a reserve card identifiable without covering the illustration.
-   if(p?.type==='finalSwap'||(!v.closing&&['play','place'].includes(p?.type))){
+   // Round 1: mark every attack (and Audit) in hand so nobody expects it to fire.
+   if(v.peaceful&&v.round===1&&['play','place'].includes(p?.type)){
+    root.querySelectorAll('.hand .playing').forEach((el,k)=>{
+     const c=v.hand[k]
+     if(!c||!(c.attack||c.id===12)||c.id===1)return
+     el.insertAdjacentHTML('beforeend','<span class="roundOne" aria-hidden="true">'+(c.id===1?'No swap':c.id===12?'No Audit':'No attack')+' in round 1</span>')
+     el.setAttribute('aria-label','No attack in round 1. '+el.getAttribute('aria-label'))
+    })
+   }
+   if(v.rules<2&&(p?.type==='finalSwap'||(!v.closing&&['play','place'].includes(p?.type)))){
     root.querySelectorAll('.hand .playing').forEach((el,k)=>{
      if(v.hand[k]?.id===5){
       el.insertAdjacentHTML('beforeend','<span class="reserve" aria-hidden="true">'+(finale?'Locked':'Hold')+'</span>')

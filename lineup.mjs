@@ -20,7 +20,7 @@ export const meta={
  'Contractor privately sees one rival’s hand and takes a card. Diner asks a rival with cards in hand for a specific Des by name. They give you one copy if they have it. Otherwise they choose another card to give you. Spreadsheet guesses every rival’s hand size. Reveal the counts together. For each correct guess, steal one Des from that rival’s team into your hand. Skip empty teams. Audit has no sword. It bypasses both a block and protection on the team.',
  'Skipper discards a rival teammate. For Bartender, choose a rival teammate first, then choose his replacement from your hand. The rival may block after seeing the gift. If unblocked, discard the target and put the gift in his spot. Gifts score normally but never activate a play power. A gifted Disney grants no extra play. Pickle challenges a rival to Rock, Paper, Scissors. Ties replay. The first to two wins chooses one Des from the loser’s team to steal into hand.',
  'When threatened by a sword Attack, play Defender from hand into an empty spot to block immediately. A full team cannot block. Block Contractor before inspection, Diner after the request, Pickle before the Rally, Skipper after targeting, and DJ or Bartender after seeing the offer. A blocked offer stays in hand. A Rally has no second block. Only a new Defender from hand can block an Attack.',
- 'Defender stays for 0 stars and protects adjacent teammates against Attacks, including the Rally prize. Defenders themselves remain legal targets. Protection moves with Defender and ends when he leaves. A gifted or recovered Defender protects neighbours too. If you hold only Defenders, pass. Defender cannot be your final replacement. During scoring-only gap filling, any card may fill a spot. Skip a power with no legal target.',
+ 'Defender stays for 0 stars and protects adjacent teammates against Attacks, including the Rally prize. Defenders themselves remain legal targets. Protection moves with Defender and ends when he leaves. A gifted or recovered Defender protects neighbours too. Play Defender like any Des, or keep him in hand to block. If you hold only Defenders, you may pass instead. During scoring-only gap filling, any card may fill a spot. Skip a power with no legal target.',
  'Empty deck? Shuffle the discard pile into a new deck once. Do this when you need to draw, even mid-power, or at the end of a turn if anyone still has gaps. If the deck runs out again or there are no discards, finish the turn with any draws available. If the deck is still empty, go clockwise filling gaps. Skip full teams. Play just one card into an empty spot. Scoring still applies, but skip stacking, play powers and regular draws. Only if a player needs a card to play, draw one, shuffling the discards into a new deck if needed. If both piles are empty, take a random card from the largest hand.'
  ],guide:cards
 }
@@ -40,7 +40,7 @@ export function create(rand=Math.random,first=0,playerCount=4){
  for(let round=0;round<3;round++){
   for(const offset of seats)hands[(first+offset)%playerCount].push(deck.pop())
  }
- return {peaceful:true,rand,first,seats,deck,hands,trash:[],tray:[],
+ return {peaceful:true,rules:2,rand,first,seats,deck,hands,trash:[],tray:[],
   rows:seats.map(()=>Object.assign(Array(6).fill(null),{spots:[0,1,2,100,101,102]})),log:[],winners:[],round:1,turn:first,played:null,closing:false}
 }
 const sign=x=>(x>0?'+':'')+x+' ★'
@@ -67,7 +67,7 @@ function arrangements(row){
  return options
 }
 export function view(g,me){
- return {peaceful:!!g.peaceful,round:g.round,closing:g.closing,played:card(g.played),
+ return {peaceful:!!g.peaceful,rules:g.rules|0,round:g.round,closing:g.closing,played:card(g.played),
   players:g.seats.map(i=>{
    const row=g.rows[i],extra=bonuses(row),points=extra.reduce((a,b)=>a+b,0)
    return {score:total(g,i)+' ★',detail:points?'+'+points+' position':'',
@@ -259,8 +259,11 @@ export function* play(g,labels=names){
  function* playOne(i,extra=false,skippedDraw=false){
   const h=hands[i]
   if(!h.length)return
-  const row=rows[i],options=h.flatMap((id,hand)=>id===5&&!g.closing?[]:[{...choice(id),hand,label:'Place '+name(id)}])
-  const guardsOnly=!options.length
+  // Defender plays like any Des. A hand of only Defenders may still pass
+  // and keep them for blocking.
+  const open=g.rules>=2
+  const row=rows[i],options=h.flatMap((id,hand)=>id===5&&!g.closing&&!open?[]:[{...choice(id),hand,label:'Place '+name(id)}])
+  const guardsOnly=!g.closing&&h.every(id=>id===5)
   const canPass=!extra&&!g.closing&&(guardsOnly||!row.includes(null))
   if(extra)options.push({pass:true,label:'Skip extra play'})
   if(canPass)options.push({pass:true,label:'Pass'})
@@ -268,10 +271,11 @@ export function* play(g,labels=names){
   // A -1 response cancels the preview without changing the hand.
   do{
    g.played=null
-   const title=g.closing?'Fill one empty spot':extra?'FastPass · Extra play':guardsOnly?'Only Defenders':canPass?'Team full':'Add a Des to your team'
+   const title=g.closing?'Fill one empty spot':extra?'FastPass · Extra play':!row.includes(null)&&canPass?'Team full':guardsOnly?'Only Defenders':'Add a Des to your team'
    const prompt=g.closing?'Only scoring applies. Skip play powers and stacking.':
-    guardsOnly?'Defender can only block an attack. '+(extra?'Skip this extra play.':'Pass this turn.'):
     extra?'Play a Des and use his power, then draw 1. Or skip both.':
+    guardsOnly&&!open?'Defender can only block an attack. Pass this turn.':
+    guardsOnly&&row.includes(null)?'Play Defender now, or pass and keep him to block an attack.':
     skippedDraw?'You already had 2+ cards, so you skipped the draw. Replace a teammate or pass.':
     canPass?'You drew 1 card. Replace a teammate or pass.':''
    const pick=yield* ask(i,'play',title,prompt,options,{extra,skippedDraw})
@@ -385,9 +389,9 @@ export function* play(g,labels=names){
   // Score only. No play power can reopen a gap after everyone has filled.
   // A Chef from hand may join a Chef stack instead. That is the final play.
   const stackable=old=>baseId(old)===13&&stackSize(old)<cards[13].count
-  hands[i].forEach((id,hand)=>id!==5&&team.forEach((old,slot)=>{
+  hands[i].forEach((id,hand)=>(id!==5||g.rules>=2)&&team.forEach((old,slot)=>{
    const row=clone(team)
-   if(id===13&&stackable(old)){
+   if(id===13&&g.rules>=2&&stackable(old)){
     row[slot]=pile(team,slot,13)
     options.push({hand,id,slot,prior:old,stack:true,row,label:'Add Chef Des to the stack'})
     return

@@ -145,14 +145,14 @@ photo('dream/6.webp',83,176,9,11)
 polygon(140,175,[(0,11),(8,11),(2,2),(9,2),(-5,-12),(-1,-2),(-8,-2)],red)
 for x in (61,114): arrow(x,168)
 block('<b>Draw 1.</b> Skip if your team is full and you hold 2+ cards.',
-      '<b>Play 1 Des.</b> Fill a gap or stack a Chef. Full? You can replace a Des or pass. Discard anyone replaced. Only Defenders? Pass.',
+      '<b>Play 1 Des.</b> Fill a gap or stack a Chef. Full? You can replace a Des or pass. Discard anyone replaced. Only Defenders? Play one or pass.',
       '<b>Use his power.</b> Play powers only fire from hand to your team. DJ’s swap and Disney’s extra play are optional.',top=142)
 
 panel(3,'Key rules',red)
 sword(12,179,15)
 label(33,182,'Attack',11,ink,'Title',125,False)
 label(131,183,'Round 2+',8.5,red,'Strong',60)
-block('Hold <b>Defender</b> until attacked. Play him in any gap to block. He guards neighbours except other Defenders.',
+block('Play <b>Defender</b> anytime, or hold him until attacked and play him in any gap to block. He guards neighbours except other Defenders.',
       '<b>Rally.</b> Block before the first throw. First to two wins. Replay ties.',
       '<b>Audit</b> ignores Defender. Guess all counts before anyone reveals.',
       '<b>Doctor.</b> Take a discard into hand or a gap. No play power.',
@@ -173,7 +173,7 @@ for col in range(3):
     for row in range(2):
         box(126+10*col,82+12*row,8,10,blue)
 block('Swap two teammates, replace one from hand, stack a Chef or keep your team.',
-      'No draws, stacking or play powers. Defender stays in hand.',top=60,bottom=9)
+      'No draws or play powers. Stacking a Chef counts as your play.',top=60,bottom=9)
 
 panel(5,'Scoring')
 block('Score each spot. <b>Add bonuses first, then double at most once.</b> Neighbours share an edge.',bottom=149)

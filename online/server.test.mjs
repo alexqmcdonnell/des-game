@@ -182,7 +182,7 @@ test('reject stale, invalid and unauthorized choices and commit paired moves ato
 test('a new room and an old room interpret the same opening move under their own rules',async t=>{
  const {db,act,start}=setup(t)
  const {rev}=await start(4,0)
- const played=await act(0,'move',{rev,index:[0,0],peaceful:false})
+ const played=await act(0,'move',{rev,index:[1,0],peaceful:false})
  assert.equal(played.snapshot.v.players[0].slots[0].id,7)
  assert.equal(played.snapshot.v.peaceful,true)
  assert.equal(played.snapshot.v.question,null)

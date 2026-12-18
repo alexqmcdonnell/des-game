@@ -37,13 +37,13 @@ The generator checks all **720** scoring orders for this layout. Every order giv
 
 **Draw one at the start of a regular turn unless your team is full and you hold at least two cards.** With zero or one card, always draw one on a regular turn. Powers still work normally.
 
-**Defender is a reaction only.** You need an empty spot to block. You cannot play him as your regular Des or with FastPass. If your hand holds only Defenders, pass even with gaps. Bartender can still give him as a gift, and DJ can put him on a rival team and Doctor can place him from discard into a gap.
+**Defender plays like any Des.** Play him as your regular Des, with FastPass or as a final replacement, or keep him to block. You need an empty spot to block. If your hand holds only Defenders, you may pass even with gaps. Bartender can still give him as a gift, and DJ can put him on a rival team and Doctor can place him from discard into a gap.
 
 **Play powers trigger when you play a Des on your own team during a regular turn, including FastPass.** A card taken into hand waits for a later play or reaction. A gift scores normally. A gifted Defender protects his new neighbors. Moving Costco with DJ gives no extra draw. Doctor can recover a discarded Costco straight to an empty spot for no draw, or into hand for a later play that draws two. If there are no discards, Doctor gives nothing. Each correct Audit guess lets you take one teammate into hand from that rival if their team has a card, even a protected one. No guesses score stars.
 
 **Refill once during regular play.** When a draw needs another card and the deck is empty, shuffle the discards into a new draw pile, even between Costco’s two draws. Finish the turn with whatever cards are available. If all teams are full at turn end, go straight to Final swap. Otherwise, use the refill at turn end if the deck is empty and the refill is still available. If the deck remains empty, fill remaining gaps with any card, even Defender, without stacking or play powers.
 
-**Final swap.** When a turn ends with every team full, start to the left of the player whose turn just ended. Go clockwise once. Each player can swap two of their teammates, replace one with a card other than Defender from hand, add one Chef from hand to a Chef stack, or keep their layout. Swap stacks intact. A replacement discards the entire outgoing spot. Stacking a Chef counts as the final play. No draws or play powers. Apply scoring effects after everyone decides.
+**Final swap.** When a turn ends with every team full, start to the left of the player whose turn just ended. Go clockwise once. Each player can swap two of their teammates, replace one with a card from hand, add one Chef from hand to a Chef stack, or keep their layout. Swap stacks intact. A replacement discards the entire outgoing spot. Stacking a Chef counts as the final play. No draws or play powers. Apply scoring effects after everyone decides.
 
 ## How to use the 3 × 2 layout
 
@@ -96,7 +96,7 @@ These ceilings measure scoring potential only. Getting these exact cards while r
 | Cos | Costco | 3 | 1 | Buy in Bulk | Draw 2 cards. |
 | Dis | Disney | 5 | 2 | FastPass | Play another Des, then draw 1 card. |
 | Ref | Ref | 4 | 1 | Official Ruling | Double ★ for adjacent Pickle, Skipper, and Jockey.<br><small>(Apply multiplication last.)</small> |
-| Def | Defender | 7 | 0 | Maximum Security | When attacked, play into an empty slot to block. Adjacent teammates are safe from attacks. |
+| Def | Defender | 7 | 0 | Maximum Security | Play anytime, or when attacked play into an empty slot to block. Adjacent teammates are safe from attacks. |
 | Joc | Jockey | 5 | 0 | Photo Finish | +1★ per neighbour. |
 | Con | Contractor | 5 | 1 | Home Inspection | Attack: See a rival’s full hand. Take any 1 card. |
 | Pic | Pickle | 6 | 3 | Rally | Attack: Challenge a rival to rock paper scissors. Winner takes 1 card from loser’s team and adds to their hand. |

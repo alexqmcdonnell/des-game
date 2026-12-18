@@ -56,7 +56,7 @@ function perspective(names,me){
 
 // A fresh engine starts with a peaceful opener. A saved decision stream
 // without the rule flag predates it, even if nobody has made a move yet.
-export function table({seed,first=0,names,moves,peaceful=moves===undefined}){
+export function table({seed,first=0,names,moves,peaceful=moves===undefined,rules=moves===undefined?2:0}){
  if(moves===undefined)moves=[]
  if(!Number.isInteger(seed)||seed<0||seed>0xffffffff||!Array.isArray(moves))throw new RangeError('Invalid deal')
  if(!Array.isArray(names)||names.length<2||names.length>6||
@@ -64,6 +64,7 @@ export function table({seed,first=0,names,moves,peaceful=moves===undefined}){
     new Set(names.map(n=>n.toLowerCase())).size!==names.length)throw new RangeError('Invalid players')
  const g=create(random(seed),first,names.length)
  g.peaceful=peaceful===true
+ g.rules=rules===2?2:0
  const stream=play(g,g.seats.map(token))
  const history=historyRecorder()
  let q=stream.next().value,closingCount=null

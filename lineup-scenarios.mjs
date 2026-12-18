@@ -15,8 +15,9 @@ const pad=a=>Object.assign(blank(),a)
 
 // Set up a reachable decision, with the first element of draws on top.
 // Build from a whole pack so tests catch duplicates and lost cards as well.
-function setup(hand,{team=[],rival=[],other=[doctor,dj,contractor],trash=[],draws=[hiker,chef],first=0,exhaust=false}={}){
+function setup(hand,{team=[],rival=[],other=[doctor,dj,contractor],trash=[],draws=[hiker,chef],first=0,exhaust=false,rules=2}={}){
  const g=create(()=>.45,first)
+ g.rules=rules
  // Midgame fixtures start with teams already on the table.
  g.peaceful=false
  g.hands=[hand,other,[chef,captain,ref],[doctor,costco,jockey]].map(h=>h.slice())
@@ -327,7 +328,7 @@ test('only a full team with at least two cards skips its regular draw',()=>{
   const shouldDraw=!full||held<2
   const expected=shouldDraw?[...hand,defender]:hand
   assert.deepEqual(s.g.hands[0],expected)
-  assert.deepEqual(s.q.options.filter(o=>!o.pass).map(o=>o.id),expected.filter(id=>id!==defender))
+  assert.deepEqual(s.q.options.filter(o=>!o.pass).map(o=>o.id),expected)
   assert.equal(s.q.options.some(o=>o.pass),full||held===0)
   if(!held)continue
   assert.equal(s.g.deck.at(-1),shouldDraw?diner:defender)
@@ -1166,8 +1167,8 @@ test('a Rally winner takes Costco into hand without triggering his draw power',(
  assert.deepEqual(s.g.trash,[])
 })
 
-test('an unfinished team holding only Defenders passes without spending one',()=>{
- const s=setup([defender,defender],{draws:[defender,jockey]})
+test('legacy rules: an unfinished team holding only Defenders passes without spending one',()=>{
+ const s=setup([defender,defender],{draws:[defender,jockey],rules:0})
  assert.equal(s.q.options.length,1)
  s.pick('play',o=>o.pass)
  s.next()
@@ -1176,8 +1177,8 @@ test('an unfinished team holding only Defenders passes without spending one',()=
  assert.equal(s.g.hands[1].at(-1),jockey)
 })
 
-test('FastPass cannot spend Defender, and skipping grants no bonus draw',()=>{
- const s=setup([defender,disney],{draws:[defender,jockey]})
+test('legacy rules: FastPass cannot spend Defender, and skipping grants no bonus draw',()=>{
+ const s=setup([defender,disney],{draws:[defender,jockey],rules:0})
  assert.deepEqual(s.q.options.map(o=>o.hand),[1])
  s.place(0,1)
  assert(s.q.extra)
@@ -1464,7 +1465,7 @@ test('a final swap moves a complete stack under Captain, changes the winner and 
  let q=it.next(0).value
  assert.equal(q.type,'finalSwap')
  assert.equal(q.i,1)
- assert.equal(q.options.length,16,'Defender in hand offers no final replacements')
+ assert.equal(q.options.length,22,'Defender in hand can replace any of six teammates')
  assert.deepEqual(g.rows.map(score),[16,15])
  const before=structuredClone({hands:g.hands,deck:g.deck,trash:g.trash,round:g.round})
  const start=g.log.length
@@ -1575,11 +1576,6 @@ test('each eligible hand index can replace any teammate once, discarding the who
   assert.equal(s.q.i,1)
   const before=g.rows[1].slice(),deck=g.deck.slice()
   const choices=s.q.options.slice(16)
-  if(id===defender){
-   assert.equal(choices.length,6)
-   assert(choices.every(o=>o.hand===1&&o.id===middle))
-   continue
-  }
   assert.equal(choices.length,18)
   for(const [hand,card] of g.hands[1].entries()){
    for(let slot=0;slot<6;slot++){
@@ -1999,4 +1995,27 @@ test('a final Chef from hand can join a Chef stack as the final play',()=>{
  assert.equal(q.i,0)
  assert(it.next(q.options.findIndex(o=>o.pass)).done)
  intact(g)
+})
+
+test('Defender can be played like any Des, and a hand of only Defenders may still pass',()=>{
+ const s=setup([defender,defender],{draws:[defender,jockey]})
+ assert.equal(s.q.title,'Only Defenders')
+ assert.deepEqual(s.q.options.map(o=>o.pass?'pass':o.id),[defender,defender,defender,'pass'])
+ s.place(2,0)
+ assert.equal(s.g.rows[0][2],defender)
+ assert.deepEqual(s.g.hands[0],[defender,defender])
+ assert(s.g.log.some(e=>e.i===0&&e.placed===defender&&e.msg.startsWith('played ')))
+ intact(s.g)
+})
+
+test('FastPass can spend Defender as the extra play and still draws',()=>{
+ const s=setup([defender,disney],{draws:[defender,jockey,hiker]})
+ assert.deepEqual(s.q.options.map(o=>o.hand),[0,1,2])
+ s.place(0,1)
+ assert(s.q.extra)
+ assert.deepEqual(s.q.options.map(o=>o.pass?'pass':o.id),[defender,defender,'pass'])
+ s.place(1,0)
+ assert.equal(s.g.rows[0][1],defender)
+ assert.equal(s.g.hands[0].length,2,'one Defender left plus the FastPass draw')
+ intact(s.g)
 })

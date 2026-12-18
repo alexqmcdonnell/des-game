@@ -10,7 +10,7 @@ DJ, diagnose, and defend your way to total Des optimization.
 
 ## Read aloud
 
-> We’re each building two rows of three Deses. On your first turn, skip attacks and Audit, even on extra plays. DJ can still rearrange your team. Draw one at the start of your turn unless your team is full and you hold at least two cards. Then fill an empty spot or add to a Chef stack and use your Des’s power. Hold Defender for attacks. He needs an empty spot to block. If you have only Defenders, pass. Once your team is full, replace someone, stack or pass. Neighbors share an edge. When a turn ends with every team full, each of us can swap two teammates, replace one from hand, stack a Chef or keep our team. Then score each spot in any order. Add its bonuses before doubling. Add those six spot scores. Highest score wins!
+> We’re each building two rows of three Deses. On your first turn, skip attacks and Audit, even on extra plays. DJ can still rearrange your team. Draw one at the start of your turn unless your team is full and you hold at least two cards. Then fill an empty spot or add to a Chef stack and use your Des’s power. Play Defender like any Des, or keep him to block. He needs an empty spot to block. If you have only Defenders, you may pass. Once your team is full, replace someone, stack or pass. Neighbors share an edge. When a turn ends with every team full, each of us can swap two teammates, replace one from hand, stack a Chef or keep our team. Then score each spot in any order. Add its bonuses before doubling. Add those six spot scores. Highest score wins!
 
 ## Set up the table
 
@@ -42,7 +42,7 @@ Play clockwise. Each player takes one turn per round. There’s no round limit.
 **Round 2 starts when the first player takes their second turn.** Attacks and Audit are now available.
 
 1. **Check for a draw.** Draw one at the start of a regular turn. Skip this draw only if **all six spots are filled and you have at least two cards in hand**. With a full team and one card, draw one to reach two. With an empty hand, draw just one. The rule is the same for two through six players.
-2. **Play or pass.** Save Defender for attacks. If you hold only Defenders after the draw check, pass. Otherwise, fill an empty spot. If your team is full, replace a teammate or pass and keep your hand and team intact. You may instead add one Chef to an existing stack, even with empty spots.
+2. **Play or pass.** Any Des can be played, including Defender. If you hold only Defenders after the draw check, you may pass to keep them for blocking. Otherwise, fill an empty spot. If your team is full, replace a teammate or pass and keep your hand and team intact. You may instead add one Chef to an existing stack, even with empty spots.
 3. **Use his power.** A play power triggers once, only when you play a Des from your hand onto your own team. Skip it if there’s no legal target. Disney’s extra play, DJ’s swap and DJ’s rearrangement are optional. Name the target of an attack and pause for a possible Defender before moving any cards. Resolve the entire play before continuing.
 
 There’s no automatic draw at the end of a turn. Disney’s FastPass draw is part of his power. Keep any extra cards from powers. The standard game has no hand limit.
@@ -79,7 +79,7 @@ When a turn ends with every team full, even after the draw pile runs out, start 
 Choose **one** option for your own team.
 
 - **Swap** any two teammates. Move each Chef stack intact.
-- **Replace** one teammate with one Des from your hand other than Defender. Discard everything in the chosen spot, even a whole Chef stack. Put the new Des there by himself.
+- **Replace** one teammate with one Des from your hand. Discard everything in the chosen spot, even a whole Chef stack. Put the new Des there by himself.
 - **Stack** one Chef from your hand onto one of your Chef stacks. This counts as your final play. Nothing is discarded.
 - **Keep** your team as it is.
 
@@ -151,7 +151,7 @@ For example, start with four cards after your opening draw. Play Disney, Disney 
 | Bartender | 4 | 2 | On the House | 🗡️ **Attack** Send 1 rival card to Discard. Replace it with a card from your hand. |
 | Pickle | 6 | 3 | Rally | 🗡️ **Attack** Challenge a rival to rock paper scissors. Winner takes 1 card from loser’s team and adds to their hand. |
 | Spreadsheet | 1 | 1 | Audit | Guess each rival’s hand size. For each hit, take 1 Des from their team into your hand. (Cannot be blocked.) |
-| Defender | 7 | 0 | Maximum Security | When attacked, play into an empty slot to block. Adjacent teammates are safe from attacks. |
+| Defender | 7 | 0 | Maximum Security | Play anytime, or when attacked play into an empty slot to block. Adjacent teammates are safe from attacks. |
 
 **Diner.** Ask someone with at least one card in hand. Name the Des you want. Unless they block, you get one card even if you guessed wrong.
 
@@ -163,7 +163,7 @@ For example, guess Ruby has three cards, Miles four and Vera two. They reveal **
 
 ### Defender handles home security
 
-**Reaction only.** During regular play, keep Defender in hand to block an attack. You can’t play him as your regular Des, use him for FastPass or bring him in from hand during Final swap. Bartender can still give him away and DJ can send him to a rival’s team. Doctor can place him directly from the discard pile into a gap.
+**Play or hold.** Play Defender as your regular Des, with FastPass or as a final replacement, like any other Des. Or keep him in hand to block an attack. Bartender can still give him away and DJ can send him to a rival’s team. Doctor can place him directly from the discard pile into a gap.
 
 **On your team.** He protects teammates directly above, below, left and right. Rivals cannot choose those teammates for DJ’s swap, Skipper, Bartender or a Rally theft. Defenders themselves are always legal targets, even beside each other. Protection follows the layout whenever cards move.
 
@@ -203,4 +203,4 @@ The [v31 gallery](https://alexqmcdonnell.github.io/des-game/cards.html?ui=32) sh
 
 In [the game](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=39), tap a card, tap **Play** and choose a highlighted spot. You can also drag from your hand or the enlarged card. Choose your move from the visible cards, just as you would at the table. Physical scoring hides totals until the end. Switch to live scoring to see score changes after you commit and tap a team score to check the arithmetic. Follow card movements and listen for play and draw cues, or mute them with **Sound**.
 
-When your team is full, **Pass** keeps it intact. If you hold only Defenders, pass even with open spots. **Skip extra play** declines FastPass, even if you have an empty spot. Neither choice gives another draw.
+When your team is full, **Pass** keeps it intact. If you hold only Defenders, you may pass even with open spots. **Skip extra play** declines FastPass, even if you have an empty spot. Neither choice gives another draw.

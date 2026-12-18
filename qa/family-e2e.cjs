@@ -158,6 +158,7 @@ async function test(browser,scenario){
     else assert.deepEqual(r,{open:false,backs:0,hidden:'true',label:null})
    }
    events[phase]=(events[phase]||0)+1
+   if(process.env.SHOTS&&events[phase]===1)await page.screenshot({path:path.join(out,tag+'-'+phase+'.png')})
    switch(phase){
     case 'play':
      if(state.pass)await hit('#passTurn')

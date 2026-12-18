@@ -42,7 +42,7 @@ function hiddenPass(q,pending){
 // All neutral events age the Audit memory equally, without identifying e.g.
 // who declined a block. Only an announced acquisition can have 'obtained'.
 function botView(g,i){
- const {rand,round,first,turn,closing,peaceful,handLimit,seats,rows,trash}=g
+ const {rand,round,first,turn,closing,peaceful,rules,handLimit,seats,rows,trash}=g
  const log=[]
  for(const e of g.log){
   if(e.quote)continue
@@ -64,7 +64,7 @@ function botView(g,i){
   }
   log.push(event)
  }
- return {rand,round,first,turn,closing,peaceful,handLimit,seats,rows,trash,log,
+ return {rand,round,first,turn,closing,peaceful,rules,handLimit,seats,rows,trash,log,
   hands:seats.map(j=>i===j?g.hands[j].slice():null)}
 }
 
@@ -90,11 +90,13 @@ function plan(M,g,q,policy){
 function table(M,config,saved=null){
  // Preserve the policy of pre-upgrade saves. Their checksums depend on
  // the same opponent making the same move on every step of the replay.
- const {seed,first,players,six,mixed=false,policy=1,peaceful=false}=config
+ const {seed,first,players,six,mixed=false,policy=1,peaceful=false,rules=0}=config
  const g=M.create(random(seed),first,players)
  // Untagged saves can include an attack or a block before the player's first
  // turn. Keep their original rules for replay and all subsequent checkpoints.
  g.peaceful=peaceful
+ // Rule level 2: Defender plays normally and a final Chef may stack.
+ g.rules=rules
  g.starter=first
  // Assign styles without drawing from the game RNG. Rebuilding the same
  // mixed table restores both the seats and their exact decision sequence.
@@ -138,7 +140,7 @@ function table(M,config,saved=null){
    if(saved)release(saved)
   }else if(played){
    const data={v:VERSION,time:Date.now(),seed,players,first,six,moves,
-    ...(mixed?{mixed:true}:{}),...(policy===2?{policy}:{}),...(peaceful?{peaceful:true}:{})}
+    ...(mixed?{mixed:true}:{}),...(policy===2?{policy}:{}),...(peaceful?{peaceful:true}:{}),...(rules?{rules}:{})}
    try{
     if(!saved||localStorage.getItem(KEY)===saved){
      const raw=JSON.stringify({...data,check:checksum(data,session)})
@@ -161,7 +163,7 @@ function table(M,config,saved=null){
 // Creating a welcome-screen deal leaves the old save alone. The caller
 // clears it on a deliberate new deal, or continues the existing session.
 export function newGame(M,{players=4,first=0,six=false,mixed=false,seed=Math.floor(Math.random()*4294967296)}={}){
- return table(M,{players,first,six,seed,mixed,policy:2,peaceful:true})
+ return table(M,{players,first,six,seed,mixed,policy:2,peaceful:true,rules:2})
 }
 
 export function resumeGame(M,{players,six=false}={}){
@@ -176,7 +178,7 @@ export function resumeGame(M,{players,six=false}={}){
   if(data.v!==VERSION||!integer(age,0,WEEK)||!Number.isSafeInteger(data.time)||
      !integer(data.seed,0,0xffffffff)||!integer(data.players,2,6)||
      !integer(data.first,0,data.players-1)||typeof data.six!=='boolean'||(data.mixed!=null&&data.mixed!==true)||
-     (data.policy!==undefined&&data.policy!==2)||(data.peaceful!==undefined&&data.peaceful!==true)||
+     (data.policy!==undefined&&data.policy!==2)||(data.peaceful!==undefined&&data.peaceful!==true)||(data.rules!==undefined&&data.rules!==2)||
      !integer(data.check,0,0xffffffff)||!Array.isArray(data.moves)||
      !integer(data.moves.length,1,MAX_MOVES))throw new Error('Invalid save')
   // An explicit URL for a different mode should not erase a valid save.

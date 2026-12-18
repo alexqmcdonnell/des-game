@@ -303,13 +303,13 @@ The generator checks all **${orders}** scoring orders for this layout. Every ord
 
 **Draw one at the start of a regular turn unless your team is full and you hold at least two cards.** With zero or one card, always draw one on a regular turn. Powers still work normally.
 
-**Defender is a reaction only.** You need an empty spot to block. You cannot play him as your regular Des or with FastPass. If your hand holds only Defenders, pass even with gaps. Bartender can still give him as a gift, and DJ can put him on a rival team and Doctor can place him from discard into a gap.
+**Defender plays like any Des.** Play him as your regular Des, with FastPass or as a final replacement, or keep him to block. You need an empty spot to block. If your hand holds only Defenders, you may pass even with gaps. Bartender can still give him as a gift, and DJ can put him on a rival team and Doctor can place him from discard into a gap.
 
 **Play powers trigger when you play a Des on your own team during a regular turn, including FastPass.** A card taken into hand waits for a later play or reaction. A gift scores normally. A gifted Defender protects his new neighbors. Moving Costco with DJ gives no extra draw. Doctor can recover a discarded Costco straight to an empty spot for no draw, or into hand for a later play that draws two. If there are no discards, Doctor gives nothing. Each correct Audit guess lets you take one teammate into hand from that rival if their team has a card, even a protected one. No guesses score stars.
 
 **Refill once during regular play.** When a draw needs another card and the deck is empty, shuffle the discards into a new draw pile, even between Costco’s two draws. Finish the turn with whatever cards are available. If all teams are full at turn end, go straight to Final swap. Otherwise, use the refill at turn end if the deck is empty and the refill is still available. If the deck remains empty, fill remaining gaps with any card, even Defender, without stacking or play powers.
 
-**Final swap.** When a turn ends with every team full, start to the left of the player whose turn just ended. Go clockwise once. Each player can swap two of their teammates, replace one with a card other than Defender from hand, add one Chef from hand to a Chef stack, or keep their layout. Swap stacks intact. A replacement discards the entire outgoing spot. Stacking a Chef counts as the final play. No draws or play powers. Apply scoring effects after everyone decides.
+**Final swap.** When a turn ends with every team full, start to the left of the player whose turn just ended. Go clockwise once. Each player can swap two of their teammates, replace one with a card from hand, add one Chef from hand to a Chef stack, or keep their layout. Swap stacks intact. A replacement discards the entire outgoing spot. Stacking a Chef counts as the final play. No draws or play powers. Apply scoring effects after everyone decides.
 
 ## How to use the 3 × 2 layout
 
