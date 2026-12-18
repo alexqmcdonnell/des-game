@@ -53,6 +53,8 @@ function measure({active,teamCount,handCount}){
  if(one('#reset').offsetWidth)bad('New game in header')
  if(all('.rivals .seat').length!==5)bad('missing seat')
  if(one('.shared button,.shared .pile,#deckView,.middleCards'))bad('unexpected pile control')
+ const handStyle=getComputedStyle(one('.personal .handarea'))
+ if(handStyle.backgroundImage!=='none'||handStyle.backgroundColor!=='rgba(0, 0, 0, 0)'||handStyle.boxShadow!=='none')bad('extra box around the hand')
  const bar=box(one('.shared'))
  if(bar.top<box(one('.rivals')).bottom-1||bar.bottom>box(one('.personal')).top+1)bad('bar overlaps cards')
  const narrator=one('.ticker strong')

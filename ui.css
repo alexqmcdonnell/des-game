@@ -522,13 +522,6 @@ body header #tableSettings:has(#sound[aria-pressed=false]) #testSound{display:no
  #board.lineup .mat .personal .cue[data-signal]:has(#changeDes) h2{grid-column:1}
  #board.lineup .mat .personal .cue[data-signal]:has(#changeDes):not(:has(>span:not(:empty))) h2{grid-row:1/3}
  #board.lineup .mat .personal .lineupHome:not(:has(.score)) .formation.public{--gap:clamp(5px,2.3cqh,9px)}
- #board.lineup:not(.pickingTeam) .mat .personal .handarea:has(.hand .playing){
-  background:linear-gradient(#f0eee7,#e2e0d9);border-radius:11px;
-  box-shadow:inset 0 1px 2px #122d4c21
- }
- #board.lineup:not(.pickingTeam) .mat .personal:has(.cue[data-signal=bot]) .handarea{
-  background:#e1ded7;box-shadow:none
- }
  #board.lineup .mat .personal .handarea .stack.hand:not(:has(>:nth-child(2))){
   --card:min(184px,calc(100cqw - 12px),calc((100cqh - 16px)/1.4))
  }
