@@ -6,7 +6,7 @@ body:has(.lineup) .bar h1{font:20px/1 Bungee,sans-serif;letter-spacing:-.35px;di
 .bar .brandCards{display:grid;place-items:center;margin:0 6px 0 4px;color:#102139;background:var(--sky);border:1.6px solid white;
  border-radius:4px;font:13px system-ui;width:21px;height:28px;transform:rotate(9deg);box-shadow:-4px 1px 0 #112744}
 body:has(.lineup) .issue{display:none}
-body:has(.lineup) nav button:hover,body:has(.lineup) nav a:hover{color:#153a5e;background:#e9f3ff}
+body:has(.lineup) header nav button:hover,body:has(.lineup) header nav a:hover{color:#153a5e;background:#e9f3ff}
 .lineup :is(.headline b,.profile h3,.myrow h3,.section h2,.handHeading h2){font-family:var(--ui-sans);font-weight:700}
 .lineup .seat .formation .vacant{border-color:#9eacbd;background:#e9eff56b}
 .lineup .position.available:hover{box-shadow:0 0 0 3px #78bdfa72}
@@ -83,15 +83,15 @@ main.lineup:not(.shelf){width:min(96%,1280px);padding:10px 0 12px;column-gap:16p
 @media(min-width:681px) and (max-width:810px){
  body:has(.lineup) .bar{gap:8px}
  body:has(.lineup) .bar h1{font-size:17px}
- body:has(.lineup) nav button,body:has(.lineup) nav .nav{font-size:13px;padding-inline:6px}
+ body:has(.lineup) header nav button,body:has(.lineup) header nav .nav{font-size:13px;padding-inline:6px}
  body:has(.lineup) #reset{margin-left:2px}
 }
 @media(max-width:680px){
  body:has(.lineup) .bar{gap:6px;min-height:0;padding:7px 0}
  body:has(.lineup) .bar h1{font-size:17px}
  body:has(.lineup) .bar .brandCards{width:15px;height:21px;font-size:10px}
- body:has(.lineup) nav{width:100%;gap:1px}
- body:has(.lineup) nav button,body:has(.lineup) nav .nav{font-size:12px;padding:5px 3px}
+ body:has(.lineup) header nav{width:100%;gap:1px}
+ body:has(.lineup) header nav button,body:has(.lineup) header nav .nav{font-size:12px;padding:5px 3px}
  body:has(.lineup) #reset{margin-left:0}
  main.lineup:not(.shelf){width:96%;padding:5px 0 12px}
  .lineup .headline b,.lineup .headline strong{font-size:12px}
@@ -118,7 +118,7 @@ main.lineup:not(.shelf){width:min(96%,1280px);padding:10px 0 12px;column-gap:16p
  .lineup .hand:has(:nth-child(4)):not(:has(:nth-child(5))) .playing{width:22.5%}
  .lineup .rivals:has(.available) .seat .profile{display:grid;justify-items:center;gap:6px}
 }
-@media(max-width:360px){.lineup .profile i{display:none}body:has(.lineup) nav button,body:has(.lineup) nav .nav{padding-inline:2px}}
+@media(max-width:360px){.lineup .profile i{display:none}body:has(.lineup) header nav button,body:has(.lineup) header nav .nav{padding-inline:2px}}
 .lineup .limitFlag{font:650 11px/1.2 system-ui;background:#d8ebff;color:#214365;padding:3px 6px;border-radius:5px;margin-left:6px;white-space:nowrap}
 .lineup.discarding .cue[data-signal]{background:#822733;color:white;border:none}
 .lineup.discarding .cue[data-signal] .turnTag{background:#e1f1fc;color:#752635}

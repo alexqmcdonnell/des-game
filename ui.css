@@ -674,7 +674,7 @@ body:has(#board.lineup .mat) .bar .roundInfo span{font-size:11px;color:var(--ui-
 @media(max-height:510px) and (orientation:landscape){
  body:has(#board.lineup .mat) .bar .roundInfo{flex-direction:row;gap:10px;font-size:13px}
 }
-/* Online only. Compose and read inside the same single-line window. */
+/* Compose and read inside the same single-line window. */
 #board.lineup .mat .shared:has(#tableChat){
  grid-template-columns:minmax(0,1fr) 44px;grid-template-rows:minmax(0,1fr)
 }
@@ -711,4 +711,8 @@ body:has(#board.lineup .mat) .bar .roundInfo span{font-size:11px;color:var(--ui-
 @media(prefers-reduced-motion:no-preference){
  #board .chatCall{animation:chatIn .2s ease-out}
  @keyframes chatIn{from{transform:translateY(90%);opacity:0}}
+}
+#board .ticker .defenseReply i{
+ display:inline-flex;align-items:center;flex:none;margin-right:7px;padding-right:7px;
+ border-right:1px solid #ffffff47;color:var(--ui-accent)
 }

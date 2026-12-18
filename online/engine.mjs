@@ -99,6 +99,9 @@ export function table({seed,first=0,names,moves,peaceful=moves===undefined,rules
   v.played=mine?v.played:null
   v.question=mine?prompt(q):null
   v.turn=seat(g.turn)
+  // The responder's name is public. The turn stays with the attacker and
+  // the possible placements and chosen response remain private.
+  if(!mine&&q?.type==='block')v.responder=seat(q.i)
   v.active=q?seat(!mine&&q.type==='block'?g.turn:q.i):null
   v.finalIndex=q?.finalIndex??null
   v.phase=!q?'finished':mine||q.type==='finalSwap'?q.type:'waiting'

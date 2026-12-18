@@ -21,6 +21,14 @@ const base=process.argv[2]||'http://127.0.0.1:4180/'
    await p.addInitScript(()=>localStorage.setItem('des.opening.v1','seen'))
    await p.goto(base)
    await hit('.coverMenu summary')
+   await p.evaluate(()=>document.fonts.ready)
+   const menu=await p.locator('.coverMenu nav > *').evaluateAll(items=>items.map(item=>{
+    const range=document.createRange()
+    range.selectNodeContents(item)
+    const text=range.getBoundingClientRect(),row=item.getBoundingClientRect()
+    return [getComputedStyle(item).font,text.left,text.top-row.top,row.height]
+   }))
+   for(const link of menu.slice(1))assert.deepEqual(menu[0],link,'Explore should match the other menu rows at '+width)
    await hit('.tryTeam')
    await p.waitForSelector('.explorer[open]')
    await p.evaluate(()=>document.fonts.ready)

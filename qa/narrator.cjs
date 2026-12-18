@@ -82,10 +82,16 @@ const players=['Alex','Gaspare','Mia','Dave'],faces=[7,3,0,8]
    assert.match(type[1],/Bitter/)
    assert(type[2],'The action should be larger than the status')
    await load(1,rev,1)
-   // A possible blocker stays anonymous until the response is public.
-   assert.equal((await title.textContent()).trim(),rev===24?'Waiting for a response':'Mia is thinking...')
-   if(rev===24)assert.equal(await title.locator('.thinking,svg').count(),0)
-   else assert.equal(await title.locator('svg').getAttribute('aria-label'),'Sunny')
+   assert.equal((await title.textContent()).trim(),rev===24?'Alex is thinking...':'Mia is thinking...')
+   assert.equal(await title.locator('.playerIcon svg').getAttribute('aria-label'),rev===24?'Delighted':'Sunny')
+   assert.equal(await title.locator('[aria-label="Considering defense"]').count(),rev===24?1:0)
+   if(rev===24){
+    assert.equal(await page.locator('.yourTurn,.seat.lit').count(),0)
+    if(process.env.ARTIFACTS)await page.screenshot({path:process.env.ARTIFACTS+'/response.png'})
+    await load(1,rev,2)
+    assert.equal((await title.textContent()).trim(),'Alex is thinking...')
+    assert.equal(await page.locator('.seat.lit .playerName').innerText(),'Gaspare')
+   }
   }
   const long='W'.repeat(10)
   await load(1,25,0,['Alex','Gaspare',long,'Dave'])

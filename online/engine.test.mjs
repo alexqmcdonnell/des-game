@@ -101,7 +101,7 @@ test('Contractor sees only the chosen hand, with no public acquisition identity'
  assert.equal(wire(t,3).v.closingCount,4)
 })
 
-test('Defender reaction is private before committing and passes stay private',()=>{
+test('Defender names the responder without moving the turn or publishing their options or pass',()=>{
  const t=open(29,0)
  play(t,7)
  pick(t,'rival',o=>o.target===3)
@@ -115,7 +115,11 @@ test('Defender reaction is private before committing and passes stay private',()
  assert.equal(passive.v.active,3)
  assert.equal(passive.v.question,null)
  assert.equal(passive.watch,null)
+ assert.equal(passive.v.responder,2)
+ assert.equal(wire(t,0).v.responder,3)
+ assert.equal(wire(t,0).v.turn,0)
  pick(t,'block',o=>o.block==='pass')
+ delete passive.v.responder
  assert.deepEqual(wire(t,1),passive)
  assert.equal(wire(t,0).v.question.type,'inspect')
 })

@@ -214,7 +214,7 @@ dialog.dreamWelcome .coverMenu nav{
  background:var(--paper);border:1px solid #c9d3de;border-radius:15px;box-shadow:0 8px 30px #04132a70
 }
 .coverMenu nav :is(a,button){
- display:flex;align-items:center;min-height:46px;padding:0 15px;color:var(--ink);
+ display:flex;align-items:center;justify-content:flex-start;text-align:left;min-height:46px;padding:0 15px;color:var(--ink);
  font:650 15px system-ui,sans-serif;text-decoration:none;border-radius:10px;border:0;background:transparent
 }
 .coverMenu nav :is(a,button):is(:focus-visible,:active){background:var(--ui-quiet)}

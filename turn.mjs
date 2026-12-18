@@ -68,7 +68,8 @@ export function updateTicker(board,old,events,who,faces,state,onTurn){
  running?.observer?.disconnect()
  if(!ticker||board.classList.contains('pickingTeam')||board.dataset.phase==='finished')return
  const q=state.question
- const thinking=!state.question&&state.active>0&&!state.winners?.length
+ const thinker=state.responder??state.active
+ const thinking=!state.question&&thinker>0&&!state.winners?.length
  const title=cue.querySelector('.turnTag')?.textContent||cue.querySelector('h2')?.textContent||'Waiting'
  const reduce=matchMedia('(prefers-reduced-motion: reduce)')
  ticker.dataset.signal=cue.dataset.signal
@@ -91,9 +92,12 @@ export function updateTicker(board,old,events,who,faces,state,onTurn){
   if(board.dataset.phase==='countReady'){
    line.append('Final Optimization complete')
   }else if(thinking){
-   // Use only the public actor. Concealed reactions stay anonymous.
    line.className='thinking'
-   line.append(playerTag(state.active,who(state.active),faces),document.createTextNode(' is thinking...'))
+   if(state.responder!=null){
+    row.classList.add('defenseReply')
+    line.innerHTML='<i role="img" aria-label="Considering defense"><svg width="17" height="19" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M10 1.5 18 5v5q0 6-8 10.5Q2 16 2 10V5Z"/><path d="M10 5v11" opacity=".5"/></svg></i>'
+   }
+   line.append(playerTag(thinker,who(thinker),faces),document.createTextNode(' is thinking...'))
   }else if(q?.type==='block'){
    const attack=getCard(q.c)
    const name=q.trade||q.c===8||q.c===10?attack.power:attack.name.replace(/ Des$/,'')

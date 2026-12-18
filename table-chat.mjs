@@ -33,7 +33,7 @@ export function tableChat(post){
   clearTimeout(timer)
   // Give public actions and private response windows priority.
   if(document.hidden||!shared.offsetWidth||document.querySelector('dialog[open],.spotlight')||
-     shared.querySelector('.ticker small,.ticker[data-signal=move],.incomingAttack')){
+     shared.querySelector('.ticker small,.ticker[data-signal=move],.incomingAttack,.defenseReply')){
    timer=setTimeout(show,350)
    return
   }

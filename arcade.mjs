@@ -1,3 +1,4 @@
+import {tableChat} from './table-chat.mjs'
 import {revealGuesses} from './investor-reveal.mjs'
 import {playButton,playFilm} from './play-film.mjs?v=82'
 import {lastRally} from './last-rally.mjs?v=82'
@@ -46,7 +47,7 @@ function launch(M){
  const {meta}=M
  const focusChoice=setupNavigation(root)
  let online=document.documentElement.hasAttribute('data-online')
- let room,roomNames,playerFaces,dealNumber,selection,queued,myName
+ let soloChat,room,roomNames,playerFaces,dealNumber,selection,queued,myName
  const six=!online&&new URLSearchParams(location.search).get('limit')==='6'
  const rules=six?meta.rules.map(line=>line.replace('Keep all extras.',
   'If all teams are full, go straight to Final Optimization. Otherwise everyone with more than six cards chooses which extras to discard face up. Start with the active player and go clockwise. Discards do not use powers.')):meta.rules
@@ -158,6 +159,8 @@ function launch(M){
   countPending=false
   countDone=false
   if(online)return room.room()
+  soloChat?.dispose()
+  soloChat=null
   duel.close()
   clearTimeout(timer)
   modal.close()
@@ -179,6 +182,8 @@ function launch(M){
    session=resuming?saved:newGame(M,{players,first,six,mixed:true})
    if(!resuming)session.saveDeal()
    playerFaces=dealFaces(session.seed,players)
+   // Solo messages use the same ticker, without a room or network request.
+   soloChat=tableChat(text=>soloChat.update({me,faces:playerFaces},[{seat:me,text,id:soloChat.last+1}]))
    ;({g,dealt}=session)
    root.dataset.players=players
    root.style.setProperty('--rivals',players-1)
@@ -221,7 +226,8 @@ function launch(M){
   // No extra pause or tell when a rival secretly keeps a Defender.
   const hidden=e=>e.i!==me&&e.msg==='let the attack through.'
   if(newEvents)newEvents-=g.log.slice(0,newEvents).filter(hidden).length
-  receive({...M.view(g,me),turn:g.turn,phase:q?.type,finalIndex:q?.finalIndex,active:q?.type==='block'&&q.i!==me?g.turn:q?.i,question:q?.i===me?q:null,winners:g.winners,
+  receive({...M.view(g,me),turn:g.turn,phase:q?.type,finalIndex:q?.finalIndex,
+   responder:q?.type==='block'&&q.i!==me?q.i:null,active:q?.type==='block'&&q.i!==me?g.turn:q?.i,question:q?.i===me?q:null,winners:g.winners,
    // A power can finish and the next player's draw can happen in the same step.
    // Capture only the two visible moments, never any opponent's card identities.
    openCount:g.hands[g.turn].length,
@@ -1125,7 +1131,7 @@ function launch(M){
   const pass=p?.type==='play'&&!p.extra?p.options.findIndex(o=>o.pass):-1
   // Passing can also mean the only cards left are Defenders.
   const playTitle=pass<0?'Play a card':my.slots.includes(null)?'Play Defender':'Your team is full'
-  const title=readyGate()?'Ready for results?':countPending?'Final count':won?v.winners.map(who).join(' & ')+(v.winners.length>1?' tie for first!':v.winners[0]!==me?' wins!':' win!'):action?esc(action.title):p?finale?esc(finalCommand()):p.type==='endTurn'?'Mow for +1★?':p.type==='play'&&!v.closing&&p.options.length>1?playTitle:txt(p.title):a===0?'Waiting for a response':who(a)+'’s turn'
+  const title=readyGate()?'Ready for results?':countPending?'Final count':won?v.winners.map(who).join(' & ')+(v.winners.length>1?' tie for first!':v.winners[0]!==me?' wins!':' win!'):action?esc(action.title):p?finale?esc(finalCommand()):p.type==='endTurn'?'Mow for +1★?':p.type==='play'&&!v.closing&&p.options.length>1?playTitle:txt(p.title):v.responder!=null?who(v.responder)+' is thinking...':a===0?'Waiting for a response':who(a)+'’s turn'
   const opts=p?.options||[], handOpts=!finalPair&&opts.some(o=>Number.isInteger(o.hand))
   if((p?.type==='remix'||p?.type==='finalSwap')&&!mix)mix=M.clone(my.slots)
   const inspecting=p?.type==='inspect'
@@ -1301,7 +1307,10 @@ function launch(M){
     }
    }
    updateTurn(state)
-   if(online)room.mountChat(won||target?null:root.querySelector('.shared'),!!p&&previous?.active!==v.active)
+   const shared=won||target?null:root.querySelector('.shared')
+   const promptChanged=!!p&&previous?.active!==v.active
+   if(online)room.mountChat(shared,promptChanged)
+   else soloChat?.mount(shared,promptChanged)
    updateTicker(root,oldTicker,update,who,playerFaces,v,announceTurn)
    showPrompt(root,action)
    duel.sync(q,v,!online&&speed==='Step'?root.querySelector('.botMoves'):null)
