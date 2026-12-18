@@ -29,7 +29,7 @@ const safari=process.env.BROWSER==='webkit'
    const r=await link.boundingBox()
    assert(r.height>=44)
    await page.touchscreen.tap(r.x+12,r.y+r.height/2)
-   await page.waitForURL('**/'+name+'.html',{waitUntil:'commit'})
+   await page.waitForURL('**/'+name+'.html',{waitUntil:'domcontentloaded'})
    console.log('PASS tap',name,page.url())
    await page.goBack({waitUntil:'domcontentloaded'})
    await page.waitForSelector('.qsStart')

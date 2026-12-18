@@ -39,7 +39,9 @@ def build(stage, args):
             art = stage/'panels'
             run('node', 'packaging/edition.cjs', art)
             run(PY, 'packaging/build-models.py', '--variants', art)
-            # 90-card mockups and 72-card printer panels have different casts.
+            run('node', 'packaging/edition.cjs', stage/'press90', '--print90', EDITION='headliner')
+            run(PY, 'packaging/printvie90.py', '--input', stage/'press90'/'headliner')
+            # The original printer panels use a smaller die and different cast.
             legacy = stage/'panels-72'
             run('node', 'packaging/edition.cjs', legacy, '--72')
             run(PY, 'packaging/box-wrap.py', '--input', legacy)

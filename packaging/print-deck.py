@@ -9,7 +9,7 @@ import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from PIL import Image
+from PIL import Image, ImageChops
 from pypdf import PdfReader
 from reportlab import rl_config
 from reportlab.pdfgen.canvas import Canvas
@@ -33,7 +33,7 @@ def sequence():
 
 def verify(pdf, folder, sides):
     # Check all 180 placements, comparing each unique embedded RGB image and
-    # its transparency channel to the uncompressed pixels in the source PNG.
+    # its square edges to the uncompressed pixels in the source PNG.
     reader = PdfReader(pdf)
     if len(reader.pages) != len(sides):
         raise ValueError('Page count differs from deck')
@@ -53,9 +53,16 @@ def verify(pdf, folder, sides):
         if ref not in checked:
             with Image.open(folder / name) as png:
                 if ((image['/Width'], image['/Height']) != PIXELS or
-                        image.get_data() != png.convert('RGB').tobytes() or
-                        image['/SMask'].get_data() != png.convert('RGBA').getchannel('A').tobytes()):
+                        '/SMask' in image or '/Mask' in image or png.mode != 'RGB' or
+                        image.get_data() != png.tobytes()):
                     raise ValueError(f'Page {number} differs from {name}')
+                navy = '#081c34' if name == BACK else '#08192c'
+                # Verify every pixel in the outermost strip, including all four corners.
+                w, h = PIXELS
+                for rect in [(0,0,w,4), (0,h-4,w,h), (0,0,4,h), (w-4,0,w,h)]:
+                    edge = png.crop(rect)
+                    if ImageChops.difference(edge, Image.new('RGB',edge.size,navy)).getbbox():
+                        raise ValueError(f'Page {number} has a gap in its navy border')
             checked[ref] = name
         if checked[ref] != name:
             raise ValueError(f'Wrong side on page {number}, expected {name}')

@@ -101,7 +101,7 @@ function openCover(wall,menu){
 }
 
 export function menuCover(extra=''){
- const url=window.artURL?.('packaging/posters/headliner.webp')??'dream/web/cover.webp?v=67'
+ const url=window.artURL?.('packaging/posters/headliner.webp')??'dream/web/cover.webp?v=71'
  return `<div class="lid ${extra}">
   <img class="ambience" alt="" src="${url}">
   <img class="cast" fetchpriority="high" alt="" src="${url}">

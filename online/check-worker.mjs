@@ -101,3 +101,9 @@ for(const name of ['cards','review-20','deck-90','print-all']){
 
 assert.deepEqual(await readFile(new URL('../dist/public/des-hero.jpg',import.meta.url)),
  await readFile(new URL('../des-hero.jpg',import.meta.url)))
+
+for(const name of ['printvie-90','printvie-90-proof']){
+ const path='design/lineup/'+name+'.pdf'
+ assert.deepEqual(await readFile(new URL('../dist/public/'+path,import.meta.url)),
+                  await readFile(new URL('../'+path,import.meta.url)))
+}

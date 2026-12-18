@@ -32,6 +32,12 @@ FOLDS = dict(front=(706.08,338.88,891.84,596.16), back=(444.96,340.32,630.72,597
              top=(707.52,264.48,890.88,338.88), bottom=(446.88,597.12,628.8,671.52))
 
 
+# Measured separately on the supplied 32.5 mm die, in PDF points.
+FOLDS90 = dict(front=(705.84,340.043,891.6,596.843), back=(428.16,341.243,613.44,598.043),
+               left=(613.44,341.243,705.84,596.843), right=(891.6,341.243,982.56,596.843),
+               top=(706.56,248.603,890.64,340.043), bottom=(428.88,598.043,612.864,689.483))
+
+
 def check(ok, label):
     if not ok:
         raise ValueError(label)
@@ -57,16 +63,16 @@ def deck(doc):
         if name not in png:
             with Image.open(PRINT/'faces'/(name+'.png')) as im:
                 check(im.size == (750,1050) and same(im.info['dpi'], (300,300), .01), label)
-                png[name] = sha256(im.tobytes('raw','RGBA')).digest()
+                check(im.mode == 'RGB', label+' must be opaque')
+                png[name] = sha256(im.tobytes()).digest()
         page = doc[i]
         page_size(page, 180, 252)
         (xref, mask, w, h, *_), = page.get_images()
-        check((w,h) == (750,1050) and mask, label)
+        check((w,h) == (750,1050) and not mask, label)
         rect, transform = page.get_image_bbox(page.get_images(full=True)[0], transform=True)
         check(same(rect, page.rect) and same(transform,(180,0,0,252,0,0)), label+' placement')
         if (xref,mask) not in pdf:
             rgb = Image.frombytes('RGB',(w,h),fitz.Pixmap(doc,xref).samples)
-            rgb.putalpha(Image.frombytes('L',(w,h),fitz.Pixmap(doc,mask).samples))
             pdf[xref,mask] = sha256(rgb.tobytes()).digest()
         check(pdf[xref,mask] == png[name], label+' image differs from release PNG')
     check(len(set(png.values())) == 21, 'Duplicate faces')
@@ -85,14 +91,16 @@ def manual():
                   f'Guide {side} crop does not match {page.parent.name}')
 
 
-def wrap(box, page):
+def wrap(box, page, current=False):
     slug = box['id']
     page_size(page, 1368, 936)
     check([(layer['name'],layer['on']) for layer in page.parent.get_ocgs().values()]
           == [('addYourDesign',True)], slug+' wrap must contain only the artwork layer')
     items = page.get_image_info(xrefs=True)
     check(len(items) == 6, slug+' wrap image count')
-    for side, rect in FOLDS.items():
+    if current:
+        check(not page.get_text() and not list(page.annots()), 'Unwanted instructions')
+    for side, rect in (FOLDS90 if current else FOLDS).items():
         label = slug+' '+side
         info, = [t for t in items if same(t['bbox'],rect)]
         check(same(info['transform'], (rect[2]-rect[0],0,0,rect[3]-rect[1],*rect[:2])),
@@ -102,7 +110,7 @@ def wrap(box, page):
         if side == 'front' and slug == 'headliner':
             # Sample the unobstructed artwork, excluding the vignette and logo.
             poster = Image.open(ROOT/'artwork/posters'/(slug+'.png')).convert('RGB')
-            width, y = (662,78) if slug == 'premiere' else (674,67)
+            width, y = (620,158) if current else (674,67)
             x = (774-width)//2
             ref = ImageOps.fit(poster,(width,round(width*1.4)), centering=(.5,0))
             patch = im.crop((x,y,x+width,y+ref.height))
@@ -110,10 +118,15 @@ def wrap(box, page):
             delta = ImageChops.difference(ref.crop(region).resize((96,96)),
                                           patch.crop(region).resize((96,96)))
             check(max(ImageStat.Stat(delta).mean) < 8, label+' wrong hero artwork')
+        if current:
+            check(min(im.width/(rect[2]-rect[0]), im.height/(rect[3]-rect[1]))*72 >= 299.99,
+                  label+' below 300 ppi')
+            if side != 'back':
+                continue
         check(im.size == Image.open(BOXES/box[side]).size, label+' dimensions')
         # Only the front and lid are shared across the 72- and 90-card editions.
         # The counts and the cast on the back, spines and base must differ.
-        if side not in ('front', 'top'):
+        if not current and side not in ('front', 'top'):
             continue
         # Compare the decoded JPEG, tolerant of minor encoder version differences.
         buf = BytesIO()
@@ -251,7 +264,22 @@ def main():
                 check(CAST[slug]==box['cast'],slug+' cover roster')
                 model(box,viewer(page,box))
                 path = 'printvie-72.pdf' if slug=='headliner' else 'wraps/'+slug+'.pdf'
-                check(urlsplit(page.locator('#printWrap').get_attribute('href')).path=='design/lineup/'+path,
+                linked = 'printvie-90.pdf' if slug=='headliner' else path
+                if slug=='headliner':
+                    with fitz.open(PRINT/linked) as doc:
+                        check(len(doc)==1, '90-card box length')
+                        wrap(box, doc[0], current=True)
+                    with fitz.open(PRINT/'printvie-90-proof.pdf') as proof:
+                        page_size(proof[0],1368,936)
+                        check('DO NOT PRINT' in proof[0].get_text(), 'Missing proof label')
+                        images = proof[0].get_image_info()
+                        check(any(i['width']==2850 and i['height']==1950 for i in images),
+                              'Missing original template')
+                        # The text extraction device omits translucent images.
+                        painted = [b for op, b in proof[0].get_bboxlog() if op=='fill-image']
+                        for panel, rect in FOLDS90.items():
+                            check(any(same(b,rect) for b in painted), 'Proof placement '+panel)
+                check(urlsplit(page.locator('#printWrap').get_attribute('href')).path=='design/lineup/'+linked,
                       slug+' viewer linked to wrong wrap')
                 with fitz.open(PRINT/path) as doc:
                     check(len(doc)==1,slug+' wrap length')

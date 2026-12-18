@@ -24,7 +24,7 @@ const extras = ['Des-of-All-Trades-Cards.pdf', 'Des-of-All-Trades-Scorepad.pdf',
 function printPNG(png) {
   assert.equal(png.readUInt32BE(16), 750, 'Expected a 750 px wide card')
   assert.equal(png.readUInt32BE(20), 1050, 'Expected a 1050 px tall card')
-  assert.equal(png[25], 6, 'Expected RGBA with transparent corners')
+  assert.equal(png[25], 2, 'Expected an opaque RGB print master')
   const density = Buffer.alloc(21)
   density.writeUInt32BE(9)
   density.write('pHYs', 4)
@@ -59,7 +59,7 @@ function validateFaces(expected) {
     if (face.width !== 240 || face.height !== 336) problems.push('expected 2.5 × 3.5 inches')
     // Top of hat or crown and bottom of the key detail, as fractions of
     // each uncropped master. Recheck these points whenever the art changes.
-    const landmarks = {7:[.238,.604],9:[.176,.55],16:[.262,.70],17:[.244,.657],18:[.057,.58],19:[.227,.718]}
+    const landmarks = {7:[.238,.604],9:[.176,.55],12:[.188,.45],16:[.262,.70],17:[.244,.657],18:[.057,.58],19:[.227,.718]}
     const marks = landmarks[expected[i].id]
     if (marks) {
       const image = get('.portrait').getBoundingClientRect()
@@ -127,7 +127,11 @@ async function render(cards, files) {
       #deck > * {position:absolute!important;left:0!important;top:0!important;
         width:2.5in!important;height:3.5in!important;max-width:none!important;
         max-height:none!important;margin:0!important;box-sizing:border-box!important}
-      #deck > button.playing {border:0!important;padding:0!important;background:transparent!important}
+      /* The cutter rounds the stock. Continue each face's frame color to trim. */
+      #deck > button.playing {border:0!important;padding:0!important;background:#08192c!important}
+      #deck > .back {background-color:#081c34!important}
+      #deck > *,#deck .fullArt {border-radius:0!important}
+      #deck > .back::after {content:"";position:absolute;inset:0;border:3cqw solid #081c34}
       #deck > *,#deck .fullArt {
         animation:none!important;transition:none!important;transform:none!important;
         box-shadow:none!important;filter:none!important;outline:none!important}
@@ -152,12 +156,12 @@ async function render(cards, files) {
     }, cards)
     console.log(await page.evaluate(validateFaces,cards))
     if (args['check-only']) return
-    // Keep only the first face painted, including at its transparent corners.
+    // Keep only the first face painted, with no other artwork underneath.
     await page.addStyleTag({content:'#deck > :not(:first-child) {display:none!important}'})
     const deck = page.locator('#deck')
     for (const file of files) {
       const card = deck.locator(':scope > :first-child')
-      const png = await card.screenshot({omitBackground:true,animations:'disabled'})
+      const png = await card.screenshot({omitBackground:false,animations:'disabled'})
       fs.writeFileSync(path.join(dir,file),printPNG(png))
       console.log(file)
       await card.evaluate(el => el.remove())

@@ -18,7 +18,7 @@ The full build refreshes print files in `design/lineup/`, models in `design/boxe
 
 | Flag | When to use it |
 | --- | --- |
-| `--boxes` | Refresh all seven 90-card 3D mockups, 72-card PrintVie wraps, guides and comparison sheets without changing the archived print book. |
+| `--boxes` | Refresh all seven 90-card 3D mockups, the 90-card Headliner wrap, original 72-card PrintVie wraps, guides and comparison sheets without changing the archived print book. |
 | `--cards` | Card copy, counts, face layout or guide changed. Rebuild the 90-card faces, PDFs, guide and gallery sheet. The 72-card box and archive kit remain separate. |
 | `--package-only` | Only the digital game or review notes changed. Reuse existing print files and faces to assemble the offline kit. |
 | `--output PATH` | Choose a different ZIP destination in any mode. Generated assets still go into the repository. |
@@ -32,7 +32,7 @@ Run `python3 packaging/swipe.py` after exporting the 20 printed faces. This buil
 ## Edit the sources
 
 - **Cards** — Edit `data` and `copies` in `lineup-cards.mjs`. Keep the 20 role IDs stable and counts totaling 90. Faces use `dream/<id>.webp`, `dream-face.mjs` and `lineup.css`. For a rule change, update `lineup.mjs`, `lineup-ai.mjs` and the relevant scenarios too.
-- **Covers** — Headliner uses `artwork/posters/headliner.png` and its matching `packaging/posters/headliner.webp` in the guides. The six other editions and all supporting portraits use the current card art in `dream/<id>.webp`. Adjust colors, crops and panel layout in `packaging/edition.cjs`. The 3D models are visual mockups. The 72-card printer die does not fit 90 cards. Each cover features six of seven approved roles, with each role omitted once across the set. Keep rosters in sync with `packaging/build-models.py` and `qa/print-preflight.py`.
+- **Covers** — Headliner uses `artwork/posters/headliner.png` and its matching `packaging/posters/headliner.webp` in the guides. The six other editions and all supporting portraits use the current card art in `dream/<id>.webp`. Adjust colors, crops and panel layout in `packaging/edition.cjs`. The 3D models are visual mockups. For the 90-card box, run `EDITION=headliner node packaging/edition.cjs /tmp/press90 --print90` followed by `python3 packaging/printvie90.py --input /tmp/press90/headliner`. Use the supplied 32.5 mm template in `templates/printvie-poker-90.pdf` at its native position. Only the proof contains guides. Keep 72-card wraps separate. Each cover features six of seven approved roles, with each role omitted once across the set. Keep rosters in sync with `packaging/build-models.py` and `qa/print-preflight.py`.
 - **Guide** — Edit the printed rules and examples in `packaging/family-guide.py`. Check the same rules in `lineup.md`, `guide.mjs` and `intro.mjs`. Edit the score sheet in `design/lineup/scorepad.py`.
 
 ## Verify before sharing

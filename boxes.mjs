@@ -3,7 +3,7 @@ const byId=id=>document.getElementById(id)
 const scene=byId('scene'),box=byId('box'),shadow=byId('shadow'),status=byId('status')
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 const manifest=new URL('./design/boxes/manifest.json?v=57',import.meta.url)
-const asset=path=>new URL(path+(path.includes('headliner/')?'?v=67':'?v=57'),manifest).href
+const asset=path=>new URL(path+'?v=71',manifest).href
 const featured=['headliner','premiere','shortstack','finishline','spotlight','overtime','grandstand']
 const views={angle:[-12,29],front:[0,0],back:[0,180],left:[0,90],right:[0,-90],top:[-90,0],bottom:[90,180]}
 const sides=[...document.querySelectorAll('[data-side]')]
@@ -228,8 +228,11 @@ async function show(i){
  notice=setTimeout(()=>{status.hidden=false;status.textContent='Loading '+b.name+'…'},250)
  byId('name').textContent=b.name
  byId('number').textContent='Box '+String(i+1).padStart(2,'0')+' / '+boxes.length+(b.id===featured[0]?'  ·  Lead cover':'')
- byId('printWrap').href='design/lineup/'+(b.id===featured[0]?'printvie-72.pdf?v=67':'wraps/'+b.id+'.pdf?v=57')
- byId('printWrap').setAttribute('aria-label','Print '+b.name+' 72-card box (PDF)')
+ byId('printWrap').href='design/lineup/'+(b.id===featured[0]?'printvie-90.pdf?v=71':'wraps/'+b.id+'.pdf?v=71')
+ const wrap=byId('printWrap')
+ const printSize=wrap.href.includes('printvie-90.pdf')?'90-card':'72-card'
+ wrap.firstChild.textContent=printSize+' box '
+ wrap.setAttribute('aria-label','Print '+b.name+' '+printSize+' box (PDF)')
  byId('download').href=asset(b.glb)
  byId('download').download=b.id+'.glb'
  byId('download').setAttribute('aria-label','Download '+b.name+' 3D model (GLB)')

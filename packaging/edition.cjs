@@ -7,6 +7,9 @@ const {resolve,join}=require('node:path')
 const root=resolve(__dirname,'..')
 const output=resolve(process.argv.slice(2).find(a=>!a.startsWith('--'))||join(root,'../box-variations'))
 const legacy=process.argv.includes('--72')
+const press90=process.argv.includes('--print90')
+if(press90&&legacy)throw Error('Choose one box size')
+const depth=press90?386:310
 const count=legacy?72:90
 const editions=[
  // Name, ink, paper, highlight, accent and the six roles on the front.
@@ -33,7 +36,7 @@ const portraits=[
  [144,125,59,1.65], [143,125,63,1.67], [72,92,75,4.45], [181,112,58,1.9],
  [109,137,61,1.50], [84,129,68,1.83], [94,130,63,1.75], [159,143,90,1.83],
  [90,113,75,2.97], [144,115,66,1.55], [128,133,68,2.32], [130,87,24,1.85],
- [150,149,67,1.75], [83,108,38,1.75], [91,144,62,1.68], [132,128,58,1.87],
+ [150,149,70,1.75], [83,108,38,1.75], [91,144,62,1.68], [132,128,58,1.87],
  [137,130,92,2.3], [146,123,91,1.74], [113,55,22,2.4], [52,107,85,4.1]
 ]
 const assets=new Map()
@@ -106,16 +109,17 @@ function panels([slug,ink,paper,accent,pop,cast]){
  function front(){
    // Keep the art on a smaller, undistorted stage. Darken the edge of the
    // night sky so the narrow engraved border never crosses a face or prop.
-   const width=slug==='premiere'?662:674
+   const width=press90?620:slug==='premiere'?662:674
    const margin=(774-width)/2
-   const y=slug==='premiere'?78:67
+   const y=press90?158:slug==='premiere'?78:67
    const poster=`<defs>
      <linearGradient id="softedge"><stop stop-color="black"/><stop offset=".032" stop-color="white"/><stop offset=".968" stop-color="white"/><stop offset="1" stop-color="black"/></linearGradient>
      <linearGradient id="horizon" x2="0" y2="1"><stop stop-color="black"/><stop offset=".026" stop-color="white"/><stop offset=".75" stop-color="white"/><stop offset=".91" stop-color="black"/></linearGradient>
      <mask id="stage">${rect(margin,y,width,width*1.4,'url(#softedge)')}</mask><mask id="sky">${rect(margin,y,width,width*1.4,'url(#horizon)')}</mask></defs>
      <g mask="url(#sky)"><g mask="url(#stage)"><image href="${hero}" x="${margin}" y="${y}" width="${width}" height="${width*1.4}" preserveAspectRatio="xMidYMin slice"/></g></g>`
    const mark=wordmark(387,943,350,184,52,15,'url(#ice)')
-   const icons=cast.map((id,k)=>medal(id,k<3?78+48*k:600+48*(k-3),876,22)).join('')
+   // Place the six emblems above the horizontal guide on the 90-card die.
+   const icons=cast.map((id,k)=>press90?medal(id,147+96*k,84,32):medal(id,k<3?78+48*k:600+48*(k-3),876,22)).join('')
    return (slug==='headliner'?poster:comic())+shaded(mark,ink,11)+icons+rim(25,25,724,1022,1.04)
  }
  const title=()=>wordmark(387,190,184,80,30,6)+path('M68 173H269M505 173H706','none',accent,2)
@@ -138,16 +142,18 @@ function panels([slug,ink,paper,accent,pop,cast]){
  function spine(reverse){
   const n=legacy?3:4,offset=(legacy?4:6)+(reverse?0:n)
   const bar=wordmark(0,10,149,62,26,6)+path('M-352 0H-98M98 0H352','none',accent,2)
-  const strip=medal(ensemble[offset+(reverse?n-1:0)],-413,0,40)+bar+medal(ensemble[offset+(reverse?0:n-1)],413,0,40)
-  return group(`translate(${reverse?227:83} 536) rotate(${reverse?-90:90})`,strip)+
-    repeat(n,k=>cameo(k+offset,reverse?40:126,44+993/n*k,144,993/n-13))+rim(21,21,268,1030,.75)
+  const clockwise=press90?reverse:!reverse
+  const strip=medal(ensemble[offset+(clockwise?0:n-1)],-413,0,40)+bar+medal(ensemble[offset+(clockwise?n-1:0)],413,0,40)
+  return group(`translate(${reverse?depth-83:83} 536) rotate(${clockwise?90:-90})`,strip)+
+    repeat(n,k=>cameo(k+offset,reverse?40:126,44+993/n*k,depth-166,993/n-13))+rim(21,21,depth-42,1030,.75)
  }
  function lid(bottom){
   const cap=bottom?type(slug,387,151,73,447,accent)+type(count+' Cards',387,224,42,236,paper):
     wordmark(387,196,330,175,50,14)
-  return rim(24,24,726,262)+cap+medal(cast[bottom?2:0],104,120,48)+medal(cast[bottom?3:1],670,120,48)
+  const contents=cap+medal(cast[bottom?2:0],104,120,48)+medal(cast[bottom?3:1],670,120,48)
+  return rim(24,24,726,depth-48)+(press90?group(`translate(0 ${(depth-310)/2})`,contents):contents)
  }
- return {front:svg(774,1072,front()),back:svg(774,1072,back()),left:svg(310,1072,spine(true)),right:svg(310,1072,spine(false)),top:svg(774,310,lid(false)),bottom:svg(774,310,lid(true))}
+ return {front:svg(774,1072,front()),back:svg(774,1072,back()),left:svg(depth,1072,spine(true)),right:svg(depth,1072,spine(false)),top:svg(774,depth,lid(false)),bottom:svg(774,depth,lid(true))}
 }
 async function run(){
  ;({frame,medal,rosette}=await import('./lattice-trim.mjs'))

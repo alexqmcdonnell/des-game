@@ -96,7 +96,9 @@ Use US Letter paper at **100% actual size**. Test one sheet before printing the 
 
 ### For a print shop
 
-The [90-card deck](design/lineup/deck-90.pdf) alternates faces and backs across 180 poker-size pages at trim, without added bleed. Ask for a box sized for 90 cards. The following box files fit the original 72-card edition only. The [PrintVie box artwork](design/lineup/printvie-72.pdf) uses a 19 × 13-inch sheet for a 26.5 mm stack. Check the [box proof](design/lineup/printvie-proof.pdf) for cut, fold and bleed lines. Ask the printer to confirm the extra horizontal guide near the top of the front panel and their bleed requirements before ordering.
+Send the [90-card deck](design/lineup/deck-90.pdf) and [Headliner box](design/lineup/printvie-90.pdf) at actual size. Each of the 90 fronts is followed by the same Lattice back. The 300 ppi cards have square navy edges at 2½ × 3½ inches with no extra bleed. Ask the shop to confirm bleed requirements and round the corners after cutting.
+
+The 19 × 13-inch PrintVie sheet includes box bleed for a 32.5 mm stack. Confirm the thickness of the chosen stock. Check the [position proof](design/lineup/printvie-90-proof.pdf) for the folds, thumb notch and front guide. Keep the proof out of the print run. The archived 72-card wraps fit a thinner stack.
 
 ## Design and playtesting
 
