@@ -201,7 +201,7 @@ dialog.dreamWelcome::backdrop{background:transparent}
 .coverMenu{position:absolute;z-index:3;right:8px;top:8px}
 .coverMenu :is(summary,a){touch-action:manipulation;cursor:pointer}
 .coverMenu summary{
- display:grid;place-items:center;list-style:none;margin-left:auto;
+ display:grid;place-items:center;list-style:none;margin-left:auto;padding:0;
  width:44px;height:44px;border-radius:50%;background:#0b1d36db;color:white;
  border:1px solid #ffffff5c
 }

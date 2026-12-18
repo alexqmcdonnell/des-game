@@ -20,12 +20,21 @@ const safari=process.env.BROWSER==='webkit'
    },true)
   })
   await page.goto(base,{waitUntil:'domcontentloaded'})
+  const checkMenuIcon=async()=>{
+   const button=page.locator('.coverMenu summary')
+   const ring=await button.boundingBox(), bars=await button.locator('path').boundingBox()
+   assert(ring.width>=44&&ring.height>=44)
+   assert(Math.abs(ring.x+ring.width/2-bars.x-bars.width/2)<0.5,'Menu bars centred horizontally')
+   assert(Math.abs(ring.y+ring.height/2-bars.y-bars.height/2)<0.5,'Menu bars centred vertically')
+  }
   for(const name of ['cards','boxes','guide']){
    await page.waitForSelector('.coverMenu summary')
+   await checkMenuIcon()
    await page.evaluate(()=>{window.dropClick=true})
    if(!await page.locator('.coverMenu[open]').count())await page.tap('.coverMenu summary')
    const link=page.locator('.coverMenu a[href="'+name+'.html"]')
    await link.waitFor()
+   await checkMenuIcon()
    const r=await link.boundingBox()
    assert(r.height>=44)
    await page.touchscreen.tap(r.x+12,r.y+r.height/2)
