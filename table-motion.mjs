@@ -561,7 +561,9 @@ export function focusTransition(root,question){
    const prompt=root.querySelector('.personal .cue')
    if(!prompt||height===prompt.offsetHeight)return
    const panel=prompt.parentElement
-   handoffs.add(panel.querySelector('.hand'))
+   // Final Optimization retires the hand as soon as our move is locked.
+   const hand=panel.querySelector('.hand')
+   if(hand)handoffs.add(hand)
    if(paper)panel.animate([{backgroundColor:paper},{}],timing)
    if(shade)for(const el of panel.querySelectorAll('.pitch,.hand'))el.animate([{filter:shade},{}],timing)
    if(prompt.offsetHeight)prompt.animate([{opacity:0,translate:'0 -5px'},{opacity:1,translate:'none'}],
