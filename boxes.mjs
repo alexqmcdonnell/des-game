@@ -3,7 +3,7 @@ const byId=id=>document.getElementById(id)
 const scene=byId('scene'),box=byId('box'),shadow=byId('shadow'),status=byId('status')
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 const manifest=new URL('./design/boxes/manifest.json?v=57',import.meta.url)
-const asset=path=>new URL(path+'?v=72',manifest).href
+const asset=path=>new URL(path+'?v=73',manifest).href
 const featured=['headliner','premiere','shortstack','finishline','spotlight','overtime','grandstand']
 const views={angle:[-12,29],front:[0,0],back:[0,180],left:[0,90],right:[0,-90],top:[-90,0],bottom:[90,180]}
 const sides=[...document.querySelectorAll('[data-side]')]
@@ -228,7 +228,7 @@ async function show(i){
  notice=setTimeout(()=>{status.hidden=false;status.textContent='Loading '+b.name+'…'},250)
  byId('name').textContent=b.name
  byId('number').textContent='Box '+String(i+1).padStart(2,'0')+' / '+boxes.length+(b.id===featured[0]?'  ·  Lead cover':'')
- byId('printWrap').href='design/lineup/'+(b.id===featured[0]?'printvie-90.pdf?v=72':'wraps/'+b.id+'.pdf?v=72')
+ byId('printWrap').href='design/lineup/'+(b.id===featured[0]?'printvie-90.pdf?v=73':'wraps/'+b.id+'.pdf?v=72')
  const wrap=byId('printWrap')
  const printSize=wrap.href.includes('printvie-90.pdf')?'90-card':'72-card'
  wrap.firstChild.textContent=printSize+' box '

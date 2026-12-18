@@ -117,6 +117,8 @@ def wrap(box, page, current=False):
               label+' wrap mirrored or rotated')
         pix = fitz.Pixmap(page.parent, info['xref'])
         im = Image.frombytes('RGB',(pix.width,pix.height),pix.samples)
+        if side == 'bottom' and slug == 'headliner':
+            check(im.getcolors(1) == [(im.width*im.height, (26,18,64))], label+' must be solid navy')
         if side == 'front' and slug == 'headliner':
             # Sample the unobstructed artwork, excluding the vignette and logo.
             poster = Image.open(ROOT/'artwork/posters'/(slug+'.png')).convert('RGB')
@@ -135,7 +137,7 @@ def wrap(box, page, current=False):
                 continue
         check(im.size == Image.open(BOXES/box[side]).size, label+' dimensions')
         # Only the front and lid are shared across the 72- and 90-card editions.
-        # The counts and the cast on the back, spines and base must differ.
+        # The counts and cast vary on the back and spines. The base can be blank.
         if not current and side not in ('front', 'top'):
             continue
         # Compare the decoded JPEG, tolerant of minor encoder version differences.

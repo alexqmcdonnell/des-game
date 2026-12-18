@@ -63,7 +63,7 @@ def build(folder):
         rect = fitz.Rect(image['bbox'])
         if min(image['width']/rect.width, image['height']/rect.height)*72 < 299.99:
             raise ValueError('Undersized panel')
-    title = 'Des of All Trades | Headliner | PrintVie 90 cards'
+    title = 'Des of All Trades | PrintVie 90 cards'
     clean = fitz.open()
     press = clean.new_page(width=sheet.width, height=sheet.height)
     press.show_pdf_page(sheet, art, 0, oc=clean.add_ocg('addYourDesign'))

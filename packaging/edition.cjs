@@ -123,7 +123,9 @@ function panels([slug,ink,paper,accent,pop,cast]){
    return (slug==='headliner'?poster:comic())+shaded(mark,ink,11)+icons+rim(25,25,724,1022,1.04)
  }
  const title=()=>wordmark(387,190,184,80,30,6)+path('M68 173H269M505 173H706','none',accent,2)
- const figures=(y)=>type('2–6 Players',218,y,36,246,paper)+type(count+' Cards',551,y,36,207,paper)+rosette(387,y-13,20)
+ const lead=slug==='headliner'
+ const figures=(y)=>type('2–6 Players',lead?233:218,y,36,246,paper)+
+    type(count+' Cards',lead?560:551,y,36,207,paper)+(lead?'':rosette(387,y-13,20))
  const lines=[
   'Des is a man of many talents.',
   'But what is the optimal',
@@ -136,7 +138,8 @@ function panels([slug,ink,paper,accent,pop,cast]){
     repeat(6,k=>cameo(k,66+109*k,230,98,250)+medal(ensemble[k],115+109*k,480,36))
   // Share one size, colour and weight across both paragraphs.
   const body=lines.map((s,i)=>type(s,387,588+49*i+(i>=3?21:0),38,0,paper,'Bitter')).join('')
-  const div=path('M110 858H349M425 858H664','none',accent,2)+rosette(387,858,24)
+  const div=lead?path('M110 858H664','none',accent,2):
+    path('M110 858H349M425 858H664','none',accent,2)+rosette(387,858,24)
   return rim(25,98,724,949)+title()+people+body+div+figures(926)+type('desgame.ca',387,1001,49,0,accent,'Bold')
  }
  function spine(reverse){
@@ -148,6 +151,7 @@ function panels([slug,ink,paper,accent,pop,cast]){
     repeat(n,k=>cameo(k+offset,reverse?40:126,44+993/n*k,depth-166,993/n-13))+rim(21,21,depth-42,1030,.75)
  }
  function lid(bottom){
+  if(bottom&&lead)return '' // Solid ink across the base and tuck flap.
   const cap=bottom?type(slug,387,151,73,447,accent)+type(count+' Cards',387,224,42,236,paper):
     wordmark(387,196,330,175,50,14)
   const contents=cap+medal(cast[bottom?2:0],104,120,48)+medal(cast[bottom?3:1],670,120,48)
