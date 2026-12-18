@@ -289,6 +289,28 @@ async function checkHover(page,phase){
     await yoga.waitFor()
     await page.emulateMedia({reducedMotion:'reduce'})
    }
+   if(phase.startsWith('block')||['gift','offer','extra'].includes(phase)){
+    const block=phase.startsWith('block')
+    const pick=page.locator(block?'.yours [data-pick] button':phase==='extra'?'.skipAction':'.hand .selectable')
+    for(const [width,height] of [[320,568],[390,844]]){
+     await page.setViewportSize({width,height})
+     await pick.first().tap()
+     const cancel=page.locator('.cancelMove'),commit=page.locator('.commitMove')
+     const a=await cancel.boundingBox(),b=await commit.boundingBox()
+     assert.equal(a.y,b.y,phase+' split the confirmation buttons')
+     assert(a.height>=44&&b.height>=44&&a.x+a.width<b.x&&b.x+b.width<=width)
+     if(block){
+      assert.equal(await page.locator('.yours .finalPreview .art5').count(),1)
+      assert.equal(await page.locator('.hand .inPreview .art5').count(),1)
+      if(await pick.count()>1)await pick.last().tap()
+      assert.equal(await page.locator('.yours .finalPreview .art5').count(),1)
+      assert.equal(await commit.getAttribute('data-action'),await page.locator('.yours [data-pick]:has(.finalPreview)').getAttribute('data-pick'))
+     }
+     if(process.env.ARTIFACTS)await page.screenshot({path:path.join(process.env.ARTIFACTS,'confirm-'+phase+width+'.jpg')})
+     await cancel.tap()
+     assert.equal(await page.locator('.commitMove,.finalPreview,.inPreview').count(),0)
+    }
+   }
    if(['play','target'].includes(phase))await checkHover(page,phase)
    if(phase==='take'||phase==='tradeOut'){
     const take=phase==='take'

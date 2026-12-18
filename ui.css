@@ -458,7 +458,7 @@ body header #tableSettings:has(#sound[aria-pressed=false]) #testSound{display:no
 #board.lineup .mat .personal:has(.cue.moveChoice) .options .defendChoice{display:none}
 #board.lineup .mat .cue[data-signal] .turnTag{font-family:system-ui,sans-serif!important}
 #board.lineup .mat .personal .cue[data-signal]>span:empty{display:none}
-#board.lineup .mat :is(.swapActions,.targetBrief,.moveChoice,.options,.cue) button:is(.skipAction,#passTurn,#changeOffer,#changeDes,.action,.ui-primary,.ui-secondary){
+#board.lineup .mat :is(.swapActions,.targetBrief,.moveChoice,.options,.cue) button:is(.skipAction,#passTurn,#changeOffer,#changeDes,.action,.ui-primary,.ui-secondary,.commitMove){
  min-height:44px!important;font-size:14px!important
 }
 @media(max-width:680px) and (orientation:portrait){

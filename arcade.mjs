@@ -805,7 +805,7 @@ function launch(M){
    return
   }
   if(p?.type==='block'){
-   stageChoice(root.querySelector('.yours [data-pick="'+k+'"] button'),k,'Play Defender here?','Block')
+   stageChoice(root.querySelector('.yours [data-pick="'+k+'"] button'),k,'Block here?','Block')
    return
   }
   if(p?.type==='place'&&!state.players[0].slots[p.options[k].slot]){
@@ -965,9 +965,12 @@ function launch(M){
    strip.querySelector('.commitMove').setAttribute('aria-describedby','attackWarning')
   }
   const p=state.question
-  if(!skip&&p.type==='place'){
-   const source=root.querySelector('.hand [data-hand="'+p.hand+'"]')
-   const placed=M.pile(ids(state.players[0].slots),p.options[k].slot,p.c)
+  if(!skip&&(p.type==='place'||p.type==='block')){
+   // Block plays the first Defender, matching the engine even with duplicates.
+   const defending=p.type==='block'
+   const hand=defending?state.hand.findIndex(c=>c.id===5):p.hand
+   const source=root.querySelector('.hand [data-hand="'+hand+'"]')
+   const placed=defending?5:M.pile(ids(state.players[0].slots),p.options[k].slot,p.c)
    previewPlacement(root,el.closest('[data-slot]'),source,M.getCard(placed),origin)
   }
   const cancel=strip.querySelector('.cancelMove')

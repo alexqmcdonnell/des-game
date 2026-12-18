@@ -11,11 +11,16 @@
  color:var(--ui-ink);background:var(--ui-warn);border-color:var(--ui-accent)
 }
 @media(orientation:portrait) and (max-width:680px){
- #board.lineup .mat .personal .cue[data-signal].openingChoice,
- #board.lineup[data-phase=place] .mat .personal .cue[data-signal].moveChoice{
+ #board.lineup:is([data-phase=place],[data-phase=gift],[data-phase=offer],[data-phase=trim]) .mat .personal .cue[data-signal].moveChoice{
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:3px 0 6px;gap:5px 9px
  }
- #board.lineup .mat .personal .cue.openingChoice>div,
- #board.lineup[data-phase=place] .mat .personal .cue.moveChoice>div{grid-column:1/-1;text-align:center}
+ #board.lineup:is([data-phase=place],[data-phase=gift],[data-phase=offer],[data-phase=trim]) .mat .personal .cue.moveChoice>div{grid-column:1/-1;text-align:center}
  #board.lineup .mat .personal .cue.openingChoice small{font-size:12px}
+ #board.lineup[data-phase=block] .mat .personal .cue.moveChoice[data-signal]{
+  flex-wrap:nowrap;justify-content:space-between
+ }
+ #board.lineup[data-phase=block] .mat .personal .cue.moveChoice>div{flex:1}
+ #board.lineup .mat .moveChoice :is(.cancelMove,.commitMove){
+  min-width:74px
+ }
 }
