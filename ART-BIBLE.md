@@ -4,7 +4,7 @@
 
 [![Twenty finished card faces](design/lineup/card-lineup.png)](design/lineup/card-lineup.png)
 
-Each of the twelve monochrome [player icons](faces.mjs) consists solely of an eyeglass frame with transparent lenses and a solid beard silhouette. Vary both shapes. Omit head outlines, eyes, mouths and other details. Check legibility at ticker size. Reserve the colourful illustrated portraits for Des cards and packaging.
+The 24 monochrome [player icons](faces.mjs) use just eyes and a mouth. Pair bold, rounded shapes into distinctive expressions. Use the same drawing in the lobby, at each seat, in the ticker and in results. Check each at 16 px on the board and 40 px in the lobby. Keep the ink dark against a light surface through taps, hover and shimmer. Reserve the colourful illustrated portraits for Des cards and packaging.
 
 ## Draw Des
 

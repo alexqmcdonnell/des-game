@@ -28,7 +28,7 @@ dialog.scoreShow{
 .countHead{justify-content:space-between;margin:13px auto 16px;width:min(100%,max(245px,calc(3 * var(--tile) + 2 * var(--gap))))}
 .countTitle{text-align:left}
 .countTitle small{display:block;font:11px/1.2 Bungee,sans-serif;letter-spacing:.05em;color:var(--blue);margin-bottom:4px}
-.countHead h2{font:700 clamp(20px,5.6vw,27px)/1.15 Bitter,serif;color:#fff;margin:0}
+.countHead h2{font:700 clamp(20px,5.6vw,27px)/1.15 var(--ui-sans);color:#fff;margin:0}
 .countHead .countTotal{font:clamp(24px,7vw,34px)/1.1 Bungee,sans-serif;color:var(--gold);white-space:nowrap}
 .countHead strong{display:inline-block;font-weight:400}
 .countMat{display:grid;grid-template-columns:repeat(3,var(--tile));gap:var(--gap);justify-content:center}
@@ -41,7 +41,7 @@ button.countTile{
 .countTile::after{content:"";background:linear-gradient(#0a1c3040,transparent 35%,#08193222 60%,#03122dfc)}
 .countTile b,.countFly{font:18cqw/1 Bungee,sans-serif;border-radius:6px;padding:4cqw 5cqw;color:white;background:#0b1c34;box-shadow:0 1px 4px #06172a6b}
 .countTile b{position:absolute;top:4%;right:5%;font-weight:400}
-.countTile span{position:absolute;inset:auto 0 5%;font:700 12cqw/1.22 Bitter,serif;letter-spacing:-.02em;text-shadow:0 1px 3px #081222}
+.countTile span{position:absolute;inset:auto 0 5%;font:700 12cqw/1.22 var(--ui-sans);letter-spacing:-.02em;text-shadow:0 1px 3px #081222}
 .countTile:not(.countActive,.countLink,.counted){opacity:.74}
 .countTile.countActive{z-index:2;transform:translateY(-2%) scale(1.04);box-shadow:0 0 0 3px white,0 7px 24px #05131f}
 button.countLink{box-shadow:0 0 0 3px var(--blue),0 0 17px #aee1ff65}
@@ -62,9 +62,9 @@ button.countLink{box-shadow:0 0 0 3px var(--blue),0 0 17px #aee1ff65}
  box-shadow:inset 0 0 0 3px #fffbef,inset 0 0 0 4px #30658d,0 5px 10px #08183133;
  padding:8px;
 }
-.countRead b{color:#345071;font:700 clamp(14px,3.4vw,16px)/1.2 Bitter,serif}
+.countRead b{color:#345071;font:700 clamp(14px,3.4vw,16px)/1.2 var(--ui-sans)}
 .countRead div{font:clamp(16px,4.1vw,22px)/1.3 Bungee,sans-serif}
-.countRead small{color:#45576a;font:700 13px/1.3 Bitter,serif;text-wrap:balance}
+.countRead small{color:#45576a;font:700 13px/1.3 var(--ui-sans);text-wrap:balance}
 .countRead small:empty{display:none}
 .teamTallied .countRead{background:#e1f1fc}
 .countTeams{gap:5px}
@@ -131,7 +131,7 @@ button.countLink{box-shadow:0 0 0 3px var(--blue),0 0 17px #aee1ff65}
  #countHelp{display:none}
 }
 
-.lineup #matchReplay{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#122f51;color:#fff;border:0;border-radius:0;padding:14px 16px;line-height:1.25;font:700 16px Bitter,serif}
+.lineup #matchReplay{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#122f51;color:#fff;border:0;border-radius:0;padding:14px 16px;line-height:1.25;font:700 16px var(--ui-sans)}
 .lineup #matchReplay span{font:600 13px system-ui;color:#b8deff}
 .lineup #matchReplay:hover{background:#1c4a7b}
 .lineup #matchReplay:focus-visible{outline-offset:-4px;outline-color:#9af6ff}
@@ -162,7 +162,7 @@ button.countLink{box-shadow:0 0 0 3px var(--blue),0 0 17px #aee1ff65}
 .replayScores button[aria-pressed=true] .gain{color:#8aebd8}
 .replayScores button[aria-pressed=true] .loss{color:var(--ui-accent,#a8dcff)}
 .replayHead{justify-content:space-between;margin-bottom:9px}
-.replayHead b{font:700 18px Bitter,serif}
+.replayHead b{font:700 18px var(--ui-sans)}
 .replayHead button{font-size:14px}
 .replayTeam{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .replayTile{display:grid;position:relative;overflow:hidden;isolation:isolate;aspect-ratio:5/6;border-radius:10px;box-shadow:inset 0 0 0 1px #bccbda;background:#e8edf2;color:white;text-align:left}

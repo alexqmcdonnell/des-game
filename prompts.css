@@ -4,7 +4,7 @@
  align-items:center;justify-content:flex-start;text-align:left
 }
 #board.lineup .abilityPrompt .abilitySource{
- display:inline-flex;gap:7px;align-items:center;font:700 14px/1.1 Bitter,serif;
+ display:inline-flex;gap:7px;align-items:center;font:700 14px/1.1 var(--ui-sans);
  color:#465b73;letter-spacing:-.015em
 }
 #board.lineup .abilitySource img{width:22px;aspect-ratio:5/7;border-radius:3px;object-fit:cover}

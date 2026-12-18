@@ -14,7 +14,7 @@ dialog.scoreShow{
 .scoreShow .countTools .countPause{color:var(--navy);background:#fffaf1}
 .scoreShow.countPaused .countTools .countPause{background:var(--blue)}
 .scoreShow .countTitle{min-width:0}
-.scoreShow .countTitle small{font:700 12px/1.25 Bitter,Georgia,serif;letter-spacing:.01em}
+.scoreShow .countTitle small{font:700 12px/1.25 var(--ui-sans);letter-spacing:.01em}
 .scoreShow .countHead h2{
  font-weight:750;letter-spacing:-.025em;color:inherit;
  text-overflow:ellipsis;overflow:hidden;white-space:nowrap;

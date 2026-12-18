@@ -50,7 +50,7 @@
 }
 @media(orientation:portrait) and (max-width:430px){
  #board.lineup:is([data-phase=remix],[data-phase=finalSwap]) .mat .personal .cue[data-signal]:has(.swapActions){
-  --move-title:700 17px/1.15 Bitter,Georgia,serif;min-height:72px
+  --move-title:700 17px/1.15 var(--ui-instruction);min-height:72px
  }
  #board.lineup:is([data-phase=remix],[data-phase=finalSwap]) .mat .personal .cue[data-signal]:has(.swapActions) .swapActions{
   grid-area:1/2

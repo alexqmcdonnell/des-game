@@ -24,10 +24,10 @@ body:has(#modal[open][data-kind=history]){overflow:hidden}
 #modal .logItem .auditSlip>div{clear:both}
 #modal .logItem .playing{width:31px}
 .logNav{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-top:13px}
-.logNav output{font:700 14px/1.2 Bitter,serif;font-variant-numeric:tabular-nums}
+.logNav output{font:700 14px/1.2 var(--ui-sans);font-variant-numeric:tabular-nums}
 .logNav button{
  padding:0 13px;height:44px;display:inline-flex;align-items:center;gap:7px;
- font:700 14px/1.2 Bitter,serif;color:#fffaf1;background:#0a1a2f;border:0;border-radius:11px
+ font:700 14px/1.2 var(--ui-sans);color:#fffaf1;background:#0a1a2f;border:0;border-radius:11px
 }
 .logNav button span{font:20px/1 system-ui;color:#72e0cf}
 .logNav button:disabled{cursor:default;color:#596774;background:#e5e7e8;box-shadow:none}

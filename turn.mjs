@@ -91,7 +91,10 @@ export function updateTicker(board,old,detail,who,faces,state){
    line.className='thinking'
    line.append(playerTag(state.active,who(state.active),faces),document.createTextNode(' is thinking...'))
    line.style.setProperty('--clock',-(performance.now()%4800)+'ms')
-  }else line.textContent=title
+  }else{
+   if(cue.dataset.signal==='turn'||cue.dataset.signal==='move')line.innerHTML=playerIcon(faces?.[0]??0)
+   line.append(title)
+  }
   row.append(line)
   return row
  }

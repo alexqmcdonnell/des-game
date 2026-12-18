@@ -32,8 +32,11 @@
  --ui-danger-hover:#8f1d17;
  --ui-radius:10px;
  --ui-pill:999px;
- --ui-font:600 15px/1.15 system-ui,-apple-system,'Segoe UI',sans-serif;
- --ui-font-small:600 13px/1.15 system-ui,-apple-system,'Segoe UI',sans-serif;
+ /* Direct instructions use Bitter. Narration, names, data and controls use sans. */
+ --ui-sans:system-ui,-apple-system,'Segoe UI',sans-serif;
+ --ui-instruction:Bitter,Georgia,serif;
+ --ui-font:600 15px/1.15 var(--ui-sans);
+ --ui-font-small:600 13px/1.15 var(--ui-sans);
  --ui-focus:0 0 0 2px var(--ui-paper),0 0 0 5px #27669c;
 }
 
@@ -178,7 +181,7 @@
  flex-wrap:wrap;border:0;border-bottom:1px solid #10213920;height:auto;max-height:none;margin:0
 }
 #board.lineup[data-phase=finished] .mat .personal .cue h2{
- font:700 clamp(21px,2.1vw,30px)/1.2 Bitter,serif;letter-spacing:-.035em;
+ font:700 clamp(21px,2.1vw,30px)/1.2 var(--ui-sans);letter-spacing:-.035em;
  text-align:center;flex:1 1 100%;overflow-wrap:anywhere;margin:0
 }
 #board.lineup[data-phase=finished] .mat .personal .handarea{margin:0;padding:0;min-width:0}
@@ -189,7 +192,7 @@
 .matchFinal [hidden]{display:none!important}
 .matchFinal .scoreColumn{display:flex;flex-direction:column;min-width:0;padding:22px;gap:14px}
 .matchFinal :is(.standingsHead,.lineupTitle){display:flex;align-items:center;justify-content:space-between;gap:12px}
-.matchFinal :is(.standingsHead,.lineupTitle) h3{margin:0;font:700 21px/1.2 Bitter,serif;overflow-wrap:anywhere;color:inherit}
+.matchFinal :is(.standingsHead,.lineupTitle) h3{margin:0;font:700 21px/1.2 var(--ui-sans);overflow-wrap:anywhere;color:inherit}
 .matchFinal .standingsHead span{font:500 13px/1.35 system-ui;color:#4c6276;margin:0}
 .matchFinal table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}
 #board .matchFinal :is(th,td){padding:0 7px;text-align:right;border:0;border-bottom:1px solid #10213919}
@@ -217,7 +220,7 @@
 .matchFinal .finalHighlight{display:flex;align-items:center;gap:16px;padding:13px;background:#e9f2f0;border-radius:12px}
 .matchFinal .finalHighlight img{width:22%;max-width:86px;aspect-ratio:5/7;object-fit:cover;border-radius:7px}
 .matchFinal .finalHighlight small{display:block;color:#14635d;font:750 11px/1.35 system-ui;letter-spacing:.08em;text-transform:uppercase;overflow-wrap:anywhere}
-.matchFinal .finalHighlight h3{display:inline;font:700 18px/1.6 Bitter,serif;color:#0f2944}
+.matchFinal .finalHighlight h3{display:inline;font:700 18px/1.6 var(--ui-sans);color:#0f2944}
 .matchFinal .finalHighlight strong{margin-left:9px;font:17px Bungee;color:#125a53;white-space:nowrap}
 .matchFinal .finalHighlight span{display:block;font-size:14px;line-height:1.4}
 .matchFinal .finalHighlight .scoreReason{color:#435970;font-size:13px}
@@ -292,8 +295,8 @@ body header #tableSettings:has(#sound[aria-pressed=false]) #testSound{display:no
 
 /* Keep move prompts and actions stable from arranging through confirmation. */
 #board.lineup{
- --move-title:700 clamp(17px,4.9vw,22px)/1.16 Bitter,Georgia,serif;
- --move-detail:500 13px/1.25 system-ui,sans-serif;
+ --move-title:700 clamp(17px,4.9vw,22px)/1.16 var(--ui-instruction);
+ --move-detail:500 13px/1.25 var(--ui-sans);
  --lift-outline:3px solid var(--ui-accent)
 }
 #board.lineup:is([data-phase=remix],[data-phase=tradeOut],[data-phase=finalSwap]) .personal .cue :is(.turnTag,.abilitySource){display:none}
@@ -473,7 +476,7 @@ body header #tableSettings:has(#sound[aria-pressed=false]) #testSound{display:no
  body:has(#board.lineup .mat) header .bar nav{justify-self:end}
  body:has(#board.lineup .mat) header .bar>a{justify-self:start}
  body:has(#board.lineup .mat) #tableMenu{width:44px;height:44px}
- body:has(#board.lineup .mat) .bar .roundInfo{font:700 16px/1.12 Bitter,Georgia,serif}
+ body:has(#board.lineup .mat) .bar .roundInfo{font:650 15px/1.12 var(--ui-sans)}
  body:has(#board.finalSwap .mat) .bar .roundInfo{font-size:clamp(12px,3.7vw,16px)}
  #board.lineup .mat .personal .cue[data-signal]{
   border-bottom:0;padding:0 4px 3px;min-height:44px;

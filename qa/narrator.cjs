@@ -29,20 +29,48 @@ const players=['Alex','Gaspare','Mia','Dave'],faces=[7,3,0,8]
    if(state.snapshot.v.round>3)assert.equal(await page.locator('.roundInfo').innerText(),'')
   }
   const title=page.locator('.ticker strong')
+  const checkTickerType=async()=>{
+   const consistent=await page.locator('.ticker :is(strong,small,span,b)').evaluateAll(nodes=>
+    nodes.length>0&&nodes.every(el=>{
+     const style=getComputedStyle(el)
+     return style.fontWeight==='400'&&style.fontFamily.includes('system-ui')
+    }))
+   assert(consistent,'Ticker text including player names stays regular sans')
+  }
   // Same decision, seen first by its owner, then a spectator. During
   // defense the owner is different from the player whose turn it is.
   for(const [rev,local] of [[24,'Gaspare attacks with Contractor'],[25,'Your turn']]){
    await load(1,rev,rev===24?0:2)
    assert.equal((await title.textContent()).trim(),local)
    assert.equal(await title.locator('.thinking').count(),0)
+   if(rev===25)assert.equal(await title.locator('svg').getAttribute('aria-label'),'Sunny')
+   await checkTickerType()
+   const band=await page.locator('.shared').evaluate(el=>{
+    const style=getComputedStyle(el)
+    return [style.backgroundColor,style.color]
+   })
+   if(rev===24)assert.deepEqual(band,['rgba(0, 0, 0, 0)','rgb(255, 255, 255)'])
+   else{
+    assert.notEqual(band[0],'rgba(0, 0, 0, 0)')
+    if(process.env.ARTIFACTS)await page.screenshot({path:process.env.ARTIFACTS+'/turn.png'})
+   }
+   const type=await page.evaluate(()=>{
+    const status=getComputedStyle(document.querySelector('.ticker strong'))
+    const action=getComputedStyle(document.querySelector('.cue h2'))
+    return [status.fontFamily,action.fontFamily,parseFloat(status.fontSize)<parseFloat(action.fontSize)]
+   })
+   assert.match(type[0],/system-ui/)
+   assert.match(type[1],/Bitter/)
+   assert(type[2],'The action should be larger than the status')
    await load(1,rev,1)
    // A possible blocker stays anonymous until the response is public.
    assert.equal((await title.textContent()).trim(),rev===24?'Waiting for a response':'Mia is thinking...')
    if(rev===24)assert.equal(await title.locator('.thinking,svg').count(),0)
-   else assert.equal(await title.locator('svg').getAttribute('aria-label'),'Round glasses, full beard')
+   else assert.equal(await title.locator('svg').getAttribute('aria-label'),'Sunny')
   }
   const long='W'.repeat(10)
   await load(1,25,0,['Alex','Gaspare',long,'Dave'])
+  await checkTickerType()
   const thinking=title.locator(':scope > .thinking')
   assert.equal((await title.textContent()).trim(),long+' is thinking...')
   for(const [width,height] of [[320,568],[390,844],[844,390],[1280,720]]){
@@ -75,8 +103,8 @@ const players=['Alex','Gaspare','Mia','Dave'],faces=[7,3,0,8]
     assert(result.actor>=16,'Missing actor '+label)
     if(width===320)assert(result.ellipsis,'Long actor must truncate '+label)
     assert(result.fit,'Clipped status '+label)
-    assert(result.throbber,'Missing throbber '+label)
-    assert.deepEqual(result.effects,reducedMotion==='reduce'?[]:['desThinkingSpin','desThinkingSweep'],label)
+    assert(!result.throbber,'Unexpected throbber '+label)
+    assert.deepEqual(result.effects,reducedMotion==='reduce'?[]:['desThinkingSweep'],label)
     baseline??=result.initial
     assert.deepEqual(result.initial,baseline,'Motion preference shifted layout '+label)
     assert.deepEqual(result.after,baseline,'Animation shifted layout '+label)
@@ -93,7 +121,7 @@ const players=['Alex','Gaspare','Mia','Dave'],faces=[7,3,0,8]
    if(i===0){
     assert.equal((await title.textContent()).trim(),'Gaspare attacks with Contractor')
     assert.equal(await page.locator('.cue h2').innerText(),'Block with Defender?')
-    assert.equal(await title.locator('svg').getAttribute('aria-label'),'Octagonal glasses, forked beard')
+    assert.equal(await title.locator('svg').getAttribute('aria-label'),'Wink')
    }
    state=fixture(1,25,i)
    const defense=page.locator('.guarded .spot')
@@ -114,10 +142,12 @@ const players=['Alex','Gaspare','Mia','Dave'],faces=[7,3,0,8]
    await page.waitForSelector('.ticker small')
    await title.waitFor({state:'detached'})
    const after=await page.locator('.shared').boundingBox()
+   await checkTickerType()
+   assert.equal(await page.locator('.shared').evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)')
    assert.equal(before.height,after.height)
    assert.ok(after.height<=46)
    assert.equal((await page.locator('.ticker small').textContent()).trim().replace(/\s+/g,' '),text)
-   assert.deepEqual(await page.locator('.ticker small svg').evaluateAll(icons=>icons.map(e=>e.getAttribute('aria-label'))),['Round glasses, long beard','Octagonal glasses, forked beard'])
+   assert.deepEqual(await page.locator('.ticker small svg').evaluateAll(icons=>icons.map(e=>e.getAttribute('aria-label'))),['Delighted','Wink'])
    if(i===1&&process.env.ARTIFACTS)await page.screenshot({path:process.env.ARTIFACTS+'/block-event.jpg'})
    await title.waitFor()
    await page.locator('.ticker small').waitFor({state:'detached'})

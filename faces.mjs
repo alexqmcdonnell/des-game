@@ -1,27 +1,48 @@
-// One lens, reflected across the bridge. Leave the lenses transparent.
-// The frame and beard silhouette are the only two marks in a player icon.
+// Only eyes and a mouth. Broad shapes have to read in a 16px seat badge.
+// Draw one eye at (11,16), then mirror it unless this is a wink.
+const dot='M11 14v4', arc='M7 17q4-7 8 0', shut='M7 15q4 5 8 0'
+const wink='M7 16h8', squeeze='M8 12l6 4-6 4', cross='M8 13l6 6m0-6-6 6'
+const heart='M11 21L6 16C2 10 9 8 11 12C13 8 20 10 16 16Z'
+const star='M11 8L13 13L18 15L13 17L11 22L9 17L4 15L9 13Z'
+const smile='M14 24q6 8 12 0', beam='M11 23q9 13 18 0'
+const giggle='M12 23H28Q27 32 20 32T12 23Z', gasp='M20 24a4 4 0 1 0 .01 0Z'
+const kitten='M13 25q3 6 7 0q4 6 7 0', smirk='M15 27q8 2 12-4'
+const kiss='M18 23q8 1 2 4q6 3-2 4', tiny='M17 25q3 4 6 0'
 const styles=[
- ['Round glasses, full beard','M20 13a8 8 0 1 1-16 0 8 8 0 1 1 16 0','M6 23Q24 36 42 23Q41 44 24 45Q7 44 6 23'],
- ['Square glasses, pointed beard','M4 6H20V20H4Z','M7 23L24 30L41 23L37 36L24 46L11 36Z'],
- ['Aviators, short beard','M5 7Q2 18 8 21Q16 23 20 8Q14 5 5 7','M5 23Q12 32 24 31Q36 32 43 23L39 35Q24 45 9 35Z'],
- ['Octagonal glasses, forked beard','M4 9L8 5H16L20 9V17L16 21H8L4 17Z','M7 23Q24 34 41 23Q39 41 26 45L24 38L22 45Q9 41 7 23'],
- ['Half frames, goatee','M3 10H20Q20 22 11 21Q4 21 3 10','M13 25Q24 31 35 25L32 40L24 46L16 40Z'],
- ['Oval glasses, boxed beard','M20 14a8 6 0 1 1-16 0 8 6 0 1 1 16 0','M6 23L15 29H33L42 23L38 42H10Z'],
- ['Winged glasses, tapered beard','M2 6L20 10Q20 22 10 20Q5 19 2 6','M6 22Q24 35 42 22L37 33L24 46L11 33Z'],
- ['Round glasses, long beard','M20 12a7 7 0 1 1-14 0 7 7 0 1 1 14 0','M7 22Q24 34 41 22Q41 37 24 46Q7 37 7 22'],
- ['Wide glasses, chin strap','M4 7H20L19 19H5Z','M5 22Q24 46 43 22Q42 43 24 44Q6 43 5 22'],
- ['Hexagonal glasses, spade beard','M3 13L7 6H16L20 13L16 20H7Z','M7 23Q24 32 41 23L38 37L31 36L24 46L17 36L10 37Z'],
- ['Clubmaster glasses, trimmed beard','M3 7H20V12Q20 21 12 21Q4 21 3 7','M7 23L15 30H33L41 23L38 34L31 41H17L10 34Z'],
- ['Soft square glasses, broad beard','M8 6H16Q20 6 20 10V16Q20 20 16 20H8Q4 20 4 16V10Q4 6 8 6','M5 23Q24 35 43 23V33Q42 44 24 44Q6 44 5 33Z']
+ ['Sunny',dot,beam],
+ ['Giggles',squeeze,giggle],
+ ['Smitten',heart,smile],
+ ['Wink',dot,smirk,wink],
+ ['Amazed',star,gasp],
+ ['Kitten',arc,kitten],
+ ['Sleepy',shut,gasp],
+ ['Delighted',arc,giggle],
+ ['Baffled',dot,'M14 27q3-6 6-1t6-1'],
+ ['Kisses',shut,kiss],
+ ['Starry',star,giggle],
+ ['Mischief',squeeze,kitten,dot],
+ ['Oops',cross,gasp],
+ ['Dreamy',heart,tiny],
+ ['Cheeky',dot,giggle,squeeze],
+ ['Bashful',shut,tiny],
+ ['Squishy',squeeze,kiss],
+ ['Wow',dot,gasp],
+ ['Cheshire',wink,beam],
+ ['Giddy',heart,giggle],
+ ['Curious',arc,tiny,dot],
+ ['Dizzy',cross,smirk],
+ ['Sparkle',star,kitten],
+ ['Chuckle',squeeze,beam]
 ]
 export const faceCount=styles.length
+function mark(shape,flip=false){
+ const solid=[heart,star,giggle,gasp].includes(shape)
+ return `<path d="${shape}"${flip?' transform="translate(40 0) scale(-1 1)"':''}${solid?' fill="currentColor" stroke="none"':''}/>`
+}
 export function face(index){
- const [name,lens,beard]=styles[index]
- return `<svg viewBox="0 0 48 48" role="img" aria-label="${name}">
- <g fill="none" stroke="currentColor" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round">
- <path d="${lens}Z"/><path transform="translate(48 0) scale(-1 1)" d="${lens}Z"/>
- <path d="M20 12Q24 9 28 12"/></g>
- <path fill="currentColor" d="${beard}Z"/></svg>`
+ const [name,left,mouth,right=left]=styles[index]
+ return `<svg viewBox="0 0 40 40" role="img" aria-label="${name}" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+ ${mark(left)}${mark(right,true)}${mark(mouth)}</svg>`
 }
 
 // Build a repeatable permutation without consuming the game's random stream.

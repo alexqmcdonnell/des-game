@@ -8,7 +8,7 @@
  font:600 13px/1.2 system-ui,sans-serif;color:var(--ui-paper);background:var(--ui-ink);
  border-radius:var(--ui-radius);container-type:inline-size;font-variant-numeric:tabular-nums
 }
-.spectator :is(b,strong,.watchName){font:750 16px/1.15 Bitter,Georgia,serif}
+.spectator :is(b,strong,.watchName){font:750 16px/1.15 var(--ui-sans)}
 .spectator :is(.watchName,.watchTarget){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* Each card is one hand to check, never an estimate or a result. */

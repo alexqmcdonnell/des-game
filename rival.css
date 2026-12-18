@@ -16,7 +16,7 @@
  display:flex;align-items:center;justify-content:center;padding-right:44px;gap:14px;
  min-height:42px;margin-bottom:10px
 }
-.rivalView .rvBar h2{margin:0;font:700 clamp(18px,4.6vw,24px)/1.15 Bitter,serif}
+.rivalView .rvBar h2{margin:0;font:700 clamp(18px,4.6vw,24px)/1.15 var(--ui-sans)}
 .rivalView [data-rv-step]{
  display:grid;place-items:center;width:42px;height:42px;padding:0;color:#102139;
  background:white;border:1px solid #cbd3d8;border-radius:50%;box-shadow:0 2px 0 #10213914

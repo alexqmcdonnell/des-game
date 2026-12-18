@@ -5,6 +5,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {DatabaseSync} from 'node:sqlite'
 import server from './server.mjs'
+import {faceCount,face,dealFaces} from '../faces.mjs'
 import {table} from './engine.mjs'
 
 const endpoint='https://game.example/api/table'
@@ -304,19 +305,31 @@ test('a table dealt from the 72-card deck returns to its lobby for a new deal',a
  assert.equal(fresh.snapshot.v.hand.length,fresh.snapshot.v.turn===0?4:3)
 })
 
+test('AI seats get distinct, repeatable expressions from the lobby set',()=>{
+ for(let seed=1;seed<=50;seed++){
+  const ids=dealFaces(seed,6)
+  assert.deepEqual(ids,dealFaces(seed,6))
+  assert.equal(new Set(ids).size,6)
+  assert.ok(ids.every(i=>i>=0&&i<faceCount))
+ }
+})
+
 test('Lobby faces are unique, change only for their owner and follow seats',async t=>{
  const {act}=setup(t)
  let room=await act(0,'create')
  const seen=new Set()
- for(let k=0;k<12;k++){
+ const first=room.faces[0]
+ for(let k=0;k<faceCount;k++){
   seen.add(room.faces[0])
   room=await act(0,'face',{rev:room.rev})
  }
- assert.equal(seen.size,12)
+ assert.equal(seen.size,faceCount)
+ assert.equal(room.faces[0],first)
+ assert.equal(new Set([...seen].map(id=>face(id).replace(/aria-label="[^"]+"/,''))).size,faceCount)
  for(let i=1;i<6;i++)room=await act(i,'join')
  room=await act(0,'face',{expression:room.faces[1]})
  assert.equal(new Set(room.faces).size,6)
- const free=Array.from({length:12},(_,i)=>i).find(i=>!room.faces.includes(i))
+ const free=Array.from({length:faceCount},(_,i)=>i).find(i=>!room.faces.includes(i))
  room=await act(0,'face',{expression:free})
  assert.equal(room.faces[0],free)
  const old=room.faces

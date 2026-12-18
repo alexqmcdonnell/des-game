@@ -37,7 +37,7 @@ body.atLobby main#board{
 }
 .roomPanel [hidden],#roomBanner[hidden]{display:none!important}
 .roomPanel h2#roomHeading{
- font:700 clamp(26px,3.2vw,34px)/1.1 Bitter,Georgia,serif;
+ font:700 clamp(26px,3.2vw,34px)/1.1 var(--ui-sans);
  letter-spacing:-.045em;margin:0 0 21px;text-align:center
 }
 .roomPanel button,.roomPanel input,#roomBanner button{
@@ -94,7 +94,7 @@ body.atLobby main#board{
 #roomScan b{display:block}
 #roomScan button{margin-top:12px;min-height:44px}
 #roomScan::backdrop,#roomMenu::backdrop{background:#06152dcc;backdrop-filter:blur(4px)}
-.roomPanel>h3{display:flex;align-items:baseline;justify-content:space-between;margin:18px 0 6px;font-size:16px}
+.roomPanel>h3{display:flex;align-items:baseline;justify-content:space-between;margin:18px 0 6px;font:650 16px/1.25 var(--ui-sans)}
 #roomCount{color:#415466;font-size:14px}
 #roomSeats{margin:0;padding:0;list-style:none;display:grid;gap:0 18px}
 #roomSeats li{min-width:0;display:flex;gap:10px;align-items:center;border-top:1px solid #1326431a;min-height:50px}
@@ -167,9 +167,9 @@ body.atLobby main#board{
 }
 
 #roomSeats .seatPortrait{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:50%;padding:0;background:transparent;color:#171717}
-#roomSeats .seatPortrait svg{width:32px;height:32px}
-#roomSeats button.seatPortrait{color:#171717;-webkit-tap-highlight-color:transparent;background:white;box-shadow:0 0 0 1px #aaa;cursor:pointer}
-#roomSeats button.seatPortrait:is(:hover,:active,:focus-visible){color:#171717;background:#fff;box-shadow:0 0 0 2px #222}
+#roomSeats .seatPortrait svg{width:40px;height:40px}
+#roomSeats button.seatPortrait{color:#171717;-webkit-tap-highlight-color:transparent;background:white;box-shadow:0 0 0 2px var(--ui-accent);cursor:pointer}
+#roomSeats button.seatPortrait:is(:hover,:active,:focus-visible){color:#171717;background:#fff;box-shadow:0 0 0 2px var(--ui-ink)}
 @media(prefers-reduced-motion:no-preference){
  .seatPortrait svg.facePop{animation:faceBounce .46s ease-out;transform-origin:50% 60%}
  @keyframes faceBounce{0%{transform:scale(.65) rotate(-16deg)}45%{transform:translateY(-4px) scale(1.13) rotate(9deg)}75%{transform:scale(.96) rotate(-4deg)}100%{transform:none}}
@@ -179,7 +179,7 @@ body.atLobby main#board{
 #roomInvite{align-items:stretch;gap:12px;margin:0}
 #roomInvite #roomCopy{
  flex:1;min-height:64px;background:#b1ede8;color:#102640;border:0;border-radius:13px;
- font:400 clamp(16px,4.5vw,21px)/1 Bungee,system-ui;text-transform:uppercase;gap:9px
+ font:700 clamp(16px,4.5vw,21px)/1 var(--ui-sans);gap:9px
 }
 #roomInvite #roomCopy svg{width:22px;height:22px}
 #roomInvite #roomCopy:active{scale:.98}

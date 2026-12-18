@@ -19,7 +19,7 @@ body dialog.rallyChoice[open]{
 .rallyChoice .duelRow strong{font:400 clamp(22px,7vw,32px)/1 Bungee,sans-serif}
 .rallyChoice .duelSign{
  width:clamp(54px,16vw,72px);aspect-ratio:1;display:grid;place-items:center;border-radius:50%;
- color:var(--ui-line);background:#ffffff12;font:700 26px/1 Bitter,serif;border:1px solid #ffffff30
+ color:var(--ui-line);background:#ffffff12;font:700 26px/1 var(--ui-sans);border:1px solid #ffffff30
 }
 .rallyChoice .duelSign svg{width:57%;height:57%;color:var(--ui-paper)}
 .rallyChoice .tookPoint .duelSign{background:var(--ui-accent);border-color:var(--ui-accent);box-shadow:0 0 0 4px #a8dcff30}
@@ -27,7 +27,7 @@ body dialog.rallyChoice[open]{
 .rallyChoice .duelName{font:var(--ui-font-small);color:var(--ui-line)}
 .rallyChoice .tookPoint .duelName{color:var(--ui-accent)}
 .rallyChoice .rallyPoints{display:grid;justify-content:center;text-align:center;place-content:center;gap:3px;min-height:65px;padding:0 5px;background:var(--ui-paper);color:var(--ui-ink)}
-.rallyChoice .rallyPoints b{font:750 clamp(16px,5vw,21px)/1.2 Bitter,serif}
+.rallyChoice .rallyPoints b{font:750 clamp(16px,5vw,21px)/1.2 var(--ui-instruction)}
 .rallyChoice .rallyPoints small{font:var(--ui-font-small);color:var(--ui-muted)}
 .rallyChoice .rallyThrows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:4px 12px 16px;background:var(--ui-paper)}
 .rallyChoice .rallyThrows button{
@@ -37,7 +37,7 @@ body dialog.rallyChoice[open]{
  touch-action:manipulation;cursor:pointer
 }
 .rallyChoice .rallyThrows svg{width:34px;height:34px}
-.rallyChoice .rallyThrows b{font:700 clamp(14px,4vw,17px)/1 Bitter,serif}
+.rallyChoice .rallyThrows b{font:700 clamp(14px,4vw,17px)/1 var(--ui-sans)}
 .rallyChoice .rallyThrows small{font:500 clamp(10px,2.9vw,12px)/1.2 system-ui}
 /* The selected throw stays visible while all three controls are locked. */
 dialog.rallyChoice .rallyThrows button[aria-pressed=true]{background:var(--ui-ink);color:#fff;opacity:1!important;border-color:var(--ui-ink)}

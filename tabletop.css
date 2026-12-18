@@ -103,26 +103,24 @@ body:not(.atLobby) main#board.lineup:has(.mat){
 #board.lineup .mat .shared{
  grid-row:2;display:grid;grid-template-columns:minmax(0,1fr);align-content:center;
  margin:6px 0;padding:9px 12px;min-width:0;height:46px;gap:0;border:0;border-radius:12px;
- background:#223e5c;color:#f4f9ff;box-shadow:none
+ background:transparent;color:#fff;box-shadow:none
 }
-#board.lineup .mat .shared:has(.ticker:is([data-signal=turn],[data-signal=move])){
+#board.lineup .mat .shared:has(.ticker[data-signal=turn]>strong:last-child){
  background:var(--ui-accent);color:var(--ui-ink)
 }
 #board .ticker{width:100%;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);height:28px;overflow:hidden}
 #board .ticker strong,#board .ticker small{
  grid-area:1/1;display:grid;align-items:center;height:100%;min-width:0;overflow:hidden;grid-template-columns:minmax(0,1fr);text-align:center
 }
-#board .ticker strong{font:700 clamp(16px,4.6vw,20px)/1.25 Bitter,Georgia,serif}
-#board .ticker small{font:500 clamp(14px,3.9vw,17px)/25px Bitter,Georgia,serif}
+/* One information scale. The instruction on the mat leads the turn. */
+#board .ticker :is(strong,small){font:400 clamp(14px,3.85vw,16px)/25px var(--ui-sans)}
 #board .ticker small:empty{display:none}
 #board .ticker :is(strong,small)>span{grid-area:1/1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-#board .ticker b{font-weight:750}
+#board .ticker b{font:inherit}
 #board .ticker :is(.thinking,.incomingAttack){
  justify-self:center;display:flex;align-items:center;min-width:0;max-width:100%;white-space:pre;
  line-height:1.35
 }
-#board .ticker .thinking{color:#deefff}
-#board .ticker .incomingAttack{font-size:clamp(14px,4vw,18px)}
 #board .ticker .incomingAttack .playerIcon{margin:0 5px 0 0}
 #board .ticker :is(.thinking,.incomingAttack) b{
  display:flex;align-items:center;min-width:0;color:inherit;letter-spacing:inherit;
@@ -131,11 +129,7 @@ body:not(.atLobby) main#board.lineup:has(.mat){
 #board .ticker :is(.thinking,.incomingAttack) b>span:last-child{
  min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis
 }
-#board .ticker .thinking .playerIcon{margin:0 6px 0 0;color:#f1f8ff}
-#board .ticker .thinking::after{
- content:"";display:block;width:.78em;height:.78em;flex:none;margin-inline:8px 3px;
- box-sizing:border-box;border:2px solid #86c5f657;border-top-color:#fff;border-right-color:#99d7ff;border-radius:50%
-}
+#board .ticker .thinking .playerIcon{margin:0 6px 0 0}
 #board .ticker small .compactCall{font-size:13px;letter-spacing:-.015em}
 #board .ticker small .shortNames b>span:last-child{
  display:inline-block;max-width:5em;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom
@@ -145,10 +139,9 @@ body:not(.atLobby) main#board.lineup:has(.mat){
  #board .ticker small .shortNames b>span:last-child{max-width:3.8em}
 }
 @media(prefers-reduced-motion:no-preference){
- #board .ticker .thinking::after{animation:desThinkingSpin .8s linear var(--clock) infinite}
  @supports (background-clip:text) or (-webkit-background-clip:text){
   #board .ticker .thinking{
-   background:linear-gradient(105deg,#b5dfff 35%,#fff 48%,#fff 52%,#b5dfff 65%) 100% 0 / 250% 100%;
+   background:linear-gradient(105deg,#ffffffc9 35%,#fff 48%,#fff 52%,#ffffffc9 65%) 100% 0 / 250% 100%;
    -webkit-background-clip:text;background-clip:text;color:transparent;
    animation:desThinkingSweep 1.6s linear var(--clock) infinite
   }
@@ -157,12 +150,11 @@ body:not(.atLobby) main#board.lineup:has(.mat){
 @media(forced-colors:active){
  #board .ticker .thinking{background:none;color:CanvasText}
 }
-@keyframes desThinkingSpin{to{transform:rotate(1turn)}}
 @keyframes desThinkingSweep{0%{background-position:100% 0}85%,100%{background-position:0 0}}
 
 #board .playerIcon{
  display:inline-block;flex:none;width:21px;height:21px;vertical-align:middle;margin:-2px 4px 0 0;
- color:inherit;line-height:0
+ color:var(--ui-ink);background:#f4f9ff;border-radius:50%;line-height:0
 }
 #board .playerIcon svg{display:block;width:100%;height:100%}
 #board.lineup .mat .rivals .profile .rivalName{gap:4px}
@@ -172,10 +164,9 @@ body:not(.atLobby) main#board.lineup:has(.mat){
 #board.lineup .mat .personal .cue[data-signal=bot]>h2{display:none}
 @media(max-height:690px),(max-width:360px){
  #board.lineup .mat .shared{height:40px;margin:4px 0;padding:6px 9px}
- #board .ticker strong{font-size:16px}
- #board .ticker small{font-size:14px;line-height:22px}
+ #board .ticker :is(strong,small){font-size:14px;line-height:22px}
  #board .ticker .playerIcon{height:19px;width:19px}
- #board.lineup .mat .rivals .profile .rivalName .playerIcon{height:15px;width:15px}
+ #board.lineup .mat .rivals .profile .rivalName .playerIcon{height:16px;width:16px}
 }
 @media(min-width:731px){
  #board.lineup .mat .shared{height:44px;padding-block:8px}
@@ -211,7 +202,7 @@ body:not(.atLobby) main#board.lineup:has(.mat){
  justify-content:center;min-height:36px;gap:5px 9px;margin:0;width:100%;padding:3px 0 6px;text-align:center;
  background:none;border:0;border-bottom:1px solid #10223919;border-radius:0;color:#14263c;box-shadow:none;z-index:auto
 }
-#board.lineup .mat .personal .cue[data-signal] h2{font:730 clamp(16px,4.4vw,21px)/1.14 system-ui,sans-serif;letter-spacing:-.035em;max-width:none;flex:0 1 auto;margin:0}
+#board.lineup .mat .personal .cue[data-signal] h2{font:var(--move-title);letter-spacing:-.035em;max-width:none;flex:0 1 auto;margin:0}
 #board.lineup .mat .personal .cue[data-signal] .turnTag{font:400 11px/1 Bungee,sans-serif;padding:6px 8px;border-radius:6px}
 #board.lineup .mat .personal .cue .turnTag:before{display:none}
 #board.lineup .mat .personal .cue[data-signal]>span{max-width:50ch;text-wrap:pretty;font:500 13px/1.3 system-ui}
@@ -256,7 +247,7 @@ body:not(.atLobby) main#board.lineup:has(.mat){
  background:#fffaf1;color:#14263c;border-radius:14px;padding:10px 12px;margin:0;box-shadow:none
 }
 #board.lineup .mat .targetBrief img{flex:none;width:36px;aspect-ratio:5/7;border-radius:4px;transform:rotate(-4deg)}
-#board.lineup .mat .targetBrief b{display:block;font:700 18px/1.2 system-ui,sans-serif}
+#board.lineup .mat .targetBrief b{display:block;font:var(--move-title)}
 #board.lineup .mat .targetBrief span{display:block;font:500 13px/1.35 system-ui;color:#405771}
 #board.lineup.pickingTeam .mat .rivals{grid-row:1;align-content:center;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:9px}
 #board.lineup.pickingTeam .mat .rivals .seat{grid-column:span 2;padding:5px 7px 9px;border-radius:15px;min-height:0}
@@ -537,7 +528,7 @@ body:has(#board.lineup .mat) header .bar .roundInfo{margin-inline:auto}
  display:flex;align-items:center;justify-content:center;flex-wrap:nowrap;gap:8px;padding:6px;min-width:0
 }
 #board .moveChoice>div{min-width:0;text-align:left}
-#board.lineup .mat .moveChoice b{display:block;font:700 clamp(14px,2.6vw,18px)/1.17 system-ui,sans-serif;overflow-wrap:anywhere}
+#board.lineup .mat .moveChoice b{display:block;font:var(--move-title);overflow-wrap:anywhere}
 #board .moveChoice small{font:500 13px/1.3 system-ui;color:#39546c}
 #board.lineup .mat .moveChoice button{
  flex:none;padding:0 12px;min-height:42px;border-radius:10px;border:0;

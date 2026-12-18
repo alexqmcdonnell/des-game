@@ -7,7 +7,7 @@ body:has(.lineup) .bar h1{font:20px/1 Bungee,sans-serif;letter-spacing:-.35px;di
  border-radius:4px;font:13px system-ui;width:21px;height:28px;transform:rotate(9deg);box-shadow:-4px 1px 0 #112744}
 body:has(.lineup) .issue{display:none}
 body:has(.lineup) nav button:hover,body:has(.lineup) nav a:hover{color:#153a5e;background:#e9f3ff}
-.lineup :is(.headline b,.profile h3,.myrow h3,.section h2,.handHeading h2){font-family:var(--heading);font-weight:700}
+.lineup :is(.headline b,.profile h3,.myrow h3,.section h2,.handHeading h2){font-family:var(--ui-sans);font-weight:700}
 .lineup .seat .formation .vacant{border-color:#9eacbd;background:#e9eff56b}
 .lineup .position.available:hover{box-shadow:0 0 0 3px #78bdfa72}
 .lineup .formation .position.available button:not(.vacant){outline:2px solid var(--sky)}
@@ -204,7 +204,9 @@ main.lineup:not(.shelf){width:min(96%,1280px);padding:10px 0 12px;column-gap:16p
 /* Keep the game masthead and reveal titles distinct from reading text.
    Rules are injected on demand, so scope their typography to this table. */
 body:has(#board.lineup) :is(button,select,input,.nav) {font-family:system-ui,sans-serif}
-body:has(#board.lineup) :is(#board,#modal) :where(h2,h3,.mathTotal,.mathKey b,.localScore li>b,.lessonMath strong,.auditSlip>b),
+body:has(#board.lineup) :is(#board,#modal) :where(h2,h3,.mathTotal,.mathKey b,.localScore li>b,.lessonMath strong,.auditSlip>b){
+ font-family:var(--ui-sans);font-weight:700;letter-spacing:-.015em
+}
 body:has(#board.lineup) #modal .tableGuide :is(li>div>b,details>b,details>summary) {
  font-family:var(--heading);font-weight:700;letter-spacing:-.015em
 }
@@ -228,7 +230,7 @@ body:has(#board.lineup) .teamReveal .spot>b {
 body:has(#board.lineup) .teamReveal .spot>strong {
  font-family:var(--heading);font-weight:400;line-height:1.35;letter-spacing:0
 }
-body:has(#board.lineup) .transferCard>b {font-family:var(--heading);font-weight:700}
+body:has(#board.lineup) .transferCard>b {font-family:var(--ui-sans);font-weight:700}
 
 /* Game status, player mat and hand. */
 .lineup .zones{display:grid;grid-template-columns:clamp(105px,10vw,146px) minmax(0,1fr);gap:12px;order:1;min-width:0}
