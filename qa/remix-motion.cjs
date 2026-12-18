@@ -19,6 +19,7 @@ async function run(browser,width,height){
  try{
   await page.goto((process.argv[2]||'http://127.0.0.1:4180/')+'index.html?players=2')
   await hit('.qsStart')
+  await hit('.aiDone')
   for(const [slot,id] of [18,5,1].entries()){
    await page.waitForSelector('#board[data-phase=play] .hand .selectable')
    await page.waitForSelector('.spotlight,.directPlay',{state:'detached'})
@@ -29,9 +30,28 @@ async function run(browser,width,height){
   await page.waitForSelector('#lockMix')
   await page.waitForSelector('.spotlight,.directPlay',{state:'detached'})
   await hit('#lockMix')
-  await hit('#board[data-phase=tradeOut] .hand .selectable:has(.art5)')
-  await hit('.seat [data-pick] .playing:has(.art17)')
-  await page.waitForSelector('.swapAttack')
+  const target='#board[data-phase=target] .seat [data-pick] .playing:has(.art17)'
+  const give='#board[data-phase=tradeOut] .hand .selectable:has(.art5)'
+  await page.waitForSelector(target)
+  assert(await page.locator('[data-skip]').isVisible())
+  assert.equal(await page.locator('.swapAttack').count(),0)
+  await capture('choose-rival')
+  await hit(target)
+  await page.waitForSelector(give)
+  assert.equal(await page.locator('.seat .lifted .art17').count(),1)
+  assert.equal(await page.locator('[data-skip]').count(),0)
+  await capture('choose-hand')
+  // Reconsider a staged swap. Both cards must stay in their original hands
+  // and teams until the attack is confirmed.
+  await hit(give)
+  await page.waitForSelector('.swapAttack:enabled')
+  assert.equal(await page.locator(give).first().getAttribute('aria-pressed'),'true')
+  await hit('#changeTarget')
+  await page.waitForSelector(target)
+  assert.equal(await page.locator('.swapAttack,.seat .lifted').count(),0)
+  await hit(target)
+  await hit(give)
+  await page.waitForSelector('.swapAttack:enabled')
   assert.equal(await page.locator('dialog[open]').count(),0)
   assert.equal(await page.locator('.seat .lifted .art17').count(),1)
   await capture('ready')

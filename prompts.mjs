@@ -25,7 +25,7 @@ export function prompt(q,state,who,swapping){
    break
   case 'target':
    title=q.trade?'Choose 1 card to take':c===11?'Pick a rival Des to replace':c===10?'Pick a rival Des to discard':'Steal a rival Des'
-   hint=q.trade?'Giving '+getCard(q.gift).name:c===11?'Next, choose a replacement from your hand.':c===10?'Their spot will be empty.':c===12?'Take a Des into your hand. Audit ignores protection.':'Take a Des into your hand.'
+   hint=q.targetFirst?'':q.trade?'Giving '+getCard(q.gift).name:c===11?'Next, choose a replacement from your hand.':c===10?'Their spot will be empty.':c===12?'Take a Des into your hand. Audit ignores protection.':'Take a Des into your hand.'
    break
   case 'gift':
    title='Replace '+state.players[q.j].slots[q.slot].name
@@ -45,10 +45,19 @@ export function prompt(q,state,who,swapping){
    title='Guess '+who(q.target)+'’s hand size'
    hint=''
    break
-  case 'block':
+  case 'block':{
    title='Block with Defender?'
-   hint=q.hint
+   const target=state.players[0].slots[q.slot]
+   const lost=target?.height>1?target.height+' Chefs':target?.name.replace(/ Des$/,'')
+   const incoming=getCard(q.gift)?.name.replace(/ Des$/,'')
+   hint=c===1?'Your '+lost+' for their '+incoming:
+    c===7?'They’ll see your hand and take 1 card.':
+    c===8?'Rally winner steals 1 teammate.':
+    c===9?'They’re asking for '+getCard(q.request).name+'.':
+    c===10?'You’ll lose '+lost+'.':
+    c===11?incoming+' replaces your '+lost+'.':''
    break
+  }
   case 'recoverTo':
    title='Place '+getCard(q.id).name
    hint=''

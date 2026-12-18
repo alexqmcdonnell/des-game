@@ -1,0 +1,49 @@
+/* A short gap can show the same card as a landscape rule panel. */
+.zoom.preview.rulePreview{
+ aspect-ratio:auto;box-sizing:border-box;color:var(--ui-paper);background:var(--ui-ink);
+ border:1px solid #a8dcff99;border-radius:13px;box-shadow:0 5px 15px #06152a55;pointer-events:none
+}
+.zoom.preview.rulePreview .fullArt{
+ position:relative;inset:auto;display:grid;grid-template-columns:auto 1fr auto;
+ gap:4px 9px;padding:9px;background:none;box-shadow:none;border-radius:inherit
+}
+.rulePreview .chefLayer{display:none}
+.rulePreview .fullArt::before,.rulePreview .fullArt::after{content:none}
+.rulePreview .fullArt img.portrait{
+ grid-area:1/1/3/2;position:static;transform:none;mask-image:none;width:66px;height:90px;
+ object-fit:cover;align-self:center;border-radius:6px
+}
+.rulePreview .fullArt .topline{
+ position:static;grid-area:1/2;gap:7px;height:auto;justify-content:start
+}
+.rulePreview .fullArt .topline :is(span,b){
+ position:static;transform:none;font:400 16px/1.2 Bungee,sans-serif;
+ -webkit-text-stroke:0;white-space:normal;letter-spacing:0;text-shadow:none
+}
+.rulePreview .fullArt .topline b{gap:2px;color:var(--ui-accent)}
+.rulePreview .fullArt .topline b svg{width:14px;height:14px}
+.rulePreview .fullArt .chefCount{
+ position:static;grid-area:1/3;width:auto;aspect-ratio:auto;align-self:center;
+ padding:2px 5px;border:0;border-radius:6px;font-size:12px
+}
+.rulePreview .fullArt .ability{
+ position:static;grid-area:2/2/3/4;display:block;background:none;box-shadow:none;text-shadow:none
+}
+.rulePreview .fullArt .ability b{
+ display:inline;color:var(--ui-accent);font:700 16px/1.25 Bitter,serif;padding:0 6px 0 0
+}
+.rulePreview .fullArt .ability b svg{display:none}
+.rulePreview .fullArt .ability span,.rulePreview .fullArt .ability span>small{
+ display:inline;padding:0;margin:0;font:500 14px/1.3 system-ui,sans-serif
+}
+.rulePreview :is(.peekProtection,.peekMath){
+ position:static;transform:none;white-space:normal;text-align:center;
+ padding:4px;font:600 13px/1.2 system-ui;border:0;background:#163455
+}
+.rulePreview .peekMath b{font-size:14px}
+@container(max-width:340px){
+ .rulePreview .fullArt img.portrait{display:none}
+ .zoom.preview.rulePreview .fullArt{grid-template-columns:0 1fr auto;column-gap:2px}
+ .rulePreview .fullArt .topline :is(span,b){font-size:14px}
+}
+.zoom.preview .peekProtection{max-width:100%;white-space:normal;text-align:center}

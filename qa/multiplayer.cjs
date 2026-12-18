@@ -185,10 +185,17 @@ async function choose({p,hit,shown,data}){
    await p.waitForSelector('#board[data-phase="place"]')
    await hit(await shown(vacancy)?vacancy:'[data-pick] button')
    break
-  case 'target':await hit('[data-pick] button');if(await shown('.swapAttack'))await hit('.swapAttack');break
+  case 'target':
+   await hit('[data-pick] button')
+   if(data.snapshot.v.question.trade&&!data.snapshot.v.question.targetFirst)await hit('.swapAttack')
+   break
   case 'block':await hit(vacancy);break
   case 'remix':case 'finalSwap':await hit('#lockMix');break
-  case 'tradeOut':case 'gift':case 'trim':case 'offer':await hit('.hand .selectable');break
+  case 'tradeOut':
+   await hit('.hand .selectable')
+   if(data.snapshot.v.question.targetFirst)await hit('.swapAttack')
+   break
+  case 'gift':case 'trim':case 'offer':await hit('.hand .selectable');break
   case 'endTurn':return hit('#passTurn')
   case 'mow':await hit('.hand .selectable');await hit('#modal[open] [data-action]');break
   // Use opposing throws even when the two seats are three positions apart.

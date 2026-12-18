@@ -49,6 +49,7 @@ async function test(browser,touch){
  try{
   await page.goto(site+'index.html?players=2')
   await tap(find('.qsStart'))
+  await tap(find('.aiDone'))
   await ready()
   await page.evaluate(()=>document.fonts.ready)
   // Enter still selects a card immediately, bypassing the pointer reader.

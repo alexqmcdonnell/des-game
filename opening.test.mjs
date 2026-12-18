@@ -34,7 +34,7 @@ function deal(n,plans,discard=[]){
 }
 
 // All six sword cards plus Audit. DJ can still move his own teammates.
-const prompts=new Map([[1,'tradeOut'],[7,'rival'],[8,'rival'],[9,'rival'],[10,'target'],[11,'target'],[12,'guess']])
+const prompts=new Map([[1,'target'],[7,'rival'],[8,'rival'],[9,'rival'],[10,'target'],[11,'target'],[12,'guess']])
 test('the opening cases cover every sword',()=>{
  assert.deepEqual([...prompts.keys()].filter(id=>id!==12),cards.filter(c=>c.attack).map(c=>c.id))
 })

@@ -102,7 +102,7 @@ body.atLobby main#board{
 #roomSeats small{margin-left:auto;white-space:nowrap;font-size:13px;color:#506174;font-weight:600}
 #roomSeats .ownSeat small{color:#18645d}
 #roomSeats button{padding:0;min-width:42px;min-height:42px;background:none;color:#54667c;font:500 24px system-ui;border:0}
-#roomSeats button:hover{background:#fce2dc;color:#992214}
+#roomSeats button[data-remove]:hover{background:#fce2dc;color:#992214}
 .roomPanel #roomStart,.roomPanel p.roomWait{margin:14px 0 0}
 .roomPanel #roomStart:disabled,.roomPanel .roomWait{
  display:flex;align-items:center;justify-content:center;gap:10px;text-align:center;background:#e3eeed;
@@ -166,12 +166,12 @@ body.atLobby main#board{
  .roomPanel:has(.roomInviteBar) #roomNote{grid-column:1}
 }
 
-#roomSeats .seatPortrait{display:grid;place-items:center;width:42px;height:42px;flex:none;border-radius:50%;padding:0;background:transparent;color:#171717}
-#roomSeats .seatPortrait svg{width:38px;height:38px}
-#roomSeats button.seatPortrait{background:white;box-shadow:0 0 0 1px #aaa;cursor:pointer}
-#roomSeats button.seatPortrait:hover{box-shadow:0 0 0 2px #222}
+#roomSeats .seatPortrait{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:50%;padding:0;background:transparent;color:#171717}
+#roomSeats .seatPortrait svg{width:32px;height:32px}
+#roomSeats button.seatPortrait{color:#171717;-webkit-tap-highlight-color:transparent;background:white;box-shadow:0 0 0 1px #aaa;cursor:pointer}
+#roomSeats button.seatPortrait:is(:hover,:active,:focus-visible){color:#171717;background:#fff;box-shadow:0 0 0 2px #222}
 @media(prefers-reduced-motion:no-preference){
- .facePop svg{animation:faceBounce .43s ease-out}
+ .seatPortrait svg.facePop{animation:faceBounce .46s ease-out;transform-origin:50% 60%}
  @keyframes faceBounce{0%{transform:scale(.65) rotate(-16deg)}45%{transform:translateY(-4px) scale(1.13) rotate(9deg)}75%{transform:scale(.96) rotate(-4deg)}100%{transform:none}}
 }
 

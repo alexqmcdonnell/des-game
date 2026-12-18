@@ -42,5 +42,36 @@ assert(['localhost','127.0.0.1'].includes(url.hostname))
   await p.reload()
   assert.equal(await seat.getAttribute('data-face'),choices.at(-1))
   console.log('PASS five immediate taps, two requests, final choice survives reload')
+  const guest=await browser.newPage({viewport:{width:960,height:740}})
+  await guest.addInitScript(()=>localStorage.setItem('des.tour.v1','done'))
+  await guest.goto(p.url())
+  await guest.fill('#roomName','Ren')
+  await guest.click('#roomSubmit')
+  for(const page of [p,guest]){
+   await page.waitForSelector('#roomSeats li:nth-child(2)')
+   await page.evaluate(()=>{
+    window.bounces=[]
+    document.addEventListener('animationstart',e=>{
+     if(e.animationName==='faceBounce')bounces.push(e.target.closest('li').dataset.face)
+    })
+   })
+  }
+  const avatar=guest.locator('.ownSeat .seatPortrait')
+  const color=()=>avatar.evaluate(el=>getComputedStyle(el).color)
+  await avatar.hover()
+  assert.equal(await color(),'rgb(23, 23, 23)')
+  await guest.mouse.down()
+  assert.equal(await color(),'rgb(23, 23, 23)')
+  await guest.mouse.up()
+  const next=await guest.locator('.ownSeat').getAttribute('data-face')
+  for(const page of [p,guest]){
+   await page.waitForFunction(id=>bounces.includes(id),next)
+   assert.deepEqual(await page.evaluate(()=>bounces),[next])
+   assert.equal(await page.locator('#roomSeats li:nth-child(2)').getAttribute('data-face'),next)
+  }
+  await guest.emulateMedia({reducedMotion:'reduce'})
+  await avatar.click()
+  assert.deepEqual(await avatar.evaluate(el=>el.getAnimations({subtree:true}).map(a=>a.animationName)),[])
+  console.log('PASS monochrome hover and press, matching local and remote bounce, reduced motion')
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

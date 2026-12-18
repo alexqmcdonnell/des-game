@@ -26,6 +26,7 @@ const {chromium}=require('playwright')
    await page.waitForSelector('.directPlay,.spotlight',{state:'detached'})
   }
   await tap('.qsStart')
+  await tap('.aiDone')
   await play(19,0)
   assert.equal(await page.locator('.mowTag').textContent(),'Mow?')
   assert(!await page.locator('#reset').isVisible())

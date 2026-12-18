@@ -98,7 +98,7 @@ function table(M,config,saved=null){
  function step(index){
   const {q,pending}=session
   if(!q||!Number.isInteger(index))throw new RangeError('Invalid move')
-  const cancel=index===-1&&(q.type==='place'||(q.type==='target'&&q.trade))
+  const cancel=index===-1&&M.canCancel(q)
   if((!cancel&&(index<0||index>=q.options.length))||(q.i!==0&&index!==pending))
    throw new RangeError('Move does not match this turn')
   if(q.i===0&&!cancel&&(q.type==='place'||q.type==='block'&&q.options[index].block==='place'))saveEnabled=true
@@ -166,7 +166,7 @@ function table(M,config,saved=null){
 // Creating a welcome-screen deal leaves the old save alone. The caller
 // clears it on a deliberate new deal, or continues the existing session.
 export function newGame(M,{players=4,first=0,six=false,mixed=false,seed=Math.floor(Math.random()*4294967296)}={}){
- return table(M,{players,first,six,seed,mixed,policy:2,peaceful:true,rules:6})
+ return table(M,{players,first,six,seed,mixed,policy:2,peaceful:true,rules:M.RULES})
 }
 
 export function resumeGame(M,{players,six=false}={}){
@@ -181,7 +181,7 @@ export function resumeGame(M,{players,six=false}={}){
   if(data.v!==VERSION||!integer(age,0,WEEK)||!Number.isSafeInteger(data.time)||
      !integer(data.seed,0,0xffffffff)||!integer(data.players,2,6)||
      !integer(data.first,0,data.players-1)||typeof data.six!=='boolean'||(data.mixed!=null&&data.mixed!==true)||
-     (data.policy!==undefined&&data.policy!==2)||(data.peaceful!==undefined&&data.peaceful!==true)||(data.rules!==undefined&&![3,4,5,6].includes(data.rules))||
+     (data.policy!==undefined&&data.policy!==2)||(data.peaceful!==undefined&&data.peaceful!==true)||(data.rules!==undefined&&![3,4,5,6,7].includes(data.rules))||
      !integer(data.check,0,0xffffffff)||!Array.isArray(data.moves)||
      !integer(data.moves.length,0,MAX_MOVES))throw new Error('Invalid save')
   // An explicit URL for a different mode should not erase a valid save.

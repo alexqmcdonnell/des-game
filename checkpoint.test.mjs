@@ -82,7 +82,7 @@ test('reload in private choices, Rally, trade cancellation, hand limits and fina
    assert.ok(++turns<1000)
    const {q,pending}=s
    let index=pending??0
-   if(q.i===0&&q.type==='target'&&q.trade&&!cancelled){
+   if(q.i===0&&q.type==='tradeOut'&&q.targetFirst&&!cancelled){
     index=-1
     cancelled=true
    }
@@ -100,7 +100,7 @@ test('reload in private choices, Rally, trade cancellation, hand limits and fina
    const tag=(s.q.i===0?'player ':'bot ')+s.q.type
    if(seen.has(tag)&&index!==-1&&s.q.type!=='rps'&&s.q.type!=='finalSwap')continue
    seen.add(tag)
-   if(index===-1)seen.add('change offer')
+   if(index===-1)seen.add('change target')
    assert.deepEqual(JSON.parse(storage.raw).moves,actions)
    const writes=storage.writes
    const restored=resumeGame(observed,{six,players})
@@ -114,7 +114,7 @@ test('reload in private choices, Rally, trade cancellation, hand limits and fina
   assert.ok(s.g.winners.length)
   assert.equal(storage.raw,null)
  }
- for(const tag of ['private pass','change offer','player inspect','player request','player offer',
+ for(const tag of ['private pass','change target','player inspect','player request','player offer',
    'player trim','player guess','bot guess','player rps','bot rps','player remix',
    'player tradeOut','player gift','player recoverTo','player finalSwap','bot finalSwap']){
   assert.ok(seen.has(tag),'missing reload at '+tag)

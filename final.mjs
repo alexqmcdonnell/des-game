@@ -159,9 +159,12 @@ export function finalTable(v,who,scoreButton,total,cardButton=null,avatar=()=>''
     <thead><tr><th scope="col">Player</th><th scope="col">Final move</th><th scope="col">Total</th></tr></thead>
     <tbody>${standings}</tbody>
    </table>
-   <p class="scoreHelp">Select a player for their lineup or a score for details.</p>
    ${teams.map(({i,best,slots})=>best?`<div data-show-team="${i}"${hidden(i)}>${highlight(best,who,slots)}</div>`:'').join('')}
-   <button type="button" id="matchReplay">Match replay <span aria-hidden="true">→</span></button>
+   <div class="resultActions">
+    <button type="button" id="matchReplay" class="ui-secondary">Match replay</button>
+    <button type="button" id="replayCount" class="ui-secondary">Replay count</button>
+    <button type="button" id="again" class="ui-primary">Play again</button>
+   </div>
   </div>
   <div class="lineupColumn" aria-live="polite">${lineups}</div>
  </section>`

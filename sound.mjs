@@ -1,20 +1,51 @@
-import {baseId,getCard} from './lineup-cards.mjs?v=55'
+import {baseId,getCard,SANTA} from './lineup-cards.mjs?v=55'
 // Public card plays have their own recordings. The quieter table sounds
 // are synthesized independently and never touch the game's RNG.
-// Board ids 20–26 are Chef stacks. The expansion roles borrow a clip until
-// they get their own: Santa→Disney, Lawn Care→Costco.
-const borrowed={16:3,19:2}
+// Lawn Care borrows Costco's clip, including when it has grown.
 export function soundFor(id){
  const role=baseId(id)
- return borrowed[role]??role
+ return role===19?2:role
+}
+
+// Render once per context. Each shake scatters the clappers at slightly
+// different times. Three inharmonic partials give each bell a metal shell.
+function sleighBells(ctx){
+ const rate=24000,clip=ctx.createBuffer(1,rate*1.22,rate)
+ const data=clip.getChannelData(0)
+ let seed=16
+ const rand=()=>(seed=seed*16807%2147483647)/2147483647
+ const ring=new Float32Array(rate*.39)
+ for(const hz of [760,974,1218,1575,1813,2070]){
+  const decay=.05+.046*rand(),pitch=2*Math.PI*hz
+  for(let i=0;i<ring.length;i++){
+   const t=i/rate,p=pitch*t
+   const tone=Math.sin(p)+.73*Math.sin(1.82*p)+.46*Math.sin(2.63*p)
+   const rattle=(rand()-.5)*2*Math.exp(-t*95)
+   ring[i]=.09*Math.min(1,i/22)*Math.exp(-t/decay)*(tone+rattle)
+  }
+  for(const [time,accent] of [[0,1],[.135,.63],[.30,.92],[.43,.58],[.65,1],[.79,.55]]){
+   const at=Math.floor(rate*(time+.036*rand()))
+   for(let i=0;i<ring.length;i++)data[at+i]+=accent*ring[i]
+  }
+ }
+ for(let i=0;i<data.length;i++)data[i]=.68*Math.tanh(data[i]*1.5)*Math.min(1,(data.length-i)/1800)
+ return clip
 }
 export function cardSounds(ctx,bus){
  const clips=new Map()
  let active,serial=0,counting=false
+ // Prepare the first jingle between gestures. Older browsers synthesize
+ // on demand through the same cache as the gallery and offline game.
+ globalThis.requestIdleCallback?.(()=>{if(ctx.state!=='closed')load(SANTA)})
  function load(id){
   if(!clips.has(id)){
+   if(id===SANTA){
+    const clip=Promise.resolve(sleighBells(ctx))
+    clips.set(id,clip)
+    return clip
+   }
    const path='sounds/'+id+'.mp3'
-   const version=id===17?'?v=60':id===14?'?v=54':id===13?'?v=38.2':id===3?'?v=25':''
+   const version=id===17?'?v=60':id===14?'?v=54':id===13?'?v=38.2':id===3?'?v=64':''
    const embedded=window.artURL?.(path)
    // Self-contained HTML builds prohibit fetch, including data URLs.
    const bytes=embedded?Promise.resolve(Uint8Array.from(atob(embedded.split(',')[1]),c=>c.charCodeAt(0)).buffer)
@@ -55,7 +86,7 @@ export function cardSounds(ctx,bus){
   if(count)node.stop(t+.62)
   return true
  }
- return {play,stop,stopCount(){if(counting)stop()},preload:()=>[...Array.from({length:16},(_,i)=>load(i)),load(17),load(18)]}
+ return {play,stop,stopCount(){if(counting)stop()},preload:()=>Array.from({length:19},(_,i)=>load(i))}
 }
 
 export function audioControls(nav){
@@ -84,7 +115,7 @@ export function audioControls(nav){
   bus.connect(ctx.destination)
   samples=cardSounds(ctx,bus)
   // Load only clips the table actually uses. A fast click during the
-  // lobby must not start seventeen downloads ahead of the player's hand.
+  // lobby must not start eighteen downloads ahead of the player's hand.
   noise=ctx.createBuffer(1,Math.floor(ctx.sampleRate*.16),ctx.sampleRate)
   const data=noise.getChannelData(0)
   let seed=23

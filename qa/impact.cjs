@@ -19,6 +19,7 @@ async function run(b,shot,width){
  try{
   await p.goto(url.href)
   await hit('.qsStart')
+  await hit('.aiDone')
   // Both deals start with Jockey. The first round is peaceful. Wait for
   // the actual second turn so an early click cannot hit the bot's reveal.
   await hit('.hand .selectable .art6')

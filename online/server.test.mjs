@@ -335,3 +335,49 @@ test('Lobby faces are unique, change only for their owner and follow seats',asyn
  await act(1,'face',{},401)
  await act(0,'face',{},409)
 })
+
+test('DJ keeps the provisional pick private, cancels only step two and replays both orders',async t=>{
+ const {db,start,act}=setup(t)
+ await start(2,25)
+ // Seat 1 has just finished rearranging. Both versions share this prefix.
+ const moves=[...Array(14).fill(0),3,0,0]
+ db.prepare("UPDATE des_rooms SET payload=json_set(payload,'$.moves',json(?))").run(JSON.stringify(moves))
+ const before=await act(0,'poll')
+ let state=await act(1,'poll')
+ const move=async(index,status=200)=>{
+  const result=await act(1,'move',{index,rev:state.rev},status)
+  if(status===200)state=result
+ }
+ const prompt=()=>state.snapshot.v.question
+ assert.equal(state.snapshot.v.rules,7)
+ assert.equal(prompt().type,'target')
+ assert.equal(prompt().options.at(-1).pass,true)
+ await move(-1,400)
+ await move(0)
+ assert.equal(prompt().type,'tradeOut')
+ assert.equal(prompt().targetFirst,true)
+ assert.equal(prompt().target,1) // rotated to the attacker's perspective
+ assert.deepEqual(prompt().options.map(o=>o.id),[2,8,10])
+ assert.deepEqual((await act(0,'poll')).snapshot,before.snapshot)
+ assert.deepEqual((await act(1,'poll')).snapshot,state.snapshot)
+ await move(-1)
+ assert.equal(prompt().type,'target')
+ assert.deepEqual((await act(1,'poll')).snapshot,state.snapshot)
+ await move(0)
+ await move(1)
+ const defense=(await act(0,'poll')).snapshot.v.question
+ assert.equal(defense.type,'block')
+ assert.equal(defense.gift,8)
+ // The same swap in a resumed v6 room starts with the hand.
+ db.prepare("UPDATE des_rooms SET payload=json_set(payload,'$.rules',6,'$.moves',json(?))").run(JSON.stringify(moves))
+ state=await act(1,'poll')
+ assert.equal(prompt().type,'tradeOut')
+ await move(-1,400)
+ await move(1)
+ assert.equal(prompt().type,'target')
+ await move(-1)
+ assert.equal(prompt().type,'tradeOut')
+ await move(1)
+ await move(0)
+ assert.deepEqual((await act(0,'poll')).snapshot.v.question,defense)
+})

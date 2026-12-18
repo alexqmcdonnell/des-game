@@ -98,46 +98,87 @@ body:not(.atLobby) main#board.lineup:has(.mat){
  #board.lineup .mat .rivals .seat{padding:1px 3px 3px;border-radius:8px}
  #board.lineup .mat .rivals .profile .rivalName{min-height:18px;font-size:12px}
 }
-/* The narrator separates rival teams from the player's mat. Each line
-   rolls within its own bounds so changing a name never moves a card. */
+/* The narrator separates rival teams from the player's mat. One line
+   rolls inside a fixed window so changing a name never moves a card. */
 #board.lineup .mat .shared{
  grid-row:2;display:grid;grid-template-columns:minmax(0,1fr);align-content:center;
- margin:6px 0;padding:0 8px;min-width:0;height:58px;gap:0;border:0;border-radius:12px;
+ margin:6px 0;padding:9px 12px;min-width:0;height:46px;gap:0;border:0;border-radius:12px;
  background:#223e5c;color:#f4f9ff;box-shadow:none
 }
 #board.lineup .mat .shared:has(.ticker:is([data-signal=turn],[data-signal=move])){
  background:var(--ui-accent);color:var(--ui-ink)
 }
-#board .ticker{width:100%;min-width:0;display:grid;justify-items:stretch;gap:1px}
+#board .ticker{width:100%;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);height:28px;overflow:hidden}
 #board .ticker strong,#board .ticker small{
- display:grid;overflow:hidden;grid-template-columns:minmax(0,1fr);text-align:center
+ grid-area:1/1;display:grid;align-items:center;height:100%;min-width:0;overflow:hidden;grid-template-columns:minmax(0,1fr);text-align:center
 }
 #board .ticker strong{font:700 clamp(16px,4.6vw,20px)/1.25 Bitter,Georgia,serif}
-#board .ticker small{font:500 clamp(13px,3.6vw,16px)/25px system-ui,sans-serif}
+#board .ticker small{font:500 clamp(14px,3.9vw,17px)/25px Bitter,Georgia,serif}
 #board .ticker small:empty{display:none}
 #board .ticker :is(strong,small)>span{grid-area:1/1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 #board .ticker b{font-weight:750}
+#board .ticker :is(.thinking,.incomingAttack){
+ justify-self:center;display:flex;align-items:center;min-width:0;max-width:100%;white-space:pre;
+ line-height:1.35
+}
+#board .ticker .thinking{color:#deefff}
+#board .ticker .incomingAttack{font-size:clamp(14px,4vw,18px)}
+#board .ticker .incomingAttack .playerIcon{margin:0 5px 0 0}
+#board .ticker :is(.thinking,.incomingAttack) b{
+ display:flex;align-items:center;min-width:0;color:inherit;letter-spacing:inherit;
+ font:inherit;flex:0 1 auto
+}
+#board .ticker :is(.thinking,.incomingAttack) b>span:last-child{
+ min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis
+}
+#board .ticker .thinking .playerIcon{margin:0 6px 0 0;color:#f1f8ff}
+#board .ticker .thinking::after{
+ content:"";display:block;width:.78em;height:.78em;flex:none;margin-inline:8px 3px;
+ box-sizing:border-box;border:2px solid #86c5f657;border-top-color:#fff;border-right-color:#99d7ff;border-radius:50%
+}
+#board .ticker small .compactCall{font-size:13px;letter-spacing:-.015em}
+#board .ticker small .shortNames b>span:last-child{
+ display:inline-block;max-width:5em;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom
+}
+@media(max-width:360px){
+ #board .ticker small .compactCall{font-size:12px}
+ #board .ticker small .shortNames b>span:last-child{max-width:3.8em}
+}
+@media(prefers-reduced-motion:no-preference){
+ #board .ticker .thinking::after{animation:desThinkingSpin .8s linear var(--clock) infinite}
+ @supports (background-clip:text) or (-webkit-background-clip:text){
+  #board .ticker .thinking{
+   background:linear-gradient(105deg,#b5dfff 35%,#fff 48%,#fff 52%,#b5dfff 65%) 100% 0 / 250% 100%;
+   -webkit-background-clip:text;background-clip:text;color:transparent;
+   animation:desThinkingSweep 1.6s linear var(--clock) infinite
+  }
+ }
+}
+@media(forced-colors:active){
+ #board .ticker .thinking{background:none;color:CanvasText}
+}
+@keyframes desThinkingSpin{to{transform:rotate(1turn)}}
+@keyframes desThinkingSweep{0%{background-position:100% 0}85%,100%{background-position:0 0}}
+
 #board .playerIcon{
  display:inline-block;flex:none;width:21px;height:21px;vertical-align:middle;margin:-2px 4px 0 0;
- background:white;border-radius:50%;color:#111;line-height:0
+ color:inherit;line-height:0
 }
 #board .playerIcon svg{display:block;width:100%;height:100%}
 #board.lineup .mat .rivals .profile .rivalName{gap:4px}
-#board.lineup .mat .rivals .profile .rivalName .playerIcon{width:17px;height:17px;margin:0}
+#board.lineup .mat .rivals .profile .rivalName .playerIcon{width:19px;height:19px;margin:0}
 #board.lineup.pickingTeam .mat .rivals .profile .rivalName .playerIcon{width:21px;height:21px}
 #board.lineup .mat .personal .cue[data-signal=bot]:not(:has(.spectator,button)){display:none}
 #board.lineup .mat .personal .cue[data-signal=bot]>h2{display:none}
 @media(max-height:690px),(max-width:360px){
- #board.lineup .mat .shared{height:48px;margin:4px 0;padding-inline:5px}
+ #board.lineup .mat .shared{height:40px;margin:4px 0;padding:6px 9px}
  #board .ticker strong{font-size:16px}
- #board .ticker small{font-size:12px;line-height:22px}
+ #board .ticker small{font-size:14px;line-height:22px}
  #board .ticker .playerIcon{height:19px;width:19px}
  #board.lineup .mat .rivals .profile .rivalName .playerIcon{height:15px;width:15px}
 }
 @media(min-width:731px){
- #board.lineup .mat .shared{height:44px}
- #board .ticker{display:flex;align-items:center;justify-content:center;gap:18px}
- #board .ticker strong{flex:none}
+ #board.lineup .mat .shared{height:44px;padding-block:8px}
 }
 /* Keep the only live instruction beside the pieces it controls. */
 #board.lineup .mat .personal{

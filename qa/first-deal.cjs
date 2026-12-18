@@ -13,6 +13,7 @@ async function measure(browser,base){
   })
   await p.goto(new URL('?players=4',base).href)
   await p.locator('.qsStart').tap()
+  await p.locator('.aiDone').tap()
   await p.waitForSelector('.cue')
   await p.waitForLoadState('networkidle')
   const data=await p.evaluate(async()=>{

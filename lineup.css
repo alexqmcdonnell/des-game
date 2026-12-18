@@ -195,8 +195,6 @@ body:has(.lineup) .spot strong{color:white}
 .transferCard.take>b{color:#154c82;background:#e5f2ff}
 .transferCards .transferCard:only-child{width:min(55vw,32vh,225px)}
 #modal .transferHint{color:#172429;font-weight:600;font-size:16px;margin:0}
-.giftNote{flex:1 0 100%;display:flex;gap:10px;align-items:center;justify-content:center;font-size:14px}
-.giftNote img{height:44px;width:44px;object-fit:cover;object-position:50% 42%;border-radius:6px}
 .spotlight .focusCards .transferCard{width:min(40vw,29vh,240px)}
 .spotlight .focusCards .transferCard .zoom{margin:0}
 @media(max-width:680px){

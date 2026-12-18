@@ -54,6 +54,7 @@ export function openRival({index,rows,who,question,guards,modal,open,onPick}){
    return c?'Win twice to steal a Des from this team.':'No teammates to steal. Only you can lose a card.'
   }
   const subject=c.height>1?'All '+c.height+' Chefs':c.name
+  if(question.targetFirst)return subject+' → your hand. Then choose a card to give.'
   if(question.trade)return subject+' → your hand. '+getCard(question.gift).name+' → their team.'
   if(action.id===10)return subject+' → discard pile. The spot stays empty.'
   if(action.id===11)return subject+' → discard pile. Replace it from your hand.'
@@ -81,7 +82,7 @@ export function openRival({index,rows,who,question,guards,modal,open,onPick}){
    return
   }
   const name=target?(c.height>1?c.height+' Chefs':c.name):who(index)
-  const verb=target?(question.trade?'Swap for ':action.id===11?'Replace ':action.id===10?'Discard ':'Take '):
+  const verb=target?(question.targetFirst?'Take ':question.trade?'Swap for ':action.id===11?'Replace ':action.id===10?'Discard ':'Take '):
    action.id===7?'Inspect ':action.id===9?'Ask ':'Challenge '
   choice.textContent=verb+name
  }

@@ -48,6 +48,7 @@ async function play(browser,width,players,reduce){
   url.searchParams.set('players',players)
   await p.goto(url.href)
   await hit('.qsStart')
+  await hit('.aiDone')
   // Closing the welcome dialog queues the initial render. Wait for the
   // seats before asserting that the first deal keeps rival hands closed.
   await ruby.waitFor({state:'attached'})

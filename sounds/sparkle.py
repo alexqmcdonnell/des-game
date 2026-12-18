@@ -1,6 +1,7 @@
 """Rebuild the original FastPass flourish with Python 3 and FFmpeg."""
 from math import exp, pi, sin, tau
 from pathlib import Path
+from random import Random
 import struct
 import subprocess
 
@@ -25,6 +26,26 @@ def render():
             tone = sum(gain * sin(omega * ratio * t) * exp(-t / (decay * length))
                        for ratio, gain, length in PARTIALS)
             samples[start + j] += level * attack * tone
+    # A rising trail opens into a low pop and a fan of pitched sparks.
+    # Use a private seed to keep every render identical.
+    rng = Random(3)
+    for i in range(int(.325 * RATE)):
+        t = i / RATE
+        whistle = sin(tau * (390*t + 870*t*t + 2650*t**3))
+        samples[i] += (.21*whistle + .06*rng.uniform(-1,1)) * sin(pi*t/.325)**2
+    haze = 0
+    for j in range(int(.43 * RATE)):
+        t = j / RATE
+        haze = .87*haze + .13*rng.uniform(-1,1)
+        boom = sin(tau*(84*t + 5*(1-exp(-28*t))))
+        samples[j+int(.317 * RATE)] += (.53*boom + 2.1*haze)*exp(-17*t)
+    for k in range(32):
+        start = round(RATE*rng.uniform(.34,.87))
+        hz = rng.choice([1319,1568,1976,2349,2637,3136,3951])*rng.uniform(.994,1.006)
+        for j in range(int(.235 * RATE)):
+            t = j / RATE
+            samples[start+j] += (.064*sin(tau*hz*t)*exp(-20*t)
+                                 + .098*rng.uniform(-1,1)*exp(-180*t))
     # Short, diffuse reflections and a cosine fade at the tail.
     dry = samples.copy()
     for delay, gain in [(.049, .085), (.091, .066), (.153, .034)]:
@@ -39,5 +60,5 @@ def render():
 if __name__ == '__main__':
     subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'f32le',
                     '-ar', str(RATE), '-ac', '1', '-i', '-',
-                    '-af', 'volume=-9.1dB', '-b:a', '112k',
+                    '-af', 'volume=-9.5dB', '-b:a', '80k',
                     str(Path(__file__).with_name('3.mp3'))], input=render(), check=True)

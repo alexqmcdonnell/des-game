@@ -4,7 +4,7 @@
 
 [![Twenty finished card faces](design/lineup/card-lineup.png)](design/lineup/card-lineup.png)
 
-Players use the twelve monochrome expressions in [faces.mjs](faces.mjs), each with glasses and a beard. Reserve the colourful illustrated portraits for Des cards and packaging.
+Each of the twelve monochrome [player icons](faces.mjs) consists solely of an eyeglass frame with transparent lenses and a solid beard silhouette. Vary both shapes. Omit head outlines, eyes, mouths and other details. Check legibility at ticker size. Reserve the colourful illustrated portraits for Des cards and packaging.
 
 ## Draw Des
 
@@ -55,6 +55,6 @@ Inspect the 750 × 1050 export in `design/lineup/faces/`, [20-card proof](design
 
 ## Headliner and the box set
 
-[Headliner](artwork/posters/headliner.png) puts Pickle, Chef and Jockey above Contractor, DJ and Doctor. Show Contractor from the waist up with a wrench and flashlight. Keep Chef’s sleeve and arm consistent with his pancake card. Preserve six distinct poses, the same face throughout and the dark area below the turntable for the title. Update `packaging/posters/headliner.webp` alongside the PNG. `npm run media` makes the menu cover and previews. The landscape link preview is `des-hero.jpg`. The older three-person `dream/cover.webp` belongs to the 72-card concept.
+[Headliner](artwork/posters/headliner.png) puts Pickle, Chef and Jockey above Contractor, DJ and Doctor. Keep Contractor upright, framing his tools above the waist. Chef stands confidently with one hand on his hip. Leave open sky around DJ’s raised fist. Use the current card faces for any future redraw. Preserve six distinct poses, the same face throughout and the dark area below the turntable for the title. Update `packaging/posters/headliner.webp` alongside the PNG. `npm run media` makes the menu cover and previews. Carry the approved composition through the menu, lobby, guide, box proofs and 3D models. Adapt it to `des-hero.jpg` for the 16∶9 link preview with three characters on each side and the title in the middle. The older three-person `dream/cover.webp` belongs to the 72-card concept.
 
 Other box fronts and supporting portraits pull from the numbered WebPs. Recheck the eye and hat anchors in [packaging/edition.cjs](packaging/edition.cjs) on its 265 × 371 proof. After changing shared art, run `python3 packaging/rebuild.py --boxes` and `python3 qa/print-preflight.py`. Inspect all seven 90-card mockups. The printer wraps still fit the 72-card stack.

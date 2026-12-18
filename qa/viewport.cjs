@@ -22,6 +22,7 @@ const cases=[[1366,768,4],[1280,720,6],[1440,900,2],[1440,800,6],[1920,1080,4],
     url.searchParams.set('players',players)
     await p.goto(url.href)
     await p.locator('.qsStart')[phone?'tap':'click']()
+    await p.locator('.aiDone')[phone?'tap':'click']()
     await p.waitForSelector('.cue')
     await p.evaluate(()=>document.fonts.ready)
     await p.waitForTimeout(680)

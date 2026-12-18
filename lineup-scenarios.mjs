@@ -1,7 +1,7 @@
 // Run with node --test lineup-scenarios.mjs. No bots or UI needed.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {create,play,view} from './lineup.mjs?v=43'
+import {create,play,view,bot} from './lineup.mjs?v=43'
 import {cards,pancakeId,unwrap,score,localScore,bonuses,blockSpots,positions,legalSpots,around,layout,isProtected} from './lineup-cards.mjs?v=43'
 
 const [doctor,dj,costco,disney,ref,defender,jockey,contractor,pickle,diner,skipper,bartender,sheet,chef,captain,hiker]=cards.map(c=>c.id)
@@ -2182,7 +2182,7 @@ test('Saved rule 4 games retain the original four-card mowing limit',()=>{
 
 test('When all loose cards are tucked, final swaps still finish with no phantom draw',()=>{
  const g=create(()=>.5,0,2)
- assert.equal(g.rules,6)
+ assert.equal(g.rules,7)
  const loose=pack()
  loose.splice(loose.indexOf(lawn),1)
  g.rows[0][0]=lawnId(loose.length)
@@ -2197,4 +2197,47 @@ test('When all loose cards are tucked, final swaps still finish with no phantom 
  assert.deepEqual(g.winners,[0])
  assert.equal(score(g.rows[0]),DECK)
  intact(g)
+})
+
+test('Rule 7 DJ can change the rival pick or skip without undoing Remix',()=>{
+ const s=setup([dj,disney,ref],{rules:7,rival:[defender,doctor,costco],other:[pickle]})
+ s.place(2)
+ s.pick('remix',o=>o.row[3]===dj)
+ const prompt=structuredClone(s.q),original=JSON.stringify(s.g)
+ assert.equal(prompt.trade,true)
+ assert.equal(prompt.targetFirst,true)
+ assert.deepEqual(prompt.options.map(o=>o.slot),[0,2,undefined])
+ for(const slot of [0,2]){
+  s.pick('target',o=>o.slot===slot)
+  assert.equal(s.q.type,'tradeOut')
+  assert.deepEqual([s.q.target,s.q.slot,s.q.targetFirst],[1,slot,true])
+  assert.deepEqual(s.q.options.map(o=>o.id),[disney,ref,hiker])
+  assert.equal(JSON.stringify(s.g),original)
+  s.cancel()
+  assert.deepEqual(s.q,prompt)
+  assert.equal(JSON.stringify(s.g),original)
+ }
+ s.pick('target',o=>o.pass)
+ s.next()
+ assert.equal(s.g.rows[0][3],dj)
+ assert.deepEqual(s.g.hands[0],[disney,ref,hiker])
+ assert(!s.g.log.some(e=>e.trade))
+})
+
+test('Rule 7 DJ bots evaluate both halves of the swap and can decline',()=>{
+ const s=setup([dj,captain,jockey],{rules:7,rival:[pancakeId(3),doctor],other:[pickle]})
+ s.place()
+ s.pick('remix',o=>o.pass)
+ const best=()=>s.q.options[bot(s.g,s.q)]
+ assert.equal(best().slot,0)
+ s.pick('target',o=>o.slot===0)
+ const out=best()
+ assert.equal(out.id,jockey)
+ s.pick('tradeOut',o=>o===out)
+ s.next()
+ assert.deepEqual(s.g.hands[0],[captain,chef,chef,chef,hiker])
+ const skip=setup([dj,hiker],{rules:7,rival:[hiker],other:[pickle]})
+ skip.place()
+ skip.pick('remix',o=>o.pass)
+ assert(skip.q.options[bot(skip.g,skip.q)].pass)
 })

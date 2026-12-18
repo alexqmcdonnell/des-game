@@ -225,9 +225,15 @@ export function reveal({event,content,title,result,source,departure,land,direct=
  const theft=event?.target!=null&&event.delta>0&&!event.trade
  const relocate=theft||event?.trade||event?.gift!=null||!!event?.offer
  if(relocate)veil.classList.add('relocate')
- if(event?.blocked!=null)veil.classList.add('guarded')
+ const defended=event?.blocked!=null
+ if(defended)veil.classList.add('guarded')
  const prompt=pause?'Continue':''
  veil.innerHTML='<button class="spot" aria-label="'+(pause?'Continue':'Bot play')+'"><b>'+title+'</b><div class="focusCards">'+content+'</div>'+(result?'<strong>'+result+'</strong>':'')+(prompt?'<small>'+prompt+'</small>':'')+'</button>'
+ if(defended){
+  // Keep the shield fixed while the actual card lifts out and lands.
+  veil.querySelector('.spot').insertAdjacentHTML('afterbegin',
+   '<svg class="guardShield" aria-hidden="true" viewBox="0 0 200 230"><path d="M100 5Q147 27 194 28V100Q194 175 100 225Q6 175 6 100V28Q53 27 100 5Z"/><path d="M100 14Q147 35 186 36V100Q186 169 100 215Q14 169 14 100V36Q53 35 100 14Z"/></svg>')
+ }
  document.body.append(veil)
  const block=veil.querySelector('.focusCards')
  const button=veil.querySelector('button')
@@ -343,7 +349,7 @@ export function reveal({event,content,title,result,source,departure,land,direct=
   }
   wait=setTimeout(()=>{veil.remove();finish()},reduce?0:285*speed)
  }
- if(!pause)wait=setTimeout(exit,(result.length>50?2200:1620)*speed)
+ if(!pause)wait=setTimeout(exit,defended?(fast?540:1120):(result.length>50?2200:1620)*speed)
  veil.onclick=()=>{if(pause)exit()}
  // A moving card can swallow the synthetic click during the zoom.
  veil.addEventListener('touchend',e=>{

@@ -1,53 +1,62 @@
-/* A single live region already surrounds the cue. Keep these readouts
-   non-interactive and separate from the player's throw controls. */
-.lineup .cue .spectator{
- width:min(100%,210px);min-width:0;color:#173654;
- font:500 13px/1.25 system-ui,sans-serif;text-align:left
+/* One steady readout inside the existing live cue. The ticker names the
+   active player, so a secret throw never moves the scores or announces it. */
+#board.lineup .mat .personal .cue[data-signal]:has(.spectator){
+ justify-content:center;align-items:center;gap:6px;padding:4px 0
 }
-.spectator>b{display:block;font:700 16px/1.2 Bitter,Georgia,serif;margin-bottom:5px}
-.spectator .watchTrack{display:flex}
-.auditWatch>b+div{display:flex;justify-content:space-between;align-items:center;gap:4px}
-.auditWatch strong{font-variant-numeric:tabular-nums;font-size:15px}
-.spectator .watchTrack{margin-top:6px;gap:4px}
-.watchTrack i{height:5px;flex:1;background:#b7c5d6;border-radius:4px}
-.watchTrack i.lit{background:#09695e}
-@media(max-width:680px){
- .lineup .cue .spectator{width:min(100%,224px)}
- .spectator>b{text-align:center;font-size:14px;margin-bottom:3px}
- .spectator .watchTrack{margin:3px 0}
+#board .cue .spectator{
+ width:min(100%,448px);min-width:0;box-sizing:border-box;padding:6px 8px;
+ font:600 13px/1.2 system-ui,sans-serif;color:var(--ui-paper);background:var(--ui-ink);
+ border-radius:var(--ui-radius);container-type:inline-size;font-variant-numeric:tabular-nums
 }
+.spectator :is(b,strong,.watchName){font:750 16px/1.15 Bitter,Georgia,serif}
+.spectator :is(.watchName,.watchTarget){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-/* A single scoreboard in the cue, with the same gestures as the live duel. */
-#board.lineup .mat .personal .cue[data-signal]:has(.rallyWatch){
- justify-content:center;align-items:center;gap:6px;padding:5px 0
+/* Each card is one hand to check, never an estimate or a result. */
+#board .cue .auditWatch{
+ display:grid;grid-template-columns:auto minmax(0,1fr) auto;
+ grid-template-areas:"title target count" "title target track";
+ align-items:center;gap:3px 10px;padding:7px 12px;text-align:center
 }
-#board .cue .rallyWatch{
- width:min(100%,410px);box-sizing:border-box;color:var(--ui-paper);
- padding:7px 10px 10px;background:var(--ui-ink);border-radius:14px;
- text-align:center;container-type:inline-size
+.auditWatch b{grid-area:title;color:var(--ui-accent)}
+.auditWatch .watchTarget{grid-area:target;font-size:clamp(12px,4cqw,16px)}
+.auditWatch strong{grid-area:count;font-size:14px}
+.auditWatch .watchTrack{grid-area:track;display:flex;justify-content:center;gap:2px}
+.auditWatch i{width:8px;height:11px;transform:rotate(8deg);border-radius:2px;border:1px solid var(--ui-quiet-line)}
+.auditWatch i.lit{background:var(--ui-accent);border-color:var(--ui-accent)}
+
+/* Mirrored throws around a stationary first-to-two score. */
+#board .cue .rallyWatch{display:grid;position:relative;align-items:center}
+.rallyWatch .watchTitle{
+ position:absolute;left:50%;transform:translateX(-50%);text-align:center;
+ color:var(--ui-line);font-size:clamp(10px,3.5cqw,12px);white-space:nowrap
 }
-.rallyWatch .watchTitle{font:650 15px/1.25 Bitter,serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rallyWatch .watchTitle b{color:var(--ui-paper);font:400 13px/1 Bungee,sans-serif;margin-right:5px}
-.rallyWatch .watchSides{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:6px;position:relative}
-.rallyWatch .watchSides::after{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:9px;height:3px;background:var(--ui-line)}
+.rallyWatch .watchTitle b{display:block;color:var(--ui-paper);font-size:clamp(13px,4.6cqw,16px)}
+.rallyWatch .watchSides{display:grid;grid-template-columns:1fr 1fr;gap:clamp(52px,18cqw,78px)}
 .rallyWatch .watchSide{
- display:grid;min-width:0;grid-template-columns:auto 1fr auto;gap:0 7px;align-items:center;text-align:left;
+ display:grid;min-width:0;grid-template-columns:auto minmax(0,1fr) auto;
+ gap:0 clamp(3px,1.4cqw,7px);align-items:center;text-align:left;
  grid-template-areas:"sign name score" "sign hand score"
 }
 .rallyWatch .watchSide:last-child{grid-template-areas:"score name sign" "score hand sign";text-align:right}
-.rallyWatch .watchName{grid-area:name;font-weight:750;font-size:clamp(13px,4.7cqw,17px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rallyWatch .watchHand{grid-area:hand;font-size:clamp(11px,4.1cqw,13px);color:var(--ui-line)}
-.rallyWatch .watchSide strong{grid-area:score;font:400 clamp(21px,8cqw,30px)/1 Bungee,sans-serif}
+.rallyWatch .watchName{grid-area:name;font-size:clamp(12px,4.6cqw,17px)}
+.rallyWatch .watchHand{grid-area:hand;font-size:clamp(10px,3.7cqw,13px);color:var(--ui-line)}
+.rallyWatch .watchHand:empty{display:none}
+.rallyWatch .watchSide:has(.watchHand:empty) .watchName{grid-row:1/3}
+.rallyWatch .watchSide strong{grid-area:score;font-size:clamp(20px,7.4cqw,28px)}
 .rallyWatch .watchSign{
- grid-area:sign;border-radius:50%;width:clamp(29px,12cqw,44px);aspect-ratio:1;
- background:#ffffff19;display:grid;place-items:center;font:700 20px Bitter,serif
+ grid-area:sign;width:clamp(28px,10cqw,40px);aspect-ratio:1;display:grid;place-items:center;
+ border-radius:50%;background:#ffffff19
 }
-.rallyWatch .watchSign svg{width:60%;height:60%}
-.rallyWatch .point .watchSign{background:var(--lift-mint,#72e0cf);color:var(--ui-ink)}
-.rallyWatch .point strong{color:var(--lift-mint,#72e0cf)}
+.rallyWatch .watchSign i{width:34%;aspect-ratio:5/7;rotate:-10deg;border:1px solid var(--ui-line);border-radius:2px}
+.rallyWatch .watchSign svg{width:64%;height:64%}
+.rallyWatch .point .watchSign{background:var(--ui-accent);color:var(--ui-ink)}
+.rallyWatch .point strong,.rallyWon .point .watchName{color:var(--ui-accent)}
 @media(prefers-reduced-motion:no-preference){
- .revealPoint .watchSign{animation:watchThrow .25s ease-out}
+ .revealPoint .watchSign{--reach:-30%;animation:watchThrow .27s ease-out}
+ .revealPoint .watchSide:last-child .watchSign{--reach:30%}
  .revealPoint .point strong{animation:watchScore .28s .1s ease-out}
- @keyframes watchThrow{from{transform:translateY(-4px) rotate(-20deg) scale(.75)}70%{transform:scale(1.08)}}
+ .auditWatch .lit:not(:has(+.lit)){animation:watchDeal .22s ease-out}
+ @keyframes watchThrow{from{transform:translateX(var(--reach)) scale(.8)}70%{transform:scale(1.08)}}
  @keyframes watchScore{50%{transform:scale(1.18)}}
+ @keyframes watchDeal{from{transform:translateY(-4px) rotate(-12deg)}}
 }

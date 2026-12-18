@@ -1,6 +1,13 @@
 import {disturbed,YOGA,STILL,stillId,variants,SANTA,LAWN,PEACE_ROUNDS,lawnId,growth,gain,echoes,cards,getCard,baseId,stackSize,pancakeId,unwrap,places,pile,score,localScore,bonuses,seats,names,slots,edges,neighbors,isProtected,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical} from './lineup-cards.mjs?v=60'
-import {bot} from './lineup-ai.mjs?v=60'
+import {bot} from './lineup-ai.mjs?v=66'
 export {disturbed,YOGA,STILL,stillId,variants,SANTA,LAWN,PEACE_ROUNDS,lawnId,growth,gain,echoes,cards,getCard,baseId,stackSize,pancakeId,unwrap,places,pile,score,localScore,bonuses,seats,names,slots,edges,neighbors,isProtected,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical,bot}
+
+export const RULES=7
+// Only an uncommitted second choice can be undone. Earlier saves pick
+// the outgoing hand card before choosing a rival teammate.
+export function canCancel(q){
+ return q.type==='place'||(q.targetFirst?q.type==='tradeOut':q.type==='target'&&!!q.trade)
+}
 
 export const meta={
  title:'Des of All Trades',inspiration:'Family card game',
@@ -40,7 +47,7 @@ export function create(rand=Math.random,first=0,playerCount=4,copies=cards.map(c
  for(let round=0;round<3;round++){
   for(const offset of seats)hands[(first+offset)%playerCount].push(deck.pop())
  }
- return {peaceful:true,rules:6,tucked:seats.map(()=>Array.from({length:6},()=>[])),rand,first,seats,deck,hands,trash:[],tray:[],
+ return {peaceful:true,rules:RULES,tucked:seats.map(()=>Array.from({length:6},()=>[])),rand,first,seats,deck,hands,trash:[],tray:[],
   rows:seats.map(()=>Object.assign(Array(6).fill(null),{spots:[0,1,2,100,101,102]})),log:[],winners:[],round:1,turn:first,played:null,closing:false}
 }
 const sign=x=>(x>0?'+':'')+x+' ★'
@@ -150,14 +157,25 @@ export function* play(g,labels=names){
   const targets=rivalTargets(i,null,1)
   if(!targets.length||!hands[i].length)return
   const options=hands[i].map((id,hand)=>({...choice(id),hand}))
-  options.push({pass:true,label:'Skip attack'})
-  // Keep the card in hand until the attack resolves.
+  const skip={pass:true,label:'Skip attack'}
+  // Both choices are private until the second is confirmed. Cancelling
+  // returns here without replaying Remix or changing any hand or team.
   let out,pick
-  do{
-   out=yield* ask(i,'tradeOut','Remix · Attack','Choose 1 card to give.',options,{c:1})
-   if(out.pass)return
-   pick=yield* ask(i,'target','Give '+name(out.id),'Choose 1 card to take.',targets,{c:1,gift:out.id,hand:out.hand,trade:true})
-  }while(!pick)
+  if(g.rules>=7){
+   targets.push(skip)
+   do{
+    pick=yield* ask(i,'target','Remix · Attack','Choose 1 card to take.',targets,{c:1,trade:true,targetFirst:true})
+    if(pick.pass)return
+    out=yield* ask(i,'tradeOut','Take '+name(pick.id),'Choose 1 card to give.',options,{c:1,targetFirst:true,target:pick.target,slot:pick.slot})
+   }while(!out)
+  }else{
+   options.push(skip)
+   do{
+    out=yield* ask(i,'tradeOut','Remix · Attack','Choose 1 card to give.',options,{c:1})
+    if(out.pass)return
+    pick=yield* ask(i,'target','Give '+name(out.id),'Choose 1 card to take.',targets,{c:1,gift:out.id,hand:out.hand,trade:true})
+   }while(!pick)
+  }
   const {id:gift,hand}=out
   const {target:j,slot,id}=pick
   if(yield* block(i,j,1,slot,{gift}))return

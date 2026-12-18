@@ -11,10 +11,10 @@ async function test(browser){
  p.on('pageerror',e=>errors.push(e.message))
  p.setDefaultTimeout(6000)
  await p.addInitScript(()=>{
-  // Contractor, Disney, Ref, Jockey. FastPass lets us test a second placement
+  // Pickle, Disney, Ref, Jockey. FastPass lets us test a second placement
   // and its score without any intervening bot move.
   const original=Math.random
-  Math.random=()=>{Math.random=original;return 2372/4294967296}
+  Math.random=()=>{Math.random=original;return 5913/4294967296}
   localStorage.setItem('des.tour.v1','done')
   localStorage.setItem('des.pace','Step');localStorage.setItem('des.qa','1')
  })
@@ -34,7 +34,11 @@ async function test(browser){
  const spot=i=>'.yours [data-slot="'+i+'"] button'
  const hand=i=>'.hand [data-hand="'+i+'"]'
  try{
-  await active('.qsStart')
+  await p.locator('.qsStart').waitFor()
+  await tabTo('.qsStart')
+  await press('Enter')
+  await p.locator('.aiDone').waitFor()
+  await tabTo('.aiDone')
   await move('Enter',hand(0))
   await move('ArrowRight',hand(1))
   await move('Enter',spot(0))
@@ -53,7 +57,7 @@ async function test(browser){
   await move('Enter','#step')
   const label=()=>p.locator(spot(1)).getAttribute('aria-label')
   assert.match(await label(),/Your team, top center.*Jockey Des.*0 printed stars/)
-  assert.doesNotMatch(await label(),/stars? now/)
+  assert.doesNotMatch(await label(),/1 stars?\./)
   await tabTo('#tableMenu',true)
   await press('Enter')
   await p.locator('#scoring').waitFor()
@@ -62,7 +66,7 @@ async function test(browser){
   await p.waitForFunction(()=>document.querySelector('#scoring').value==='live')
   if(await p.locator('#scoring').isVisible())await move('Escape','#tableMenu')
   await p.locator('#scoring').waitFor({state:'hidden'})
-  assert.match(await label(),/1 stars? now.*0 printed stars/)
+  assert.match(await label(),/1 stars?\. 0 printed stars/)
   await tabTo(spot(0))
   await move('ArrowRight',spot(1))
   await move('Enter','#modal .close')

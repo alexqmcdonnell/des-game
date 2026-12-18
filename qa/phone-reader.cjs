@@ -9,6 +9,7 @@ const {chromium}=require('playwright')
   for(const players of [6,2]){
    await page.goto('http://127.0.0.1:4180/index.html?players='+players)
    await page.locator('.qsStart').click()
+   await page.locator('.aiDone').click()
    await page.locator('.hand .selectable').first().waitFor()
    await page.evaluate(()=>document.fonts.ready)
    for(const [width,height] of [[320,568],[375,600],[390,844],[430,932]]){

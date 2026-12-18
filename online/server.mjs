@@ -4,6 +4,7 @@ function freeFace(used){
  return choices[Math.floor(Math.random()*choices.length)]
 }
 import {table} from './engine.mjs'
+import {RULES,canCancel} from '../lineup.mjs'
 
 const DAY=24*60*60*1000
 const actions=new Set(['create','join','face','start','move','poll','rematch','leave','remove','ready'])
@@ -102,7 +103,7 @@ async function serve(db,body){
   let me=room.keys.indexOf(credential)
   // A deal from the 72-card deck can't be replayed with the 90-card engine.
   // Send that table back to its lobby so the host can deal again.
-  if(room.game&&![3,4,5,6].includes(room.rules)&&room.status!=='lobby'&&me>=0){
+  if(room.game&&![3,4,5,6,7].includes(room.rules)&&room.status!=='lobby'&&me>=0){
    room.status='lobby'
    for(const k of ['seed','first','moves','peaceful','rules','ready'])delete room[k]
    const reset=await db.prepare('UPDATE des_rooms SET rev=rev+1,expires=?,payload=? WHERE room_key=? AND rev=? AND payload=?')
@@ -163,7 +164,7 @@ async function serve(db,body){
     delete room.ready
     // Pin the rule at deal time so old move indices retain their meaning.
     room.peaceful=true
-    room.rules=6
+    room.rules=RULES
     engine=table(room)
    }else if(action==='move'){
     if(room.status!=='playing')fail(409,'There is no active turn.')
@@ -177,7 +178,7 @@ async function serve(db,body){
      const q=engine.q
      if(!q||q.i!==me)fail(403,'Wait for your turn or a reaction.')
      if(paired&&q.type!==['play','place'][k])fail(400,'Select a card and a spot.')
-     const cancel=!paired&&choice===-1&&(q.type==='place'||(q.type==='target'&&q.trade))
+     const cancel=!paired&&choice===-1&&canCancel(q)
      if(!cancel&&(!Number.isInteger(choice)||choice<0||choice>=q.options.length))fail(400,'Choose a valid move.')
      engine.advance(choice)
      // A cancelled placement or trade returns to the previous prompt.

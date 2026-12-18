@@ -119,11 +119,49 @@ body:has(#board.lineup) .teamReveal .spot>strong{
 .teamReveal .focusCards .transferCard>b::first-letter{
  font-family:system-ui,sans-serif;font-size:1.15em;line-height:0
 }
-.teamReveal.guarded .focusCards .transferCard:only-child{
- width:min(35dvh,60vw,280px)
+/* A block is a single impact. Keep the board in view behind the shield. */
+.spotlight.teamReveal.guarded::before{
+ background:radial-gradient(ellipse closest-side,#2c679ac9,#08182cbd);
+ backdrop-filter:none
 }
-.teamReveal.guarded .focusCards .transferCard .zoom{
- box-shadow:0 0 0 2px var(--lift-mint),0 0 40px #72e0cf44,0 16px 24px #02081966
+.teamReveal.guarded .spot{
+ --guard:min(51vw,33dvh,262px);isolation:isolate;gap:0;padding:0
+}
+.teamReveal.guarded .focusCards>.zoom:only-child{
+ width:var(--guard);box-shadow:0 0 0 2px var(--lift-blue),0 10px 26px #04112399
+}
+.teamReveal.guarded .fullArt :is(.ability,.topline){display:none}
+.teamReveal.guarded .guardShield{
+ position:absolute;z-index:-1;top:calc(var(--guard)*-.24);
+ width:calc(var(--guard)*1.72);height:auto;
+ fill:#163f65de;stroke:var(--lift-blue);stroke-width:3;stroke-linejoin:round;
+ filter:drop-shadow(0 0 12px #6dbfff8c)
+}
+.guardShield path+path{fill:none;stroke-width:1;stroke:#ffffff80}
+body:has(#board.lineup) .teamReveal.guarded .spot>b{
+ order:1;position:relative;z-index:10;margin-top:calc(var(--guard)*-.18);
+ font:400 calc(var(--guard)*.224)/1.1 Bungee,sans-serif;letter-spacing:.01em;
+ color:var(--lift-ivory);paint-order:stroke fill;
+ -webkit-text-stroke:.16em var(--lift-ink);text-shadow:0 .12em 0 var(--lift-ink)
+}
+.teamReveal.guarded .spot>small{order:2;margin-top:calc(var(--guard)*.3)}
+@media(prefers-reduced-motion:no-preference){
+ .teamReveal.guarded:not(.landing) .spot>.guardShield{
+  animation:raiseShield calc(var(--lift)*1.6) ease-out var(--lift) backwards
+ }
+ .teamReveal.guarded:not(.landing) .spot>b{
+  animation:stopAttack calc(var(--lift)*1.15) ease-out calc(var(--lift)*1.24) backwards
+ }
+ @keyframes raiseShield{
+  from{opacity:0;scale:.78}
+  36%{opacity:1;scale:1.06}
+  to{scale:1}
+ }
+ @keyframes stopAttack{
+  from{opacity:0;scale:1.28}
+  62%{opacity:1;scale:.95}
+  to{scale:1}
+ }
 }
 @media(prefers-reduced-motion:no-preference){
  .teamReveal.relocate:not(.landing)::before{animation-name:revealTransfer}
@@ -135,5 +173,4 @@ body:has(#board.lineup) .teamReveal .spot>strong{
 }
 @media(max-height:510px){
  .teamReveal .focusCards .transferCard>b{font-size:12px;padding-block:3px}
- .teamReveal.guarded .focusCards .transferCard:only-child{width:28dvh}
 }

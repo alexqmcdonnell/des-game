@@ -67,6 +67,7 @@ const entry='https://offline.invalid/'
   })
   await open('01-Play/lineup.html','.qsStart')
   await p.locator('.qsStart').tap()
+  await p.locator('.aiDone').tap()
   await p.waitForSelector('#board[data-phase=play]')
   assert.equal(await p.locator('.hand .playing').count(),4)
   await p.locator('.hand .selectable').first().tap()

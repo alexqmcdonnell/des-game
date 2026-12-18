@@ -1,5 +1,5 @@
 import {face,faceCount} from '../faces.mjs'
-import {artWall,menuCover} from '../intro.mjs?v=63'
+import {artWall,menuCover} from '../intro.mjs?v=65'
 // Room URLs contain an invitation only. The random key proving ownership
 // of a seat stays in the player's browser and goes only to the game API.
 import {renderSVG} from '../invite-qr.mjs'
@@ -137,7 +137,7 @@ export function connect({endpoint,onState}){
    <div class="roomLinks">
     <button type="button" class="roomFoot" id="roomTeach" aria-haspopup="dialog">How to play</button>
     <a class="roomFoot" href="review.html">Explore</a>
-    <a class="roomFoot" href="index.html">Play vs AI</a>
+    <a class="roomFoot" href="index.html#ai">Play vs AI</a>
    </div>`)
   const name=$('#roomName'),input=$('#roomCode'),submit=$('#roomSubmit')
   const create=$('#roomCreateTab'),join=$('#roomJoinTab')
@@ -222,11 +222,13 @@ export function connect({endpoint,onState}){
   while(data.faces.some((other,i)=>i!==data.me&&other===id))id=(id+1)%faceCount
   return id
  }
- function paintFace(button,id){
+ function paintFace(button,id,animate=true){
   button.parentElement.dataset.face=id
   button.innerHTML=face(id)
-  button.classList.add('facePop')
-  button.setAttribute('aria-label','Change your expression. '+button.firstElementChild.getAttribute('aria-label'))
+  // The new SVG starts the same animation for local taps and remote updates.
+  const icon=button.firstElementChild
+  if(animate)icon.classList.add('facePop')
+  if(button.matches('button'))button.setAttribute('aria-label','Change your avatar. '+icon.getAttribute('aria-label'))
  }
  function cycleFace(button){
   const id=freeExpression((Number(button.parentElement.dataset.face)+1)%faceCount)
@@ -287,22 +289,20 @@ export function connect({endpoint,onState}){
    const editable=lobby&&seat===me
    const number=document.createElement(editable?'button':'span'),label=document.createElement('b'),detail=document.createElement('small')
    const id=editable&&desiredFace!=null?freeExpression(desiredFace):data.faces?.[seat]??seat
-   li.dataset.face=id
    number.className='seatPortrait'
-   number.innerHTML=face(id)
+   li.append(number)
+   paintFace(number,id,prior.has(name)&&prior.get(name)!==String(id))
    if(editable){
     number.type='button'
     number.dataset.command='face'
-    number.title='Change your expression'
-    number.setAttribute('aria-label','Change your expression. '+number.firstElementChild.getAttribute('aria-label'))
+    number.title='Change your avatar'
     number.onclick=()=>cycleFace(number)
    }
-   if(prior.has(name)&&prior.get(name)!==String(id))number.classList.add('facePop')
    if(seat===me)li.className='ownSeat'
    label.textContent=name
    detail.textContent=seat===me?(host?'You · Host':'You'):seat===0?'Host':''
    if(updating&&seat>=previousCount)li.classList.add('roomArrived')
-   li.append(number,label,detail)
+   li.append(label,detail)
    if(lobby&&host&&seat!==me){
     const remove=document.createElement('button')
     remove.setAttribute('aria-label','Remove '+name)
@@ -419,7 +419,7 @@ export function connect({endpoint,onState}){
   // fast interval through the last Ready vote. User actions always send now.
   const settled=data?.status==='finished'&&(!data.ready||data.ready.length===data.names.length)
   const alone=data?.status==='lobby'&&data.names.length===1
-  const delay=offline?3000:settled?5000:alone?2500:1250
+  const delay=offline?3000:settled?5000:alone?2500:data?.status==='lobby'?700:1250
   timer=setTimeout(sync,delay)
  }
  function sync(){
@@ -502,7 +502,7 @@ export function connect({endpoint,onState}){
  const token=valid(code)&&get(seatKey(code))
  if(token){
   auth={code,token}
-  shell('<h2 id="roomHeading">Returning to your game</h2><p id="roomNote" role="status">Checking your seat…</p><a class="roomFoot" href="index.html">Play vs AI</a>')
+  shell('<h2 id="roomHeading">Returning to your game</h2><p id="roomNote" role="status">Checking your seat…</p><a class="roomFoot" href="index.html#ai">Play vs AI</a>')
   send('poll')
  }else form(code,code&&!valid(code)?'Check the code in your invite.':'')
  return {move(index){if(data?.status==='playing')send('move',{index})},ready(){if(data?.status==='finished')send('ready')},room}

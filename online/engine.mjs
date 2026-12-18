@@ -1,6 +1,6 @@
 // The room stores the shuffle seed and accepted option indices server-side.
 // Only snapshot() results cross the network. No game state is global.
-import {create,play,view} from '../lineup.mjs'
+import {create,play,view,RULES,canCancel} from '../lineup.mjs'
 import {historyRecorder} from '../match-history.mjs'
 
 // Same reproducible shuffle as local games, without any bot random calls.
@@ -63,7 +63,7 @@ function perspective(names,me){
 
 // A fresh engine starts with a peaceful opener. A saved decision stream
 // without the rule flag predates it, even if nobody has made a move yet.
-export function table({seed,first=0,names,moves,peaceful=moves===undefined,rules=moves===undefined?6:0}){
+export function table({seed,first=0,names,moves,peaceful=moves===undefined,rules=moves===undefined?RULES:0}){
  if(moves===undefined)moves=[]
  if(!Number.isInteger(seed)||seed<0||seed>0xffffffff||!Array.isArray(moves))throw new RangeError('Invalid deal')
  if(!Array.isArray(names)||names.length<2||names.length>6||
@@ -78,7 +78,7 @@ export function table({seed,first=0,names,moves,peaceful=moves===undefined,rules
 
  function advance(index){
   if(!q||!Number.isInteger(index))throw new RangeError('Invalid move')
-  const cancel=index===-1&&(q.type==='place'||q.type==='target'&&q.trade)
+  const cancel=index===-1&&canCancel(q)
   if(!cancel&&(index<0||index>=q.options.length))throw new RangeError('Invalid move')
   const {turn,round}=g
   const next=stream.next(index)

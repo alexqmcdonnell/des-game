@@ -142,7 +142,7 @@ One Ref can double several eligible Deses. Two Captains in the same column can e
 
 For example, start with four cards after your opening draw. Play Disney, Disney and Costco. You have one card left. Draw two for Costco, then one for the second Disney and one for the first. You finish with five.
 
-**Remix.** Rearrange your team first. Swap any two spots, including empty ones, as often as you like. From round 3 onward, you may then swap one card from your hand with one unprotected teammate on a rival’s team. Their Des goes into your hand. Take an entire Chef stack and separate the cards in hand. Put your swapped card in the vacated spot on the rival’s team. Neither transfer triggers a play power. A block cancels only the swap.
+**Remix.** Rearrange your team first. Swap any two spots, including empty ones, as often as you like. From round 3 onward, you may then attack. Choose one unprotected teammate on a rival’s team, then choose one card from your hand to swap for it. Their Des goes into your hand. Take an entire Chef stack and separate the cards in hand. Put your swapped card in the vacated spot on the rival’s team. Neither transfer triggers a play power. A block cancels only the swap.
 
 ## Attacks, Audit and defense
 

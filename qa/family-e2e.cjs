@@ -73,7 +73,8 @@ async function test(browser,scenario){
   url.searchParams.set('players',n)
   await page.goto(url.href)
   await loc('.qsStart').waitFor()
-  await hit("#configureAI")
+  await hit('.qsStart')
+  assert.equal((await loc('.aiDone').innerText()).trim(),'Begin')
   const seats='.tableSize input[value="'+players+'"]'
   if(keyboard){
    await loc(seats).focus()
@@ -81,8 +82,7 @@ async function test(browser,scenario){
   }else await hit(seats)
   assert.equal(await loc('.tableSize input:checked').inputValue(),n)
   assert.equal(await page.locator('[name=mixed]').count(),0)
-  await hit(".aiDone")
-  await hit('.qsStart')
+  await hit('.aiDone')
   await ready()
   {
    assert.equal(new URL(page.url()).searchParams.has('rivals'),false)
@@ -183,6 +183,16 @@ async function test(browser,scenario){
      break
     case 'place':await hit(state.vacant?'[data-pick] button.vacant':'[data-pick] button');break
     case 'target':
+     if(await loc('[data-skip]').isVisible()){
+      await hit('.skipAction[data-skip]')
+      assert.match(await loc('.targetBrief.skipConfirm b').innerText(),/^Skip /)
+      assert.equal(await loc('#modal[open]').count(),0)
+      if(process.env.SHOTS)await page.screenshot({path:path.join(out,tag+'-skip-confirm.png')})
+      await hit('.targetBrief.skipConfirm .cancelMove')
+      assert.equal(await loc('.skipAction[data-skip]:focus').count(),1)
+      assert.equal(await loc('#modal[open]').count(),0)
+      if(process.env.SHOTS)await page.screenshot({path:path.join(out,tag+'-skip-button.png')})
+     }
      if(events.target===1){
       // Choose the same first legal slot via the enlarged team reader.
       const seat=await loc('[data-pick]').evaluate(e=>e.parentElement.dataset.owner)
@@ -198,7 +208,6 @@ async function test(browser,scenario){
       await hit('.rvLegal[data-rv-slot="'+slot+'"]')
       await hit('.rvChoice')
      }else await hit('[data-pick] button')
-     if(await page.locator('.swapAttack').count())await hit('.swapAttack')
      break
     case 'block':await hit('[data-pick] button.vacant');break
     case 'remix':await hit('#lockMix');break
@@ -212,17 +221,9 @@ async function test(browser,scenario){
      else{await hit('.options .skipAction');await hit('.cue.skipConfirm .commitMove')}
      break
     case 'tradeOut':
-     if(events.tradeOut===1){
-      await hit('.skipAction[data-skip]')
-      assert.match(await loc('.cue.skipConfirm b').innerText(),/^Skip /)
-      assert.equal(await loc('#modal[open]').count(),0)
-      if(process.env.SHOTS)await page.screenshot({path:path.join(out,tag+'-skip-confirm.png')})
-      await hit('.cue.skipConfirm .cancelMove')
-      assert.equal(await loc('.skipAction[data-skip]:focus').count(),1)
-      assert.equal(await loc('#modal[open]').count(),0)
-      if(process.env.SHOTS)await page.screenshot({path:path.join(out,tag+'-skip-button.png')})
-     }
-     await hit('.hand .selectable');break
+     await hit('.hand .selectable')
+     await hit('.swapAttack')
+     break
     case 'gift':
     case 'trim':
     case 'offer':await hit('.hand .selectable');break
@@ -314,15 +315,18 @@ async function test(browser,scenario){
   await hit('.countSkip')
   await hit('#again')
   assert.deepEqual(errors,[])
-  assert.equal(await loc('.tableSize input:checked').inputValue(),n)
   await hit('.qsStart')
+  assert.equal(await loc('.tableSize input:checked').inputValue(),n)
+  await hit('.aiDone')
   await ready()
   assert.equal(await page.locator('.matchFinal,.scoreShow,#replayCount').count(),0)
   await hit('#tableMenu');await hit('#reset')
   await hit('#deal')
   assert.deepEqual(errors,[])
-  await loc('.qsStart').waitFor()
+  await hit('.qsStart')
   assert.equal(await loc('.tableSize input:checked').inputValue(),n)
+  await hit('.aiBack')
+  await loc('.qsStart').waitFor()
   console.log('PASS',tag,JSON.stringify({totals,events,reviews}))
  }catch(e){
   await page.screenshot({path:path.join(out,'family-'+tag+'.png'),fullPage:true}).catch(()=>{})

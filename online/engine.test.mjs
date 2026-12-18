@@ -282,7 +282,7 @@ test('A fifth tuck survives multiplayer replay while a saved four-tuck deal keep
 
 test('Careful Growth offers only hand cards in a new online game',()=>{
  const t=table({seed:6,names:['A','B']})
- assert.equal(t.g.rules,6)
+ assert.equal(t.g.rules,7)
  play(t,19)
  pick(t,'endTurn',o=>o.pass)
  play(t,0)

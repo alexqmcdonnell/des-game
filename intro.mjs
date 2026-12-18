@@ -101,7 +101,7 @@ function openCover(wall,menu){
 }
 
 export function menuCover(extra=''){
- const url=window.artURL?.('packaging/posters/headliner.webp')??'dream/web/cover.webp?v=63'
+ const url=window.artURL?.('packaging/posters/headliner.webp')??'dream/web/cover.webp?v=65'
  return `<div class="lid ${extra}">
   <img class="ambience" alt="" src="${url}">
   <img class="cast" fetchpriority="high" alt="" src="${url}">
@@ -112,7 +112,6 @@ const glyph=paths=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" s
 const friends=glyph('<circle cx="9" cy="8" r="4"/><path d="M2 20v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1M16 5a3.4 3.4 0 0 1 0 6.6M18 14q4 1 4 6"/>')
 const cpu=glyph('<rect x="3" y="7" width="18" height="13" rx="4"/><path d="M12 3v4M8 12v2m8-2v2M9 17h6"/>')
 const arrow=glyph('<path d="M4 12h15m-6-6 6 6-6 6"/>')
-const settings=glyph('<path d="M4 7h6m4 0h6M4 17h10m4 0h2"/><circle cx="12" cy="7" r="2"/><circle cx="16" cy="17" r="2"/>')
 export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound=null){
  const dlg=document.createElement('dialog')
  dlg.className='quickStart dreamWelcome'
@@ -136,6 +135,7 @@ export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound
   </nav>
  </details>
  <section class="teach">
+  <div class="mainChoices">
   <div class="purpose"><p>Des is a man of many talents. But what is the optimal combination of his skills?</p></div>
   ${resumeOnline}
   ${resumeRound?'<button class="resumeTable" autofocus>Resume round '+resumeRound+'<small>'+players+' players</small></button>':''}
@@ -143,44 +143,55 @@ export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound
    ${together?'<a href="online.html" class="withFriends">'+friends+'Play vs friends'+arrow+'</a>':''}
    <button class="qsStart" ${resumeRound?'':'autofocus'}>${cpu}${players?'Play vs AI':'Back to the game'}${arrow}</button>
   </div>
-  <div class="learnRow">
-   <button type="button" class="qsTeach" aria-haspopup="dialog">
-    ${glyph('<circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/>')} How to play
-   </button>
-   ${players?'<button type="button" id="configureAI" aria-haspopup="dialog">'+settings+'<span></span></button>':''}
+  <div class="learnRow"><button type="button" class="qsTeach" aria-haspopup="dialog">How to play</button></div>
   </div>
-  ${players?`<dialog class="aiOptions" aria-labelledby="aiLabel">
-    <button class="aiBack" type="button">← Back</button><h3 id="aiLabel">Play vs AI</h3>
-    <fieldset class="tableSize"><legend>Players, including you</legend><div>${seats.map(n=>'<label><input type="radio" name="size" value="'+n+'" '+(n===players?'checked':'')+'><span>'+n+'</span></label>').join('')}</div></fieldset>
-    <button type="button" class="aiDone">Done</button>
-  </dialog>`:''}
+  ${players?`<section class="aiOptions" aria-labelledby="aiLabel" inert>
+   <div class="aiHeading">
+    <button class="aiBack" type="button" aria-label="Back to main menu">${glyph('<path d="M20 12H4m6-6-6 6 6 6"/>')}</button>
+    <h3 id="aiLabel" tabindex="-1">Play vs AI</h3>
+   </div>
+   <fieldset class="tableSize"><legend>AI opponents</legend><div>${seats.map(n=>'<label><input type="radio" name="size" value="'+n+'" '+(n===players?'checked':'')+'><span>'+(n-1)+'</span></label>').join('')}</div></fieldset>
+   <button type="button" class="aiDone">Begin ${arrow}</button>
+  </section>`:''}
  </section>`
- if(players){
-  const options=dlg.querySelector('.aiOptions'),config=dlg.querySelector('#configureAI')
-  const describe=()=>{const n=options.querySelector(':checked').value
-   config.querySelector('span').textContent='AI · '+n+' players'
-   config.setAttribute('aria-label','AI settings, '+n+' players')
-  }
-  describe()
-  let initial
-  config.onclick=()=>{
-   initial=[...options.querySelectorAll('input')].map(el=>el.checked)
-   options.showModal()
-  }
-  options.querySelector('.aiBack').onclick=()=>options.close('cancel')
-  options.oncancel=()=>{options.returnValue='cancel'}
-  options.querySelector('.aiDone').onclick=()=>options.close('save')
-  options.onclose=()=>{
-   if(options.returnValue==='cancel')options.querySelectorAll('input').forEach((el,i)=>el.checked=initial[i])
-   describe()
-  }
+ const start=dlg.querySelector('.qsStart')
+ const options=dlg.querySelector('.aiOptions')
+ function showSetup(open){
+  const home=dlg.querySelector('.mainChoices')
+  dlg.classList.toggle('setup',open)
+  home.inert=open
+  options.inert=!open
+  const panel=open?options:home
+  const focus=open?options.querySelector('#aiLabel'):start
+  focus.focus({preventScroll:true})
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+   panel.animate([{opacity:.35,transform:'translateX('+(open?18:-18)+'px)'},{opacity:1,transform:'none'}],
+    {duration:205,easing:'cubic-bezier(.18,.78,.25,1)'})
  }
+ if(options){
+  start.onclick=()=>showSetup(true)
+  options.addEventListener('keydown',e=>{
+   if(e.key==='Escape'){
+    e.preventDefault()
+    showSetup(false)
+   }
+  })
+  options.querySelector('.aiBack').onclick=()=>showSetup(false)
+  options.querySelector('.aiDone').onclick=async()=>{
+   await teach({firstOnly:true})
+   if(dlg.open)dlg.close('new')
+  }
+ }else start.onclick=()=>dlg.close('new')
  const more=dlg.querySelector('.coverMenu')
  if(window.artURL)more.remove()
  dlg.addEventListener('click',e=>{if(!more.contains(e.target))more.open=false})
  dlg.addEventListener('focusin',e=>{if(!more.contains(e.target))more.open=false})
  dlg.addEventListener('cancel',e=>{
-  if(!more.open)return
+  if(!more.open){
+   e.preventDefault()
+   if(dlg.classList.contains('setup'))showSetup(false)
+   return
+  }
   e.preventDefault()
   more.open=false
   more.querySelector('summary').focus()
@@ -192,10 +203,6 @@ export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound
   done(count,Boolean(resumeRound)&&dlg.returnValue!=='new')
  },{once:true})
  dlg.querySelector('.qsTeach').onclick=()=>teach()
- dlg.querySelector('.qsStart').onclick=async()=>{
-  if(players)await teach({firstOnly:true})
-  if(dlg.open)dlg.close('new')
- }
  const back=dlg.querySelector('button.resumeTable')
  if(back)back.onclick=()=>dlg.close('resume')
  const wall=artWall()
@@ -208,6 +215,10 @@ export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound
  }
  dlg.showModal()
  dlg.scrollTop=0
- if(!landed&&together&&!resumeRound&&!resumeOnline)openCover(wall,dlg)
+ const fromLobby=options&&location.hash==='#ai'
+ if(fromLobby){
+  history.replaceState(history.state,'',location.pathname+location.search)
+  showSetup(true)
+ }else if(!landed&&together&&!resumeRound&&!resumeOnline)openCover(wall,dlg)
  landed=true
 }

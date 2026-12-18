@@ -105,6 +105,7 @@ async function play(browser){
  await p.evaluate(()=>document.fonts.ready)
  assert.equal(await p.locator('.quickStart').evaluate(el=>el.scrollTop),0)
  await p.tap('.qsStart')
+ await p.tap('.aiDone')
  await p.waitForSelector('#board[data-phase=play] .hand .selectable')
  await fitted(4)
  await focusCard(hand.locator('.art2').first())

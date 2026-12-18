@@ -37,16 +37,33 @@ async function checkHover(page,phase){
   for(let rev=8;rev<290&&g.q;rev++){
    const {i,type}=g.q
    const snapshot=g.snapshot(i)
-   if(g.q.trade&&!fixtures.take)fixtures.take={code,game:1,rev,names,me:i,status:'playing',snapshot}
+   if(type==='target'&&g.q.trade&&!fixtures.take)fixtures.take={code,game:1,rev,names,me:i,status:'playing',snapshot}
    if(type==='finalSwap'&&snapshot.v.players[0].slots.some(c=>c?.id===18)&&!fixtures.yoga)
     fixtures.yoga={code,game:1,rev,names,me:i,status:'playing',snapshot}
    const phase=type==='play'&&g.q.extra?'extra':type
-   if(snapshot.v.round>3&&!fixtures[phase]&&(type!=='target'||new Set(g.q.options.map(o=>o.target)).size===5))
+   const canReselect=type!=='tradeOut'||g.q.options.length>1
+   if(canReselect&&snapshot.v.round>3&&!fixtures[phase]&&(type!=='target'||new Set(g.q.options.filter(o=>!o.pass).map(o=>o.target)).size===5))
     fixtures[phase]={code,game:1,rev,names,me:i,status:'playing',snapshot}
    g.advance(type==='rps'&&snapshot.v.turn!==0?1:0)
   }
   if(!g.q&&!fixtures.finished)fixtures.finished={code,game:1,rev:301,names,me:0,status:'finished',snapshot:g.snapshot(0)}
   if(fixtures.take&&fixtures.yoga&&fixtures.inspect&&fixtures.finished&&fixtures.target&&fixtures.tradeOut&&fixtures.gift&&fixtures.offer&&fixtures.block&&fixtures.guess&&fixtures.extra)break
+ }
+ // A private reaction takes priority over earlier events in the ticker.
+ for(const [seed,role] of [[9,1],[22,11]]){
+  const g=table({seed,names,peaceful:true,rules:6})
+  for(let rev=1;rev<270&&g.q;rev++){
+   const {i,type,c}=g.q
+   const snapshot=g.snapshot(i)
+   // A resumed rules-6 game still chooses a hand card first.
+   if(type==='target'&&g.q.trade&&!fixtures.legacyTake)
+    fixtures.legacyTake={code,game:1,rev,names,me:i,status:'playing',snapshot}
+   if(type==='block'&&c===role){
+    fixtures[role===1?'blockRemix':'blockGift']={code,game:1,rev,names,me:i,status:'playing',snapshot}
+    break
+   }
+   g.advance(type==='rps'&&snapshot.v.turn!==0?1:0)
+  }
  }
  // A lone seat on the second row must match the first two.
  for(let seed=1;seed<24&&!fixtures.threeRivals;seed++){
@@ -69,13 +86,21 @@ async function checkHover(page,phase){
   let state
   await page.route('**/api/table*',r=>r.fulfill({json:state}))
   await page.addInitScript(code=>localStorage.setItem('des.online.seat.'+code,'1'.repeat(64)),code)
-  for(const phase of (process.argv.length>2?process.argv.slice(2):['play','rival','threeRivals','target','block','remix','tradeOut','take','inspect','yoga','gift','offer','extra','guess','recoverTo','finalSwap','finished'])){
+  for(const phase of (process.argv.length>2?process.argv.slice(2):['play','rival','threeRivals','target','block','blockRemix','blockGift','remix','take','tradeOut','legacyTake','inspect','yoga','gift','offer','extra','guess','recoverTo','finalSwap','finished'])){
    state=fixtures[phase]
    assert(state,'No fixture '+phase)
    if(page.url()===base)await page.reload()
    else await page.goto(base)
    await page.waitForSelector('#board[data-phase='+(state.snapshot.v.question?.type||'finished')+']')
    await page.evaluate(()=>document.fonts.ready)
+   if(phase.startsWith('block')){
+    const line=await page.locator('.ticker strong').textContent()
+    assert.match(line,/ attacks with /)
+    if(phase==='blockRemix'){
+     assert.match(line,/ attacks with Remix$/)
+     assert.match(await page.locator('.cue>span').textContent(),/^Your .+ for their .+/)
+    }
+   }
    if(['gift','offer'].includes(phase)){
     assert(await page.locator('.pitch').isVisible())
     const source=page.locator('.hand .selectable').first()
@@ -93,6 +118,29 @@ async function checkHover(page,phase){
     assert.match(await page.locator('.cue h2').innerText(),/^Move /)
    }
    if(phase==='take'){
+    const q=state.snapshot.v.question
+    assert(q.targetFirst&&q.trade&&q.options.at(-1).pass)
+    assert.equal(await page.locator('.targetBrief [data-skip]').getAttribute('data-skip'),String(q.options.length-1))
+    assert.equal(await page.locator('.seat [data-pick]').count(),q.options.length-1)
+    assert.equal(await page.locator('#changeOffer,.swapAttack').count(),0)
+   }
+   if(phase==='tradeOut'){
+    const {target,slot,options,targetFirst}=state.snapshot.v.question
+    assert(targetFirst)
+    assert(await page.locator('.seat.p'+target+' .lifted[data-slot="'+slot+'"]').isVisible())
+    assert(await page.locator('#changeTarget').isVisible())
+    assert.equal(await page.locator('[data-skip]').count(),0)
+    const hand=page.locator('.hand .selectable')
+    assert.equal(await hand.count(),options.length)
+    for(const card of [hand.first(),hand.last()]){
+     await card.click()
+     assert.equal(await card.getAttribute('aria-pressed'),'true')
+     const index=Number(await card.getAttribute('data-hand'))
+     assert.equal(await page.locator('.swapAttack').getAttribute('data-action'),String(options.findIndex(o=>o.hand===index)))
+     assert.equal(await page.locator('dialog[open]').count(),0)
+    }
+   }
+   if(phase==='legacyTake'){
     assert.match(await page.locator('.targetBrief').innerText(),/Choose 1 card to take/)
     assert.equal(await page.locator('.zones[inert]').count(),1)
     assert.ok(await page.locator('#changeOffer').isVisible())
@@ -120,6 +168,7 @@ async function checkHover(page,phase){
     assert.equal(await page.locator('dialog[open]').count(),0)
    }
    if(phase==='yoga')assert.equal(await page.locator('.poseTag').count(),state.snapshot.v.players[0].slots.filter(c=>c?.id===18).length)
+   await page.mouse.move(1,1)
    const sizes=[]
    for(const [width,height] of [[320,568],[375,667],[390,844],[460,710],[844,390],[1280,720]]){
     await page.setViewportSize({width,height})
@@ -171,7 +220,7 @@ async function checkHover(page,phase){
        return
       }
       const primary=el.matches('.ui-primary,.action,#lockMix,#again,.swapAttack,.takeInspected')
-      const secondary=el.matches('.ui-secondary,#changeOffer,#undoMix,#replayCount,.defendChoice>button')
+      const secondary=el.matches('.ui-secondary,#changeTarget,#changeOffer,#undoMix,#replayCount,.defendChoice>button')
       if((primary||secondary)&&!el.matches(':hover')&&
          (style.color!==(primary?white:ink)||style.backgroundColor!==(primary?ink:white)))
        issues.push([name,style.color,style.backgroundColor])
@@ -206,6 +255,14 @@ async function checkHover(page,phase){
     if(process.env.ARTIFACTS)await page.screenshot({path:path.join(process.env.ARTIFACTS,phase+width+'.jpg')})
    }
    if(['play','target'].includes(phase))await checkHover(page,phase)
+   if(phase==='take'||phase==='tradeOut'){
+    const take=phase==='take'
+    const control=page.locator(take?'.seat [data-pick]':'.swapAttack').last()
+    const index=Number(await control.getAttribute(take?'data-pick':'data-action'))
+    const move=page.waitForRequest(r=>r.url().includes('/api/table')&&r.method()==='POST'&&r.postDataJSON().action==='move')
+    await (take?control.locator('button'):control).tap()
+    assert.equal((await move).postDataJSON().index,index)
+   }
    if(state.snapshot.v.question?.type==='rival'){
     await page.setViewportSize({width:390,height:844})
     const panel=page.locator('.canChoose:has(.playing)').first()

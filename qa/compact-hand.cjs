@@ -17,6 +17,7 @@ async function verify(browser,width,height,touch){
  })
  await page.goto(new URL('index.html?players=6',base).href)
  await page.locator('.qsStart').click()
+ await page.locator('.aiDone').click()
  const hand=page.locator('#board[data-phase=play] .hand .playing')
  await hand.first().waitFor()
  await page.evaluate(()=>document.fonts.ready)

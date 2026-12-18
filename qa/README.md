@@ -36,7 +36,7 @@ done)
 | Script | Deal seeds | What to check |
 | --- | --- | --- |
 | viewport | 0.315 × 2³² | First hand, team and prompt on screen at 12 sizes |
-| keyboard | 2372 | Real keypresses, focus, FastPass, Step and hidden scores |
+| keyboard | 5913 | Real keypresses, focus, FastPass, Step and hidden scores |
 | hand-fans | 187, 1607 | Count Ruby’s hand before and after Costco, watch it close, then play Spreadsheet. Check mobile, desktop, six seats and reduced motion. |
 | hand-gestures | 9046 | Costco, scrolling, hold to read, interruptions and drag placement |
 | resume | 1835 | Refresh during Rally, defense, Diner and Final swap, then finish |

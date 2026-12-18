@@ -83,7 +83,7 @@ async function play(browser,stage){
   await hit('#step')
  }
  if(stage==='guess'){
-  assert.deepEqual(audits,['Vera’s Audit Checking you 1 of 3','Vera’s Audit Checking Ruby 2 of 3','Vera’s Audit Checking Miles 3 of 3'])
+  assert.deepEqual(audits,['Audit Checking your hand 1 of 3','Audit Checking Ruby’s hand 2 of 3','Audit Checking Miles’s hand 3 of 3'])
   await p.close()
   return
  }

@@ -9,5 +9,5 @@ for i in "${roles[@]}"; do
   convert "dream/$i.webp" -filter Lanczos -resize 300x420 -strip -quality 66 -define webp:method=6 "dream/web/$i.webp"
   convert "dream/$i.webp" -filter Lanczos -resize 520x728 -strip -quality 66 -define webp:method=6 "dream/web/large/$i.webp"
 done
-convert packaging/posters/headliner.webp -resize 560x784 -strip -quality 80 -define webp:method=6 dream/web/cover.webp
+convert packaging/posters/headliner.webp -resize 560x784 -strip -quality 68 -define webp:method=6 dream/web/cover.webp
 bash online/previews.sh

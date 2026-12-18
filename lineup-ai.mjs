@@ -185,6 +185,10 @@ export function bot(g,q,style='balanced',policy=2){
  if(q.type==='tradeOut'||(q.type==='target'&&q.c===1)){
   function rate(o){
    if(o.pass)return .05
+   if(q.targetFirst){
+    if(q.type==='tradeOut')return tradeRating(o.id,q.target,q.slot)
+    return Math.max(...hand.map(id=>tradeRating(id,o.target,o.slot)))
+   }
    if(q.type==='target')return tradeRating(q.gift,o.target,o.slot)
    let best=-Infinity
    for(const j of rivals)for(const s of exposedSlots(g.rows[j]))

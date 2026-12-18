@@ -2,10 +2,10 @@
 const assert=require('node:assert/strict')
 const {chromium}=require('playwright')
 const code='ABCDEF2345'
-const names=['Alex','Gaspare','Mia','Dave'],faces=[7,3,0,8]
+const players=['Alex','Gaspare','Mia','Dave'],faces=[7,3,0,8]
 ;(async()=>{
  const {table}=await import('../online/engine.mjs')
- function fixture(seed,rev,me){
+ function fixture(seed,rev,me,names=players){
   const game=table({seed,names,moves:Array(rev-1).fill(0),peaceful:true,rules:6})
   return {code,rev,names,faces,me,game:1,status:'playing',snapshot:game.snapshot(me)}
  }
@@ -19,8 +19,8 @@ const names=['Alex','Gaspare','Mia','Dave'],faces=[7,3,0,8]
   await page.addInitScript(code=>localStorage.setItem('des.online.seat.'+code,'1'.repeat(64)),code)
   let state
   await page.route('**/api/table*',r=>r.fulfill({json:state}))
-  async function load(seed,rev,me){
-   state=fixture(seed,rev,me)
+  async function load(seed,rev,me,names){
+   state=fixture(seed,rev,me,names)
    if(page.url()===url.href)await page.reload()
    else await page.goto(url.href)
    await page.waitForSelector('.ticker strong')
@@ -28,12 +28,104 @@ const names=['Alex','Gaspare','Mia','Dave'],faces=[7,3,0,8]
    assert.equal(await page.locator('#deckView,.middleCards,.shared .backcard').count(),0)
    if(state.snapshot.v.round>3)assert.equal(await page.locator('.roundInfo').innerText(),'')
   }
-  for(const [i,text] of ['You blocked Gaspare’s attack!','Alex blocked your attack!','Alex blocked Gaspare’s attack!'].entries()){
-   await load(1,25,i)
-   assert.equal((await page.locator('.ticker small').textContent()).trim().replace(/\s+/g,' '),text)
-   assert.deepEqual(await page.locator('.ticker svg').evaluateAll(icons=>icons.map(e=>e.getAttribute('aria-label'))),['Delighted','Surprise'])
-   if(i===2&&process.env.ARTIFACTS)await page.screenshot({path:process.env.ARTIFACTS+'/block-event.jpg'})
+  const title=page.locator('.ticker strong')
+  // Same decision, seen first by its owner, then a spectator. During
+  // defense the owner is different from the player whose turn it is.
+  for(const [rev,local] of [[24,'Gaspare attacks with Contractor'],[25,'Your turn']]){
+   await load(1,rev,rev===24?0:2)
+   assert.equal((await title.textContent()).trim(),local)
+   assert.equal(await title.locator('.thinking').count(),0)
+   await load(1,rev,1)
+   // A possible blocker stays anonymous until the response is public.
+   assert.equal((await title.textContent()).trim(),rev===24?'Waiting for a response':'Mia is thinking...')
+   if(rev===24)assert.equal(await title.locator('.thinking,svg').count(),0)
+   else assert.equal(await title.locator('svg').getAttribute('aria-label'),'Round glasses, full beard')
   }
+  const long='W'.repeat(10)
+  await load(1,25,0,['Alex','Gaspare',long,'Dave'])
+  const thinking=title.locator(':scope > .thinking')
+  assert.equal((await title.textContent()).trim(),long+' is thinking...')
+  for(const [width,height] of [[320,568],[390,844],[844,390],[1280,720]]){
+   await page.setViewportSize({width,height})
+   let baseline
+   for(const reducedMotion of ['reduce','no-preference']){
+    await page.emulateMedia({reducedMotion})
+    const result=await thinking.evaluate(async(line,long)=>{
+     const rect=e=>e.getBoundingClientRect()
+     const frame=()=>new Promise(done=>requestAnimationFrame(done))
+     await frame()
+     const actor=line.querySelector('b > span:last-child')
+     const after=getComputedStyle(line,'::after')
+     const animations=line.getAnimations({subtree:true}).filter(a=>a.effect.getTiming().iterations===Infinity)
+     const positions=()=>[...document.querySelectorAll('.shared,.ticker strong,.ticker small,.personal,.yours .position,.hand .playing')].map(e=>{
+      const {x,y,width,height}=rect(e)
+      return [x,y,width,height]
+     })
+     const initial=positions()
+     for(const a of animations)a.currentTime=a.effect.getTiming().duration/2
+     await frame()
+     return {initial,after:positions(),actor:actor?.textContent===long&&rect(actor).width,
+      ellipsis:actor&&getComputedStyle(actor).textOverflow==='ellipsis',
+      fit:[line,line.parentElement].every(e=>e.scrollWidth<=e.clientWidth+1&&e.scrollHeight<=e.clientHeight+1),
+      throbber:after.content!=='none'&&after.display!=='none'&&parseFloat(after.width)>0&&parseFloat(after.height)>0,
+      effects:animations.map(a=>a.animationName).sort()}
+    },long)
+    if(process.env.ARTIFACTS)await page.locator('.shared').screenshot({path:process.env.ARTIFACTS+'/ticker-'+width+'-'+reducedMotion+'.png'})
+    const label=width+' '+reducedMotion
+    assert(result.actor>=16,'Missing actor '+label)
+    if(width===320)assert(result.ellipsis,'Long actor must truncate '+label)
+    assert(result.fit,'Clipped status '+label)
+    assert(result.throbber,'Missing throbber '+label)
+    assert.deepEqual(result.effects,reducedMotion==='reduce'?[]:['desThinkingSpin','desThinkingSweep'],label)
+    baseline??=result.initial
+    assert.deepEqual(result.initial,baseline,'Motion preference shifted layout '+label)
+    assert.deepEqual(result.after,baseline,'Animation shifted layout '+label)
+   }
+  }
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await page.setViewportSize({width:390,height:844})
+  for(const [i,text] of ['You blocked Gaspare’s attack!','Alex blocked your attack!','Alex blocked Gaspare’s attack!'].entries()){
+   const width=[320,390,844][i]
+   await page.setViewportSize({width,height:[568,844,390][i]})
+   await page.emulateMedia({reducedMotion:i===1?'no-preference':'reduce'})
+   await load(1,24,i)
+   const before=await page.locator('.shared').boundingBox()
+   if(i===0){
+    assert.equal((await title.textContent()).trim(),'Gaspare attacks with Contractor')
+    assert.equal(await page.locator('.cue h2').innerText(),'Block with Defender?')
+    assert.equal(await title.locator('svg').getAttribute('aria-label'),'Octagonal glasses, forked beard')
+   }
+   state=fixture(1,25,i)
+   const defense=page.locator('.guarded .spot')
+   await defense.waitFor()
+   assert.equal((await defense.innerText()).trim(),'DEFENDED')
+   assert.equal(await defense.locator('.art5').count(),1)
+   assert.equal(await defense.locator('.guardShield').count(),1)
+   await page.waitForTimeout(i===1?610:80)
+   assert(await defense.evaluate(el=>[el.querySelector('b'),el.querySelector('.guardShield')].every(node=>{
+    const r=node.getBoundingClientRect()
+    return r.width>0&&r.left>=0&&r.top>=0&&r.right<=innerWidth&&r.bottom<=innerHeight
+   })))
+   assert(await defense.locator('b').first().evaluate(node=>{
+    const r=node.getBoundingClientRect()
+    return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===node
+   }),'DEFENDED must be in front of the card')
+   if(process.env.ARTIFACTS)await page.screenshot({path:process.env.ARTIFACTS+'/defended'+width+'.jpg'})
+   await page.waitForSelector('.ticker small')
+   await title.waitFor({state:'detached'})
+   const after=await page.locator('.shared').boundingBox()
+   assert.equal(before.height,after.height)
+   assert.ok(after.height<=46)
+   assert.equal((await page.locator('.ticker small').textContent()).trim().replace(/\s+/g,' '),text)
+   assert.deepEqual(await page.locator('.ticker small svg').evaluateAll(icons=>icons.map(e=>e.getAttribute('aria-label'))),['Round glasses, long beard','Octagonal glasses, forked beard'])
+   if(i===1&&process.env.ARTIFACTS)await page.screenshot({path:process.env.ARTIFACTS+'/block-event.jpg'})
+   await title.waitFor()
+   await page.locator('.ticker small').waitFor({state:'detached'})
+   assert.deepEqual(await page.locator('.shared').boundingBox(),after)
+   assert.equal((await title.textContent()).trim(),i===2?'Your turn':'Mia is thinking...')
+  }
+  await page.setViewportSize({width:390,height:844})
+  await page.emulateMedia({reducedMotion:'reduce'})
   await load(2,51,1)
   assert(state.snapshot.trash.length>0)
   assert.deepEqual(fixture(2,51,0).snapshot.trash,[])
@@ -43,6 +135,6 @@ const names=['Alex','Gaspare','Mia','Dave'],faces=[7,3,0,8]
   await page.locator('#browseChoices').tap()
   await page.waitForSelector('.fanConfirm')
   assert.deepEqual(errors,[])
-  console.log('PASS narrator, rotated expressions, blocked attack and Doctor-only recovery')
+  console.log('PASS narrator, thinking states and motion, rotated avatars, blocked attack and Doctor-only recovery')
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})
