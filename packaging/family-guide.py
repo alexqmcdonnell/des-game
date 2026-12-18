@@ -22,7 +22,7 @@ for name, src in [('Title','title/bungee'), ('Body','body/bitter'), ('Strong','b
     fm.registerFont(TTFont(name, BytesIO(buf.getvalue())))
 fm.registerFontFamily('Body', normal='Body',bold='Strong')
 pdf = Canvas(str(root/'design/lineup/family-guide.pdf'), pagesize=(612,792), invariant=True)
-pdf.setTitle('Des of All Trades | Family guide')
+pdf.setTitle('Des of All Trades | Instruction booklet')
 pdf.setAuthor('Des of All Trades')
 ink,blue,red,ice,white,cyan = '#081C34','#13596A','#AB3528','#DAF6F5','#FFFFFF','#71E3E8'
 w,h=174,240
@@ -99,7 +99,7 @@ for text,x,y,size,width,color in [('DES',86.5,29,33,96,white),('OF ALL TRADES',8
     pdf.scale(width/fm.stringWidth(text,'Title',size),1)
     label(0,0,text,size,color)
     pdf.restoreState()
-label(87,7,'FAMILY GUIDE    /    2–6 PLAYERS',8.1,white,'Strong')
+label(87,7,'INSTRUCTION BOOKLET  /  2–6 PLAYERS',8.1,white,'Strong')
 
 def arrow(x,y,d=1):
     pdf.setLineWidth(1.5)
@@ -145,7 +145,7 @@ photo('dream/6.webp',83,176,9,11)
 polygon(140,175,[(0,11),(8,11),(2,2),(9,2),(-5,-12),(-1,-2),(-8,-2)],red)
 for x in (61,114): arrow(x,168)
 block('<b>Draw 1.</b> Skip if your team is full and you hold 2+ cards.',
-      '<b>Lawn Care.</b> Once on your turn, you may tuck 1 hand or team card face down. Each adds exactly 1★.',
+      '<b>Lawn Care.</b> Once per turn, you may tuck 1 hand card face down for +1 star. If he moves, discard all tucked cards.',
       '<b>Play 1 Des.</b> Fill a gap or stack a Chef. Full? Replace or pass. Only Defenders? You may pass.',
       '<b>Use his power.</b> Only from hand to team. DJ’s swap and Disney’s extra play are optional.',top=142)
 
@@ -159,7 +159,7 @@ block('Play <b>Defender</b> anytime, or hold him until attacked and play him in 
       '<b>Doctor.</b> Take a discard into hand or a gap. No play power.',
       '<b>Chef.</b> Add one per turn. Stacks move together.',top=168,bottom=10)
 
-panel(4,'Finale')
+panel(4,'Final Optimization')
 block('<b>Deck empty?</b> Shuffle discards once. Still empty at turn end? Fill gaps in turn with any Des. Draw only if out of cards. Scoring powers only.',
       '<b>All teams full at turn end?</b> Go clockwise once, next player first.',top=194,bottom=112)
 steps(['Swap 2','Replace 1','Keep'],90)

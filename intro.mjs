@@ -5,7 +5,7 @@ export const guides = {
   lineup: ['Des of All Trades', 6, 'Build the ultimate team of Deses. Highest score wins.',
     ['Deal 3 cards to each hand', 'Draw 1 at the start of your turn. Skip this draw only with a full team and 2+ cards in hand. Play one Des and use his power. Keep extras.'],
     ['Build two rows of three', 'Fill an empty spot or add one Chef to a stack. Once full, you can also replace or pass. Gifts and moves never trigger play powers.'],
-    ['Final swap', 'When a turn ends with every team full, swap two teammates, replace one from hand, stack a Chef or keep your team. Only scoring abilities count.']],
+    ['Final Optimization', 'When a turn ends with every team full, swap two teammates, replace one from hand, stack a Chef or keep your team. Only scoring abilities count.']],
 }
 
 // Two identical runs per row give the background a seamless loop.

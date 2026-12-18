@@ -20,7 +20,7 @@
  font-variant-numeric:tabular-nums;
 }
 .lineup .scoreCount.loss {--accent:#a32d24;--wash:#ffdcd5}
-.lineup .scoreCount.windfall {--accent:#764800;--wash:#ffe293}
+.lineup .scoreCount.windfall {--accent:#764800;--wash:#e1f1fc}
 .lineup .scoreCount::before {
  content:attr(data-value);
  position:absolute;
@@ -46,7 +46,7 @@
  box-shadow:0 2px 6px #102f3426;
  animation:teamChange var(--count-time) ease-out both;
 }
-.lineup .scoreCount.windfall::after {content:attr(data-change) ' ★';color:#ffe293}
+.lineup .scoreCount.windfall::after {content:attr(data-change) ' ★';color:#e1f1fc}
 @keyframes teamFlash {
  20% {transform:scale(1.16);background:var(--wash);box-shadow:0 0 0 3px var(--wash)}
  65% {transform:none;background:var(--wash)}
@@ -74,7 +74,7 @@
 .lineup .seat>.motionNote{right:3px;top:-8px}
 .lineup .handHeading .motionNote{right:calc(100% + 7px);top:50%;translate:0 -50%}
 .lineup[data-scoring=live] .seat>.motionNote{right:auto;left:2px}
-.lineup .tableDeal.tableTransfer{outline:2px solid #ffce87;outline-offset:1px}
+.lineup .tableDeal.tableTransfer{outline:2px solid #e1f1fc;outline-offset:1px}
 @media(max-width:680px){
  .lineup .motionNote{font-size:11px;padding:2px 5px}
  .lineup .seat>.motionNote{top:-9px;right:0}

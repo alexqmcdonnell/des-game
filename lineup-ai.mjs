@@ -1,5 +1,5 @@
 // Evaluate the fixed 3×2 team layout using the same geometry as the rules.
-import {cards,score,localScore,bonuses,blockSpots,isProtected,around,vertical,doubles,builds,names,places,put,pile,stackSize,getCard,pancakeId,unwrap,growth,lawnId,PEACE_ROUNDS} from './lineup-cards.mjs?v=55'
+import {cards,score,localScore,bonuses,blockSpots,isProtected,around,vertical,doubles,builds,names,places,put,pile,stackSize,getCard,pancakeId,unwrap,growth,lawnId,disturbed,PEACE_ROUNDS} from './lineup-cards.mjs?v=60'
 const slots=[0,1,2,3,4,5]
 // Duel Rally preferences, measured in bot rating points only (RALLY.md).
 // A stronger tactical play can still win, and printed scores never change.
@@ -32,20 +32,21 @@ function maxIndex(options,rate,rand){
  })
  return index
 }
-// DJ rearranges all six positions, including empty ones. Every placement
-// with the same cards can achieve the same best score on the fixed grid.
+// DJ rearranges all six positions. Since v6 a grown Lawn Care loses
+// its bonus when moved, so the starting layout can change the best score.
 const remixes=new Map()
 function remixScore(row,rules){
  // Saved bot turns depend on the old fixed-width key. New games must
  // distinguish every stack from empty spaces, even above 31.
  const empty=rules>=5?-1:pancakeId(cards[13].count)+1
  const sorted=row.map(id=>id??empty).sort((a,b)=>a-b)
- const key=rules>=5?sorted.join(','):sorted.reduce((n,id)=>n*(empty+1)+id,0)
+ const anchored=rules>=6&&row.some(growth)
+ const key=anchored?'v6:'+row.join(','):rules>=5?sorted.join(','):sorted.reduce((n,id)=>n*(empty+1)+id,0)
  if(remixes.has(key))return remixes.get(key)
  const order=Array(6)
  let best=0
  function search(s,used){
-  if(s===6){best=Math.max(best,score(order));return}
+  if(s===6){best=Math.max(best,score(anchored?disturbed(order,row):order));return}
   let last
   for(let k=0;k<6;k++){
    if((used&(1<<k))||sorted[k]===last)continue
@@ -279,7 +280,10 @@ export function bot(g,q,style='balanced',policy=2){
   const known=knownCard(g,q.j)
   return pick(o=>o.id===known?100:want(o.id)-2*hand.filter(id=>id===o.id).length)
  }
- if(q.type==='remix')return pick(o=>score(o.row)+(remaining?cover(o.row):0)+(o.pass?.05:0))
+ if(q.type==='remix')return pick(o=>{
+  const row=g.rules>=6?disturbed(o.row,r):o.row
+  return score(row)+(remaining?cover(row):0)+(o.pass?.05:0)
+ })
  const attacks=raid(q.c)||options.some(o=>raid(o.id))
  const exposure=c=>Math.max(0,...rivals.flatMap(j=>exposedSlots(g.rows[j]).map(s=>threat(j,s,null,c))))
  const exposed=attacks?exposure(10):0
@@ -453,7 +457,7 @@ export function speech(g,q,index){
  if(q.type==='play'){
   if(o.pass)return q.extra?'I’ll skip the extra play.':r.includes(null)?'I’ll keep my Defender to block. I’ll pass.':'I’ll pass and keep my lineup.'
   if(g.peaceful&&g.round<=PEACE_ROUNDS&&(cards[id].attack||id===12))
-   return id===1?'I can remix now. Trading starts next round.':'I’ll play '+role(id)+' for the stars. No attacks yet.'
+   return id===1?(g.rules>=6?'I can rearrange my team. No attacks yet.':'I can remix now. Trading starts next round.'):'I’ll play '+role(id)+' for the stars. No attacks yet.'
   if(g.closing)return 'I’ll fill a gap with '+role(id)+' for the stars.'
   if(id===3&&g.hands[q.i].length<2)return 'No extra play this time.'
   const noTarget=g.rows.every((row,i)=>i===q.i||row.every(c=>c==null))
@@ -514,8 +518,9 @@ export function speech(g,q,index){
  if(q.type==='tradeOut')return o.pass?'I’ll skip the attack.':'I’ll give '+role(o.id)+'.'
  if(q.type==='remix'){
   if(o.pass)return 'I’ll keep these teammates together.'
-  for(const s of slots)if(o.row[s]!=null&&o.row[s]!==r[s]){
-   const goal=pairing(o.row,s)
+  const row=g.rules>=6?disturbed(o.row,r):o.row
+  for(const s of slots)if(row[s]!=null&&row[s]!==r[s]){
+   const goal=pairing(row,s)
    if(goal)return goal
   }
   return 'I’ll use Remix to change the pairings.'

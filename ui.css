@@ -23,10 +23,11 @@
  --ui-quiet:#eceef1;
  --ui-quiet-hover:#e1e4e8;
  --ui-quiet-line:#d2d7dd;
- --ui-accent:#ffb27d;       /* brand orange: badges and highlights only */
- --ui-accent-ink:#5a2300;
- --ui-warn:#fff1d6;         /* rule reminders such as round 1 */
- --ui-warn-ink:#7a3c00;
+ --ui-accent:#a8dcff;
+ --attack:var(--ui-accent);
+ --ui-accent-ink:#10243b;
+ --ui-warn:#e1f1fc;         /* rule reminders such as round 1 */
+ --ui-warn-ink:#173d60;
  --ui-danger:#b3261e;
  --ui-danger-hover:#8f1d17;
  --ui-radius:10px;
@@ -192,15 +193,15 @@
 #board .matchFinal :is(th,td):last-child{width:92px}
 #board .matchFinal tbody tr{cursor:pointer;background:none;color:inherit}
 #board .matchFinal tbody tr:hover{background:#f2f4f5}
-#board .matchFinal tbody tr:has([aria-pressed=true]){background:#ffe5d2;box-shadow:inset 3px 0 #df6d2e}
+#board .matchFinal tbody tr:has([aria-pressed=true]){background:#e1f1fc;box-shadow:inset 3px 0 #30658d}
 #board .matchFinal .teamSelect{
  display:flex;align-items:center;gap:9px;width:100%;min-height:54px;padding:5px 0;
  text-align:left;overflow-wrap:anywhere;color:inherit;background:none;border:0;box-shadow:none;
  font:700 16px/1.2 system-ui;white-space:normal
 }
 .matchFinal .finalRank{display:grid;place-items:center;flex:none;width:26px;height:26px;background:#e4ebef;border-radius:50%;font:13px Bungee}
-.matchFinal .victor .finalRank{background:#10243b;color:#ffb484}
-.matchFinal .finalCup{width:19px;flex:none;fill:#ffb37e;stroke:#753509;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.matchFinal .victor .finalRank{background:#10243b;color:#a8dcff}
+.matchFinal .finalCup{width:19px;flex:none;fill:#a8dcff;stroke:#173d60;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
 .matchFinal .swapDelta{font-size:14px;color:#506479;white-space:nowrap}
 #board .matchFinal .score{display:flex;justify-content:end;align-items:center;gap:9px;margin-left:auto;
  font:18px/1 Bungee;color:#132e44;letter-spacing:0;min-height:44px;padding:4px;background:none;white-space:nowrap;border:none;box-shadow:none}
@@ -217,7 +218,7 @@
 #board .matchFinal #matchReplay{padding:12px 14px;border-radius:10px;font:650 15px system-ui}
 #board .matchFinal .lineupColumn{min-width:0;display:grid;align-content:center;background:radial-gradient(ellipse at top,#254767,#0c2039);padding:22px;border-radius:0 0 20px 0;color:white}
 .matchFinal .lineupTitle{margin:0 auto 16px}
-.matchFinal .lineupTitle strong{font:22px Bungee;color:#ffb780;white-space:nowrap}
+.matchFinal .lineupTitle strong{font:22px Bungee;color:#a8dcff;white-space:nowrap}
 #board .finalTeam{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:min(100%,max(335px,55dvh));margin:auto}
 #board .finalSlot{aspect-ratio:5/7;min-width:0;position:relative}
 #board .finalSlot .playing{display:block;width:100%;height:100%;margin:0;position:absolute;inset:0;rotate:none;transform:none;padding:0;container-type:inline-size;border:0;background:none}
@@ -248,7 +249,7 @@
 #modal #undoOpening{min-height:44px;padding:8px 14px;border-radius:10px;background:#e6edf3;color:#112842}
 .attackNotice{position:fixed;z-index:140;top:calc(env(safe-area-inset-top) + 56px);left:50%;translate:-50% 0;
  display:flex;align-items:center;gap:14px;pointer-events:none;width:max-content;max-width:94vw;
- padding:14px 20px;border-radius:14px;background:#ffb987;color:#11263f;box-shadow:0 9px 28px #04132a50;
+ padding:14px 20px;border-radius:14px;background:#a8dcff;color:#11263f;box-shadow:0 9px 28px #04132a50;
  font:600 14px/1.4 system-ui}
 .attackNotice svg{width:34px;height:34px;flex:none}
 .attackNotice strong{display:block;font:700 21px/1.35 system-ui,sans-serif}
@@ -358,7 +359,7 @@ body header #tableSettings:has(#sound[aria-pressed=false]) #testSound{display:no
 /* Keep action labels distinct from the display lettering on the cards. */
 #board.lineup .mat .personal .cue[data-signal]:is([data-signal=turn],[data-signal=move]) .turnTag{
  font:750 12px/1.25 system-ui,sans-serif!important;letter-spacing:0;text-transform:none;
- background:var(--ui-accent)!important;color:var(--ui-ink)!important
+ background:var(--ui-ink)!important;color:white!important
 }
 #board.lineup .mat .shared #recap{margin-left:auto}
 #board.lineup .mat .targetBrief:has(.takeInspected)>div{min-width:0;overflow-wrap:anywhere}
@@ -408,3 +409,9 @@ body header #tableSettings:has(#sound[aria-pressed=false]) #testSound{display:no
 @media(max-width:680px) and (orientation:portrait){
  #board.lineup .mat .personal .cue[data-signal] #changeDes{font-size:0!important}
 }
+
+/* Keep the turn announcement for screen readers without duplicating the command. */
+#board.lineup .mat .personal .cue[data-signal]:is([data-signal=turn],[data-signal=move]) .turnTag{
+ position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;padding:0
+}
+@media(max-width:370px){.roundInfo b{white-space:normal;text-wrap:balance}}

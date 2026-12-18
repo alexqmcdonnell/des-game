@@ -7,7 +7,7 @@
 <meta name="description" content="Learn the 90-card game, check every power and score a complete team.">
 <title>Des of All Trades · Instruction booklet</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="review.css?v=42">
+<link rel="stylesheet" href="review.css?v=60">
 </head>
 <body>
 <svg width="0" height="0" class="symbols" aria-hidden="true">
@@ -18,7 +18,7 @@
   <div class="mast">
     <a class="brand" href="review.html?ui=32">
       <svg viewBox="0 0 48 48" width="40" height="40" aria-hidden="true" fill="none" stroke-width="3">
-        <rect x="6" y="10" width="23" height="32" rx="3" transform="rotate(-17 17 26)" fill="#ffbc99" stroke="#ffbc99"/>
+        <rect x="6" y="10" width="23" height="32" rx="3" transform="rotate(-17 17 26)" fill="#a8dcff" stroke="#a8dcff"/>
         <g transform="rotate(9 30 23)"><rect x="17" y="5" width="25" height="36" rx="4" fill="#102139" stroke="#102139" stroke-width="7"/>
         <rect x="17" y="5" width="25" height="36" rx="4" stroke="#fffbef"/>
         <path d="M24 16h6q5 0 5 5v4q0 5-5 5h-6z" stroke="#fffbef" stroke-width="4"/></g>
@@ -33,7 +33,7 @@ body{background:#edf1f3;color:#11263d}
 .kit{max-width:680px;margin:20px auto 32px;padding:0 16px;text-align:center}
 .kit p{font:15px/1.5 system-ui;margin:14px 0}
 .kit a{display:inline-block;margin:4px;padding:12px 14px;background:#11263d;border-radius:9px;color:white;text-decoration:none;font:700 15px system-ui}
-.kit a:first-child{background:#ffb17f;color:#11263d}
+.kit a:first-child{background:#a8dcff;color:#11263d}
 .book{counter-reset:leaf;max-width:624px;margin:auto;padding:0 10px}
 .leaf{counter-increment:leaf;position:relative;box-sizing:border-box;margin:0 auto 20px;background:#fffdf8;padding:clamp(18px,5vw,38px) clamp(17px,4vw,34px) 62px;font:16px/1.48 Bitter,serif;border-radius:12px;box-shadow:0 3px 15px #0c264615}
 .leaf:after{content:"DES OF ALL TRADES    /    " counter(leaf,decimal-leading-zero);position:absolute;bottom:21px;left:7%;width:86%;border-top:1px solid #bdccd1;padding-top:8px;font:700 11px system-ui;letter-spacing:1.6px;color:#456179}
@@ -41,7 +41,7 @@ body{background:#edf1f3;color:#11263d}
 .leaf h3{font:700 1.12em/1.2 Bitter,serif;letter-spacing:-.02em;margin:1em 0 .3em;color:#00605a}
 .leaf p{margin:.6em 0;font:inherit;color:inherit}
 .leaf .chapter{font:400 14px/1.2 Bungee,sans-serif;color:#925023}
-.leaf aside{border-left:4px solid #e88249;background:#ffecd9;padding:.68em .82em;margin-top:1em}
+.leaf aside{border-left:4px solid #30658d;background:#e1f1fc;padding:.68em .82em;margin-top:1em}
 .leaf .strip,.teamExample{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .strip img,.teamExample img{width:100%;aspect-ratio:1.4;object-fit:cover;object-position:50% 27%;border-radius:6px;display:block}
 .leaf .strip{margin-bottom:1.25em}
@@ -51,7 +51,7 @@ body{background:#edf1f3;color:#11263d}
 .toc a:hover{text-decoration:underline}
 .teamExample figure{margin:0;background:#10243b;color:white;text-align:center;border-radius:7px;overflow:hidden;font:700 14px/1.8 system-ui}
 .teamExample img{aspect-ratio:1.16;border-radius:0}
-.teamExample strong{color:#ffbc8c}
+.teamExample strong{color:#a8dcff}
 @page{size:5.5in 8.5in;margin:0}
 @media print{
  html,body{margin:0;padding:0;background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}
@@ -65,8 +65,8 @@ body{background:#edf1f3;color:#11263d}
 }
 </style>
 <section class="kit">
- <a href="design/lineup/booklet-letter.pdf?v=57">Print &amp; fold</a>
- <a href="design/lineup/instruction-booklet.pdf?v=57">Read PDF</a>
+ <a href="design/lineup/booklet-letter.pdf?v=60">Print &amp; fold</a>
+ <a href="design/lineup/instruction-booklet.pdf?v=60">Read PDF</a>
  <a href="design/lineup/scorepad.pdf">Scorepad</a>
  <p>Print both sides of two US Letter sheets in landscape at actual size. Flip on the short edge. Put the sheet with the cover on the outside, nest the other sheet inside and fold down the middle.</p>
 </section>
@@ -80,7 +80,7 @@ body{background:#edf1f3;color:#11263d}
   <li><a href="#build">Build the best team <b>02</b></a></li>
   <li><a href="#fill">Fill six spots <b>03</b></a></li>
   <li><a href="#powers">Every Des has a power <b>04</b></a></li>
-  <li><a href="#stacks">Stacks, mowing and Remix <b>05</b></a></li>
+  <li><a href="#stacks">Stacks, growth and Remix <b>05</b></a></li>
   <li><a href="#attacks">Watch out for attacks <b>06</b></a></li>
   <li><a href="#final">Final Optimization <b>07</b></a></li>
   <li><a href="#example">Score a team <b>08</b></a></li>
@@ -120,13 +120,13 @@ body{background:#edf1f3;color:#11263d}
  <aside><b>Scoring powers wait until the end.</b> Hiker gets +2★ per neighbor with 0★ or 1★ printed on it. Next to Defender, Hiker goes from 1★ to 3★. See page 8 for a full example.</aside>
 </section>
 <section class="leaf" id="stacks">
- <div class="chapter">03 · Card powers</div><h2>Stacks, mowing and Remix</h2>
- <div class="strip"><img src="dream/web/large/13.webp" alt="Chef"><img src="dream/web/large/19.webp" alt="Lawn Care"><img src="dream/web/large/1.webp" alt="DJ"></div>
+ <div class="chapter">03 · Card powers</div><h2>Stacks, growth and Remix</h2>
+ <div class="strip"><img src="dream/web/large/13.webp" alt="Chef"><img src="dream/web/large/19.webp?v=60" alt="Lawn Care"><img src="dream/web/large/1.webp" alt="DJ"></div>
  <h3>Chef · Build a pancake stack</h3>
  <p>Play one Chef per turn, even with Disney. Play him alone or onto another Chef. A stack fills one spot and moves together. Each Chef adds 2★. If stolen or discarded, send all its Chefs to the same destination as separate cards.</p>
- <h3>Lawn Care · Mow the Lawn</h3>
- <p>Once per turn, before or after a play, you may tuck one card from your hand or another team spot face down under Lawn Care. Take only one Chef from a stack. Mowing is extra. You still get your normal play.</p>
- <p>Each tucked card adds exactly 1★. Ignore its printed stars and power. Keep tucked cards under Lawn Care when he moves. Discard them only when he leaves the team.</p>
+ <h3>Lawn Care · Careful Growth</h3>
+ <p>Once on your turn, you may put one card from your hand face down under Lawn Care. You can do this before or after your normal play. Each tucked card adds exactly 1★, regardless of its stars or power.</p>
+ <p><b>If Lawn Care moves, discard all cards under him.</b> This includes moving to another spot on your own team or leaving your team.</p>
  <h3>DJ · Rearrange, then attack</h3>
  <p>Rearrange your team freely. From round 3, you may swap 1 card from a rival team with one from your hand. Choose an unprotected card. Defender blocks only the swap.</p>
 </section>
@@ -152,7 +152,7 @@ body{background:#edf1f3;color:#11263d}
   <li>Add one Chef from your hand to a Chef stack.</li>
   <li>Keep your team unchanged.</li>
  </ol>
- <p>No draws, attacks, mowing or play powers. Only scoring powers count. If you keep your team unchanged, <b>each Yoga</b> earns +3★. Moving even two other teammates costs you this bonus.</p>
+ <p>No draws, attacks, Careful Growth or play powers. Only scoring powers count. If you keep your team unchanged, <b>each Yoga</b> earns +3★. Moving even two other teammates costs you this bonus.</p>
  <aside><b>Gap rule for an exhausted deck</b><br>Go clockwise, skipping full teams. Fill one empty spot per turn without regular draws, stacking or play powers. If you have no card to play, draw one, reshuffling discards if needed. If both piles are empty, take a random card from the largest hand. Once all teams are full, make the final choices above.</aside>
 </section>
 <section class="leaf" id="example">

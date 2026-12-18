@@ -175,7 +175,7 @@ function table(M,config,saved=null){
 // Creating a welcome-screen deal leaves the old save alone. The caller
 // clears it on a deliberate new deal, or continues the existing session.
 export function newGame(M,{players=4,first=0,six=false,mixed=false,seed=Math.floor(Math.random()*4294967296)}={}){
- return table(M,{players,first,six,seed,mixed,policy:2,peaceful:true,rules:5})
+ return table(M,{players,first,six,seed,mixed,policy:2,peaceful:true,rules:6})
 }
 
 export function resumeGame(M,{players,six=false}={}){
@@ -190,7 +190,7 @@ export function resumeGame(M,{players,six=false}={}){
   if(data.v!==VERSION||!integer(age,0,WEEK)||!Number.isSafeInteger(data.time)||
      !integer(data.seed,0,0xffffffff)||!integer(data.players,2,6)||
      !integer(data.first,0,data.players-1)||typeof data.six!=='boolean'||(data.mixed!=null&&data.mixed!==true)||
-     (data.policy!==undefined&&data.policy!==2)||(data.peaceful!==undefined&&data.peaceful!==true)||(data.rules!==undefined&&![3,4,5].includes(data.rules))||
+     (data.policy!==undefined&&data.policy!==2)||(data.peaceful!==undefined&&data.peaceful!==true)||(data.rules!==undefined&&![3,4,5,6].includes(data.rules))||
      !integer(data.check,0,0xffffffff)||!Array.isArray(data.moves)||
      !integer(data.moves.length,0,MAX_MOVES))throw new Error('Invalid save')
   // An explicit URL for a different mode should not erase a valid save.

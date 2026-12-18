@@ -104,13 +104,13 @@ header{background:#102139;border:0}
 .mast a{color:#fffbef;text-decoration:none}
 .mast .brand{font:400 clamp(16px,2vw,24px)/1 Bungee,sans-serif;gap:10px}
 .mast .brand svg[aria-hidden]{width:40px;height:40px;fill:none;stroke:none;stroke-width:3;stroke-linecap:butt;stroke-linejoin:miter}
-.mast .brand .wordmark{display:block;height:clamp(33px,9vw,45px);width:auto;flex:none;stroke:none;--mark-sub:#ffbc99}
+.mast .brand .wordmark{display:block;height:clamp(33px,9vw,45px);width:auto;flex:none;stroke:none;--mark-sub:var(--ui-accent,#a8dcff)}
 .mast nav{gap:clamp(16px,3vw,36px)}
 .mast nav a{padding:12px 0;font:700 15px/1 system-ui,sans-serif;white-space:nowrap}
-.mast nav .playLink{padding:12px 24px;background:#ffbc99;border-radius:8px;color:#102139;font:400 15px/1 Bungee,sans-serif}
-.mast nav a:hover{color:#ffbc99;text-decoration:none}
-.mast nav .playLink:hover{color:#102139;background:#ffd4bd}
-.mast a:focus-visible{outline:3px solid #ffbc99;outline-offset:4px}
+.mast nav .playLink{padding:12px 24px;background:var(--ui-accent,#a8dcff);border-radius:8px;color:#102139;font:400 15px/1 Bungee,sans-serif}
+.mast nav a:hover{color:var(--ui-accent,#a8dcff);text-decoration:none}
+.mast nav .playLink:hover{color:#102139;background:#e1f1fc}
+.mast a:focus-visible{outline:3px solid var(--ui-accent,#a8dcff);outline-offset:4px}
 @media(max-width:600px){
  .mast{min-height:62px;width:94%}
  .mast .brand{font-size:15px;gap:6px}
@@ -132,8 +132,8 @@ header{background:#102139;border:0}
 .featureTitle,.comparisonHeading{justify-content:space-between}
 .featureTitle{gap:6px;margin:clamp(18px,2.5vh,30px) 0 12px}
 .featureTitle h2{margin:0}
-.featureTitle a,.browseAll{gap:7px;background:#ffbc99;color:#102139;border-radius:9px;font:700 14px/1 Bitter,serif;padding:10px 13px}
-.featureTitle a:hover,.browseAll:hover{background:#ffd4bd}
+.featureTitle a,.browseAll{gap:7px;background:var(--ui-accent,#a8dcff);color:#102139;border-radius:9px;font:700 14px/1 Bitter,serif;padding:10px 13px}
+.featureTitle a:hover,.browseAll:hover{background:#e1f1fc}
 .featureTitle a svg{width:16px;height:16px}
 #featured{gap:clamp(9px,.88vw,14px)}
 #featured .sample span{font-size:clamp(10px,.8vw,12px);letter-spacing:-.02em;overflow-wrap:anywhere}

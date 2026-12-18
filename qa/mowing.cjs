@@ -1,4 +1,4 @@
-// Two real turns with hand and team sacrifices, including the first turn's
+// Two real turns with hand-only sacrifices, including the first turn's
 // optional action after placing Lawn Care. No mocked game state.
 const assert=require('node:assert/strict')
 const {chromium}=require('playwright')
@@ -32,25 +32,25 @@ const {chromium}=require('playwright')
   await tap('[data-mow] button')
   await tap('#cancelMow')
   assert.equal(await page.locator('[data-tuck]').count(),0)
-  for(const [i,source] of ['.hand','.yours'].entries()){
+  for(let i=0;i<2;i++){
    if(i)await play(2,1)
    await tap('[data-mow] button')
    assert.equal(await page.locator('dialog[open]').count(),0)
    if(process.env.ARTIFACTS)await page.screenshot({path:process.env.ARTIFACTS+'/mow'+i+'.jpg'})
    const handSize=await page.locator('.hand .playing').count()
    assert.equal(await page.locator('.hand [data-tuck]').count(),handSize)
-   assert.equal(await page.locator('.yours [data-tuck]').count(),i)
+   assert.equal(await page.locator('.yours [data-tuck]').count(),0)
    assert.equal(await page.locator('.mowDestination [data-tuck]').count(),0)
-   await tap(source+' [data-tuck]')
+   await tap('.hand [data-tuck]')
    await page.waitForSelector('.tuckFlight')
    await page.waitForSelector('.tuckFlight',{state:'detached'})
    assert.equal(await page.locator('.yours .growthCount').textContent(),'+'+(i+1))
-   assert.equal(await page.locator('.yours .playing').count(),1)
+   assert.equal(await page.locator('.yours .playing').count(),i+1)
    if(!i)assert.equal(await page.locator('.hand .art6').count(),0,'Jockey must leave the hand')
    assert.equal(await page.locator('.yours .tuckedBack').count(),i+1)
    assert.equal(await page.locator('[data-tuck]').count(),0)
   }
   assert.deepEqual(errors,[])
-  console.log('PASS cancel, hand, team, face-down tuck and growth')
+  console.log('PASS cancel, hand only, face-down tuck and growth')
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

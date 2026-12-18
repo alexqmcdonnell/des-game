@@ -92,7 +92,7 @@ async function test(browser,seed,device){
    assert.equal(await p.locator('.yours [data-slot="'+(seed===465?1:5)+'"] .art5').count(),1)
   }
   await phase('finalSwap')
-  assert.match(await first(defender).getAttribute('aria-label'),/Unavailable for the final swap/)
+  assert.match(await first(defender).getAttribute('aria-label'),/Unavailable for Final Optimization/)
   assert.equal(await p.locator('.hand .selectable .art5').count(),0)
   if(seed===7){
    assert.doesNotMatch(await first('.cue').innerText(),/replace/i)

@@ -42,19 +42,19 @@ Play clockwise. Each player takes one turn per round. There’s no round limit.
 **Round 3 starts when the first player takes their third turn.** Attacks and Audit are now available.
 
 1. **Check for a draw.** Draw one at the start of a regular turn. Skip this draw only if **all six spots are filled and you have at least two cards in hand**. With a full team and one card, draw one to reach two. With an empty hand, draw just one. The rule is the same for two through six players.
-2. **Mow the lawn (optional).** Once during your turn, before or after a play (even the play that adds Lawn Care), you may tuck one card face down under one Lawn Care. Take it from your hand or another spot on your team. From a Chef stack, take just the top Chef. Leave an edge showing for each tucked card. At final scoring, count exactly 1★ per tucked card, whether it shows 0★ or 3★. Its power does nothing. Skipping costs nothing. Move the tucked cards with Lawn Care. If he leaves the team, put them in Discard first, even if he goes to someone’s hand.
+2. **Careful Growth (optional).** Once during your turn, before or after a play (including the play that adds Lawn Care), you may place one card from your hand face down under one Lawn Care. Leave an edge showing for each tucked card. Each adds 1★ at final scoring, regardless of its printed stars or power. If Lawn Care changes spots or leaves your team, put all cards under it in Discard. Moving other teammates leaves its growth intact.
 3. **Play or pass.** Mowing leaves your normal play available. If you tucked your last hand card, you have no card left to play. Any Des can be played, including Defender. If you hold only Defenders after the draw check, you may pass to keep them for blocking. Otherwise, fill an empty spot. If your team is full, replace a teammate or pass and keep your hand and team intact. You may instead add one Chef to an existing stack, even with empty spots.
 4. **Use his power.** A play power triggers once, only when you play a Des from your hand onto your own team. Skip it if there’s no legal target. Disney’s extra play, DJ’s swap and DJ’s rearrangement are optional. Name the target of an attack and pause for a possible Defender before moving any cards. Resolve the entire play before continuing.
 
 There’s no automatic draw at the end of a turn. Disney’s FastPass draw is part of his power. Keep any extra cards from powers. The standard game has no hand limit.
 
-**Check after every turn.** If every team has six occupied spots, move to the [Final swap](#final-swap). If an attack opened a spot, keep playing. Finish all powers before checking.
+**Check after every turn.** If every team has six occupied spots, move to [Final Optimization](#final-optimization). If an attack opened a spot, keep playing. Finish all powers before checking.
 
 ### When the draw pile runs out
 
 **Refill once during regular play.** If you need another card and the deck is empty, shuffle all discards into a new draw pile. Finish drawing and keep playing normally. For example, if Costco draws the last card on his first draw, refill before his second. If a draw is impossible, take only what’s available and finish the turn.
 
-**At turn end**, go straight to Final swap if all teams are full. Otherwise, if the deck is empty and you haven’t used the refill, shuffle the discards now and continue regular play.
+**At turn end**, go straight to Final Optimization if all teams are full. Otherwise, if the deck is empty and you haven’t used the refill, shuffle the discards now and continue regular play.
 
 **If gaps remain and the deck is still empty** because there are no discards or you already used the refill, switch to scoring only. Go clockwise filling one empty spot per turn. Here you may use **any card, even Defender**. Skip full teams. No stacking or play powers. During this closing phase, draw only if your hand is empty. For these emergency draws, shuffle discards into a draw pile as needed. If both piles are empty, take a random card from the largest hand.
 
@@ -73,7 +73,7 @@ If the game continues after a regular turn, check hands after all powers resolve
 
 For example, start with five cards and an empty spot. Draw one to reach six. Play Costco, leaving five. Draw two for Buy in Bulk to reach seven. Keep all seven in the standard game. In the trial, discard one if the game continues. The next player can recover that card with Doctor.
 
-## Final swap
+## Final Optimization
 
 When a turn ends with every team full, even after the draw pile runs out, start with the player to the left of the player whose turn just ended. Go clockwise once. The player who took that turn goes last.
 
@@ -88,7 +88,7 @@ No draws or play powers. For example, replacing a teammate with Costco gives you
 
 ## Scoring
 
-The highest score wins. Tied leaders share the win. During play, leave gaps where teammates were taken. Keep other cards in place until the Final swap unless you use DJ.
+The highest score wins. Tied leaders share the win. During play, leave gaps where teammates were taken. Keep other cards in place until Final Optimization unless you use DJ.
 
 **Score one spot at a time, in any order.** Look only at that card and the cards directly above, below, left and right. Ignore diagonals. Always check the stars printed on a card, even if you already scored it.
 
@@ -106,8 +106,8 @@ The highest score wins. Tied leaders share the win. During play, leave gaps wher
 | Captain | 4 | 2 | All Aboard | Double ★ for the Des directly above or below.<br><small>(Apply multiplication last.)</small> |
 | Hiker | 4 | 1 | Summit | +2★ per adjacent card with 0★ or 1★. |
 | Concert | 5 | 2 | 🎵 Deja Vu | Double ★ if you have another Concert on your team |
-| Yoga | 4 | 1 | Hold the Pose | +3★ if you keep your team unchanged in the final swap. |
-| Lawn Care | 4 | 1 | Mow the Lawn | Once per turn, you may put 1 card from your hand or team face down under this card. +1★ for each card. |
+| Yoga | 4 | 1 | Hold the Pose | +3★ if you keep your team unchanged during Final Optimization. |
+| Lawn Care | 4 | 1 | Careful Growth | Once per turn, you may place 1 card from your hand under this card. +1★ for each card. (cards are discarded if Lawn Care moves) |
 
 ### Scorepad example
 

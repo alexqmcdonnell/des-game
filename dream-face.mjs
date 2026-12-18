@@ -6,7 +6,7 @@ export function dreamArt(id,large=false){
  if(typeof window!=='undefined'&&window.artURL)return window.artURL(path)
  // One cache key for all art. Bump it to force every browser to refetch,
  // e.g. after a broken or partial download was cached.
- const revision=art===18?'54':art===7?'53':art===9?'55':'43'
+ const revision=art===19?'60':art===18?'54':art===7?'53':art===9?'55':'43'
  if(typeof document==='undefined'||!document.documentElement.hasAttribute('data-play'))return path+'?v='+revision
  return 'dream/web/'+(large?'large/':'')+art+'.webp?v='+revision
 }

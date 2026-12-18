@@ -63,9 +63,9 @@ body.atLobby main#board{
 
 .roomPanel #roomSubmit,.roomPanel #roomStart,.roomPanel #roomRematch,.roomPanel #roomScan button{
  margin-top:22px;border:none;min-height:54px;width:100%;font:750 18px/1.25 system-ui,sans-serif;
- background:#ffb081;color:#0b1d36;box-shadow:none;transition:background .16s,translate .16s
+ background:var(--ui-accent,#a8dcff);color:#0b1d36;box-shadow:none;transition:background .16s,translate .16s
 }
-.roomPanel .roomPrimary:not([disabled]):hover{background:#ffc49f!important}
+.roomPanel .roomPrimary:not([disabled]):hover{background:var(--ui-accent,#a8dcff)!important}
 .roomPanel .roomPrimary:active{translate:0 2px}
 .roomPanel .roomPrimary:not(:disabled)::after{content:'→';margin-left:12px}
 .roomPanel .roomMinor{margin-top:13px;width:100%;font-size:15px}

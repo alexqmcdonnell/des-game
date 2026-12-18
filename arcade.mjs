@@ -6,11 +6,11 @@ import {warmCards,warmDetail} from './warm.mjs?v=55'
 import {takeout,guardPulse} from './impact.mjs?v=43'
 import {rallyTable} from './rally.mjs?v=57'
 import {showReplay} from './match-replay.mjs?v=55'
-import {spectator} from './spectator.mjs?v=43'
+import {spectator} from './spectator.mjs?v=60'
 import {recap} from './recap.mjs?v=43'
 import {openRival} from './rival.mjs?v=55'
 import {setupNavigation} from './navigation.mjs?v=49'
-import {newGame,resumeGame,clearGame} from './checkpoint.mjs?v=55'
+import {newGame,resumeGame,clearGame} from './checkpoint.mjs?v=60'
 import {icon} from './icons.mjs?v=43'
 import {browseCards} from './fan.mjs?v=55'
 import {showCount} from './count-show.mjs?v=55'
@@ -18,16 +18,16 @@ import {scoringExample} from './learn.mjs?v=43'
 import {specialDecision} from './decisions.mjs?v=59'
 import {feedLine} from './feed.mjs?v=43'
 import {installReading,readCard} from './longpress.mjs?v=59'
-import {previewFinalPlay,selectFinalTeam,finalTable,teamOrigins,slideTeam,teamSources} from './final.mjs?v=57'
+import {previewFinalPlay,selectFinalTeam,finalTable,teamOrigins,slideTeam,teamSources} from './final.mjs?v=60'
 import {tuckFlight,focusTransition,drawGroups,renderFans,animateTable,dealOpening,fanHand,handPositions} from './table-motion.mjs?v=59'
 import {installDrag} from './drag.mjs?v=57'
-import {dreamFace,dreamArt,ruleHTML,sword} from './dream-face.mjs?v=55'
+import {dreamFace,dreamArt,ruleHTML,sword} from './dream-face.mjs?v=60'
 import {audioControls} from './sound.mjs?v=59'
 import {updateTurn} from './turn.mjs?v=43'
 import {guide} from './guide.mjs?v=55'
 import {intro} from './intro.mjs?v=58'
 import {reveal} from './reveal.mjs?v=57'
-import * as game from './lineup.mjs?v=55'
+import * as game from './lineup.mjs?v=60'
 const $=s=>document.querySelector(s),root=$('#board'),modal=$('#modal')
 const key='lineup'
 if(location.protocol.startsWith('http')){
@@ -43,7 +43,7 @@ function launch(M){
  let room,roomNames,dealNumber,selection,queued,myName
  const six=!online&&new URLSearchParams(location.search).get('limit')==='6'
  const rules=six?meta.rules.map(line=>line.replace('Keep all extras.',
-  'If all teams are full, go straight to the final swap. Otherwise everyone with more than six cards chooses which extras to discard face up. Start with the active player and go clockwise. Discards do not use powers.')):meta.rules
+  'If all teams are full, go straight to Final Optimization. Otherwise everyone with more than six cards chooses which extras to discard face up. Start with the active player and go clockwise. Discards do not use powers.')):meta.rules
  let live=new URLSearchParams(location.search).get('scores')==='live'
  // While the final count is still to come, keep the table looking unfinished:
  // no results card and no revealed scores until the count dialog opens.
@@ -176,6 +176,14 @@ function launch(M){
    schedule()
   },M.cards,dreamFace,six,players,saved?.g.round)
  }
+ function losesGrowth(slot){
+  const c=mix?.[slot]
+  return state.rules>=6&&c?.growth&&(finalPair?.includes(slot)||state.players[0].slots[slot]?.id!==c.id)
+ }
+ function growthWarning(){
+  const count=mix?.reduce((n,c,s)=>n+(losesGrowth(s)?c.growth:0),0)
+  return count?'Lawn Care loses '+count+'★. '+count+' tucked card'+(count===1?' goes':'s go')+' to Discard.':''
+ }
  function mixIndex(){
   return state.question.options.findIndex(o=>o.row.every((id,s)=>id===(mix[s]?.id??null)))
  }
@@ -203,11 +211,12 @@ function launch(M){
   clearTimeout(timer)
   if(showingIntro||cancelReveal||!q||human(q.i)||speed==='Step')return
   // Let people read strategic decisions. Advance bookkeeping promptly.
-  const delay=q.type==='rps'?420:q.type==='guess'?800:
+  const rallyResult=q.type==='target'&&q.c===8&&q.j>0
+  const delay=rallyResult?1550:q.type==='rps'?420:q.type==='guess'?800:
     q.type==='recover'||q.type==='inspect'?800:
     q.type==='rival'&&q.c===9?420:!g.lines[q.i]?480:
     q.type==='place'?1900:q.type==='play'?2850:3100
-  timer=setTimeout(botStep,speed==='Fast'?250:speed==='Learn'?Math.round(delay*1.65):delay)
+  timer=setTimeout(botStep,speed==='Fast'?(rallyResult?750:250):speed==='Learn'?Math.round(delay*1.65):delay)
  }
  function botStep(){
   if(online)return
@@ -596,7 +605,7 @@ function launch(M){
   lawn.querySelector('.mowTag').hidden=true
   const cue=root.querySelector('.personal .cue')
   cue.classList.remove('moveChoice','skipConfirm')
-  cue.innerHTML='<h2 role="status">Pick a card to tuck for +1★</h2><button id="cancelMow" class="ui-secondary">Cancel</button>'
+  cue.innerHTML='<h2 role="status">'+(state.rules>=6?'Tuck a hand card for +1★':'Pick a card to tuck for +1★')+'</h2><button id="cancelMow" class="ui-secondary">Cancel</button>'
   state.question.options.forEach((o,k)=>{
    if(o.mow!==slot)return
    const card=root.querySelector(o.from!=null?'.yours [data-slot="'+o.from+'"] .playing':'.hand [data-hand="'+o.reserve+'"]')
@@ -632,7 +641,7 @@ function launch(M){
    const threat=p?.slot===s&&(!i&&p.type==='block'||p.type==='gift'&&p.j===i)
    const location='grid-column:'+(s%3+1)+';grid-row:'+(Math.floor(s/3)+1)
    const label=(blocking&&pick>=0?'Block here':p?.type==='recoverTo'&&pick>=0?'Recover here':placing&&pick>=0?'Play here':remix?'Swap here':'Empty spot')+' · '+(s<3?'top ':'bottom ')+['left','center','right'][s%3]
-   return '<div '+(ready?'data-mow="'+s+'" ':'')+'data-slot="'+s+'" data-point="'+point+'" style="'+location+'" class="position'+(action?' available':'')+(remix&&(swapFrom===s||finalPair?.includes(s))?' selected':'')+(swapFrom===s&&remix&&c?' lifted':'')+(threat?' underAttack':'')+'" '+action+'>'+
+   return '<div '+(ready?'data-mow="'+s+'" ':'')+'data-slot="'+s+'" data-point="'+point+'" style="'+location+'" class="position'+(action?' available':'')+(remix&&(swapFrom===s||finalPair?.includes(s))?' selected':'')+(swapFrom===s&&remix&&c?' lifted':'')+(remix&&losesGrowth(s)?' growthLost':'')+(threat?' underAttack':'')+'" '+action+'>'+
     (c?card(c,showScores()&&!remix&&extra[s]?'boosted':'',-1,c.stars+(remix||!showScores()?0:extra[s])):'<button class="vacant" '+(action?'':'tabindex="-1"')+' aria-label="'+label+'">'+(action?'+':'')+'</button>')+lock+(pose?'<span class="poseTag">Keep team<br>+'+M.STILL+'★</span>':'')+(ready?'<span class="mowTag" aria-hidden="true">Mow?</span>':'')+'</div>'
   }).join('')+'</div>'
  }
@@ -697,7 +706,7 @@ function launch(M){
   }
   else reviewPick(k)
  }
- // Closing allows any card to fill a gap. The final swap that follows
+ // Closing allows any card to fill a gap. Final Optimization that follows
  // still excludes Defender, even when the deck ran out.
  function canSelectHand(k){
   const p=state.question
@@ -766,7 +775,7 @@ function launch(M){
   if(p?.type==='trim')return ''
   if(p?.type==='finalSwap'){
    if(finalHand!=null)return state.question.options.some(o=>o.stack&&o.hand===finalHand)?'Tap a Chef stack to add to it, or a teammate to replace. Scoring only.':'Choose a teammate to discard for '+state.hand[finalHand].name+'. Scoring only.'
-   if(finalPair)return (mix[finalPair[1]]?.name??'Empty spot')+' and '+(mix[finalPair[0]]?.name??'empty spot')+' switch places.'
+   if(finalPair)return growthWarning()||(mix[finalPair[1]]?.name??'Empty spot')+' and '+(mix[finalPair[0]]?.name??'empty spot')+' switch places.'
    if(swapFrom!=null)return 'Swap with '+(mix[swapFrom]?.name??'the empty spot')+'.'
    return p.options.some(o=>Number.isInteger(o.hand))?(p.options.some(o=>o.stack)?'Swap, replace or stack a Chef.':'Swap teammates or replace one.'):'Swap two teammates.'
   }
@@ -780,7 +789,7 @@ function launch(M){
   if(p?.type==='play'&&p.extra)return 'Play a Des, resolve his power, then draw 1. Or skip both.'
   if(p?.type==='play'&&p.options.some(o=>o.pass)){
    const stackable=p.options.some(o=>o.id===13)&&state.players[0].slots.some(c=>c?.height)
-   return stackable?'Replace, stack a Chef or pass.':p.hint
+   return stackable?'You can also stack a Chef.':''
   }
   if(p?.type==='play')return p.skippedDraw?p.hint:''
   if(p?.type==='target'){
@@ -845,7 +854,7 @@ function launch(M){
   const subject=outgoing.height>1?outgoing.height+' Chefs':outgoing.name
   if(!placing&&p.c===11)return stageChoice(target,k,'Replace '+subject+'?','Next','Choose a card from your hand.')
   if(placing&&incoming.id===13&&outgoing.height)return stageChoice(target,k,'Stack '+(outgoing.height+1)+' Chefs?','Stack')
-  if(placing)return stageChoice(target,k,'Replace '+subject+' with '+incoming.name+'?','Play',openingHint(incoming,state))
+  if(placing)return stageChoice(target,k,'Replace '+subject+' with '+incoming.name+'?','Play',[openingHint(incoming,state),outgoing.growth?'Discard all tucked cards.':''].filter(Boolean).join(' '))
   stageChoice(target,k,(steal?'Take ':'Discard ')+subject+'?',steal?'Take':'Discard',steal?'Into your hand.':'')
  }
  const fanIndex=new WeakMap()
@@ -915,7 +924,7 @@ function launch(M){
   const mine=ready.includes(seat)
   const chips=names.map((n,i)=>'<li class="'+(ready.includes(i)?'isReady':'')+'">'+(ready.includes(i)?'✓ ':'')+esc(i===seat?'You':n)+'</li>').join('')
   const waiting=names.filter((n,i)=>!ready.includes(i)&&i!==seat)
-  return '<div class="readyGate"><p>Every final swap is done. The count starts when everyone is ready.</p><ul class="readyList">'+chips+'</ul>'+
+  return '<div class="readyGate"><p>Final Optimization is complete. The count starts when everyone is ready.</p><ul class="readyList">'+chips+'</ul>'+
    (mine?'<p class="readyWait" role="status">Waiting for '+esc(waiting.join(', ').replace(/, ([^,]*)$/,' and $1'))+'…</p>':'<button type="button" id="readyCount" class="ui-primary">I’m ready · Reveal the scores</button>')+'</div>'
  }
  function finalControls(p){
@@ -932,7 +941,7 @@ function launch(M){
    const status=k<v.finalIndex?'done':k===v.finalIndex?'current':'waiting'
    return '<li class="'+status+'" '+(status==='current'?'aria-current="step"':'')+'><b>'+(status==='done'?'✓':k+1)+'</b>'+who(i)+'</li>'
   })
-  return '<ol class="swapOrder" aria-label="Final swap order">'+order.join('')+'</ol>'
+  return '<ol class="swapOrder" aria-label="Final Optimization order">'+order.join('')+'</ol>'
  }
  function render(previous=state,events=[]){
   // The controls rerender between a hand tap and a placement. Keep the
@@ -950,7 +959,7 @@ function launch(M){
   const finale=v.phase==='finalSwap'
   const locked=!p&&q?.type==='rps'&&q.j===me
   const watch=locked?'<div class="throwLocked"><button type="button" class="openRally">View Rally</button><span>Waiting for '+esc(who(q.i))+'…</span></div>':!p&&!won&&q?spectator({online,type:q.type,i:q.i,j:q.j,c:q.c,wins:q.wins,target:q.target,turn:v.turn,
-   players,lastEvent:v.log.find(e=>!e.quote),lastThrow:v.log.find(e=>!e.quote&&e.msg.startsWith('threw '))},who):''
+   players,reveal:events.some(e=>e.point),lastEvent:v.log.find(e=>!e.quote),lastThrow:v.log.find(e=>!e.quote&&e.msg.startsWith('threw '))},who):''
   const lastPlay=online?v.log.findIndex(e=>e.i===0&&(e.count===1||e.msg.startsWith('passed '))):-1
   const recent=p&&(p.type==='play'&&!p.extra&&!p.mowed||p.type==='finalSwap')?
    recap(g.log.slice(0,online?(lastPlay<0?g.log.length:lastPlay):g.log.length-session.lastStart),who,M.getCard,
@@ -958,7 +967,7 @@ function launch(M){
   const recapButton=recent?`<button type="button" id="recap"><span>${txt(recent.headline)}${recent.draw?' <b>'+txt(recent.draw)+'</b>':''}</span><em>History</em></button>`:''
   const action=actionPrompt(p,v,who,swapFrom==null?null:mix[swapFrom]||{})
   const pass=p?.type==='play'&&!p.extra?p.options.findIndex(o=>o.pass):-1
-  const title=countPending&&v.winners?.length?'Final count':won?v.winners.map(who).join(' & ')+(v.winners.length>1?' tie for first!':v.winners[0]!==me?' wins!':' win!'):action?esc(action.title):p?finale?'Final Optimization':p.type==='play'&&!v.closing&&pass<0?'Play a card':txt(p.title):online&&a===0?'Waiting for a response':finale?who(a)+'’s final swap':who(a)+'’s turn'
+  const title=countPending&&v.winners?.length?'Final count':won?v.winners.map(who).join(' & ')+(v.winners.length>1?' tie for first!':v.winners[0]!==me?' wins!':' win!'):action?esc(action.title):p?finale?'Final Optimization':p.type==='play'&&!v.closing&&p.options.length>1?(pass<0?'Play a card':'Replace a teammate'):txt(p.title):online&&a===0?'Waiting for a response':finale?who(a)+'’s Final Optimization':who(a)+'’s turn'
   const opts=p?.options||[], handOpts=!finalPair&&opts.some(o=>Number.isInteger(o.hand))
   if((p?.type==='remix'||p?.type==='finalSwap')&&!mix)mix=M.clone(my.slots)
   const inspecting=p?.type==='inspect'
@@ -984,7 +993,7 @@ function launch(M){
    p?.type==='play'&&!v.closing&&v.rules<2&&v.hand.every(c=>c.id===5)?'Defend only':
    six&&p?.type==='trim'?'Tap a card to discard':p?.type==='place'?'Tap to switch cards':''
   const showRule=p?.type==='place'&&!state.closing&&p.c!==13&&!my.slots.every(Boolean)
-  const hint=action?esc(action.hint):showRule?placementHint(v.played,v):p?txt(cornerHint()):''
+  const hint=action?esc(p.type==='remix'?growthWarning()||action.hint:action.hint):showRule?placementHint(v.played,v):p?txt(cornerHint()):''
   root.dataset.scoring=showScores()?'live':'end'
   root.classList.toggle('closingRound',!!v.closing&&!won&&!finale)
   root.classList.toggle('finalSwap',finale)
@@ -993,11 +1002,14 @@ function launch(M){
   root.classList.toggle('pickingTeam',!!target)
   root.classList.toggle('takingOffer',!!p?.trade)
   root.classList.toggle('fullHand',v.hand.length>5)
-  roundInfo.innerHTML=won?'Results':finale?'Final swap · '+(v.finalIndex+1)+'/'+players:
+  roundInfo.innerHTML=won?'Results':finale?'<b>Final Optimization</b><span>'+(v.finalIndex+1)+'/'+players+'</span>':
    '<b>Round '+v.round+'</b>'
   if(online)$('#reset').title='Your seat · '+myName
   const event=v.log.find(e=>e.audit||e.quote||(!e.msg.startsWith('drew ')&&!e.msg.startsWith('gave up ')))
-  const update=event?logLine(event):''
+  // A bot has already planned its prize. Keep the next move out of
+  // the live feed until the winning throw has landed.
+  const watchingRally=watch&&!locked&&q.c===8
+  const update=event&&!watchingRally?logLine(event):''
   root.innerHTML=`
   <div class="mat">
   ${v.closing&&!won&&!finale?'<div class="closingNote" role="status">Deck empty · Fill the gaps</div>':''}
@@ -1021,7 +1033,7 @@ function launch(M){
   ${won?'<button id="again">Play again</button>':readyGate()?readyPanel():step}</div>
   ${next?'<div class="options">'+next+'</div>':''}
   <div class="handarea" aria-label="Your hand"><div class="handHeading"><h2>Your hand <small>${v.hand.length}</small></h2><span>${tip}</span><span class="touchHint">${'Hold to read'}</span></div><div class="rail"><h2>Your hand</h2><p>${discarding()?'Pick a card to discard, then confirm.':p?.type==='place'?'Tap another card to switch.':handOpts?'Choose a highlighted card.':'Tap a card to read it.'}</p></div>
-  <div class="stack hand">${v.hand.map((c,k)=>card(c,finalHand===k?'held':p?.type==='block'?(c.id===5?'selectable':'dim'):['play','place','finalSwap'].includes(p?.type)&&!canSelectHand(k)?'dim':(p?.type==='place'||p?.type==='target'&&p.trade)&&p.hand===k?'held':opts.some(o=>o.hand===k)?'selectable':handOpts?'dim':'',k)).join('')||'<span>No cards in hand</span>'}</div></div>
+  <div class="stack hand">${v.hand.map((c,k)=>card(c,finalHand===k?'held':p?.type==='block'?(c.id===5?'selectable':'dim'):['play','place','finalSwap'].includes(p?.type)&&!canSelectHand(k)?'dim':(p?.type==='place'||p?.type==='target'&&p.trade)&&p.hand===k?'held':opts.some(o=>o.hand===k)?'selectable':handOpts?'dim':'',k)).join('')}</div></div>
   </section></div>
   </div>`
   {
@@ -1132,7 +1144,7 @@ function launch(M){
     root.querySelectorAll('.hand .playing').forEach((el,k)=>{
      if(v.hand[k]?.id===5){
       el.insertAdjacentHTML('beforeend','<span class="reserve" aria-hidden="true">'+(finale?'Locked':'Hold')+'</span>')
-      el.setAttribute('aria-label',(finale?'Unavailable for the final swap. ':'Hold for an attack. ')+el.getAttribute('aria-label'))
+      el.setAttribute('aria-label',(finale?'Unavailable for Final Optimization. ':'Hold for an attack. ')+el.getAttribute('aria-label'))
      }
     })
    }
@@ -1265,6 +1277,7 @@ function launch(M){
    const from=sources[slot]??(pair?.includes(slot)?pair[1-pair.indexOf(slot)]:slot)
    const button=buttons[from]
    const selected=slot===swapFrom
+   cell.classList.toggle('growthLost',!!losesGrowth(slot))
    cell.classList.toggle('selected',selected)
    cell.classList.toggle('lifted',selected&&!!mix[slot])
    button.setAttribute('aria-pressed',String(selected))
@@ -1284,7 +1297,7 @@ function launch(M){
   }
   const prompt=actionPrompt(p,state,who,swapFrom==null?null:mix[swapFrom]||{})
   $('.cue h2').textContent=prompt.title
-  $('.cue > span:last-of-type').textContent=prompt.hint
+  $('.cue > span:last-of-type').textContent=growthWarning()||prompt.hint
   $('#lockMix').dataset.action=mixIndex()
  }
  function swapSpot(s,startOnly=false,release){

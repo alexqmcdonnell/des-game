@@ -10,14 +10,14 @@
 body:has(.dreamWelcome[open]){overflow:hidden}
 body:has(#board.lineup){background:#f5f3eb}
 body:has(#board.lineup) header{background:#102139;color:#fffbf0;border:0}
-body:has(#board.lineup) header h1 em{color:#ffbc99}
+body:has(#board.lineup) header h1 em{color:var(--ui-accent,#a8dcff)}
 body:has(#board.lineup) header :is(button,.nav){background:transparent;color:#fff;border:0;font-size:13px}
 body:has(#board.lineup) header :is(button,.nav):hover{background:#28486a}
-body:has(#board.lineup) header #reset{background:#ffbc99;color:#102139;font-weight:700}
-body:has(#board.lineup) header #reset:hover{background:#ffd5bc}
+body:has(#board.lineup) header #reset{background:var(--ui-accent,#a8dcff);color:#102139;font-weight:700}
+body:has(#board.lineup) header #reset:hover{background:#e1f1fc}
 body:has(#board.lineup) header :focus-visible{outline:2px solid #fff}
 body:has(#board.lineup) .cue[data-signal=turn] .turnTag{background:#102139;color:#fff}
-.lineup .cue .turnTag:before{color:#ffbc99}
+.lineup .cue .turnTag:before{color:var(--ui-accent,#a8dcff)}
 .lineup .zones .personal .cue[data-signal=turn] h2{text-wrap:balance;line-height:1.16}
 .lineup .personal .hand{flex-wrap:nowrap;gap:clamp(7px,1.45vw,18px);margin:auto}
 .lineup .personal .hand .playing{flex-shrink:1;min-width:0}
@@ -81,10 +81,10 @@ body:has(#board.lineup) header .bar{justify-content:space-between;gap:10px}
 }
 .lineup .hand .reserve{position:absolute;z-index:2;bottom:0;left:50%;translate:-50% 40%;background:#102139;color:#fef5dd;border:1px solid #f3f7ff;border-radius:5px;font:400 clamp(9px,8cqw,12px) Bungee,sans-serif;letter-spacing:.03em;padding:2px 7px;pointer-events:none}
 .lineup .hand .playing:has(.reserve){overflow:visible;filter:saturate(.67);opacity:.89}
-.lineup .position.edgeNeighbour>.playing{outline:2px solid #ffbc99;outline-offset:1px;box-shadow:0 0 0 4px #102139}
-.lineup[data-phase=target] .seat:has(.available){background:#fffaf6;border-color:#c36d41}
-.lineup[data-phase=target] .seat .position.available .playing{outline:2px solid #cc5d29;outline-offset:1px}
-.lineup[data-phase=target] .seat .position.available .playing:hover{outline:3px solid #cc5d29}
+.lineup .position.edgeNeighbour>.playing{outline:2px solid var(--ui-accent,#a8dcff);outline-offset:1px;box-shadow:0 0 0 4px #102139}
+.lineup[data-phase=target] .seat:has(.available){background:#fffaf6;border-color:#30658d}
+.lineup[data-phase=target] .seat .position.available .playing{outline:2px solid #30658d;outline-offset:1px}
+.lineup[data-phase=target] .seat .position.available .playing:hover{outline:3px solid #30658d}
 .lineup[data-phase=target] .seat .position:not(.available) .playing{filter:saturate(.55)}
 .lineup .feedEntry.quote .feedText{font-family:Bitter,Georgia,serif}
 @media(max-width:680px){
@@ -122,7 +122,7 @@ body:has(#board.lineup) .lineup .personal .cue[data-signal=turn] h2{max-width:10
 }
 .accessibleLabel{position:absolute;clip-path:inset(50%);white-space:nowrap;width:1px;height:1px;overflow:hidden}
 .lineup .position:has(>button:focus-visible),.lineup .personal .hand button:focus-visible{
- outline:3px solid #f68c56;outline-offset:2px;border-radius:6px;
+ outline:3px solid #30658d;outline-offset:2px;border-radius:6px;
  box-shadow:0 0 0 6px #112744;z-index:4
 }
 .lineup .position>button:focus-visible{outline:0}

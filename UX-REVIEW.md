@@ -11,12 +11,12 @@ The two rows of three stay in the same order. A player should be able to follow 
 - **Commit.** Simple plays land directly. Keep consequential choices beside the board. Show what will leave and where it will go. Cancel restores the same hand and team. On the opening turns explain a suppressed attack only when the player tries to play it.
 - **Move.** Use the actual card positions. Routine rival plays turn face up from the player's seat. A successful Remix moves the two cards together. Final replacements preview in their destination and can be changed before confirmation.
 - **Reveal.** Contractor fans the authorized hand across the dimmed teams. Doctor fans out from Discard. Hidden cards stay face down for everyone else. Never retain a private face after the selection ends.
-- **Mow.** Tap Mow? on Lawn Care, then a highlighted hand or team card. The card turns face down and tucks under Lawn Care. The badge counts cards. One card adds one star at scoring. New games have no growth ceiling.
+- **Careful Growth.** Tap Mow? on Lawn Care, then a highlighted hand card. Moving Lawn Care discards all tucked cards when the move is confirmed. The card turns face down and tucks under Lawn Care. The badge counts cards. One card adds one star at scoring. New games have no growth ceiling.
 - **Motion preferences.** Reduced motion keeps the selected state, destination and outcome visible. Learn and Step can still explain the move. Keep animations interruptible and never let a visual preview submit a second action.
 
 ## Interface conventions
 
-Keep card lettering on the art. Use the system sans for prompts, player names, and controls. Use navy for the main action, white for alternatives, and peach for the lifted card. Show the target, then name the consequence once. Tapping a selected rival card again releases it. Use the same strip to change or confirm a choice. Avoid repeating an ability below its card.
+Keep card lettering on the art. Use the system sans for prompts, player names, and controls. Use navy for the main action, white for alternatives, and light blue for the lifted card. Show the target, then name the consequence once. Tapping a selected rival card again releases it. Use the same strip to change or confirm a choice. Avoid repeating an ability below its card.
 
 Keep the player's rows visible during a gift, replacement or discard. Keep the inspected hand beside its Take control. Use direct movement for public swaps, replacements, stacks, recoveries and steals in Normal and Fast play. Preserve the teaching pace in Learn and Step.
 

@@ -7,7 +7,7 @@
 <meta name="description" content="Play through a real decision. See how the 72-card family deck performed in duels and at four and six seats.">
 <title>Des of All Trades · Playtest report</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="review.css?v=42">
+<link rel="stylesheet" href="review.css?v=60">
 </head>
 <body>
 <svg width="0" height="0" class="symbols" aria-hidden="true">
@@ -18,7 +18,7 @@
   <div class="mast">
     <a class="brand" href="review.html?ui=32">
       <svg viewBox="0 0 48 48" width="40" height="40" aria-hidden="true" fill="none" stroke-width="3">
-        <rect x="6" y="10" width="23" height="32" rx="3" transform="rotate(-17 17 26)" fill="#ffbc99" stroke="#ffbc99"/>
+        <rect x="6" y="10" width="23" height="32" rx="3" transform="rotate(-17 17 26)" fill="#a8dcff" stroke="#a8dcff"/>
         <g transform="rotate(9 30 23)"><rect x="17" y="5" width="25" height="36" rx="4" fill="#102139" stroke="#102139" stroke-width="7"/>
         <rect x="17" y="5" width="25" height="36" rx="4" stroke="#fffbef"/>
         <path d="M24 16h6q5 0 5 5v4q0 5-5 5h-6z" stroke="#fffbef" stroke-width="4"/></g>
@@ -68,14 +68,14 @@
     <tr class="topMetric"><th scope="row">Games with a late steal or hit that toppled the leader</th><td>29.8%</td><td>82.9%</td><td>96.2%</td></tr>
     <tr><th scope="row">Player making the hit took the lead outright</th><td>29.8%</td><td>53.4%</td><td>58.4%</td></tr>
     <tr><th scope="row">Winner trailed by 4+ stars after four rounds</th><td>15.4%</td><td>30.6%</td><td>37.0%</td></tr>
-    <tr><th scope="row">Final swap displaced all previous leaders</th><td>9.1%</td><td>17.6%</td><td>21.5%</td></tr>
+    <tr><th scope="row">Final Optimization displaced all previous leaders</th><td>9.1%</td><td>17.6%</td><td>21.5%</td></tr>
    </tbody>
   </table></div>
   <details open><summary>What counts as a lead change?</summary>
    <p>A lead change means a different sole leader when a turn ends before the finale. Moving into or out of a tie doesn’t count. The next row counts the times the new leader had trailed by at least three at the start of that turn.</p>
    <p>For late hits, starting in round five, a single completed move had to drop the sole leader below first. Falling into a tie didn’t count. A third player can inherit the lead. In the next row the player taking or replacing the card had to move into first alone. Both late-hit percentages use all games.</p>
    <p>A turn includes extra plays and reactions. We count emergency turns that fill gaps. A blocked attack counts as contact. For damage we count the largest single loss, even if the challenger lost a Rally.</p>
-   <p>Only games still going after four rounds count toward the comeback row. That left 23,407 duels, 23,998 four-player games and 24,000 six-player games. Only a solo win qualifies. The last row compares leaders before any final swaps with the winners afterward.</p>
+   <p>Only games still going after four rounds count toward the comeback row. That left 23,407 duels, 23,998 four-player games and 24,000 six-player games. Only a solo win qualifies. The last row compares leaders before Final Optimization with the winners afterward.</p>
    <p>Each size used 24,000 deals, one shuffled deck, rotating starters and the regular draw rule. Bots saw public events and their own hands. At most, a game percentage here has about ±0.64 percentage points of sampling uncertainty at 95% confidence. Human behaviour could differ much more.</p>
   </details>
  </section>
@@ -90,7 +90,7 @@
    </div>
    <details class="bonusPuzzle" id="final-puzzle"><summary>Try my last game · Can you beat 21 with a zero-star Jockey?</summary>
     <p>Take Ruby’s seat. You have 17 stars and one final replacement. Which teammate should Jockey replace to win?</p>
-    <section class="challenge" aria-label="Ruby’s final swap">
+    <section class="challenge" aria-label="Ruby’s Final Optimization">
      <div class="prizes">
       <button data-out="0"><img src="dream/14.webp" alt=""><span>Captain · 2</span></button>
       <button data-out="1"><img src="dream/1.webp" alt=""><span>DJ · 2</span></button>
@@ -113,7 +113,7 @@
   <h2>What I’d keep</h2>
   <div class="findings">
    <h3>Keep a way back in</h3>
-   <p>In 48,000 more four-player games, someone seven or more stars behind after round four still had a <b>24.8% win share</b>, including split ties. After round six that fell to 17.1%. By the final swap it was 0.2%. Take the risk while there’s still time to rebuild.</p>
+   <p>In 48,000 more four-player games, someone seven or more stars behind after round four still had a <b>24.8% win share</b>, including split ties. After round six that fell to 17.1%. By Final Optimization it was 0.2%. Take the risk while there’s still time to rebuild.</p>
    <h3>Make the leader work for it</h3>
    <p>When four-player bots ignored a rival’s standing for the first four rounds, the lead changed hands 7.98 times per game, down from 8.31. The round-four leader still had about a 27% win share in both tests. Chasing the leader early adds drama without deciding the game.</p>
    <h3>Look past the printed stars</h3>

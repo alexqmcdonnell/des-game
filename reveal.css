@@ -1,7 +1,7 @@
 .spotlight{position:fixed;inset:0;display:grid;place-items:center;z-index:1000;background:radial-gradient(ellipse at center,#153864b8,#030b1deb);backdrop-filter:blur(3px);cursor:pointer}
-.spotlight:before{content:"";position:absolute;inset:0;background:repeating-conic-gradient(from 10deg,#ffde7110 0deg 4deg,transparent 5deg 16deg);mask-image:radial-gradient(#000,transparent 70%);pointer-events:none}
+.spotlight:before{content:"";position:absolute;inset:0;background:repeating-conic-gradient(from 10deg,#e1f1fc10 0deg 4deg,transparent 5deg 16deg);mask-image:radial-gradient(#000,transparent 70%);pointer-events:none}
 .spotlight .spot{position:relative;display:grid;justify-items:center;gap:15px;background:none;border:none;padding:10px;max-width:98vw;outline:none;filter:none}
-.spot>b{font:clamp(27px,4vw,50px)/1 comic;letter-spacing:1px;color:#ffda45;text-shadow:3px 4px #070c21}
+.spot>b{font:clamp(27px,4vw,50px)/1 comic;letter-spacing:1px;color:#e1f1fc;text-shadow:3px 4px #070c21}
 .spot strong{font:clamp(19px,2.2vw,27px)/1.1 bar;color:#fff6dc;text-wrap:balance;max-width:600px}
 .spot>small{color:#cbdeed;text-transform:uppercase;font-size:13px;letter-spacing:1.6px}
 .focusCards{display:flex;justify-content:center;gap:10px;filter:drop-shadow(0 12px 14px #04081899)}
@@ -33,7 +33,7 @@
 .spot>small{font-size:14px;font-weight:400;color:#dae8e6}
 #modal.danger{border:none;background:white}
 #modal.danger h2,.discarding .cue h2{color:#ad1c2b}
-.discarding .cue{background:#ffefe9;border:1px solid #efc7bb;border-radius:12px;padding:10px}
+.discarding .cue{background:#ffefe9;border:1px solid var(--ui-accent,#a8dcff);border-radius:12px;padding:10px}
 #modal.danger .action,#modal.danger .gold{border:none}
 .discarding .hand .playing:after{top:auto;bottom:0;font:600 14px system-ui;left:0;border-radius:0 0 6px 6px}
 #modal .pickcard strong,.destination strong{font:600 14px system-ui;letter-spacing:0}
@@ -75,7 +75,7 @@
 /* The same gold edge follows the preview to the card that received it. */
 .lineup .playing>.landingEdge{
  position:absolute;inset:-2px;z-index:4;pointer-events:none;
- border:2px solid #ffda69;border-radius:8%;box-shadow:0 0 0 1px #162a48a6
+ border:2px solid #e1f1fc;border-radius:8%;box-shadow:0 0 0 1px #162a48a6
 }
 @media(prefers-reduced-motion:no-preference){
  .lineup .playing>.landingEdge{
@@ -83,13 +83,13 @@
  }
  @keyframes dealImpact{
   0%{opacity:0;scale:.985}
-  18%{opacity:1;scale:1;box-shadow:0 0 9px #ffdc7970}
+  18%{opacity:1;scale:1;box-shadow:0 0 9px #e1f1fc70}
   100%{opacity:0;scale:1.11}
  }
 }
 .teamReveal .originEdge{
  position:fixed;pointer-events:none;border-radius:7%;z-index:-1;
- box-shadow:0 0 0 2px #ffdc86,0 0 14px #ffc56660
+ box-shadow:0 0 0 2px #e1f1fc,0 0 14px #a8dcff60
 }
 .teamReveal.landing .originEdge{display:none}
 .teamReveal .spot:focus-visible>small{color:white;text-decoration:underline;text-underline-offset:4px}

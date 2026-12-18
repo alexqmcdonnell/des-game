@@ -66,7 +66,7 @@ dialog .action{margin:4px}
 }
 .lineup button.score{background:none;border:0;color:var(--green);text-decoration:underline dotted;text-underline-offset:4px;padding:0 2px 3px;cursor:pointer}
 .lineup .myrow button.score{position:static;display:inline;font-size:16px}
-.boost{position:absolute;right:-4px;top:-4px;background:#ffe49c;color:#472903;font-size:11px;line-height:1.4;border-radius:6px;box-shadow:0 1px 3px #0003;pointer-events:none;padding:1px 3px}
+.boost{position:absolute;right:-4px;top:-4px;background:#e1f1fc;color:#472903;font-size:11px;line-height:1.4;border-radius:6px;box-shadow:0 1px 3px #0003;pointer-events:none;padding:1px 3px}
 .seat .boost{font-size:9px}
 .starList{padding:0;margin:6px auto 16px;max-width:350px}
 .starList li{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #e6ebe9}

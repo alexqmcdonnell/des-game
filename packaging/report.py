@@ -94,14 +94,14 @@ paragraph(36,398,'A turn includes extra plays and reactions. Targeting includes 
 label(36,459,'Seven stars down. Still in it?',17,'Title')
 paragraph(36,481,'Across 144,000 further games, we followed players who trailed by seven or more stars at each checkpoint. Here’s their average share of a win. Tied winners split the credit.',540,2)
 titleRow(530,'Win share when behind by 7+')
-for i,(key,desc) in enumerate([('R4','After four rounds'),('R6','After six rounds'),('final','Just before the final swap')]):
+for i,(key,desc) in enumerate([('R4','After four rounds'),('R6','After six rounds'),('final','Just before Final Optimization')]):
     row(556+i*23,desc,[f"{d['counts'][key+'/back7']['rate']:.1f}%" for d in stand],i!=1)
-paragraph(36,631,'At four seats, a player this far back after four rounds had about the same odds as anyone else. Before the final swap the gap was almost impossible to close. If you need a steal, give yourself another turn to play the prize.',540,3,11,15)
+paragraph(36,631,'At four seats, a player this far back after four rounds had about the same odds as anyone else. Before Final Optimization the gap was almost impossible to close. If you need a steal, give yourself another turn to play the prize.',540,3,11,15)
 paragraph(36,694,'Only games that reached a checkpoint count. Earlier and later groups can differ. All tests used one shuffled 72-card deck and rotating starters. Computer opponents made the decisions. Family reactions still need a real table.',540,3,9.8,13,muted)
 doc.showPage()
 
 page(2,'How a zero won the game',
-     'Ruby had 17 stars before the final swap. Miles finished on 21. Ruby replaced DJ with Jockey in the top middle. That one move earned six more stars.')
+     'Ruby had 17 stars before Final Optimization. Miles finished on 21. Ruby replaced DJ with Jockey in the top middle. That one move earned six more stars.')
 # The six printed illustrations in their final positions. All numbers under
 # the portraits are scores from this layout, not base values.
 for slot,(role,name,n) in enumerate([(14,'Captain',2),(6,'Jockey',6),(15,'Hiker',5),(11,'Bartender',4),(4,'Ref',1),(15,'Hiker',5)]):

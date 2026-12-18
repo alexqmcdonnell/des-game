@@ -22,7 +22,7 @@ body dialog.rallyChoice[open]{
  color:var(--ui-line);background:#ffffff12;font:700 26px/1 Bitter,serif;border:1px solid #ffffff30
 }
 .rallyChoice .duelSign svg{width:57%;height:57%;color:var(--ui-paper)}
-.rallyChoice .tookPoint .duelSign{background:var(--ui-accent);border-color:var(--ui-accent);box-shadow:0 0 0 4px #ffb27d30}
+.rallyChoice .tookPoint .duelSign{background:var(--ui-accent);border-color:var(--ui-accent);box-shadow:0 0 0 4px #a8dcff30}
 .rallyChoice .tookPoint .duelSign svg{color:var(--ui-accent-ink)}
 .rallyChoice .duelName{font:var(--ui-font-small);color:var(--ui-line)}
 .rallyChoice .tookPoint .duelName{color:var(--ui-accent)}

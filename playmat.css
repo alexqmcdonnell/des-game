@@ -43,7 +43,7 @@ main.lineup:not(.shelf){width:min(96%,1280px);padding:10px 0 12px;column-gap:16p
 .lineup .pitch .available:hover .vacant,.lineup.draggingCard .pitch .dragTarget .vacant{color:#122c4a;background:#def0ff}
 .lineup .pitch .available .playing{outline:2px solid var(--sky)}
 .lineup .pitch .position.selected button{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 12px #6dc9ff}
-.lineup .pitch .underAttack button{outline:3px solid #ff866f}
+.lineup .pitch .underAttack button{outline:3px solid #30658d}
 .lineup .pitch .pile{gap:9px;color:#e0eeff;font-size:13px;font-weight:600;white-space:nowrap}
 .lineup .emptyPile{border:1.5px dashed #b9d5f18a}
 .lineup .dreamBack{background:#071c32 url(dream/team-back.svg?v=32) center/cover no-repeat;border-radius:6%;border:0;
@@ -124,7 +124,7 @@ main.lineup:not(.shelf){width:min(96%,1280px);padding:10px 0 12px;column-gap:16p
 @media(max-width:360px){.lineup .profile i{display:none}body:has(.lineup) nav button,body:has(.lineup) nav .nav{padding-inline:2px}}
 .lineup .limitFlag{font:650 11px/1.2 system-ui;background:#d8ebff;color:#214365;padding:3px 6px;border-radius:5px;margin-left:6px;white-space:nowrap}
 .lineup.discarding .cue[data-signal]{background:#822733;color:white;border:none}
-.lineup.discarding .cue[data-signal] .turnTag{background:#ffe8db;color:#752635}
+.lineup.discarding .cue[data-signal] .turnTag{background:#e1f1fc;color:#752635}
 .lineup.discarding .cue[data-signal] span{color:#fff6f5}
 .lineup.discarding .hand .playing:after{content:none}
 .lineup.discarding .hand .playing.selectable{outline:2px solid #bd514a;outline-offset:2px;cursor:pointer}

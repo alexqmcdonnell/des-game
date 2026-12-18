@@ -247,8 +247,8 @@ test('Only the active player sees mowing options. Reconnect and replay keep the 
  assert.equal(wire(t,1).v.players[1].slots[0].growth,1)
 })
 
-test('Mowing a teammate exposes the source and destination only to its owner',()=>{
- const t=table({seed:6,names:['A','B']})
+test('Rule 5 replays of teammate mowing expose the source only to its owner',()=>{
+ const t=table({seed:6,names:['A','B'],rules:5})
  assert.equal(t.g.rules,5)
  play(t,19)
  pick(t,'endTurn',o=>o.pass)
@@ -278,4 +278,19 @@ test('A fifth tuck survives multiplayer replay while a saved four-tuck deal keep
   assert.deepEqual(wire(restored,me),wire(current,me))
   assert.equal(wire(restored,me).v.players[me].slots[0].growth,5)
  }
+})
+
+test('Careful Growth offers only hand cards in a new online game',()=>{
+ const t=table({seed:6,names:['A','B']})
+ assert.equal(t.g.rules,6)
+ play(t,19)
+ pick(t,'endTurn',o=>o.pass)
+ play(t,0)
+ play(t,10)
+ const choices=t.q.options.filter(o=>o.mow===0)
+ assert(choices.length)
+ assert(choices.every(o=>Number.isInteger(o.reserve)&&o.from===undefined))
+ pick(t,'endTurn',o=>o.reserve===0&&o.mow===0)
+ assert.equal(t.g.rows[0][1],10)
+ assert.equal(t.g.tucked[0][0].length,1)
 })

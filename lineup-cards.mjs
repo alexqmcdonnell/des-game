@@ -26,8 +26,8 @@ const data=[
  // Expansion roles. Art for 16–19 is a placeholder until ChatGPT redraws it (see ART-TODO.md).
  ['Santa',2,'Christmas Spirit','A player of your choice gives you any card from their hand.'],
  ['Concert',2,'Deja Vu','Double ★ if you have another Concert on your team'],
- ['Yoga',1,'Hold the Pose','+3★ if you keep your team unchanged in the final swap.'],
- ['Lawn Care',1,'Mow the Lawn','Once per turn, you may put 1 card from your hand or team face down under this card. +1★ for each card.']
+ ['Yoga',1,'Hold the Pose','+3★ if you keep your team unchanged during Final Optimization.'],
+ ['Lawn Care',1,'Careful Growth','Once per turn, you may place 1 card from your hand under this card. +1★ for each card. (cards are discarded if Lawn Care moves)']
 ]
 export const SANTA=16,CONCERT=17,YOGA=18,LAWN=19,STILL=3
 // Rule variants kept for the simulations. The defaults are the chosen rules.
@@ -80,6 +80,13 @@ export function pile(row,slot,id){
 const rectangle=[0,1,2,100,101,102]
 export const layout=()=>rectangle
 export const clone=row=>Object.assign(row.slice(),{spots:rectangle})
+// Remix commits a layout, not a series of taps. Equal stacks that can
+// stay in their original spots keep their own face-down cards.
+export function disturbed(row,original){
+ const next=clone(row)
+ row.forEach((id,s)=>{if(growth(id)&&original[s]!==id)next[s]=LAWN})
+ return next
+}
 export function put(row,slot,id){
  const next=clone(row)
  next[slot]=id

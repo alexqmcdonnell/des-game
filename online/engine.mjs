@@ -62,7 +62,7 @@ function perspective(names,me){
 
 // A fresh engine starts with a peaceful opener. A saved decision stream
 // without the rule flag predates it, even if nobody has made a move yet.
-export function table({seed,first=0,names,moves,peaceful=moves===undefined,rules=moves===undefined?5:0}){
+export function table({seed,first=0,names,moves,peaceful=moves===undefined,rules=moves===undefined?6:0}){
  if(moves===undefined)moves=[]
  if(!Number.isInteger(seed)||seed<0||seed>0xffffffff||!Array.isArray(moves))throw new RangeError('Invalid deal')
  if(!Array.isArray(names)||names.length<2||names.length>6||

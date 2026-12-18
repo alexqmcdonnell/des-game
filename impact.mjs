@@ -6,7 +6,7 @@ export function guardPulse(slot,threat,pace){
  // the saved card once, then send locks only to edge-sharing neighbours.
  const saved=threat!=null&&grid.querySelector('[data-slot="'+threat+'"] .playing')
  if(saved)saved.animate([
-  {outline:'3px solid #ffb388',outlineOffset:'4px'},
+  {outline:'3px solid #a8dcff',outlineOffset:'4px'},
   {outline:'3px solid #fffbef',outlineOffset:'1px',offset:.55},
   {outline:'3px solid transparent',outlineOffset:'2px'}
  ],{delay:95*speed,duration:440*speed})

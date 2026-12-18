@@ -33,7 +33,7 @@ dialog.desTour::backdrop{background:#041020cb;backdrop-filter:blur(7px)}
 .tourDuo{gap:calc(3 * var(--u));padding-bottom:calc(11 * var(--u))}
 .tourDuo .tourCard{width:calc(26 * var(--u))}
 .tourDuo .tourCard:nth-child(2){animation:tourFan .45s both,tourDouble .6s .5s}
-.tourDuo .tourBoost{position:absolute;bottom:0;background:#fff2d5;color:var(--navy);font:700 calc(var(--u)*4.7)/1.1 Bitter,serif;box-shadow:0 5px 15px #06132575;border-radius:30px;padding:calc(2 * var(--u)) calc(4 * var(--u));animation:tourScore .42s .59s cubic-bezier(.2,.9,.25,1.25) backwards}
+.tourDuo .tourBoost{position:absolute;bottom:0;background:#e1f1fc;color:var(--navy);font:700 calc(var(--u)*4.7)/1.1 Bitter,serif;box-shadow:0 5px 15px #06132575;border-radius:30px;padding:calc(2 * var(--u)) calc(4 * var(--u));animation:tourScore .42s .59s cubic-bezier(.2,.9,.25,1.25) backwards}
 .tourTeam{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(2 * var(--u))}
 .tourSlot{position:relative;width:calc(15 * var(--u));aspect-ratio:5/7;background:#00162e55;border-radius:8%;outline:1px dashed #c3ddeb79}
 .tourSlot .tourCard{position:absolute;inset:0}
@@ -53,7 +53,7 @@ dialog.desTour::backdrop{background:#041020cb;backdrop-filter:blur(7px)}
 .desTour .tourBack:hover{background:#0c20391a}
 @keyframes tourFan{from{opacity:0;transform:translateY(24%) rotate(0) scale(.87)}}
 @keyframes tourScore{from{opacity:0;transform:scale(.5) translateY(18%)}}
-@keyframes tourDouble{50%{transform:scale(1.09);box-shadow:0 0 0 3px #fff2d5,0 0 24px #ffdca58c}}
+@keyframes tourDouble{50%{transform:scale(1.09);box-shadow:0 0 0 3px #e1f1fc,0 0 24px #e1f1fc8c}}
 @keyframes tourSwap{0%{transform:translate(0)}50%{transform:translate(var(--x),calc(var(--y)*.5)) rotate(6deg) scale(1.13)}100%{transform:translateY(var(--y))}}
 @media(max-height:590px),(max-width:350px){
  .desTour .tourCopy{min-height:134px;padding:16px 16px 6px}

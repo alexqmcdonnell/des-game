@@ -4,7 +4,7 @@ body header .bar > a h1 .wordmark{
  --mark-sub:#a7ebe8;stroke:none
 }
 dialog.dreamWelcome[open],.roomSpread{
- --ink:#0b1d36;--paper:#fffaf1;--muted:#44576e;--peach:#ffb081;
+ --ink:#0b1d36;--paper:#fffaf1;--muted:#44576e;--highlight:var(--ui-accent,#a8dcff);
  color:var(--ink);background:var(--paper);display:grid;grid-template-columns:44% minmax(0,1fr);
  width:min(912px,95vw);padding:0;border:0;border-radius:26px;overflow:hidden;
  box-shadow:0 20px 72px #020e2099;
@@ -47,10 +47,10 @@ dialog.dreamWelcome::backdrop,body.atLobby:has(#board.lineup){
  transition:background .14s,translate .14s
 }
 .dreamWelcome .playModes .withFriends,.dreamWelcome .playModes .qsStart:only-child,.aiOptions .aiDone{
- background:var(--peach);color:var(--ink);box-shadow:none
+ background:var(--highlight);color:var(--ink);box-shadow:none
 }
 .dreamWelcome .playModes .qsStart:hover{background:#19375a}
-.dreamWelcome .playModes .withFriends:hover,.dreamWelcome .playModes .qsStart:only-child:hover,.aiOptions .aiDone:hover{background:#ffc39f}
+.dreamWelcome .playModes .withFriends:hover,.dreamWelcome .playModes .qsStart:only-child:hover,.aiOptions .aiDone:hover{background:var(--ui-accent,#a8dcff)}
 .dreamWelcome .playModes :is(button,a):active,.aiOptions .aiDone:active{translate:0 2px}
 .dreamWelcome .playModes svg{width:24px;height:24px;flex:none}
 .dreamWelcome .playModes svg:last-child{margin-left:auto;width:21px}

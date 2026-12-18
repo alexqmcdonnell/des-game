@@ -107,11 +107,11 @@
  color:#102139;background:#e6f3ff;border:2px solid #7cbafa;align-content:center;gap:0
 }
 .lineup[data-phase=block] .personal .pitch .available .vacant::after{content:"Block";font:700 11px/1.1 system-ui}
-.lineup[data-phase=block] .personal .pitch .available .vacant:hover{background:#ffd7bb;border-color:#ffc58c}
+.lineup[data-phase=block] .personal .pitch .available .vacant:hover{background:#e1f1fc;border-color:var(--ui-accent,#a8dcff)}
 .lineup[data-phase=remix] .personal #lockMix{background:#173654;color:white;padding:11px 16px}
 .lineup[data-phase=remix] .personal #lockMix:hover{background:#28577f}
 .lineup[data-phase=remix] .personal #undoMix{background:white;color:#173654;border:1px solid #a6bad0;min-height:44px}
-.lineup[data-phase=remix] .personal .pitch .position.selected button{outline:3px solid #ffbc99;box-shadow:0 0 0 5px #12273e}
+.lineup[data-phase=remix] .personal .pitch .position.selected button{outline:3px solid var(--ui-accent,#a8dcff);box-shadow:0 0 0 5px #12273e}
 @media(max-width:1000px){
  .auditProgress{flex-direction:row;align-items:baseline;gap:8px}
  .auditProgress b{white-space:nowrap}

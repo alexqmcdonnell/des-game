@@ -1,10 +1,6 @@
 // Only public round results belong here. In particular the second thrower
 // must see exactly the same score and signs as the first thrower.
-const signs={
- Rock:'M3 9 9 3l8 1 5 9-4 7-11 1-5-6Z M3 9l6 4 8-2 5 2M9 13l-2 8m10-10 1 9M9 3l8 8',
- Paper:'M5 4a2 2 0 0 1 2-2h7l6 6v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2Zm9-2v6h6M9 12h7m-7 4h5',
- Scissors:'M9 6a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0Zm0 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0ZM8 8.5 21 20M8 15.5 21 4'
-}
+import {throwGlyph} from './decisions.mjs?v=59'
 const beats={Rock:'Scissors',Paper:'Rock',Scissors:'Paper'}
 const safe=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 
@@ -41,8 +37,16 @@ export function spectator(q,who){
  const side=(seat,k)=>{
   const hand=pair?.[k]
   const won=hand&&beats[hand]===pair[1-k]
-  const sign=hand?`<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${signs[hand]}"/></svg>${hand}`:'Waiting'
-  return `<div class="watchSide${won?' point':''}"><div>${name(seat)} <strong>${points[k]}</strong></div> <div class="watchSign">${sign}</div></div>`
+  return `<div class="watchSide${won?' point':''}">
+   <div class="watchName">${name(seat)}</div> <strong>${points[k]}</strong>
+   <div class="watchHand">${hand||'Waiting'}</div>
+   <div class="watchSign" aria-hidden="true">${hand?throwGlyph(hand):'?'}</div>
+  </div>`
  }
- return `<div class="spectator rallyWatch"><b>Rally · ${heading}</b><div class="watchSides">${side(left,0)}${side(right,1)}</div></div>`
+ // Only animate the completed pair. The second throw must not trigger
+ // a second visual reveal of the previous point.
+ return `<div class="spectator rallyWatch${pair&&q.reveal?' revealPoint':''}${finished?' rallyWon':''}">
+  <div class="watchTitle"><b>Rally</b> ${heading}</div>
+  <div class="watchSides">${side(left,0)}${side(right,1)}</div>
+ </div>`
 }

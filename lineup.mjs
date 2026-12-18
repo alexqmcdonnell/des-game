@@ -1,6 +1,6 @@
-import {YOGA,STILL,stillId,variants,SANTA,LAWN,PEACE_ROUNDS,lawnId,growth,gain,echoes,cards,getCard,baseId,stackSize,pancakeId,unwrap,places,pile,score,localScore,bonuses,seats,names,slots,edges,neighbors,isProtected,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical} from './lineup-cards.mjs?v=55'
-import {bot,speech} from './lineup-ai.mjs?v=55'
-export {YOGA,STILL,stillId,variants,SANTA,LAWN,PEACE_ROUNDS,lawnId,growth,gain,echoes,cards,getCard,baseId,stackSize,pancakeId,unwrap,places,pile,score,localScore,bonuses,seats,names,slots,edges,neighbors,isProtected,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical,bot,speech}
+import {disturbed,YOGA,STILL,stillId,variants,SANTA,LAWN,PEACE_ROUNDS,lawnId,growth,gain,echoes,cards,getCard,baseId,stackSize,pancakeId,unwrap,places,pile,score,localScore,bonuses,seats,names,slots,edges,neighbors,isProtected,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical} from './lineup-cards.mjs?v=60'
+import {bot,speech} from './lineup-ai.mjs?v=60'
+export {disturbed,YOGA,STILL,stillId,variants,SANTA,LAWN,PEACE_ROUNDS,lawnId,growth,gain,echoes,cards,getCard,baseId,stackSize,pancakeId,unwrap,places,pile,score,localScore,bonuses,seats,names,slots,edges,neighbors,isProtected,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical,bot,speech}
 
 export const meta={
  title:'Des of All Trades',inspiration:'Family card game',
@@ -8,10 +8,10 @@ export const meta={
  rules:[
  'For 2–6 players, use all 90 cards: seven Chefs and Defenders, six Pickles and Contractors, five each of Jockey, Diner, Skipper and Concert, four each of DJ, Disney, Ref, Bartender, Captain, Hiker, Santa, Yoga and Lawn Care, three each of Doctor and Costco, and two Spreadsheets. Shuffle all 90 together. Deal one at a time clockwise, starting with the first player, until everyone has three. Leave the rest face down as the draw pile.',
  'Rounds 1 and 2 are for building. Any Des can be played, but his attack or Audit does not trigger, even on extra plays. DJ can rearrange his team. Attacks start in round 3.',
- 'Take turns clockwise. Start your turn by drawing one card. Skip this draw only if your team is full and you already hold at least two cards. Play one Des if you can and resolve his power. Once on your turn, before or after a play, you may tuck one card from hand or another team spot face down under Lawn Care. Each adds exactly 1★ regardless of printed stars. Tucked powers do nothing. Move tucked cards with him. If he leaves the team, discard them. Keep all extras. There is no end draw.',
+ 'Take turns clockwise. Start your turn by drawing one card. Skip this draw only if your team is full and you already hold at least two cards. Play one Des if you can and resolve his power. Once on your turn, before or after a play, you may tuck one card from your hand face down under Lawn Care. Each adds exactly 1★ regardless of printed stars. Tucked powers do nothing. Discard the tucked cards if Lawn Care changes spots or leaves the team. Keep all extras. There is no end draw.',
  'Your team has two rows of three. Fill an empty spot whenever you can, even on an extra play, unless adding to a Chef stack. With six Deses, replace a teammate or pass. To replace, discard the outgoing Des first. To pass, keep your team and end your turn. Bartender can replace a rival teammate even if that team has empty spots.',
- 'During a regular turn a play power fires once when you play a Des from your hand onto your own team, including a FastPass play. Moving or receiving a Des never fires his play power. After all powers and blocks resolve, check the teams. If all teams are full, move to the final swap.',
- 'Starting with the next player clockwise, each player may swap two teammates, replace one teammate from hand, add one Chef from hand to a Chef stack, or pass. Discard the teammate you replace, including any stack. No draws or play powers during the final swap. Scoring abilities still count. Then score every team. Highest score wins. Tied leaders share the win.',
+ 'During a regular turn a play power fires once when you play a Des from your hand onto your own team, including a FastPass play. Moving or receiving a Des never fires his play power. After all powers and blocks resolve, check the teams. If all teams are full, move to Final Optimization.',
+ 'Starting with the next player clockwise, each player may swap two teammates, replace one teammate from hand, add one Chef from hand to a Chef stack, or pass. Discard the teammate you replace, including any stack. No draws or play powers during Final Optimization. Scoring abilities still count. Then score every team. Highest score wins. Tied leaders share the win.',
  'Score each occupied spot separately, in any order. Always read printed stars, never a teammate’s total. Ref’s Official Ruling doubles adjacent Jockey, Pickle and Skipper. Captain doubles the teammate directly above or below. Apply one double at most, even with several doublers.',
  'Start with printed stars and add every matching adjacent card bonus. Adjacent means sharing an edge. Diagonals never count. Jockey gets 1 star per adjacent card. Hiker gets 2 per adjacent card with 0 or 1 printed star. A Chef stack counts as an adjacent card with 2 printed stars. These bonuses stack. Double this subtotal last if Ref or Captain applies. Recount when the team changes.',
  'Play one Chef to start a Pancake Stack worth 2 stars. On a later turn, you may add one Chef to a stack instead of filling a spot. Even with FastPass, play only one Chef per turn. Each extra Chef adds 2 stars. Captain doubles the whole stack. A stack fills one spot and moves together. If stolen or discarded, all its Chefs go to the same destination as individual cards.',
@@ -40,7 +40,7 @@ export function create(rand=Math.random,first=0,playerCount=4,copies=cards.map(c
  for(let round=0;round<3;round++){
   for(const offset of seats)hands[(first+offset)%playerCount].push(deck.pop())
  }
- return {peaceful:true,rules:5,tucked:seats.map(()=>Array.from({length:6},()=>[])),rand,first,seats,deck,hands,trash:[],tray:[],
+ return {peaceful:true,rules:6,tucked:seats.map(()=>Array.from({length:6},()=>[])),rand,first,seats,deck,hands,trash:[],tray:[],
   rows:seats.map(()=>Object.assign(Array(6).fill(null),{spots:[0,1,2,100,101,102]})),log:[],winners:[],round:1,turn:first,played:null,closing:false}
 }
 const sign=x=>(x>0?'+':'')+x+' ★'
@@ -94,7 +94,7 @@ export function* play(g,labels=names){
  const owner=i=>i===local?'your':labels[i]+'’s'
  const whom=i=>i===local?'you':labels[i]
  const {rows,hands,trash,deck,seats}=g
- // Tucked cards are out of circulation until the top card leaves play.
+ // Tucked cards are out of circulation until Lawn Care moves or leaves play.
  function release(i,slot){
   trash.push(...g.tucked[i][slot].splice(0))
  }
@@ -270,6 +270,7 @@ export function* play(g,labels=names){
    // Preserve the option indices of deals started before uncapped mowing.
    if(baseId(id)!==LAWN||(g.rules===4&&growth(id)>=4))return
    hands[i].forEach((id,reserve)=>choices.push({mow,reserve,id,label:name(id)}))
+   if(g.rules>=6)return
    row.forEach((src,from)=>{
     if(src==null||from===mow)return
     const left=stackSize(src)>1?pancakeId(stackSize(src)-1):null
@@ -405,14 +406,19 @@ export function* play(g,labels=names){
    const placed=rows[i]
    const canTrade=!opening&&hands[i].length>0&&rivalTargets(i,null,1).length>0
    const remix=yield* ask(i,'remix','Rearrange your team','Move your teammates as often as you like.',arrangements(placed),{c,canTrade})
-   // Identical stacks move in their original left-to-right order.
-   const used=new Set()
-   g.tucked[i]=remix.row.map(id=>{
-    const slot=placed.findIndex((old,k)=>old===id&&!used.has(k))
-    used.add(slot)
-    return g.tucked[i][slot]
-   })
-   rows[i]=clone(remix.row)
+   if(g.rules>=6){
+    placed.forEach((id,s)=>{if(id!==remix.row[s])release(i,s)})
+    rows[i]=disturbed(remix.row,placed)
+   }else{
+    // Identical stacks move in their original left-to-right order.
+    const used=new Set()
+    g.tucked[i]=remix.row.map(id=>{
+     const slot=placed.findIndex((old,k)=>old===id&&!used.has(k))
+     used.add(slot)
+     return g.tucked[i][slot]
+    })
+    rows[i]=clone(remix.row)
+   }
    log(i,remix.pass?'kept the lineup.':'rearranged the team ('+sign(score(rows[i])-score(placed))+').')
    if(!opening)yield* trade(i)
   }
@@ -435,7 +441,7 @@ export function* play(g,labels=names){
     // finish with empty spots instead of drawing from an empty hand.
     const donor=seats.reduce((a,b)=>hands[b].length>hands[a].length?b:a)
     if(!hands[donor].length){
-     log(i,'no cards remain to fill the gaps. Move to the final swap.')
+     log(i,'no cards remain to fill the gaps. Move to Final Optimization.')
      break
     }
     const k=Math.floor(g.rand()*hands[donor].length)
@@ -488,8 +494,9 @@ export function* play(g,labels=names){
   const options=[{pass:true,row:kept,label:'Keep my team'}]
   for(let a=0;a<team.length;a++)for(let b=a+1;b<team.length;b++){
    const row=clone(team)
-   row[a]=team[b]
-   row[b]=team[a]
+   // An explicit swap moves both cards, even with equal growth.
+   row[a]=g.rules>=6&&growth(team[b])?LAWN:team[b]
+   row[b]=g.rules>=6&&growth(team[a])?LAWN:team[a]
    options.push({a,b,row,label:'Swap '+name(team[a])+' and '+name(team[b])})
   }
   // Score only. No play power can reopen a gap after everyone has filled.
@@ -505,7 +512,7 @@ export function* play(g,labels=names){
    row[slot]=id
    options.push({hand,id,slot,old,row,label:'Replace '+name(old)+' with '+name(id)})
   }))
-  const pick=yield* ask(i,'finalSwap','Final swap','Swap two teammates, replace one from hand, stack a Chef or keep your team.',options,{finalIndex:offset})
+  const pick=yield* ask(i,'finalSwap','Final Optimization','Swap two teammates, replace one from hand, stack a Chef or keep your team.',options,{finalIndex:offset})
   if(pick.pass){
    const poses=pick.row.filter(id=>id===stillId).length
    rows[i]=clone(pick.row)
@@ -527,7 +534,8 @@ export function* play(g,labels=names){
   }
   else{
    const {a,b}=pick,t=g.tucked[i]
-   ;[t[a],t[b]]=[t[b],t[a]]
+   if(g.rules>=6){release(i,a);release(i,b)}
+   else [t[a],t[b]]=[t[b],t[a]]
    rows[i]=clone(pick.row)
    log(i,'swapped '+name(team[a])+' and '+name(team[b])+'.',undefined,0,{swap:[a,b]})
   }

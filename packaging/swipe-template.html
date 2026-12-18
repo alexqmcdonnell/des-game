@@ -73,7 +73,7 @@ h3{font-size:16px;margin:20px 0 4px}
 <nav aria-label="Review options">
 <button class="tool" id="toggle" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Grid</span></button>
 <button class="tool" id="read"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5h16v3M12 5v14M9 19h6"/></svg>Text</button>
-<a class="tool" title="All 20 fronts as a PDF" href="design/lineup/review-20.pdf?v=55" aria-label="Download all 20 fronts as a PDF"><svg class="optional" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>PDF</a>
+<a class="tool" title="All 20 fronts as a PDF" href="design/lineup/review-20.pdf?v=60" aria-label="Download all 20 fronts as a PDF"><svg class="optional" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>PDF</a>
 </nav>
 </header>
 <section id="stage" aria-label="Swipe between card fronts"></section>
@@ -101,7 +101,7 @@ function image(c,i){
  im.alt=label(c)+'. '+c.condition
  im.draggable=false
  im.loading=i<2?'eager':'lazy'
- im.src='design/lineup/faces/'+encodeURIComponent(c.name)+'.png?v=55'
+ im.src='design/lineup/faces/'+encodeURIComponent(c.name)+'.png?v=60'
  return im
 }
 cards.forEach((c,i)=>{

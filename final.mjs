@@ -1,5 +1,5 @@
 import {countSteps,scoreFormula,scoreReason} from './score-count.mjs?v=55'
-import {getCard} from './lineup-cards.mjs?v=55'
+import {getCard} from './lineup-cards.mjs?v=60'
 import {dreamArt} from './dream-face.mjs?v=55'
 
 // An explicit swap can even exchange two copies of the same Des. For a
@@ -136,7 +136,7 @@ export function finalTable(v,who,scoreButton,total,cardButton=null){
    const {points,add,double,boosters,sources,echo}=step
    const arrow=k=>({'-3':'↑','-1':'←',1:'→',3:'↓'})[k-s]
    const gain=add?sources.length?'+'+add/sources.length+' '+sources.map(arrow).join(' '):
-    '+'+add+' '+(c.growth?'Mow':c.still?'Pose':'Stack'):''
+    '+'+add+' '+(c.growth?'Growth':c.still?'Pose':'Stack'):''
    const multiplier=double?'×2 '+(echo?'Concert':boosters.map(arrow).join(' ')):''
    const detail=[gain,multiplier].filter(Boolean).join(' · ')
    const reason=scoreReason(step,steps,slots)
@@ -205,7 +205,7 @@ export function previewFinalPlay(root,option,k,origin){
  const incoming=getCard(id),outgoing=stack?null:getCard(old)
  const removed=outgoing?.height>1?outgoing.height+' Chefs':outgoing?.name
  cue.querySelector('h2').textContent=stack?'Stack '+getCard(row[slot]).height+' Chefs?':'Replace '+removed+'?'
- cue.querySelector(':scope > span').textContent=stack?'Scoring only.':incoming.name+' takes this spot. Scoring only.'
+ cue.querySelector(':scope > span').textContent=stack?'Scoring only.':outgoing?.growth?'Discard all tucked cards.':incoming.name+' takes this spot. Scoring only.'
  let confirm=actions.querySelector('#lockMix')
  if(!confirm){
   confirm=document.createElement('button')

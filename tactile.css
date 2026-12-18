@@ -1,7 +1,7 @@
 /* The same mint edge connects the chosen card, legal spots and landing.
    No layout shifts — especially on short phones with a scrolling hand. */
 .lineup,.teamReveal,.desDragGhost{
- --lift-ink:#0a1a2f;--lift-ivory:#fffbef;--lift-mint:#72e0cf;--lift-peach:#ffb388
+ --lift-ink:#0a1a2f;--lift-ivory:#fffbef;--lift-mint:#72e0cf;--lift-blue:var(--ui-accent,#a8dcff)
 }
 .lineup .personal .hand .playing.held:not(.dragOrigin){
  outline:2px solid var(--lift-ink);outline-offset:2px;
@@ -44,7 +44,7 @@
  box-shadow:0 0 0 2px #0a1a2f,0 4px 10px #0a1a2f55;
  border-radius:7px;padding:5px 9px
 }
-.dropHint[data-action=Replace],.dropHint[data-action=Block]{background:#ffb388}
+.dropHint[data-action=Replace],.dropHint[data-action=Block]{background:var(--ui-accent,#a8dcff)}
 .lineup .playing>.landingEdge{border-color:var(--lift-mint)}
 .lineup .motionNote{
  color:var(--lift-ivory);background:var(--lift-ink);border-color:var(--lift-mint);
@@ -64,7 +64,7 @@
 body:has(#board.lineup) .teamReveal .spot>b{
  color:var(--lift-mint);font-size:clamp(16px,2.2vw,23px);letter-spacing:.01em
 }
-body:has(#board.lineup) .teamReveal.danger .spot>b{color:var(--lift-peach)}
+body:has(#board.lineup) .teamReveal.danger .spot>b{color:var(--lift-blue)}
 body:has(#board.lineup) .teamReveal .spot>strong{
  color:var(--lift-ivory);font-size:clamp(16px,1.65vw,21px);max-width:min(44ch,90vw)
 }
@@ -78,7 +78,7 @@ body:has(#board.lineup) .teamReveal .spot>strong{
 }
 .teamReveal.paused .spot>small{color:var(--lift-ink);background:var(--lift-mint);border-color:transparent}
 .teamReveal .focusCards .transferCard>b{background:var(--lift-mint);color:var(--lift-ink)}
-.teamReveal .focusCards .transferCard.discard>b{background:var(--lift-peach)}
+.teamReveal .focusCards .transferCard.discard>b{background:var(--lift-blue)}
 .teamReveal .focusCards .transferCard.take>b{background:var(--lift-ivory)}
 @media(max-height:610px){
  body:has(#board.lineup) .teamReveal .spot>b{font-size:15px}
@@ -105,7 +105,7 @@ body:has(#board.lineup) .teamReveal .spot>strong{
 .lineup .position .playing.liftedAway,
 .lineup .position:has(.liftedAway)>.protectedCard{visibility:hidden}
 .teamReveal .originEdge.liftEdge{
- background:#ffb38828;box-shadow:0 0 0 2px var(--lift-peach),0 0 16px #ffb38888
+ background:#a8dcff28;box-shadow:0 0 0 2px var(--lift-blue),0 0 16px #a8dcff88
 }
 .teamReveal .foldBack{
  position:absolute;inset:0;z-index:8;border-radius:6%;

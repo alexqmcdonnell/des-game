@@ -1,6 +1,6 @@
 /* Final count. Each segment corresponds to a spot in reading order. */
 dialog.scoreShow{
- --gold:#ffb388;--blue:#72e0cf;--navy:#0a1a2f;--peach:#ffb388;
+ --gold:var(--ui-accent,#a8dcff);--blue:#72e0cf;--navy:#0a1a2f;--highlight:var(--ui-accent,#a8dcff);
  border:1px solid #b7d7e333;border-radius:24px;
  background:radial-gradient(ellipse at 50% 40%,#203c53,transparent 64%),var(--navy);
  box-shadow:0 24px 78px #02091599;color:#fffaf1;text-align:center;
@@ -23,7 +23,7 @@ dialog.scoreShow{
 .scoreShow .countTile:not(.countActive,.countLink,.counted){opacity:.64}
 .scoreShow .countTile.countActive{box-shadow:0 0 0 3px #fffaf1,0 10px 24px #020b1eaa}
 .scoreShow .countTile.countX,.scoreShow .countTile.countBooster{
- box-shadow:0 0 0 3px var(--gold),0 0 18px #ffb38842;
+ box-shadow:0 0 0 3px var(--gold),0 0 18px #a8dcff42;
 }
 .scoreShow .countTile b{font-size:16cqw}
 .scoreShow .countTile[data-plus]::before{inset:auto auto 22% 5%}
@@ -74,7 +74,7 @@ dialog.scoreShow{
  @keyframes resultRise{from{opacity:.35;transform:translateY(5px)}}
 }
 .finalRibbon{
- position:fixed;pointer-events:none;z-index:1000;background:#ffb388;
+ position:fixed;pointer-events:none;z-index:1000;background:var(--ui-accent,#a8dcff);
  height:9px;width:5px;border-radius:1px;
 }
 .finalRibbon:nth-child(3n+1){background:#28b8aa}
@@ -83,7 +83,7 @@ dialog.scoreShow{
 .scoreShow .countBooster span::before{inset:auto 5% 130% auto}
 /* The winner and next deal are the only decisions left in the turn strip. */
 .lineup[data-phase=finished] .personal .cue[data-signal]>span:not(.turnTag){display:none}
-.lineup[data-phase=finished] .personal .cue .turnTag{background:#fce4d4;color:#633516}
+.lineup[data-phase=finished] .personal .cue .turnTag{background:#e1f1fc;color:#633516}
 .lineup[data-phase=finished] .personal .cue .turnTag::before{color:#633516}
 .lineup[data-phase=finished] .personal .cue[data-signal] #again{
  background:#0a1a2f;color:#fffaf1;border-radius:9px;min-height:39px;

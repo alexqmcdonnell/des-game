@@ -79,9 +79,9 @@ dialog[data-kind=read] .focusActions button:focus-visible{outline:3px solid #fff
  background:#9cfff91a;color:#fff;font:700 32px/1 system-ui;text-shadow:0 1px 5px #091f31;
  box-shadow:0 0 0 2px #0d273b;z-index:5
 }
-#modal.besideTeam [data-destination]:is(:hover,:focus-visible){border-color:#ffd378;background:#ffd37840;outline:3px solid #ffd378}
+#modal.besideTeam [data-destination]:is(:hover,:focus-visible){border-color:#e1f1fc;background:#e1f1fc40;outline:3px solid #e1f1fc}
 /* The regular navy Play button loses its edge against a darkened board. */
 #modal.besideTeam .focusActions [data-play-card]{
- background:#ffb681!important;border-color:#ffb681!important;color:#0b2038!important
+ background:var(--ui-accent,#a8dcff)!important;border-color:var(--ui-accent,#a8dcff)!important;color:#0b2038!important
 }
-#modal.besideTeam .focusActions [data-play-card]:hover{background:#ffcb9f!important}
+#modal.besideTeam .focusActions [data-play-card]:hover{background:var(--ui-accent,#a8dcff)!important}

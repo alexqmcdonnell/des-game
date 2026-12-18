@@ -16,7 +16,7 @@ export function showReplay({frames,modal,open,who}){
  if(hit)add('Biggest hit '+signed(hit.d),hit.k,hit.i)
  if(best)add('Your best '+signed(best.d),best.k,0)
  if(changes.length)add('Last lead change',changes.at(-1).k,changes.at(-1).next)
- add('Final swap',Math.max(0,finale),moves.at(Math.max(0,finale)).owner)
+ add('Final Optimization',Math.max(0,finale),moves.at(Math.max(0,finale)).owner)
  const first=choices[0]
  let k=first.k,seat=first.i,before=false,inspect
  open('Match replay',`<section class="replay">
@@ -40,7 +40,7 @@ export function showReplay({frames,modal,open,who}){
  const slider=get('input')
  function draw(){
   const m=moves[k]
-  const f=m.final?'Final swap '+(k-finale+1)+' of '+m.rows.length:'Round '+m.round+' · Turn '+(k+1)+' of '+finale
+  const f=m.final?'Final Optimization '+(k-finale+1)+' of '+m.rows.length:'Round '+m.round+' · Turn '+(k+1)+' of '+finale
   get('output').textContent=f
   slider.value=k
   slider.setAttribute('aria-valuetext',f)
