@@ -11,6 +11,11 @@ const symbols = {
 }
 const glyph = key => '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"><path d="'+symbols[key]+'"/></svg>'
 export function throwGlyph(name){return glyph(name)}
+export const signs=['Rock','Paper','Scissors']
+export function rallyThrows(shortcuts=false){
+  return `<div class="rallyThrows" role="group" aria-label="Rock, paper, scissors">${signs.map((name,k)=>
+    `<button type="button" data-action="${k}" aria-label="${name}"${shortcuts?' aria-keyshortcuts="'+(k+1)+'"':''}>${throwGlyph(name)}</button>`).join('')}</div>`
+}
 const escapeText = s => String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const portrait = id => '<img class="movePortrait" alt="" draggable="false" src="'+dreamArt(id)+'">'
 
@@ -96,7 +101,7 @@ export function bindGuess(form,submit){
 }
 
 export function specialDecision(p,who,state){
-  if(p?.type==='rps')return '<button type="button" class="openRally">Choose a throw</button>'
+  if(p?.type==='rps')return '<button type="button" class="openRally">Open Rally</button>'
   if(p?.type==='guess')return audit(p,who,state)
   if(p?.type==='block'&&state)return defend(p,who,state)
   if(p?.type==='tradeOut'||(p?.type==='target'&&p.trade))return trade(p)

@@ -1,5 +1,6 @@
 // Score alternative guesses on exactly the same Audits, without influencing play.
 import assert from 'node:assert/strict'
+import {collectGuesses} from './simulations/investor.mjs'
 import {create,play,bot,cards} from './lineup.mjs?v=43'
 
 // Optional arguments are game count followed by player count.
@@ -29,10 +30,12 @@ for(let k=0;k<games;k++){
    phases.set(event,round)
   }
  }
+ const collect=collectGuesses(players)
  const counts=seats.map(()=>3)
  for(const e of g.log.slice().reverse()){
-  if(e.audit){
-   const {actual,guess,rivals}=e.audit
+  const audit=collect(e)
+  if(audit){
+   const {actual,guess,rivals}=audit
    const hits=actual.filter((n,j)=>guess[j]===n).length
    const round=phases.get(e)
    assert(round>=1)

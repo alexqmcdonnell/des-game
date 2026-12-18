@@ -362,7 +362,7 @@ test('DJ keeps the provisional pick private, cancels only step two and replays b
   if(status===200)state=result
  }
  const prompt=()=>state.snapshot.v.question
- assert.equal(state.snapshot.v.rules,7)
+ assert.equal(state.snapshot.v.rules,8)
  assert.equal(prompt().type,'target')
  assert.equal(prompt().options.at(-1).pass,true)
  await move(-1,400)

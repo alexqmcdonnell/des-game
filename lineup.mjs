@@ -2,7 +2,7 @@ import {disturbed,YOGA,STILL,stillId,variants,SANTA,LAWN,PEACE_ROUNDS,lawnId,gro
 import {bot} from './lineup-ai.mjs?v=83'
 export {disturbed,YOGA,STILL,stillId,variants,SANTA,LAWN,PEACE_ROUNDS,lawnId,growth,gain,echoes,cards,getCard,baseId,stackSize,pancakeId,unwrap,places,pile,score,localScore,bonuses,seats,names,slots,edges,neighbors,isProtected,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical,bot}
 
-export const RULES=7
+export const RULES=8
 // Only an uncommitted second choice can be undone. Earlier saves pick
 // the outgoing hand card before choosing a rival teammate.
 export function canCancel(q){
@@ -24,7 +24,7 @@ export const meta={
  'Play one Chef to start a Pancake Stack worth 2 stars. On a later turn, you may add one Chef to a stack instead of filling a spot. Even with FastPass, play only one Chef per turn. Each extra Chef adds 2 stars. Captain doubles the whole stack. A stack fills one spot and moves together. If stolen or discarded, all its Chefs go to the same destination as individual cards.',
  'Doctor adds any discard to your hand or an empty spot on your team. A recovered teammate joins without a play power or stacking. Skip recovery if the pile is empty. Costco draws two cards. Disney lets you play another Des, resolve his power, then draw one card. Skip the extra play and you skip its draw. A second Disney can grant another extra play. Draw once for each extra play you completed.',
  'A sword marks a blockable Attack. A lightning bolt marks a Special Attack, which Defender cannot block. DJ rearranges his own team first, including empty spots. He can then swap one card from his hand with an unprotected rival teammate. The teammate goes into his hand, including every Chef in a stack. The card from hand takes that spot without activating its play power. Blocking stops only the swap.',
- 'Contractor privately sees one rival’s hand and takes a card. Diner asks a rival with cards in hand for a specific Des by name. They give you one copy if they have it. Otherwise they choose another card to give you. Investor’s Special Attack is Due Diligence. Guess every rival’s hand size. Reveal the counts together. For each correct guess, steal one Des from that rival’s team into your hand. Skip empty teams. Due Diligence can take protected teammates.',
+ 'Contractor privately sees one rival’s hand and takes a card. Diner asks a rival with cards in hand for a specific Des by name. They give you one copy if they have it. Otherwise they choose another card to give you. Investor’s Special Attack is Due Diligence. Guess one rival’s hand size at a time. Reveal their count immediately. On a hit, take one Des from their team into your hand before guessing again. Skip empty teams. Due Diligence can take protected teammates.',
  'Skipper discards a rival teammate. For Bartender, choose a rival teammate first, then choose his replacement from your hand. The rival may block after seeing the gift. If unblocked, discard the target and put the gift in his spot. Gifts score normally but never activate a play power. A gifted Disney grants no extra play. Pickle challenges a rival to Rock, Paper, Scissors. Ties replay. The first to two wins chooses one Des from the loser’s team to steal into hand.',
  'When threatened by a sword Attack, play Defender from hand into an empty spot to block immediately. A full team cannot block. Block Contractor before inspection, Diner after the request, Pickle before the Rally, Skipper after targeting, and DJ or Bartender once both cards are revealed. The attacker keeps their card if blocked. A Rally has no second block. Only a new Defender from hand can block an Attack.',
  'Defender stays for 0 stars and protects adjacent teammates against Attacks, including the Rally prize. Defenders themselves remain legal targets. Protection moves with Defender and ends when he leaves. A gifted or recovered Defender protects adjacent cards too. Play Defender like any Des, or keep him in hand to block. If you hold only Defenders, you may pass instead. During scoring-only gap filling, any card may fill a spot. Skip a power with no legal target.',
@@ -342,10 +342,14 @@ export function* play(g,labels=names){
   const options=Array.from({length:maximum+1},(_,n)=>({n,label:String(n)}))
   for(const target of rivals){
    const {n}=yield* ask(i,'guess',cards[12].power+' · '+labels[target],'How many cards are in '+owner(target)+' hand?',options,{c:12,target})
-   guess.push(n)
+   if(g.rules>=8)yield* resolveGuesses(i,[target],[n])
+   else guess.push(n)
   }
+  // Older saves record every guess before the first target choice.
+  if(g.rules<8)yield* resolveGuesses(i,rivals,guess)
+ }
+ function* resolveGuesses(i,rivals,guess){
   const actual=rivals.map(j=>hands[j].length)
-  // Lock the results before the first transfer changes a hand.
   const correct=rivals.filter((j,k)=>guess[k]===actual[k])
   const targets=correct.filter(j=>rows[j].some(id=>id!=null))
   const report=rivals.map((j,k)=>labels[j]+' '+guess[k]+' vs '+actual[k]).join(', ')

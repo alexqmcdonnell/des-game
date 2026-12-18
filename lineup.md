@@ -162,9 +162,9 @@ For example, start with four cards after your opening draw. Play Disney, Disney 
 
 **Rally.** The challenged rival may block before the first throw. If they accept, choose secretly and reveal together. Rock beats scissors, scissors beat paper and paper beats rock. Replay ties. The first player to win twice chooses the target. Neither player can block after the Rally starts. If the loser has no teammates, nobody takes a card.
 
-**Due Diligence.** Guess each rival’s hand size before anyone reveals a count. Reveal all counts together, keeping the cards themselves hidden. Check each guess against those counts, in order. For each correct guess, choose one Des from that rival’s team to take into your hand. Skip empty teams and incorrect guesses. You may take even a protected teammate. Nobody can block Due Diligence. Guesses earn no stars.
+**Due Diligence.** Guess one rival’s hand size at a time. They immediately reveal the count, keeping the cards themselves hidden. On a hit, take one Des from their team into your hand before guessing again. Skip empty teams and incorrect guesses. You may take even a protected teammate. Nobody can block Due Diligence. Guesses earn no stars.
 
-For example, guess Ruby has three cards, Miles four and Vera two. They reveal **3, 5 and 2**. You can take Ruby’s Jockey and Vera’s Captain even if both sit beside Defenders. Miles keeps his whole team.
+For example, you guess three for Ruby. She has three, so you take her Jockey. You guess four for Miles. He has five and keeps his team. You guess two for Vera. She has two, so you can take her Captain even beside a Defender.
 
 ### Defender handles home security
 

@@ -596,22 +596,24 @@ test('six-player Due Diligence skips misses and ignores Defenders in hand',()=>{
  for(const [i,n] of guess.entries()){
   assert.equal(q.type,'guess')
   assert.equal(q.target,i)
-  assert(!g.log.some(e=>e.audit))
+  assert.equal(g.log.filter(e=>e.audit).length,i)
+  const count=g.hands[i].length
   q=it.next(n).value
- }
- const audit=g.log.find(e=>e.audit).audit
- assert.equal(g.log.find(e=>e.audit).eligible,3)
- assert.deepEqual(audit,{rivals:[0,1,2,3,4],guess,actual:[4,3,4,3,3]})
- for(const j of [0,2,4]){
-  assert.equal(q.type,'target')
-  assert.deepEqual(q.options.map(o=>o.target),[j])
-  q=it.next(0).value
+  const e=g.log.find(e=>e.audit)
+  assert.deepEqual(e.audit,{rivals:[i],guess:[n],actual:[count]})
+  assert.equal(e.eligible,Number(count===n))
+  if(count===n){
+   assert.equal(q.type,'target')
+   assert.deepEqual(q.options.map(o=>o.target),[i])
+   q=it.next(0).value
+   assert.equal(g.hands[5].at(-1),targets[i])
+  }
  }
  assert.equal(q.type,'play')
  assert.equal(q.i,0)
  assert.deepEqual(g.rows.slice(0,5).map(row=>row[2]),[null,jockey,null,skipper,null])
  for(const i of [0,2])assert(g.hands[i].includes(defender))
- assert.deepEqual(audit.actual,[4,3,4,3,3])
+ assert.deepEqual(g.log.filter(e=>e.audit).reverse().flatMap(e=>e.audit.actual),[4,3,4,3,3])
  assert.deepEqual(g.hands[5],[...hand,draw,costco,disney,dj])
  intact(g)
 })
@@ -1308,8 +1310,6 @@ test('each table size deals three cards each and checks exactly its rivals',()=>
    assert.equal(q.type,'guess')
    assert.equal(q.target,i)
    q=it.next(2).value
-  }
-  for(let i=0;i<n-1;i++){
    assert.equal(q.type,'target')
    assert.equal(q.j,i)
    q=it.next(0).value
@@ -2183,7 +2183,7 @@ test('Saved rule 4 games retain the original four-card mowing limit',()=>{
 
 test('When all loose cards are tucked, final swaps still finish with no phantom draw',()=>{
  const g=create(()=>.5,0,2)
- assert.equal(g.rules,7)
+ assert.equal(g.rules,8)
  const loose=pack()
  loose.splice(loose.indexOf(lawn),1)
  g.rows[0][0]=lawnId(loose.length)

@@ -181,7 +181,7 @@ export function resumeGame(M,{players,six=false}={}){
   if(data.v!==VERSION||!integer(age,0,WEEK)||!Number.isSafeInteger(data.time)||
      !integer(data.seed,0,0xffffffff)||!integer(data.players,2,6)||
      !integer(data.first,0,data.players-1)||typeof data.six!=='boolean'||(data.mixed!=null&&data.mixed!==true)||
-     (data.policy!==undefined&&data.policy!==2)||(data.peaceful!==undefined&&data.peaceful!==true)||(data.rules!==undefined&&![3,4,5,6,7].includes(data.rules))||
+     (data.policy!==undefined&&data.policy!==2)||(data.peaceful!==undefined&&data.peaceful!==true)||(data.rules!==undefined&&!integer(data.rules,3,M.RULES))||
      !integer(data.check,0,0xffffffff)||!Array.isArray(data.moves)||
      !integer(data.moves.length,0,MAX_MOVES))throw new Error('Invalid save')
   // An explicit URL for a different mode should not erase a valid save.

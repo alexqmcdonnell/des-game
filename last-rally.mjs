@@ -1,7 +1,5 @@
-import {throwGlyph} from './decisions.mjs?v=84'
+import {throwGlyph,signs,rallyThrows} from './decisions.mjs?v=84'
 import {startTie,throwTie,tieView} from './tiebreak.mjs?v=82'
-
-const signs=['Rock','Paper','Scissors']
 
 // Both modes use the same public view. A throw may arrive while this
 // device is still watching the count or the previous point.
@@ -11,12 +9,12 @@ export function lastRally({v,who,avatar,sound,remote,send,finish}){
  dialog.className='rallyChoice lastRally'
  dialog.setAttribute('aria-labelledby','rallyTitle')
  dialog.oncancel=e=>e.preventDefault()
- const side='<div class="duelSide"><b></b><span class="winDots" aria-hidden="true"><i></i><i></i></span><div class="duelSign" aria-hidden="true"></div><span class="duelName"></span></div>'
+ const side='<div class="duelSide"><b></b><span class="winDots" aria-hidden="true"><i></i><i></i></span><div class="duelSign" role="img"></div></div>'
+ const goal=`Tied at ${v.players[v.winners[0]].score} · First to two wins`
  dialog.innerHTML=`<div class="rallyHeading"><div><b id="rallyTitle">One last rally</b>
-  <span id="rallyGoal">Tied at ${v.players[v.winners[0]].score} · First to two wins</span></div></div>
+  <span id="rallyGoal" role="status" aria-atomic="true"></span></div></div>
   <div class="duelRow">${side}<strong></strong>${side}</div>
-  <div class="rallyPoints" role="status"><b></b><small></small></div>
-  <div class="rallyThrows">${signs.map((name,k)=>`<button type="button" data-action="${k}">${throwGlyph(name)}<b>${name}</b><small>Beats ${signs[(k+2)%3].toLowerCase()}</small></button>`).join('')}</div>`
+  ${rallyThrows()}`
  const buttons=[...dialog.querySelectorAll('button')]
  let current,shown=0,holding,botTimer,choice
  const view=()=>tieView(local,0,v.players.length)
@@ -40,14 +38,12 @@ export function lastRally({v,who,avatar,sound,remote,send,finish}){
    el.classList.toggle('tookPoint',winner===k)
    const sign=signs[throws?.[k]]
    el.querySelector('.duelSign').innerHTML=sign?throwGlyph(sign):current.locked[k]?'✓':'?'
-   el.querySelector('.duelName').textContent=sign||(current.locked[k]?'Locked in':'Choosing…')
+   el.querySelector('.duelSign').setAttribute('aria-label',sign||(current.locked[k]?'Locked in':'Choosing'))
   })
   const won=winner==null?'':pair[winner]===0?'You win':who(pair[winner])+' wins'
-  dialog.querySelector('.rallyPoints b').textContent=result?
-   winner==null?(mine<0?'Draw!':'Draw! Throw again'):won+(wins[winner]===2?' the rally!':' the point'):
-   canPick?'Choose your throw':mine<0?'Watching the rally':'Throw locked in'
-  dialog.querySelector('.rallyPoints small').textContent=result?
-   winner==null?'No point awarded':signs[throws[winner]]+' beats '+signs[throws[1-winner]].toLowerCase():current.remaining>2?current.remaining+' players left · Winner advances':'Winner takes the game'
+  dialog.querySelector('#rallyGoal').textContent=result?
+   winner==null?'Draw!':won+(wins[winner]===2?' the rally!':' the point'):
+   canPick?goal:mine>=0?'Throw locked in':current.remaining>2?current.remaining+' players left · Winner advances':goal
   dialog.querySelector('.rallyThrows').hidden=mine<0
   buttons.forEach((b,k)=>{
    b.disabled=!canPick

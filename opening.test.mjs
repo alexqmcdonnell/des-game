@@ -101,8 +101,7 @@ for(const n of [2,3,4,5,6]){
     for(const seat of t.order.slice(1)){
      assert.equal(t.q.target,seat)
      t.choose('guess',o=>o.n===3)
-    }
-    for(const seat of t.order.slice(1)){
+     assert.equal(t.q.j,seat)
      t.choose('target',o=>o.target===seat)
      assert.equal(t.g.rows[seat][0],null)
     }

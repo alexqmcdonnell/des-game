@@ -3,6 +3,7 @@
 // Each limit replays the same seeds, opening leader and clockwise mix of styles.
 // A complete 288-game block balances seats, pairings and styles at 2, 4 and 6 players.
 import assert from 'node:assert/strict'
+import {collectGuesses} from './simulations/investor.mjs'
 import {create,play,bot,score} from './lineup.mjs?v=43'
 import {cards,unwrap,stackSize} from './lineup-cards.mjs?v=43'
 
@@ -90,7 +91,8 @@ function simulate(n,limit){
     preSwap??=g.rows.map(score)
     adjustments++
     assert.equal(score(choice.row),Math.max(...q.options.map(o=>score(o.row))))
-    assert.equal(!!choice.pass,score(choice.row)===preSwap[i])
+    // Keeping a Yoga team can raise the score without swapping.
+    assert.equal(!!choice.pass,score(choice.row)===score(q.options.find(o=>o.pass).row))
    }else assert.equal(adjustments,0)
    if(q.type==='play'&&!q.extra){
     turns++
@@ -134,10 +136,12 @@ function simulate(n,limit){
   if(g.closing)closures++
   if(g.closing||!g.deck.length)empty++
   else left+=g.deck.length
-  for(const e of g.log){
+  const collect=collectGuesses(n)
+  for(const e of g.log.slice().reverse()){
    if(e.msg.startsWith('gave up a random card'))borrow++
-   if(!e.audit)continue
-   const {guess,actual}=e.audit
+   const audit=collect(e)
+   if(!audit)continue
+   const {guess,actual}=audit
    assert.equal(guess.length,n-1)
    audits++
    const matched=guess.filter((v,i)=>v===actual[i]).length

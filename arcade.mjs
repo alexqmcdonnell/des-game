@@ -349,6 +349,7 @@ function launch(M){
    else if(arriving&&$('.cue').dataset.signal==='move')sound.play('respond')
   }
   const shifts=[]
+  let guessConfirm
   function conclude(){
    if(readyGate()){
     if(!online)waitForRivals()
@@ -396,6 +397,12 @@ function launch(M){
    const tuck=tucked&&tuckFlight(root,tucked)
    if(!old||old.round!==v.round||old.turn!==v.turn)turnPending=v.turn===me&&!enteringFinal
    state=v;sent=false;render(old,events)
+   // A steal redraws the next form while the card is still flying to hand.
+   // Let the player adjust the number, but only enable Confirm when it works.
+   if(wait&&v.question?.type==='guess'){
+    guessConfirm=root.querySelector('#guessForm [type=submit]')
+    if(guessConfirm)guessConfirm.disabled=true
+   }
    if(tuck)tuck()
    if(v.peaceful&&old?.round<=M.PEACE_ROUNDS&&v.round===M.PEACE_ROUNDS+1&&!v.closing)announceAttacks()
    if(origins)fanHand(root,v,origins,events)
@@ -436,16 +443,17 @@ function launch(M){
     return
    }
    cancelReveal=null
+   if(guessConfirm)guessConfirm.disabled=false
    if(queued){
     const next=queued
     queued=null
     roomState(next)
    }else{conclude();schedule()}
   }
-  const report=events.find(e=>e.audit)
-  if(report&&state&&!modal.open&&!showingIntro&&!document.hidden){
+  const reports=events.filter(e=>e.audit)
+  if(reports.length&&state&&!modal.open&&!showingIntro&&!document.hidden){
    clearPeek()
-   cancelReveal=revealGuesses(report,who,avatar,sound,()=>{
+   cancelReveal=revealGuesses(reports,who,avatar,sound,()=>{
     if(ticket===epoch){apply(true);finish()}
    })
    return
@@ -914,7 +922,7 @@ function launch(M){
    const guarded=state.players.some((player,i)=>i&&(p.j==null||p.j===i)&&player.slots.some((c,s)=>c&&M.isProtected(ids(player.slots),s)))
    return hint+(guarded?' Locked cards are protected.':'')
   }
-  if(p?.type==='rps')return 'Choose your throw. First to two wins a steal.'
+  if(p?.type==='rps')return ''
   return p?.hint
  }
  function whose(i){return i?who(i)+'’s':'Your'}

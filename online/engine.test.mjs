@@ -143,8 +143,25 @@ test('Rally first throws stay secret even to the other thrower',()=>{
  assert.match(wire(t,1).v.log[0].msg,/against Rose’s Scissors.*Kai won the point. 1–0\./)
 })
 
-test('Due Diligence goes clockwise, hides provisional guesses, then publishes all results',()=>{
- const a=open(1),b=open(1)
+test('Due Diligence publishes only the current result before the next clockwise guess on empty teams',()=>{
+ const t=open(1)
+ play(t,12)
+ for(let k=0;k<3;k++){
+  assert.equal(wire(t,2).v.question.target,k+1)
+  const n=k===1?4:3
+  t.advance(n)
+  for(const seat of [0,1,2,3]){
+   const reports=wire(t,seat).v.log.filter(e=>e.audit)
+   assert.equal(reports.length,k+1)
+   assert.deepEqual(reports[0].audit,{rivals:[(3+k-seat+4)%4],actual:[3],guess:[n]})
+   assert.equal(reports[0].eligible,0)
+  }
+ }
+})
+
+test('rules 7 rooms keep all guesses before the first target',()=>{
+ const old=()=>table({seed:1,first:2,names,peaceful:false,rules:7})
+ const a=old(),b=old()
  for(const t of [a,b])play(t,12)
  for(let n=1;n<=3;n++){
   const q=wire(a,2).v.question
@@ -289,7 +306,7 @@ test('A fifth tuck survives multiplayer replay while a saved four-tuck deal keep
 
 test('Careful Growth offers only hand cards in a new online game',()=>{
  const t=table({seed:6,names:['A','B']})
- assert.equal(t.g.rules,7)
+ assert.equal(t.g.rules,8)
  play(t,19)
  pick(t,'endTurn',o=>o.pass)
  play(t,0)

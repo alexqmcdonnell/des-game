@@ -113,8 +113,7 @@ export function table({seed,first=0,names,moves,peaceful=moves===undefined,rules
   // player clockwise, so everyone watches the same showdown.
   v.countOrder=g.seats.map(k=>seat((g.first+k)%g.seats.length))
 
-  // Only public progress for observers. A first Rally sign and provisional
-  // Audit guesses live inside the generator until every choice is locked.
+  // A first Rally sign stays private. Only resolved guesses publish a hand count.
   let watch=null
   if(q&&!mine){
    if(q.type==='guess')watch={type:q.type,i:v.active,c:12,target:seat(q.target)}

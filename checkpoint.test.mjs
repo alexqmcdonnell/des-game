@@ -74,7 +74,7 @@ test('reload in private choices, Rally, trade cancellation, hand limits and fina
   if(q.type==='block'&&q.options[choice].block==='pass')passes.push(choice)
   return choice
  }}
- for(const [players,seed,six] of [[2,0,false],[2,1,false],[2,3,false],[4,23,true],[4,0,false],[6,0,false],[2,5,true],[4,3,true],[4,7,true],[6,3,true]]){
+ for(const [players,seed,six] of [[2,0,false],[2,1,false],[2,3,false],[4,23,true],[4,0,false],[6,0,false],[2,5,true],[4,3,true],[4,7,true],[6,3,true],[6,7,true]]){
   const first=seed%players
   let s=newGame(observed,{players,first,seed,six}),cancelled=false,turns=0
   const actions=[]

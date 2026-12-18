@@ -1,7 +1,6 @@
-import {throwGlyph} from './decisions.mjs?v=84'
+import {throwGlyph,signs,rallyThrows} from './decisions.mjs?v=84'
 import {dreamArt} from './dream-face.mjs?v=55'
 
-const signs=['Rock','Paper','Scissors']
 const moving=()=>!document.hidden&&!matchMedia('(prefers-reduced-motion: reduce)').matches
 const ease='cubic-bezier(.2,.75,.24,1)'
 
@@ -36,14 +35,12 @@ export function rallyTable(who,sound){
   panel.setAttribute('aria-describedby','rallyGoal')
   const side=()=>`<div class="duelSide">
    <b></b><span class="winDots" role="img"><i></i><i></i></span>
-   <div class="duelSign" aria-hidden="true"></div><span class="duelName"></span></div>`
+   <div class="duelSign" role="img"></div></div>`
   panel.innerHTML=`<div class="rallyHeading"><img alt="" src="${dreamArt(8)}"><div>
-   <b id="rallyTitle">Rally</b><span id="rallyGoal"></span></div>
-   <button class="rallyClose" aria-label="Return to game">×</button></div>
+   <b id="rallyTitle">Rally</b><span id="rallyGoal" role="status" aria-atomic="true"></span></div>
+   <button class="rallyClose" aria-label="Return to game"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path d="M6 6l12 12M6 18 18 6"/></svg></button></div>
    <div class="duelRow">${side()}<strong></strong>${side()}</div>
-   <div class="rallyPoints" role="status" aria-atomic="true"><b></b><small></small></div>
-   <div class="rallyThrows" role="group" aria-label="Choose your throw">${signs.map((name,k)=>
-    `<button type="button" data-action="${k}" aria-keyshortcuts="${k+1}">${throwGlyph(name)}<b>${name}</b><small>Beats ${signs[(k+2)%3].toLowerCase()}</small></button>`).join('')}</div>
+   ${rallyThrows(true)}
    <div class="rallyStep"></div>`
   panel.querySelectorAll('.duelSide b').forEach((el,k)=>el.textContent=k?who(other):'You')
   panel.querySelector('.rallyClose').onclick=()=>panel.close()
@@ -94,13 +91,12 @@ export function rallyTable(who,sound){
     sign.dataset.face=name||''
     sign.innerHTML=name?throwGlyph(name):'?'
    }
-   side.querySelector('.duelName').textContent=name||'Hidden'
+   sign.setAttribute('aria-label',name||'Unrevealed throw')
   })
  }
- function stage(mode,title,detail){
+ function stage(mode,status){
   panel.dataset.stage=mode
-  panel.querySelector('.rallyPoints b').textContent=title
-  panel.querySelector('.rallyPoints small').textContent=detail
+  panel.querySelector('#rallyGoal').textContent=status
   panel.querySelectorAll('.rallyThrows button').forEach((b,i)=>{
    b.disabled=mode!=='choose'
    b.setAttribute('aria-pressed',String(i===choice))
@@ -110,7 +106,7 @@ export function rallyTable(who,sound){
   if(!panel)return
   choice=index
   faces([index])
-  stage('waiting','Locked in','Waiting for '+who(opponent)+'…')
+  stage('waiting','Throw locked in')
   if(moving())lift(panel.querySelector('.rallyThrows [aria-pressed=true] svg'),panel.querySelector('.duelSign svg'),-9)
  }
  function clearSteps(){
@@ -122,26 +118,29 @@ export function rallyTable(who,sound){
   const mine=q.i===0
   const other=mine?q.j:q.i
   mount(other)
-  panel.querySelector('#rallyGoal').textContent=v.players[other].slots.some(Boolean)?
+  const goal=v.players[other].slots.some(Boolean)?
    'Win twice to steal a Des.':'Win twice to defend your team.'
   score(mine?q.wins:[...q.wins].reverse())
   if(mine){
    choice=null
    faces([])
-   stage('choose','Choose your throw','Both players reveal at once.')
+   stage('choose',goal)
   }else{
    faces([choice])
-   stage('waiting',choice==null?'Get ready':'Locked in','Waiting for '+who(other)+'…')
+   stage('waiting',choice==null?'Waiting for '+who(other)+'…':'Throw locked in')
    if(steps){
     stepControls=steps
     panel.querySelector('.rallyStep').append(steps)
    }
   }
   const reopen=document.querySelector('#board .openRally')
-  if(reopen)reopen.onclick=()=>show(v.turn)
-  show(v.turn)
-  if(mine)panel.querySelector('.rallyThrows button').focus({preventScroll:true})
-  else steps?.querySelector('button')?.focus({preventScroll:true})
+  function open(){
+   show(v.turn)
+   if(mine)panel.querySelector('.rallyThrows button').focus({preventScroll:true})
+   else steps?.querySelector('button')?.focus({preventScroll:true})
+  }
+  if(reopen)reopen.onclick=open
+  open()
  }
  function reveal(event,motion,pace,done){
   const p=event.point,left=Number(event.i!==0),right=1-left
@@ -149,13 +148,12 @@ export function rallyTable(who,sound){
   const won=(a-b+3)%3===1,tie=a===b,final=wins.includes(2)
   mount(left?event.i:p.opponent)
   const rival=who(opponent)
-  const detail=tie?'Both chose '+signs[a]:signs[won?a:b]+' beats '+signs[won?b:a].toLowerCase()
-  const title=tie?'Tie · Throw again':final?(won?'You win the Rally':rival+' wins the Rally'):won?'Your point':rival+' scores'
+  const title=tie?'Draw!':final?(won?'You win the Rally':rival+' wins the Rally'):won?'Your point':rival+' scores'
   if(stepControls)for(const b of stepControls.querySelectorAll('button'))b.disabled=true
   choice=a
   faces([a,b],tie?-1:won?0:1)
   score(wins)
-  stage('result',title,detail)
+  stage('result',title)
   show(event.i)
   const fast=pace==='Fast',duration=fast?250:395
   const hold=(fast?790:1230)+(final?400:0)

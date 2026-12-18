@@ -62,19 +62,10 @@ const base=process.argv[2]||'http://127.0.0.1:4180/'
    until(q=>q.type==='guess')
    rev++
    await p.reload()
-   // Record each visible beat independently of how long a screen capture takes.
-   await p.evaluate(()=>{
-    window.reveals=[]
-    new MutationObserver(()=>{
-     const d=document.querySelector('.guessReveal')
-     if(!d||reveals.at(-1)?.index===d.dataset.index)return
-     reveals.push({index:d.dataset.index,title:d.querySelector('strong').textContent,
-      targets:d.querySelectorAll('.guessTarget').length,motion:d.getAnimations({subtree:true}).length})
-    }).observe(document.body,{childList:true,subtree:true})
-   })
    for(let k=0;k<5;k++){
-    await p.waitForSelector('#guessForm')
-    const n=g.g.hands[g.q.target].length+(k%2)
+    await p.waitForSelector('.auditProgress .now:nth-child('+(k+1)+')',{state:'attached'})
+    const target=g.q.target,actual=g.g.hands[target].length
+    const n=actual+(k%2)
     const num=p.locator('#guessForm input')
     await hit('[data-adjust="1"]')
     assert.equal(await num.inputValue(),'4')
@@ -83,26 +74,36 @@ const base=process.argv[2]||'http://127.0.0.1:4180/'
     await num.fill(String(n))
     assert.equal(await p.locator('.guessReveal').count(),0)
     await hit('#guessForm button[type=submit]')
-    await p.waitForFunction(k=>!!document.querySelector(k===4?'.guessReveal':'.auditProgress .now:nth-child('+(k+2)+')'),k)
-   }
-   if(touch){
-    for(let k=0;k<5;k++){
-     const button=p.locator('.guessReveal[data-index="'+k+'"] button')
-     if(k<2&&process.env.ARTIFACTS){await p.waitForTimeout(420);await shot('guess'+k)}
-     if(await button.count())await button.tap()
+    const dialog=p.locator('.guessReveal[open]')
+    await dialog.waitFor().catch(async error=>{
+     console.log({width,k,rev,phase:g.q?.type,errors},await p.locator('body').innerText().then(s=>s.slice(-420)))
+     await shot('failedGuess')
+     throw error
+    })
+    assert.equal(await dialog.locator('strong').innerText(),k%2?'Miss!':'Correct!')
+    assert.equal(await dialog.locator('.guessTarget b').innerText(),names[target]+'’s hand')
+    assert.deepEqual(await dialog.locator('.guessVs b').allTextContents(),[String(n),String(actual)])
+    assert.equal(g.g.log.filter(e=>e.audit).length,k+1)
+    if(width===320)assert.equal(await dialog.evaluate(el=>el.getAnimations({subtree:true}).length),0)
+    if(k<2&&process.env.ARTIFACTS){await p.waitForTimeout(420);await shot('guess'+k)}
+    if(touch)await dialog.locator('button').tap()
+    await dialog.waitFor({state:'detached'})
+    if(k%2===0){
+     assert.equal(g.q.type,'target')
+     assert.equal(g.q.j,target)
+     assert(g.q.options.every(o=>o.target===target))
+     const {slot}=g.q.options[0]
+     await p.waitForSelector('[data-phase="target"]')
+     if(!k){await p.waitForTimeout(480);await shot('investor-take')}
+     await hit('.rivals [data-pick="0"] button')
+     await hit('.commitMove')
+     await p.waitForFunction(()=>!document.querySelector('.commitMove'))
+     assert.equal(g.g.rows[target][slot],null)
     }
-   }
-   await p.waitForSelector('[data-phase="target"]',{timeout:11000})
-   const reports=await p.evaluate(()=>reveals)
-   assert.deepEqual(reports.map(r=>r.index),['0','1','2','3','4'])
-   for(const [k,r] of reports.entries()){
-    assert.equal(r.title,k%2?'Miss!':'Correct!')
-    assert.equal(r.targets,1)
-    if(width===320)assert.equal(r.motion,0)
    }
    assert.deepEqual(errors,[])
    await p.close()
-   console.log('PASS full team, drop, cancel, one-step guesses, 5 reveals',width)
+   console.log('PASS full team, drop, cancel, 5 immediate reveals and 3 interleaved steals',width)
   }
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

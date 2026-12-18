@@ -574,6 +574,7 @@ body header #tableSettings:has(#sound[aria-pressed=false]) #testSound{display:no
 
 .lastRally .rallyHeading{justify-content:center;text-align:center;padding:16px}
 .lastRally .duelSide b{display:flex;align-items:center;gap:5px}
+.lastRally .duelSide .playerIcon{color:var(--ui-ink);line-height:0}
 .lastRally .duelSide b svg{width:1.35em;height:1.35em}
 .lastRally .rallyThrows[hidden]{display:none}
 .lastRally .duelRow strong{color:var(--ui-accent)}

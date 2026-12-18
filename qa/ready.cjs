@@ -87,6 +87,8 @@ async function run(browser,players,width,height,first,reduce,tie=false){
   }
   if(tie){
    await page.waitForSelector('.lastRally')
+   assert.deepEqual(await page.locator('.lastRally .rallyThrows button').allTextContents(),['','',''])
+   await capture('last-rally')
    for(let i=0;i<25;i++){
     const target=page.locator('.lastRally button:enabled,.matchFinal').first()
     await target.waitFor()

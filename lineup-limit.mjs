@@ -1,5 +1,6 @@
 // Run both versions of each seeded deal using the actual engine and Balanced bots.
 import assert from 'node:assert/strict'
+import {collectGuesses} from './simulations/investor.mjs'
 import {bot,cards,create,play,score,unwrap} from './lineup.mjs?v=43'
 
 // Optional arguments are game count followed by player count.
@@ -70,7 +71,11 @@ function trial(limit){
   if(trimmed.size)stats.trimGames++
   stats.overSeats+=over.size
   stats.trimSeats+=trimmed.size
-  for(const {audit,eligible} of g.log)if(audit){
+  const collect=collectGuesses(players)
+  for(const event of g.log.slice().reverse()){
+   const audit=collect(event)
+   if(!audit)continue
+   const {eligible}=audit
    stats.audits++
    const correct=audit.guess.filter((n,j)=>n===audit.actual[j]).length
    assert(eligible>=0&&eligible<=correct)
