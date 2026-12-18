@@ -97,7 +97,7 @@ function markLanding(face,delay,fast){
  setTimeout(()=>edge.remove(),delay+(fast?310:520))
 }
 
-function landCards(veil,destinations,starts,speed,slot){
+function landCards(veil,destinations,starts,speed,slot,fromRival=false){
  const cards=[...veil.querySelectorAll('.focusCards .zoom')]
  const faces=landingFaces(destinations,cards.length)
  const brief=document.querySelector('.targetBrief img')
@@ -108,7 +108,7 @@ function landCards(veil,destinations,starts,speed,slot){
  const rects=faces.map(face=>endpoint(face,slot))
  const cross=rects[0]?.left>rects[1]?.left
  const transfer=veil.classList.contains('relocate')
- const duration=(transfer?390:cards.length>1?350:280)*speed
+ const duration=(fromRival?460:transfer?390:cards.length>1?350:280)*speed
  const easing=transfer?'cubic-bezier(.32,.08,.35,1)':'cubic-bezier(.38,0,.22,1)'
  veil.style.setProperty('--depart',105*speed+'ms')
  veil.classList.add('landing')
@@ -124,7 +124,19 @@ function landCards(veil,destinations,starts,speed,slot){
    const end=fit(from,to)
    // Keep the faces apart. When swapping sides, separate them vertically
    // before crossing, then align with the destination columns before landing.
-   if(cards.length===1){
+   if(fromRival){
+    // Lift a generic card back from the fan. Even on a six-seat phone
+    // board, give the announced face a moment of scale before it settles.
+    const a=starts[i],dx=to.left+to.width/2-a.left-a.width/2
+    const w=Math.min(Math.max(to.width*1.25,72),innerWidth*.26,innerHeight*.22)
+    const h=w*1.4
+    const left=Math.max(6,Math.min(innerWidth-w-6,a.left+(a.width-w)/2+dx*.62))
+    const top=Math.max(8,(a.top+to.top)/2+(a.height+to.height)/4-h/2-9)
+    const edge={left:(a.left+left)/2,top:(a.top+top)/2,width:(a.width+w)/2,height:(a.height+h)/2}
+    flip(card,true,{duration,easing})
+    frames.push({transform:fit(from,edge)+' scaleX(.035)',offset:.3},
+     {transform:fit(from,{left,top,width:w,height:h})+' rotate('+Math.sign(dx)*4+'deg)',offset:.55})
+   }else if(cards.length===1){
     const a=starts[i],dx=to.left+to.width/2-a.left-a.width/2
     const arc=Math.min(20,Math.abs(dx)*.09)
     const half={left:(a.left+to.left)/2,top:(a.top+to.top)/2-arc,
@@ -171,9 +183,8 @@ function landCards(veil,destinations,starts,speed,slot){
  })
 }
 
-// Reveal a public play over the old table. Move it into the updated table
-// before allowing another choice. Bot plays always run their full hold;
-// only the QA Step pace pauses for Continue.
+// Direct plays travel on the board. Narrated reveals pause for Continue
+// only at the QA Step pace.
 export function reveal({event,content,title,result,source,departure,land,direct=false,kind='',pause=false,fast=false,finish}){
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
  const lineup=!!document.querySelector('#board.lineup')
@@ -182,23 +193,25 @@ export function reveal({event,content,title,result,source,departure,land,direct=
  // may already be on target, in which case only the landing edge is needed.
  if(direct){
   let cancelled=false,flights=[],overlay
-  const start=cardBounds(source),slot=oldSlot(event)
+  const fromRival=!event.trade&&source?.matches?.('.profile,.hiddenCards')
+  const starts=event.trade?[cardBounds(departure),cardBounds(source)]:[cardBounds(source)]
+  const slot=oldSlot(event)
   queueMicrotask(()=>{
    if(cancelled)return
    const dest=land()
-   const face=landingFaces(dest,1)[0],end=face?.getBoundingClientRect()
-   if(reduce||!start?.width||!end?.width||
-      (Math.hypot(start.left-end.left,start.top-end.top)<10&&Math.abs(start.width-end.width)<8)){
-    markLanding(face,0,fast)
+   const faces=landingFaces(dest,starts.length),start=starts[0],end=faces[0]?.getBoundingClientRect()
+   if(reduce||starts.some(a=>!a?.width)||!end?.width||
+      (!event.trade&&Math.hypot(start.left-end.left,start.top-end.top)<10&&Math.abs(start.width-end.width)<8)){
+    faces.forEach(face=>markLanding(face,0,fast))
     finish()
     return
    }
    overlay=document.createElement('div')
-   overlay.className='directPlay'
+   overlay.className=fromRival?'directPlay teamReveal':'directPlay'
    overlay.setAttribute('aria-hidden','true')
    overlay.innerHTML='<div class="focusCards">'+content+'</div>'
    document.body.append(overlay)
-   flights=landCards(overlay,dest,[start],fast?.65:1.18,slot)
+   flights=landCards(overlay,dest,starts,fast?.65:1.18,slot,fromRival)
    Promise.allSettled(flights.map(a=>a.finished)).then(()=>{
     overlay.remove()
     if(!cancelled)finish()

@@ -244,3 +244,12 @@ button.countLink{box-shadow:0 0 0 3px var(--blue),0 0 17px #aee1ff65}
  #modal[data-kind=replay]{padding:14px 20px}
  .replayTile{aspect-ratio:1/1.08}
 }
+
+/* Hover the proposed replacement over its destination until confirmed. */
+#board.lineup.finalSwap .position:has(.finalPreview){z-index:8;overflow:visible}
+#board.lineup.finalSwap .position .finalPreview{
+ position:absolute;inset:19% 4% auto auto;width:76%;height:76%;object-fit:cover;
+ border:2px solid #ffbe85;box-shadow:0 5px 12px #07162caa;border-radius:8%;
+ pointer-events:none;z-index:6
+}
+#board.lineup.finalSwap .position:has(.finalPreview) .poseTag{display:none}

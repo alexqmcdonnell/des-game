@@ -1,33 +1,33 @@
 import {showHistory} from './logbook.mjs?v=43'
-import {tableMenu} from './table-menu.mjs?v=54'
-import {prompt as actionPrompt,showPrompt} from './prompts.mjs?v=49'
-import {teach} from './teach.mjs?v=54'
-import {warmCards,warmDetail} from './warm.mjs?v=49'
+import {tableMenu} from './table-menu.mjs?v=55'
+import {prompt as actionPrompt,showPrompt} from './prompts.mjs?v=55'
+import {teach} from './teach.mjs?v=55'
+import {warmCards,warmDetail} from './warm.mjs?v=55'
 import {takeout,guardPulse} from './impact.mjs?v=43'
-import {rallyTable} from './rally.mjs?v=43'
-import {showReplay} from './match-replay.mjs?v=43'
+import {rallyTable} from './rally.mjs?v=55'
+import {showReplay} from './match-replay.mjs?v=55'
 import {spectator} from './spectator.mjs?v=43'
 import {recap} from './recap.mjs?v=43'
-import {openRival} from './rival.mjs?v=43'
+import {openRival} from './rival.mjs?v=55'
 import {setupNavigation} from './navigation.mjs?v=49'
-import {newGame,resumeGame,clearGame} from './checkpoint.mjs?v=52'
+import {newGame,resumeGame,clearGame} from './checkpoint.mjs?v=55'
 import {icon} from './icons.mjs?v=43'
-import {browseCards} from './fan.mjs?v=43'
-import {showCount} from './count-show.mjs?v=43'
+import {browseCards} from './fan.mjs?v=55'
+import {showCount} from './count-show.mjs?v=55'
 import {scoringExample} from './learn.mjs?v=43'
-import {specialDecision} from './decisions.mjs?v=43'
+import {specialDecision} from './decisions.mjs?v=55'
 import {feedLine} from './feed.mjs?v=43'
 import {installReading,readCard} from './longpress.mjs?v=54'
-import {selectFinalTeam,finalTable,teamOrigins,slideTeam,teamSources} from './final.mjs?v=54'
-import {focusTransition,drawGroups,renderFans,animateTable,dealOpening,fanHand,handPositions} from './table-motion.mjs?v=50'
+import {previewFinalPlay,selectFinalTeam,finalTable,teamOrigins,slideTeam,teamSources} from './final.mjs?v=55'
+import {tuckFlight,focusTransition,drawGroups,renderFans,animateTable,dealOpening,fanHand,handPositions} from './table-motion.mjs?v=55'
 import {installDrag} from './drag.mjs?v=54'
-import {dreamFace,dreamArt,ruleHTML,sword} from './dream-face.mjs?v=54'
-import {audioControls} from './sound.mjs?v=54'
+import {dreamFace,dreamArt,ruleHTML,sword} from './dream-face.mjs?v=55'
+import {audioControls} from './sound.mjs?v=55'
 import {updateTurn} from './turn.mjs?v=43'
-import {guide} from './guide.mjs?v=43'
-import {intro} from './intro.mjs?v=54'
-import {reveal} from './reveal.mjs?v=54'
-import * as game from './lineup.mjs?v=54'
+import {guide} from './guide.mjs?v=55'
+import {intro} from './intro.mjs?v=55'
+import {reveal} from './reveal.mjs?v=55'
+import * as game from './lineup.mjs?v=55'
 const $=s=>document.querySelector(s),root=$('#board'),modal=$('#modal')
 const key='lineup'
 // Keep seat keys on one origin even if the invite starts on GitHub Pages.
@@ -324,7 +324,10 @@ function launch(M){
     const row=i===me?v.players[i].slots:old.players[i].slots
     teams.set(i,{start:teamOrigins(root,i,row),pair:i===me?null:e.swap})
    }
+   const tucked=motion&&events.find(e=>e.mowed!=null&&e.i===me)
+   const tuck=tucked&&tuckFlight(root,tucked)
    state=v;sent=false;render(old,events)
+   if(tuck)tuck()
    if(v.peaceful&&old?.round<=M.PEACE_ROUNDS&&v.round===M.PEACE_ROUNDS+1&&!v.closing)announceAttacks()
    if(origins)fanHand(root,v,origins,events)
    if(!showingIntro)animateTable(root,old,v,events,sound,live,who)
@@ -463,9 +466,11 @@ function launch(M){
    }
   }
   // Routine plays go straight from the player's hand to the table.
-  // Keep the narrated reveal for teaching, observers and multi-card moves.
-  const direct=i===me&&msg.startsWith('played ')&&event.slot!=null&&event.old==null&&
+  // A rival's public play starts at the visible backs or their seat.
+  // Keep the narrated reveal for teaching and complex moves.
+  const direct=(i===me&&event.trade||msg.startsWith('played ')&&event.slot!=null&&event.old==null&&(i===me||!event.final))&&
    plays.length===1&&!['Learn','Step'].includes(v.pace)
+  if(direct&&event.trade)content=[event.removed,event.gift].map(id=>'<div class="zoom">'+cardHTML(M.getCard(id))+'</div>').join('')
   cancelReveal=reveal({event,content,title,result,source,departure,direct,kind:danger?'danger':'',fast:v.pace==='Fast',pause:v.pace==='Step',
    land(){
     if(ticket!==epoch)return
@@ -511,22 +516,12 @@ function launch(M){
   // A final replacement always goes through the chosen spot and confirmation.
   const finale=state.question?.type==='finalSwap'
   const actions=finale?'':state.question?.options.map((o,i)=>o.hand===k&&k>=0?button({...o,desc:null},i):'').join('')
-  if(six&&state.question?.type==='trim'&&actions){
-   open('Discard '+c.name+'?', '<div class="transferCards">'+transfer(c,'Discard pile','discard')+'</div><p>This leaves your hand without using its power.</p>'+actions,'act')
-   return
-  }
-  if(state.question?.type==='offer'&&actions){
-   const dest=whose(state.question.j)+' hand'
-   open('Give '+c.name+'?', '<div class="transferCards">'+transfer(c,dest,'take')+'</div>'+actions,'act')
-   return
-  }
-  if(state.question?.type==='gift'&&actions){
-   const {j,slot}=state.question,team=state.players[j].slots
-   const outgoing=team[slot]
-   const target=outgoing.height>1?'stack of '+outgoing.height+' Chefs':outgoing.name
-   const cards=transfer(outgoing,'Discard pile','discard')+transfer(c,whose(j)+' team','team')
-   const hint=M.blockSpots(ids(team),slot).length?' '+who(j)+' could block both moves with a Defender from hand.':''
-   open('Replace '+whose(j)+' '+target+'?', '<div class="transferCards">'+cards+'</div><p class="transferHint">'+giftText(c)+hint+'</p>'+actions,'act')
+  const p=state.question
+  if(actions&&['trim','offer','gift'].includes(p.type)){
+   const idx=p.options.findIndex(o=>o.hand===k)
+   const title=p.type==='trim'?'Discard '+c.name+'?':p.type==='offer'?
+    'Give '+c.name+' to '+who(p.j)+'?':'Replace '+state.players[p.j].slots[p.slot].name+' with '+c.name+'?'
+   stageChoice(el,idx,title,{trim:'Discard',offer:'Give',gift:'Replace'}[p.type])
    return
   }
   if(actions){
@@ -570,7 +565,7 @@ function launch(M){
   const echo=M.echoes(r,s)
   const math=boosts.length||echo?(added?'('+subtotal+')':subtotal)+' × 2':subtotal
   return {n:M.localScore(r,s),math,addedBy:added?'+'+added+' from '+(row[s].height>1?'extra Chefs':row[s].growth?'mowing':row[s].still?'holding the pose':names(supporters)):'',
-   source:echo?'×2 from another Livie':boosts.length?'×2 from '+names(boosts)+(boosts.length>1?' · one double':''):''}
+   source:echo?'×2 from another Concert':boosts.length?'×2 from '+names(boosts)+(boosts.length>1?' · one double':''):''}
  }
  function breakdown(row){
   const r=ids(row)
@@ -592,18 +587,27 @@ function launch(M){
  }
  function chooseMow(slot){
   if(sent||showingIntro||cancelReveal)return
-  const options=state.question.options
-  const group=(title,team)=>{
-   const actions=options.map((o,k)=>{
-    if(o.mow!==slot||(o.from!=null)!==team)return ''
-    const desc=team&&state.players[0].slots[o.from].growth?'Discard the cards underneath.':
-     !team&&state.hand.length===1&&state.question.type==='play'?'Last hand card. No card left to play.':''
-    return button({label:o.label,desc},k)
-   }).join('')
-   return actions?'<h3>'+title+'</h3>'+actions:''
-  }
-  open('Mow the Lawn for +1★?', '<p>Tuck one card face down under Lawn Care. <strong>Each card adds exactly 1★ at final scoring.</strong> Ignore its printed stars and power.</p>'+
-   group('From your hand',false)+group('From your team',true)+'<button class="closeMow" id="skipBack">Cancel</button>','act')
+  clearPeek()
+  root.classList.add('mowing')
+  const lawn=root.querySelector('.yours [data-mow="'+slot+'"]')
+  lawn.classList.add('mowDestination')
+  lawn.querySelector('.mowTag').hidden=true
+  const cue=root.querySelector('.personal .cue')
+  cue.innerHTML='<h2 role="status">Pick a card to tuck for +1★</h2><button id="cancelMow">Cancel</button>'
+  state.question.options.forEach((o,k)=>{
+   if(o.mow!==slot)return
+   const card=root.querySelector(o.from!=null?'.yours [data-slot="'+o.from+'"] .playing':'.hand [data-hand="'+o.reserve+'"]')
+   card.dataset.tuck=k
+   card.classList.remove('dim')
+   card.setAttribute('aria-label','Tuck '+o.label+' face down for 1 star')
+  })
+  lawn.querySelector('button').setAttribute('aria-label','Cancel mowing')
+  sound?.play('pickup')
+ }
+ function cancelMow(){
+  const slot=root.querySelector('.mowDestination')?.dataset.slot
+  render()
+  root.querySelector('[data-mow="'+slot+'"] button')?.focus({preventScroll:true})
  }
  function team(i){
   const row=!i&&mix?mix:state.players[i].slots,p=state.question,r=ids(row),extra=M.bonuses(r)
@@ -626,7 +630,7 @@ function launch(M){
    const location='grid-column:'+(s%3+1)+';grid-row:'+(Math.floor(s/3)+1)
    const label=(blocking&&pick>=0?'Block here':p?.type==='recoverTo'&&pick>=0?'Recover here':placing&&pick>=0?'Play here':remix?'Swap here':'Empty spot')+' · '+(s<3?'top ':'bottom ')+['left','center','right'][s%3]
    return '<div '+(ready?'data-mow="'+s+'" ':'')+'data-slot="'+s+'" data-point="'+point+'" style="'+location+'" class="position'+(action?' available':'')+(remix&&(swapFrom===s||finalPair?.includes(s))?' selected':'')+(swapFrom===s&&remix&&c?' lifted':'')+(threat?' underAttack':'')+'" '+action+'>'+
-    (c?card(c,showScores()&&!remix&&extra[s]?'boosted':'',-1,c.stars+(remix||!showScores()?0:extra[s])):'<button class="vacant" '+(action?'':'tabindex="-1"')+' aria-label="'+label+'">'+(action?'+':'')+'</button>')+lock+(pose?'<span class="poseTag">Keep team<br>+'+M.STILL+'★</span>':'')+(ready?'<span class="mowTag" aria-hidden="true">Mow</span>':'')+'</div>'
+    (c?card(c,showScores()&&!remix&&extra[s]?'boosted':'',-1,c.stars+(remix||!showScores()?0:extra[s])):'<button class="vacant" '+(action?'':'tabindex="-1"')+' aria-label="'+label+'">'+(action?'+':'')+'</button>')+lock+(pose?'<span class="poseTag">Keep team<br>+'+M.STILL+'★</span>':'')+(ready?'<span class="mowTag" aria-hidden="true">Mow?</span>':'')+'</div>'
   }).join('')+'</div>'
  }
  let dropOrigin=null
@@ -634,30 +638,31 @@ function launch(M){
   const p=state.question
   if(p?.type==='recoverTo'){submit(k);return}
   if(p?.trade&&p.type==='target'){
-   const {target,id}=p.options[k],offer=M.getCard(p.gift),take=M.getCard(id)
-   const cards=transfer(offer,'Give to '+who(target),'team')+transfer(take,take.height>1?'Take all '+take.height+' Chefs':'Take into hand','take')
-   open('Swap cards?', '<div class="transferCards">'+cards+'</div>'+button({label:'Attack'},k),'act')
+   if(modal.open)modal.close()
+   const take=M.getCard(p.options[k].id)
+   for(const cell of root.querySelectorAll('.seat [data-pick]')){
+    const chosen=Number(cell.dataset.pick)===k
+    cell.classList.toggle('lifted',chosen)
+    cell.querySelector('button').setAttribute('aria-pressed',String(chosen))
+   }
+   const brief=root.querySelector('.targetBrief')
+   brief.querySelector('b').textContent='Take '+(take.height>1?take.height+' Chefs':take.name)
+   if(!brief.querySelector('.swapAttack')){
+    brief.classList.add('swapReady')
+    brief.insertAdjacentHTML('beforeend','<button class="swapAttack">Attack</button>')
+   }
+   brief.querySelector('.swapAttack').dataset.action=k
+   sound?.play('pickup')
    return
   }
   if(p?.type==='finalSwap'){
    if(!Number.isInteger(p.options[k]?.hand))return
-   if(p.options[k].stack){
-    const size=M.stackSize(p.options[k].row[p.options[k].slot])
-    open('Add Chef to your stack?', '<div class="transferCards">'+transfer(M.cards[13],'Your stack','team')+'</div><p class="transferHint">This is your final play. The stack becomes '+size+' Chefs. Scoring only.</p>'+button({label:'Add to stack'},k),'act')
-    return
-   }
-   const {id,old}=p.options[k],out=M.getCard(old)
-   const cards=transfer(out,'Discard pile','discard')+transfer(M.cards[id],'Your team','team')
-   const detail=out.height>1?'Discard all '+out.height+' Chefs. ':''
-   open('Final replacement?', '<div class="transferCards">'+cards+'</div><p class="transferHint">'+detail+'Scoring only. No play power or further swap.</p>'+button({label:'Confirm replacement'},k),'act')
+   previewFinalPlay(root,p.options[k],k,origin)
+   sound?.play('pickup')
    return
   }
   if(p?.type==='block'){
-   const before=state.players[0].slots
-   const protectedName=before[p.slot]?.name??(p.c===8?'your team':'your hand')
-   const show=transfer(M.cards[5],'Your team','team')
-   open('Save '+protectedName+'?', '<div class="transferCards">'+show+'</div><p class="transferHint">Block now. Defender stays here and protects adjacent teammates, except other Defenders.</p>'+
-    button({label:'Play Defender and block'},k),'act')
+   stageChoice(root.querySelector('.yours [data-pick="'+k+'"] button'),k,'Play Defender here?','Block')
    return
   }
   if(p?.type==='place'&&!state.players[0].slots[p.options[k].slot]){
@@ -747,8 +752,8 @@ function launch(M){
   if(p?.type==='trim')return 'Keep six. Discards go face up and use no power.'
   if(p?.type==='finalSwap'){
    if(finalHand!=null)return state.question.options.some(o=>o.stack&&o.hand===finalHand)?'Tap a Chef stack to add to it, or a teammate to replace. Scoring only.':'Choose a teammate to discard for '+state.hand[finalHand].name+'. Scoring only.'
-   if(finalPair)return mix[finalPair[1]].name+' and '+mix[finalPair[0]].name+' will switch places.'
-   if(swapFrom!=null)return 'Choose a teammate to switch places with '+mix[swapFrom].name+'.'
+   if(finalPair)return (mix[finalPair[1]]?.name??'Empty spot')+' and '+(mix[finalPair[0]]?.name??'empty spot')+' will switch places.'
+   if(swapFrom!=null)return 'Choose a teammate to switch places with '+(mix[swapFrom]?.name??'the empty spot')+'.'
    return p.options.some(o=>Number.isInteger(o.hand))?(p.options.some(o=>o.stack)?'Swap two teammates, replace one from hand or stack a Chef. Scoring only.':'Swap two teammates or replace one from hand. Scoring only.'):'Swap two teammates or keep your team.'
   }
   if(state.closing)return 'Deck empty. Fill a spot. Only scoring powers apply.'
@@ -790,28 +795,32 @@ function launch(M){
  function transfer(c,destination,kind){
   return '<div class="transferCard '+kind+'"><div class="zoom">'+cardHTML(c)+'</div><b>→ '+esc(destination)+'</b></div>'
  }
+ // Keep the chosen card in its slot. Re-selecting another card changes
+ // the preview only. A single explicit confirmation commits the move.
+ function stageChoice(el,k,title,label,hint=''){
+  if(!el||sent||cancelReveal)return
+  if(modal.open)modal.close()
+  clearPeek()
+  const strip=root.querySelector('.targetBrief')||root.querySelector('.personal .cue')
+  root.querySelectorAll('.stagedCard').forEach(c=>{c.classList.remove('stagedCard');c.removeAttribute('aria-pressed')})
+  el.classList.add('stagedCard')
+  el.setAttribute('aria-pressed','true')
+  strip.classList.add('moveChoice')
+  strip.innerHTML='<div role="status"><b>'+esc(title)+'</b>'+(hint?'<small>'+esc(hint)+'</small>':'')+'</div>'+
+   '<button class="cancelMove">Cancel</button><button class="commitMove" data-action="'+k+'">'+esc(label)+'</button>'
+  strip.querySelector('.cancelMove').onclick=()=>{if(!sent)render()}
+  sound?.play('pickup')
+ }
  function reviewPick(k){
   const p=state.question,o=p.options[k],placing=p.type==='place',j=o.target??0
-  const before=state.players[j].slots,outgoing=before[o.slot]
+  const outgoing=state.players[j].slots[o.slot]
   const incoming=placing?state.played:null,steal=(p.c===8||p.c===12)&&!placing
-  if(!placing&&p.c===11){
-   const subject=outgoing.height>1?'stack of '+outgoing.height+' Chefs':outgoing.name
-   open('Target '+whose(j)+' '+subject+'?', '<div class="transferCards">'+transfer(outgoing,'Discard pile','discard')+'</div><p>Next, choose a replacement from your hand.</p>'+button({label:'Choose replacement'},k),'act')
-   return
-  }
-  if(placing&&incoming.id===13&&outgoing.height){
-   open('Add a Chef?', '<div class="transferCards">'+transfer(incoming,'Your stack','team')+'</div><p>This uses your play. The '+(outgoing.height+1)+' Chefs stay in one spot and move together.</p>'+button({label:'Add to stack'},k),'act')
-   return
-  }
-  const title=(incoming?'Replace ':steal?'Steal ':'Discard ')+(j?whose(j)+' ':'')+outgoing.name+'?'
-  const show=transfer(outgoing,steal?'Your hand':'Discard pile',steal?'take':'discard')+
-   (incoming?transfer(incoming,whose(j)+' team','team'):'')
-  const hint=outgoing.height>1?'All '+outgoing.height+' Chefs go to '+(steal?'your hand.':'the discard pile.'):(placing?openingHint(incoming,state)||effectText(incoming,j,p.extra):steal?'Use its power when you play it.':'The spot stays empty.')
-  const room=!placing&&M.blockSpots(ids(before),o.slot).length
-  const confirm=placing?'Play '+incoming.name:steal?'Take into hand':'Send to discard'
-  open(title,'<div class="transferCards">'+show+'</div>'+(hint?'<p class="transferHint">'+esc(hint)+'</p>':'')+
-    (placing||p.c===8?'':p.c===12?'<p>Audit bypasses Defender, even on protected teammates.</p>':room?'<p>A Defender from hand could block here.</p>':'<p>No room for Defender. This attack can’t be blocked.</p>')+button({label:confirm},k),'act')
-  modal.classList.toggle('danger',!incoming&&!steal)
+  const target=root.querySelector('[data-pick="'+k+'"] button')
+  const subject=outgoing.height>1?outgoing.height+' Chefs':outgoing.name
+  if(!placing&&p.c===11)return stageChoice(target,k,'Replace '+subject+'?','Next','Choose a card from your hand.')
+  if(placing&&incoming.id===13&&outgoing.height)return stageChoice(target,k,'Stack '+(outgoing.height+1)+' Chefs?','Stack')
+  if(placing)return stageChoice(target,k,'Replace '+subject+' with '+incoming.name+'?','Play',openingHint(incoming,state))
+  stageChoice(target,k,(steal?'Take ':'Discard ')+subject+'?',steal?'Take':'Discard',steal?'Into your hand.':'')
  }
  const fanIndex=new WeakMap()
  function showFan(p){
@@ -842,7 +851,7 @@ function launch(M){
    if(p.type==='block'){
     if(p.c===1){
      const take=M.getCard(p.gift),give=state.players[0].slots[p.slot]
-     return '<div class="giftNote"><img src="'+dreamArt(take.id)+'" alt=""><span>'+esc(take.name)+' joins your team. '+(give.height>1?'All '+give.height+' Chefs go':esc(give.name)+' goes')+' to '+whose(p.attacker)+' hand.</span></div>'+button({label:'Allow trade'},opts.findIndex(o=>o.block==='pass'))
+     return '<div class="giftNote"><img src="'+dreamArt(take.id)+'" alt=""><span>'+esc(take.name)+' joins your team. '+(give.height>1?'All '+give.height+' Chefs go':esc(give.name)+' goes')+' to '+whose(p.attacker)+' hand.</span></div>'+button({label:'Allow swap'},opts.findIndex(o=>o.block==='pass'))
     }
     const incoming=M.cards[p.gift]
     const detail=incoming?'<div class="giftNote"><img src="'+dreamArt(p.gift)+'" alt=""><span><b>Allow the gift</b> · '+incoming.name+' joins your team.<br>'+giftText(incoming)+'</span></div>':''
@@ -902,6 +911,7 @@ function launch(M){
  function render(previous=state,events=[]){
   // The controls rerender between a hand tap and a placement. Keep the
   // same group of cards in reach when the hand is wider than the table.
+  root.classList.remove('mowing')
   duel.clearSteps()
   const focusId=document.activeElement.id
   const oldHand=$('.personal .hand')
@@ -1003,11 +1013,9 @@ function launch(M){
    if(inspecting){
     const seat=root.querySelector('.seat.p'+p.j)
     seat.classList.add('inspected')
-    const publicTeam=document.createElement('div')
-    publicTeam.hidden=true
-    publicTeam.append(...seat.childNodes)
-    seat.append(publicTeam)
-    seat.insertAdjacentHTML('beforeend','<div class="inspectHand">'+p.options.map(({card:c},k)=>'<div data-inspect="'+k+'">'+card(c)+'</div>').join('')+'</div><button class="takeInspected" disabled>Choose a card</button>')
+    const rivals=seat.parentElement
+    for(const other of rivals.querySelectorAll('.seat'))other.inert=true
+    rivals.insertAdjacentHTML('beforeend','<div class="inspectSpread"><div class="inspectHand">'+p.options.map(({card:c},k)=>'<div data-inspect="'+k+'">'+card(c)+'</div>').join('')+'</div><button class="takeInspected" disabled>Choose a card</button></div>')
    }else renderFans(root,v,previous,events,who)
    const strip=$('.personal .hand')
    strip.dataset.order=v.hand.map(c=>c.id).join(',')
@@ -1078,7 +1086,9 @@ function launch(M){
    updateTurn(state)
    showPrompt(root,action)
    duel.sync(q,v,!online&&speed==='Step'?root.querySelector('.botMoves'):null)
-   finishFocus()
+   // Measure both landing spots before animating the surrounding seats.
+   if(events.some(e=>e.trade))queueMicrotask(finishFocus)
+   else finishFocus()
    focusChoice(v,focusId)
    if(v.rules<2&&(p?.type==='finalSwap'||(!v.closing&&['play','place'].includes(p?.type)))){
     root.querySelectorAll('.hand .playing').forEach((el,k)=>{
@@ -1106,6 +1116,11 @@ function launch(M){
  }
  document.addEventListener('click',e=>{
   const b=e.target.closest('button')
+  if(root.classList.contains('mowing')&&root.contains(e.target)){
+   if(b?.dataset.tuck!=null)submit(+b.dataset.tuck)
+   else if(!sent&&(b?.id==='cancelMow'||b?.closest('.mowDestination')))cancelMow()
+   return
+  }
   const grid=e.target.closest('.canChoose')
   if(grid&&!b?.hasAttribute('data-points')&&state?.question?.type==='rival'){
    if(!cancelReveal&&!sent&&!showingIntro)submit(+grid.querySelector('[data-choose-rival]').dataset.chooseRival)
@@ -1159,12 +1174,11 @@ function launch(M){
   if(+b.dataset.hand>=0&&['play','place','finalSwap'].includes(state.question?.type)){
    if(!canSelectHand(+b.dataset.hand)){inspect(refs[b.dataset.ref],+b.dataset.hand,b);return}
    const k=+b.dataset.hand
-   if(e.detail===0){selectDes(k);return}
+   if(e.detail===0||state.question.type==='finalSwap'){selectDes(k);return}
    if(cancelReveal||sent||showingIntro||modal.open)return
    clearPeek()
    const c=state.hand[k],request=state.question
-   const options=request.type==='finalSwap'?request.options.filter(o=>o.hand===k):
-    M.placePrompt(ids(state.players[0].slots),c.id,state.closing,request.extra,k).options
+   const options=M.placePrompt(ids(state.players[0].slots),c.id,state.closing,request.extra,k).options
    readCard(modal,b,c.name,cardHTML(c),{
     slots:swapFrom==null?options.map(o=>o.slot):[],
     play:(slot,rect)=>{
@@ -1172,8 +1186,8 @@ function launch(M){
      selectDes(k)
      if(slot==null)return
      const p=state.question
-     if(!['place','finalSwap'].includes(p?.type))return
-     const pick=p.options.findIndex(o=>o.slot===slot&&(p.type==='place'||o.hand===k))
+     if(p?.type!=='place')return
+     const pick=p.options.findIndex(o=>o.slot===slot)
      if(pick>=0)placement(pick,rect?{getBoundingClientRect:()=>rect,matches:()=>false}:null)
     },
     drag:(event,rect)=>request===state.question&&isDragging.fromFocus(event,b,rect)
@@ -1246,7 +1260,7 @@ function launch(M){
  }
  const isDragging=installDrag(root,{
   getState:()=>state,canSelectHand,selectDes,placement,swap:swapSpot,clearPeek,
-  busy:()=>!!(showingIntro||cancelReveal||modal.open||sent)
+  busy:()=>!!(root.classList.contains("mowing")||showingIntro||cancelReveal||modal.open||sent)
  })
  installReading(root,el=>cardHTML(refs[el.dataset.ref]),()=>!!(showingIntro||cancelReveal||modal.open||sent))
  function clearPeek(){
@@ -1300,7 +1314,9 @@ function launch(M){
    if(e.key==='ArrowRight'&&!e.defaultPrevented&&!e.target.closest('.hand [data-hand],[data-slot]')&&!state.question&&speed==='Step')botStep()
   }
   if(e.key==='Escape'&&!modal.open&&!showingIntro&&!cancelReveal&&!isDragging()){
-   if(state.question?.type==='place'||state.question?.type==='target'&&state.question.trade)advance(-1)
+   if(root.querySelector('.cancelMove'))root.querySelector('.cancelMove').click()
+   else if(root.classList.contains('mowing'))cancelMow()
+   else if(state.question?.type==='place'||state.question?.type==='target'&&state.question.trade)advance(-1)
    else if(finalPair||finalHand!=null||mix&&swapFrom!=null)$('#undoMix')?.click()
   }
  })

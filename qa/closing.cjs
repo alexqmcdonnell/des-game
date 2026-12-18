@@ -118,21 +118,23 @@ async function test(browser,seed,device){
    await hit('#lockMix')
   }else{
    if(seed===116){
-    // A Chef replacing a Chef in the finale never stacks.
+    // A Chef replacing a Chef in the legacy finale never stacks.
     await hit(card(13))
-    await hit('dialog[open][data-kind=read] [data-play-card]')
     await hit(slot(3))
-    assert.equal(await p.locator('#modal .art13').count(),2)
+    assert.equal(await p.locator('.yours [data-slot="3"] .finalPreview').count(),1)
    }else{
     await hit(slot(0))
     await hit(card(6))
-    await hit('dialog[open][data-kind=read] [data-play-card]')
-    await close()
+    assert.equal(await p.locator('.yours [data-slot="0"] .finalPreview').count(),1)
+    await hit(slot(1))
+    assert.equal(await p.locator('.yours [data-slot="1"] .finalPreview').count(),1)
     await hit('#undoMix')
+    assert.equal(await p.locator('.finalPreview').count(),0)
     await drag(6,true)
    }
-   assert.equal(await first('#modal[open] h2').innerText(),'Final replacement?')
-   await hit('#modal[open] [data-action]')
+   assert.equal(await p.locator('dialog[open]').count(),0)
+   assert.equal(await first('#lockMix').innerText(),'Replace')
+   await hit('#lockMix')
   }
   await p.waitForFunction(()=>document.querySelector('#board').dataset.phase!=='finalSwap'||document.querySelector('.spotlight'))
   if(await p.locator('.spotlight').count())await hit('.spotlight button')

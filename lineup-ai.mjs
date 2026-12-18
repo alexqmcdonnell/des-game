@@ -1,5 +1,5 @@
 // Evaluate the fixed 3×2 team layout using the same geometry as the rules.
-import {cards,score,localScore,bonuses,blockSpots,isProtected,around,vertical,doubles,builds,names,places,put,pile,stackSize,getCard,pancakeId,unwrap,growth,lawnId,PEACE_ROUNDS} from './lineup-cards.mjs?v=54'
+import {cards,score,localScore,bonuses,blockSpots,isProtected,around,vertical,doubles,builds,names,places,put,pile,stackSize,getCard,pancakeId,unwrap,growth,lawnId,PEACE_ROUNDS} from './lineup-cards.mjs?v=55'
 const slots=[0,1,2,3,4,5]
 // Duel Rally preferences, measured in bot rating points only (RALLY.md).
 // A stronger tactical play can still win, and printed scores never change.
@@ -35,15 +35,18 @@ function maxIndex(options,rate,rand){
 // DJ rearranges all six positions, including empty ones. Every placement
 // with the same cards can achieve the same best score on the fixed grid.
 const remixes=new Map()
-function remixScore(row){
- const empty=pancakeId(cards[13].count)+1,sorted=row.map(id=>id??empty).sort((a,b)=>a-b)
- const key=sorted.reduce((n,id)=>n*(empty+1)+id,0)
+function remixScore(row,rules){
+ // Saved bot turns depend on the old fixed-width key. New games must
+ // distinguish every stack from empty spaces, even above 31.
+ const empty=rules>=5?-1:pancakeId(cards[13].count)+1
+ const sorted=row.map(id=>id??empty).sort((a,b)=>a-b)
+ const key=rules>=5?sorted.join(','):sorted.reduce((n,id)=>n*(empty+1)+id,0)
  if(remixes.has(key))return remixes.get(key)
  const order=Array(6)
  let best=0
  function search(s,used){
   if(s===6){best=Math.max(best,score(order));return}
-  let last=-1
+  let last
   for(let k=0;k<6;k++){
    if((used&(1<<k))||sorted[k]===last)continue
    last=sorted[k];order[s]=last===empty?null:last
@@ -305,7 +308,7 @@ export function bot(g,q,style='balanced',policy=2){
   const rest=hand.slice()
   rest.splice(rest.indexOf(id),1)
   if(g.closing)return score(row)+(row.includes(null)?nextGain(row,rest,true):0)
-  let val=id===1?remixScore(row):score(row)
+  let val=id===1?remixScore(row,g.rules):score(row)
   // Keep an attacker for round two when another opening scores similarly.
   if(g.peaceful&&g.round<=PEACE_ROUNDS&&(cards[id].attack||id===12))
    return val+ahead*nextGain(row,rest)-.85
@@ -398,7 +401,7 @@ export function bot(g,q,style='balanced',policy=2){
  }
  return 0
 }
-const role=id=>stackSize(id)>1?'Chef stack':getCard(id).name.replace(/ Des$/,'')
+const role=id=>id==null?'an empty spot':stackSize(id)>1?'Chef stack':getCard(id).name.replace(/ Des$/,'')
 const rivalName=i=>i===0?'you':names[i]
 const possessive=i=>i===0?'your':names[i]+(names[i].endsWith('s')?'’':'’s')
 // Describe the actual shared edge. A vertical pair matters to Captain,

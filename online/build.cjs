@@ -31,6 +31,8 @@ async function bundle(){
   }
  }]})
  add('/table.mjs','text/javascript; charset=utf-8',ui.outputFiles[0].text)
+ // Each release points at its actual content, even through cached webviews.
+ const versioned=path=>path+'?v='+files[path][2].slice(1,13)
  for(const name of ['online','index']){
   const page=assets.get('/'+name+'.html').body.toString()
   const links=[...page.matchAll(/<link rel="stylesheet" href="([^?"]+)[^"]*">/g)]
@@ -39,8 +41,8 @@ async function bundle(){
   const {code}=await transform(css,{loader:'css',minify:true,charset:'utf8'})
   add('/'+name+'.css','text/css; charset=utf-8',code)
   const shell=page.replace(/<link rel="stylesheet"[^>]+>/g,'')
-    .replace('</head>','<link rel="stylesheet" href="/'+name+'.css"></head>')
-    .replace(/src="arcade.mjs[^"]*"/,'src="/table.mjs"')
+    .replace('</head>','<link rel="stylesheet" href="'+versioned('/'+name+'.css')+'"></head>')
+    .replace(/src="arcade.mjs[^"]*"/,'src="'+versioned('/table.mjs')+'"')
   add('/'+name+'.html','text/html; charset=utf-8',shell)
  }
  const out=resolve(dest,'worker/index.js')

@@ -1,6 +1,6 @@
-import {countSteps,scoreFormula,scoreReason} from './score-count.mjs?v=43'
-import {getCard} from './lineup-cards.mjs?v=54'
-import {dreamArt} from './dream-face.mjs?v=54'
+import {countSteps,scoreFormula,scoreReason} from './score-count.mjs?v=55'
+import {getCard} from './lineup-cards.mjs?v=55'
+import {dreamArt} from './dream-face.mjs?v=55'
 
 // An explicit swap can even exchange two copies of the same Des. For a
 // whole Remix only the final layout is public. Keep unchanged copies still
@@ -134,7 +134,7 @@ export function finalTable(v,who,scoreButton,total,cardButton=null){
    const arrow=k=>({'-3':'↑','-1':'←',1:'→',3:'↓'})[k-s]
    const gain=add?sources.length?'+'+add/sources.length+' '+sources.map(arrow).join(' '):
     '+'+add+' '+(c.growth?'Mow':c.still?'Pose':'Stack'):''
-   const multiplier=double?'×2 '+(echo?'Livie':boosters.map(arrow).join(' ')):''
+   const multiplier=double?'×2 '+(echo?'Concert':boosters.map(arrow).join(' ')):''
    const detail=[gain,multiplier].filter(Boolean).join(' · ')
    const reason=scoreReason(step,steps,slots)
    const overlay=`<span class="scoreStamp" id="result-${i}-${s}"><span aria-hidden="true">${detail}</span><b>${points} ★</b><span class="accessibleLabel">${escapeName(reason)}</span></span>`
@@ -179,4 +179,44 @@ function highlight({i,s,card,stars},who,slots){
    ${explanation==='Printed stars'?'':'<span class="scoreReason">'+explanation+'</span>'}
   </div>
  </div>`
+}
+
+// A final play stays local until confirmed. Preserve the outgoing face and
+// the actual hand, so changing the destination or cancelling costs no move.
+export function previewFinalPlay(root,option,k,origin){
+ const {slot,hand,id,old,stack,row}=option
+ const source=root.querySelector('.hand [data-hand="'+hand+'"]')
+ const dest=root.querySelector('.yours [data-slot="'+slot+'"]')
+ const cue=root.querySelector('.personal .cue')
+ const actions=cue.querySelector('.swapActions')
+ const prior=root.querySelector('.finalPreview')
+ const start=(origin||prior||source).getBoundingClientRect()
+ prior?.remove()
+ for(const cell of root.querySelectorAll('.yours [data-pick]')){
+  cell.querySelector('button').setAttribute('aria-pressed',String(cell===dest))
+ }
+ const incoming=getCard(id),outgoing=stack?null:getCard(old)
+ const removed=outgoing?.height>1?outgoing.height+' Chefs':outgoing?.name
+ cue.querySelector('h2').textContent=stack?'Stack '+getCard(row[slot]).height+' Chefs?':'Replace '+removed+'?'
+ cue.querySelector(':scope > span').textContent=stack?'Scoring only.':incoming.name+' takes this spot. Scoring only.'
+ let confirm=actions.querySelector('#lockMix')
+ if(!confirm){
+  confirm=document.createElement('button')
+  confirm.id='lockMix'
+  actions.append(confirm)
+ }
+ confirm.textContent=stack?'Add to stack':'Replace'
+ confirm.dataset.action=k
+ const preview=document.createElement('img')
+ preview.className='finalPreview'
+ preview.src=dreamArt(id)
+ preview.alt=''
+ dest.append(preview)
+ const end=preview.getBoundingClientRect()
+ if(start.width&&end.width&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const dx=start.left-end.left+(start.width-end.width)/2
+  const dy=start.top-end.top+(start.height-end.height)/2
+  preview.animate([{transform:'translate('+dx+'px,'+dy+'px) scale('+start.width/end.width+') rotate(-5deg)'},{transform:'none'}],
+   {duration:240,easing:'cubic-bezier(.2,.76,.24,1)'})
+ }
 }

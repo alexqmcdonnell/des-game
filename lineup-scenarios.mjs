@@ -2023,15 +2023,15 @@ test('FastPass can spend Defender as the extra play and still draws',()=>{
 })
 
 // Expansion roles
-const [santa,livie,yoga,lawn]=[16,17,18,19]
+const [santa,concert,yoga,lawn]=[16,17,18,19]
 import {lawnId,stillId,growth} from './lineup-cards.mjs'
 
-test('Deja Vu doubles every Livie once a second Livie joins the team',()=>{
- assert.equal(cards[livie].condition,'Double ★ if you have another Livie on your team')
- assert.equal(score(pad([livie])),2)
- assert.equal(score(pad([livie,null,null,null,null,livie])),8)
- // Ref cannot double Livie twice.
- assert.equal(localScore(pad([livie,ref,livie]),0),4)
+test('Deja Vu doubles every Concert once a second Concert joins the team',()=>{
+ assert.equal(cards[concert].condition,'Double ★ if you have another Concert on your team')
+ assert.equal(score(pad([concert])),2)
+ assert.equal(score(pad([concert,null,null,null,null,concert])),8)
+ // Ref cannot double Concert twice.
+ assert.equal(localScore(pad([concert,ref,concert]),0),4)
 })
 
 test('Santa works in round 1: the chosen player picks the card to give',()=>{
@@ -2151,4 +2151,50 @@ test('Ending a turn keeps every tucked card, even when another Lawn Care is avai
  s.pick('endTurn',o=>o.pass)
  assert.equal(s.g.rows[0][0],lawnId(1))
  intact(s.g)
+})
+
+test('A fifth tuck grows Lawn Care by one, doubles with Captain and stays distinct from Yoga',()=>{
+ const s=setup([pickle,hiker],{team:[lawnId(4),yoga,null,captain],rules:5})
+ s.g.tucked[0][0]=s.g.deck.splice(0,4)
+ s.pick('play',o=>o.mow===0&&o.reserve===0)
+ assert.equal(s.g.tucked[0][0].length,5)
+ assert.equal(s.g.tucked[0][0].at(-1),pickle)
+ assert.equal(s.g.rows[0][0],lawnId(5))
+ assert.equal(localScore(s.g.rows[0],0),12)
+ assert.equal(stillId,31)
+ assert.equal(lawnId(4),30)
+ assert.equal(growth(stillId),0)
+ assert.equal(growth(lawnId(5)),5)
+ assert.equal(growth(lawnId(22)),22)
+ assert.deepEqual(unwrap(lawnId(5)),[lawn])
+ assert(!s.q.options.some(o=>o.mow!=null))
+ s.place(2)
+ s.next()
+})
+
+test('Saved rule 4 games retain the original four-card mowing limit',()=>{
+ const s=setup([hiker,pickle],{team:[lawnId(4)],rules:4})
+ s.g.tucked[0][0]=s.g.deck.splice(0,4)
+ assert(!s.q.options.some(o=>o.mow!=null))
+ s.place(1)
+ s.next()
+})
+
+test('When all loose cards are tucked, final swaps still finish with no phantom draw',()=>{
+ const g=create(()=>.5,0,2)
+ assert.equal(g.rules,5)
+ const loose=pack()
+ loose.splice(loose.indexOf(lawn),1)
+ g.rows[0][0]=lawnId(loose.length)
+ g.tucked[0][0]=loose
+ g.deck=[]
+ g.hands=[[],[]]
+ g.closing=true
+ const it=play(g)
+ assert.equal(it.next().value.type,'finalSwap')
+ assert.equal(it.next(0).value.type,'finalSwap')
+ assert(it.next(0).done)
+ assert.deepEqual(g.winners,[0])
+ assert.equal(score(g.rows[0]),DECK)
+ intact(g)
 })

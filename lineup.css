@@ -53,6 +53,8 @@ body:has(.lineup) .spot strong{color:white}
 .fullArt.art2{background:#162539}
 .fullArt.art2 .portrait{transform:translateY(-6cqw)}
 .fullArt.art2 .ability{grid-template-rows:12cqw auto}
+/* Tighten Contractor around the inspection while leaving the hard hat clear of the title. */
+.fullArt.art7 .portrait{transform-origin:50% 70%;transform:scale(1.12)}
 /* Leave the entire hat below the title in print and on the board.
    Keep all five sodas in frame by fitting the art to the inner border. */
 .fullArt.art11{background:#160d24}

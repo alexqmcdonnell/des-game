@@ -75,8 +75,17 @@ async function checkHover(page,phase){
     assert.match(await page.locator('.targetBrief').innerText(),/Choose 1 card to take/)
     assert.equal(await page.locator('.zones[inert]').count(),1)
     assert.ok(await page.locator('#changeOffer').isVisible())
+    for(const choice of ['first','last']){
+     const target=page.locator('.seat [data-pick]')[choice]()
+     await target.locator('button').click()
+     assert.equal(await page.locator('.swapAttack').getAttribute('data-action'),await target.getAttribute('data-pick'))
+     assert.equal(await page.locator('.seat .lifted').count(),1)
+     assert.equal(await page.locator('dialog[open]').count(),0)
+    }
    }
    if(phase==='inspect'){
+    assert.equal(await page.locator('.rivals .seat[inert]:visible').count(),5)
+    assert(await page.locator('.seat.inspected .rivalMat').isVisible())
     await page.locator('[data-inspect] button').last().click()
     assert.equal(await page.locator('.takeInspected').getAttribute('data-action'),String(state.snapshot.v.question.options.length-1))
     assert.equal(await page.locator('dialog[open]').count(),0)

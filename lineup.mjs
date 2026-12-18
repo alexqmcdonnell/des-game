@@ -1,14 +1,14 @@
-import {YOGA,STILL,stillId,variants,SANTA,LAWN,LAWN_MAX,PEACE_ROUNDS,lawnId,growth,gain,echoes,cards,getCard,baseId,stackSize,pancakeId,unwrap,places,pile,score,localScore,bonuses,seats,names,slots,edges,neighbors,isProtected,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical} from './lineup-cards.mjs?v=54'
-import {bot,speech} from './lineup-ai.mjs?v=54'
-export {YOGA,STILL,stillId,variants,SANTA,LAWN,LAWN_MAX,PEACE_ROUNDS,lawnId,growth,gain,echoes,cards,getCard,baseId,stackSize,pancakeId,unwrap,places,pile,score,localScore,bonuses,seats,names,slots,edges,neighbors,isProtected,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical,bot,speech}
+import {YOGA,STILL,stillId,variants,SANTA,LAWN,PEACE_ROUNDS,lawnId,growth,gain,echoes,cards,getCard,baseId,stackSize,pancakeId,unwrap,places,pile,score,localScore,bonuses,seats,names,slots,edges,neighbors,isProtected,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical} from './lineup-cards.mjs?v=55'
+import {bot,speech} from './lineup-ai.mjs?v=55'
+export {YOGA,STILL,stillId,variants,SANTA,LAWN,PEACE_ROUNDS,lawnId,growth,gain,echoes,cards,getCard,baseId,stackSize,pancakeId,unwrap,places,pile,score,localScore,bonuses,seats,names,slots,edges,neighbors,isProtected,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical,bot,speech}
 
 export const meta={
  title:'Des of All Trades',inspiration:'Family card game',
  goal:'Fill every team, then make one optional swap each. Highest score wins.',
  rules:[
- 'For 2–6 players, use all 90 cards: seven Chefs and Defenders, six Pickles and Contractors, five each of Jockey, Diner, Skipper and Livie, four each of DJ, Disney, Ref, Bartender, Captain, Hiker, Santa, Yoga and Lawn Care, three each of Doctor and Costco, and two Spreadsheets. Shuffle all 90 together. Deal one at a time clockwise, starting with the first player, until everyone has three. Leave the rest face down as the draw pile.',
+ 'For 2–6 players, use all 90 cards: seven Chefs and Defenders, six Pickles and Contractors, five each of Jockey, Diner, Skipper and Concert, four each of DJ, Disney, Ref, Bartender, Captain, Hiker, Santa, Yoga and Lawn Care, three each of Doctor and Costco, and two Spreadsheets. Shuffle all 90 together. Deal one at a time clockwise, starting with the first player, until everyone has three. Leave the rest face down as the draw pile.',
  'Rounds 1 and 2 are for building. Any Des can be played, but his attack or Audit does not trigger, even on extra plays. DJ can rearrange his team. Attacks start in round 3.',
- 'Take turns clockwise. Start your turn by drawing one card. Skip this draw only if your team is full and you already hold at least two cards. Play one Des if you can and resolve his power. Once on your turn, before or after a play, you may tuck one card from hand or another team spot face down under Lawn Care. Each adds exactly 1★ regardless of printed stars (max +4). Tucked powers do nothing. Move tucked cards with him. If he leaves the team, discard them. Keep all extras. There is no end draw.',
+ 'Take turns clockwise. Start your turn by drawing one card. Skip this draw only if your team is full and you already hold at least two cards. Play one Des if you can and resolve his power. Once on your turn, before or after a play, you may tuck one card from hand or another team spot face down under Lawn Care. Each adds exactly 1★ regardless of printed stars. Tucked powers do nothing. Move tucked cards with him. If he leaves the team, discard them. Keep all extras. There is no end draw.',
  'Your team has two rows of three. Fill an empty spot whenever you can, even on an extra play, unless adding to a Chef stack. With six Deses, replace a teammate or pass. To replace, discard the outgoing Des first. To pass, keep your team and end your turn. Bartender can replace a rival teammate even if that team has empty spots.',
  'During a regular turn a play power fires once when you play a Des from your hand onto your own team, including a FastPass play. Moving or receiving a Des never fires his play power. After all powers and blocks resolve, check the teams. If all teams are full, move to the final swap.',
  'Starting with the next player clockwise, each player may swap two teammates, replace one teammate from hand, add one Chef from hand to a Chef stack, or pass. Discard the teammate you replace, including any stack. No draws or play powers during the final swap. Scoring abilities still count. Then score every team. Highest score wins. Tied leaders share the win.',
@@ -40,12 +40,12 @@ export function create(rand=Math.random,first=0,playerCount=4,copies=cards.map(c
  for(let round=0;round<3;round++){
   for(const offset of seats)hands[(first+offset)%playerCount].push(deck.pop())
  }
- return {peaceful:true,rules:4,tucked:seats.map(()=>Array.from({length:6},()=>[])),rand,first,seats,deck,hands,trash:[],tray:[],
+ return {peaceful:true,rules:5,tucked:seats.map(()=>Array.from({length:6},()=>[])),rand,first,seats,deck,hands,trash:[],tray:[],
   rows:seats.map(()=>Object.assign(Array(6).fill(null),{spots:[0,1,2,100,101,102]})),log:[],winners:[],round:1,turn:first,played:null,closing:false}
 }
 const sign=x=>(x>0?'+':'')+x+' ★'
 const card=getCard
-const name=id=>stackSize(id)>1?'stack of '+stackSize(id)+' Chefs':getCard(id).name+(growth(id)?' (+'+growth(id)+'★)':'')
+const name=id=>id==null?'an empty spot':stackSize(id)>1?'stack of '+stackSize(id)+' Chefs':getCard(id).name+(growth(id)?' (+'+growth(id)+'★)':'')
 const choice=id=>({id,card:card(id),label:name(id),desc:getCard(id).condition})
 const total=(g,i)=>score(g.rows[i])
 
@@ -267,7 +267,8 @@ export function* play(g,labels=names){
   if(g.rules<4||g.closing||mowed)return []
   const row=rows[i],choices=[]
   row.forEach((id,mow)=>{
-   if(baseId(id)!==LAWN||growth(id)>=LAWN_MAX)return
+   // Preserve the option indices of deals started before uncapped mowing.
+   if(baseId(id)!==LAWN||(g.rules===4&&growth(id)>=4))return
    hands[i].forEach((id,reserve)=>choices.push({mow,reserve,id,label:name(id)}))
    row.forEach((src,from)=>{
     if(src==null||from===mow)return
@@ -430,8 +431,13 @@ export function* play(g,labels=names){
    if(!rows[i].includes(null))continue
    if(!hands[i].length&&!deck.length)deck.push(...shuffle(trash.splice(0),g.rand))
    if(!hands[i].length&&!deck.length){
-    // Even with six seats and all eight Chefs stacked, an unfinished table holds at most 42 cards.
+    // All remaining cards may now be tucked. Preserve those stacks and
+    // finish with empty spots instead of drawing from an empty hand.
     const donor=seats.reduce((a,b)=>hands[b].length>hands[a].length?b:a)
+    if(!hands[donor].length){
+     log(i,'no cards remain to fill the gaps. Move to the final swap.')
+     break
+    }
     const k=Math.floor(g.rand()*hands[donor].length)
     hands[i].push(hands[donor].splice(k,1)[0])
     log(donor,'gave up a random card from the largest hand.',undefined,-1)

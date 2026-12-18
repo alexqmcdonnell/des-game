@@ -192,11 +192,12 @@ async function test(browser,scenario){
       await hit('.rvLegal[data-rv-slot="'+slot+'"]')
       await hit('.rvChoice')
      }else await hit('[data-pick] button')
+     if(await page.locator('.swapAttack').count())await hit('.swapAttack')
      break
     case 'block':await hit('[data-pick] button.vacant');break
     case 'remix':await hit('#lockMix');break
     case 'endTurn':
-     if(events.endTurn%2){await hit('[data-mow] button');await hit('#modal[open] .action')}
+     if(events.endTurn%2){await hit('[data-mow] button');await hit('[data-tuck]')}
      else await hit('#passTurn')
      break
     case 'mow':
@@ -238,6 +239,7 @@ async function test(browser,scenario){
      break
     default:throw Error('Unknown phase '+phase)
    }
+   if(await loc('.commitMove').isVisible())await hit('.commitMove')
    if(await loc('#modal[open][data-kind=act] [data-action]:not(.fanConfirm)').isVisible())await hit('#modal[open] [data-action]')
   }
   assert.equal(phase,'finished')
@@ -308,7 +310,7 @@ async function test(browser,scenario){
   await hit('.qsStart')
   await ready()
   assert.equal(await page.locator('.matchFinal,.scoreShow,#replayCount').count(),0)
-  await hit('#reset')
+  await hit('#tableMenu');await hit('#reset')
   await hit('#deal')
   assert.deepEqual(errors,[])
   await loc('.qsStart').waitFor()

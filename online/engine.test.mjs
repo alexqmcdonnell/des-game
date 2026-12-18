@@ -237,6 +237,45 @@ test('Only the active player sees mowing options. Reconnect and replay keep the 
  const event=wire(t,1).v.log.find(e=>e.msg.startsWith('tucked'))
  assert.equal(event.card,undefined)
  assert.equal(event.hand,undefined)
+ assert.equal(event.mowed,undefined)
+ assert.equal(event.from,undefined)
+ const privateEvent=wire(t,0).v.log.find(e=>e.msg.startsWith('tucked'))
+ assert.equal(privateEvent.mowed,0)
+ assert.equal(privateEvent.hand,0)
+ assert.equal(privateEvent.from,undefined)
  assert(!event.msg.includes('Skipper'))
  assert.equal(wire(t,1).v.players[1].slots[0].growth,1)
+})
+
+test('Mowing a teammate exposes the source and destination only to its owner',()=>{
+ const t=table({seed:6,names:['A','B']})
+ assert.equal(t.g.rules,5)
+ play(t,19)
+ pick(t,'endTurn',o=>o.pass)
+ play(t,0)
+ play(t,10)
+ pick(t,'endTurn',o=>o.from===1&&o.mow===0)
+ const event=seat=>wire(t,seat).v.log.find(e=>e.msg.startsWith('tucked'))
+ assert.equal(event(0).from,1)
+ assert.equal(event(0).mowed,0)
+ assert.equal(event(0).hand,undefined)
+ for(const field of ['from','mowed','hand','card'])assert.equal(event(1)[field],undefined)
+})
+
+test('A fifth tuck survives multiplayer replay while a saved four-tuck deal keeps its choices',()=>{
+ // Two real seats, four rounds. Seat A tucked once in each round.
+ const moves=[3,0,1,1,0, 3,0,0,3,0,0, 2,0,0,0,0,6,0,0,0,0,1, 2,0,0,0,0,0]
+ const deal={seed:6,names:['A','B'],peaceful:true,moves}
+ const old=table({...deal,rules:4})
+ assert.equal(wire(old,0).v.players[0].slots[0].growth,4)
+ assert(!old.q.options.some(o=>o.mow===0))
+ const current=table({...deal,rules:5})
+ const choice=current.q.options.findIndex(o=>o.mow===0&&o.reserve===0)
+ assert(choice>=0)
+ current.advance(choice)
+ const restored=table({...deal,rules:5,moves:[...moves,choice]})
+ for(const me of [0,1]){
+  assert.deepEqual(wire(restored,me),wire(current,me))
+  assert.equal(wire(restored,me).v.players[me].slots[0].growth,5)
+ }
 })

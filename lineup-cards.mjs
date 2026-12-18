@@ -25,11 +25,11 @@ const data=[
  ['Hiker',1,'Summit','+2★ per adjacent card with 0★ or 1★.'],
  // Expansion roles. Art for 16–19 is a placeholder until ChatGPT redraws it (see ART-TODO.md).
  ['Santa',2,'Christmas Spirit','A player of your choice gives you any card from their hand.'],
- ['Livie',2,'Deja Vu','Double ★ if you have another Livie on your team'],
+ ['Concert',2,'Deja Vu','Double ★ if you have another Concert on your team'],
  ['Yoga',1,'Hold the Pose','+3★ if you keep your team unchanged in the final swap.'],
  ['Lawn Care',1,'Mow the Lawn','Once per turn, you may put 1 card from your hand or team face down under this card. +1★ for each card.']
 ]
-export const SANTA=16,LIVIE=17,YOGA=18,LAWN=19,LAWN_MAX=4,STILL=3
+export const SANTA=16,CONCERT=17,YOGA=18,LAWN=19,STILL=3
 // Rule variants kept for the simulations. The defaults are the chosen rules.
 export const variants={yoga:'still',lawnStep:2,lawnMax:4,lawnWilt:true,santa:'giver'}
 // Attacks and Audit stay off for the first rounds of a peaceful opening.
@@ -41,7 +41,7 @@ export const cards=data.map(([name,stars,power,condition],id)=>({
 }))
 // Board-only ids follow the roles: piles of two to eight Chefs, so a DJ
 // rearrangement or an attack always moves the whole pile, then Lawn Care
-// with one to four tucked cards.
+// with tucked cards. Keep Yoga at 31 for old saves and replays.
 const pancake=13,MAX_STACK=8
 export function pancakeId(n){
  if(!Number.isInteger(n)||n<1||n>MAX_STACK)throw new RangeError('Invalid Pancake stack size')
@@ -51,15 +51,23 @@ const stacks=Array.from({length:MAX_STACK-1},(_,k)=>({
  ...cards[pancake],id:pancakeId(k+2),height:k+2,count:0
 }))
 cards[pancake].height=1
-export function lawnId(growth){
- if(!Number.isInteger(growth)||growth<0||growth>LAWN_MAX)throw new RangeError('Invalid Lawn Care growth')
- return growth?cards.length+MAX_STACK-1+growth-1:LAWN
-}
-const lawns=Array.from({length:LAWN_MAX},(_,k)=>({...cards[LAWN],id:lawnId(k+1),growth:k+1,count:0}))
-// Yoga holding the pose: a team kept unchanged in the final swap.
-export const stillId=cards.length+MAX_STACK-1+LAWN_MAX
+const lawnOffset=cards.length+MAX_STACK-2
+export const stillId=lawnOffset+5
 const still={...cards[YOGA],id:stillId,still:true,count:0}
-export const getCard=id=>id===stillId?still:cards[id]??stacks[id-cards.length]??lawns[id-cards.length-MAX_STACK+1]??null
+export function lawnId(growth){
+ if(!Number.isSafeInteger(growth)||growth<0)throw new RangeError('Invalid Lawn Care growth')
+ const id=lawnOffset+growth
+ return growth===0?LAWN:id>=stillId?id+1:id
+}
+// Materialize each stack size only when reached. Nothing else gets a
+// board-only id above Yoga, so the count is reversible without a cap.
+const lawns=new Map()
+export function getCard(id){
+ if(id===stillId)return still
+ if(id<=lawnOffset||!Number.isSafeInteger(id))return cards[id]??stacks[id-cards.length]??null
+ if(!lawns.has(id))lawns.set(id,{...cards[LAWN],id,growth:id-lawnOffset-(id>stillId?1:0),count:0})
+ return lawns.get(id)
+}
 export const stackSize=id=>getCard(id)?.height??0
 export const growth=id=>getCard(id)?.growth??0
 export const baseId=id=>stackSize(id)?pancake:growth(id)?LAWN:id===stillId?YOGA:id
@@ -100,8 +108,8 @@ export function gain(a,b){
  return (a===6?1:0)+(a===15&&getCard(b).stars<2?2:0)+(variants.yoga==='support'&&baseId(b)===YOGA?1:0)
 }
 export function builds(a,b){return gain(a,b)>0}
-// Deja Vu: each Livie doubles itself when the team has two or more.
-export const echoes=(row,s)=>baseId(row[s])===LIVIE&&row.filter(id=>baseId(id)===LIVIE).length>1
+// Deja Vu: each Concert doubles itself when the team has two or more.
+export const echoes=(row,s)=>baseId(row[s])===CONCERT&&row.filter(id=>baseId(id)===CONCERT).length>1
 export function doubled(row,s){
  return echoes(row,s)||around(row,s).some(k=>doubles(row[k],row[s],vertical(row,s,k)))
 }

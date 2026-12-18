@@ -145,12 +145,6 @@ body.atLobby main#board{
  #roomSeats button{min-height:38px}
  .roomPanel>h3{margin:9px 0 4px}
 }
-@media(max-height:700px) and (orientation:portrait){
- .roomSpread:has(#roomSeats li:nth-child(4)) .lid,.roomSpread:has(#roomResume) .lid{container-type:size}
- .roomSpread:has(#roomSeats li:nth-child(4)) .lid .cast,.roomSpread:has(#roomResume) .lid .cast{display:none}
- .roomSpread:has(#roomSeats li:nth-child(4)) .wordmark,.roomSpread:has(#roomResume) .wordmark{height:min(44px,74cqh)}
- .roomSpread:has(#roomSeats li:nth-child(4)) #quickStartTitle,.roomSpread:has(#roomResume) #quickStartTitle{inset:0}
-}
 @media(max-height:540px) and (orientation:landscape){
  .roomSpread{margin-block:3px;grid-template-columns:31% minmax(0,1fr)}
  .roomPanel{padding:10px 14px}

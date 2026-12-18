@@ -185,7 +185,7 @@ async function choose({p,hit,shown,data}){
    await p.waitForSelector('#board[data-phase="place"]')
    await hit(await shown(vacancy)?vacancy:'[data-pick] button')
    break
-  case 'target':await hit('[data-pick] button');break
+  case 'target':await hit('[data-pick] button');if(await shown('.swapAttack'))await hit('.swapAttack');break
   case 'block':await hit(vacancy);break
   case 'remix':case 'finalSwap':await hit('#lockMix');break
   case 'tradeOut':case 'gift':case 'trim':case 'offer':await hit('.hand .selectable');break
@@ -215,6 +215,7 @@ async function choose({p,hit,shown,data}){
    await hit('#modal[open] .fanConfirm');break
   default:throw Error('Unknown phase '+phase)
  }
+ if(await shown('.commitMove'))await hit('.commitMove')
  const confirm='#modal[open][data-kind=act] [data-action]:not(.fanConfirm)'
  if(await shown(confirm))await hit(confirm)
 }

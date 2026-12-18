@@ -145,7 +145,7 @@ photo('dream/6.webp',83,176,9,11)
 polygon(140,175,[(0,11),(8,11),(2,2),(9,2),(-5,-12),(-1,-2),(-8,-2)],red)
 for x in (61,114): arrow(x,168)
 block('<b>Draw 1.</b> Skip if your team is full and you hold 2+ cards.',
-      '<b>Lawn Care.</b> Once on your turn, you may tuck 1 hand or team card face down. Each adds just 1★ (max +4).',
+      '<b>Lawn Care.</b> Once on your turn, you may tuck 1 hand or team card face down. Each adds exactly 1★.',
       '<b>Play 1 Des.</b> Fill a gap or stack a Chef. Full? Replace or pass. Only Defenders? You may pass.',
       '<b>Use his power.</b> Only from hand to team. DJ’s swap and Disney’s extra play are optional.',top=142)
 

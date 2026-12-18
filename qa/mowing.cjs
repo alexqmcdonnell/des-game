@@ -1,0 +1,56 @@
+// Two real turns with hand and team sacrifices, including the first turn's
+// optional action after placing Lawn Care. No mocked game state.
+const assert=require('node:assert/strict')
+const {chromium}=require('playwright')
+;(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium'})
+ try{
+  const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true})
+  page.setDefaultTimeout(12000)
+  const errors=[]
+  page.on('pageerror',e=>errors.push(e.message))
+  await page.addInitScript(()=>{
+   const original=Math.random
+   // Jockey, Costco, Hiker, Lawn Care. The bot plays Ref without a reaction.
+   Math.random=()=>{Math.random=original;return 159/4294967296}
+   localStorage.setItem('des.tour.v1','done')
+   localStorage.setItem('des.pace','Fast')
+  })
+  await page.goto((process.argv[2]||'http://127.0.0.1:4180/')+'index.html?players=2')
+  const tap=s=>page.locator(s).first().tap()
+  const play=async(id,slot)=>{
+   await tap('#board[data-phase=play] .hand .playing:has(.art'+id+')')
+   await tap('dialog[open] [data-play-card]')
+   await tap('.yours [data-slot="'+slot+'"] button')
+   await page.waitForSelector('#board[data-phase=endTurn] [data-mow]')
+   await page.waitForSelector('.directPlay,.spotlight',{state:'detached'})
+  }
+  await tap('.qsStart')
+  await play(19,0)
+  assert.equal(await page.locator('.mowTag').textContent(),'Mow?')
+  assert(!await page.locator('#reset').isVisible())
+  await tap('[data-mow] button')
+  await tap('#cancelMow')
+  assert.equal(await page.locator('[data-tuck]').count(),0)
+  for(const [i,source] of ['.hand','.yours'].entries()){
+   if(i)await play(2,1)
+   await tap('[data-mow] button')
+   assert.equal(await page.locator('dialog[open]').count(),0)
+   if(process.env.ARTIFACTS)await page.screenshot({path:process.env.ARTIFACTS+'/mow'+i+'.jpg'})
+   const handSize=await page.locator('.hand .playing').count()
+   assert.equal(await page.locator('.hand [data-tuck]').count(),handSize)
+   assert.equal(await page.locator('.yours [data-tuck]').count(),i)
+   assert.equal(await page.locator('.mowDestination [data-tuck]').count(),0)
+   await tap(source+' [data-tuck]')
+   await page.waitForSelector('.tuckFlight')
+   await page.waitForSelector('.tuckFlight',{state:'detached'})
+   assert.equal(await page.locator('.yours .growthCount').textContent(),'+'+(i+1))
+   assert.equal(await page.locator('.yours .playing').count(),1)
+   if(!i)assert.equal(await page.locator('.hand .art6').count(),0,'Jockey must leave the hand')
+   assert.equal(await page.locator('.yours .tuckedBack').count(),i+1)
+   assert.equal(await page.locator('[data-tuck]').count(),0)
+  }
+  assert.deepEqual(errors,[])
+  console.log('PASS cancel, hand, team, face-down tuck and growth')
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

@@ -1,8 +1,8 @@
-import {baseId} from './lineup-cards.mjs?v=54'
+import {baseId,getCard} from './lineup-cards.mjs?v=55'
 // Public card plays have their own recordings. The quieter table sounds
 // are synthesized independently and never touch the game's RNG.
 // Board ids 20–26 are Chef stacks. The expansion roles borrow a clip until
-// they get their own: Santa→Disney, Livie→DJ, Lawn Care→Costco.
+// they get their own: Santa→Disney, Concert→DJ, Lawn Care→Costco.
 const borrowed={16:3,17:1,19:2}
 export function soundFor(id){
  const role=baseId(id)
@@ -238,7 +238,7 @@ export function audioControls(nav){
   if(enabled)play('turn')
  }
  function countCard(id){
-  if(!enabled||!samples||document.hidden||!Number.isInteger(id)||id<0||id>31)return
+  if(!enabled||!samples||document.hidden||!Number.isInteger(id)||!getCard(id))return
   wake()
   // Stacks and growth states share their base card’s recording.
   return samples.play(soundFor(id),true)

@@ -471,10 +471,51 @@ export function focusTransition(root,question){
    const a=before[k]?.rect,b=el.getBoundingClientRect()
    if(!b.width||!b.height)return
    const transform=a?.width&&a.height?
-    'translate('+(a.left-b.left)+'px,'+(a.top-b.top)+'px) scale('+a.width/b.width+','+a.height/b.height+')':'translateY(10px)'
-   el.animate([{transformOrigin:'0 0',transform,opacity:a?.width?before[k].opacity:0},
-    {transformOrigin:'0 0',transform:'none',opacity:getComputedStyle(el).opacity}],timing)
+    'translate('+(a.left+a.width/2-b.left-b.width/2)+'px,'+(a.top+a.height/2-b.top-b.height/2)+'px) scale('+Math.min(a.width/b.width,a.height/b.height)+')':'translateY(10px)'
+   el.animate([{transformOrigin:'center',transform,opacity:a?.width?before[k].opacity:0},
+    {transformOrigin:'center',transform:'none',opacity:getComputedStyle(el).opacity}],timing)
   })
+  // Fan only the authorized hand, without cloning private faces on exit.
+  const source=root.querySelector('.seat.inspected')?.getBoundingClientRect()
+  if(source){
+   const cards=root.querySelectorAll('[data-inspect]')
+   cards.forEach((card,k)=>{
+    const b=card.getBoundingClientRect()
+    const x=source.left+source.width/2-b.left-b.width/2
+    const y=source.top+source.height/2-b.top-b.height/2
+    const angle=18*(k/Math.max(1,cards.length-1)-.5)
+    card.animate([{opacity:0,transform:'translate('+x+'px,'+y+'px) scale(.25) rotate('+angle+'deg)'},
+     {opacity:1,transform:'none'}],{...timing,delay:Math.min(k,6)*24,fill:'backwards'})
+   })
+  }
   root.querySelector('.targetBand')?.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],timing)
+ }
+}
+
+// Capture the local card only when the accepted move arrives. No other
+// browser needs to know which face was under the player's finger.
+export function tuckFlight(root,event){
+ const card=root.querySelector(event.from!=null?'.yours [data-slot="'+event.from+'"] .playing':'.hand [data-hand="'+event.hand+'"]')
+ if(!card?.offsetWidth)return
+ const start=card.getBoundingClientRect(),face=card.querySelector('.fullArt').cloneNode(true)
+ return ()=>{
+  const lawn=root.querySelector('.yours [data-slot="'+event.mowed+'"] .playing')
+  if(!lawn?.offsetWidth)return
+  const end=lawn.getBoundingClientRect(),flight=document.createElement('div')
+  flight.className='tuckFlight'
+  flight.setAttribute('aria-hidden','true')
+  Object.assign(flight.style,{left:start.left+'px',top:start.top+'px',width:start.width+'px',height:start.height+'px'})
+  flight.append(face)
+  document.body.append(flight)
+  const x=end.left-start.left+(end.width-start.width)/2,y=end.top-start.top+(end.height-start.height)/2
+  const path=flight.animate([
+   {transform:'none'},
+   {transform:'translateY(-14px) rotate(-5deg) scaleX(.015)',offset:.24},
+   {transform:'translate('+x+'px,'+(y-end.height*.28)+'px) scale('+end.width/start.width+') rotate(5deg)',offset:.73},
+   {transform:'translate('+x+'px,'+y+'px) scale('+end.width/start.width*.9+')',opacity:0}
+  ],{duration:510,easing:'ease-in-out'})
+  face.animate([{opacity:1},{opacity:1,offset:.23},{opacity:0,offset:.24},{opacity:0}],{duration:510,easing:'ease-in-out',fill:'forwards'})
+  lawn.querySelector('.growthCount')?.animate([{scale:.6,opacity:0},{scale:1.18},{scale:1}],{delay:370,duration:240,fill:'backwards'})
+  path.onfinish=path.oncancel=()=>flight.remove()
  }
 }

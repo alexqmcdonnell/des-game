@@ -89,8 +89,8 @@ dialog.dreamWelcome::backdrop,body.atLobby:has(#board.lineup){
 .aiOptions .aiDone{margin-top:12px;justify-content:center;min-height:48px}
 @media(max-width:730px) and (orientation:portrait){
  dialog.dreamWelcome[open],.roomSpread{
-  grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;
-  width:min(92vw,480px);height:min(90dvh,880px);max-height:94dvh;border-radius:20px
+  grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(min(78vw,407px),1fr) auto;
+  width:min(92vw,480px);height:min(94dvh,880px);max-height:96dvh;border-radius:20px
  }
  .lid{min-height:0}
  .lid .cast{width:100%;mask-image:none;top:0}
@@ -181,9 +181,9 @@ dialog.dreamWelcome::backdrop{background:transparent}
   .lid #quickStartTitle{bottom:3%}
   .lid .wordmark{height:18cqh}
  }
- @container (aspect-ratio > 13/10){
-  .lid .cast{display:none}
-  .lid #quickStartTitle{inset:0}
-  .lid .wordmark{height:min(56cqh,26cqw)}
+ @container (aspect-ratio > 1/1){
+  .lid::after{background:linear-gradient(transparent 67%,#0b102dba 86%,#0b102d)}
  }
+ /* Keep the faces visible even with saved games or a long lobby. */
+ dialog.dreamWelcome[open],.roomSpread{overflow:auto;overscroll-behavior:contain}
 }

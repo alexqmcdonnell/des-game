@@ -1,21 +1,31 @@
 # Des of All Trades play experience
 
-## What to preserve
+## The board is the reference point
 
-A player should be able to follow a single card from hand to team to final score. Keep the two rows of three in the same order throughout. The team, hand, other players and piles are the landmarks. A card’s movement should explain a rule even with sound off.
+The two rows of three stay in the same order. A player should be able to follow a card from hand to team to final score. The hand, teams and piles give each movement a recognizable start and end.
 
-## Next changes in priority order
+## Interaction rules
 
-| Priority | What interrupts play | Proposed change and acceptance check |
-| --- | --- | --- |
-| 1 | Choosing a rival enlarges their team. The inspector then hides other seats and replaces the selected team with its hand. See `arcade.mjs`, `tabletop.css` and `focusTransition` in `table-motion.mjs`. | Keep the opponent's name and team in position. Fan their cards out from the backs under that name. Keep other names visible at the edges. A chosen card lifts and slides into your hand. Verify that only the inspecting player sees the faces and the selected copy arrives once. |
-| 2 | DJ's offer, target and confirmation use three different arrangements. Replacements and defensive reactions also use dialogs. See `placement`, `reviewPick` and `open` in `arcade.mjs`. | Hold the offered card above its original slot, bring the chosen card forward, then show Give and Take directly on those two cards. Confirm in the existing action area. On cancel, both settle back. On confirm they cross on opposing paths. Keep the server in charge of final positions. |
-| 3 | Lawn Care asks for a sacrifice in a list, away from the team. See `chooseMow` in `arcade.mjs`. | Tap Lawn Care, then a valid card on your team or in your hand. Flip that card and slide it underneath. Increase the count by exactly one. Other players should see only the card back when it came from a hand. Test taking one Chef from a stack. |
-| 4 | Bot moves and some multi-card plays use a full-screen spotlight for 1.62 or 2.2 seconds before landing. See `reveal.mjs`. | For normal play, move public cards between their actual positions and show a short caption near the destination. Keep Learn mode and replay for slower explanations. Allow a player to reread the last action from History. |
-| 5 | The count, lineup and replay each lay out the same cards again. See `count-show.mjs`, `final.mjs` and `match-replay.mjs`. | Keep the six cards mounted as the last move locks. Show the earned bonuses in place, then move each total to its player's row. Selecting a player should show the same formation. Test a tied finish and a card with two possible doublers. |
-| 6 | Wider screens accommodate both a close-up and the team, while narrow phones still need another step. | Try a smaller card preview docked over the hand. Leave the team available, keep Play and drag as equal alternatives, and make the entire 3×2 grid reachable on a 320px screen. |
-| 7 | The sound preference can be on even when the device has suspended audio. | Use Test sound to distinguish playback from the saved preference. Test on an actual iPhone after locking the screen and after returning from a call. Browser audio meters cannot establish what is audible through a device speaker. |
+- **Read.** Tap a hand card to see its rules or hold for a temporary close-up. With a mouse, choose a legal spot while the card is open. Dragging and the Play button remain available.
+- **Pick up.** Tilt and lift a selected card. Changing the selection moves the emphasis and leaves the deal untouched. Keep the chosen card identifiable when shifting focus to another team.
+- **Commit.** Simple plays land directly. Keep consequential choices beside the board. Show what will leave and where it will go. Cancel restores the same hand and team. On the opening turns explain a suppressed attack only when the player tries to play it.
+- **Move.** Use the actual card positions. Routine rival plays turn face up from the player's seat. A successful Remix moves the two cards together. Final replacements preview in their destination and can be changed before confirmation.
+- **Reveal.** Contractor fans the authorized hand across the dimmed teams. Doctor fans out from Discard. Hidden cards stay face down for everyone else. Never retain a private face after the selection ends.
+- **Mow.** Tap Mow? on Lawn Care, then a highlighted hand or team card. The card turns face down and tucks under Lawn Care. The badge counts cards. One card adds one star at scoring. New games have no growth ceiling.
+- **Motion preferences.** Reduced motion keeps the selected state, destination and outcome visible. Learn and Step can still explain the move. Keep animations interruptible and never let a visual preview submit a second action.
 
-## Verification for any motion change
+## Remaining opportunities
 
-Test keyboard, touch, mouse and reduced motion. Compare 320×568, 390×844, 844×390 and 1280×720. Repeat with six players, a stalled response and a resumed seat. No transition should submit a second action or expose hidden cards. With reduced motion, keep source and destination markings without a long flight. Run the browser scenarios in [the QA guide](qa/README.md) against a local game.
+Give special public plays the same direct path as routine plays when both destinations are visible. Retain the exact six lineup positions across count, replay and standings. Test real mobile audio after screen lock and browser backgrounding.
+
+## Regression checks
+
+Run the game locally on port 4180. Use the following checks with Chromium and Playwright.
+
+| Area | Checks |
+| --- | --- |
+| Menu and hand | `qa/cover.cjs`, `qa/hand-gestures.cjs` |
+| Tuck, attack and swap | `qa/mowing.cjs`, `qa/remix-motion.cjs`, `qa/final-play.cjs` |
+| Four screen shapes and six seats | `qa/table-fit.cjs` |
+| Real match | `qa/family-e2e.cjs` |
+| Multiple browsers against the local multiplayer server | `qa/multiplayer.cjs`, `qa/room-recovery.cjs` |

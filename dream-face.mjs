@@ -1,12 +1,12 @@
 // All card lettering, emblems and frames stay separate from the art.
 import {icon} from './icons.mjs?v=43'
-import {baseId} from './lineup-cards.mjs?v=43'
+import {baseId} from './lineup-cards.mjs?v=55'
 export function dreamArt(id,large=false){
  const art=baseId(id),path='dream/'+art+'.webp'
  if(typeof window!=='undefined'&&window.artURL)return window.artURL(path)
  // One cache key for all art. Bump it to force every browser to refetch,
  // e.g. after a broken or partial download was cached.
- const revision=art===18?'54':art===7?'53':art===9?'51':'43'
+ const revision=art===18?'54':art===7?'53':art===9?'55':'43'
  if(typeof document==='undefined'||!document.documentElement.hasAttribute('data-play'))return path+'?v='+revision
  return 'dream/web/'+(large?'large/':'')+art+'.webp?v='+revision
 }
@@ -29,7 +29,7 @@ export function dreamFace(c,points=c.stars,large=false){
  const title=esc(c.name.slice(0,-4))+'<small> Des</small>'
  // Keep the badge exact even on the smallest rival card. Fan up to three
  // paper edges within the existing hit area, leaving the board grid intact.
- const depth=c.growth||Math.min(3,(c.height||1)-1)
+ const depth=Math.min(3,c.growth||((c.height||1)-1))
  const layers=Array.from({length:depth},(_,k)=>
   `<span class="chefLayer${c.growth?' tuckedBack':''}" aria-hidden="true" style="--rise:${k};--depth:${depth}"></span>`).join('')
  return `${layers}<div class="fullArt art${art}" style="--tone:${c.color}${depth?`;--rise:${depth};--depth:${depth}`:''}">

@@ -1,5 +1,5 @@
-import {dreamFace,sword} from './dream-face.mjs?v=54'
-import {getCard,isProtected,slots} from './lineup-cards.mjs?v=43'
+import {dreamFace,sword} from './dream-face.mjs?v=55'
+import {getCard,isProtected,slots} from './lineup-cards.mjs?v=55'
 import {icon} from './icons.mjs?v=43'
 
 // The inspector takes only public rows. Neither a lock nor the possibility

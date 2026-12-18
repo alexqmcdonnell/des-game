@@ -1,4 +1,4 @@
-import {slots as cells, around, builds, doubles, echoes, getCard, plus, vertical, growth, stillId, STILL} from './lineup-cards.mjs?v=43'
+import {slots as cells, around, builds, doubles, echoes, getCard, plus, vertical, growth, stillId, STILL} from './lineup-cards.mjs?v=55'
 
 // Keep one step per board spot, including empty spots. A stack's extra layers
 // contribute to add, while sources only identifies neighboring cards.

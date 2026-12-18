@@ -14,7 +14,7 @@ DJ, diagnose, and defend your way to total Des optimization.
 
 ## Set up the table
 
-Print the [full deck](design/lineup/cards.pdf) **once** at actual size. The 90 cards include Santa, Livie, Yoga and Lawn Care. Each card trims to 2½ × 3½ inches. The contact sheet shows one of each design for reference. It does not have enough copies to play.
+Print the [full deck](design/lineup/cards.pdf) **once** at actual size. The 90 cards include Santa, Concert, Yoga and Lawn Care. Each card trims to 2½ × 3½ inches. The contact sheet shows one of each design for reference. It does not have enough copies to play.
 
 For single-sided printing, use opaque sleeves. For double-sided printing, print the same [Lattice back](design/lineup/home-backs.pdf) on the reverse of all ten sheets. Also bring a pencil and a [scorepad](design/lineup/scorepad.pdf).
 
@@ -42,7 +42,7 @@ Play clockwise. Each player takes one turn per round. There’s no round limit.
 **Round 3 starts when the first player takes their third turn.** Attacks and Audit are now available.
 
 1. **Check for a draw.** Draw one at the start of a regular turn. Skip this draw only if **all six spots are filled and you have at least two cards in hand**. With a full team and one card, draw one to reach two. With an empty hand, draw just one. The rule is the same for two through six players.
-2. **Mow the lawn (optional).** Once during your turn, before or after a play (even the play that adds Lawn Care), you may tuck one card face down under one Lawn Care. Take it from your hand or another spot on your team. From a Chef stack, take just the top Chef. Leave an edge showing for each tucked card. At final scoring, count exactly 1★ per tucked card (up to four per Lawn Care), whether it shows 0★ or 3★. Its power does nothing. Skipping costs nothing. Move the tucked cards with Lawn Care. If he leaves the team, put them in Discard first, even if he goes to someone’s hand.
+2. **Mow the lawn (optional).** Once during your turn, before or after a play (even the play that adds Lawn Care), you may tuck one card face down under one Lawn Care. Take it from your hand or another spot on your team. From a Chef stack, take just the top Chef. Leave an edge showing for each tucked card. At final scoring, count exactly 1★ per tucked card, whether it shows 0★ or 3★. Its power does nothing. Skipping costs nothing. Move the tucked cards with Lawn Care. If he leaves the team, put them in Discard first, even if he goes to someone’s hand.
 3. **Play or pass.** Mowing leaves your normal play available. If you tucked your last hand card, you have no card left to play. Any Des can be played, including Defender. If you hold only Defenders after the draw check, you may pass to keep them for blocking. Otherwise, fill an empty spot. If your team is full, replace a teammate or pass and keep your hand and team intact. You may instead add one Chef to an existing stack, even with empty spots.
 4. **Use his power.** A play power triggers once, only when you play a Des from your hand onto your own team. Skip it if there’s no legal target. Disney’s extra play, DJ’s swap and DJ’s rearrangement are optional. Name the target of an attack and pause for a possible Defender before moving any cards. Resolve the entire play before continuing.
 
@@ -105,7 +105,7 @@ The highest score wins. Tied leaders share the win. During play, leave gaps wher
 | Chef | 7 | 2 | Pancake Stack | +2★ for each extra Chef stacked in this spot. Stays together. |
 | Captain | 4 | 2 | All Aboard | Double ★ for the Des directly above or below.<br><small>(Apply multiplication last.)</small> |
 | Hiker | 4 | 1 | Summit | +2★ per adjacent card with 0★ or 1★. |
-| Livie | 5 | 2 | 🎵 Deja Vu | Double ★ if you have another Livie on your team |
+| Concert | 5 | 2 | 🎵 Deja Vu | Double ★ if you have another Concert on your team |
 | Yoga | 4 | 1 | Hold the Pose | +3★ if you keep your team unchanged in the final swap. |
 | Lawn Care | 4 | 1 | Mow the Lawn | Once per turn, you may put 1 card from your hand or team face down under this card. +1★ for each card. |
 

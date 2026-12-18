@@ -26,7 +26,7 @@ Pick **Play vs AI** or **Play vs friends**. The first deal opens four illustrate
 
 **Everyone gets two safe turns.** Play any Des as usual, attack cards included. Their attacks and Spreadsheet’s Audit don’t trigger in rounds one and two, even on a FastPass. DJ can rearrange your team. Attacks start in round three.
 
-**Expansion · 90 cards.** Santa, Livie, Yoga and Lawn Care join the deck. The [deck-size pass](simulations/expansion/README.md) explains the counts. [Artwork and audio notes](ART-TODO.md). Saved solo games and online tables from the 72-card deck can't be resumed.
+**Expansion · 90 cards.** Santa, Concert, Yoga and Lawn Care join the deck. The [deck-size pass](simulations/expansion/README.md) explains the counts. [Artwork and audio notes](ART-TODO.md). Saved solo games and online tables from the 72-card deck can't be resumed.
 
 [Read the instruction booklet](design/lineup/instruction-booklet.pdf) · [Game rules](lineup.md) · [Multiplayer hosting](online/README.md#deploy-the-worker) · [Run with Node or Docker](online/SELF-HOSTING.md) · [Performance checks](qa/README.md#loading-and-hosting)
 

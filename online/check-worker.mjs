@@ -15,9 +15,13 @@ async function verify(path,type){
 for(const name of ['online','index']){
  const url=name==='online'?'/':'/index.html'
  const page=await (await verify(url,'text/html')).text()
- assert.match(page,/src="\/table\.mjs"/)
+ const script=page.match(/src="(\/table\.mjs\?v=[a-f0-9]{12})"/)?.[1]
+ assert.ok(script)
+ await verify(script,'text/javascript')
  assert.equal(page.match(/rel="stylesheet"/g).length,1)
- assert.ok(page.includes('href="/'+name+'.css"'))
+ const style=page.match(/href="(\/(?:index|online)\.css\?v=[a-f0-9]{12})"/)?.[1]
+ assert.ok(style?.startsWith('/'+name+'.css?'))
+ await verify(style,'text/css')
  const css=await (await verify('/'+name+'.css','text/css')).text()
  for(const [,src] of css.matchAll(/url\(["']?([^"')]+)/g))
   if(!src.startsWith('data:'))await verify(src,'')

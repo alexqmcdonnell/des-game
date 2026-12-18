@@ -45,7 +45,13 @@ function perspective(names,me){
   }
   if(e.target!=null)entry.target=seat(e.target)
   // Only the owner needs a departure slot for animating their face-up cards.
-  if(e.i===me&&e.hand!=null)entry.hand=e.hand
+  if(e.i===me){
+   if(e.hand!=null)entry.hand=e.hand
+   if(e.mowed!=null){
+    entry.mowed=e.mowed
+    if(e.from!=null)entry.from=e.from
+   }
+  }
   if(e.audit)entry.audit={...e.audit,rivals:e.audit.rivals.map(seat)}
   if(e.point)entry.point={...e.point,opponent:seat(e.point.opponent)}
   if(e.rally)entry.rally={...e.rally,pair:e.rally.pair.map(seat)}
@@ -56,7 +62,7 @@ function perspective(names,me){
 
 // A fresh engine starts with a peaceful opener. A saved decision stream
 // without the rule flag predates it, even if nobody has made a move yet.
-export function table({seed,first=0,names,moves,peaceful=moves===undefined,rules=moves===undefined?4:0}){
+export function table({seed,first=0,names,moves,peaceful=moves===undefined,rules=moves===undefined?5:0}){
  if(moves===undefined)moves=[]
  if(!Number.isInteger(seed)||seed<0||seed>0xffffffff||!Array.isArray(moves))throw new RangeError('Invalid deal')
  if(!Array.isArray(names)||names.length<2||names.length>6||

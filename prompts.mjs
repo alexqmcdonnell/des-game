@@ -1,5 +1,5 @@
-import {getCard} from './lineup-cards.mjs?v=54'
-import {dreamArt} from './dream-face.mjs?v=54'
+import {getCard} from './lineup-cards.mjs?v=55'
+import {dreamArt} from './dream-face.mjs?v=55'
 
 // Commands describe the current legal choice. The game still owns all actions.
 export function prompt(q,state,who,swapping){

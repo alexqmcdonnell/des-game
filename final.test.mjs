@@ -94,5 +94,5 @@ test('lineup overlays identify contributing edges and count a double only once',
  const html=finalTable(v,()=>'You',()=>'',row=>score(row.map(c=>c.id)),()=>'<button></button>')
  assert.equal(html.match(/class="scoreStamp"/g).length,6)
  assert.match(html,/\+1 ← → ↓ · ×2 ← → ↓<\/span><b>6 ★/)
- assert.equal(html.match(/×2 Livie<\/span><b>4 ★/g).length,2)
+ assert.equal(html.match(/×2 Concert<\/span><b>4 ★/g).length,2)
 })

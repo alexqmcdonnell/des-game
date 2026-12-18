@@ -1,5 +1,5 @@
-import {dreamArt} from './dream-face.mjs?v=54'
-import {cards} from './lineup-cards.mjs?v=43'
+import {dreamArt} from './dream-face.mjs?v=55'
+import {cards} from './lineup-cards.mjs?v=55'
 
 const key='des.tour.v1'
 let seen=false,showing

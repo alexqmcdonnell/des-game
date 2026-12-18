@@ -105,7 +105,7 @@ async function serve(db,body){
   let me=room.keys.indexOf(credential)
   // A deal from the 72-card deck can't be replayed with the 90-card engine.
   // Send that table back to its lobby so the host can deal again.
-  if(room.game&&![3,4].includes(room.rules)&&room.status!=='lobby'&&me>=0){
+  if(room.game&&![3,4,5].includes(room.rules)&&room.status!=='lobby'&&me>=0){
    room.status='lobby'
    for(const k of ['seed','first','moves','peaceful','rules','ready'])delete room[k]
    const reset=await db.prepare('UPDATE des_rooms SET rev=rev+1,expires=?,payload=? WHERE room_key=? AND rev=? AND payload=?')
@@ -166,7 +166,7 @@ async function serve(db,body){
     delete room.ready
     // Pin the rule at deal time so old move indices retain their meaning.
     room.peaceful=true
-    room.rules=4
+    room.rules=5
     engine=table(room)
    }else if(action==='move'){
     if(room.status!=='playing')fail(409,'There is no active turn.')

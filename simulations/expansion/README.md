@@ -2,7 +2,7 @@
 
 `node simulations/expansion/run.mjs 500` plays 500 Balanced-bot games per table size (2, 4, 6) for each deck, with a rotating first player. `results.json` keeps per-role numbers.
 
-**Pick: E · 90 cards.** Doctor 3, DJ 4, Costco 3, Disney 4, Ref 4, Defender 7, Jockey 5, Contractor 6, Pickle 6, Diner 5, Skipper 5, Bartender 4, Spreadsheet 2, Chef 7, Captain 4, Hiker 4, Santa 4, Livie 5, Yoga 4, Lawn Care 4.
+**Pick: E · 90 cards.** Doctor 3, DJ 4, Costco 3, Disney 4, Ref 4, Defender 7, Jockey 5, Contractor 6, Pickle 6, Diner 5, Skipper 5, Bartender 4, Spreadsheet 2, Chef 7, Captain 4, Hiker 4, Santa 4, Concert 5, Yoga 4, Lawn Care 4.
 
 | Deck | Contact (2/4/6p) | Late swing (2/4/6p) | Final-swap swing (2/4/6p) | Seat spread (pts) |
 | --- | --- | --- | --- | --- |
@@ -22,6 +22,6 @@
 | Yoga · Hold the Pose | +1★ to adjacent cards vs +3★ for keeping the team in the final swap | Stillness (+3★) | 3.7·0.92 / 3.5·0.86 / 3.5·1.04 |
 | Lawn Care · Curb Appeal | +1/max 3 with wilt, +2/max 4 with wilt, +1/max 4 no wilt | +2★ per mow, max +4, wilts 1★ when skipped | 2.5·0.80 / 2.8·0.91 / 2.7·0.83 |
 | Santa · Christmas Spirit | Giver chooses vs random card | Giver chooses (as printed) | 2.1·0.94 / 2.1·0.64 / 2.1·0.46 |
-| Livie · Deja Vu | 4 vs 5 copies | 5 copies | 2.8·0.84 / 2.8·0.86 / 2.8·0.88 |
+| Concert · Deja Vu | 4 vs 5 copies | 5 copies | 2.8·0.84 / 2.8·0.86 / 2.8·0.88 |
 
 Win lift is the role's win rate on a team divided by the table's even share. Santa plays like Contractor and Costco: a utility card that wins less often at big tables. Watch it in real games.

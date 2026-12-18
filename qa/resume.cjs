@@ -82,7 +82,7 @@ async function test(browser){
   await phase('block')
   await resume('block',await snapshot())
   await tap('.yours [data-pick] .vacant')
-  await tap('#modal[open] [data-action]')
+  await tap('.commitMove')
   await play(6)
   await play(3)
   await phase('play')
