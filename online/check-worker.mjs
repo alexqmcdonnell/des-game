@@ -26,6 +26,7 @@ const code=await (await verify('/table.mjs','text/javascript')).text()
 assert.ok(code.includes('dream/web/'))
 assert.ok(!code.includes('data:image/webp;base64,'))
 let media=0,thumb=0,source=0,detail=0
+const staticPaths=['/table.mjs','/online.css','/index.css']
 for(const [path,{body,type}] of gameAssets()){
  if(/^\/dream\/\d+\.webp$/.test(path)){source+=body.length;continue}
  if(type.startsWith('text/')||path.startsWith('/packaging/'))continue
@@ -37,6 +38,7 @@ for(const [path,{body,type}] of gameAssets()){
  assert.equal((await req(path,{method:'HEAD'})).body,null)
  if(/^\/dream\/web\/\d/.test(path))thumb+=body.length
  if(path.startsWith('/dream/web/large/'))detail+=body.length
+ staticPaths.push(path)
  media++
 }
 for(const path of ['/online/server.mjs','/.openai/hosting.json','/.des-data/rooms.sqlite','/constructor','/dream/0.webp'])
@@ -45,3 +47,24 @@ const workerBytes=gzipSync(await readFile(new URL('../dist/worker/index.js',impo
 assert.ok(thumb>0 && thumb*10<source && detail>thumb,'Check card image budget')
 assert.ok(workerBytes<3*1024*1024,'Check compressed Worker size')
 console.log({media,source,thumb,detail,tableJS:Buffer.byteLength(code),workerBytes})
+
+// Cloudflare serves static assets first, then falls through to the Worker.
+// Compare both distributions so a successful portable build cannot mask
+// missing browser files, wrong game modes, or an unreachable API.
+const {default:cloud}=await import('../dist/cloudflare.js')
+const cloudFetch=path=>cloud.fetch(new Request(new URL(path,base)),{})
+for(const route of ['/','/index.html','/online.html']){
+ const response=await cloudFetch(route)
+ assert.equal(response.status,200)
+ assert.equal(await response.text(),await (await req(route)).text())
+}
+assert.equal((await cloudFetch('/api/table')).status,405)
+for(const route of staticPaths){
+ const file=await readFile(new URL('../dist/public'+route,import.meta.url))
+ const bundled=await verify(route,'')
+ assert.ok(file.equals(Buffer.from(await bundled.arrayBuffer())),route)
+ assert.equal((await cloudFetch(route)).status,404,'Unexpected embedded asset '+route)
+}
+const cloudBytes=gzipSync(await readFile(new URL('../dist/cloudflare.js',import.meta.url))).length
+assert.ok(cloudBytes<128*1024,'Check Cloudflare Worker for embedded assets')
+console.log({cloudBytes})

@@ -1,9 +1,10 @@
+import {cards} from './lineup-cards.mjs?v=43'
 import {dreamArt} from './dream-face.mjs?v=43'
 
 // Keep decoded thumbnails alive for the game. Only retain the four most
 // recent closeups (about 6 MB at 520 × 728), never an entire extra deck.
 const thumbnails=new Map(),details=new Map(),pending=new Set()
-const order=[2,4,6,0,1,3,5,7,8,9,10,11,12,13,14,15]
+const order=[...new Set([2,4,6,...cards.map(card=>card.id)])]
 let started=false,ready=false,scheduled=false,detail=null
 
 function allowed(){

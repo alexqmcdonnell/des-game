@@ -1,7 +1,7 @@
-// Build one portable, same-origin Worker. Runtime needs only the DB binding.
+// Build the portable release and a lean Cloudflare Worker from the same allowlist.
 const {build,transform}=require('esbuild')
-const {resolve}=require('node:path')
-const {cp,readFile,mkdir,writeFile}=require('node:fs/promises')
+const {resolve,dirname,relative}=require('node:path')
+const {cp,readFile,mkdir,writeFile,readdir}=require('node:fs/promises')
 const {createHash}=require('node:crypto')
 const {gzipSync}=require('node:zlib')
 const root=resolve(__dirname,'..')
@@ -44,13 +44,44 @@ async function bundle(){
   add('/'+name+'.html','text/html; charset=utf-8',shell)
  }
  const out=resolve(dest,'worker/index.js')
- await build({...shared,entryPoints:['online/worker.mjs'],outfile:out,plugins:[{
+ const render=(outfile,manifest)=>build({...shared,entryPoints:['online/worker.mjs'],outfile,plugins:[{
    name:'manifest',
    setup(b){
     b.onResolve({filter:/^des-assets$/},()=>({path:'des-assets',namespace:'assets'}))
-    b.onLoad({filter:/.*/,namespace:'assets'},()=>({contents:JSON.stringify(files),loader:'json'}))
+    b.onLoad({filter:/.*/,namespace:'assets'},()=>({contents:JSON.stringify(manifest),loader:'json'}))
    }
   }]})
+ await render(out,files)
+ if(!process.argv[2]){
+  // Only files in this directory are public. Keep HTML in the Worker so
+  // / remains multiplayer and /index.html remains solo without a redirect.
+  const dir=resolve(dest,'public'),pages={},allowed=new Set(['_headers'])
+  await mkdir(dir,{recursive:true})
+  for(const [path,[type,body]] of Object.entries(files)){
+   if(path.endsWith('.html')){pages[path]=files[path];continue}
+   const name=path.slice(1)
+   allowed.add(name)
+   const file=resolve(dir,name)
+   await mkdir(dirname(file),{recursive:true})
+   await writeFile(file,body,type.startsWith('text/')?'utf8':'base64')
+  }
+  await writeFile(resolve(dir,'_headers'),`/*
+  Referrer-Policy: no-referrer
+  X-Content-Type-Options: nosniff
+/dream/*
+  Cache-Control: public, max-age=86400
+/sounds/*
+  Cache-Control: public, max-age=86400
+`)
+  for(const entry of await readdir(dir,{recursive:true,withFileTypes:true})){
+   if(entry.isDirectory())continue
+   const name=relative(dir,resolve(entry.parentPath,entry.name)).replaceAll('\\','/')
+   if(!entry.isFile()||!allowed.has(name))throw Error('Unexpected public file: '+name)
+  }
+  const worker=resolve(dest,'cloudflare.js')
+  await render(worker,pages)
+  console.log('Cloudflare Worker gzip bytes:',gzipSync(await readFile(worker)).length)
+ }
  await cp(resolve(__dirname,'drizzle'),resolve(dest,'drizzle'),{recursive:true})
  // A new Sites account supplies its own ID. Never copy an old account's ID.
  if(process.env.SITE_PROJECT_ID){

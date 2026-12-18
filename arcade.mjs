@@ -2,7 +2,7 @@ import {showHistory} from './logbook.mjs?v=43'
 import {tableMenu} from './table-menu.mjs?v=43'
 import {prompt as actionPrompt,showPrompt} from './prompts.mjs?v=43'
 import {teach} from './teach.mjs?v=43'
-import {warmCards,warmDetail} from './warm.mjs?v=43'
+import {warmCards,warmDetail} from './warm.mjs?v=45'
 import {takeout,guardPulse} from './impact.mjs?v=43'
 import {rallyTable} from './rally.mjs?v=43'
 import {showReplay} from './match-replay.mjs?v=43'
@@ -725,7 +725,7 @@ function launch(M){
    const stackable=p.options.some(o=>o.id===13)&&state.players[0].slots.some(c=>c?.height)
    return stackable?'Replace, stack a Chef or pass.':p.hint
   }
-  if(p?.type==='play')return p.hint||(state.peaceful&&state.round<=M.PEACE_ROUNDS?'Rounds 1–'+M.PEACE_ROUNDS+' are for building. Any card can be played, but attacks and Audit don’t trigger until round '+(M.PEACE_ROUNDS+1)+'.':'')
+  if(p?.type==='play')return p.hint||(state.peaceful&&state.round<=M.PEACE_ROUNDS?'No attacks trigger for first two turns.':'')
   if(p?.type==='target'){
    if(p.c===12)return 'Correct guess! Take any teammate from '+whose(p.j)+' team. Defender can’t stop Audit.'
    const hint=p.trade?'Swap '+M.getCard(p.gift).name+' with a highlighted rival teammate.':p.hint
@@ -1202,7 +1202,7 @@ function launch(M){
   speed='Normal'
   $('#reset').textContent='Table'
   const endpoint=location.origin+'/api/table'
-  import('./online/lobby.mjs?v=43').then(({connect})=>{
+  import('./online/lobby.mjs?v=45').then(({connect})=>{
    room=connect({endpoint,onState:roomState})
   }).catch(()=>{root.textContent='Could not load the table. Refresh to try again.'})
  }else start()

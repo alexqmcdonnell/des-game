@@ -10,6 +10,7 @@
     "media": "bash online/media.sh",
     "build": "node online/build.cjs",
     "check:worker": "node online/check-worker.mjs",
+    "predeploy": "npm test",
     "deploy": "npx --yes wrangler@4 deploy && npx --yes wrangler@4 d1 migrations apply DB --remote"
   },
   "devDependencies": {

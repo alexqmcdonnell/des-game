@@ -1,6 +1,7 @@
 {
   "name": "des-game",
-  "main": "dist/worker/index.js",
+  "main": "dist/cloudflare.js",
+  "assets": {"directory": "./dist/public", "html_handling": "none"},
   "compatibility_date": "2025-09-01",
   "workers_dev": true,
   "no_bundle": true,

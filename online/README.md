@@ -67,7 +67,9 @@ npm run build
 npm run check:worker
 ```
 
-The build writes the self-contained module to `dist/worker/index.js` and database migrations to `dist/drizzle/`. It also reports the compressed size. Check the destination’s Worker size limit before publishing. The release excludes room data and print masters.
+Cloudflare deploys `dist/cloudflare.js` for HTML and the private table API. Static files in `dist/public/` are served directly by Cloudflare. Only allowlisted files belong there. The release check compares each static file against the portable version. Keep `html_handling` set to `none` so the solo and lobby URLs stay distinct.
+
+The build also writes the self-contained module to `dist/worker/index.js` and database migrations to `dist/drizzle/`. It also reports the compressed size. Check the destination’s Worker size limit before publishing. The release excludes room data and print masters.
 
 ### Run both modes on Cloudflare
 
@@ -83,7 +85,7 @@ npx wrangler@4 dev --local --port 8787
 
 In another terminal, run `node qa/multiplayer.cjs http://127.0.0.1:8787/online.html 2 6`.
 
-For a first deployment on the Free plan, choose Workers & Pages → Create application → GitHub. Select only this repository, Worker name `des-game`, branch `main`, and the repository root. Set the build command to `npm run build && npm run check:worker` and the deploy command to `npm run deploy`. Use Node 24. Wrangler provisions the DB binding on initial deploy and applies the schema. Keep the Worker name, account and database binding stable across deployments. Verify a fresh invitation, private hands, a reconnect and a rematch on the workers.dev address before changing the lobby link. Old seat keys stay on the old host.
+For a first deployment on the Free plan, choose Workers & Pages → Create application → GitHub. Select only this repository, Worker name `des-game`, branch `main`, and the repository root. Set the build command to `npm run build && npm run check:worker` and the deploy command to `npm run deploy`. Use Node 24. Wrangler provisions the DB binding on initial deploy and applies the schema. The predeploy step runs the game and server tests. Keep the Worker name, account and database binding stable across deployments. Verify a fresh invitation, private hands, a reconnect and a rematch on the workers.dev address before changing the lobby link. Old seat keys stay on the old host.
 
 ### Publish through Sites
 
@@ -112,4 +114,4 @@ Finish active games before moving to a different hostname or changing rules. A n
 
 ### What the server saves
 
-The server stores nicknames, hashes of the invite and device keys, a shuffle seed and committed decisions. It checks the seat and revision, replays the moves and sends each player their view of the public board, private hand and available choices. The first Rally throw stays secret. A pause can hint at a possible defense. Tables expire after 24 hours without a move or lobby change. New table creation clears expired rows in batches.
+The server stores nicknames, hashes of the invite and device keys, a shuffle seed and committed decisions. It checks the seat and revision, replays the moves and sends each player their view of the public board, private hand and available choices. The first Rally throw stays secret. A pause can hint at a possible defense. Active tables check for updates every 1.25 seconds. A lone host checks every 2.5 seconds and a settled scoreboard every 5 seconds. Background tabs pause scheduled checks. Tables expire after 24 hours without a move or lobby change. New table creation clears expired rows in batches.

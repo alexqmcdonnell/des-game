@@ -383,7 +383,12 @@ export function connect({endpoint,onState}){
  function schedule(){
   clearTimeout(timer)
   if(!auth||(!data&&!offline)||document.hidden||request)return
-  timer=setTimeout(sync,offline?3000:1250)
+  // A lone host or a settled scoreboard needs fewer refreshes. Keep the
+  // fast interval through the last Ready vote. User actions always send now.
+  const settled=data?.status==='finished'&&(!data.ready||data.ready.length===data.names.length)
+  const alone=data?.status==='lobby'&&data.names.length===1
+  const delay=offline?3000:settled?5000:alone?2500:1250
+  timer=setTimeout(sync,delay)
  }
  function sync(){
   if(!request&&auth&&(data||offline))send('poll')

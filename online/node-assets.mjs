@@ -1,5 +1,6 @@
 // Build the two playable pages from their client-side dependency graph.
 // No paths supplied by a browser ever reach the filesystem.
+import {cards} from '../lineup-cards.mjs'
 import {library as links} from '../online-host.mjs'
 import {existsSync,readFileSync} from 'node:fs'
 import {extname,posix} from 'node:path'
@@ -35,13 +36,13 @@ export function gameAssets(){
  add('online.html')
  add('online-host.mjs')
  add('packaging/posters/headliner.webp')
- for(let i=0;i<20;i++){
+ for(const {id:i} of cards){
   add('dream/'+i+'.webp')
   if(i<16)add('sounds/'+i+'.mp3')
  }
  if(existsSync(new URL('dream/web/cover.webp',root))){
   add('dream/web/cover.webp')
-  for(let i=0;i<20;i++){
+  for(const {id:i} of cards){
    add('dream/web/'+i+'.webp')
    add('dream/web/large/'+i+'.webp')
   }

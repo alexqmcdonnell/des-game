@@ -20,7 +20,7 @@ const insert=db.prepare('INSERT OR REPLACE INTO des_rooms(room_key,rev,expires,p
 function deal(n){
  const names=['Ari','Bea','Cam','Des','Éli','Fox'].slice(0,n)
  const keys=names.map((_,i)=>hash(code+':'+token(i)))
- const room={game:1,peaceful:true,status:'playing',names,keys,seed:187,first:0,moves:[]}
+ const room={game:1,rules:3,peaceful:true,status:'playing',names,keys,seed:187,first:0,moves:[]}
  const game=table(room)
  while(game.q){
   assert(room.moves.length<350)
