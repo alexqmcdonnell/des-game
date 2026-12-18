@@ -74,7 +74,7 @@ export function animateTable(root,oldState,v,events,sound,live,who){
  if(!oldState||!events.length||document.hidden)return
  const reduce=reduced()
  const speed=v.pace==='Fast'?.32:1
- const delay=landingTime(root)*speed
+ const delay=landingTime(root,speed)
  const deck=root.querySelector('.shared .backcard')
  const cue=(name,offset=0)=>{
   if(!sound||v.winners?.length)return
@@ -202,9 +202,13 @@ function countScore(button,from,to,delay,speed){
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches
 const departures=new WeakMap()
 
-function landingTime(root){
+// Direct flights already include their own pace. Return elapsed milliseconds
+// so a fast turn's draw cannot overtake the preceding move.
+function landingTime(root,speed){
+ const direct=root.ownerDocument.querySelector('.directPlay')
+ if(direct)return Number(direct.dataset.travel)
  const veil=root.ownerDocument.querySelector('.spotlight')
- return veil?.classList.contains('relocate')?390:veil?285:0
+ return (veil?.classList.contains('relocate')?390:veil?285:0)*speed
 }
 
 function recipient(root,i,index){
@@ -398,7 +402,7 @@ export function renderFans(root,v,old,events,who){
  const changed=old?.turn!==v.turn
  const hold=fast?460:v.pace==='Learn'?2150:1450
  const fold=reduce?0:fast?120:310
- const landing=landingTime(root)
+ const speed=fast?.32:1,landing=landingTime(root,speed)
  const draws=drawGroups(events)
  function spread(i,count,closing){
   if(!i)return // Your own cards stay face up for inspection and reactions.
@@ -425,15 +429,15 @@ export function renderFans(root,v,old,events,who){
    // centre as the matching deck flights land, including both Costco draws.
    const drawIndex=k-(count-drawn)
    if(opening||k>=before||drawIndex>=0){
-    const delay=drawIndex>=0?(landing+195+78*drawIndex):Math.min(k,7)*20
+    const delay=drawIndex>=0?landing+(195+78*drawIndex)*speed:Math.min(k,7)*20*speed
     back.animate([{transform:'scale(.88)',opacity:drawIndex>=0?0:.8},{}],
-     {delay:delay*(fast?.32:1),duration:fast?105:280,fill:'backwards',easing:'cubic-bezier(.2,.8,.25,1)'})
+     {delay,duration:fast?105:280,fill:'backwards',easing:'cubic-bezier(.2,.8,.25,1)'})
    }else if(before!==count||drawn){
     // Close the gap as a card leaves. Shift the remaining cards as a group
     // when a draw arrives so that the half-complete fan stays centred.
     const shift=n=>({translate:'calc('+((count-n)/2)+' * var(--step)) 0'})
     const frames=drawn?[shift(before),shift(count-drawn),shift(count)]:[shift(before),shift(count)]
-    back.animate(frames,{duration:(drawn?landing+435:235)*(fast?.32:1),easing:'ease-in-out'})
+    back.animate(frames,{duration:drawn?landing+435*speed:235*speed,easing:'ease-in-out'})
    }
    // Let the outside cards tuck in first. Keep the end of the fold fixed
    // so the visual cue and its accessible count disappear together.

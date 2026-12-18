@@ -10,13 +10,13 @@ export function prompt(q,state,who,swapping){
  switch(type){
   case 'play':
    if(!extra||q.options.every(o=>o.pass))return
-   title='Play another Des or skip'
-   hint='Play now to draw 1 more card.'
+   title='Play another Des'
+   hint='Play to draw 1.'
    hand='Choose your extra Des'
    break
   case 'remix':
    title=swapping?swapping.name?'Move '+swapping.name:'Fill this empty spot':'Rearrange your team'
-   hint=swapping?swapping.name?'Tap a spot to move or swap.':'Tap a teammate to move here.':'Choose a teammate to move.'
+   hint=swapping?swapping.name?'Choose a destination.':'Tap a teammate to move here.':'Choose a teammate to move.'
    break
   case 'tradeOut':
    title='Choose 1 card to give'
@@ -28,13 +28,13 @@ export function prompt(q,state,who,swapping){
    hint=q.trade?'Giving '+getCard(q.gift).name:c===11?'Next, choose a replacement from your hand.':c===10?'Their spot will be empty.':c===12?'Take a Des into your hand. Audit ignores protection.':'Take a Des into your hand.'
    break
   case 'gift':
-   title='Choose a replacement'
-   hint='Your card replaces '+state.players[q.j].slots[q.slot].name+' on '+who(q.j)+'’s team.'
+   title='Replace '+state.players[q.j].slots[q.slot].name
+   hint='From your hand to '+who(q.j)+'’s team.'
    hand='Choose a card to give'
    break
   case 'offer':
    title='Give '+who(q.j)+' a card'
-   hint=c===16?'Christmas Spirit · Choose any card from your hand to give.':'You don’t have '+getCard(q.request).name+'. Choose what to give instead.'
+   hint=c===16?'':'You don’t have '+getCard(q.request).name+'. Give another card.'
    hand='Choose a card to give'
    break
   case 'rival':
@@ -46,7 +46,7 @@ export function prompt(q,state,who,swapping){
    hint=''
    break
   case 'block':
-   title='Block or let it through?'
+   title='Block attack?'
    hint=q.hint
    break
   case 'recoverTo':

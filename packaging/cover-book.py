@@ -18,7 +18,7 @@ from reportlab.pdfgen.canvas import Canvas
 
 root = Path(__file__).resolve().parents[1]
 folder = root / 'design/boxes'
-site = 'https://alexqmcdonnell.github.io/des-game/'
+site = 'https://desgame.ca/'
 ink, blue, peach, ivory = '#102139', '#224d70', '#ffbc99', '#fffbf0'
 width, height = 1160, 620
 panel = 240
@@ -83,7 +83,7 @@ def cover(c, column):
     label(x, 131, c['name'], 'Title', 21)
     for k, role in enumerate(c['cast']):
         label(x + (k % 2) * 124, 104 - (k // 2) * 21, names[role], 'Body', 15, blue)
-    pdf.linkURL(site + 'boxes.html?box=' + c['id'] + '&ui=39', (x, 53, x + panel, bottom + h))
+    pdf.linkURL(site + 'boxes.html?box=' + c['id'] + '&ui=57', (x, 53, x + panel, bottom + h))
 
 
 def reverse():
@@ -93,7 +93,7 @@ def reverse():
     box(x + 3, bottom - 4, w, h, '#d8d2c6', 13)
     pdf.drawImage(str(back), x, bottom, w, h, mask='auto')
     label(x, 131, 'Card back', 'Title', 21)
-    label(x, 104, 'One design for all 72 cards', 'Body', 15, blue)
+    label(x, 104, 'One design for all 90 cards', 'Body', 15, blue)
     label(x, 83, 'Poker size · 2½ × 3½ inches', 'Body', 15, blue)
     label(x, 62, 'Open the card gallery', 'Bold', 14, blue)
     pdf.linkURL(site + 'cards.html', (x, 53, x + panel, bottom + h))

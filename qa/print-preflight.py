@@ -50,7 +50,7 @@ def deck(doc):
     js = "import {cards} from './lineup-cards.mjs'; console.log(JSON.stringify(cards))"
     cards = json.loads(subprocess.check_output(['node','--input-type=module','-e',js], cwd=ROOT))
     names = [c['name'] for c in cards for _ in range(c['count'])]
-    check(len(names) == 72 and len(set(names)) == 16, 'Role counts')
+    check(len(names) == 90 and len(set(names)) == 20, 'Role counts')
     png, pdf = {}, {}
     for i, name in enumerate(n for card in names for n in (card, 'Card Back')):
         label = f'{doc.name} page {i+1}: {name}'
@@ -69,20 +69,20 @@ def deck(doc):
             rgb.putalpha(Image.frombytes('L',(w,h),fitz.Pixmap(doc,mask).samples))
             pdf[xref,mask] = sha256(rgb.tobytes()).digest()
         check(pdf[xref,mask] == png[name], label+' image differs from release PNG')
-    check(len(set(png.values())) == 17, 'Duplicate faces')
+    check(len(set(png.values())) == 21, 'Duplicate faces')
 
 
-def manual(book):
+def manual():
     with fitz.open(PRINT/'family-guide.pdf') as doc:
         check(len(doc) == 2, 'Expected two guide pages')
         for i, side in enumerate(('front','back')):
-            for page in [doc[i], book[145+i]]:
-                page_size(page, 612, 792)
-                clip = fitz.Rect(45,156,567,636)  # 3 × 2 folded, centered for duplex
-                pix = page.get_pixmap(matrix=fitz.Matrix(3,3),clip=clip)
-                im = Image.open(PRINT/f'guide-{side}.png').convert('RGB')
-                check(im.size == (pix.width,pix.height) and im.tobytes() == pix.samples,
-                      f'Guide {side} crop does not match {page.parent.name}')
+            page = doc[i]
+            page_size(page, 612, 792)
+            clip = fitz.Rect(45,156,567,636)  # 3 × 2 folded, centered for duplex
+            pix = page.get_pixmap(matrix=fitz.Matrix(3,3),clip=clip)
+            im = Image.open(PRINT/f'guide-{side}.png').convert('RGB')
+            check(im.size == (pix.width,pix.height) and im.tobytes() == pix.samples,
+                  f'Guide {side} crop does not match {page.parent.name}')
 
 
 def wrap(box, page):
@@ -99,7 +99,7 @@ def wrap(box, page):
               label+' wrap mirrored or rotated')
         pix = fitz.Pixmap(page.parent, info['xref'])
         im = Image.frombytes('RGB',(pix.width,pix.height),pix.samples)
-        if side == 'front':
+        if side == 'front' and slug == 'headliner':
             # Sample the unobstructed artwork, excluding the vignette and logo.
             poster = Image.open(ROOT/'artwork/posters'/(slug+'.png')).convert('RGB')
             width, y = (662,78) if slug == 'premiere' else (674,67)
@@ -110,8 +110,11 @@ def wrap(box, page):
             delta = ImageChops.difference(ref.crop(region).resize((96,96)),
                                           patch.crop(region).resize((96,96)))
             check(max(ImageStat.Stat(delta).mean) < 8, label+' wrong hero artwork')
-        if side == 'bottom':
-            im = im.transpose(Image.Transpose.ROTATE_180)
+        check(im.size == Image.open(BOXES/box[side]).size, label+' dimensions')
+        # Only the front and lid are shared across the 72- and 90-card editions.
+        # The counts and the cast on the back, spines and base must differ.
+        if side not in ('front', 'top'):
+            continue
         # Compare the decoded JPEG, tolerant of minor encoder version differences.
         buf = BytesIO()
         im.save(buf,'JPEG',quality=89,subsampling=0)
@@ -220,11 +223,18 @@ def serve(route):
 def main():
     with fitz.open(PRINT/'deck-72.pdf') as production, fitz.open(PRINT/'print-all.pdf') as book:
         check(len(production)==144 and len(book)==164,'Deck or print book length')
-        deck(production)
-        deck(book)
-        print('Deck and book match the ordered 72 faces + backs at 300 ppi.')
-        manual(book)
-        print('Both US Letter guide pages match their cropped proofs and print book.')
+        for i in range(144):
+            page_size(production[i],180,252)
+            page_size(book[i],180,252)
+            check(production[i].get_image_info(hashes=True)[0]['digest'] ==
+                  book[i].get_image_info(hashes=True)[0]['digest'], 'Archive mismatch on page '+str(i+1))
+        print('Original 72-card deck matches the archived print book.')
+        with fitz.open(PRINT/'deck-90.pdf') as current:
+            check(len(current)==180,'90-card deck length')
+            deck(current)
+        print('Current deck matches all 90 faces + backs at 300 ppi.')
+        manual()
+        print('Both US Letter guide pages match their cropped proofs.')
         boxes = json.loads((BOXES/'manifest.json').read_text())
         check(sorted(x['id'] for x in boxes)==sorted(CAST),'Unexpected editions')
         check(boxes[0]['id']=='headliner','Headliner must lead the cover book')
@@ -240,8 +250,6 @@ def main():
                 slug = box['id']
                 check(CAST[slug]==box['cast'],slug+' cover roster')
                 model(box,viewer(page,box))
-                if slug=='headliner':
-                    wrap(box,book[144])
                 path = 'printvie-72.pdf' if slug=='headliner' else 'wraps/'+slug+'.pdf'
                 check(urlsplit(page.locator('#printWrap').get_attribute('href')).path=='design/lineup/'+path,
                       slug+' viewer linked to wrong wrap')

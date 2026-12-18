@@ -1,6 +1,6 @@
 import {cards as lineup} from './lineup-cards.mjs?v=55'
 import {dreamArt} from './dream-face.mjs?v=55'
-import {teach} from './teach.mjs?v=54'
+import {teach} from './teach.mjs?v=57'
 export const guides = {
   lineup: ['Des of All Trades', 6, 'Build the ultimate team of Deses. Highest score wins.',
     ['Deal 3 cards to each hand', 'Draw 1 at the start of your turn. Skip this draw only with a full team and 2+ cards in hand. Play one Des and use his power. Keep extras.'],
@@ -24,7 +24,7 @@ export function artWall(){
 }
 
 export function menuCover(extra=''){
- const url=window.artURL?.('packaging/posters/headliner.webp')??'dream/web/cover.webp?v=39'
+ const url=window.artURL?.('packaging/posters/headliner.webp')??'dream/web/cover.webp?v=57'
  return `<div class="lid ${extra}">
   <img class="ambience" alt="" src="${url}">
   <img class="cast" fetchpriority="high" alt="" src="${url}">

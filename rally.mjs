@@ -2,8 +2,23 @@ import {throwGlyph} from './decisions.mjs?v=55'
 import {dreamArt} from './dream-face.mjs?v=55'
 
 const signs=['Rock','Paper','Scissors']
-// This dialog lives outside the board. Room snapshots and bot turns replace
-// the board, but must never replace the players' controls during a Rally.
+const moving=()=>!document.hidden&&!matchMedia('(prefers-reduced-motion: reduce)').matches
+const ease='cubic-bezier(.2,.75,.24,1)'
+
+// Move a face from its original spot without moving the controls under a tap.
+function lift(from,to,angle){
+ const a=from?.getBoundingClientRect(),b=to.getBoundingClientRect()
+ if(!a?.width||!b.width)return
+ const x=a.left+a.width/2-b.left-b.width/2,y=a.top+a.height/2-b.top-b.height/2
+ const scale=Math.min(a.width/b.width,a.height/b.height)
+ to.animate([
+  {transform:'translate('+x+'px,'+y+'px) rotate('+angle+'deg) scale('+scale+')'},
+  {transform:'translate(0,-4px) rotate(-3deg) scale(1.06)',offset:.8},
+  {}
+ ],{duration:310,easing:ease})
+}
+
+// Keep both throws on one surface through board redraws and room snapshots.
 export function rallyTable(who,sound){
  let panel,opponent,choice,stepControls
  function close(){
@@ -21,21 +36,46 @@ export function rallyTable(who,sound){
   panel.setAttribute('aria-describedby','rallyGoal')
   const side=()=>`<div class="duelSide">
    <b></b><span class="winDots" role="img"><i></i><i></i></span>
-   <div class="duelSign"></div><span class="duelName"></span></div>`
+   <div class="duelSign" aria-hidden="true"></div><span class="duelName"></span></div>`
   panel.innerHTML=`<div class="rallyHeading"><img alt="" src="${dreamArt(8)}"><div>
    <b id="rallyTitle">Rally</b><span id="rallyGoal"></span></div>
    <button class="rallyClose" aria-label="Return to game">×</button></div>
    <div class="duelRow">${side()}<strong></strong>${side()}</div>
    <div class="rallyPoints" role="status" aria-atomic="true"><b></b><small></small></div>
    <div class="rallyThrows" role="group" aria-label="Choose your throw">${signs.map((name,k)=>
-    `<button type="button" data-action="${k}">${throwGlyph(name)}<b>${name}</b><small>Beats ${signs[(k+2)%3].toLowerCase()}</small></button>`).join('')}</div>
+    `<button type="button" data-action="${k}" aria-keyshortcuts="${k+1}">${throwGlyph(name)}<b>${name}</b><small>Beats ${signs[(k+2)%3].toLowerCase()}</small></button>`).join('')}</div>
    <div class="rallyStep"></div>`
   panel.querySelectorAll('.duelSide b').forEach((el,k)=>el.textContent=k?who(other):'You')
   panel.querySelector('.rallyClose').onclick=()=>panel.close()
+  panel.onkeydown=e=>{
+   if(e.altKey||e.ctrlKey||e.metaKey||e.repeat||panel.dataset.stage!=='choose')return
+   const buttons=[...panel.querySelectorAll('.rallyThrows button')]
+   if(/^[123]$/.test(e.key)){
+    e.preventDefault()
+    buttons[+e.key-1].click()
+   }
+   const i=buttons.indexOf(e.target)
+   if(i>=0&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){
+    e.preventDefault()
+    buttons[(i+(e.key==='ArrowRight'?1:2))%3].focus({preventScroll:true})
+   }
+  }
   panel.addEventListener('close',e=>{
    if(e.target.isConnected)document.querySelector('#board .openRally')?.focus({preventScroll:true})
   })
   document.body.append(panel)
+ }
+ function show(actor){
+  if(panel.open)return
+  panel.showModal()
+  if(!moving())return
+  const source=document.querySelector((actor?'.seat.p'+actor:'.pitch')+' .playing:has(.art8)')
+  panel.animate([{opacity:0},{opacity:1}],{duration:165})
+  lift(source,panel.querySelector('.rallyHeading img'),7)
+  panel.querySelectorAll('.rallyThrows button').forEach((button,k)=>{
+   button.animate([{transform:'translate('+(1-k)*65+'%,24px) scale(.88)',opacity:0},{}],
+    {duration:245,delay:k*30,easing:ease,fill:'backwards'})
+  })
  }
  function score(wins){
   panel.querySelector('.duelRow strong').textContent=wins.join(' – ')
@@ -48,7 +88,12 @@ export function rallyTable(who,sound){
   panel.querySelectorAll('.duelSide').forEach((side,i)=>{
    const name=signs[values[i]]
    side.classList.toggle('tookPoint',winner===i)
-   side.querySelector('.duelSign').innerHTML=name?throwGlyph(name):'?'
+   const sign=side.querySelector('.duelSign')
+   // Keep the player's throw in flight through the waiting snapshot.
+   if(sign.dataset.face!==(name||'')){
+    sign.dataset.face=name||''
+    sign.innerHTML=name?throwGlyph(name):'?'
+   }
    side.querySelector('.duelName').textContent=name||'Hidden'
   })
  }
@@ -65,7 +110,8 @@ export function rallyTable(who,sound){
   if(!panel)return
   choice=index
   faces([index])
-  stage('waiting','Throw locked in','Waiting for '+who(opponent)+'…')
+  stage('waiting','Locked in','Waiting for '+who(opponent)+'…')
+  if(moving())lift(panel.querySelector('.rallyThrows [aria-pressed=true] svg'),panel.querySelector('.duelSign svg'),-9)
  }
  function clearSteps(){
   stepControls?.remove()
@@ -77,23 +123,23 @@ export function rallyTable(who,sound){
   const other=mine?q.j:q.i
   mount(other)
   panel.querySelector('#rallyGoal').textContent=v.players[other].slots.some(Boolean)?
-   'First to two wins a steal.':'Win twice to protect your team.'
+   'Win twice to steal a Des.':'Win twice to defend your team.'
   score(mine?q.wins:[...q.wins].reverse())
   if(mine){
    choice=null
    faces([])
-   stage('choose','Choose your throw','Both throws stay secret until the reveal.')
+   stage('choose','Choose your throw','Both players reveal at once.')
   }else{
    faces([choice])
-   stage('waiting',choice==null?'Get ready':'Throw locked in','Waiting for '+who(other)+'…')
+   stage('waiting',choice==null?'Get ready':'Locked in','Waiting for '+who(other)+'…')
    if(steps){
     stepControls=steps
     panel.querySelector('.rallyStep').append(steps)
    }
   }
   const reopen=document.querySelector('#board .openRally')
-  if(reopen)reopen.onclick=()=>panel.showModal()
-  if(!panel.open)panel.showModal()
+  if(reopen)reopen.onclick=()=>show(v.turn)
+  show(v.turn)
   if(mine)panel.querySelector('.rallyThrows button').focus({preventScroll:true})
   else steps?.querySelector('button')?.focus({preventScroll:true})
  }
@@ -110,23 +156,34 @@ export function rallyTable(who,sound){
   faces([a,b],tie?-1:won?0:1)
   score(wins)
   stage('result',title,detail)
-  if(!panel.open)panel.showModal()
-  if(motion){
+  show(event.i)
+  const fast=pace==='Fast',duration=fast?250:395
+  const hold=(fast?790:1230)+(final?400:0)
+  const effects=[]
+  if(motion&&moving()){
    panel.querySelectorAll('.duelSign').forEach((sign,i)=>{
     const d=i?-1:1
-    sign.animate([
-     {transform:'translateX('+(-d*12)+'px) scale(.72)',opacity:0},
-     {transform:'translateX('+(d*12)+'px) rotate('+(d*9)+'deg) scale(1.13)',offset:.66},
-     {transform:'none',opacity:1}],{duration:pace==='Fast'?240:390,easing:'ease-out'})
+    effects.push(sign.animate([
+     {transform:i?'rotateY(88deg)':'none'},
+     {transform:'translateX('+(d*14)+'px) rotate('+(d*9)+'deg) scale(1.12)',offset:.62},
+     {transform:'none'}],{duration,easing:'ease-out'}))
    })
-   panel.querySelector('.duelRow strong').animate([{transform:'scale(.85)'},{transform:'scale(1.16)'},{transform:'scale(1)'}],{duration:320,delay:200})
+   if(!tie){
+    const dot=panel.querySelectorAll('.tookPoint .winDots i')[wins[won?0:1]-1]
+    effects.push(dot.animate([{transform:'scale(.35)'},{transform:'scale(1.8)'},{transform:'none'}],
+     {duration:260,delay:duration*.55,fill:'backwards'}))
+    effects.push(panel.querySelector('.duelRow strong').animate([{transform:'scale(.88)'},{transform:'scale(1.14)'},{transform:'none'}],
+     {duration:260,delay:duration*.55}))
+   }
+   if(final)effects.push(panel.animate([{opacity:1},{opacity:0}],{duration:155,delay:hold-155,fill:'forwards'}))
   }
   sound?.play('rally')
   const timer=setTimeout(()=>{
    choice=null
+   effects.forEach(a=>a.cancel())
    done()
-  },(pace==='Fast'?790:1230)+(final?400:0))
-  return ()=>clearTimeout(timer)
+  },hold)
+  return ()=>{clearTimeout(timer);effects.forEach(a=>a.cancel())}
  }
  return {sync,reveal,lock,clearSteps,close}
 }

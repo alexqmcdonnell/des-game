@@ -32,26 +32,35 @@ def run(*cmd, **env):
 
 def build(stage, args):
     if not args.package_only:
-        if not args.cards:
+        if not args.cards and not args.boxes:
             run('node', 'packaging/trades-back.mjs')
             run(PY, 'packaging/print-backs.py')
+        if not args.cards:
             art = stage/'panels'
             run('node', 'packaging/edition.cjs', art)
             run(PY, 'packaging/build-models.py', '--variants', art)
-            run(PY, 'packaging/box-wrap.py', '--input', art)
+            # 90-card mockups and 72-card printer panels have different casts.
+            legacy = stage/'panels-72'
+            run('node', 'packaging/edition.cjs', legacy, '--72')
+            run(PY, 'packaging/box-wrap.py', '--input', legacy)
         # Loopback only. The print export reads the real gallery with local fonts.
         handler = partial(LocalFiles, directory=str(ROOT))
         with ThreadingHTTPServer(('127.0.0.1',0), handler) as server:
             Thread(target=server.serve_forever, daemon=True).start()
             base = f'http://127.0.0.1:{server.server_port}/'
             try:
-                run('node', 'export-cards.cjs', '--url', base+'cards.html', '--png-only', '--dir', stage)
-                shutil.copytree(stage/'Cards', PRINT/'faces',dirs_exist_ok=True)
+                if not args.boxes:
+                    run('node', 'export-cards.cjs', '--url', base+'cards.html', '--png-only', '--dir', stage)
+                    shutil.copytree(stage/'Cards', PRINT/'faces',dirs_exist_ok=True)
                 run('node','packaging/overview.cjs',base)
                 run('node','packaging/booklet.cjs',base+'guide.html')
                 run(PY,'packaging/booklet.py')
             finally:
                 server.shutdown()
+        if args.boxes:
+            run(PY, 'packaging/cover-book.py')
+            run(PY, 'packaging/family-guide.py')
+            return
         run(PY, 'packaging/print-deck.py', '--cards', stage/'Cards', '--letter-backs', PRINT/'home-backs.pdf')
         run(PY, 'packaging/swipe.py')
         run(PY, "packaging/family-guide.py")
@@ -78,6 +87,7 @@ def build(stage, args):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     version = parser.add_mutually_exclusive_group()
+    version.add_argument('--boxes', action='store_true')
     version.add_argument('--cards', action='store_true')
     version.add_argument('--package-only', action='store_true')
     parser.add_argument('--output', type=Path, default=ROOT.parent/'Des-of-All-Trades.zip')

@@ -1,6 +1,6 @@
 """Place the six edition.cjs masters on the PrintVie 72-card tuck template.
 
-From the repository root, render the masters with node packaging/edition.cjs,
+From the repository root, render the masters with node packaging/edition.cjs --72,
 then run python3 packaging/box-wrap.py. By default Headliner supplies the shop
 artwork and a separate position proof. Other editions get clean wraps only.
 
@@ -32,6 +32,8 @@ SIZES = {'front': (774, 1072), 'back': (774, 1072),
 
 def inspect(folder):
     """Check the full-resolution inputs and sample the solid rear stock color."""
+    if (folder / 'count.json').read_text().strip() != '72':
+        raise ValueError('Render PrintVie panels with node packaging/edition.cjs --72')
     for face, expected in SIZES.items():
         path = folder / (face + '.png')
         with Image.open(path) as image:

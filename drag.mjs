@@ -22,12 +22,13 @@ export function installDrag(root,{getState,canSelectHand,selectDes,placement,swa
  function putBack(d,a){
   if(!d.origin?.isConnected||reduced.matches)return d.ghost.remove()
   const b=d.origin.getBoundingClientRect()
-  const duration=205
+  const distance=Math.hypot(a.x-b.x,a.y-b.y)
+  const duration=Math.min(280,150+distance*.28)
   d.ghost.className='returningCard'
   d.origin.animate([{opacity:.25},{opacity:.25,offset:.76},{opacity:1}],{duration})
   const flight=d.ghost.animate([
    {transform:pose(d,a)},
-   {transform:pose(d,{x:(a.x+b.x)/2,y:(a.y+b.y)/2-12,width:(a.width+b.width)/2}),offset:.5},
+   {transform:pose(d,{x:(a.x+b.x)/2,y:(a.y+b.y)/2-Math.min(20,distance*.1),width:(a.width+b.width)/2}),offset:.5},
    {transform:pose(d,b),opacity:1,offset:.94},
    {transform:pose(d,b),opacity:0}
   ],{duration,easing:'cubic-bezier(.24,.52,.36,1)'})
@@ -63,6 +64,8 @@ export function installDrag(root,{getState,canSelectHand,selectDes,placement,swa
   drag=null
   cancelAnimationFrame(frame)
   frame=0
+  clearTimeout(d.level)
+  d.ghost?.style.removeProperty('--bank')
   const rect=returnCard===true&&d.ghost?.getBoundingClientRect()
   d.snapMotion?.cancel()
   d.origin?.classList.remove('dragOrigin')
@@ -148,22 +151,40 @@ export function installDrag(root,{getState,canSelectHand,selectDes,placement,swa
       d.displaced=other
      }
     }
-    d.hint??=document.createElement('div')
-    d.hint.className='dropHint'
-    d.hint.setAttribute('aria-hidden','true')
-    d.hint.dataset.action=d.hint.textContent=next.dataset.drop
-    document.body.append(d.hint)
+    // Only label actions whose consequence isn't obvious from the preview.
+    if(!d.remix&&(d.block||next.querySelector('.playing'))){
+     d.hint??=document.createElement('div')
+     d.hint.className='dropHint'
+     d.hint.setAttribute('aria-hidden','true')
+     d.hint.dataset.action=d.hint.textContent=next.dataset.drop
+     document.body.append(d.hint)
+    }
    }
    d.ghost.classList.toggle('overSlot',!!next)
   }
   // The face follows the pointer directly until it enters a valid spot.
   // There it tracks the slot, with slight give as the pointer moves.
   const box=next?.getBoundingClientRect()
-  if(box)showDrop(d,bounds,box)
+  if(box&&d.hint?.isConnected)showDrop(d,bounds,box)
   const scale=box?box.width/d.width:1
   const occupied=!d.remix&&next?.querySelector('.playing')
-  const x=box?box.left+(occupied?box.width*.33:0)+.06*(d.x-box.left-box.width/2):d.x-d.width/2
-  const y=box?box.top-(occupied?box.height*.52:0)+.09*(d.y-box.top-box.height/2):Math.max(3,d.y-d.width*(d.touch?1.49:1))
+  // Leave part of a replacement visible. Fan inward on the right edge,
+  // and keep the lifted face in view beside a finger or under the mouse.
+  const side=box&&box.right>innerWidth-box.width*.4?-1:1
+  const left=box?box.left+(occupied?side*box.width*.33:0)+.06*(d.x-box.left-box.width/2):d.x-d.width*d.grip
+  const above=box?box.top-(occupied?box.height*.48:0)+.07*(d.y-box.top-box.height/2):d.y-d.width*d.rise
+  const x=Math.max(3,Math.min(left,innerWidth-scale*d.width-3))
+  const y=Math.max(3,Math.min(above,innerHeight-scale*d.width*1.4-3))
+  // Bank the artwork only. The hit area and measured 5:7 rectangle
+  // stay stable, including when a fast throw is released before it settles.
+  if(!reduced.matches){
+   const now=performance.now()
+   const vx=(d.x-(d.lastX??d.startX))/Math.max(16,now-(d.lastTime??now))
+   d.lastX=d.x;d.lastTime=now
+   clearTimeout(d.level)
+   d.ghost.style.setProperty('--bank',(box?0:Math.max(-4,Math.min(4,vx*2)))+'deg')
+   if(!box)d.level=setTimeout(()=>d.ghost.style.removeProperty('--bank'),65)
+  }
   const transform='translate3d('+x+'px,'+y+'px,0) scale('+scale+')'
   if((!d.ghost.style.transform||d.snap!==next)&&!reduced.matches){
    // Animate a shrinking offset from the old rect, so even during lift
@@ -178,7 +199,7 @@ export function installDrag(root,{getState,canSelectHand,selectDes,placement,swa
    // even while it is still several times larger than its hand copy.
    const from='translate('+((old.left-x)/scale)+'px,'+((old.top-y)/scale)+'px) scale('+ratio+')'
    d.snapMotion=d.ghost.animate([{transform:from},{transform:'translate(0px,0px) scale(1)'}],
-    {composite:'add',duration:starting&&d.focus?200:105,easing:'cubic-bezier(.2,.74,.32,1)'})
+    {composite:'add',duration:starting&&d.focus?200:next?150:120,easing:next?'cubic-bezier(.22,.78,.36,1.06)':'cubic-bezier(.2,.74,.32,1)'})
   }
   d.ghost.style.transform=transform
  }
@@ -192,7 +213,14 @@ export function installDrag(root,{getState,canSelectHand,selectDes,placement,swa
   ghost.setAttribute('aria-hidden','true')
   const hand=d.source.getBoundingClientRect()
   d.lift=d.focus||hand
-  d.width=Math.min(hand.width,120)
+  const sourceWidth=d.source.offsetWidth
+  d.width=Math.min(innerWidth*.43,innerHeight*.40,d.touch?138:196,Math.max(88,sourceWidth*1.05))
+  // Mouse drags keep the original grab point. Touch lifts the art above
+  // the finger, so even a tiny card can be read before choosing a spot.
+  d.grip=(d.focus||d.touch) ? .5 : Math.max(.12,Math.min(.88,(d.startX-hand.left)/hand.width))
+  d.rise=d.touch ? 1.48 : d.focus ? .7 : Math.max(.15,Math.min(1.25,(d.startY-hand.top)/hand.height*1.4))
+  if(d.remix)ghost.dataset.team=''
+  if(d.remix||d.width<180||getComputedStyle(d.source.querySelector('.ability')).display==='none')ghost.dataset.compact=''
   ghost.style.width=d.width+'px'
   // Include the layered paper and count when lifting a Chef stack.
   for(const layer of d.source.querySelectorAll(':scope > .fullArt,:scope > .chefLayer'))ghost.append(layer.cloneNode(true))

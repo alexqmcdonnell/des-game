@@ -159,7 +159,7 @@ body:not(.atLobby) main#board.lineup:has(.mat){
  justify-content:center;min-height:36px;gap:5px 9px;margin:0;width:100%;padding:3px 0 6px;text-align:center;
  background:none;border:0;border-bottom:1px solid #10223919;border-radius:0;color:#14263c;box-shadow:none;z-index:auto
 }
-#board.lineup .mat .personal .cue[data-signal] h2{font:730 clamp(16px,4.4vw,21px)/1.14 Bitter,serif;letter-spacing:-.035em;max-width:none;flex:0 1 auto;margin:0}
+#board.lineup .mat .personal .cue[data-signal] h2{font:730 clamp(16px,4.4vw,21px)/1.14 system-ui,sans-serif;letter-spacing:-.035em;max-width:none;flex:0 1 auto;margin:0}
 #board.lineup .mat .personal .cue[data-signal] .turnTag{font:400 11px/1 Bungee,sans-serif;padding:6px 8px;border-radius:6px}
 #board.lineup .mat .personal .cue .turnTag:before{display:none}
 #board.lineup .mat .personal .cue[data-signal]>span{max-width:50ch;text-wrap:pretty;font:500 13px/1.3 system-ui}
@@ -204,7 +204,7 @@ body:not(.atLobby) main#board.lineup:has(.mat){
  background:#fffaf1;color:#14263c;border-radius:14px;padding:10px 12px;margin:0;box-shadow:none
 }
 #board.lineup .mat .targetBrief img{flex:none;width:36px;aspect-ratio:5/7;border-radius:4px;transform:rotate(-4deg)}
-#board.lineup .mat .targetBrief b{display:block;font:700 18px/1.2 Bitter,serif}
+#board.lineup .mat .targetBrief b{display:block;font:700 18px/1.2 system-ui,sans-serif}
 #board.lineup .mat .targetBrief span{display:block;font:500 13px/1.35 system-ui;color:#405771}
 #board.lineup.pickingTeam .mat .rivals{grid-row:1;align-content:center;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:9px}
 #board.lineup.pickingTeam .mat .rivals .seat{grid-column:span 3;padding:5px 7px 9px;border-radius:15px;min-height:0}
@@ -212,7 +212,7 @@ body:not(.atLobby) main#board.lineup:has(.mat){
 #board.lineup[data-phase=target] .mat .rivals .seat:not(:has(.available)){opacity:.35}
 #board.lineup.pickingTeam .mat .rivals .seat.oddLast{grid-column:2/span 4}
 #board.lineup.pickingTeam .mat .rivals .seat.onlyTeam{grid-column:1/-1}
-#board.lineup.pickingTeam .mat .rivals .seat .profile .rivalName{font:700 16px/1.2 Bitter,serif;min-height:28px}
+#board.lineup.pickingTeam .mat .rivals .seat .profile .rivalName{font:700 16px/1.2 system-ui,sans-serif;min-height:28px}
 #board.lineup.pickingTeam .mat .rivals .seat.canChoose{background:#ffffff09;border:2px solid #9fc1db;cursor:pointer;transition:background .16s,border-color .16s}
 #board.lineup.pickingTeam .mat .rivals .seat.canChoose:is(:hover,:focus-within){background:#ffffff1a;border-color:#fff}
 #board.lineup.pickingTeam .mat .rivals .canChoose *{cursor:pointer}
@@ -318,15 +318,8 @@ body:has(#board.lineup .mat) header .bar .roundInfo{margin-inline:auto}
 #board.lineup[data-phase=finished] .mat .personal .cue button{background:#14273c;color:white;min-height:34px}
 #board.lineup[data-phase=finished] .mat .personal .cue #replayCount{background:#e2e8f0;color:#14273c}
 #board.lineup[data-phase=finished] .mat .personal .handarea{grid-area:2/1;container-type:inline-size;display:block}
-/* A decision occupies the space of the pieces it temporarily replaces. */
-#board.lineup:is([data-phase=gift],[data-phase=offer],[data-phase=trim]) .mat .personal{
- grid-template-columns:100%;grid-template-rows:auto minmax(0,1fr)
-}
-#board.lineup:is([data-phase=gift],[data-phase=offer],[data-phase=trim]) .mat .personal .pitch{display:none}
-#board.lineup:is([data-phase=gift],[data-phase=offer],[data-phase=trim]) .mat .personal .handarea{grid-area:2/1}
-#board.lineup:is([data-phase=gift],[data-phase=offer],[data-phase=trim]) .mat .personal .cue{grid-area:1/1;padding:12px 0}
-#board.lineup:is([data-phase=gift],[data-phase=offer],[data-phase=trim]) .mat .personal .handHeading{display:none}
-#board.lineup:is([data-phase=gift],[data-phase=offer],[data-phase=trim]) .mat .handarea{grid-template-rows:100%}
+/* Keep the player's team in place during a hand-only decision. */
+#board.lineup:is([data-phase=gift],[data-phase=offer],[data-phase=trim]) .mat .personal .pitch{opacity:.48}
 #board.lineup .mat .rivals .seat .profile .rivalName{overflow:hidden}
 #board.lineup .mat .personal .handarea .stack.hand.twoRows{--space:7px}
 #board.lineup .mat .personal .handarea .stack.hand .playing:only-child{max-width:200px}
@@ -398,7 +391,7 @@ body:has(#board.lineup .mat) header .bar .roundInfo{margin-inline:auto}
  #board.lineup[data-phase=guess] .mat{grid-template-rows:minmax(0,1fr) 10px auto}
  #board.lineup[data-phase=guess] .mat .rivals .seat:not(.counting),#board.lineup[data-phase=guess] .mat .shared{display:none}
  #board.lineup[data-phase=guess]:not(.pickingTeam) .mat .rivals .seat.counting:nth-child(n){grid-column:1/-1;width:100%;padding:10px;grid-template-rows:auto min(106vw,calc(100% - 30px));align-content:center}
- #board.lineup[data-phase=guess] .mat .rivals .seat.counting .profile .rivalName{font:700 18px/1.5 Bitter,serif}
+ #board.lineup[data-phase=guess] .mat .rivals .seat.counting .profile .rivalName{font:700 18px/1.5 system-ui,sans-serif}
  #board.lineup[data-phase=guess] .mat .personal{padding:clamp(12px,3vh,30px) 10px;gap:9px}
 }
 @media(max-height:510px) and (orientation:landscape){
@@ -424,15 +417,13 @@ body:has(#board.lineup .mat) header .bar .roundInfo{margin-inline:auto}
 #board.lineup[data-phase=inspect] .mat .rivals .seat{opacity:.22}
 #board.lineup[data-phase=inspect] .mat .rivals .seat.inspected{opacity:.55;border-color:#ffb583}
 .inspectSpread{
- position:absolute;inset:0;z-index:3;display:grid;grid-template-rows:minmax(0,1fr) auto;
- justify-items:center;gap:6px;padding:clamp(8px,4vh,40px) 0 6px;
+ position:absolute;inset:0;z-index:3;display:grid;grid-template-rows:minmax(0,1fr);
+ justify-items:center;padding:8px 0;
  background:radial-gradient(ellipse,#07182ccc,transparent 74%)
 }
 .inspectHand{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;max-width:100%;width:100%;gap:12px;padding:16px 6px;overflow:auto;container-type:size}
 #board .inspectHand [data-inspect]{width:min(185px,39cqw,60cqh)}
 #board .inspectHand .playing{width:100%;height:auto;margin:0;outline:2px solid #a5c7e5}
-#board .inspectSpread .takeInspected{background:#ffb583;color:#102139;padding:10px 22px;border-radius:10px;font-weight:750}
-#board .takeInspected:disabled{background:#dee7ef}
 #board.lineup .mat .personal .pitch .position.lifted,
 #board .inspectHand .playing[aria-pressed=true]{z-index:5;translate:0 -6%;rotate:-4deg;scale:1.035;filter:drop-shadow(0 6px 4px #071c3266)}
 #board .inspectHand .playing[aria-pressed=true],
@@ -527,7 +518,7 @@ body:has(#board.lineup .mat) header .bar .roundInfo{margin-inline:auto}
  display:flex;align-items:center;justify-content:center;flex-wrap:nowrap;gap:8px;padding:6px;min-width:0
 }
 #board .moveChoice>div{min-width:0;text-align:left}
-#board.lineup .mat .moveChoice b{display:block;font:700 clamp(14px,2.6vw,18px)/1.17 Bitter,serif;overflow-wrap:anywhere}
+#board.lineup .mat .moveChoice b{display:block;font:700 clamp(14px,2.6vw,18px)/1.17 system-ui,sans-serif;overflow-wrap:anywhere}
 #board .moveChoice small{font:500 13px/1.3 system-ui;color:#39546c}
 #board.lineup .mat .moveChoice button{
  flex:none;padding:0 12px;min-height:42px;border-radius:10px;border:0;

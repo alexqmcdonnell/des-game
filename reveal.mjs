@@ -97,6 +97,8 @@ function markLanding(face,delay,fast){
  setTimeout(()=>edge.remove(),delay+(fast?310:520))
 }
 
+const travelTime=(rival,pair)=>rival?460:pair?350:280
+
 function landCards(veil,destinations,starts,speed,slot,fromRival=false){
  const cards=[...veil.querySelectorAll('.focusCards .zoom')]
  const faces=landingFaces(destinations,cards.length)
@@ -108,7 +110,7 @@ function landCards(veil,destinations,starts,speed,slot,fromRival=false){
  const rects=faces.map(face=>endpoint(face,slot))
  const cross=rects[0]?.left>rects[1]?.left
  const transfer=veil.classList.contains('relocate')
- const duration=(fromRival?460:transfer?390:cards.length>1?350:280)*speed
+ const duration=(transfer?390:travelTime(fromRival,cards.length>1))*speed
  const easing=transfer?'cubic-bezier(.32,.08,.35,1)':'cubic-bezier(.38,0,.22,1)'
  veil.style.setProperty('--depart',105*speed+'ms')
  veil.classList.add('landing')
@@ -124,7 +126,7 @@ function landCards(veil,destinations,starts,speed,slot,fromRival=false){
    const end=fit(from,to)
    // Keep the faces apart. When swapping sides, separate them vertically
    // before crossing, then align with the destination columns before landing.
-   if(fromRival){
+   if(fromRival&&i===cards.length-1){
     // Lift a generic card back from the fan. Even on a six-seat phone
     // board, give the announced face a moment of scale before it settles.
     const a=starts[i],dx=to.left+to.width/2-a.left-a.width/2
@@ -175,7 +177,11 @@ function landCards(veil,destinations,starts,speed,slot,fromRival=false){
    frames.push({transform:end,opacity:hidden?0:1,offset:1})
    // The updated board is already in place. Uncover the destination just
    // as the moving face arrives, then settle it without changing its layout.
-   if(!hidden)face?.animate([{opacity:0},{opacity:1}],{delay:duration*.78,duration:duration*.22,fill:'backwards'})
+   // Adding a Chef leaves the existing team card on the table. Uncover
+   // the new count as the top card touches down.
+   const stack=face?.closest('.position')&&face.querySelector('.chefCount:not(.growthCount)')
+   const arrival=stack||face
+   if(!hidden)arrival?.animate([{opacity:0},{opacity:1}],{delay:duration*.78,duration:duration*.22,fill:'backwards'})
    face?.animate([{filter:'brightness(1.14)'},{filter:'brightness(1)'}],
     {delay:duration,duration:230*speed,easing:'ease-out'})
   }else frames.push({transform:'translateY(28px) scale(.6)',opacity:0})
@@ -193,25 +199,33 @@ export function reveal({event,content,title,result,source,departure,land,direct=
  // may already be on target, in which case only the landing edge is needed.
  if(direct){
   let cancelled=false,flights=[],overlay
-  const fromRival=!event.trade&&source?.matches?.('.profile,.hiddenCards')
-  const starts=event.trade?[cardBounds(departure),cardBounds(source)]:[cardBounds(source)]
+  const fromRival=source?.matches?.('.profile,.hiddenCards')
+  const pair=event.old!=null||event.removed!=null
+  const starts=pair?[cardBounds(departure),cardBounds(source)]:[cardBounds(source)]
   const slot=oldSlot(event)
   queueMicrotask(()=>{
    if(cancelled)return
+   // Publish the flight time before rendering, so any new draws and
+   // separated Chef cards wait for their incoming card to land.
+   const speed=fast?.65:1.18
+   if(!reduce&&starts.every(a=>a?.width)){
+    overlay=document.createElement('div')
+    overlay.className='directPlay teamReveal'
+    overlay.setAttribute('aria-hidden','true')
+    overlay.dataset.travel=travelTime(fromRival,pair)*speed
+    overlay.innerHTML='<div class="focusCards">'+content+'</div>'
+    document.body.append(overlay)
+   }
    const dest=land()
    const faces=landingFaces(dest,starts.length),start=starts[0],end=faces[0]?.getBoundingClientRect()
-   if(reduce||starts.some(a=>!a?.width)||!end?.width||
-      (!event.trade&&Math.hypot(start.left-end.left,start.top-end.top)<10&&Math.abs(start.width-end.width)<8)){
+   if(!overlay||!faces.some(face=>face?.offsetWidth)||
+      (!pair&&end?.width&&Math.hypot(start.left-end.left,start.top-end.top)<10&&Math.abs(start.width-end.width)<8)){
+    overlay?.remove()
     faces.forEach(face=>markLanding(face,0,fast))
     finish()
     return
    }
-   overlay=document.createElement('div')
-   overlay.className=fromRival?'directPlay teamReveal':'directPlay'
-   overlay.setAttribute('aria-hidden','true')
-   overlay.innerHTML='<div class="focusCards">'+content+'</div>'
-   document.body.append(overlay)
-   flights=landCards(overlay,dest,starts,fast?.65:1.18,slot,fromRival)
+   flights=landCards(overlay,dest,starts,speed,slot,fromRival)
    Promise.allSettled(flights.map(a=>a.finished)).then(()=>{
     overlay.remove()
     if(!cancelled)finish()

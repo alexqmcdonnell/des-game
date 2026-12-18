@@ -111,7 +111,7 @@ export function finalTable(v,who,scoreButton,total,cardButton=null){
    .sort((a,b)=>b.stars-a.stars||b.bonus-a.bonus)[0]
   return {i,points,slots,best}
  })
- const selected=teams.filter(t=>v.winners.includes(t.i)).sort((a,b)=>b.best.stars-a.best.stars)[0]?.i??rows[0].i
+ const selected=teams.filter(t=>v.winners.includes(t.i)).sort((a,b)=>(b.best?.stars??0)-(a.best?.stars??0))[0]?.i??rows[0].i
  const hidden=i=>i===selected?'':' hidden'
  const owner=i=>i?escapeName(who(i))+'’s':'Your'
  let rank=0
@@ -128,7 +128,10 @@ export function finalTable(v,who,scoreButton,total,cardButton=null){
  const lineups=teams.map(({i,points,slots,best})=>{
   const steps=countSteps(slots)
   const cells=slots.map((c,s)=>{
-   if(!c||!cardButton)return ''
+   // An exhausted deck can leave an empty spot. Never collapse it and
+   // shift the other five cards away from their scoring neighbors.
+   if(!c)return '<div class="finalSlot emptyScore" aria-label="Empty spot"></div>'
+   if(!cardButton)return ''
    const step=steps[s]
    const {points,add,double,boosters,sources,echo}=step
    const arrow=k=>({'-3':'↑','-1':'←',1:'→',3:'↓'})[k-s]
@@ -137,12 +140,16 @@ export function finalTable(v,who,scoreButton,total,cardButton=null){
    const multiplier=double?'×2 '+(echo?'Concert':boosters.map(arrow).join(' ')):''
    const detail=[gain,multiplier].filter(Boolean).join(' · ')
    const reason=scoreReason(step,steps,slots)
-   const overlay=`<span class="scoreStamp" id="result-${i}-${s}"><span aria-hidden="true">${detail}</span><b>${points} ★</b><span class="accessibleLabel">${escapeName(reason)}</span></span>`
-   return `<div class="finalSlot">${cardButton(c,c.stars,!!detail,'result-'+i+'-'+s)}${overlay}</div>`
+   // Long combinations need two lines in the same space as a single bonus.
+   const split=gain&&multiplier?` data-add="${gain}" data-double="${multiplier}"`:''
+   const overlay=`<span class="scoreStamp" id="result-${i}-${s}"><span aria-hidden="true"${split}>${detail}</span><b>${points} ★</b><span class="accessibleLabel">${escapeName(reason)}</span></span>`
+   const linked=steps.filter(t=>sources.includes(t.slot)||boosters.includes(t.slot)||
+    (echo&&s!==t.slot&&t.echo)||t.sources.includes(s)||t.boosters.includes(s)).map(t=>t.slot)
+   return `<div class="finalSlot" data-links="${linked.join(' ')}" style="--order:${s}">${cardButton(c,c.stars,!!detail,'result-'+i+'-'+s)}${overlay}</div>`
   }).join('')
   return `<section id="lineup-${i}" data-show-team="${i}"${hidden(i)}>
     <div class="lineupTitle"><h3>${owner(i)} lineup</h3><strong>${points} ★</strong></div>
-    <div class="finalTeam" aria-label="${owner(i)} final team">${cells}</div>
+    <div class="finalTeam" aria-label="${owner(i).replaceAll('"','&quot;')} final team">${cells}</div>
    </section>`
  }).join('')
  return `<section class="matchFinal results" aria-label="Final standings">
@@ -152,9 +159,9 @@ export function finalTable(v,who,scoreButton,total,cardButton=null){
     <thead><tr><th scope="col">Player</th><th scope="col">Final move</th><th scope="col">Total</th></tr></thead>
     <tbody>${standings}</tbody>
    </table>
-   <p class="scoreHelp">Select a player to see their lineup or a total for the breakdown.</p>
+   <p class="scoreHelp">Select a player for their lineup or a score for details.</p>
    ${teams.map(({i,best,slots})=>best?`<div data-show-team="${i}"${hidden(i)}>${highlight(best,who,slots)}</div>`:'').join('')}
-   <button type="button" id="matchReplay">Match replay <span>Explore every turn →</span></button>
+   <button type="button" id="matchReplay">Match replay <span aria-hidden="true">→</span></button>
   </div>
   <div class="lineupColumn" aria-live="polite">${lineups}</div>
  </section>`

@@ -39,6 +39,54 @@ function lift(layer,source){
  return {restore,lower}
 }
 
+// Place the lifted card in unused space beside or above the actual team.
+// Keep every slot where it was so tapping and dragging agree on the target.
+function placeBesideTeam(layer,source,slots){
+ const team=document.querySelector('.formation.yours')
+ if(!team)return
+ const cells=Array.from(team.querySelectorAll('[data-slot]'),cell=>({cell,box:cell.getBoundingClientRect()}))
+ if(!cells.length)return
+ const top=Math.min(...cells.map(c=>c.box.top)),right=Math.max(...cells.map(c=>c.box.right))
+ const hand=source.getBoundingClientRect(),center=hand.left+hand.width/2
+ const width=innerWidth,height=innerHeight
+ const gap=12,pad=10
+ const side=width-right-gap-2*pad
+ const above=top-gap-2*pad
+ const compact=height<490
+ const across=Math.min(405,side-(compact?116:0),(height-2*pad-(compact?0:74))/1.4)
+ const high=Math.min(350,width-2*pad-116,above/1.4)
+ const portrait=high>across
+ const cardWidth=Math.floor(portrait?high:across)
+ // The full reader and Play remain available on unusually cramped screens.
+ if(cardWidth<138||cells.some(({box})=>box.width<32||box.left<0||box.right>width||box.bottom>height))return
+ const stacked=!portrait&&!compact
+ const rightHand=portrait&&center>width/2
+ const span=cardWidth+(stacked?0:116)
+ const minX=portrait?pad:right+gap+pad
+ const x=Math.max(minX,Math.min(width-pad-span,center-cardWidth/2-(rightHand?116:0)))
+ const y=portrait?top-gap-pad-cardWidth*1.4:(height-cardWidth*1.4-(stacked?74:0))/2
+ const focus=layer.querySelector('.playFocus')
+ layer.classList.add('besideTeam')
+ layer.classList.toggle('aboveTeam',portrait)
+ layer.style.setProperty('--peek-edge',(portrait?top:right)+'px')
+ focus.classList.toggle('sideControls',!stacked)
+ focus.classList.toggle('controlsFirst',rightHand)
+ Object.assign(focus.style,{left:x+'px',top:y+'px',width:span+'px'})
+ focus.style.setProperty('--face-width',cardWidth+'px')
+ // A native dialog makes the underlying board inert. Mirror only legal
+ // areas, with a real button for each destination for keyboard users.
+ for(const {cell,box} of cells){
+  if(!slots.includes(+cell.dataset.slot))continue
+  const hit=document.createElement('button')
+  hit.type='button'
+  hit.dataset.destination=cell.dataset.slot
+  hit.setAttribute('aria-label','Play here. '+cell.querySelector('button').getAttribute('aria-label'))
+  hit.textContent=cell.querySelector('.vacant')?'+':''
+  Object.assign(hit.style,{left:box.left+'px',top:box.top+'px',width:box.width+'px',height:box.height+'px'})
+  layer.append(hit)
+ }
+}
+
 export function readCard(modal,source,name,html,actions){
  // Reading a card from the rules should leave the original dialog intact.
  const nested=modal.open
@@ -53,22 +101,7 @@ export function readCard(modal,source,name,html,actions){
   '<button type="button" data-play-card autofocus aria-describedby="readingFace">Play</button></div></div>':
   '<button type="button" class="close" aria-label="Put card back" aria-describedby="readingFace" autofocus><span class="zoom" id="readingFace">'+html+'</span></button>'
  layer.showModal()
- // A native dialog makes the underlying board inert. Mirror only legal hit
- // areas over their actual slots, keeping the same keyboard and cancel paths.
- if(actions?.slots?.length&&matchMedia('(min-width:971px)').matches){
-  layer.classList.add('besideTeam')
-  for(const slot of actions.slots){
-   const cell=document.querySelector('.yours [data-slot="'+slot+'"]')
-   const hit=document.createElement('button')
-   hit.type='button'
-   hit.dataset.destination=slot
-   hit.setAttribute('aria-label','Play here. '+cell.querySelector('button').getAttribute('aria-label'))
-   hit.textContent=cell.querySelector('.vacant')?'+':''
-   layer.append(hit)
-   const box=cell.getBoundingClientRect()
-   Object.assign(hit.style,{left:box.left+'px',top:box.top+'px',width:box.width+'px',height:box.height+'px'})
-  }
- }
+ if(actions?.slots?.length)placeBesideTeam(layer,source,actions.slots)
  const card=layer.querySelector('.zoom')
  const {restore,lower}=lift(layer,source)
  const control=new AbortController()
@@ -92,7 +125,8 @@ export function readCard(modal,source,name,html,actions){
  }
  on('close',()=>{
   control.abort()
-  layer.classList.remove('besideTeam')
+  layer.classList.remove('besideTeam','aboveTeam')
+  layer.style.removeProperty('--peek-edge')
   restore()
   if(nested){layer.remove();return}
   if(card.isConnected&&!layer.open){

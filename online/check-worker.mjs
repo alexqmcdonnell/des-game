@@ -65,7 +65,11 @@ const cloudFetch=path=>cloud.fetch(new Request(new URL(path,base)),{})
 for(const route of ['/','/index.html','/online.html']){
  const response=await cloudFetch(route)
  assert.equal(response.status,200)
- assert.equal(await response.text(),await (await req(route)).text())
+ const html=await response.text()
+ assert.equal(html,await (await req(route)).text())
+ assert.ok(html.includes('<title>Play Des of All Trades</title>'))
+ assert.ok(html.includes('property="og:image" content="https://desgame.ca/des-hero.jpg"'))
+ assert.ok(html.includes('property="og:title" content="Play Des of All Trades"'))
 }
 assert.equal((await cloudFetch('/api/table')).status,405)
 for(const route of staticPaths){
@@ -94,3 +98,6 @@ for(const name of ['cards','review-20','deck-90','print-all']){
  const actual=Buffer.from(await res.arrayBuffer())
  assert.ok(actual.equals(await readFile(new URL('..'+path,import.meta.url))),path)
 }
+
+assert.deepEqual(await readFile(new URL('../dist/public/des-hero.jpg',import.meta.url)),
+ await readFile(new URL('../des-hero.jpg',import.meta.url)))

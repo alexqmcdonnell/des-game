@@ -11,22 +11,13 @@
 .lineup .hand{--card-gesture:pinch-zoom}
 .lineup.draggingCard,.lineup.draggingCard *{cursor:grabbing;user-select:none;-webkit-user-select:none}
 .lineup.draggingCard .playing.dragOrigin,.lineup .hand .playing.pendingDrop{opacity:.24;transform:none}
-/* During a drag there is one active landing spot. The outlined face follows
-   a lifted card, while the label stays fixed on the table. */
-.lineup.draggingCard .pitch .formation .position.dragTarget{
+/* Ring the landing spot without shifting the grid under the pointer. */
+#board.lineup.draggingCard .pitch .formation .position.dragTarget{
  position:relative;z-index:6;border-radius:7%;
- box-shadow:0 0 0 3px #ffda69,0 0 0 5px #0d2139,0 4px 14px #0006
+ box-shadow:0 0 0 3px var(--ui-accent),0 0 0 5px var(--ui-ink),0 6px 14px #10243b40
 }
-.lineup.draggingCard .pitch .formation .position.dragTarget button{outline:0}
-.lineup.draggingCard .pitch .position.dragTarget::after{
- content:attr(data-drop);position:absolute;bottom:100%;left:50%;
- translate:-50% -1px;pointer-events:none;border-radius:6px 6px 0 0;
- padding:3px 7px;background:#ffda69;color:#0b213b;
- font:700 12px/1.1 system-ui,sans-serif;box-shadow:0 -2px 6px #0c1c3538
-}
-.lineup.draggingCard .pitch .position.dragTarget:has(.playing)::after{
- bottom:auto;top:100%;translate:-50% 0;border-radius:0 0 6px 6px
-}
+#board.lineup.draggingCard .pitch .formation .position.dragTarget button{outline:none}
+body .dropHint[data-action]{color:var(--ui-ink);background:var(--ui-accent);box-shadow:0 0 0 2px var(--ui-ink),0 3px 9px #10243b40}
 .desDragGhost,.returningCard{
  position:fixed;top:0;left:0;pointer-events:none;z-index:1100;
  container-type:inline-size;aspect-ratio:5/7;will-change:transform;
@@ -41,18 +32,48 @@
 }
 @media(hover:hover){
  .lineup:not(.draggingCard) .formation .position.available:hover button{
-  outline:3px solid #ffda69;box-shadow:0 4px 9px #0b213b50
+  outline:3px solid var(--ui-accent);box-shadow:0 4px 9px #0b213b50
  }
 }
 .lineup .formation .position.available button:focus-visible{
- outline:3px solid #ffda69;outline-offset:1px;box-shadow:0 0 0 5px #102139
+ outline:3px solid var(--ui-accent);outline-offset:1px;box-shadow:0 0 0 5px #102139
 }
 
 #board.lineup.draggingCard .mat .personal .pitch .position.lifted{
  translate:none;rotate:none;scale:none;animation:none;filter:none;z-index:0
 }
-#board.draggingCard .position[data-mix] .playing{pointer-events:none;transition:translate 230ms cubic-bezier(.2,.72,.26,1)}
+#board.draggingCard .position[data-mix] .playing{pointer-events:none}
 #board.draggingCard .position[data-mix] .dragOrigin{opacity:0}
 #board.draggingCard .position[data-mix] :is(.protectedCard,.poseTag){visibility:hidden}
 #board.draggingCard .slidingAside{filter:drop-shadow(0 6px 5px #071c3266)}
 #board .personal:has(#lockMix:not([data-action="0"])):has(.position.selected:not([data-mix])) .hand{opacity:.5}
+
+/* Keep a compact hand or team face legible while it is in flight. */
+:is(.desDragGhost,.returningCard)[data-compact] .fullArt :is(.ability,.topline small){display:none}
+:is(.desDragGhost,.returningCard)[data-compact] .fullArt:after{
+ background:linear-gradient(#051425f5,#0514258a 12%,transparent 23%,transparent 64%,#051425fa 90%)
+}
+:is(.desDragGhost,.returningCard)[data-compact] .fullArt .topline b{
+ position:absolute;left:2cqw;top:101cqw;font-size:21cqw;gap:2cqw
+}
+:is(.desDragGhost,.returningCard)[data-compact] .topline b svg{width:16cqw;height:16cqw}
+:is(.desDragGhost,.returningCard)[data-compact] .topline span{font-size:13cqw}
+:is(.desDragGhost,.returningCard)[data-compact] :is(.art5,.art7,.art11,.art12,.art19) .topline span{font-size:11.5cqw}
+@media(prefers-reduced-motion:no-preference){
+ #board.draggingCard .position[data-mix] .playing{transition:translate 230ms cubic-bezier(.2,.72,.26,1)}
+ .desDragGhost,.returningCard{transition:filter 140ms ease-out}
+ .desDragGhost :is(.fullArt,.chefLayer),.returningCard :is(.fullArt,.chefLayer){
+  rotate:var(--bank,0deg);transition:rotate 125ms cubic-bezier(.2,.72,.26,1)
+ }
+}
+/* A teammate keeps its centered board markings during a swap. */
+:is(.desDragGhost,.returningCard)[data-team] .fullArt .topline{
+ left:0;right:0
+}
+:is(.desDragGhost,.returningCard)[data-team] .fullArt .topline span{
+ width:100%;text-align:center;transform:none
+}
+:is(.desDragGhost,.returningCard)[data-team] .fullArt .topline b{
+ left:0;right:0;top:99cqw;font-size:24cqw
+}
+:is(.desDragGhost,.returningCard)[data-team] .fullArt .topline b svg{width:19cqw;height:19cqw}

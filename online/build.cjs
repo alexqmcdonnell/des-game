@@ -75,6 +75,9 @@ async function bundle(){
 /sounds/*
   Cache-Control: public, max-age=86400
 `)
+  // Social previews are fetched directly from the public domain.
+  allowed.add('des-hero.jpg')
+  await cp(resolve(root,'des-hero.jpg'),resolve(dir,'des-hero.jpg'))
   await require("./library.cjs")(root,dir,allowed,pages)
   for(const entry of await readdir(dir,{recursive:true,withFileTypes:true})){
    if(entry.isDirectory())continue

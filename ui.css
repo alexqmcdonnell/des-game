@@ -282,7 +282,7 @@ body header #tableSettings:has(#sound[aria-pressed=false]) #testSound{display:no
 
 /* Keep move prompts and actions stable from arranging through confirmation. */
 #board.lineup{
- --move-title:700 clamp(16px,2.2vw,20px)/1.18 Bitter,Georgia,serif;
+ --move-title:700 clamp(16px,2.2vw,20px)/1.18 system-ui,sans-serif;
  --move-detail:500 13px/1.25 system-ui,sans-serif;
  --lift-outline:3px solid var(--ui-accent)
 }
@@ -304,7 +304,7 @@ body header #tableSettings:has(#sound[aria-pressed=false]) #testSound{display:no
  font:var(--ui-font)!important;min-height:42px!important;
  padding:8px 14px!important;white-space:nowrap;flex:none
 }
-#board.lineup .mat .inspectSpread .takeInspected:disabled{opacity:.7!important;cursor:default}
+#board.lineup .mat .targetBrief .takeInspected:disabled{opacity:.55!important;cursor:default}
 #board.lineup .mat .personal .cue .swapActions button:active,
 #board.lineup .mat .targetBrief button:active{translate:0 1px}
 #board.lineup[data-phase=remix] .handarea,#board.lineup[data-phase=tradeOut] .pitch{opacity:.45}
@@ -353,4 +353,39 @@ body header #tableSettings:has(#sound[aria-pressed=false]) #testSound{display:no
 @media(prefers-reduced-motion:no-preference){
  #board.lineup[data-phase=tradeOut] .pitch{animation:softenTeam .24s ease-out}
  @keyframes softenTeam{from{opacity:1}to{opacity:.45}}
+}
+
+/* Keep action labels distinct from the display lettering on the cards. */
+#board.lineup .mat .personal .cue[data-signal]:is([data-signal=turn],[data-signal=move]) .turnTag{
+ font:750 12px/1.25 system-ui,sans-serif!important;letter-spacing:0;text-transform:none;
+ background:var(--ui-accent)!important;color:var(--ui-ink)!important
+}
+#board.lineup .mat .shared #recap{margin-left:auto}
+#board.lineup .mat .targetBrief:has(.takeInspected)>div{min-width:0;overflow-wrap:anywhere}
+#board.lineup .mat .targetBrief .takeInspected{flex-shrink:0}
+#board.lineup:not([data-phase=finished]) .mat .personal .handHeading,
+#board.lineup .mat .personal .pitch .myrow:not(:has(.score)){display:none}
+#board.lineup:not([data-phase=finished]) .mat .personal .handarea,
+#board.lineup .mat .personal .lineupHome:not(:has(.myrow .score)){grid-template-rows:minmax(0,1fr)}
+
+/* An available card stays flat. Only the one in your grasp lifts. */
+#board.lineup .mat .rivals .position.available:not(.lifted) .playing:not(.stagedCard,.previewSource){
+ outline:2px solid #96b8d5;outline-offset:1px
+}
+#board.lineup .mat :is([data-inspect],.position.available,.hand) .playing.stagedCard{
+ z-index:9;translate:0 -6%;rotate:-4deg
+}
+@media (hover:hover) and (pointer:fine){
+ #board.lineup:not(.draggingCard) .mat :is(.position.available,[data-inspect]) .playing:not(.dragOrigin,.stagedCard,[aria-pressed=true]):hover{
+  translate:0 -4%;outline:var(--lift-outline);z-index:5
+ }
+}
+@media (prefers-reduced-motion:no-preference){
+ #board.lineup:not(.draggingCard) .mat :is(.position.available,[data-inspect]) .playing{
+  transition:translate .14s ease-out,rotate .14s ease-out,outline-color .12s ease-out
+ }
+ #board.lineup .mat :is(.moveChoice,.swapReady) button:last-child{
+  animation:confirmReady .16s ease-out
+ }
+ @keyframes confirmReady{from{opacity:0;transform:translateY(3px)}}
 }

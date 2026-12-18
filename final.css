@@ -253,3 +253,57 @@ button.countLink{box-shadow:0 0 0 3px var(--blue),0 0 17px #aee1ff65}
  pointer-events:none;z-index:6
 }
 #board.lineup.finalSwap .position:has(.finalPreview) .poseTag{display:none}
+
+/* Scored teams. One value per card, with its contributors immediately above it.
+   Keep the same 3 × 2 grid and the same hit targets even on the smallest phone. */
+#board.lineup .matchFinal.results{background:var(--ui-paper);color:var(--ui-ink)}
+#board.lineup .matchFinal .lineupColumn{background:linear-gradient(155deg,#163659,var(--ui-ink) 80%);color:var(--ui-paper)}
+#board.lineup .matchFinal .lineupTitle{width:min(100%,max(335px,55dvh))}
+#board.lineup .matchFinal .lineupTitle strong{color:var(--ui-accent)}
+#board.lineup .matchFinal .finalHighlight{
+ background:#ffead9;border-radius:var(--ui-radius);gap:12px;color:var(--ui-ink)
+}
+#board.lineup .matchFinal .finalHighlight :is(small,strong){color:var(--ui-accent-ink)}
+#board.lineup .matchFinal .finalHighlight h3{margin:0}
+#board.lineup .matchFinal #matchReplay{background:var(--ui-ink);color:var(--ui-paper);font:var(--ui-font);min-height:42px}
+#board.lineup .matchFinal #matchReplay span{font:700 21px/1 system-ui;color:var(--ui-accent)}
+#board.lineup .matchFinal #matchReplay:hover{background:var(--ui-ink-hover)}
+#board.lineup .matchFinal .score{font:16px/1 Bungee;text-decoration:none}
+#board.lineup .finalSlot .topline b,#board.lineup .finalSlot .chefCount{display:none}
+#board.lineup .finalSlot .topline span{inset-inline:0;text-align:center;transform-origin:center}
+#board.lineup .finalSlot .scoreStamp{
+ inset:auto 4% 3%;height:33%;background:linear-gradient(#07162bde,#07162b 80%);
+ box-sizing:border-box;justify-content:flex-end;padding-bottom:3cqw;
+ color:var(--ui-paper);gap:1.4cqw;font:750 10.4cqw/1.08 system-ui
+}
+#board.lineup .finalSlot .scoreStamp b{font:18cqw/1 Bungee}
+#board.lineup .finalSlot .scoreStamp span[aria-hidden]{color:var(--ui-accent)}
+#board.lineup .finalSlot .scoreStamp [data-add]{display:grid;text-align:center;font-size:0}
+#board.lineup .finalSlot [data-add]::before,#board.lineup .finalSlot [data-add]::after{font:750 10cqw/1.1 system-ui}
+#board.lineup .finalSlot [data-add]::before{content:attr(data-add)}
+#board.lineup .finalSlot [data-add]::after{content:attr(data-double)}
+#board.lineup .emptyScore{border:1px dashed #fffaf15c;border-radius:7%;background:#091b3166}
+#board.lineup .finalSlot .playing:hover{transform:none}
+#board.lineup .finalSlot:is(:hover,:focus-within){translate:0 -3%;z-index:1}
+#board.lineup .finalTeam:has([data-links~="0"]:is(:hover,:focus-within))>:nth-child(1),
+#board.lineup .finalTeam:has([data-links~="1"]:is(:hover,:focus-within))>:nth-child(2),
+#board.lineup .finalTeam:has([data-links~="2"]:is(:hover,:focus-within))>:nth-child(3),
+#board.lineup .finalTeam:has([data-links~="3"]:is(:hover,:focus-within))>:nth-child(4),
+#board.lineup .finalTeam:has([data-links~="4"]:is(:hover,:focus-within))>:nth-child(5),
+#board.lineup .finalTeam:has([data-links~="5"]:is(:hover,:focus-within))>:nth-child(6){
+ outline:2px solid var(--ui-accent);outline-offset:2px;border-radius:7%
+}
+@media(prefers-reduced-motion:no-preference){
+ #board.lineup .finalSlot{
+  animation:settleScore .24s calc(var(--order,0)*28ms) cubic-bezier(.18,.77,.24,1) backwards;
+  transition:translate .15s ease
+ }
+ #board.lineup .matchFinal .finalHighlight{animation:settleScore .24s ease-out backwards}
+ #board.lineup .matchFinal tbody tr{transition:background .14s ease}
+ @keyframes settleScore{from{opacity:0;transform:translateY(6px) scale(.98)}}
+}
+@media(max-width:480px){
+ #board.lineup .matchFinal .lineupColumn{padding:14px 10px}
+ #board.lineup .matchFinal .finalTeam{gap:7px}
+ #board.lineup .matchFinal .score{font-size:14px}
+}

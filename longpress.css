@@ -18,7 +18,7 @@ dialog[data-kind=read]>.close{
 dialog[data-kind=read]>.close:focus-visible{outline:2px solid #d1e8ff;outline-offset:5px}
 .cardReader::before,dialog[data-kind=read]::before{
  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
- background:#041326cc;backdrop-filter:blur(4px)
+ background:#0413268c
 }
 .cardReader>.zoom,dialog[data-kind=read] .zoom{
  width:min(90vw,63dvh,430px);margin:0;box-shadow:0 18px 48px #020a196e,0 4px 12px #020a1955;
@@ -60,9 +60,19 @@ dialog[data-kind=read] .focusActions button:focus-visible{outline:3px solid #fff
  @keyframes offerPlay{from{opacity:0;transform:translateY(9px)}}
 }
 
-/* Keep the team visible and playable beside a hand card on wide tables. */
-#modal.besideTeam[open]{box-sizing:border-box;padding-left:41vw}
-#modal.besideTeam::before{backdrop-filter:none;background:linear-gradient(90deg,#06152a33 38%,#06152ad9 54%)}
+/* A raised card leaves the team in place and the rest of the hand visible. */
+#modal.besideTeam::before{
+ background:linear-gradient(90deg,#06152a30 var(--peek-edge),#06152ac9 calc(var(--peek-edge) + 44px))
+}
+#modal.aboveTeam::before{
+ background:linear-gradient(#06152ad9 calc(var(--peek-edge) - 20px),#06152a28 var(--peek-edge),#06152a50)
+}
+#modal.besideTeam .playFocus{position:fixed;gap:12px;padding:0}
+#modal.besideTeam .playFocus .zoom{width:var(--face-width)}
+#modal.besideTeam .sideControls{display:flex;align-items:center}
+#modal.besideTeam .controlsFirst{flex-direction:row-reverse}
+#modal.besideTeam .sideControls .focusActions{flex-direction:column;width:104px}
+#modal.besideTeam .sideControls [data-play-card]{width:100%;height:50px}
 #modal.besideTeam [data-destination]{
  position:fixed;display:grid;place-items:center;box-sizing:border-box;padding:0;margin:0;
  min-height:0;min-width:0;border:2px solid #99eadf;border-radius:8%;cursor:pointer;
@@ -70,3 +80,8 @@ dialog[data-kind=read] .focusActions button:focus-visible{outline:3px solid #fff
  box-shadow:0 0 0 2px #0d273b;z-index:5
 }
 #modal.besideTeam [data-destination]:is(:hover,:focus-visible){border-color:#ffd378;background:#ffd37840;outline:3px solid #ffd378}
+/* The regular navy Play button loses its edge against a darkened board. */
+#modal.besideTeam .focusActions [data-play-card]{
+ background:#ffb681!important;border-color:#ffb681!important;color:#0b2038!important
+}
+#modal.besideTeam .focusActions [data-play-card]:hover{background:#ffcb9f!important}
