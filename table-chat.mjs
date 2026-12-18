@@ -1,0 +1,138 @@
+import {playerIcon} from './faces.mjs'
+
+const svg=path=>'<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="'+path+'"/></svg>'
+
+// Keep a single composer across board redraws. The game ticker runs beneath
+// each message, so we always return to the current decision, never a saved one.
+export function tableChat(post){
+ const button=document.createElement('button')
+ button.id='tableChat'
+ button.setAttribute('aria-label','Message the table')
+ button.innerHTML=svg('M6 4h12a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-7l-6 4v-4a4 4 0 0 1-3-4V8a4 4 0 0 1 4-4Z M7 11h.1m4.9 0h.1m4.9 0h.1')
+ const form=document.createElement('form')
+ form.id='chatEntry'
+ form.setAttribute('aria-label','Table chat')
+ form.innerHTML='<button type="button" aria-label="Cancel message">'+svg('M6 6l12 12M18 6 6 18')+'</button>'+
+  '<input aria-label="Message" autocomplete="off" maxlength="60" placeholder="Message the table" enterkeyhint="send" required>'+
+  '<button type="submit" aria-label="Send message" disabled>'+svg('M5 12h14m-6-6 6 6-6 6')+'</button>'
+ const input=form.querySelector('input'),send=form.lastElementChild
+ const bubble=document.createElement('div')
+ bubble.className='chatCall'
+ bubble.setAttribute('role','status')
+ bubble.setAttribute('aria-atomic','true')
+ const queue=[]
+ let last=0,shared,timer,editing=false,sending=false,current
+ function dismiss(){
+  bubble.remove()
+  current=null
+  clearTimeout(timer)
+  if(queue.length)timer=setTimeout(show,700)
+ }
+ function show(){
+  if(!shared?.isConnected||editing||current||!queue.length)return
+  clearTimeout(timer)
+  // Give public actions and private response windows priority.
+  if(document.hidden||!shared.offsetWidth||document.querySelector('dialog[open],.spotlight')||
+     shared.querySelector('.ticker small,.ticker[data-signal=move],.incomingAttack')){
+   timer=setTimeout(show,350)
+   return
+  }
+  current=queue.shift()
+  bubble.innerHTML=playerIcon(current.face)+'<b></b><span dir="auto"></span>'
+  bubble.querySelector('b').textContent=current.name
+  const text=bubble.lastElementChild
+  text.textContent=current.text
+  shared.append(bubble)
+  const overflow=text.scrollWidth-text.clientWidth
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+  const duration=overflow>0?Math.min(6500,2900+overflow*13):3300
+  if(overflow>0){
+   const pages=Math.ceil(text.scrollWidth/text.clientWidth)
+   const start=performance.now()
+   function pan(){
+    if(bubble.lastElementChild!==text||!bubble.isConnected)return
+    const t=performance.now()-start
+    const offset=reduced?Math.floor(t*pages/duration)*(text.clientWidth-12):
+     Math.max(0,(t-900)/(duration-1650))*overflow
+    text.scrollLeft=(text.matches(':dir(rtl)')?-1:1)*Math.min(overflow,offset)
+    if(t<duration)requestAnimationFrame(pan)
+   }
+   requestAnimationFrame(pan)
+  }
+  timer=setTimeout(dismiss,duration)
+ }
+ bubble.onclick=dismiss
+ function close(){
+  editing=false
+  form.remove()
+  button.hidden=false
+  show()
+ }
+ button.onclick=()=>{
+  editing=true
+  dismiss()
+  button.hidden=true
+  shared.append(form)
+  input.focus()
+ }
+ form.onkeydown=e=>{
+  e.stopPropagation()
+  if(e.key==='Escape'){e.preventDefault();close();button.focus({preventScroll:true})}
+ }
+ form.firstElementChild.onclick=close
+ function validate(){send.disabled=sending||!input.value.trim()}
+ input.oninput=validate
+ form.onsubmit=async e=>{
+  e.preventDefault()
+  if(sending||!input.value.trim())return
+  const text=input.value.trim()
+  sending=true
+  validate()
+  close()
+  try{
+   await post(text)
+   if(input.value.trim()===text)input.value=''
+  }catch(e){
+   queue.unshift({name:'Chat',text:e.message,face:0})
+   show()
+  }finally{sending=false;validate()}
+ }
+ return {
+  get last(){return last},
+  update(room,items,initial){
+   if(!items?.length||items.at(-1).id<=last)return
+   for(const m of items){
+    if(m.id<=last)continue
+    last=m.id
+    if(initial)continue
+    queue.push({name:m.seat===room.me?'You':room.names[m.seat],face:room.faces?.[m.seat]??m.seat,text:m.text})
+    if(queue.length>5)queue.shift()
+   }
+   show()
+  },
+  mount(el,priority){
+   shared=el
+   if(current)queue.unshift(current)
+   dismiss()
+   if(!shared){close();return}
+   shared.append(button)
+   if(priority){
+    editing=false
+    form.remove()
+    button.hidden=false
+   }
+   if(editing){
+    shared.append(form)
+    queueMicrotask(()=>{if(editing&&form.isConnected)input.focus({preventScroll:true})})
+   }
+   if(queue.length)timer=setTimeout(show,priority?1600:350)
+  },
+  dispose(){
+   clearTimeout(timer)
+   shared=null
+   button.remove()
+   form.remove()
+   bubble.remove()
+  }
+ }
+}

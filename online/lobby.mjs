@@ -1,3 +1,4 @@
+import {tableChat} from '../table-chat.mjs'
 import {face,faceCount} from '../faces.mjs'
 import {artWall,menuCover} from '../intro.mjs?v=69'
 // Room URLs contain an invitation only. The random key proving ownership
@@ -80,6 +81,24 @@ export function connect({endpoint,onState,cover}){
  document.body.append(menu,banner)
 
  let auth=null,data=null,draft=null,request=null,timer,offline=false,checkMove=false,storageOK=true
+ let chat
+ function clearChat(){chat?.dispose();chat=null}
+ async function postMessage(text){
+  const current=chat,game=data.game
+  const controller=new AbortController()
+  const timeout=setTimeout(()=>controller.abort(),10000)
+  try{
+   const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},
+    credentials:'same-origin',cache:'no-store',referrerPolicy:'no-referrer',signal:controller.signal,
+    body:JSON.stringify({action:'chat',...auth,game,text})})
+   const reply=await response.json()
+   if(!response.ok)throw Error(reply.error||'Message not sent.')
+   if(chat===current&&reply.game===game)chat.update(data,reply.chat)
+  }catch(e){
+   if(e instanceof TypeError||e.name==='AbortError')throw Error('Check your connection and try again.')
+   throw e
+  }finally{clearTimeout(timeout)}
+ }
  function show(msg='',recover=false){
   if(!data||data.status==='lobby'||menu.open){
    const note=$('#roomNote')
@@ -368,6 +387,7 @@ export function connect({endpoint,onState,cover}){
   if(get(seatKey(auth.code))===auth.token)save(seatKey(auth.code),null)
   if(get(lastKey)===auth.code)save(lastKey,null)
   desiredFace=afterFace=null
+  clearChat()
   auth=draft=data=null
   offline=checkMove=false
   banner.hidden=true
@@ -388,7 +408,12 @@ export function connect({endpoint,onState,cover}){
   }
   const changed=!next.unchanged&&next.rev!==data?.rev
   const previous=data
-  if(changed)data=next
+  if(changed){
+   if(previous?.game!==next.game||next.status==='lobby')clearChat()
+   data=next
+   if(data.status!=='lobby')chat??=tableChat(postMessage)
+  }
+  chat?.update(data,next.chat,!previous||previous.game!==data.game)
   if(offline||changed)show()
   offline=false
   const refresh=checkMove&&!changed
@@ -432,7 +457,7 @@ export function connect({endpoint,onState,cover}){
   timer=setTimeout(sync,delay)
  }
  function sync(){
-  if(!request&&auth&&(data||offline))send('poll')
+  if(!request&&auth&&(data||offline))send('poll',chat?{chatId:chat.last}:{})
  }
  async function send(action,extra={}){
   const poll=action==='poll',entry=action==='create'||action==='join'
@@ -510,6 +535,7 @@ export function connect({endpoint,onState,cover}){
  window.addEventListener('online',sync,events)
  window.addEventListener('pageshow',sync,events)
  function dispose(){
+  clearChat()
   lifetime.abort()
   clearTimeout(timer)
   request?.controller.abort()
@@ -526,5 +552,5 @@ export function connect({endpoint,onState,cover}){
   send('poll')
  }
  openSeat(clean(location.hash))
- return {dispose,rally(point,index){send('rally',{game:data.game,point,index})},move(index){if(data?.status==='playing')send('move',{index})},ready(){if(data?.status==='finished')send('ready')},room}
+ return {dispose,mountChat(el,priority){chat?.mount(el,priority)},rally(point,index){send('rally',{game:data.game,point,index})},move(index){if(data?.status==='playing')send('move',{index})},ready(){if(data?.status==='finished')send('ready')},room}
 }

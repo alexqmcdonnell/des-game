@@ -13,6 +13,8 @@ The Cloudflare lobby runs the 90-card edition. Cloudflare builds and deploys fro
 
 ## Get back to your seat
 
+Tap the speech bubble in the ticker to send up to 60 characters to your table. The message briefly replaces the ticker. Tap it to return to the game call.
+
 The game reconnects automatically after an interruption. If you closed the tab, choose **Return to game** on the main menu or reopen the invite in the **same browser on the same device**. Use the same site where you joined. The workers.dev address and desgame.ca have separate browser storage. The invite identifies the table. Your browser stores a separate, private seat key. Clearing site data or ending a private browsing session can erase that key.
 
 If a move was interrupted, wait for the board to refresh. Play it again only if prompted. The game waits when a disconnected player needs to act. A bot never takes over. Tables expire after 24 hours without a move or lobby change.
@@ -114,4 +116,4 @@ Finish active games before moving to a different hostname or changing rules. A n
 
 ### What the server saves
 
-The server stores nicknames, hashes of the invite and device keys, a shuffle seed and committed decisions. It checks the seat and revision, replays the moves and sends each player their view of the public board, private hand and available choices. The first Rally throw stays secret. A pause can hint at a possible defense. Active tables check for updates every 1.25 seconds. A lone host checks every 2.5 seconds and a settled scoreboard every 5 seconds. Background tabs pause scheduled checks. Tables expire after 24 hours without a move or lobby change. New table creation clears expired rows in batches.
+The server stores nicknames, hashes of the invite and device keys, a shuffle seed, committed decisions and the latest eight chat messages for delivery. A rematch clears the messages. Chat does not extend table expiry or change the game revision. It checks the seat and revision, replays the moves and sends each player their view of the public board, private hand and available choices. The first Rally throw stays secret. A pause can hint at a possible defense. Active tables check for updates every 1.25 seconds. A lone host checks every 2.5 seconds and a settled scoreboard every 5 seconds. Background tabs pause scheduled checks. Tables expire after 24 hours without a move or lobby change. New table creation clears expired rows in batches.

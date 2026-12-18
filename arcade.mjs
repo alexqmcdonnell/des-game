@@ -1161,9 +1161,13 @@ function launch(M){
   root.classList.toggle('pickingTeam',!!target)
   root.classList.toggle('takingOffer',!!p?.trade)
   root.classList.toggle('fullHand',v.hand.length>5)
-  roundInfo.innerHTML=won?'Results':finale?
-   (p?'':'<b>Final Optimization</b>')+'<span>'+(v.finalIndex+1)+'/'+players+'</span>':
-   v.round<=3?'<b>Round '+v.round+'</b>':''
+  const unlock=M.PEACE_ROUNDS+1
+  const opening=v.peaceful&&!v.closing&&v.round<=unlock
+  const turnNumber=v.turnNumber??((v.round-1)*players+((v.turn-(v.countOrder?.[0]??g?.first??0)+players)%players)+1)
+  roundInfo.innerHTML=won?'Results':readyGate()?'Ready for results':finale?
+   '<b>Final Optimization</b><span>'+(v.finalIndex+1)+'/'+players+'</span>':
+   '<div class="turnNumber">'+(opening?'<b>Round '+v.round+'</b> · ':'')+'Turn '+turnNumber+'</div>'+
+   (opening?'<span class="attackTiming">'+(v.round===unlock?'Attacks live':'Attacks in round '+unlock)+'</span>':'')
   if(online)$('#reset').title='Your seat · '+myName
   const oldTicker=previous&&root.querySelector('.ticker')
   // The spectator scoreboard already calls out the point or Audit progress.
@@ -1297,6 +1301,7 @@ function launch(M){
     }
    }
    updateTurn(state)
+   if(online)room.mountChat(won||target?null:root.querySelector('.shared'),!!p&&previous?.active!==v.active)
    updateTicker(root,oldTicker,update,who,playerFaces,v,announceTurn)
    showPrompt(root,action)
    duel.sync(q,v,!online&&speed==='Step'?root.querySelector('.botMoves'):null)

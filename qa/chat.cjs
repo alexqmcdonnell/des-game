@@ -1,0 +1,85 @@
+// Two real browser seats, one isolated local room and no external messages.
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+const code='ABCDEFGHJK',key=i=>String(i+1).repeat(64)
+;(async()=>{
+ const {tableServer}=await import('../online/node-server.mjs')
+ const base='http://127.0.0.1:18534'
+ const server=tableServer({origins:[base]}).listen(18534,'127.0.0.1')
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium'})
+ const errors=[]
+ const capture=async (page,name)=>{
+  if(process.env.ARTIFACTS)await page.screenshot({path:process.env.ARTIFACTS+'/'+name+'.png'})
+ }
+ async function act(i,action,extra={}){
+  const r=await fetch(base+'/api/table',{method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({code,token:key(i),name:['Alex','Mia','Kai','Vera','Ruby','Jo'][i],action,...extra})})
+  assert.equal(r.status,200)
+  return r.json()
+ }
+ async function device(i,width,height){
+  const p=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:true,reducedMotion:'reduce'})
+  p.on('pageerror',e=>errors.push(e.message))
+  p.setDefaultTimeout(8500)
+  await p.addInitScript(([code,token])=>localStorage.setItem('des.online.seat.'+code,token),[code,key(i)])
+  await p.goto(base+'/online.html#'+code)
+  await p.waitForSelector('#tableChat')
+  await p.evaluate(()=>document.fonts.ready)
+  assert.match(await p.locator('.roundInfo').innerText(),/Round 1 · Turn 1\s+Attacks in round 3/)
+  assert(await p.evaluate(()=>{
+   const elements=['header .bar>a','.roundInfo','#tableMenu'].map(s=>document.querySelector(s).getBoundingClientRect())
+   const icon=document.querySelector('.shared #tableChat').getBoundingClientRect()
+   const ticker=document.querySelector('.ticker').getBoundingClientRect()
+   return elements.every((r,k)=>r.x>=0&&r.right<=innerWidth&&(!k||elements[k-1].right<=r.left+.1))&&
+    icon.width>=44&&icon.x>=ticker.right-1&&icon.right<=innerWidth&&Math.abs(icon.y-ticker.y)<1
+  }))
+  return p
+ }
+ try{
+  await act(0,'create')
+  for(let i=1;i<6;i++)await act(i,'join')
+  await act(0,'start',{rev:6})
+  const host=await device(0,320,568),guest=await device(1,390,844)
+  await capture(host,'counter')
+  await host.tap('.hand .selectable')
+  await host.tap('[data-play-card]')
+  await host.waitForSelector('[data-phase=place]')
+  const original=await host.locator('.formation.yours').boundingBox()
+  await guest.tap('#tableChat')
+  const sample='Great play! 🎉'
+  await guest.fill('#chatEntry input',sample)
+  await capture(guest,'entry')
+  await guest.tap('#chatEntry [type=submit]')
+  await guest.waitForSelector('.chatCall')
+  await host.waitForSelector('.chatCall')
+  assert.equal(await host.locator('.chatCall b').textContent(),'Mia')
+  assert.equal(await host.locator('.chatCall span:last-child').textContent(),sample)
+  assert.deepEqual(await host.locator('.formation.yours').boundingBox(),original)
+  await capture(host,'chat')
+  await host.waitForSelector('.chatCall',{state:'detached'})
+  assert(await host.locator('.ticker strong').isVisible())
+  await host.tap('#tableChat')
+  await host.fill('#chatEntry input','Changing my mind')
+  await host.keyboard.press('Escape')
+  assert.equal(await host.locator('#chatEntry').count(),0)
+  assert(await host.locator('[data-phase=place]').isVisible())
+  await host.tap('#tableChat')
+  await host.fill('#chatEntry input','<b>Thanks!</b>')
+  await host.press('#chatEntry input','Enter')
+  await guest.waitForSelector('.chatCall')
+  assert.equal(await guest.locator('.chatCall span:last-child').textContent(),'<b>Thanks!</b>')
+  assert.equal(await guest.locator('.chatCall b').count(),1)
+  await host.tap('.yours [data-pick] .vacant')
+  await host.waitForSelector('.commitMove,.yours .playing')
+  if(await host.locator('.commitMove').count())await host.tap('.commitMove')
+  await host.waitForFunction(()=>document.querySelector('.yours .playing')!==null)
+  await guest.reload()
+  await guest.waitForSelector('#tableChat')
+  assert.equal(await guest.locator('.chatCall').count(),0)
+  assert.deepEqual(errors,[])
+  console.log('PASS six seats, two mobile clients, ticker chat, expiry, Escape, placement and reconnect')
+ }catch(e){
+  for(const [i,ctx] of browser.contexts().entries())await capture(ctx.pages()[0],'error'+i)
+  throw e
+ }finally{await browser.close();server.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

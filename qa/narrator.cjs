@@ -36,7 +36,8 @@ const players=['Alex','Gaspare','Mia','Dave'],faces=[7,3,0,8]
    await page.waitForSelector('.ticker strong')
    await page.evaluate(()=>document.fonts.ready)
    assert.equal(await page.locator('#deckView,.middleCards,.shared .backcard').count(),0)
-   if(state.snapshot.v.round>3)assert.equal(await page.locator('.roundInfo').innerText(),'')
+   const v=state.snapshot.v
+   if(v.round>3&&v.phase!=='finalSwap')assert.equal(await page.locator('.roundInfo').innerText(),'Turn '+v.turnNumber)
   }
   const title=page.locator('.ticker strong')
   const checkTickerType=async()=>{

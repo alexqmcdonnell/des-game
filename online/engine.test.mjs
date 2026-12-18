@@ -175,6 +175,9 @@ test('Each seat can finish and replay the same match from its own perspective',(
    events=v.log.length
    assert.equal(names[0],'You')
    assert.equal(names[1],roster[(me+1)%n])
+   if(!v.closing&&q.type!=='finalSwap'){
+    assert.equal(v.turnNumber,(v.round-1)*n+v.countOrder.indexOf(v.turn)+1)
+   }
    assert.equal(v.openCount,g.hands[g.turn].length)
    assert.deepEqual(v.hand.map(c=>c.id),g.hands[me])
    assert.deepEqual(frames,[])

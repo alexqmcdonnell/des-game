@@ -661,3 +661,54 @@ body dialog.playFilm footer .ui-primary{min-height:44px;min-width:104px}
  & >span{grid-area:2/1}
  & #passTurn{grid-area:1/2/3/3}
 }
+
+/* Public turn count, stable through bonus plays and reactions. */
+body:has(#board.lineup .mat) .bar .roundInfo{
+ flex-direction:column;gap:2px;font:600 14px/1.12 var(--ui-sans);font-variant-numeric:tabular-nums
+}
+body:has(#board.lineup .mat) .bar .roundInfo b{font-weight:inherit}
+body:has(#board.lineup .mat) .bar .roundInfo span{font-size:11px;color:var(--ui-accent);font-weight:500}
+@media(max-width:370px){
+ body:has(#board.lineup .mat) .bar .roundInfo{font-size:12px}
+}
+@media(max-height:510px) and (orientation:landscape){
+ body:has(#board.lineup .mat) .bar .roundInfo{flex-direction:row;gap:10px;font-size:13px}
+}
+/* Online only. Compose and read inside the same single-line window. */
+#board.lineup .mat .shared:has(#tableChat){
+ grid-template-columns:minmax(0,1fr) 44px;grid-template-rows:minmax(0,1fr)
+}
+#board .shared .ticker{grid-area:1/1}
+#board .shared:has(#tableChat) .ticker .yourTurn{translate:22px 0}
+#board .shared:has(#tableChat) .ticker strong:has(.thinking){padding-left:48px}
+#board .shared:has(#tableChat) .ticker :is(strong,small):not(.yourTurn){padding-right:3px}
+#board .shared:has(#chatEntry,.chatCall) .ticker{visibility:hidden}
+#board .shared :is(#tableChat,#chatEntry button){
+ display:grid;place-items:center;align-self:stretch;width:44px;height:100%;min-height:0;
+ margin:0;padding:0;box-shadow:none;color:var(--ui-paper);border:0;background:none;border-radius:12px
+}
+#board .shared #tableChat{grid-area:1/2}
+#board .shared #tableChat[hidden]{display:none}
+#board .shared :is(#tableChat,#chatEntry button):is(:focus-visible,:hover){color:var(--ui-accent);background:#ffffff10}
+#board #chatEntry{
+ grid-area:1/1/2/-1;display:grid;grid-template-columns:44px minmax(0,1fr) 44px;
+ margin:0;padding:0;border:0;align-items:center;height:100%
+}
+#board #chatEntry input{
+ width:100%;height:calc(100% - 6px);min-width:0;padding:0 14px;
+ font:400 16px/1.2 var(--ui-sans);background:var(--ui-paper);border:none;
+ border-radius:30px;color:var(--ui-ink);outline-offset:-2px;outline-color:var(--ui-accent)
+}
+#board .shared #chatEntry button[type=submit]{color:var(--ui-accent)}
+#board .chatCall{
+ grid-area:1/1;display:flex;align-items:center;justify-content:center;gap:6px;
+ padding:0 4px 0 8px;min-width:0;height:100%;color:white;white-space:nowrap;
+ font:400 clamp(14px,3.85vw,16px)/1.3 var(--ui-sans)
+}
+#board .chatCall .playerIcon{margin:0}
+#board .chatCall b{color:var(--ui-accent);max-width:30%;overflow:hidden;text-overflow:ellipsis;font:inherit}
+#board .chatCall span:last-child{overflow:hidden;min-width:0}
+@media(prefers-reduced-motion:no-preference){
+ #board .chatCall{animation:chatIn .2s ease-out}
+ @keyframes chatIn{from{transform:translateY(90%);opacity:0}}
+}

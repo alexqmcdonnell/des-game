@@ -74,7 +74,7 @@ function arrangements(row){
  return options
 }
 export function view(g,me){
- return {peaceful:!!g.peaceful,rules:g.rules|0,round:g.round,closing:g.closing,played:card(g.played),
+ return {peaceful:!!g.peaceful,rules:g.rules|0,round:g.round,turnNumber:g.turnNumber,closing:g.closing,played:card(g.played),
   players:g.seats.map(i=>{
    const row=g.rows[i],extra=bonuses(row),points=extra.reduce((a,b)=>a+b,0)
    return {score:total(g,i)+' ★',detail:points?'+'+points+' position':'',
@@ -469,6 +469,7 @@ export function* play(g,labels=names){
    }
   }
   g.turn=i
+  g.turnNumber=(g.turnNumber??0)+1
   g.round=1+Math.floor(turn/seats.length)
   // The normal draw can bring a full team up to two cards. Remember the
   // decision before drawing so a cancelled placement keeps the right hint.
