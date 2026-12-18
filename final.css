@@ -261,7 +261,7 @@ button.countLink{box-shadow:0 0 0 3px var(--blue),0 0 17px #aee1ff65}
 #board.lineup .matchFinal .lineupTitle{width:min(100%,max(335px,55dvh))}
 #board.lineup .matchFinal .lineupTitle strong{color:var(--ui-accent)}
 #board.lineup .matchFinal .finalHighlight{
- background:#e1f1fc;border-radius:var(--ui-radius);gap:12px;color:var(--ui-ink)
+ background:var(--ui-tint);border-radius:var(--ui-radius);gap:12px;color:var(--ui-ink)
 }
 #board.lineup .matchFinal .finalHighlight :is(small,strong){color:var(--ui-accent-ink)}
 #board.lineup .matchFinal .finalHighlight h3{margin:0}
@@ -271,20 +271,33 @@ button.countLink{box-shadow:0 0 0 3px var(--blue),0 0 17px #aee1ff65}
 #board.lineup .matchFinal .score{font:16px/1 Bungee;text-decoration:none}
 #board.lineup .finalSlot .topline b,#board.lineup .finalSlot .chefCount{display:none}
 #board.lineup .finalSlot .topline span{inset-inline:0;text-align:center;transform-origin:center}
-#board.lineup .finalSlot .scoreStamp{
- inset:auto 4% 3%;height:33%;background:linear-gradient(#07162bde,#07162b 80%);
- box-sizing:border-box;justify-content:flex-end;padding-bottom:3cqw;
- color:var(--ui-paper);gap:1.4cqw;font:750 10.4cqw/1.08 system-ui
+/* Mark the physical seam, leaving the portraits and their totals clear. */
+.finalTeam .scoreEdge{
+ position:absolute;display:flex;align-items:center;gap:5px;z-index:3;pointer-events:none;
+ filter:drop-shadow(0 0 1px var(--ui-ink)) drop-shadow(0 1px 2px #03132ddd)
 }
-#board.lineup .finalSlot .scoreStamp b{font:18cqw/1 Bungee}
-#board.lineup .finalSlot .scoreStamp span[aria-hidden]{color:var(--ui-accent)}
-#board.lineup .finalSlot .scoreStamp [data-add]{display:grid;text-align:center;font-size:0}
-#board.lineup .finalSlot [data-add]::before,#board.lineup .finalSlot [data-add]::after{font:750 10cqw/1.1 system-ui}
-#board.lineup .finalSlot [data-add]::before{content:attr(data-add)}
-#board.lineup .finalSlot [data-add]::after{content:attr(data-double)}
+.finalTeam .acrossColumns{left:calc(100% + var(--col-gap)/2);top:50%;translate:-50% -50%;flex-direction:column}
+.finalTeam .acrossRows{top:calc(100% + var(--row-gap)/2);left:50%;translate:-50% -50%}
+.finalTeam :is(.scoreMark,.scoreOwn){
+ --disc:var(--ui-paper);position:relative;display:grid;place-items:center;box-sizing:border-box;
+ width:clamp(22px,5.6vw,26px);aspect-ratio:1;border-radius:50%;background:var(--disc);color:var(--ui-ink);
+ font:800 clamp(11px,2.9vw,13px)/1 var(--ui-sans);box-shadow:0 0 0 1.5px var(--ui-ink);
+ font-variant-numeric:tabular-nums;letter-spacing:-.04em
+}
+.finalTeam .scoreMark::after,.finalTeam .scoreMark.both::before{
+ content:"";position:absolute;left:50%;width:calc(50% + 7px);height:100%;background:var(--disc);
+ clip-path:polygon(50% 20%,100% 50%,50% 80%);transform-origin:0 50%;rotate:var(--dir,0deg)
+}
+.finalTeam .scoreMark.left,.finalTeam .acrossColumns .both::before{--dir:180deg}
+.finalTeam .scoreMark.up,.finalTeam .acrossRows .both::before{--dir:-90deg}
+.finalTeam .scoreMark.down,.finalTeam .acrossRows .both{--dir:90deg}
+.finalTeam .scoreOwn{
+ position:absolute;bottom:26%;right:7%;pointer-events:none;width:auto;min-width:22px;
+ padding:0 3px;--disc:var(--ui-tint)
+}
 #board.lineup .emptyScore{border:1px dashed #fffaf15c;border-radius:7%;background:#091b3166}
 #board.lineup .finalSlot .playing:hover{transform:none}
-#board.lineup .finalSlot:is(:hover,:focus-within){translate:0 -3%;z-index:1}
+#board.lineup .finalSlot:is(:hover,:focus-within){z-index:1}
 #board.lineup .finalTeam:has([data-links~="0"]:is(:hover,:focus-within))>:nth-child(1),
 #board.lineup .finalTeam:has([data-links~="1"]:is(:hover,:focus-within))>:nth-child(2),
 #board.lineup .finalTeam:has([data-links~="2"]:is(:hover,:focus-within))>:nth-child(3),
@@ -304,6 +317,6 @@ button.countLink{box-shadow:0 0 0 3px var(--blue),0 0 17px #aee1ff65}
 }
 @media(max-width:480px){
  #board.lineup .matchFinal .lineupColumn{padding:14px 10px}
- #board.lineup .matchFinal .finalTeam{gap:7px}
+ #board.lineup .matchFinal .finalTeam{--row-gap:20px;--col-gap:10px}
  #board.lineup .matchFinal .score{font-size:14px}
 }

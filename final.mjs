@@ -1,5 +1,5 @@
 import {countSteps,scoreFormula,scoreReason} from './score-count.mjs?v=55'
-import {getCard} from './lineup-cards.mjs?v=60'
+import {gain,getCard} from './lineup-cards.mjs?v=60'
 import {dreamArt} from './dream-face.mjs?v=55'
 
 // An explicit swap can even exchange two copies of the same Des. For a
@@ -86,6 +86,32 @@ export function slideTeam(root,origins,row,pace,pair){
 }
 
 const escapeName=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+// Each shared edge has one anchor, including when both neighbors earn
+// points. The pointer faces the receiving card, never the source.
+function scoreEdges(steps,slots){
+ const edges=new Map()
+ function mark(from,to,value){
+  const start=Math.min(from,to),vertical=Math.abs(from-to)===3
+  const key=start+(vertical?'v':'h')
+  if(!edges.has(key))edges.set(key,{start,vertical,marks:[]})
+  const direction=vertical?(to>from?'down':'up'):(to>from?'right':'left')
+  const {marks}=edges.get(key)
+  const reciprocal=marks.find(m=>m.value===value&&m.direction!==direction)
+  if(reciprocal)reciprocal.direction='both'
+  else marks.push({direction,value})
+ }
+ for(const {slot,sources,boosters,echo} of steps){
+  for(const source of sources)mark(source,slot,'+'+gain(slots[slot].id,slots[source].id))
+  // Several teammates can qualify, but a subtotal only doubles once.
+  // Prefer an unoccupied edge. Concert's own echo is shown on the card.
+  if(!echo&&boosters.length)mark(boosters.find(k=>!sources.includes(k))??boosters[0],slot,'×2')
+ }
+ return [...edges.values()].map(({start,vertical,marks})=>
+  `<span aria-hidden="true" class="scoreEdge ${vertical?'acrossRows':'acrossColumns'}" style="grid-area:${1+Math.floor(start/3)} / ${1+start%3} / span 1 / span 1">${marks.map(({direction,value})=>
+    `<span class="scoreMark ${direction}">${value}</span>`).join('')}</span>`
+ ).join('')
+}
+
 // The results panel summarizes committed cards only. Bonuses include any
 // multiplier, so the featured card and the full score sheet always agree.
 export function finalTable(v,who,scoreButton,total,cardButton=null,avatar=()=>''){
@@ -134,22 +160,17 @@ export function finalTable(v,who,scoreButton,total,cardButton=null,avatar=()=>''
    if(!cardButton)return ''
    const step=steps[s]
    const {points,add,double,boosters,sources,echo}=step
-   const arrow=k=>({'-3':'↑','-1':'←',1:'→',3:'↓'})[k-s]
-   const gain=add?sources.length?'+'+add/sources.length+' '+sources.map(arrow).join(' '):
-    '+'+add+' '+(c.growth?'Growth':c.still?'Pose':'Stack'):''
-   const multiplier=double?'×2 '+(echo?'Concert':boosters.map(arrow).join(' ')):''
-   const detail=[gain,multiplier].filter(Boolean).join(' · ')
+   const intrinsic=echo?'×2':add&&!sources.length?'+'+add:''
    const reason=scoreReason(step,steps,slots)
-   // Long combinations need two lines in the same space as a single bonus.
-   const split=gain&&multiplier?` data-add="${gain}" data-double="${multiplier}"`:''
-   const overlay=`<span class="scoreStamp" id="result-${i}-${s}"><span aria-hidden="true"${split}>${detail}</span><b>${points} ★</b><span class="accessibleLabel">${escapeName(reason)}</span></span>`
+   const badge=intrinsic?`<span class="scoreOwn" aria-hidden="true">${intrinsic}</span>`:''
+   const overlay=`<span class="scoreStamp" id="result-${i}-${s}"><b>${points} ★</b><span class="accessibleLabel">${escapeName(reason)}</span></span>${badge}`
    const linked=steps.filter(t=>sources.includes(t.slot)||boosters.includes(t.slot)||
     (echo&&s!==t.slot&&t.echo)||t.sources.includes(s)||t.boosters.includes(s)).map(t=>t.slot)
-   return `<div class="finalSlot" data-links="${linked.join(' ')}" style="--order:${s}">${cardButton(c,c.stars,!!detail,'result-'+i+'-'+s)}${overlay}</div>`
+   return `<div class="finalSlot" data-links="${linked.join(' ')}" style="--order:${s}">${cardButton(c,c.stars,!!(add||double),'result-'+i+'-'+s)}${overlay}</div>`
   }).join('')
   return `<section id="lineup-${i}" data-show-team="${i}"${hidden(i)}>
     <div class="lineupTitle"><h3>${owner(i)} lineup</h3><strong>${points} ★</strong></div>
-    <div class="finalTeam" aria-label="${owner(i).replaceAll('"','&quot;')} final team">${cells}</div>
+    <div class="finalTeam" aria-label="${owner(i).replaceAll('"','&quot;')} final team">${cells}${cardButton?scoreEdges(steps,slots):''}</div>
    </section>`
  }).join('')
  return `<section class="matchFinal results" aria-label="Final standings">

@@ -93,6 +93,23 @@ test('lineup overlays identify contributing edges and count a double only once',
  const v={players:[{slots,bonuses:[0,6,0,2,0,2]}],winners:[0],log:[]}
  const html=finalTable(v,()=>'You',()=>'',row=>score(row.map(c=>c.id)),()=>'<button></button>')
  assert.equal(html.match(/class="scoreStamp"/g).length,6)
- assert.match(html,/\+1 ← → ↓ · ×2 ← → ↓<\/span><b>6 ★/)
- assert.equal(html.match(/×2 Concert<\/span><b>4 ★/g).length,2)
+ assert.equal(html.match(/class="scoreEdge /g).length,3)
+ assert.equal(html.match(/class="scoreMark [^"]+">\+1/g).length,3)
+ assert.equal(html.match(/class="scoreMark [^"]+">×2/g).length,1)
+ assert.equal(html.match(/class="scoreOwn" aria-hidden="true">×2/g).length,2)
+ assert.match(html,/id="result-0-1"><b>6 ★/)
+})
+
+test('seam markers point toward the recipient and keep every star total on the card',t=>{
+ globalThis.window={}
+ t.after(()=>{delete globalThis.window})
+ const render=ids=>finalTable({players:[{slots:ids.map(getCard)}],winners:[0],log:[]},
+  ()=>'You',()=>'',row=>score(row.map(c=>c.id)),()=>'<button></button>')
+ const html=render([3,8,9,14,6,11])
+ assert.deepEqual([...html.matchAll(/class="scoreMark (\w+)">([^<]+)/g)].map(m=>m.slice(1)),
+  [['up','×2'],['down','+1'],['right','+1'],['left','+1']])
+ assert.deepEqual([...html.matchAll(/id="result-0-\d"><b>(\d+) ★/g)].map(m=>Number(m[1])),[4,3,3,2,3,2])
+ const mutual=render([15,6,6,6,15,6])
+ assert.equal(mutual.match(/scoreMark both">\+1/g).length,2)
+ assert.match(mutual,/scoreMark left">\+2<\/span><span class="scoreMark right">\+1/)
 })

@@ -253,7 +253,7 @@
 #board .matchFinal .lineupColumn{min-width:0;display:grid;align-content:center;background:radial-gradient(ellipse at top,#254767,#0c2039);padding:22px;border-radius:0 0 20px 0;color:white}
 .matchFinal .lineupTitle{margin:0 auto 16px}
 .matchFinal .lineupTitle strong{font:22px Bungee;color:var(--ui-accent);white-space:nowrap}
-#board .finalTeam{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:min(100%,max(335px,55dvh));margin:auto}
+#board .finalTeam{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));position:relative;isolation:isolate;gap:var(--row-gap) var(--col-gap);--row-gap:clamp(20px,3.2vw,26px);--col-gap:clamp(10px,1.7vw,15px);width:min(100%,max(335px,55dvh));margin:auto}
 #board .finalSlot{aspect-ratio:5/7;min-width:0;position:relative}
 #board .finalSlot .playing{display:block;width:100%;height:100%;margin:0;position:absolute;inset:0;rotate:none;transform:none;padding:0;container-type:inline-size;border:0;background:none}
 #board .finalSlot .playing:hover{transform:translateY(-3px)}
@@ -277,7 +277,7 @@
  #board .matchFinal .lineupTitle h3,.matchFinal .standingsHead h3{font-size:18px}
  #board .matchFinal .scoreColumn>[data-show-team]{order:2;margin:12px}
  #board .matchFinal .resultActions{order:3;margin:0 12px 12px}
- #board .finalTeam{gap:7px;max-width:360px}
+ #board .finalTeam{max-width:360px}
 }
 .openingChoice{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
 #modal #undoOpening{min-height:44px;padding:8px 14px;border-radius:10px;background:#e6edf3;color:#112842}
@@ -297,14 +297,11 @@
 #board .finalSlot{container-type:inline-size}
 #board .finalSlot .ability{display:none}
 #board .finalSlot .scoreStamp{
- position:absolute;inset:auto 3% 2%;height:32%;pointer-events:none;display:flex;
- flex-direction:column;align-items:center;justify-content:center;gap:2cqw;
- border-radius:5cqw;background:linear-gradient(#07162bca,#07162b 84%);
- color:#fff;font:700 10cqw/1 system-ui;white-space:nowrap
+ position:absolute;inset:auto 4% 3%;height:27%;pointer-events:none;display:grid;align-items:end;
+ justify-items:center;padding-bottom:5cqw;box-sizing:border-box;
+ background:linear-gradient(transparent,#07162be6 58%,#07162b);color:var(--ui-paper);white-space:nowrap
 }
-#board .scoreStamp b{font:17cqw/1 Bungee}
-#board .boosted + .scoreStamp{color:#9ff6de}
-#board .finalSlot .scoreStamp span:empty{display:none}
+#board .scoreStamp b{font:18cqw/1 Bungee;text-shadow:0 1px 3px #07162b}
 @media(min-width:791px) and (max-height:850px){
  #board .matchFinal .scoreColumn{padding:14px 18px;gap:8px}
  #board .matchFinal .teamSelect{min-height:44px}
