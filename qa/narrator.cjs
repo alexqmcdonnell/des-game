@@ -37,8 +37,19 @@ const players=['Alex','Gaspare','Mia','Dave'],faces=[7,3,0,8]
    await page.evaluate(()=>document.fonts.ready)
    assert.equal(await page.locator('#deckView,.middleCards,.shared .backcard').count(),0)
    const v=state.snapshot.v
-   if(v.round>3&&v.phase!=='finalSwap')assert.equal(await page.locator('.roundInfo').innerText(),'Turn '+v.turnNumber)
+   if(v.phase!=='finalSwap')assert.equal(await page.locator('.roundInfo').innerText(),
+    'Round '+v.round+(v.round<3?' · No attacks':''))
   }
+  // Cross the opening boundary by polling the next legal move in this deal.
+  await load(1,16,0)
+  assert.equal(await page.locator('.roundInfo').innerText(),'Round 2 · No attacks')
+  state=fixture(1,17,0)
+  await page.waitForSelector('.attackNotice')
+  assert.equal(await page.locator('.roundInfo').innerText(),'Round 3')
+  assert.equal(await page.locator('.attackNotice strong').innerText(),'Attacks are live!')
+  if(process.env.ARTIFACTS)await page.screenshot({path:process.env.ARTIFACTS+'/round-three.png'})
+  await page.waitForSelector('.attackNotice',{state:'detached'})
+  assert.equal(await page.locator('.roundInfo').innerText(),'Round 3')
   const title=page.locator('.ticker strong')
   const checkTickerType=async()=>{
    const consistent=await page.locator('.ticker').evaluate(ticker=>{

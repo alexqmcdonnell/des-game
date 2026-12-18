@@ -25,7 +25,11 @@ const code='ABCDEFGHJK',key=i=>String(i+1).repeat(64)
   await p.goto(base+'/online.html#'+code)
   await p.waitForSelector('#tableChat')
   await p.evaluate(()=>document.fonts.ready)
-  assert.match(await p.locator('.roundInfo').innerText(),/Round 1 · Turn 1\s+Attacks in round 3/)
+  assert.equal(await p.locator('.roundInfo').innerText(),'Round 1 · No attacks')
+  assert(await p.locator('.roundInfo').evaluate(el=>{
+   const style=getComputedStyle(el)
+   return style.color==='rgb(255, 255, 255)'&&el.clientHeight<=Math.ceil(parseFloat(style.lineHeight))&&el.scrollWidth<=el.clientWidth
+  }))
   assert(await p.evaluate(()=>{
    const elements=['header .bar>a','.roundInfo','#tableMenu'].map(s=>document.querySelector(s).getBoundingClientRect())
    const icon=document.querySelector('.shared #tableChat').getBoundingClientRect()

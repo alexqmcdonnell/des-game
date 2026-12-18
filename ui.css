@@ -662,9 +662,9 @@ body dialog.playFilm footer .ui-primary{min-height:44px;min-width:104px}
  & #passTurn{grid-area:1/2/3/3}
 }
 
-/* Public turn count, stable through bonus plays and reactions. */
+/* The round and opening restriction share one white line. */
 body:has(#board.lineup .mat) .bar .roundInfo{
- flex-direction:column;gap:2px;font:600 14px/1.12 var(--ui-sans);font-variant-numeric:tabular-nums
+ flex-direction:column;gap:2px;color:white;font:600 14px/1.12 var(--ui-sans);font-variant-numeric:tabular-nums
 }
 body:has(#board.lineup .mat) .bar .roundInfo b{font-weight:inherit}
 body:has(#board.lineup .mat) .bar .roundInfo span{font-size:11px;color:var(--ui-accent);font-weight:500}
