@@ -199,8 +199,9 @@ dialog.dreamWelcome::backdrop{background:transparent}
 }
 
 .coverMenu{position:absolute;z-index:3;right:8px;top:8px}
+.coverMenu :is(summary,a){touch-action:manipulation;cursor:pointer}
 .coverMenu summary{
- display:grid;place-items:center;cursor:pointer;list-style:none;margin-left:auto;
+ display:grid;place-items:center;list-style:none;margin-left:auto;
  width:44px;height:44px;border-radius:50%;background:#0b1d36db;color:white;
  border:1px solid #ffffff5c
 }
@@ -216,9 +217,11 @@ dialog.dreamWelcome .coverMenu nav{
  display:flex;align-items:center;min-height:46px;padding:0 15px;color:var(--ink);
  font:650 15px system-ui,sans-serif;text-decoration:none;border-radius:10px
 }
-.coverMenu nav a:is(:focus-visible,:hover){background:var(--ui-quiet)}
+.coverMenu nav a:is(:focus-visible,:active){background:var(--ui-quiet)}
+@media(hover:hover){.coverMenu nav a:hover{background:var(--ui-quiet)}}
 @media(prefers-reduced-motion:no-preference){
- .coverMenu[open] nav{animation:stampIn .16s ease-out both}
+ .coverMenu[open] nav{animation:menuFade .14s ease-out}
+ @keyframes menuFade{from{opacity:0}}
 }
 
 /* Host, Join and the roster occupy the same panel as the solo setup. */

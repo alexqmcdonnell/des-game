@@ -240,7 +240,36 @@ export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound
  const more=dlg.querySelector('.coverMenu')
  if(window.artURL)more.remove()
  dlg.addEventListener('click',e=>{if(!more.contains(e.target))more.open=false})
- dlg.addEventListener('focusin',e=>{if(!more.contains(e.target))more.open=false})
+ // A mobile browser may focus the dialog between touchstart and click.
+ // Only dismiss on keyboard focus leaving the menu or a real outside click.
+ dlg.addEventListener('focusin',e=>{
+  if(e.target!==dlg&&!more.contains(e.target)&&e.target.matches(':focus-visible'))more.open=false
+ })
+ // Activate a completed tap directly. Leave scroll, long press, multi-touch
+ // and mouse/keyboard navigation to the browser.
+ let tap
+ more.addEventListener('touchstart',e=>{
+  const link=e.target.closest('a[href]')
+  tap=link&&e.touches.length===1?{link,start:e.touches[0],time:e.timeStamp}:null
+ },{passive:true})
+ function moved(t){
+  return t.identifier!==tap.start.identifier||
+   Math.hypot(t.clientX-tap.start.clientX,t.clientY-tap.start.clientY)>10
+ }
+ more.addEventListener('touchmove',e=>{
+  if(tap&&(e.touches.length!==1||moved(e.touches[0])))tap=null
+ },{passive:true})
+ more.addEventListener('touchcancel',()=>{tap=null})
+ more.addEventListener('touchend',e=>{
+  if(!tap)return
+  const t=e.changedTouches[0],{link,time}=tap
+  const activate=!e.touches.length&&e.timeStamp-time<500&&!moved(t)&&
+   link.contains(document.elementFromPoint(t.clientX,t.clientY))
+  tap=null
+  if(!activate||!e.cancelable||e.defaultPrevented)return
+  e.preventDefault()
+  location.assign(link.href)
+ },{passive:false})
  dlg.addEventListener('cancel',e=>{
   if(!more.open){
    e.preventDefault()

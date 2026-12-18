@@ -18,6 +18,8 @@ The first command covers card interactions, saves, recaps, motion and scoring. T
 
 ## Online tables
 
+Run `node qa/menu-links.cjs` against the static server on port 4180 for phone taps, dropped clicks, Back, scrolling and keyboard access. Set `BROWSER=webkit` for the iPhone browser profile.
+
 Run `node qa/menu-route.cjs` against the local server on port 4193 to check the shared menu at 320 and 390 px, browser history, host reentry, an invite in a fresh browser, dealing and reconnection. Set `ARTIFACTS` to a directory to capture the forms.
 
 From the project root, run `node online/local.mjs` in one terminal, then `node qa/multiplayer.cjs` in another. This checks a complete local two-seat game across separate browser contexts, guest recovery, private prompts, final scores, rematch, and a six-seat opening. Use `node --test online/*.test.mjs` for the room protocol and private-view tests. These tests never send data to the live room service.
