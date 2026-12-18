@@ -1,8 +1,8 @@
 # Des of All Trades · Who gets to play first?
 
-**Try one Spreadsheet and four DJs.** At six seats, the share of games where a player lost teammates to Audit twice or more fell from **58.6% to 3.9%**. The change did little to prevent opening hand thefts, and playing first showed no clear advantage.
+**Try one Investor and four DJs.** At six seats, the share of games where a player lost teammates to Audit twice or more fell from **58.6% to 3.9%**. The change did little to prevent opening hand thefts, and playing first showed no clear advantage.
 
-This is a check of the [v30 rules](lineup.md) with the default digital opponents. The sample covers **41,472 games**, with 6,912 per deck at each table size. The 72-card baseline has two Spreadsheets and three DJs. The trial changes just one physical Spreadsheet to a DJ. Both decks use unlimited hands. “1 Audit” refers to the number of copies. A player can recover and replay that copy.
+This is a check of the [v30 rules](lineup.md) with the default digital opponents. The sample covers **41,472 games**, with 6,912 per deck at each table size. The 72-card baseline has two Investors and three DJs. The trial changes just one physical Investor to a DJ. Both decks use unlimited hands. “1 Audit” refers to the number of copies. A player can recover and replay that copy.
 
 ## Who loses a card before playing?
 
@@ -32,9 +32,9 @@ Tied winners split one win. The gap is the starter’s win share minus the mean 
 | 6 | Base | 15.9 / 16.1 / 17.3 / 16.5 / 18.0 / 16.2 | -0.96 ± 0.96 |
 | 6 | 1 Audit | 15.6 / 16.6 / 16.4 / 17.1 / 17.3 / 17.0 | -1.23 ± 0.96 |
 
-The single-Spreadsheet deck warrants a check for a small **first-seat disadvantage** at four and six. The estimates compare seats within each deck. They do not establish that changing the deck caused the gap. Rotate the starter on rematches. If the opening feels harsh, try a bot preference for targeting players who have already acted when there is a choice. That would not address duels.
+The single-Investor deck warrants a check for a small **first-seat disadvantage** at four and six. The estimates compare seats within each deck. They do not establish that changing the deck caused the gap. Rotate the starter on rematches. If the opening feels harsh, try a bot preference for targeting players who have already acted when there is a choice. That would not address duels.
 
-## How often does Spreadsheet come back?
+## How often does Investor come back?
 
 Each percentage counts games out of **all games** at that size. “Within a lap” means two Audits separated by at most the table size in turns. “Hit twice” means at least one player actually lost a teammate to Audit more than once. Correct guesses against empty teams do not count as losses.
 

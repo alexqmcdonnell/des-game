@@ -101,7 +101,7 @@ function openCover(wall,menu){
 }
 
 export function menuCover(extra=''){
- const url=window.artURL?.('packaging/posters/headliner.webp')??'dream/web/cover.webp?v=65'
+ const url=window.artURL?.('packaging/posters/headliner.webp')??'dream/web/cover.webp?v=67'
  return `<div class="lid ${extra}">
   <img class="ambience" alt="" src="${url}">
   <img class="cast" fetchpriority="high" alt="" src="${url}">
@@ -112,18 +112,21 @@ const glyph=paths=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" s
 const friends=glyph('<circle cx="9" cy="8" r="4"/><path d="M2 20v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1M16 5a3.4 3.4 0 0 1 0 6.6M18 14q4 1 4 6"/>')
 const cpu=glyph('<rect x="3" y="7" width="18" height="13" rx="4"/><path d="M12 3v4M8 12v2m8-2v2M9 17h6"/>')
 const arrow=glyph('<path d="M4 12h15m-6-6 6 6-6 6"/>')
-export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound=null){
+export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound=null,openFriends){
  const dlg=document.createElement('dialog')
  dlg.className='quickStart dreamWelcome'
  dlg.setAttribute('aria-labelledby','quickStartTitle')
  const seats=[2,3,4,5,6]
  const together=players&&!window.artURL
- let resumeOnline=''
- if(together)try{
-  const code=localStorage.getItem('des.online.last')
-  if(/^[A-Z2-9]{10}$/.test(code)&&localStorage.getItem('des.online.seat.'+code))
-   resumeOnline='<a class="resumeTable onlineReturn" href="online.html#'+code+'">Return to game <small>Play vs friends</small></a>'
- }catch{}
+ function onlineLink(){
+  if(together)try{
+   const code=localStorage.getItem('des.online.last')
+   if(/^[A-Z2-9]{10}$/.test(code)&&localStorage.getItem('des.online.seat.'+code))
+    return '<a class="resumeTable onlineReturn" href="online.html#'+code+'">Return to game <small>Play vs friends</small></a>'
+  }catch{}
+  return ''
+ }
+ const resumeOnline=onlineLink()
  dlg.innerHTML=`
  ${menuCover()}
  <details class="coverMenu">
@@ -182,6 +185,58 @@ export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound
    if(dlg.open)dlg.close('new')
   }
  }else start.onclick=()=>dlg.close('new')
+ // Keep the same cover, moving wall and input state across the play modes.
+ // A shared invite still opens online.html directly in a fresh browser.
+ const routes=new AbortController()
+ let connection,toAI=false,roomPanel
+ function returnHome(){
+  if(!roomPanel)return
+  connection?.dispose()
+  connection=null
+  roomPanel.remove()
+  roomPanel=null
+  dlg.classList.remove('roomSpread')
+  dlg.querySelector('.onlineReturn')?.remove()
+  dlg.querySelector('.purpose').insertAdjacentHTML('afterend',onlineLink())
+  dlg.scrollTop=0
+  showSetup(toAI)
+  if(!toAI)dlg.querySelector('.withFriends').focus({preventScroll:true})
+  toAI=false
+ }
+ async function enterFriends(){
+  if(roomPanel||!dlg.open)return
+  const panel=document.createElement('section')
+  panel.className='roomPanel'
+  roomPanel=panel
+  panel.hidden=true
+  dlg.append(panel)
+  try{
+   const active=await openFriends(dlg,panel)
+   if(panel===roomPanel)connection=active
+   else active?.dispose()
+  }catch{
+   if(panel===roomPanel)location.reload()
+  }
+ }
+ if(together&&openFriends){
+  dlg.addEventListener('click',e=>{
+   const link=e.target.closest('a')
+   if(!link||e.metaKey||e.ctrlKey||e.altKey||e.shiftKey||e.button!==0)return
+   if(link.matches('.withFriends,.onlineReturn')){
+    e.preventDefault()
+    history.pushState({friends:true},'',link.href)
+    enterFriends()
+   }else if(roomPanel&&link.matches('.menuBack,[href="index.html#ai"]')){
+    e.preventDefault()
+    toAI=link.hash==='#ai'
+    history.back()
+   }
+  })
+  window.addEventListener('popstate',e=>{
+   if(e.state?.friends)enterFriends()
+   else returnHome()
+  },{signal:routes.signal})
+ }
  const more=dlg.querySelector('.coverMenu')
  if(window.artURL)more.remove()
  dlg.addEventListener('click',e=>{if(!more.contains(e.target))more.open=false})
@@ -189,7 +244,8 @@ export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound
  dlg.addEventListener('cancel',e=>{
   if(!more.open){
    e.preventDefault()
-   if(dlg.classList.contains('setup'))showSetup(false)
+   if(roomPanel)history.back()
+   else if(dlg.classList.contains('setup'))showSetup(false)
    return
   }
   e.preventDefault()
@@ -198,8 +254,10 @@ export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound
  })
  dlg.addEventListener('close',()=>{
   const count=Number(dlg.querySelector('[name=size]:checked')?.value)
+  routes.abort()
   wall.remove()
   dlg.remove()
+  if(dlg.returnValue==='online')return
   done(count,Boolean(resumeRound)&&dlg.returnValue!=='new')
  },{once:true})
  dlg.querySelector('.qsTeach').onclick=()=>teach()

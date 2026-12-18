@@ -14,7 +14,7 @@ I kept a gap below my two Chefs. Ruby sent Skipper after the stack, so I put Def
 
 ## Four players · Tracking hands mattered
 
-Ruby’s opening Audit took a card from every rival, including my only teammate. Miles then took Ruby’s Spreadsheet with his own Audit and played it the next round. I eventually traded a Defender from hand for one of Miles’s Spreadsheets. I guessed 5, 5 and 3 against actual counts of 5, 4 and 3. I took Ruby’s Skipper and Vera’s protected Hiker. Vera fell from 15 to 8 but still shared the win. The sharpest decision was which card to take for my own team versus which removal would cost a rival the most.
+Ruby’s opening Audit took a card from every rival, including my only teammate. Miles then took Ruby’s Investor with his own Audit and played it the next round. I eventually traded a Defender from hand for one of Miles’s Investors. I guessed 5, 5 and 3 against actual counts of 5, 4 and 3. I took Ruby’s Skipper and Vera’s protected Hiker. Vera fell from 15 to 8 but still shared the win. The sharpest decision was which card to take for my own team versus which removal would cost a rival the most.
 
 ## Six players · A trade decided the finish
 

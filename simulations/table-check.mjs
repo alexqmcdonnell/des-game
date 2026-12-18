@@ -1,6 +1,6 @@
 // node simulations/table-check.mjs 720 2,3,4,5,6
 // Live shuffle, no limit. One public-only view per question. Count outcomes
-// once per turn even when Disney or Spreadsheet touches several rivals.
+// once per turn even when Disney or Investor touches several rivals.
 import assert from 'node:assert/strict'
 import {snapshot} from './snapshot.mjs'
 const {create,play,bot,tally,score,unwrap,cards}=await snapshot('v29')

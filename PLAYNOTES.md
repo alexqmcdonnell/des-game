@@ -6,7 +6,7 @@ I chose the plays through the same browser controls you use, against the game's 
 
 ### Two players · A bad gift · 12–12
 
-I started with Chef, Bartender and two Defenders after my draw. I used one Defender to stop Diner and gave the other to Ruby through Bartender, hoping a zero would hurt her. He fed her Hiker instead. I guessed three cards in her hand with Spreadsheet and took the protected Hiker. Later I got my Jockey back with Contractor and saved him for the middle at the end. Ruby brought in Disney for a tie.
+I started with Chef, Bartender and two Defenders after my draw. I used one Defender to stop Diner and gave the other to Ruby through Bartender, hoping a zero would hurt her. He fed her Hiker instead. I guessed three cards in her hand with Investor and took the protected Hiker. Later I got my Jockey back with Contractor and saved him for the middle at the end. Ruby brought in Disney for a tie.
 
 **What I learned**  A gift can give a rival two more stars and protection. The confirmation now spells out how a Defender joins the other team and who can still block the offer.
 
@@ -36,30 +36,30 @@ I chose the moves for both seats in two games of the v30 engine. I used the acti
 
 ### The Diner comeback • 19–14
 
-The first player put Jockey in the top middle, leaving three edges to build on. The second player correctly called a three-card hand with Spreadsheet and took Jockey before he earned a single star. That was a good opening lesson. Losing a zero-star card cost a whole turn.
+The first player put Jockey in the top middle, leaving three edges to build on. The second player correctly called a three-card hand with Investor and took Jockey before he earned a single star. That was a good opening lesson. Losing a zero-star card cost a whole turn.
 
 Two vertical Captains became the new plan. Each doubled the other once, for eight stars between them. Skipper tried to break the pair. Defender stopped him, but there was no spot that could shield both Captains. On a later turn the unprotected Captain was knocked out.
 
-The best exchange began with a Rally. The first player won Spreadsheet. The second had seen exactly where he went, so Diner asked for him by name. Next turn, the first player played Diner and asked for Spreadsheet right back. Knowing what someone took was much more useful than guessing what they might have drawn.
+The best exchange began with a Rally. The first player won Investor. The second had seen exactly where he went, so Diner asked for him by name. Next turn, the first player played Diner and asked for Investor right back. Knowing what someone took was much more useful than guessing what they might have drawn.
 
-In the finale, Hiker moved between a Jockey and Spreadsheet to get four bonus stars. The winner kept Diner under Captain and replaced Disney with Pickle for one extra star.
+In the finale, Hiker moved between a Jockey and Investor to get four bonus stars. The winner kept Diner under Captain and replaced Disney with Pickle for one extra star.
 
 | Seat | Top row | Bottom row | Score |
 |---|---|---|---:|
 | First | Captain · Pickle · Pickle | Diner · Jockey · DJ | 19 |
-| Second | Skipper · Skipper · Skipper | Jockey · Hiker · Spreadsheet | 14 |
+| Second | Skipper · Skipper · Skipper | Jockey · Hiker · Investor | 14 |
 
 ### The poisoned gift • 11–11
 
 The opener held Defender, Skipper, Doctor and Bartender. There was nobody to attack and nothing to recover. Skipper went down for his two stars. The rival played Disney into Contractor. Defender filled the top middle to block the inspection and shield Skipper.
 
-A Pickle beside Defender looked safe. The first player lost the Rally and the only exposed card was Defender himself. Losing that one card opened up three teammates. A later Contractor emptied the first player's hand. The next draw was Spreadsheet, and an accurate count of five stole Hiker and put the first player back in the game.
+A Pickle beside Defender looked safe. The first player lost the Rally and the only exposed card was Defender himself. Losing that one card opened up three teammates. A later Contractor emptied the first player's hand. The next draw was Investor, and an accurate count of five stole Hiker and put the first player back in the game.
 
 Bartender discarded Hiker and left a zero-star Defender in his place. With only one gap left, that felt like the decisive play. Both players rescued two stars in the finale. Pickle replaced Doctor on one team and Chef replaced the unwanted Defender on the other.
 
 | Seat | Top row | Bottom row | Score |
 |---|---|---|---:|
-| First | Contractor · Spreadsheet · Pickle | Chef · Bartender · Jockey | 11 |
+| First | Contractor · Investor · Pickle | Chef · Bartender · Jockey | 11 |
 | Second | Pickle · Contractor · Disney | Contractor · Bartender · DJ | 11 |
 
 ## What to keep and what to watch

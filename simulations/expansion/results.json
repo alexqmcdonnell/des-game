@@ -80,7 +80,7 @@
       "lift": 0.85
      },
      {
-      "r": "Spreadsheet",
+      "r": "Investor",
       "avg": 1.02,
       "lift": 0.81
      },
@@ -192,7 +192,7 @@
       "lift": 0.6
      },
      {
-      "r": "Spreadsheet",
+      "r": "Investor",
       "avg": 1.01,
       "lift": 0.99
      },
@@ -304,7 +304,7 @@
       "lift": 0.51
      },
      {
-      "r": "Spreadsheet",
+      "r": "Investor",
       "avg": 1.01,
       "lift": 1.01
      },
@@ -428,7 +428,7 @@
       "lift": 0.91
      },
      {
-      "r": "Spreadsheet",
+      "r": "Investor",
       "avg": 1.01,
       "lift": 0.8
      },
@@ -540,7 +540,7 @@
       "lift": 0.63
      },
      {
-      "r": "Spreadsheet",
+      "r": "Investor",
       "avg": 1.01,
       "lift": 0.96
      },
@@ -652,7 +652,7 @@
       "lift": 0.58
      },
      {
-      "r": "Spreadsheet",
+      "r": "Investor",
       "avg": 1.01,
       "lift": 1.15
      },

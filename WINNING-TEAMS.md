@@ -62,7 +62,7 @@ Compare the leaders before anyone swaps with the final winners. A changed set in
 
 10,368 games across three deals and deck configurations. For each size and configuration, 1,152 matched seeds rotate the first seat and four bot styles (balanced, attack, rush and engine). Each bot sees only its own hand. The 2-, 4- and 6-player samples contain 2,304, 4,608 and 6,912 final teams per configuration. Differences of a few points may reflect sampling variation.
 
-v26 replaces two Bartenders and one Spreadsheet with two Defenders and one Disney. Jockey goes from 1★ to 0★, Chef and Disney from 1★ to 2★. The old deal draws from three starter piles and reshuffles the remainder. The current deal shuffles once and deals three laps clockwise from the starting player. All tests use the same engine, bot logic, 72 cards and final swap. Run each variant in a separate process to isolate cached scores.
+v26 replaces two Bartenders and one Investor with two Defenders and one Disney. Jockey goes from 1★ to 0★, Chef and Disney from 1★ to 2★. The old deal draws from three starter piles and reshuffles the remainder. The current deal shuffles once and deals three laps clockwise from the starting player. All tests use the same engine, bot logic, 72 cards and final swap. Run each variant in a separate process to isolate cached scores.
 
 ```sh
 node simulations/builds.mjs v25 1152

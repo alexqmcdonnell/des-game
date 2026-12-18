@@ -1,6 +1,6 @@
 # Des of All Trades · 72-card balance pass
 
-**Proposed for the next family test.** Keep 72 cards. Give Disney 2★ and one extra play, Jockey 0★ and Chef 2★. Add two Defenders and one Disney. Remove two Bartenders and one Spreadsheet. Keep all other powers and stars, including both doubles. Costco still draws two extra cards, which carry over until spent or taken.
+**Proposed for the next family test.** Keep 72 cards. Give Disney 2★ and one extra play, Jockey 0★ and Chef 2★. Add two Defenders and one Disney. Remove two Bartenders and one Investor. Keep all other powers and stars, including both doubles. Costco still draws two extra cards, which carry over until spent or taken.
 
 This report used the [v25 code](https://github.com/alexqmcdonnell/des-game/tree/1e2e4b2). The proposed values are now live. The [v26 tests](PLAYTEST-26.md) also use a single shuffled deck for the opening deal.
 
@@ -11,7 +11,7 @@ This report used the [v25 code](https://github.com/alexqmcdonnell/des-game/tree/
 | Chef | 1★ | 2★ | One Chef scores 2 and a pair scores 4. The stack no longer qualifies for Hiker. |
 | Defender | 5 copies | 7 copies | Offer more chances to respond to late attacks. |
 | Bartender | 5 copies | 3 copies | Can erase a big scorer without opening a spot for its owner to refill. |
-| Spreadsheet | 3 copies | 2 copies | Steals per activation rose from 0.48 at two players to 1.82 at six. |
+| Investor | 3 copies | 2 copies | Steals per activation rose from 0.48 at two players to 1.82 at six. |
 
 ## Testing Disney
 
@@ -43,8 +43,8 @@ See [all 16 roles](ROLE-TESTS.md), [the multiplier tests](MULTIPLIERS.md) and [s
 
 **Before raising Disney to 2★**, we compared deck counts alone and in combination with the changes to Jockey and Chef. At six players, games that required final fill fell from 75% to 49%. Games with a late loss of at least five stars fell from 24% to 13%. Changing the stars brought Jockey and Chef closer to the average win share at all three table sizes. The tradeoff was fewer successful attacks.
 
-- **Original** uses the v24 deck with 5 Bartenders, 3 Spreadsheets, 5 Defenders and 4 Disneys. Jockey and Chef each start at 1★.
-- **Counts** uses 3 Bartenders, 2 Spreadsheets, 7 Defenders and 5 Disneys. Starter piles contain 15, 18 and 8 cards.
+- **Original** uses the v24 deck with 5 Bartenders, 3 Investors, 5 Defenders and 4 Disneys. Jockey and Chef each start at 1★.
+- **Counts** uses 3 Bartenders, 2 Investors, 7 Defenders and 5 Disneys. Starter piles contain 15, 18 and 8 cards.
 - **Both** also gives Jockey 0★ and Chef 2★. Each extra Chef still adds 2★. A Chef or stack no longer qualifies for Hiker’s bonus. Captain and Disney retain their original stars and powers.
 
 ## Pace and endgame

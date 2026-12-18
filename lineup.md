@@ -29,15 +29,15 @@ Leave space for a shared face-up discard pile. Give each player two rows of thre
 | Cards dealt | 6 | 9 | 12 | 15 | 18 |
 | Before the first draw | 84 | 81 | 78 | 75 | 72 |
 
-Keep hand sizes private. For a physical game, use a small screen or hold the cards together behind a larger card. Everyone can see the teams and discards. Announce how many cards you draw or give away so everyone can follow the clues for Spreadsheet. Only the chosen rival and Contractor’s player see the hand during Home Inspection. Keep private draws hidden. Announce the names of both the Des requested at Diner and the Des actually received. Contractor keeps his choice private.
+Keep hand sizes private. For a physical game, use a small screen or hold the cards together behind a larger card. Everyone can see the teams and discards. Announce how many cards you draw or give away so everyone can follow the clues for Investor. Only the chosen rival and Contractor’s player see the hand during Home Inspection. Keep private draws hidden. Announce the names of both the Des requested at Diner and the Des actually received. Contractor keeps his choice private.
 
-In the digital game, watch the backs of a rival’s cards during their turn. Count them just before they fold together, then track any cards that change hands. When Spreadsheet asks for guesses, every rival’s hand is closed.
+In the digital game, watch the backs of a rival’s cards during their turn. Count them just before they fold together, then track any cards that change hands. When Investor asks for guesses, every rival’s hand is closed.
 
 ## Take a turn
 
 Play clockwise. Each player takes one turn per round. There’s no round limit.
 
-**Rounds 1 and 2.** Play any Des you could normally play, including every attack card. His attack or Spreadsheet’s Audit simply doesn’t trigger, even on extra plays from Disney. Count his stars at the end if he’s still on the team. DJ can still rearrange your team. The skipped powers never trigger later.
+**Rounds 1 and 2.** Play any Des you could normally play, including every attack card. His attack or Investor’s Audit simply doesn’t trigger, even on extra plays from Disney. Count his stars at the end if he’s still on the team. DJ can still rearrange your team. The skipped powers never trigger later.
 
 **Round 3 starts when the first player takes their third turn.** Attacks and Audit are now available.
 
@@ -146,7 +146,7 @@ For example, start with four cards after your opening draw. Play Disney, Disney 
 
 ## Attacks, Audit and defense
 
-**Attacks and Audit start in round 3.** Only a move labelled 🗡️ Attack can be blocked. DJ, Contractor, Pickle, Diner, Skipper and Bartender can be blocked. Spreadsheet’s Audit ignores both kinds of defense.
+**Attacks and Audit start in round 3.** Only a move labelled 🗡️ Attack can be blocked. DJ, Contractor, Pickle, Diner, Skipper and Bartender can be blocked. Investor’s Audit ignores both kinds of defense.
 
 | Des | Copies | Stars | Power | What happens |
 | --- | ---: | ---: | --- | --- |
@@ -155,7 +155,7 @@ For example, start with four cards after your opening draw. Play Disney, Disney 
 | Skipper | 5 | 2 | Takeout | 🗡️ **Attack** Discard 1 Des from a rival’s team. |
 | Bartender | 4 | 2 | On the House | 🗡️ **Attack** Discard 1 rival card. Replace it with a card from your hand. |
 | Pickle | 6 | 3 | Rally | 🗡️ **Attack** Challenge a rival to rock paper scissors. Winner takes 1 card from loser’s team and adds to their hand. |
-| Spreadsheet | 2 | 1 | Audit | Guess each rival’s hand size. For each hit, take 1 Des from their team into your hand. (Cannot be blocked.) |
+| Investor | 2 | 1 | Audit | Guess each rival’s hand size. For each hit, take 1 Des from their team into your hand. (Cannot be blocked.) |
 | Defender | 7 | 0 | Maximum Security | Blocks attacks. Play when attacked or during normal turn. Adjacent teammates are protected from attacks. |
 
 **Diner.** Ask someone with at least one card in hand. Name the Des you want. Unless they block, you get one card even if you guessed wrong.

@@ -19,7 +19,7 @@ const data=[
  ['Diner',3,'Gluten-free Menu','Attack: Ask a specific rival for a specific Des. If it’s in their hand, you take it. If not, they choose a card to give you.'],
  ['Skipper',2,'Takeout','Attack: Discard 1 Des from a rival’s team.'],
  ['Bartender',2,'On the House','Attack: Discard 1 rival card. Replace it with a card from your hand.'],
- ['Spreadsheet',1,'Audit','Guess each rival’s hand size. For each hit, take 1 Des from their team into your hand. (Cannot be blocked.)'],
+ ['Investor',1,'Audit','Guess each rival’s hand size. For each hit, take 1 Des from their team into your hand. (Cannot be blocked.)'],
  ['Chef',2,'Pancake Stack','+2★ for each extra Chef stacked in this spot. Stack stays together.'],
  ['Captain',2,'All Aboard','Double ★ for the card directly above or below. (Apply multiplication last.)'],
  ['Hiker',1,'Summit','+2★ per adjacent card with 0★ or 1★.'],

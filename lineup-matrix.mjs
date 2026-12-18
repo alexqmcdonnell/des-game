@@ -160,7 +160,7 @@ const cases=[
  example('Hiker threshold',center(15,13,null,14),center(15,13,5,14),'Block an attack beside Hiker to give him +2. Captain doubles Hiker’s whole subtotal.'),
  example('Remix trade',[4,8,null,null,null,null],[4,2,null,null,null,null],'After rearranging your team, take the rival’s Pickle into hand. Put Costco from your hand in his spot. Nobody draws or starts a Rally.'),
  example('Remix with blanks',[6,null,4,1,null,8],[6,4,8,1,null,null],'Use DJ to place Ref between two athletes. No play powers repeat.'),
- example('Audit through protection',guarded,remove(guarded,0),'A correct guess lets Spreadsheet take Jockey from beside Defender. Audit cannot be blocked.'),
+ example('Audit through protection',guarded,remove(guarded,0),'A correct guess lets Investor take Jockey from beside Defender. Audit cannot be blocked.'),
  example('Unblocked Rally theft',center(6,4,15),center(null,4,15),'Jockey goes to the Rally winner’s hand. Doctor cannot retrieve him there. The winner must play him later to score him.'),
  example('Final replacement',[4,6,pancakeId(2),8,14,15],[4,6,2,8,14,15],'Discard both Chefs to put Costco in their spot. Costco gives no draw. His one printed star adds two to Hiker.'),
  example('Pass with a full team',fullTeam,fullTeam,'Start with one card, draw one and pass to keep both. If you still have a full team and two cards next turn, skip that draw.'),
@@ -169,7 +169,7 @@ const cases=[
  example('Block into a gap',openTeam,block(openTeam,1,4),'Play Defender from hand below Jockey. Defender now protects Jockey and adds an adjacent card to his doubled score.'),
  example('Full team • no block',fullTeam,remove(fullTeam,1),'Skipper targets Jockey. With no open spot you cannot block, even with Defender in hand. The attack opens a spot for a future block.'),
  example('Expensive gift',center(2,...context),center(6,...context),'Giving away Jockey beside Ref can hand the game to a rival.'),
- example('Gifted Spreadsheet',center(6,...context),center(12,...context),'No Audit occurs. Spreadsheet can still help an adjacent Hiker.')
+ example('Gifted Investor',center(6,...context),center(12,...context),'No Audit occurs. Investor can still help an adjacent Hiker.')
 ]
 
 // Reflection across either axis preserves scoring. Index each three-card row in base n.
@@ -268,7 +268,7 @@ const document=`# Des of All Trades · v32 matchup guide
 
 [Unlimited hands](https://desgame.ca/?game=lineup&ui=32) · [Six-card trial](https://desgame.ca/?game=lineup&limit=6&ui=32) · [Rules](lineup.md) · [Scoring engine](lineup-cards.mjs) · [Generate this report](lineup-matrix.mjs)
 
-The deck has **${n} types and ${copies} cards**. The pair tables use one card per spot and cover all ${n*n} ordered pairs. N/A marks the impossible Spreadsheet pair, as the deck contains just one.
+The deck has **${n} types and ${copies} cards**. The pair tables use one card per spot and cover all ${n*n} ordered pairs. N/A marks the impossible Investor pair, as the deck contains just one.
 
 ## Which bonuses stack?
 
@@ -329,7 +329,7 @@ ${census()}
 
 The first table uses one card per spot. The second allows stacks. Both start with all ${assignments.toLocaleString('en-US')} layouts allowed by the copy counts below. Left-right and top-bottom reflections share a score. The script checks one representative of each of the ${classes.toLocaleString('en-US')} reflection classes. A quarter-turn would change Captain, so vertical and horizontal pairs stay distinct.
 
-These ceilings measure scoring potential only. Getting these exact cards while rivals compete for them is a separate problem. The [historical v29 balance report](BALANCE-29.md) predates the changes to DJ, Doctor, Disney and Spreadsheet.
+These ceilings measure scoring potential only. Getting these exact cards while rivals compete for them is a separate problem. The [historical v29 balance report](BALANCE-29.md) predates the changes to DJ, Doctor, Disney and Investor.
 
 ## Card key
 
@@ -347,14 +347,14 @@ The words describe timing and options. A sequence can take several turns.
 
 - **guard** means a Defender on the team shields the column teammate from Attacks while they share an edge. Audit ignores this protection. This also applies to a gifted Defender. Two Defenders cannot protect each other.
 - **hand** means a Defender kept in hand can block an attack on the column teammate if you have an empty spot. Decide whether to block a Rally before anyone throws.
-- **revive** takes that Des from discard into hand or an empty spot on your team. Direct placement never stacks or triggers a play power. **seed** means a displaced card can become Doctor’s next pickup. **repeat** means Doctor can return a discarded Spreadsheet to hand so you can play him later for another Audit.
+- **revive** takes that Des from discard into hand or an empty spot on your team. Direct placement never stacks or triggers a play power. **seed** means a displaced card can become Doctor’s next pickup. **repeat** means Doctor can return a discarded Investor to hand so you can play him later for another Audit.
 - **move** lets DJ rearrange your team first. **offer** means you can then place this card from hand on a rival’s team in exchange for an unprotected teammate or stack that goes into your hand. Neither transfer fires a play power. **play** lets Disney play that Des from hand. **chain** lets another Disney continue FastPass.
 - **dig** draws two extra chances to find that Des. **supply** gives Bartender more gift options. In Bartender’s row, **live** marks gifts with ongoing scoring bonuses or protection. **skip** means the gift cannot activate a play power or block an attack. Every gift contributes its printed stars and counts as an adjacent card. Check the gift table before choosing.
 - **scout** lets Contractor identify a second card for Diner to request later. **count** gives an exact snapshot for a future Audit. **track** requires adjusting the count after a transfer. Intervening plays can spoil both plans.
 
 ## 2 · Rivals
 
-**Only DJ, Contractor, Pickle, Diner, Skipper and Bartender have Attacks.** Spreadsheet’s Audit bypasses all protection.
+**Only DJ, Contractor, Pickle, Diner, Skipper and Bartender have Attacks.** Investor’s Audit bypasses all protection.
 
 Read the **row as your Des** and the **column as a rival’s Des**. A move may need the rival card in hand, on the team or already discarded. A dot means neither direction has a specific interaction modeled here. Passive scoring still affects the race.
 
@@ -388,7 +388,7 @@ Giving Ref instead of Costco costs the rival ${costs[4]-costs[2]} fewer stars he
 
 ${table(['Gift','Effect on the rival team'],ids.map(i=>[name(i),gifts[i]]))}
 
-- **A gift can help two adjacent cards.** In this position, gifted Spreadsheet cannot steal a teammate. Jockey gains one for the occupied spot and Hiker gains two for a low adjacent card. The rival loses ${costs[6]-costs[12]} stars if Spreadsheet replaces Jockey.
+- **A gift can help two adjacent cards.** In this position, gifted Investor cannot steal a teammate. Jockey gains one for the occupied spot and Hiker gains two for a low adjacent card. The rival loses ${costs[6]-costs[12]} stars if Investor replaces Jockey.
 - **A gifted Defender protects all three adjacent cards from Attacks.** In this layout he shields Ref, Jockey and Hiker immediately. Rivals can still target Defender himself. Audit can take any of them.
 - **Steal now, play later.** Taking a gifted Costco into hand after a Rally or Audit grants no draw. Playing Costco on a later regular turn grants two extra cards. A final replacement grants none.
 

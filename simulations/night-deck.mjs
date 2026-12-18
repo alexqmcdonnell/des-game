@@ -24,8 +24,8 @@ const variants={
  equal:[[13,0],[13,1],[13,2],[5,12],[5,12],[8,15]]
 }
 const examples=Object.keys(variants)
-const roles='doctor dj costco disney ref defender jockey contractor pickle diner skipper bartender spreadsheet chef captain hiker'.split(' ')
-// E.g. from-spreadsheet means all 15 ways to replace one Spreadsheet.
+const roles='doctor dj costco disney ref defender jockey contractor pickle diner skipper bartender investor chef captain hiker'.split(' ')
+// E.g. from-investor means all 15 ways to replace one Investor.
 const neighbors=roles.map((role,from)=>roles.flatMap((to,j)=>{
  if(j===from)return []
  const variant=role+'-'+to
@@ -64,7 +64,7 @@ function generator(key){
  return ()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
 }
 const src=Object.fromEntries(['lineup.mjs','lineup-cards.mjs','lineup-ai.mjs'].map(f=>[f,execFileSync('git',['show',revision+':'+f],{encoding:'utf8',cwd:new URL('../',import.meta.url)})]))
-// Locate the physical copy of Spreadsheet changed by one-card variants.
+// Locate the physical copy of Investor changed by one-card variants.
 // With a shared seed, this seat receives that exact draw in either deck.
 const countsAtStart=JSON.parse(src['lineup-cards.mjs'].match(/const copies=(\[.*?\])/)[1])
 const auditIndex=countsAtStart.slice(0,13).reduce((a,b)=>a+b)-1

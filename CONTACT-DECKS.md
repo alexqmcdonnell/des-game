@@ -8,7 +8,7 @@ At six players, the draw pile ran out in 57.99% of Four changes games, up from 5
 
 These v27 tests compare five 72-card decks at 2, 4 and 6 players. Each row represents 576 games, for 8,640 games in all.
 
-- **v27** uses 9 Chefs, 7 Defenders, 5 each of Disney, Jockey and Pickle, 3 Bartenders, 2 Spreadsheets and 4 each of the other roles.
+- **v27** uses 9 Chefs, 7 Defenders, 5 each of Disney, Jockey and Pickle, 3 Bartenders, 2 Investors and 4 each of the other roles.
 - **Fewer Defenders** exchanges two Defenders for a Skipper and a Contractor.
 - **Fewer Chefs** exchanges two Chefs for a Skipper and a Contractor.
 - **Extra Pickle** exchanges one Chef for one Pickle.

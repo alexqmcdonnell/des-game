@@ -16,7 +16,7 @@ async function version(original){
  const deck=counts.flatMap((n,id)=>Array(n).fill(id))
  assert.equal(deck.length,72)
  assert.equal(counts[1],4);assert.equal(counts[12],1)
- // Replace just the fourth DJ with the second Spreadsheet, keeping every
+ // Replace just the fourth DJ with the second Investor, keeping every
  // other physical position unchanged through the engine's single shuffle.
  if(original){deck[deck.lastIndexOf(1)]=12;counts[1]--;counts[12]++}
  const cardURL=url(source.replace(literal,JSON.stringify(counts)))

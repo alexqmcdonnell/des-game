@@ -72,7 +72,7 @@ async function play(browser,width,players,reduce){
   }else{
    await p.waitForSelector('.p1 .hiddenCards.spread',{state:'detached',timeout:3400})
    await assertShut()
-   // Hiker on the second peaceful turn. Spreadsheet goes live in round 3.
+   // Hiker on the second peaceful turn. Investor goes live in round 3.
    await hit('.hand .art15')
    await hit('dialog[open][data-kind=read] [data-play-card]')
    await hit('.yours [data-slot="1"] button')

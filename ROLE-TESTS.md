@@ -6,7 +6,7 @@ Balanced bots play clockwise, alternating the starting seat, with unlimited hand
 - Final presence counts teams once per role. Win is the split-tie win rate conditional on final presence. Dealt win uses the three-card deal before the first draw. Final presence reflects tactical selection and survival, so these rates cannot isolate causal effects.
 - Local is mean final points per occupied spot of that role, including bonuses. Boost given credits added points to multipliers, splitting overlaps equally. These points already appear in recipients’ local scores. Scoring active counts spots earning a positive intrinsic bonus or granting a positive multiplier.
 - Removed counts rival team cards discarded, replaced or stolen. Stolen includes hand thefts. Recovered counts Doctor selections and gifted counts delivered Bartender replacements. Stacks count as one target.
-- Attempts count selected rivals or occupied Audit targets. Landed counts actual successful transfers or removals by the attacker. Pickle losses appear separately. A successful Spreadsheet play can hit several rivals.
+- Attempts count selected rivals or occupied Audit targets. Landed counts actual successful transfers or removals by the attacker. Pickle losses appear separately. A successful Investor play can hit several rivals.
 
 ## 2 seats · 1200 games · 2400 teams · seed offset 8642000
 
@@ -24,7 +24,7 @@ Balanced bots play clockwise, alternating the starting seat, with unlimited hand
 |Diner|4|3|871/2110|41.3%|903|655|27.3%|49.5%|–|3.98|–|–|171|103|13|3|
 |Skipper|4|2|1041/1795|58.0%|1053|779|32.5%|50.1%|–|2.71|–|–|87|64|7|0|
 |Bartender|5|2|1062/2919|36.4%|1087|867|36.1%|47.9%|–|2.22|–|–|62|31|1|20|
-|Spreadsheet|3|1|704/1339|52.6%|717|547|22.8%|42.5%|–|1.03|–|–|23|13|2|4|
+|Investor|3|1|704/1339|52.6%|717|547|22.8%|42.5%|–|1.03|–|–|23|13|2|4|
 |Chef|9|1|667/11361|5.9%|730|514|21.4%|42.6%|47.3%|1.84|–|23.0%|50|118|2|97|
 |Captain|4|2|1949/3987|48.9%|2112|1355|56.5%|54.7%|49.2%|2.19|3.05|99.5%|441|259|35|0|
 |Hiker|4|1|1919/4789|40.1%|2205|1106|46.1%|64.7%|50.8%|6.40|–|99.6%|849|451|71|0|
@@ -36,12 +36,12 @@ Balanced bots play clockwise, alternating the starting seat, with unlimited hand
 |Diner|903|903|81|177|0.20|
 |Skipper|1053|1001|322|679|0.64|
 |Bartender|1087|1039|279|760|0.70|
-|Spreadsheet|717|537|191|346|0.48|
+|Investor|717|537|191|346|0.48|
 
 - Doctor recovered 256 discards and drew 862 fallback cards. Costco drew 1406 extra cards.
 - DJ rearranged 518 times for 1.61 immediate points per DJ play. Disney gave 897 extra plays.
 - Defender blocked 1239 of 1797 offers (68.9%). Pickle lost a teammate to the rival 643 times.
-- Spreadsheet guessed 537 of 717 counts correctly (74.9%). 123 final Chef spots held multiple Chefs.
+- Investor guessed 537 of 717 counts correctly (74.9%). 123 final Chef spots held multiple Chefs.
 
 ## 4 seats · 1200 games · 4800 teams · seed offset 8842000
 
@@ -59,7 +59,7 @@ Balanced bots play clockwise, alternating the starting seat, with unlimited hand
 |Diner|4|3|2264/6312|35.9%|2384|1461|30.4%|25.4%|–|3.76|–|–|695|442|57|9|
 |Skipper|4|2|2799/4255|65.8%|2815|1927|40.1%|23.0%|–|2.73|–|–|286|270|8|0|
 |Bartender|5|2|3000/7237|41.5%|3058|2145|44.7%|19.5%|–|2.21|–|–|163|112|6|40|
-|Spreadsheet|3|1|2007/2429|82.6%|2019|1294|27.0%|20.9%|–|1.02|–|–|60|49|5|0|
+|Investor|3|1|2007/2429|82.6%|2019|1294|27.0%|20.9%|–|1.02|–|–|60|49|5|0|
 |Chef|9|1|1448/26074|5.6%|1636|1116|23.3%|18.3%|23.2%|2.12|–|31.8%|103|224|1|435|
 |Captain|4|2|3914/8859|44.2%|4288|2428|50.6%|29.2%|26.2%|2.15|2.94|99.7%|1421|967|125|2|
 |Hiker|4|1|4051/10617|38.2%|4761|1658|34.5%|37.3%|23.8%|6.14|–|99.6%|2846|1577|320|5|
@@ -71,12 +71,12 @@ Balanced bots play clockwise, alternating the starting seat, with unlimited hand
 |Diner|2384|2384|266|982|0.41|
 |Skipper|2815|2779|547|2232|0.79|
 |Bartender|3058|2987|567|2420|0.79|
-|Spreadsheet|2019|3274|841|2433|1.21|
+|Investor|2019|3274|841|2433|1.21|
 
 - Doctor recovered 949 discards and drew 1219 fallback cards. Costco drew 2722 extra cards.
 - DJ rearranged 1290 times for 1.61 immediate points per DJ play. Disney gave 2292 extra plays.
 - Defender blocked 3085 of 3744 offers (82.4%). Pickle lost a teammate to the rival 1657 times.
-- Spreadsheet guessed 3496 of 6057 counts correctly (57.7%). 367 final Chef spots held multiple Chefs.
+- Investor guessed 3496 of 6057 counts correctly (57.7%). 367 final Chef spots held multiple Chefs.
 
 ## 6 seats · 1200 games · 7200 teams · seed offset 9042000
 
@@ -94,7 +94,7 @@ Balanced bots play clockwise, alternating the starting seat, with unlimited hand
 |Diner|4|3|3816/10704|35.7%|4018|2368|32.9%|16.4%|–|3.61|–|–|1564|1009|90|5|
 |Skipper|4|2|4953/7589|65.3%|4981|3205|44.5%|14.9%|–|2.65|–|–|858|823|26|0|
 |Bartender|5|2|4999/12036|41.5%|5071|3530|49.0%|12.4%|–|2.15|–|–|505|405|15|61|
-|Spreadsheet|3|1|3538/3893|90.9%|3546|2402|33.4%|15.2%|–|1.01|–|–|104|105|9|0|
+|Investor|3|1|3538/3893|90.9%|3546|2402|33.4%|15.2%|–|1.01|–|–|104|105|9|0|
 |Chef|9|1|1821/39637|4.6%|2103|1770|24.6%|10.2%|14.9%|1.81|–|25.7%|172|318|3|763|
 |Captain|4|2|5295/13079|40.5%|5868|2874|39.9%|23.6%|18.0%|2.15|2.85|99.9%|2784|2076|151|1|
 |Hiker|4|1|5351/15448|34.6%|6494|1604|22.3%|30.6%|15.4%|6.09|–|99.5%|4923|2875|555|7|
@@ -106,16 +106,16 @@ Balanced bots play clockwise, alternating the starting seat, with unlimited hand
 |Diner|4018|4018|448|2267|0.56|
 |Skipper|4981|4948|730|4218|0.85|
 |Bartender|5071|4968|727|4241|0.84|
-|Spreadsheet|3546|8151|1683|6468|1.82|
+|Investor|3546|8151|1683|6468|1.82|
 
 - Doctor recovered 1484 discards and drew 1421 fallback cards. Costco drew 3720 extra cards.
 - DJ rearranged 1937 times for 1.51 immediate points per DJ play. Disney gave 3728 extra plays.
 - Defender blocked 4654 of 5338 offers (87.2%). Pickle lost a teammate to the rival 2942 times.
-- Spreadsheet guessed 9090 of 17730 counts correctly (51.3%). 491 final Chef spots held multiple Chefs.
+- Investor guessed 9090 of 17730 counts correctly (51.3%). 491 final Chef spots held multiple Chefs.
 
 ## What to test next
 
 - Jockey and Hiker are the most valuable final scorers at every table size. In four-player games they average 5.84 and 6.14 points per spot and account for 4,867 successful board removals between them. Jockey also benefits in the initial deal, winning 54.7%, 28.2% and 19.0% at two, four and six seats. Test reducing how large their combined bonuses and multipliers can get.
 - Chef takes nine deck slots. Bots pick him on only 4.6–5.9% of regular turns when available, and just 23–32% of final Chef spots have a second layer or more. Test raising the reward for a second layer or the printed value, and ensure the bots plan for future layers. A higher printed value changes Hiker’s eligibility.
-- Spreadsheet’s successful steals per play rise from 0.48 to 1.21 to 1.82 as player count increases. At six seats the bots play Spreadsheet on 91% of regular turns when available. Test a cap if large-group turns feel disruptive. His final presence alone understates how much he moves cards around.
+- Investor’s successful steals per play rise from 0.48 to 1.21 to 1.82 as player count increases. At six seats the bots play Investor on 91% of regular turns when available. Test a cap if large-group turns feel disruptive. His final presence alone understates how much he moves cards around.
 - Defender has a low ordinary pick rate because players reserve him for reactions. Bots use 69–87% of their block opportunities. Evaluate reaction cards by both measures.

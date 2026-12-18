@@ -40,7 +40,7 @@
  #board .hand .playing :is(.art5,.art7,.art10,.art11,.art12,.art14,.art19) .topline span{
   font-size:12cqw;transform:scaleX(.89)
  }
- #board .hand .playing :is(.art7,.art12) .topline span{transform:scaleX(.74)}
+ #board .hand .playing .art7 .topline span{transform:scaleX(.74)}
  #board .hand .fullArt .topline b{
   position:absolute;left:2cqw;top:101cqw;font-size:21cqw;gap:2cqw
  }

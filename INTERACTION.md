@@ -53,7 +53,7 @@ These are exact totals from 1,152 games at each size. Each successful attack, De
 | Games reaching closing play | 0 | 1 | 557 |
 | Games without any contact | 8 | 0 | 0 |
 
-Rallies played overlap with board steals, reversals and Rallies with no prize. A reversal means the challenged player won and stole from the challenger. Board steals include Spreadsheet and a Rally won by its initiator. An attack on a stack counts as one event.
+Rallies played overlap with board steals, reversals and Rallies with no prize. A reversal means the challenged player won and stole from the challenger. Board steals include Investor and a Rally won by its initiator. An attack on a stack counts as one event.
 
 ## Discarded starter pile experiments
 
@@ -67,8 +67,8 @@ At four seats, **starter** averaged 11.17 contacts and 1.98 hand steals per game
 
 ### Five historical 72-card variants
 
-- **v25** has five Defenders, five Bartenders, four Disney, three Spreadsheet, five Pickle and four Contractor. Disney, Jockey and Chef each start at one star.
-- **piles** has seven Defenders, three Bartenders, five Disney and two Spreadsheet. Disney and Chef start at two stars. Jockey starts at zero. All other counts and printed values stay the same.
+- **v25** has five Defenders, five Bartenders, four Disney, three Investors, five Pickle and four Contractor. Disney, Jockey and Chef each start at one star.
+- **piles** has seven Defenders, three Bartenders, five Disney and two Investors. Disney and Chef start at two stars. Jockey starts at zero. All other counts and printed values stay the same.
 - **swap** uses v26 scoring and trades two Defenders for one more Pickle and one more Contractor, giving five Defenders, six Pickle and five Contractor.
 - **six** trades one of the seven Defenders for a Contractor, giving six Defenders and five Contractors.
 - **starter** uses the same cards as **six** and adds Contractor to the first starter pile alongside Costco, Defender and Doctor. Every player still receives only one card from that pile. All other variants leave Contractor out of the starter piles.
@@ -99,7 +99,7 @@ An **attempt** requires choosing a specific rival for a hand power or Rally, or 
 
 ### What happened to the cards?
 
-Values are per game except block percentage, which measures how often a player used Defender when offered the choice. Hand steals include Diner and Contractor. Board steals include Spreadsheet and the initiating Pickle player winning a prize. Reversals are steals by the challenged player. Gifts count a successful Bartender replacement once. Knockouts count Skipper discards. A Chef stack is one target. Filled means a block used an empty spot. Other blocks replaced an existing teammate. Rallies include all unblocked challenges, so those totals overlap with other columns.
+Values are per game except block percentage, which measures how often a player used Defender when offered the choice. Hand steals include Diner and Contractor. Board steals include Investor and the initiating Pickle player winning a prize. Reversals are steals by the challenged player. Gifts count a successful Bartender replacement once. Knockouts count Skipper discards. A Chef stack is one target. Filled means a block used an empty spot. Other blocks replaced an existing teammate. Rallies include all unblocked challenges, so those totals overlap with other columns.
 
 | Seats | Deck | Hand steals | Board steals | Reversals | Gifts | Knockouts | Blocks | Filled | Block % | Rallies | No prize |
 |---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|

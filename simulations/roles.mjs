@@ -115,7 +115,7 @@ function report({games,n,start,roles,plays:p}){
  console.log('- Doctor recovered '+p.recover+' discards and drew '+p.draw+' fallback cards. Costco drew '+p.costco+' extra cards.')
  console.log('- DJ rearranged '+p.remix+' times for '+ratio(p.remixGain,roles[1].plays)+' immediate points per DJ play. Disney gave '+p.extra+' extra plays.')
  console.log('- Defender blocked '+p.blocked+' of '+p.defenses+' offers ('+pct(p.blocked,p.defenses)+'). Pickle lost a teammate to the rival '+p.backfires+' times.')
- console.log('- Spreadsheet guessed '+p.correct+' of '+p.guesses+' counts correctly ('+pct(p.correct,p.guesses)+'). '+p.stacked+' final Chef spots held multiple Chefs.')
+ console.log('- Investor guessed '+p.correct+' of '+p.guesses+' counts correctly ('+pct(p.correct,p.guesses)+'). '+p.stacked+' final Chef spots held multiple Chefs.')
 }
 const json=process.argv[5]==='json'
 if(!json)console.log(`# Role diagnostics
@@ -126,7 +126,7 @@ Balanced bots play clockwise, alternating the starting seat, with unlimited hand
 - Final presence counts teams once per role. Win is the split-tie win rate conditional on final presence. Dealt win uses the three-card deal before the first draw. Final presence reflects tactical selection and survival, so these rates cannot isolate causal effects.
 - Local is mean final points per occupied spot of that role, including bonuses. Boost given credits added points to multipliers, splitting overlaps equally. These points already appear in recipients’ local scores. Scoring active counts spots earning a positive intrinsic bonus or granting a positive multiplier.
 - Removed counts rival team cards discarded, replaced or stolen. Stolen includes hand thefts. Recovered counts Doctor selections and gifted counts delivered Bartender replacements. Stacks count as one target.
-- Attempts count selected rivals or occupied Audit targets. Landed counts actual successful transfers or removals by the attacker. Pickle losses appear separately. A successful Spreadsheet play can hit several rivals.`)
+- Attempts count selected rivals or occupied Audit targets. Landed counts actual successful transfers or removals by the attacker. Pickle losses appear separately. A successful Investor play can hit several rivals.`)
 for(const n of sizes){
  const data=simulate(n)
  if(json)console.log(JSON.stringify(data))

@@ -1567,7 +1567,7 @@ test('an empty deck still permits a final swap without recycling or firing play 
 test('each eligible hand index can replace any teammate once, discarding the whole stack and skipping powers',()=>{
  for(const {id} of cards){
   // Identical hand cards are distinct choices. The middle card reveals which copy was spent.
-  const first=id===sheet?dj:id // The single Spreadsheet cannot be duplicated.
+  const first=id===sheet?dj:id // The single Investor cannot be duplicated.
   const middle=id===diner?pickle:diner
   const s=setup([chef],{team:[ref,jockey,contractor,hiker,defender],rival:[pancakeId(3),captain],
    other:[first,middle,id],trash:[skipper],draws:[bartender,hiker]})

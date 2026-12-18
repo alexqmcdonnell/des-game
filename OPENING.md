@@ -19,7 +19,7 @@ These are exact probabilities for one seat at any table size. The old piles use 
 | At least two different roles with printed stars | 87.04% | 90.46% |
 | No printed stars | 0% | 0.37% |
 | Holds Defender | 46.67% | 26.76% |
-| Holds Skipper, Bartender or Spreadsheet | 0% | 33.42% |
+| Holds Skipper, Bartender or Investor | 0% | 33.42% |
 | Holds two or more of those attack cards | 0% | 3.94% |
 | Has a draw, extra play or hand interaction | 53.33% | 65.08% |
 | Can earn an adjacency bonus with two cards | 100% | 44.70% |
@@ -48,8 +48,8 @@ Each seat draws one on its turn. Earlier players may already have taken a card f
 
 All cards can enter an empty spot. A weak hand and a power without a target are different problems.
 
-- **Low options** flags fewer than two distinct roles that offer an immediate action or at least two printed stars. We count Doctor, Costco, Disney, Contractor and Diner as immediate actions. We also count Skipper, Bartender and Spreadsheet with a possible target. We exclude Pickle without a potential prize and a team attack that cannot resolve. This is a rough measure of immediate choices. It misses longer-term setups such as playing Ref for a later Jockey.
-- A **stalled attack** is Skipper, Bartender or Spreadsheet with no rival teammate available, or Bartender without a gift. The holds and plays columns use all first decisions as the denominator. **No-prize Rally** counts picking Pickle when every rival team is empty. These cards still score.
+- **Low options** flags fewer than two distinct roles that offer an immediate action or at least two printed stars. We count Doctor, Costco, Disney, Contractor and Diner as immediate actions. We also count Skipper, Bartender and Investor with a possible target. We exclude Pickle without a potential prize and a team attack that cannot resolve. This is a rough measure of immediate choices. It misses longer-term setups such as playing Ref for a later Jockey.
+- A **stalled attack** is Skipper, Bartender or Investor with no rival teammate available, or Bartender without a gift. The holds and plays columns use all first decisions as the denominator. **No-prize Rally** counts picking Pickle when every rival team is empty. These cards still score.
 - **Interaction** counts games with at least one rival hand choice, Rally challenge or team target in round one, including extra plays and blocked attempts. A challenge counts even if there is no prize. **Blocks** are actual Defender reactions that round. **Top three** is the share of first choices taken by the three most popular roles for that deal and table size.
 
 | Players | Deal | Low options % | Holds stalled attack % | Plays stalled attack % | No-prize Rally % | Interaction % | Blocks per game | Top three % |
@@ -79,7 +79,7 @@ Each row gives the share of regular first plays in percent, from starter piles �
 | Diner | 5.83 → 13.94 | 6.64 → 13.23 | 7.01 → 13.71 |
 | Skipper | 2.67 → 4.91 | 2.86 → 4.25 | 3.51 → 4.04 |
 | Bartender | 2.47 → 3.61 | 3.51 → 5.38 | 4.21 → 5.75 |
-| Spreadsheet | 1.17 → 3.48 | 2.25 → 6.57 | 3.01 → 7.4 |
+| Investor | 1.17 → 3.48 | 2.25 → 6.57 | 3.01 → 7.4 |
 | Chef | 18.69 → 8.72 | 17.35 → 7.86 | 16.1 → 7.23 |
 | Captain | 19.13 → 3.81 | 16.97 → 3.97 | 15.18 → 3.98 |
 | Hiker | 4.18 → 1.06 | 3.17 → 1.12 | 2.43 → 1.1 |

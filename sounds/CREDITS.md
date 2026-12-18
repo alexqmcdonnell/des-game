@@ -16,7 +16,7 @@ Each number matches the card ID. Santa is synthesized in the browser. We trimmed
 | 9 | Diner | [Service Bell Ding](https://freesound.org/people/Qvantor/sounds/879808/) by Qvantor | [CC0 1.0][cc0] |
 | 10 | Skipper | [Stone on Stone Hit](https://freesound.org/people/xtra1/sounds/858891/) by xtra1, lowered in pitch and repeated to suggest curling stones | [CC0 1.0][cc0] |
 | 11 | Bartender | [Pouring iced tea](https://commons.wikimedia.org/wiki/File:Pouring_iced_tea.ogg) by chocoholic, pdsounds.org | Public domain |
-| 12 | Spreadsheet | [Keyboard Soundpack 1](https://opengameart.org/content/keyboard-soundpack-1-typing-and-single-keystrokes) by unicaegames, Human Typing sample 003 | [CC0 1.0][cc0] |
+| 12 | Investor | [Keyboard Soundpack 1](https://opengameart.org/content/keyboard-soundpack-1-typing-and-single-keystrokes) by unicaegames, Human Typing sample 003 | [CC0 1.0][cc0] |
 | 13 | Chef | [Melting butter on hot pan](https://freesound.org/people/itinerantmonk108/sounds/552715/) by itinerantmonk108, pitched down and filtered, layered with [Browning butter](https://freesound.org/people/AlexMilsom/sounds/829551/) by AlexMilsom | [CC0 1.0][cc0] |
 | 14 | Captain | Original synthesized ship foghorn, generated with foghorn.cjs | Original |
 | 16 | Santa | [Sleigh bells](../sound.mjs) synthesized from six bell voices and clapper noise | Original |

@@ -27,7 +27,7 @@ Skipping draws on a full team prevented more final fills, but nearly tripled the
 
 If you want to avoid a shuffle, skip the draw only when the team is full and the player already holds at least two cards. This cuts final fill to 11.1%. It also reduces the share of full-team turns with contact from 44.00% to 37.05%.
 
-The table below isolates the active player’s regular turns that **began with a full team** at six players. A rival card is DJ, Contractor, Pickle, Diner, Skipper, Bartender or Spreadsheet. Having one in hand does not guarantee a legal or attractive target. The single-card column counts hands with one card after any draw.
+The table below isolates the active player’s regular turns that **began with a full team** at six players. A rival card is DJ, Contractor, Pickle, Diner, Skipper, Bartender or Investor. Having one in hand does not guarantee a legal or attractive target. The single-card column counts hands with one card after any draw.
 
 | Rule | Full turns | Cards | One card | Rival card | Contact | Pass |
 |---|---:|---:|---:|---:|---:|---:|

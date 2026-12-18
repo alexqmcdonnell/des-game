@@ -18,6 +18,8 @@ The first command covers card interactions, saves, recaps, motion and scoring. T
 
 ## Online tables
 
+Run `node qa/menu-route.cjs` against the local server on port 4193 to check the shared menu at 320 and 390 px, browser history, host reentry, an invite in a fresh browser, dealing and reconnection. Set `ARTIFACTS` to a directory to capture the forms.
+
 From the project root, run `node online/local.mjs` in one terminal, then `node qa/multiplayer.cjs` in another. This checks a complete local two-seat game across separate browser contexts, guest recovery, private prompts, final scores, rematch, and a six-seat opening. Use `node --test online/*.test.mjs` for the room protocol and private-view tests. These tests never send data to the live room service.
 
 ## Browser suite
@@ -37,13 +39,13 @@ done)
 | --- | --- | --- |
 | viewport | 0.315 × 2³² | First hand, team and prompt on screen at 12 sizes |
 | keyboard | 5913 | Real keypresses, focus, FastPass, Step and hidden scores |
-| hand-fans | 187, 1607 | Count Ruby’s hand before and after Costco, watch it close, then play Spreadsheet. Check mobile, desktop, six seats and reduced motion. |
+| hand-fans | 187, 1607 | Count Ruby’s hand before and after Costco, watch it close, then play Investor. Check mobile, desktop, six seats and reduced motion. |
 | hand-gestures | 9046 | Costco, scrolling, hold to read, interruptions and drag placement |
 | resume | 1835 | Refresh during Rally, defense, Diner and Final swap, then finish |
 | spectator | 81 | Audit progress, paired bot throws, secret choices and stable controls |
 | closing | 45 and 465 from v31, 4045, 20159, 7, 5 from v32 | Six-seat checkpoints, Defender eligibility, swaps and Chef replacement |
 | family-e2e | 0 by default | Mouse at two seats, touch at four, keyboard activation at six, scores, replay and rematch |
-| card-gallery | — | `cards.html`, 16 roles, 72 copies, attack filter, zoom and flips |
+| card-gallery | — | `cards.html`, 20 roles, 90 copies, direct card selection, zoom and flips |
 | review | — | `review.html`, `guide.html`, welcome screen and `report.html` puzzle at five widths |
 
 After deck or bot changes, verify each seed still reaches the intended decisions. Only `family-e2e` accepts a custom unsigned 32-bit `SEED`. Pair any profile with two through six seats.

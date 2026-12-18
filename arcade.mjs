@@ -29,7 +29,7 @@ import {audioControls} from './sound.mjs?v=65'
 import {updateTurn,updateTicker} from './turn.mjs?v=65'
 import {lastPlay} from './narration.mjs?v=65'
 import {guide} from './guide.mjs?v=55'
-import {intro} from './intro.mjs?v=65'
+import {intro} from './intro.mjs?v=66'
 import {reveal} from './reveal.mjs?v=65'
 import * as game from './lineup.mjs?v=65'
 const $=s=>document.querySelector(s),root=$('#board'),modal=$('#modal')
@@ -43,7 +43,7 @@ warmCards()
 function launch(M){
  const {meta}=M
  const focusChoice=setupNavigation(root)
- const online=document.documentElement.hasAttribute('data-online')
+ let online=document.documentElement.hasAttribute('data-online')
  let room,roomNames,playerFaces,dealNumber,selection,queued,myName
  const six=!online&&new URLSearchParams(location.search).get('limit')==='6'
  const rules=six?meta.rules.map(line=>line.replace('Keep all extras.',
@@ -182,7 +182,7 @@ function launch(M){
    if(!resuming)dealOpening(root,sound,speed,dealt,state,who)
    else if($('#browseChoices'))showFan(state.question)
    schedule()
-  },M.cards,dreamFace,six,players,saved?.g.round)
+  },M.cards,dreamFace,six,players,saved?.g.round,openFriends)
  }
  function losesGrowth(slot){
   const c=mix?.[slot]
@@ -1444,12 +1444,33 @@ function launch(M){
  },true)
  for(const event of ['pointercancel','click','scroll','keydown'])document.addEventListener(event,clearPeek,true)
  window.addEventListener('blur',clearPeek)
+ async function openFriends(cover,panel){
+  const {connect}=await import('./online/lobby.mjs?v=66')
+  if(cover){
+   if(!panel.isConnected)return
+   cover.classList.add('roomSpread')
+   panel.hidden=false
+  }
+  room=connect({endpoint:location.origin+'/api/table',cover,onState(data){
+   if(!online){
+    online=true
+    showingIntro=false
+    speed='Normal'
+    document.documentElement.setAttribute('data-online','')
+    $('#speed')?.closest('label').remove()
+    $('#reset').textContent='Game'
+    cover.close('online')
+    cover=null
+    state=null
+    session=null
+   }
+   roomState(data)
+  }})
+  return room
+ }
  if(online){
   speed='Normal'
   $('#reset').textContent='Game'
-  const endpoint=location.origin+'/api/table'
-  import('./online/lobby.mjs?v=65').then(({connect})=>{
-   room=connect({endpoint,onState:roomState})
-  }).catch(()=>{root.textContent='Could not load the game. Refresh to try again.'})
+  openFriends().catch(()=>{root.textContent='Could not load the game. Refresh to try again.'})
  }else start()
 }

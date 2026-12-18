@@ -62,7 +62,7 @@ All 8,640 games used the v27 single shuffle, current 72-card deck, no hand limit
 
 - **Diner random** transfers one random card from a nonempty hand on a miss. **Diner choice** lets the target pick instead, using the bot’s existing discard preference. Defender holders weigh the possible fallback in both versions. The attacking bots retain their existing priorities.
 - **DJ rival swap** offers a single exchange of two different occupied spots on one rival’s team instead of rearranging your own team. The rival may block with Defender, keeping both targeted spots intact. Bots compare immediate score damage against improving their own team, with a preference for targeting the leader. Both cards stay on the team. No powers fire.
-- **Redraw** allows one optional full redraw before turn one if the opening three contain none of Contractor, Pickle, Diner, Skipper, Bartender or Spreadsheet. For this trial all eligible bots accepted. Starting with the leader and moving clockwise, set each returned hand aside, draw three, then put all returns under the deck after every redraw. This tests universal acceptance. A human might prefer to keep a strong scoring hand.
+- **Redraw** allows one optional full redraw before turn one if the opening three contain none of Contractor, Pickle, Diner, Skipper, Bartender or Investor. For this trial all eligible bots accepted. Starting with the leader and moving clockwise, set each returned hand aside, draw three, then put all returns under the deck after every redraw. This tests universal acceptance. A human might prefer to keep a strong scoring hand.
 
 ## Reproduce
 

@@ -10,7 +10,7 @@ Attack’s preference was visible when it held a direct attack. In four-player v
 
 **At six players, explain the scoring-only finish before dealing.** It came up in 50.1% of v26 games, down from 74.3%. The first and last seats were much closer this time. Rush had the highest share at 17.7%, but its change from v25 is too small to distinguish from sampling noise.
 
-The v26 update replaced the three starter piles with one full shuffle. It also added copies of Disney and Defender, removed copies of Bartender and Spreadsheet, and changed the printed stars on Disney, Chef and Jockey. See [Opening hands](OPENING.md) for a separate comparison holding the cards constant.
+The v26 update replaced the three starter piles with one full shuffle. It also added copies of Disney and Defender, removed copies of Bartender and Investor, and changed the printed stars on Disney, Chef and Jockey. See [Opening hands](OPENING.md) for a separate comparison holding the cards constant.
 
 ## Win share by style
 
@@ -47,7 +47,7 @@ Each result gives the share of wins earned by the first named style, combining b
 Read each arrow as v25 → v26. Each percentage has its own denominator.
 
 - **Different pick** compares the bot’s chosen card with Balanced on the same hand, board, public log and random state. Only regular turns with at least two different options count, including passes. Playing a duplicate of the same Des counts as agreement. This excludes placement choices.
-- **Attack choice** is how often the bot chose Skipper, Bartender or Spreadsheet when at least one was in hand. These are the three direct attacks whose value changes with the style’s attack weight. This measures card selection even if an attack had no target or was blocked.
+- **Attack choice** is how often the bot chose Skipper, Bartender or Investor when at least one was in hand. These are the three direct attacks whose value changes with the style’s attack weight. This measures card selection even if an attack had no target or was blocked.
 - **Audit guesses correct** counts individual guesses. **FastPass** is Disney’s share of plays. The attack and Disney figures include extra plays and exclude scoring-only turns.
 - **Early stars** are the team score at the start of that seat’s third turn. **Final stars** include the last swap.
 
@@ -81,7 +81,7 @@ A positive gap favors the starter. Turn counts include scoring-only turns after 
 
 ## How the strategies differ
 
-All four bots use the same rules, public attack information, hand protection, placement search and final-swap solver. They differ in three weights when choosing what to play. Rush aims for immediate value. Attack values damage to a rival more highly. Engine looks for a good follow-up from the cards left in hand. Balanced gives weight to both. The memory window for Spreadsheet also varies. No style sees an unrevealed rival hand.
+All four bots use the same rules, public attack information, hand protection, placement search and final-swap solver. They differ in three weights when choosing what to play. Rush aims for immediate value. Attack values damage to a rival more highly. Engine looks for a good follow-up from the cards left in hand. Balanced gives weight to both. The memory window for Investor also varies. No style sees an unrevealed rival hand.
 
 | Style | Weight on the next play | Weight on direct attacks | Public log entries remembered for Audit |
 | --- | ---: | ---: | ---: |

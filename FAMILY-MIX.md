@@ -1,12 +1,12 @@
 # Does an extra DJ keep Pickle in circulation?
 
-**Keep the extra DJ if the aim is fewer repeat Audits.** Trading one Spreadsheet for one DJ showed little risk of extra Pickle loops. Average Rallies and the share of games with a quick rematch both fell in all 18 comparisons. Some differences were tiny, including just one fewer rematch game in 2,880 Rush duels.
+**Keep the extra DJ if the aim is fewer repeat Audits.** Trading one Investor for one DJ showed little risk of extra Pickle loops. Average Rallies and the share of games with a quick rematch both fell in all 18 comparisons. Some differences were tiny, including just one fewer rematch game in 2,880 Rush duels.
 
 **Player preference mattered much more.** One player who always chose Pickle pushed three-Rally chains from about 1 in 60 duels to 1 in 7 on either deck. That player won 50.9% → 50.1% of duels against Balanced, with ties split. If rematches grow tiresome, try taking a different Rally prize when available.
 
 ## What happened at the table
 
-Results run from **3 DJ and 2 Spreadsheet → 4 DJ and 1 Spreadsheet**. The second mix matches the v31 deck. Both use the same v30 rules and 72 cards including six Pickles. Balanced is the default bot. Fan means one seat always plays Pickle when legal and takes Pickle as a Rally prize whenever possible. All other decisions stay Balanced.
+Results run from **3 DJ and 2 Investors → 4 DJ and 1 Investor**. The second mix matches the v31 deck. Both use the same v30 rules and 72 cards including six Pickles. Balanced is the default bot. Fan means one seat always plays Pickle when legal and takes Pickle as a Rally prize whenever possible. All other decisions stay Balanced.
 
 | Table, seats | Rallies per game | Quick rematch | Chain of 3+ | Prize rematch | Names in first 5 |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -21,7 +21,7 @@ Percentages include all games. A Rally starts with the first throw. Defender blo
 
 A **prize rematch** means a winner took Pickle, chose Pickle at their next play decision and actually faced the same opponent again. This tracks names. Even requiring the prize to be the only Pickle in hand, with no later card spent or second Pickle added before that choice, fan duels still showed 33.2% → 32.1% versus 1.7% → 1.6% with Balanced.
 
-**Shorter games explain part of the drop.** With six Balanced seats there were 1.43 → 1.46 Rallies per ten regular turns. The extra DJ did little to change the pace of challenges. Games where someone took Pickle via DJ or Spreadsheet and chose Pickle at their next play decision went from 22.4% to 21.9% at that size.
+**Shorter games explain part of the drop.** With six Balanced seats there were 1.43 → 1.46 Rallies per ten regular turns. The extra DJ did little to change the pace of challenges. Games where someone took Pickle via DJ or Investor and chose Pickle at their next play decision went from 22.4% to 21.9% at that size.
 
 **Variety held up early.** Across all comparisons, the average number of different names in a player's first five plays moved by less than 0.02. Over a whole game, tables saw 0.12–0.31 fewer distinct names played. Six Balanced seats made 58.9 → 56.1 plays and saw 14.55 → 14.42 names. These counts include FastPass plays and exclude passes, reactions and scoring-only fills. The first-five average gives each table equal weight and includes seats reaching five plays, over 99% in every test.
 

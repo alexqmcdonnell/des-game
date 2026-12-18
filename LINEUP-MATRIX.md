@@ -2,7 +2,7 @@
 
 [Unlimited hands](https://desgame.ca/?game=lineup&ui=32) · [Six-card trial](https://desgame.ca/?game=lineup&limit=6&ui=32) · [Rules](lineup.md) · [Scoring engine](lineup-cards.mjs) · [Generate this report](lineup-matrix.mjs)
 
-The deck has **16 types and 72 cards**. The pair tables use one card per spot and cover all 256 ordered pairs. N/A marks the impossible Spreadsheet pair, as the deck contains just one.
+The deck has **16 types and 72 cards**. The pair tables use one card per spot and cover all 256 ordered pairs. N/A marks the impossible Investor pair, as the deck contains just one.
 
 ## Which bonuses stack?
 
@@ -85,7 +85,7 @@ The generator checks all **720** scoring orders for this layout. Every order giv
 
 The first table uses one card per spot. The second allows stacks. Both start with all 15,939,423 layouts allowed by the copy counts below. Left-right and top-bottom reflections share a score. The script checks one representative of each of the 4,000,650 reflection classes. A quarter-turn would change Captain, so vertical and horizontal pairs stay distinct.
 
-These ceilings measure scoring potential only. Getting these exact cards while rivals compete for them is a separate problem. The [historical v29 balance report](BALANCE-29.md) predates the changes to DJ, Doctor, Disney and Spreadsheet.
+These ceilings measure scoring potential only. Getting these exact cards while rivals compete for them is a separate problem. The [historical v29 balance report](BALANCE-29.md) predates the changes to DJ, Doctor, Disney and Investor.
 
 ## Card key
 
@@ -103,7 +103,7 @@ These ceilings measure scoring potential only. Getting these exact cards while r
 | Din | Diner | 4 | 3 | Gluten-free Menu | Attack: Ask a specific rival for a specific Des. If it’s in their hand, you take it. If not, they choose a card to give you. |
 | Ski | Skipper | 5 | 2 | Takeout | Attack: Discard 1 Des from a rival’s team. |
 | Bar | Bartender | 4 | 2 | On the House | Attack: Discard 1 rival card. Replace it with a card from your hand. |
-| Aud | Spreadsheet | 1 | 1 | Audit | Guess each rival’s hand size. For each hit, take 1 Des from their team into your hand. (Cannot be blocked.) |
+| Aud | Investor | 1 | 1 | Audit | Guess each rival’s hand size. For each hit, take 1 Des from their team into your hand. (Cannot be blocked.) |
 | Chf | Chef | 8 | 2 | Pancake Stack | +2★ for each extra Chef stacked in this spot. Stack stays together. |
 | Cap | Captain | 4 | 2 | All Aboard | Double ★ for the card directly above or below.<br><small>(Apply multiplication last.)</small> |
 | Hik | Hiker | 4 | 1 | Summit | +2★ per adjacent card with 0★ or 1★. |
@@ -137,14 +137,14 @@ The words describe timing and options. A sequence can take several turns.
 
 - **guard** means a Defender on the team shields the column teammate from Attacks while they share an edge. Audit ignores this protection. This also applies to a gifted Defender. Two Defenders cannot protect each other.
 - **hand** means a Defender kept in hand can block an attack on the column teammate if you have an empty spot. Decide whether to block a Rally before anyone throws.
-- **revive** takes that Des from discard into hand or an empty spot on your team. Direct placement never stacks or triggers a play power. **seed** means a displaced card can become Doctor’s next pickup. **repeat** means Doctor can return a discarded Spreadsheet to hand so you can play him later for another Audit.
+- **revive** takes that Des from discard into hand or an empty spot on your team. Direct placement never stacks or triggers a play power. **seed** means a displaced card can become Doctor’s next pickup. **repeat** means Doctor can return a discarded Investor to hand so you can play him later for another Audit.
 - **move** lets DJ rearrange your team first. **offer** means you can then place this card from hand on a rival’s team in exchange for an unprotected teammate or stack that goes into your hand. Neither transfer fires a play power. **play** lets Disney play that Des from hand. **chain** lets another Disney continue FastPass.
 - **dig** draws two extra chances to find that Des. **supply** gives Bartender more gift options. In Bartender’s row, **live** marks gifts with ongoing scoring bonuses or protection. **skip** means the gift cannot activate a play power or block an attack. Every gift contributes its printed stars and counts as an adjacent card. Check the gift table before choosing.
 - **scout** lets Contractor identify a second card for Diner to request later. **count** gives an exact snapshot for a future Audit. **track** requires adjusting the count after a transfer. Intervening plays can spoil both plans.
 
 ## 2 · Rivals
 
-**Only DJ, Contractor, Pickle, Diner, Skipper and Bartender have Attacks.** Spreadsheet’s Audit bypasses all protection.
+**Only DJ, Contractor, Pickle, Diner, Skipper and Bartender have Attacks.** Investor’s Audit bypasses all protection.
 
 Read the **row as your Des** and the **column as a rival’s Des**. A move may need the rival card in hand, on the team or already discarded. A dot means neither direction has a specific interaction modeled here. Passive scoring still affects the race.
 
@@ -191,7 +191,7 @@ Use one card per spot. Put the target at top center. Fill both top corners and t
 | Diner | 1,771 | 3 | 3 | 8 | Joc Joc Cap | 8 |
 | Skipper | 1,771 | 2 | 2 | 6 | Ref Joc Joc | 6 |
 | Bartender | 1,771 | 2 | 2 | 6 | Joc Joc Cap | 6 |
-| Spreadsheet | 1,470 | 1 | 1 | 7 | Hik Hik Hik | 7 |
+| Investor | 1,470 | 1 | 1 | 7 | Hik Hik Hik | 7 |
 | Chef | 1,771 | 2 | 2 | 6 | Joc Joc Cap | 6 |
 | Captain | 1,771 | 2 | 3 | 8 | Joc Joc Cap | 8 |
 | Hiker | 1,771 | 1 | 1 | 14 | Hik Hik Cap | 14 |
@@ -241,12 +241,12 @@ Giving Ref instead of Costco costs the rival 1 fewer stars here. Ref doubles the
 | Diner | No request for a card. |
 | Skipper | No removal. Ref can still double Skipper. |
 | Bartender | No second gift. |
-| Spreadsheet | No guesses or theft. Check for an adjacent Hiker. |
+| Investor | No guesses or theft. Check for an adjacent Hiker. |
 | Chef | Two printed stars. The gift replaces the target, even a stack. A later Chef play can build on it. |
 | Captain | Double the card in the opposite row of the same column if it has no other double. |
 | Hiker | Gain two stars per adjacent card showing zero or one. Use printed values, even beside a doubled card. |
 
-- **A gift can help two adjacent cards.** In this position, gifted Spreadsheet cannot steal a teammate. Jockey gains one for the occupied spot and Hiker gains two for a low adjacent card. The rival loses 5 stars if Spreadsheet replaces Jockey.
+- **A gift can help two adjacent cards.** In this position, gifted Investor cannot steal a teammate. Jockey gains one for the occupied spot and Hiker gains two for a low adjacent card. The rival loses 5 stars if Investor replaces Jockey.
 - **A gifted Defender protects all three adjacent cards from Attacks.** In this layout he shields Ref, Jockey and Hiker immediately. Rivals can still target Defender himself. Audit can take any of them.
 - **Steal now, play later.** Taking a gifted Costco into hand after a Rally or Audit grants no draw. Playing Costco on a later regular turn grants two extra cards. A final replacement grants none.
 
@@ -264,7 +264,7 @@ Read each row left to right, top row first. A slash separates the rows. A dash m
 | Hiker threshold | Chf Hik – / – Cap – | Chf Hik Def / – Cap – | 6 → 10 (+4) | Block an attack beside Hiker to give him +2. Captain doubles Hiker’s whole subtotal. |
 | Remix trade | Ref Pic – / – – – | Ref Cos – / – – – | 7 → 2 (−5) | After rearranging your team, take the rival’s Pickle into hand. Put Costco from your hand in his spot. Nobody draws or starts a Rally. |
 | Remix with blanks | Joc – Ref / DJ – Pic | Joc Ref Pic / DJ – – | 10 → 13 (+3) | Use DJ to place Ref between two athletes. No play powers repeat. |
-| Audit through protection | Joc Def Def / Chf Hik Cap | – Def Def / Chf Hik Cap | 9 → 7 (−2) | A correct guess lets Spreadsheet take Jockey from beside Defender. Audit cannot be blocked. |
+| Audit through protection | Joc Def Def / Chf Hik Cap | – Def Def / Chf Hik Cap | 9 → 7 (−2) | A correct guess lets Investor take Jockey from beside Defender. Audit cannot be blocked. |
 | Unblocked Rally theft | Ref Joc Hik / – – – | Ref – Hik / – – – | 8 → 2 (−6) | Jockey goes to the Rally winner’s hand. Doctor cannot retrieve him there. The winner must play him later to score him. |
 | Final replacement | Ref Joc Chf×2 / Pic Cap Hik | Ref Joc Cos / Pic Cap Hik | 20 → 19 (−1) | Discard both Chefs to put Costco in their spot. Costco gives no draw. His one printed star adds two to Hiker. |
 | Pass with a full team | Ref Joc Doc / Hik Cap Aud | Ref Joc Doc / Hik Cap Aud | 14 → 14 (0) | Start with one card, draw one and pass to keep both. If you still have a full team and two cards next turn, skip that draw. |
@@ -273,7 +273,7 @@ Read each row left to right, top row first. A slash separates the rows. A dash m
 | Block into a gap | Ref Joc Doc / – – – | Ref Joc Doc / – Def – | 6 → 8 (+2) | Play Defender from hand below Jockey. Defender now protects Jockey and adds an adjacent card to his doubled score. |
 | Full team • no block | Ref Joc Doc / Hik Cap Aud | Ref – Doc / Hik Cap Aud | 14 → 8 (−6) | Skipper targets Jockey. With no open spot you cannot block, even with Defender in hand. The attack opens a spot for a future block. |
 | Expensive gift | Ref Cos Joc / – Hik – | Ref Joc Joc / – Hik – | 6 → 11 (+5) | Giving away Jockey beside Ref can hand the game to a rival. |
-| Gifted Spreadsheet | Ref Joc Joc / – Hik – | Ref Aud Joc / – Hik – | 11 → 6 (−5) | No Audit occurs. Spreadsheet can still help an adjacent Hiker. |
+| Gifted Investor | Ref Joc Joc / – Hik – | Ref Aud Joc / – Hik – | 11 → 6 (−5) | No Audit occurs. Investor can still help an adjacent Hiker. |
 
 ## Playtest decisions
 

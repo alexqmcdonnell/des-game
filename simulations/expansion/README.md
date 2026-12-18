@@ -2,7 +2,7 @@
 
 `node simulations/expansion/run.mjs 500` plays 500 Balanced-bot games per table size (2, 4, 6) for each deck, with a rotating first player. `results.json` keeps per-role numbers.
 
-**Pick: E · 90 cards.** Doctor 3, DJ 4, Costco 3, Disney 4, Ref 4, Defender 7, Jockey 5, Contractor 6, Pickle 6, Diner 5, Skipper 5, Bartender 4, Spreadsheet 2, Chef 7, Captain 4, Hiker 4, Santa 4, Concert 5, Yoga 4, Lawn Care 4.
+**Pick: E · 90 cards.** Doctor 3, DJ 4, Costco 3, Disney 4, Ref 4, Defender 7, Jockey 5, Contractor 6, Pickle 6, Diner 5, Skipper 5, Bartender 4, Investor 2, Chef 7, Captain 4, Hiker 4, Santa 4, Concert 5, Yoga 4, Lawn Care 4.
 
 | Deck | Contact (2/4/6p) | Late swing (2/4/6p) | Final-swap swing (2/4/6p) | Seat spread (pts) |
 | --- | --- | --- | --- | --- |

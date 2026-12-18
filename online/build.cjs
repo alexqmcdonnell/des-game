@@ -50,7 +50,18 @@ async function bundle(){
    name:'manifest',
    setup(b){
     b.onResolve({filter:/^des-assets$/},()=>({path:'des-assets',namespace:'assets'}))
-    b.onLoad({filter:/.*/,namespace:'assets'},()=>({contents:JSON.stringify(manifest),loader:'json'}))
+    b.onLoad({filter:/.*/,namespace:'assets'},()=>{
+     // Both entry URLs ship the same menu and board. Keep their existing URLs
+     // without embedding a second copy of the stylesheet in the portable Worker.
+     const copy={...manifest}
+     if(copy['/index.css']&&copy['/index.css'][2]===copy['/online.css']?.[2]){
+      delete copy['/online.css']
+      return {contents:`const files=${JSON.stringify(copy)}
+       files['/online.css']=files['/index.css']
+       export default files`,loader:'js'}
+     }
+     return {contents:JSON.stringify(manifest),loader:'json'}
+    })
    }
   }]})
  await render(out,files)

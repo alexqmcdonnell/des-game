@@ -46,7 +46,7 @@ We replayed 576 deals per size four ways, rotating the test seat and starter. Al
 
 **Board reading pays.** A four-player bot choosing targets randomly lost around six percentage points. Avoiding conflict cost even more, although it also restricts which cards can be played. These are policy comparisons. They cannot tell us the value of a single attack.
 
-The value of tracking hidden hands is less clear. Remembering play history increased four-player Audit accuracy from 41.9% to 57.5%. The win effect remained uncertain. With only two Spreadsheets in the deck, keep counting as an occasional reward. [Attention experiment](simulations/attention.mjs)
+The value of tracking hidden hands is less clear. Remembering play history increased four-player Audit accuracy from 41.9% to 57.5%. The win effect remained uncertain. With only two Investors in the deck, keep counting as an occasional reward. [Attention experiment](simulations/attention.mjs)
 
 ## Which plans win?
 

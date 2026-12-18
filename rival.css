@@ -51,7 +51,6 @@
  padding:7cqw 0;align-items:center
 }
 .rvBoard .fullArt .topline span{position:static;font-size:12.5cqw;transform-origin:center}
-.rvBoard .fullArt.art12 .topline span{font-size:11.6cqw}
 .rvBoard .fullArt .topline b{font-size:18cqw;gap:2cqw;margin-left:0}
 .rvBoard .fullArt .topline b svg{width:15cqw;height:15cqw}
 .rvBoard .rvLock,.rvBoard .fullArt .chefCount{

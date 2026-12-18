@@ -56,7 +56,7 @@ Opening RMS is the unweighted root mean square deviation of eight starter role w
 
 ## Win percentage when present on the final team
 
-| Seats | Plan | Doctor | DJ | Costco | Disney | Ref | Defender | Jockey | Contractor | Pickle | Diner | Skipper | Bartender | Spreadsheet | Chef | Captain | Hiker |
+| Seats | Plan | Doctor | DJ | Costco | Disney | Ref | Defender | Jockey | Contractor | Pickle | Diner | Skipper | Bartender | Investor | Chef | Captain | Hiker |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 2 | baseline | 35.42 | 38.99 | 37.58 | 34.56 | 57.55 | 47.53 | 61.02 | 39.27 | 56.55 | 49.68 | 47.94 | 48.44 | 43.85 | 41.81 | 57.83 | 62.12 |
 | 2 | A | 39.53 | 41.40 | 45.06 | 33.04 | 53.83 | 50.35 | 58.53 | 42.56 | 53.47 | 47.52 | 49.06 | 46.23 | 44.59 | 44.30 | 52.58 | 72.43 |
@@ -82,7 +82,7 @@ Opening RMS is the unweighted root mean square deviation of eight starter role w
 
 ## Average stars credited to a final spot, including boosts received
 
-| Seats | Plan | Doctor | DJ | Costco | Disney | Ref | Defender | Jockey | Contractor | Pickle | Diner | Skipper | Bartender | Spreadsheet | Chef | Captain | Hiker |
+| Seats | Plan | Doctor | DJ | Costco | Disney | Ref | Defender | Jockey | Contractor | Pickle | Diner | Skipper | Bartender | Investor | Chef | Captain | Hiker |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 2 | baseline | 1.03 | 2.19 | 1.03 | 1.05 | 1.01 | 0.00 | 5.90 | 1.03 | 4.55 | 3.88 | 2.75 | 2.22 | 1.03 | 1.99 | 2.19 | 6.50 |
 | 2 | A | 1.02 | 2.35 | 1.02 | 1.03 | 1.02 | 0.00 | 5.72 | 1.02 | 4.51 | 3.85 | 2.75 | 2.24 | 1.03 | 2.19 | 1.01 | 8.44 |

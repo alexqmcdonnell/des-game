@@ -14,7 +14,7 @@ A turn counts once for contact when someone targets a rival, even if Defender bl
 
 [Six Deses](cards.html) have sword-marked attacks. DJ, Contractor, Pickle, Diner, Skipper and Bartender made **56,610 attacks**. Defender blocked 7,888 from hand. The denominator includes attacks when a player had no Defender or no empty spot. It excludes targets already off limits because a Defender was beside them.
 
-**Spreadsheet bypasses both defenses.** Each correct hand-size guess lets the player take one teammate from that rival if available. A single Audit can hit several teams.
+**Investor bypasses both defenses.** Each correct hand-size guess lets the player take one teammate from that rival if available. A single Audit can hit several teams.
 
 | Players | Audits played | Teammates stolen | Steals per Audit | Steals beside Defender |
 |---:|---:|---:|---:|---:|

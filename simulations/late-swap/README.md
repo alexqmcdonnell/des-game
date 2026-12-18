@@ -6,7 +6,7 @@
 
 ## How often does a swap help?
 
-The main trial used 6,912 matched deals each at two, four and six seats. All players used Balanced bots, the one-Spreadsheet deck and unlimited hands. Each arrow compares the normal rules with the experimental rule.
+The main trial used 6,912 matched deals each at two, four and six seats. All players used Balanced bots, the one-Investor deck and unlimited hands. Each arrow compares the normal rules with the experimental rule.
 
 | Seats | Games using a regular swap | Seats using one | Full starts spent swapping | Mean stars gained on a swap | Swaps that displaced a pass |
 |---:|---:|---:|---:|---:|---:|
@@ -14,7 +14,7 @@ The main trial used 6,912 matched deals each at two, four and six seats. All pla
 | 4 | 27.05% | 7.72% | 6.59% | 2.30 | 8.44% |
 | 6 | 49.73% | 11.48% | 7.08% | 2.27 | 8.94% |
 
-At six seats almost half the tables tried it, yet only about one player in nine used it. To identify what a swap displaced, the bot first picked its ordinary action **in the same position**. In 34% of six-seat swaps that action would have played an attack-capable card or Spreadsheet. Such plays do not guarantee a successful attack.
+At six seats almost half the tables tried it, yet only about one player in nine used it. To identify what a swap displaced, the bot first picked its ordinary action **in the same position**. In 34% of six-seat swaps that action would have played an attack-capable card or Investor. Such plays do not guarantee a successful attack.
 
 | Seats | Hand alone could improve | Only a swap could improve | Full turns actually gaining stars | Full turns targeting a rival | Full turns passing |
 |---:|---:|---:|---:|---:|---:|

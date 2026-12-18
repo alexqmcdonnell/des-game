@@ -93,7 +93,7 @@ const hats=[
  draw('M-45 47Q0 33 45 47Q41 55 0 54Q-41 55-45 47Z',ivory,ink,2.5)+
  line('M-18 23Q0 26 18 23M-31 49Q-8 44 16 47',ink,1.9)+
  draw('M-24 36-16 21-13 24-21 38Z',cyan,ink,1.5),
- // Spreadsheet · accountant's green eyeshade
+ // Investor · accountant's green eyeshade
  draw('M-35 38Q-39 23-15 17Q16 6 32 24Q37 32 34 40L-35 45Z',ink,cyan,2.8)+
  line('M-25 31Q-17 18 1 13Q23 20 21 33',cyan,2)+dot(1,14,3,ivory)+
  draw('M-35 35Q0 30 35 35L35 44H-35Z',ivory)+

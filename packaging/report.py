@@ -138,7 +138,7 @@ def idea(y,s,copy):
 
 rate=stand[1]['counts']['double']['winnerShare']
 idea(462,'One double',f'At four seats, {rate:.1f}% of wins went to teams that earned a double. Keep the limit of one per spot. Take Ref out of a crowded middle and you might break three doubles at once.')
-idea(533,'Play the 72','Keep one Spreadsheet and four DJs. Rotate the first player. In the four-player study the opening seat won 23.8% of the time, compared with 26.2% for the last seat. Ties split the win.')
+idea(533,'Play the 72','Keep one Investor and four DJs. Rotate the first player. In the four-player study the opening seat won 23.8% of the time, compared with 26.2% for the last seat. Ties split the win.')
 s,a=counts[4]['results'],counts[7]['results']
 idea(603,'Try a rematch',f"Substitute Hiker for one Costco and Skipper for one Contractor. In four-player tests, sword attacks knocking the leader below first rose from {s['oustPct']:.1f} to {a['oustPct'][0]:.1f} per 100 late turns. The six-player refill rate rose from 17.5% to 18.4%.")
 rect(36,677,540,36,ice)

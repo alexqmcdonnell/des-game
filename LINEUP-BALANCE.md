@@ -2,7 +2,7 @@
 
 [Play this edition](https://desgame.ca/?game=lineup&ui=23) · [Rules](lineup.md) · [Earlier editions](design/lineup/previous-playtests.md) · [Diner trials](DINER-TEST.md) · [Chef counts](CHEF-TEST.md)
 
-## v23 · Spreadsheet rewards each correct guess
+## v23 · Investor rewards each correct guess
 
 We played 1,728 seeded games with unlimited hands across three table sizes. Each size had 576 deals with a mix of Balanced, Rush, Attack and Engine bots. All 100 directed scenarios passed. The game records the hand sizes together before resolving any steals. A matched rival with no teammate offers no target. Defender can stop one attempt without affecting later rivals.
 
@@ -14,7 +14,7 @@ We played 1,728 seeded games with unlimited hands across three table sizes. Each
 
 **Try four players first.** In 422 of the 858 Audits the player got some counts right and missed others. Those plays now generate real choices. Of 1,392 correct guesses, six found an empty team and 492 were blocked. In duels, the opening seat earned 55.56% of win credit. Rotate the starter.
 
-At six seats the closing phase now appears in 79% of games, up from about 57% in the earlier large sample. It adds an average of 2.56 scoring-only turns when triggered. Watch whether that ending feels abrupt after a late steal. This edition also changes how bots value Spreadsheet, so the difference cannot be attributed solely to the rule.
+At six seats the closing phase now appears in 79% of games, up from about 57% in the earlier large sample. It adds an average of 2.56 scoring-only turns when triggered. Watch whether that ending feels abrupt after a late steal. This edition also changes how bots value Investor, so the difference cannot be attributed solely to the rule.
 
 Reproduce with `node lineup-size.mjs 576 2,4,6 unlimited mixed` and `node --test lineup-scenarios.mjs`.
 
@@ -184,9 +184,9 @@ The goal was to give players more reasons to choose utility cards and reduce the
 | Jockey | 2 | 1 | 64.31% | 37.88% |
 | Diner | 2 | 3 | 20.61% | 46.79% |
 | Costco | 0 | 1 | 8.48% | 24.90% |
-| Spreadsheet | 0 | 1 | 52.11% | 52.55% |
+| Investor | 0 | 1 | 52.11% | 52.55% |
 
-Curling still led when offered. Diner became a three-star neighbor for Hiker, and Costco gained a permanent point even when the draw was less useful. Spreadsheet dropped to three copies to keep hand-counting interruptions infrequent. Average attacks per game went from 7.19 to 7.13 and blocks held at 1.33. Discards for the hand limit rose from 0.31 to 0.69 per game. These trials changed several values and copy counts together, so they cannot isolate any single card’s effect.
+Curling still led when offered. Diner became a three-star neighbor for Hiker, and Costco gained a permanent point even when the draw was less useful. Investor dropped to three copies to keep hand-counting interruptions infrequent. Average attacks per game went from 7.19 to 7.13 and blocks held at 1.33. Discards for the hand limit rose from 0.31 to 0.69 per game. These trials changed several values and copy counts together, so they cannot isolate any single card’s effect.
 
 ### Role mix and results
 
@@ -206,14 +206,14 @@ The table returns to the uncapped tournament of 960 games with four Balanced bot
 | Diner | 5 | 3 | 1821 | 1160 | 32.8% | 19.0% | — |
 | Curling | 5 | 2 | 2087 | 1514 | 24.4% | 35.9% | — |
 | Bartender | 6 | 2 | 2187 | 1647 | 20.9% | 18.2% | — |
-| Spreadsheet | 3 | 1 | 1130 | 822 | 15.7% | 12.5% | — |
+| Investor | 3 | 1 | 1130 | 822 | 15.7% | 12.5% | — |
 | Pancake | 4 | 1 | 2265 | 1081 | 32.2% | 32.9% | 24.5% |
 | Cruise | 5 | 2 | 3067 | 2014 | 27.1% | 25.2% | 26.6% |
 | Hiker | 6 | 2 | 2700 | 1730 | 24.6% | 25.4% | 23.7% |
 
 The previous column uses the same seed schedule with five copies of each role. Win share here is conditional. A card can be useful even when its owner would prefer to replace it before scoring. Successful teams may also have protected their strongest scorers.
 
-### Spreadsheet · all three guesses must match
+### Investor · all three guesses must match
 
 At the Balanced table, 330 of 1,130 Audits (29.2%) unlocked a steal. Players targeted 330 cards. Defender blocked 109, leaving **221 successful steals** (19.56% of all Audits). A partial match earns nothing.
 
@@ -302,7 +302,7 @@ In earlier trials of 960 Balanced games per value, lowering Defender from two st
 
 Bots see their own hand, public events and the choices the rules permit, including private Inspection results. They score gifts using printed stars and position bonuses, check for winning finishes and can let an attack through to keep the game going. In the closing phase they value only scoring. Run `node --test lineup-scenarios.mjs` for focused rules checks.
 
-### Spreadsheet
+### Investor
 
 The previous simulator replayed the third table. Its games overlap the tournament above. Alternative guesses are scored afterward, without changing subsequent play. The groups below count trips around the table, including the last partial trip.
 

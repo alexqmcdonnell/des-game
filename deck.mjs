@@ -1,16 +1,16 @@
 import {cardSounds,soundFor} from './sound.mjs?v=65'
-import {cards} from './lineup-cards.mjs?v=64'
-import {dreamArt,dreamFace,sword} from './dream-face.mjs?v=60'
+import {cards} from './lineup-cards.mjs?v=68'
+import {dreamArt,dreamFace} from './dream-face.mjs?v=68'
 
 const byId=id=>document.getElementById(id)
-const deck=byId('deck'),reader=byId('reader'),toggle=byId('attacks')
+const deck=byId('deck'),reader=byId('reader')
 const sheet=byId('sheet'),surface=byId('surface'),front=byId('detail'),back=byId('readerBack')
 const pdf=byId('proofPDF'),printDeck=pdf.getAttribute('href')
 const thumbs=byId('thumbs'),quick=byId('quickLook')
-const attacks=cards.filter(c=>c.attack)
+byId('total').textContent=cards.length+' Deses · '+cards.reduce((n,c)=>n+c.count,0)+' cards'
 const slug=c=>c.name.slice(0,-4).toLowerCase()
 const describe=c=>c.name+', '+c.stars+(c.stars===1?' star. ':' stars. ')+c.power+'. '+c.condition
-let visible=cards,current=0,side='front',context,sounds
+let current=0,side='front',context,sounds
 
 // Keep a shareable card view on the site. File URLs may forbid replaceState.
 function linkCard(card){
@@ -49,24 +49,8 @@ reverse.onclick=()=>show(current,'back')
 reverse.onkeydown=e=>{
  if(e.key==='Enter'||e.key===' '){e.preventDefault();reverse.click()}
 }
-byId('inspect').onclick=()=>show(current)
-for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>{
- for(const x of document.querySelectorAll('[data-mode]'))x.setAttribute('aria-pressed',String(b===x))
- deck.className=b.dataset.mode
-}
-toggle.querySelector('span').innerHTML=sword
-toggle.onclick=()=>{
- const filtering=visible===cards
- visible=filtering?attacks:cards
- if(!visible.includes(cards[current]))current=visible[0].id
- toggle.setAttribute('aria-pressed',String(filtering))
- for(const c of cards)deck.children[c.id].hidden=thumbs.children[c.id].hidden=filtering&&!c.attack
- reverse.hidden=filtering
- deck.setAttribute('aria-label',filtering?'Attack cards':'Full deck')
- byId('total').textContent=visible.length+' Deses · '+visible.reduce((n,c)=>n+c.count,0)+' cards'
-}
 
-// A delayed preview in the grid makes even the tiny Board view readable.
+// Keep the hovered face visible as the larger preview appears beside it.
 let waiting
 function hideLook(){
  clearTimeout(waiting)
@@ -81,10 +65,7 @@ for(const tile of deck.children){
    if(reader.open||!tile.matches(':hover'))return
    const room=Math.max(r.left,innerWidth-r.right)
    const width=Math.min(325,(innerHeight-40)*5/7,room-32)
-   // On wide screens leave the entire compact board available for browsing.
-   const end=deck.children[5].getBoundingClientRect().right
-   const right=deck.classList.contains('public')&&end+width+32<=innerWidth?end:r.right
-   const left=right+width+32<=innerWidth?right+16:r.left-width-16
+   const left=r.right+width+32<=innerWidth?r.right+16:r.left-width-16
    quick.innerHTML=tile.innerHTML
    quick.classList.toggle('reverse',tile===reverse)
    Object.assign(quick.style,{width:width+'px',left:left+'px',top:
@@ -168,10 +149,12 @@ function show(i,view='front'){
  sounds?.stop()
  current=i
  const c=cards[i],active=thumbs.children[i]
- front.innerHTML=dreamFace(c)
+ // Load the print master for close inspection only. Keep the decoded tile visible while it loads.
+ front.innerHTML=dreamFace(c,c.stars,true)
+ const portrait=front.querySelector('.portrait')
+ if(!window.artURL)portrait.style.backgroundImage='url('+dreamArt(c.id)+')'
  byId('cardName').textContent=c.name
- byId('copies').textContent=(visible.indexOf(c)+1)+' / '+visible.length+'  ·  '+c.count+(c.count===1?' copy':' copies')+' in the deck'
- byId('range').textContent=visible===attacks?'Attacks only':'All cards'
+ byId('copies').textContent=(i+1)+' / '+cards.length+'  ·  '+c.count+(c.count===1?' copy':' copies')+' in the deck'
  for(const t of thumbs.children){
   t.setAttribute('aria-pressed',String(t===active))
   t.tabIndex=t===active?0:-1
@@ -183,8 +166,8 @@ function show(i,view='front'){
  revealThumbnail()
 }
 function step(delta){
- const i=(visible.indexOf(cards[current])+delta+visible.length)%visible.length
- show(visible[i].id,side==='both'?'both':'front')
+ const i=(current+delta+cards.length)%cards.length
+ show(i,side==='both'?'both':'front')
 }
 byId('close').onclick=()=>reader.close()
 byId('prev').onclick=()=>step(-1)
@@ -282,5 +265,7 @@ reader.onclose=()=>{
  linkCard(null)
 }
 const params=new URLSearchParams(location.search)
-const selected=cards.find(c=>slug(c)===params.get('card'))
+// Links shared before the Investor rename still open the same card.
+const requested=params.get('card')
+const selected=cards.find(c=>slug(c)===(requested==='spreadsheet'?'investor':requested))
 if(selected)show(selected.id,['back','both'].includes(params.get('side'))?params.get('side'):'front')

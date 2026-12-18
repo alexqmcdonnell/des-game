@@ -77,9 +77,8 @@
 [data-pair]:not([data-pair="05"]) .fullArt .topline span{
  position:absolute;left:0;transform:scaleX(var(--standard))
 }
-[data-pair]:not([data-pair="05"]) .fullArt:is(.art5,.art13) .topline span{transform:scaleX(var(--wide))}
+[data-pair]:not([data-pair="05"]) .fullArt:is(.art5,.art12,.art13) .topline span{transform:scaleX(var(--wide))}
 [data-pair]:not([data-pair="05"]) .fullArt:is(.art7,.art8,.art11) .topline span{transform:scaleX(var(--long))}
-[data-pair]:not([data-pair="05"]) .fullArt.art12 .topline span{transform:scaleX(var(--longest))}
 [data-pair]:not([data-pair="05"]) .fullArt .ability b{
  font:var(--display-weight) var(--ability-size)/1.1 var(--display-font);
  letter-spacing:.08cqw;font-synthesis:none

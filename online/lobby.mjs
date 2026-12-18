@@ -1,5 +1,5 @@
 import {face,faceCount} from '../faces.mjs'
-import {artWall,menuCover} from '../intro.mjs?v=65'
+import {artWall,menuCover} from '../intro.mjs?v=66'
 // Room URLs contain an invitation only. The random key proving ownership
 // of a seat stays in the player's browser and goes only to the game API.
 import {renderSVG} from '../invite-qr.mjs'
@@ -31,11 +31,6 @@ function invite(code){
  url.hash=code
  return url.href
 }
-function visit(code){
- history.replaceState(null,'',invite(code))
- // Hash-only navigations stay in the same document.
- location.reload()
-}
 const artwork=menuCover('roomCover')
 const linkIcon='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.6l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.6l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>'
 
@@ -64,7 +59,9 @@ function setupQR(url){
  }
 }
 
-export function connect({endpoint,onState}){
+export function connect({endpoint,onState,cover}){
+ const lifetime=new AbortController()
+ const events={signal:lifetime.signal}
  const board=$('#board')
  const menu=document.createElement('dialog')
  menu.id='roomMenu'
@@ -99,17 +96,27 @@ export function connect({endpoint,onState}){
   if(offline)show(message.textContent,true)
  }
  function shell(content){
-  document.body.classList.add('atLobby')
-  $('header nav').hidden=true
-  const wall=board.querySelector('.artWall')||artWall()
-  board.innerHTML='<div class="roomSpread">'+artwork+'<section class="roomPanel">'+content+'</section></div>'
-  const heading=board.querySelector('#roomHeading')
+  if(cover){
+   const panel=cover.querySelector('.roomPanel')
+   panel.innerHTML=content
+   cover.scrollTop=0
+  }else{
+   document.body.classList.add('atLobby')
+   $('header nav').hidden=true
+   const wall=board.querySelector('.artWall')||artWall()
+   board.innerHTML='<div class="roomSpread">'+artwork+'<section class="roomPanel">'+content+'</section></div>'
+   board.prepend(wall)
+  }
+  const heading=(cover||board).querySelector('#roomHeading')
   const row=document.createElement('div')
   row.className='roomTitleRow'
   heading.replaceWith(row)
   row.innerHTML='<a class="menuBack" href="index.html" aria-label="Back to main menu">← Back</a>'
   row.append(heading)
-  board.prepend(wall)
+  if(cover){
+   heading.tabIndex=-1
+   heading.focus({preventScroll:true})
+  }
  }
  function form(code='',note=''){
   const last=get(lastKey)
@@ -136,7 +143,7 @@ export function connect({endpoint,onState}){
    ${resume&&!invited?'<button class="roomMinor" id="roomResume">Return to your game</button>':''}
    <div class="roomLinks">
     <button type="button" class="roomFoot" id="roomTeach" aria-haspopup="dialog">How to play</button>
-    <a class="roomFoot" href="review.html">Explore</a>
+    ${cover?'':'<a class="roomFoot" href="review.html">Explore</a>'}
     <a class="roomFoot" href="index.html#ai">Play vs AI</a>
    </div>`)
   const name=$('#roomName'),input=$('#roomCode'),submit=$('#roomSubmit')
@@ -167,7 +174,7 @@ export function connect({endpoint,onState}){
   }
   name.oninput=input.oninput=()=>show()
   input.onblur=()=>{if(!input.value.includes('#')&&valid(clean(input.value)))input.value=format(clean(input.value))}
-  if($('#roomResume'))$('#roomResume').onclick=()=>visit(last)
+  if($('#roomResume'))$('#roomResume').onclick=()=>{if(!request)openSeat(last)}
   let teaching=false
   $('#roomTeach').onclick=async()=>{
    if(request||teaching)return
@@ -363,9 +370,9 @@ export function connect({endpoint,onState}){
   auth=draft=data=null
   offline=checkMove=false
   banner.hidden=true
-  for(const dlg of document.querySelectorAll('dialog[open]'))dlg.close()
+  for(const dlg of document.querySelectorAll('dialog[open]'))if(dlg!==cover)dlg.close()
   clearTimeout(timer)
-  history.replaceState(null,'',invite(''))
+  history.replaceState(history.state,'',invite(''))
  }
  function accept(next){
   if(!next.unchanged){
@@ -374,7 +381,7 @@ export function connect({endpoint,onState}){
     storageOK=save(seatKey(auth.code),auth.token)
     save(lastKey,auth.code)
     save(savedName,next.names[next.me])
-    history.replaceState(null,'',invite(auth.code))
+    history.replaceState(history.state,'',invite(auth.code))
    }
    if(data&&next.rev<data.rev)return
   }
@@ -408,6 +415,7 @@ export function connect({endpoint,onState}){
    document.body.classList.remove('atLobby')
    if(menu.open&&previous?.game!==data.game)menu.close()
    if(menu.open&&previous?.status!==data.status)roomView()
+   cover=null
    onState(data)
    if(refresh)show('Your move didn’t arrive. Choose it again.')
   }
@@ -494,16 +502,26 @@ export function connect({endpoint,onState}){
  document.addEventListener('visibilitychange',()=>{
   if(document.hidden)clearTimeout(timer)
   else sync()
- })
- window.addEventListener('hashchange',()=>location.reload())
- window.addEventListener('online',sync)
- window.addEventListener('pageshow',sync)
- const code=clean(location.hash)
- const token=valid(code)&&get(seatKey(code))
- if(token){
+ },events)
+ window.addEventListener('hashchange',()=>{if(!cover)location.reload()},events)
+ window.addEventListener('online',sync,events)
+ window.addEventListener('pageshow',sync,events)
+ function dispose(){
+  lifetime.abort()
+  clearTimeout(timer)
+  request?.controller.abort()
+  request=null
+  menu.remove()
+  banner.remove()
+ }
+ function openSeat(code){
+  const token=valid(code)&&get(seatKey(code))
+  if(!token)return form(code,code&&!valid(code)?'Check the code in your invite.':'')
   auth={code,token}
+  history.replaceState(history.state,'',invite(code))
   shell('<h2 id="roomHeading">Returning to your game</h2><p id="roomNote" role="status">Checking your seat…</p><a class="roomFoot" href="index.html#ai">Play vs AI</a>')
   send('poll')
- }else form(code,code&&!valid(code)?'Check the code in your invite.':'')
- return {move(index){if(data?.status==='playing')send('move',{index})},ready(){if(data?.status==='finished')send('ready')},room}
+ }
+ openSeat(clean(location.hash))
+ return {dispose,move(index){if(data?.status==='playing')send('move',{index})},ready(){if(data?.status==='finished')send('ready')},room}
 }

@@ -141,9 +141,12 @@ async function render(cards, files) {
       if (buttons.length !== expected.length) throw Error('Unexpected gallery size: '+buttons.length)
       document.body.replaceChildren(deck)
       deck.replaceChildren(...buttons, back)
-      await Promise.all([...deck.querySelectorAll('img')].map(img => {
+      await Promise.all([...deck.querySelectorAll('img')].map(async (img, i) => {
+        // The web gallery uses lighter tiles. Always print the full portrait.
         img.loading = 'eager'
-        return img.decode()
+        img.src = 'dream/' + expected[i].id + '.webp'
+        await img.decode()
+        if (img.naturalWidth < 750) throw Error('Undersized print portrait: '+expected[i].name)
       }))
       await document.fonts.ready
     }, cards)

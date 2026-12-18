@@ -63,16 +63,16 @@ async function inspect(browser,touch){
  await p.waitForSelector('#deck .playing')
  assert.equal(await p.locator('#deck > button.playing').count(),cards.length)
  assert.equal(await p.locator('#deck > .back').count(),1)
- await press('[data-mode="hand"]')
- await press('[data-mode="public"]')
+ assert.equal(await p.locator('#inspect,#attacks,#explain,[data-mode]').count(),0)
+ assert.equal(await p.locator('#deck > button.playing:visible').count(),cards.length)
+ assert.equal(await p.locator('#total').textContent(),cards.length+' Deses · '+cards.reduce((n,c)=>n+c.count,0)+' cards')
  if(!touch){
   await p.locator('#deck .playing').first().hover()
   await p.waitForSelector('#quickLook .art0')
   const hover=await p.locator('#quickLook').boundingBox()
   assert.ok(Math.abs(hover.width*1.4-hover.height)<1&&hover.y+hover.height<=p.viewportSize().height)
  }
- await press('[data-mode="cards"]')
- await press('#inspect')
+ await press('#deck > button.playing:first-child')
  let firstPage=1
  for(const [i,c] of cards.entries()){
   assert.equal(await name(),c.name)
@@ -144,20 +144,28 @@ async function inspect(browser,touch){
   await fits()
  }
  await press('#close')
- await press('#attacks')
- const attacks=cards.filter(c=>c.attack)
- assert.equal(await p.locator('#deck button:visible').count(),attacks.length)
- await press('#deck button:visible')
- for(const c of attacks){
-  assert.equal(await name(),c.name)
-  await press('#next')
- }
+ // A tile near the end opens directly. The reader cycles over the full deck.
+ const last=p.locator('#deck > button.playing').last()
+ if(touch)await last.tap()
+ else await last.click()
+ assert.equal(await name(),cards.at(-1).name)
+ await press('#next')
+ assert.equal(await name(),cards[0].name)
+ await press('#prev')
+ assert.equal(await name(),cards.at(-1).name)
  await p.keyboard.press('Escape')
- await press('#attacks')
  await press('#deck .back')
  assert.equal(await side(),'back')
  await fits()
  if(!offline){
+  for(const slug of ['investor','spreadsheet']){
+   await p.goto(url+'?card='+slug)
+   await p.waitForSelector('#reader[open]')
+   assert.equal(await name(),'Investor Des')
+   assert.equal(new URL(p.url()).searchParams.get('card'),'investor')
+   assert.equal(await p.locator('#detail .portrait').getAttribute('src').then(src=>src.split('?')[0]),'dream/12.webp')
+   await fits()
+  }
   await p.goto(url+'?card=chef&side=both')
   await p.waitForSelector('#reader[open]')
   assert.equal(await name(),'Chef Des')
@@ -170,7 +178,7 @@ async function inspect(browser,touch){
  }
  assert.deepEqual(errors,[])
  await p.close()
- console.log((touch?'Touch':'Desktop')+' gallery passed · 20 faces, 90 cards, '+attacks.length+' attacks')
+ console.log((touch?'Touch':'Desktop')+' gallery passed · 20 faces, 90 cards')
 }
 ;(async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||

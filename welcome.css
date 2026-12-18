@@ -220,3 +220,26 @@ dialog.dreamWelcome .coverMenu nav{
 @media(prefers-reduced-motion:no-preference){
  .coverMenu[open] nav{animation:stampIn .16s ease-out both}
 }
+
+/* Host, Join and the roster occupy the same panel as the solo setup. */
+dialog.dreamWelcome.roomSpread>.teach{display:none}
+@media(max-width:730px) and (orientation:portrait){
+ .roomSpread,dialog.dreamWelcome.roomSpread[open]{grid-template-rows:minmax(115px,1fr) auto}
+ /* A shallow cover needs the title beside the cast to keep every face clear. */
+ @container (aspect-ratio > 6/5){
+  .lid .cast{
+   width:min(67cqw,112cqh);top:0;left:0;transform:none;
+   mask-image:linear-gradient(to right,#000 80%,transparent)
+  }
+  .lid::after{background:linear-gradient(transparent 78%,#0b102d99)}
+  .lid #quickStartTitle{inset:0 3% 0 auto;width:34%}
+  .lid .wordmark{height:16cqw}
+ }
+ @container (aspect-ratio > 5/3){
+  .lid #quickStartTitle{inset:38px 5% 0 auto;width:36%}
+  .lid .wordmark{height:min(16cqw,37cqh)}
+ }
+}
+@media(max-height:540px) and (orientation:landscape){
+ dialog.dreamWelcome.roomSpread[open]:has(.roomInviteBar){grid-template-columns:100%}
+}

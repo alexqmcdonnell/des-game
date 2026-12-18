@@ -32,7 +32,7 @@ export function recipe(changes){
   counts[from]--
   counts[to]++
  }
- // The Chef cap and the one Spreadsheet never change.
+ // The Chef cap and the one Investor never change.
  assert(counts[8]<=6&&counts[12]===1&&counts[13]===8)
  return {counts,slots:deal.flatMap((to,i)=>to!==original[i]?[[i,to]]:[])}
 }

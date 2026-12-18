@@ -24,7 +24,7 @@ const paths = [
   'M7 5h6q3 0 3 3v1M8 9h8a6 6 0 0 1 0 12H8A6 6 0 0 1 8 9ZM2 15h20M5 18h14',
   // Bartender · soda cup
   'M4 7h16M6 7l1.5 15h9L18 7M12 7l1-4 5-1M6.7 13q2.5-2 5.3 0t5.3 0',
-  // Spreadsheet · grid
+  // Investor · grid
   'M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2ZM3 9h18M3 15h18M9 9v12m6-12v12',
   // Pancake · short stack
   'M22 8a10 4.5 0 1 1-20 0 10 4.5 0 1 1 20 0ZM2 12a10 4.5 0 0 0 20 0M2 16q2 5 10 5t10-5M9 7.5l3-1 3 1-3 1Z',

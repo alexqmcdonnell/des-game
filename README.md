@@ -22,13 +22,13 @@ Give Jockey three adjacent cards and he earns three stars. Make one of them Ref 
 
 Tap a card in your hand for a closer look. On a phone, tap a different hand card to compare powers. Tap a highlighted spot directly, use **Play** first or drag the card straight onto your team from the close-up or your hand. Tap **×** to put it back. You can also hold a card to read it on a phone or hover with a mouse. When asked to choose a rival, tap anywhere on their team. When asked to pick a Des, tap a highlighted card.
 
-The center bar shows whose turn it is and what just happened. Watch the cards fan out on each rival’s turn to help with Spreadsheet’s Audit. Open **Menu → History** to catch up. The top-right menu keeps rules, sound and viewing options within reach.
+The center bar shows whose turn it is and what just happened. Watch the cards fan out on each rival’s turn to help with Investor’s Audit. Open **Menu → History** to catch up. The top-right menu keeps rules, sound and viewing options within reach.
 
 Choose **Play vs friends** or **Play vs AI**. For a solo game, select one to five AI opponents and tap **Begin**. The first deal opens five illustrated cards covering the goal, placement, powers, attacks and Final Optimization. Swipe or tap Next. Choose **How to play** to replay them. Follow the highlighted cards to make a choice.
 
 **Rally** keeps both players in one window. Pick a throw in secret. The first to win two points gets to steal a Des if there’s an eligible target.
 
-**Everyone gets two safe turns.** Play any Des as usual, attack cards included. Their attacks and Spreadsheet’s Audit don’t trigger in rounds one and two, even on a FastPass. DJ can rearrange your team. Attacks start in round three.
+**Everyone gets two safe turns.** Play any Des as usual, attack cards included. Their attacks and Investor’s Audit don’t trigger in rounds one and two, even on a FastPass. DJ can rearrange your team. Attacks start in round three.
 
 **Expansion · 90 cards.** Santa, Concert, Yoga and Lawn Care join the deck. The [deck-size pass](simulations/expansion/README.md) explains the counts. [Artwork and audio notes](ART-TODO.md). Saved solo games and online tables from the 72-card deck can't be resumed.
 
@@ -54,7 +54,7 @@ Lost your connection? Reopen the invite in the same browser on the same device. 
 
 [**Open the complete set**](https://desgame.ca/review.html) · [Read the booklet](https://desgame.ca/guide.html) · [Playtest report and puzzles](https://desgame.ca/report.html) · [Two-page report](design/lineup/playtest-report.pdf) · [Offline ZIP](https://github.com/alexqmcdonnell/des-game/archive/refs/tags/family-kit-v32.4.zip)
 
-Watch each rival’s cards fan out on their turn. Count the backs before they fold to plan a Spreadsheet steal.
+Watch each rival’s cards fan out on their turn. Count the backs before they fold to plan an Investor steal.
 
 Open **Menu → History** to see what happened while you waited. After the count, open **Match replay** and tap a card to see how it scored on any turn. A resumed game keeps its original bot behaviour.
 
@@ -105,7 +105,7 @@ The [90-card deck](design/lineup/deck-90.pdf) alternates faces and backs across 
 - [Rally testing](simulations/RALLY-COOLDOWN.md) explains why bots vary their challenges. [Target choice](simulations/targeting/README.md) compares three ways to pick a prize.
 - [Testing two card changes](simulations/count-confirmation/README.md) compares the family deck with a more aggressive mix. The [optional sleeve sheet](design/lineup/test-pair.pdf) stays separate from the 72-card print book.
 
-- [Deck comparison](NIGHT-DECK.md) covers 290,736 simulated games. Moving one copy from Spreadsheet to DJ cut the six-player reshuffle rate from 31.3% to 18.2% with mixed bots. Roughly 52% of turns still involved another player. See [seat order and repeated attacks](FAIR-START.md) and the [table diary](TABLE-DIARY.md).
+- [Deck comparison](NIGHT-DECK.md) covers 290,736 simulated games. Moving one copy from Investor to DJ cut the six-player reshuffle rate from 31.3% to 18.2% with mixed bots. Roughly 52% of turns still involved another player. See [seat order and repeated attacks](FAIR-START.md) and the [table diary](TABLE-DIARY.md).
 - [Play notes](PLAYNOTES.md) walk through decisions at the table. [Attack simulations](ATTACKS.md) report results for v30. Bot results describe the strategies tested and may differ from family play.
 - The [matchup guide](LINEUP-MATRIX.md) lists copy counts, scoring combinations, tradeoffs and worked examples. [All 20 faces](design/lineup/card-lineup.png) fit on one reference image.
 - [Cards and scoring](lineup-cards.mjs), [turn rules](lineup.mjs) and [bot decisions](lineup-ai.mjs) drive the digital game. See [sound credits](sounds/CREDITS.md) for sources and licenses.

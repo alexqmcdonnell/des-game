@@ -30,12 +30,16 @@ Spend about 90% of design and review time on mobile. Start at 390 × 844 with fi
 ## What a player can know
 
 - Announce committed actions. Keep AI plans, explanations, private passes and unrevealed cards out of the narrator, History and replays. Give people time to see the play. Use the same visible sequence in solo and multiplayer. Normal pace gives a bot about 3–4 seconds to select and place a card, with shorter reactions and longer strategic choices. Keep timing independent of hidden cards and saved decisions. Fast is available for testing.
-- During a rival’s turn, fan countable backs over the formation with no change to any slot’s size or position. Leave stars visible and let taps pass through. Fold away at the handoff and clear all fans immediately for Spreadsheet’s guess. Observing the fan is part of the game. Never leave a persistent hand count.
+- During a rival’s turn, fan countable backs over the formation with no change to any slot’s size or position. Leave stars visible and let taps pass through. Fold away at the handoff and clear all fans immediately for Investor’s guess. Observing the fan is part of the game. Never leave a persistent hand count.
 - Carry the same unique glasses and beard icons from lobby to seats, narration and results. Give AI players icons from the same set. A tap in the lobby immediately cycles to an unused pair. Seat rotation and reloading a game must preserve identity.
 
 ## First impression
 
 Play the entrance once per browser. Open the first visit on five moving rows of unlettered art. The cards part from the center, the six-person Headliner cover rises, then the title lands and the actions enter. Aim for about 1.2 seconds of motion. Use the actual menu elements. Keep the hero visible above two equally sized play modes. Center the plain How to play link below them. Play vs AI opens a setup screen with 1–5 opponents, Begin and Back. Keep the hero still between these screens. Cards, 3D boxes and Instruction booklet live in the top-right menu.
+
+Keep Home, AI setup, Host, Join and the lobby on one page. Change the controls beneath the same cover and art wall. Preserve the player’s name between Host and Join. Back closes the active panel. Keep the invitation URL usable in a new browser and restore the same seat on reload. On a shallow phone cover, set the title beside the cast so every face stays visible.
+
+Keep the card gallery simple. Show all 20 faces directly beneath the title and count. Tapping a card opens its full artwork, rules and swipe controls. Use light grid portraits and preserve full-resolution art for inspection and print.
 
 Tap or press a key to settle immediately. A returning player with a saved game, an invite link or reduced motion should get straight to the controls. Keep the lobby’s slow drift separate from the entrance. Check [intro.mjs](intro.mjs) and [welcome.css](welcome.css) together.
 

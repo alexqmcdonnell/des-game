@@ -2,7 +2,7 @@
 
 The tournament covered **290,736 completed bot games**. Two exploratory screens ran 48,384 and 104,112 games. The original deck and three finalists then played 82,944 fresh mixed-style games and 55,296 games with the default opponents. Deck variants differ in card frequency only. All comparisons use the rules, scores and bots from [c4bc2bf](https://github.com/alexqmcdonnell/des-game/commit/c4bc2bf13a2911d59c32a7657d2cb110a55344e1).
 
-**Use one Spreadsheet and four DJs.** Replacing the second Spreadsheet with a DJ shortens large games. This keeps the 72-card deck, the full cast and all existing powers. Audit still makes big plays but opens fewer gaps across several teams at once. DJ can break a scoring combination by trading into an occupied spot. The victim gets a replacement, and Defender can stop the trade.
+**Use one Investor and four DJs.** Replacing the second Investor with a DJ shortens large games. This keeps the 72-card deck, the full cast and all existing powers. Audit still makes big plays but opens fewer gaps across several teams at once. DJ can break a scoring combination by trading into an occupied spot. The victim gets a replacement, and Defender can stop the trade.
 
 | Copies | Deses |
 |---:|---|
@@ -12,11 +12,11 @@ The tournament covered **290,736 completed bot games**. Two exploratory screens 
 | 5 | Disney, Jockey, Contractor, Skipper |
 | 4 | DJ, Ref, Diner, Bartender, Captain, Hiker |
 | 3 | Doctor, Costco |
-| 1 | Spreadsheet |
+| 1 | Investor |
 
 ## What changed in fresh games?
 
-The following tables compare the original **two Spreadsheets, three DJs** with **one Spreadsheet, four DJs**. The held-out test used 6,912 matched deals per size with mixed bot styles. No placement, block, scoring or endgame rules changed.
+The following tables compare the original **two Investors, three DJs** with **one Investor, four DJs**. The held-out test used 6,912 matched deals per size with mixed bot styles. No placement, block, scoring or endgame rules changed.
 
 | Seats | Mean turns | 95th percentile | Contact turns | Turns with a 3★ hit | Combo breaks per 100 turns |
 |---:|---:|---:|---:|---:|---:|
@@ -76,11 +76,11 @@ Six-seat reshuffles fell from 31.90% to 17.36% (−14.54 ± 1.59 points) and sco
 
 ### Why DJ over the other finalists?
 
-In the mixed validation games, replacing **Pickle with DJ** kept both Spreadsheets. This was a good way to reduce six-seat Rallies from 7.82 to 6.42 per game. But reshuffles still occurred in 24.29% of games and 85.95% had a multi-victim Audit. Replacing **Spreadsheet with Bartender** came closer to the chosen version. Six-seat turns averaged 50.58, reshuffles reached 18.07% and 28.23% of turns caused a 3★ hit. I prefer DJ because he offers a rearrangement and a trade, and his trade returns a card to hand. At most one name was playable on 5.88% of turns with the extra DJ versus 6.25% with the extra Bartender. The default bots showed the same tradeoff at six seats (5.74% versus 6.14%).
+In the mixed validation games, replacing **Pickle with DJ** kept both Investors. This was a good way to reduce six-seat Rallies from 7.82 to 6.42 per game. But reshuffles still occurred in 24.29% of games and 85.95% had a multi-victim Audit. Replacing **Investor with Bartender** came closer to the chosen version. Six-seat turns averaged 50.58, reshuffles reached 18.07% and 28.23% of turns caused a 3★ hit. I prefer DJ because he offers a rearrangement and a trade, and his trade returns a card to hand. At most one name was playable on 5.88% of turns with the extra DJ versus 6.25% with the extra Bartender. The default bots showed the same tradeoff at six seats (5.74% versus 6.14%).
 
 ## What the first trials ruled out
 
-The first screen tested 28 allocations with 576 games each at two, four and six seats. The table shows six seats, where both deck pressure and Spreadsheet's potential reach are greatest. The figures are exploratory.
+The first screen tested 28 allocations with 576 games each at two, four and six seats. The table shows six seats, where both deck pressure and Investor's potential reach are greatest. The figures are exploratory.
 
 | Candidate | Turns | Reshuffle | Gap fill | Contact | 3★ hit | Winning Chef stack |
 |---|---:|---:|---:|---:|---:|---:|
@@ -88,16 +88,16 @@ The first screen tested 28 allocations with 576 games each at two, four and six 
 | Four or five of every Des | 56.89 | 58.0% | 12.5% | 54.2% | 29.8% | 3.0% |
 | Four more scoring roles | 48.23 | 7.8% | 0% | 46.9% | 25.1% | 13.0% |
 | Defender → DJ | 54.09 | 32.6% | 2.3% | 54.0% | 30.1% | 10.0% |
-| Spreadsheet → Doctor | 50.07 | 12.2% | 0.3% | 51.0% | 27.6% | 13.9% |
-| Spreadsheet → DJ | 50.55 | 17.4% | 0% | 52.4% | 28.2% | 11.0% |
+| Investor → Doctor | 50.07 | 12.2% | 0.3% | 51.0% | 27.6% | 13.9% |
+| Investor → DJ | 50.55 | 17.4% | 0% | 52.4% | 28.2% | 11.0% |
 
-An even mix makes Spreadsheet twice as common and cuts Chef from eight to five. Score-only gap filling becomes common and stacked winning teams become scarce. The scoring-heavy deck adds Hiker, Captain, Ref and Jockey in place of Spreadsheet, Pickle, Skipper and Defender. It trades away too many interactive turns. These are results for specific recipes, so no single change explains all of either effect.
+An even mix makes Investor twice as common and cuts Chef from eight to five. Score-only gap filling becomes common and stacked winning teams become scarce. The scoring-heavy deck adds Hiker, Captain, Ref and Jockey in place of Investor, Pickle, Skipper and Defender. It trades away too many interactive turns. These are results for specific recipes, so no single change explains all of either effect.
 
 ### Every possible one-card swap
 
-The second screen ran all 240 ordered one-card substitutions and an unchanged control on 144 different shuffles per size. All 15 ways to cut Spreadsheet to one copy reduced six-player reshuffles. They ranged from 11.8% to 24.3%, with a median of 17.4%. The control was 29.9% and the other 225 substitutions had a median of 31.9%. These short trials help identify patterns rather than distinguish closely matched decks.
+The second screen ran all 240 ordered one-card substitutions and an unchanged control on 144 different shuffles per size. All 15 ways to cut Investor to one copy reduced six-player reshuffles. They ranged from 11.8% to 24.3%, with a median of 17.4%. The control was 29.9% and the other 225 substitutions had a median of 31.9%. These short trials help identify patterns rather than distinguish closely matched decks.
 
-At six seats the games in which one Audit stole from at least two rivals ranged from 59.7% to 66.7% after cutting a Spreadsheet, compared with 81.3% to 96.5% for every other substitution. That leaves room for a memorable sweep. [The separate opening tests](FAIR-START.md) cover how often a player suffered a second Audit in the same game.
+At six seats the games in which one Audit stole from at least two rivals ranged from 59.7% to 66.7% after cutting an Investor, compared with 81.3% to 96.5% for every other substitution. That leaves room for a memorable sweep. [The separate opening tests](FAIR-START.md) cover how often a player suffered a second Audit in the same game.
 
 ## What the numbers mean
 
@@ -120,7 +120,7 @@ node simulations/night-deck.mjs all 576 0 > /tmp/recipes.jsonl
 node simulations/night-deck-report.mjs /tmp/recipes.jsonl
 
 mkdir -p /tmp/one-copy
-for source in current from-doctor from-dj from-costco from-disney from-ref from-defender from-jockey from-contractor from-pickle from-diner from-skipper from-bartender from-spreadsheet from-chef from-captain from-hiker
+for source in current from-doctor from-dj from-costco from-disney from-ref from-defender from-jockey from-contractor from-pickle from-diner from-skipper from-bartender from-investor from-chef from-captain from-hiker
 do
   node simulations/night-deck.mjs "$source" 144 1440 2,4,6 mixed fresh > "/tmp/one-copy/$source.jsonl"
 done

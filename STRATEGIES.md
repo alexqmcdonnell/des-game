@@ -45,7 +45,7 @@ A tie divides one win equally among all winners. The reference rates for an even
 
 **Hand** is the mean number of cards available at the final decision. **Replaced** and **kept** are the percentages of v27 seats that replaced from hand or made no change. The rest swapped two teammates. **Gain** averages extra stars over the best v26 choice, including zeroes.
 
-**Attack** counts selection of Skipper, Bartender or Spreadsheet when one was available. **Different** compares the bot’s regular card pick with Balanced on the same hand, board, public history and random state. We count only turns with multiple distinct options, including passing. This excludes placement choices.
+**Attack** counts selection of Skipper, Bartender or Investor when one was available. **Different** compares the bot’s regular card pick with Balanced on the same hand, board, public history and random state. We count only turns with multiple distinct options, including passing. This excludes placement choices.
 
 | Players | Style | Hand | Replaced % | Kept % | Gain ★ | Final ★ v26 → v27 | Attack % | Different % |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |

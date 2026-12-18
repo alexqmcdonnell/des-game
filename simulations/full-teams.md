@@ -4,7 +4,7 @@
 
 ## How often does it happen?
 
-A full turn starts with all six spots occupied and the option to pass. Count repeat starts even if a rival opened a gap in between. Exclude extra plays, emergency gap filling and the finale. The original mix had two Spreadsheets and three DJs. The current mix has one Spreadsheet and four DJs.
+A full turn starts with all six spots occupied and the option to pass. Count repeat starts even if a rival opened a gap in between. Exclude extra plays, emergency gap filling and the finale. The original mix had two Investors and three DJs. The current mix has one Investor and four DJs.
 
 | Seats | Players with 2+ full turns, original → current | Change, points ± 95% margin | 4+ now | 95th percentile now | Games where anyone gets 2+ now |
 |---:|---:|---:|---:|---:|---:|

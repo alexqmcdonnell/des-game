@@ -59,7 +59,7 @@ Each cell gives the number of extra plays and that card’s share of accepted Fa
 | Bartender | 70 (4.1%) | 152 (3.8%) | 238 (3.8%) | 460 / 1240 (37.1%) |
 | Costco | 57 (3.3%) | 147 (3.7%) | 177 (2.8%) | 381 / 2992 (12.7%) |
 | Disney | 26 (1.5%) | 56 (1.4%) | 71 (1.1%) | 153 / 698 (21.9%) |
-| Spreadsheet | 26 (1.5%) | 60 (1.5%) | 66 (1.1%) | 152 / 446 (34.1%) |
+| Investor | 26 (1.5%) | 60 (1.5%) | 66 (1.1%) | 152 / 446 (34.1%) |
 | Defender | 3 (0.2%) | 8 (0.2%) | 8 (0.1%) | 19 / 2975 (0.6%) |
 
 ## Attacks during the extra play
@@ -70,7 +70,7 @@ Each cell gives the number of extra plays and that card’s share of accepted Fa
 | 4 | 1520 | 38.0% | 1499 | 228 | 769 | 757 | 257 |
 | 6 | 2382 | 38.1% | 2405 | 381 | 1348 | 1305 | 433 |
 
-Attack cards are Contractor, Pickle, Diner, Skipper, Bartender and Spreadsheet, including plays with no eligible target. Each challenged rival counts as one attempt. Only correct Audit guesses against occupied teams count. A hit is a completed theft, discard or gift by the active player. A single Audit can score several hits. A lost Rally that costs the active player a card is a reversal. Neither blocks nor reversals count as hits.
+Attack cards are Contractor, Pickle, Diner, Skipper, Bartender and Investor, including plays with no eligible target. Each challenged rival counts as one attempt. Only correct Audit guesses against occupied teams count. A hit is a completed theft, discard or gift by the active player. A single Audit can score several hits. A lost Rally that costs the active player a card is a reversal. Neither blocks nor reversals count as hits.
 
 | Card | Times played | Attempts | Blocked | Hits |
 |---|---:|---:|---:|---:|
@@ -79,7 +79,7 @@ Attack cards are Contractor, Pickle, Diner, Skipper, Bartender and Spreadsheet, 
 | Diner | 1048 | 1048 | 117 | 402 |
 | Skipper | 564 | 498 | 109 | 389 |
 | Bartender | 460 | 414 | 85 | 329 |
-| Spreadsheet | 152 | 218 | 55 | 163 |
+| Investor | 152 | 218 | 55 | 163 |
 
 ## Team and game finishes
 

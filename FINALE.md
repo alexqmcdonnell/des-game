@@ -128,7 +128,7 @@ Every pair of numbers gives teammates coming in from hand / teammates going to t
 | Diner | 99 / 16 | 253 / 43 | 384 / 66 |
 | Skipper | 18 / 79 | 16 / 188 | 23 / 265 |
 | Bartender | 20 / 48 | 25 / 164 | 32 / 258 |
-| Spreadsheet | 10 / 96 | 3 / 250 | 1 / 405 |
+| Investor | 10 / 96 | 3 / 250 | 1 / 405 |
 | Chef | 185 / 63 | 391 / 134 | 544 / 196 |
 | Captain | 65 / 4 | 170 / 12 | 268 / 25 |
 | Hiker | 146 / 7 | 346 / 9 | 514 / 16 |
