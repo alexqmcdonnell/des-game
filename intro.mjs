@@ -112,7 +112,8 @@ export function menuCover(extra=''){
 const glyph=paths=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+paths+'</svg>'
 const friends=glyph('<circle cx="9" cy="8" r="4"/><path d="M2 20v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1M16 5a3.4 3.4 0 0 1 0 6.6M18 14q4 1 4 6"/>')
 const cpu=glyph('<rect x="3" y="7" width="18" height="13" rx="4"/><path d="M12 3v4M8 12v2m8-2v2M9 17h6"/>')
-const arrow=glyph('<path d="M4 12h15m-6-6 6 6-6 6"/>')
+export const backArrow=glyph('<path d="M20 12H4m6-6-6 6 6 6"/>')
+export const arrow=glyph('<path d="M4 12h15m-6-6 6 6-6 6"/>')
 export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound=null,openFriends){
  const dlg=document.createElement('dialog')
  dlg.className='quickStart dreamWelcome'
@@ -152,7 +153,7 @@ export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound
   </div>
   ${players?`<section class="aiOptions" aria-labelledby="aiLabel" inert>
    <div class="aiHeading">
-    <button class="aiBack" type="button" aria-label="Back to main menu">${glyph('<path d="M20 12H4m6-6-6 6 6 6"/>')}</button>
+    <button class="aiBack" type="button" aria-label="Back to main menu">${backArrow}</button>
     <h3 id="aiLabel" tabindex="-1">Play vs AI</h3>
    </div>
    <fieldset class="tableSize"><legend>AI opponents</legend><div>${seats.map(n=>'<label><input type="radio" name="size" value="'+n+'" '+(n===players?'checked':'')+'><span>'+(n-1)+'</span></label>').join('')}</div></fieldset>

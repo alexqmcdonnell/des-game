@@ -24,6 +24,9 @@ export function scoringPreview(dialog,selector,cardFor){
   peek.className='zoom preview scoringPeek'
   peek.setAttribute('aria-hidden','true')
   peek.innerHTML=dreamFace(card,card.stars,true)
+  // Paint the decoded thumbnail while the larger portrait loads.
+  const thumb=el.querySelector('img')
+  if(thumb?.naturalWidth&&!window.artURL)peek.querySelector('.portrait').style.backgroundImage='url("'+thumb.currentSrc+'")'
   dialog.append(peek)
   positionPreview(peek,el,dialog)
  }

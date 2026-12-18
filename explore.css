@@ -56,7 +56,7 @@ dialog.explorer[open]{
  font:var(--ui-font);padding-inline:7px
 }
 .labTools button:is([data-do=more],[data-do=less]){font-size:22px}
-.labTools button:is([aria-pressed=true],[data-do=more]){background:var(--ui-accent)}
+.labTools button:enabled:is([aria-pressed=true],[data-do=more]){background:var(--ui-accent)}
 .labDeck{display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(4,1fr);gap:clamp(5px,1.9vw,10px)}
 .labDeck .labCard:before,.labGhost:before{background:linear-gradient(145deg,#010e20a6,transparent 45%),linear-gradient(transparent 48%,#051323 96%)}
 .labDeck .labCard span,.labGhost span{bottom:5%;font:400 min(16.5cqw,15px)/1.1 Bungee,Impact,sans-serif;letter-spacing:-.025em}
@@ -87,6 +87,7 @@ dialog.explorer[open]{
 .labDeck :is([data-draw="18"],[data-draw="19"]) img{object-position:50% 5%}
 .labMat .labCard:is([data-art="18"],[data-art="19"]) img{object-position:50% 0;transform:translateY(10%)}
 .labMat .labCard[data-art="7"] span{font-size:10cqw}
+.labDeck .labCard:disabled{opacity:.6}
 .labMat .scoreMark{width:clamp(18px,6cqw,24px);font-size:clamp(10px,3.1cqw,12px)}
 
 /* A drag changes the existing cue, never the height of the tray. */

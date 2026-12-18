@@ -7,7 +7,7 @@ dialog.scoreShow{
  padding:15px clamp(10px,3.5vw,24px) 14px;color:white;
  background:radial-gradient(ellipse at 50% 37%,#214471,#0f223d 72%);
  border:1px solid #6a829d;box-shadow:0 16px 60px #050e20a8;isolation:isolate;
- font:500 15px/1.3 system-ui,sans-serif;font-variant-numeric:tabular-nums;
+ font:500 15px/1.3 var(--ui-sans);font-variant-numeric:tabular-nums;
 }
 .scoreShow::backdrop{background:#050f20e8;backdrop-filter:blur(9px)}
 .scoreShow button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
@@ -159,9 +159,9 @@ button.countLink{box-shadow:0 0 0 3px var(--blue),0 0 17px #aee1ff65}
 .replayTeam{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .replayTile{container-type:inline-size;display:grid;position:relative;overflow:hidden;isolation:isolate;aspect-ratio:5/6;border-radius:10px;box-shadow:inset 0 0 0 1px #bccbda;background:#e8edf2;color:white;text-align:left}
 .replayTile img{width:100%;height:100%;object-fit:cover;object-position:center 15%;position:absolute;z-index:-1}
-.replayTile span{align-self:end;padding:24% 7px 7px;background:linear-gradient(transparent,#03172df5 75%);font:400 12cqw/1.1 Bungee,sans-serif}
+.replayTile span{align-self:end;padding:24% 7px 7px;background:linear-gradient(transparent,#03172df5 75%);font:400 min(12cqw,15px)/1.1 Bungee,sans-serif}
 .replayTile>span:only-child{align-self:center;background:none;color:#425972;text-align:center;padding:0}
-.replayTile b{position:absolute;inset:3px 3px auto auto;background:#0c223df2;border-radius:7px;padding:3px 7px;font-size:14px}
+.replayTile b{position:absolute;inset:3px 3px auto auto;background:#0c223df2;border-radius:7px;padding:3px 7px;font:400 min(12cqw,15px)/1.1 Bungee,sans-serif}
 .replayTile::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none}
 .replayTile.replaced::after{box-shadow:inset 0 0 0 4px #30658d}
 .replayTile.affected::after{box-shadow:inset 0 0 0 4px #54afff}
@@ -263,7 +263,10 @@ button.countLink{box-shadow:0 0 0 3px var(--blue),0 0 17px #aee1ff65}
 #board.lineup .matchFinal #matchReplay:hover{background:var(--ui-ink-hover)}
 #board.lineup .matchFinal .score{font:16px/1 Bungee;text-decoration:none}
 #board.lineup .finalSlot .topline b,#board.lineup .finalSlot .chefCount{display:none}
-#board.lineup .finalSlot .topline span{inset-inline:0;text-align:center;transform-origin:center}
+#board.lineup .finalSlot .topline{justify-content:center}
+#board.lineup .finalSlot .topline small{display:none}
+#board.lineup .finalSlot .topline span{position:static;font-size:12cqw;text-align:center;transform-origin:center;transform:none}
+#board.lineup .finalSlot :is(.art7,.art11,.art19) .topline span{font-size:11cqw}
 /* Mark the physical seam, leaving the portraits and their totals clear. */
 .finalTeam .scoreEdge{
  position:absolute;display:flex;align-items:center;gap:5px;z-index:3;pointer-events:none;
@@ -347,5 +350,3 @@ dialog.optimizationIntro{
  .optimizationIntro b{animation:stopAttack .28s ease-out .16s backwards}
  @keyframes finalFan{from{opacity:0;rotate:0deg;translate:0 25%;scale:.7}}
 }
-
-.replayTile:has(img) :is(span,b){font:400 min(12cqw,15px)/1.1 Bungee,sans-serif}

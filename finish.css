@@ -1,6 +1,6 @@
 /* Final count. Each segment corresponds to a spot in reading order. */
 dialog.scoreShow{
- --gold:var(--ui-accent,#20e1d2);--blue:#72e0cf;--navy:#0a1a2f;--highlight:var(--ui-accent,#20e1d2);
+ --gold:var(--ui-accent,#20e1d2);--blue:#72e0cf;--navy:var(--ui-ink);--highlight:var(--ui-accent,#20e1d2);
  border:1px solid #b7d7e333;border-radius:24px;
  background:radial-gradient(ellipse at 50% 40%,#203c53,transparent 64%),var(--navy);
  box-shadow:0 24px 78px #02091599;color:#fffaf1;text-align:center;
@@ -11,6 +11,7 @@ dialog.scoreShow{
 .scoreShow .countTools button,.scoreShow .countTeams button{
  border:1px solid #c4e7f329;background:#ffffff08;color:#d3e1ed;border-radius:11px;
 }
+.scoreShow .countTools .countMute{width:44px;height:44px;display:grid;place-items:center}
 .scoreShow .countTitle{min-width:0}
 .scoreShow .countTitle small{font:700 12px/1.25 var(--ui-sans);letter-spacing:.01em}
 .scoreShow .countHead h2{
@@ -18,7 +19,7 @@ dialog.scoreShow{
  text-overflow:ellipsis;overflow:hidden;white-space:nowrap;
 }
 .scoreShow button.countTile{color:#fffaf1;text-align:center}
-.scoreShow .countTile:not(.countActive,.countLink,.counted){opacity:.64}
+.scoreShow .countTile:not(.countActive,.countLink,.counted){opacity:.82}
 .scoreShow .countTile.countActive{box-shadow:0 0 0 3px #fffaf1,0 10px 24px #020b1eaa}
 .scoreShow .countTile.countX,.scoreShow .countTile.countBooster{
  box-shadow:0 0 0 3px var(--gold),0 0 18px #20e1d242;
@@ -45,7 +46,7 @@ dialog.scoreShow{
 .scoreShow .countRead div{color:var(--blue)}
 .scoreShow:is([data-stage=double],.teamTallied) .countRead div{color:var(--gold)}
 .scoreShow .countRead small{color:#c1d2df;font-weight:500}
-.scoreShow .countTeams button{display:grid;grid-template-columns:minmax(0,1fr);padding-inline:3px}
+.scoreShow .countTeams button{min-height:44px;display:grid;grid-template-columns:minmax(0,1fr);padding-inline:3px}
 .scoreShow .countTeams button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .scoreShow .countTeams .countNow{background:#72e0cf17;color:var(--blue);border-color:#72e0cf99}
 .scoreShow .countTeams .countDone{background:#fffaf112;color:#fffaf1}
@@ -61,6 +62,7 @@ dialog.scoreShow{
  .scoreShow .countRead{min-height:72px;margin-block:2px}
 }
 @media(max-height:445px) and (min-width:480px){
+ .scoreShow .countTools .countMute{width:40px;height:40px}
  .scoreShow .countTrack{display:none}
  .scoreShow .countTeams button{display:flex}
  .scoreShow .countTitle{max-width:100%}

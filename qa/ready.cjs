@@ -104,6 +104,20 @@ async function run(browser,players,width,height,first,reduce,tie=false){
   for(const selector of ['.finalSlot .topline span','.scoreStamp b']){
    assert.match(await page.locator(selector).first().evaluate(el=>getComputedStyle(el).fontFamily),/Bungee/)
   }
+  const firstCard=page.locator('.finalSlot .playing:visible').first()
+  await firstCard.evaluate(el=>Promise.all(el.closest('.finalTeam').getAnimations({subtree:true}).map(a=>a.finished)))
+  assert(await firstCard.evaluate(el=>Array.from(el.closest('.finalTeam').querySelectorAll('.topline span')).every(name=>{
+   const slot=name.closest('.playing').getBoundingClientRect(),text=name.getBoundingClientRect()
+   return Math.abs(slot.left+slot.width/2-text.left-text.width/2)<1&&text.width<slot.width
+  })),'Keep result card titles centred')
+  if(width>=1200){
+   await firstCard.hover()
+   const preview=page.locator('.preview:has(.ability)')
+   await preview.waitFor()
+   const face=await preview.boundingBox(),team=await page.locator('.finalTeam:visible').first().boundingBox()
+   assert(face.x+face.width<=team.x||face.x>=team.x+team.width)
+   await page.mouse.move(1,1)
+  }
   const again=page.locator('#again')
   await again.waitFor()
   for(const top of [0,9999]){
@@ -129,7 +143,7 @@ async function run(browser,players,width,height,first,reduce,tie=false){
 ;(async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium'})
  try{
-  for(const scenario of [[6,390,844,true,false],[6,320,568,false,true],[6,844,390,false,false],[2,390,844,true,true],[2,375,667,true,true,true]])
+  for(const scenario of [[6,390,844,true,false],[6,320,568,false,true],[6,844,390,false,false],[2,390,844,true,true],[2,375,667,true,true,true],[6,1280,720,true,false]])
    await run(browser,...scenario)
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

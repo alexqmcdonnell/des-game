@@ -60,6 +60,12 @@ export function positionPreview(peek,el,root){
   place(r,w,w*1.4+padTop+padBottom,padTop)
   return true
  }
+ const lineup=el.closest('.finalTeam')
+ if(lineup&&el.closest('.matchFinal')){
+  const beside=avoid(clear,bounds([lineup]))
+  const space=avoid(avoid(beside,bounds(root.querySelectorAll('.cue'))),bounds(root.querySelectorAll('#again')))
+  if(full(best(space))||full(best(beside)))return
+ }
  // Scoring dialogs can use the outer margin on a wide screen. Leave the
  // active team visible whenever there's room for a full card next to it.
  if(peek.classList.contains('scoringPeek')){

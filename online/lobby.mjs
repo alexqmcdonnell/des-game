@@ -1,6 +1,6 @@
 import {tableChat} from '../table-chat.mjs'
 import {face,faceCount} from '../faces.mjs'
-import {artWall,menuCover} from '../intro.mjs?v=69'
+import {artWall,menuCover,backArrow,arrow} from '../intro.mjs?v=69'
 // Room URLs contain an invitation only. The random key proving ownership
 // of a seat stays in the player's browser and goes only to the game API.
 import {renderSVG} from '../invite-qr.mjs'
@@ -130,7 +130,7 @@ export function connect({endpoint,onState,cover}){
   const row=document.createElement('div')
   row.className='roomTitleRow'
   heading.replaceWith(row)
-  row.innerHTML='<a class="menuBack" href="index.html" aria-label="Back to main menu">← Back</a>'
+  row.innerHTML='<a class="menuBack" href="index.html" aria-label="Back to main menu">'+backArrow+'</a>'
   row.append(heading)
   if(cover){
    heading.tabIndex=-1
@@ -157,7 +157,7 @@ export function connect({endpoint,onState,cover}){
 
     </div>
     <div id="roomNote" role="status"></div>
-    <button class="roomPrimary" id="roomSubmit"></button>
+    <button class="roomPrimary" id="roomSubmit"><span></span>${arrow}</button>
    </form>
    ${resume&&!invited?'<button class="roomMinor" id="roomResume">Return to your game</button>':''}
    <div class="roomLinks">
@@ -165,7 +165,7 @@ export function connect({endpoint,onState,cover}){
     ${cover?'':'<a class="roomFoot" href="review.html">Explore</a>'}
     <a class="roomFoot" href="index.html#ai">Play vs AI</a>
    </div>`)
-  const name=$('#roomName'),input=$('#roomCode'),submit=$('#roomSubmit')
+  const name=$('#roomName'),input=$('#roomCode'),submit=$('#roomSubmit span')
   const create=$('#roomCreateTab'),join=$('#roomJoinTab')
   name.value=get(savedName)||''
   input.value=valid(code)?format(code):''
@@ -234,7 +234,7 @@ export function connect({endpoint,onState,cover}){
    for(const el of form.elements)el.disabled=value
    $('#roomTeach').disabled=value
    const joining=$('#roomCode').required
-   $('#roomSubmit').textContent=value?(joining?'Joining…':'Creating…'):(joining?'Join':'Create')
+   $('#roomSubmit span').textContent=value?(joining?'Joining…':'Creating…'):(joining?'Join':'Create')
    if(value)show()
   }
   for(const button of document.querySelectorAll('.roomPanel [data-command]')){
@@ -288,9 +288,9 @@ export function connect({endpoint,onState,cover}){
    <h3>Players <span id="roomCount" aria-live="polite">${names.length} / 6</span></h3>
    <ol id="roomSeats" aria-live="polite" aria-label="Players in this game"></ol>
    <div id="roomNote" role="status"></div>
-   ${lobby?host?`<button class="roomPrimary" id="roomStart" data-command ${names.length<2?'disabled':''}>${dealLabel}</button>`:
+   ${lobby?host?`<button class="roomPrimary" id="roomStart" data-command ${names.length<2?'disabled':''}><span>${dealLabel}</span>${arrow}</button>`:
     '<p class="roomWait">Waiting for the host to deal…</p>':
-    finished?host?'<button class="roomPrimary" id="roomRematch" data-command>Deal again</button>':'<p class="roomWait">The host can deal another game.</p>':
+    finished?host?'<button class="roomPrimary" id="roomRematch" data-command>Deal again'+arrow+'</button>':'<p class="roomWait">The host can deal another game.</p>':
     '<p class="roomWait">Your seat stays yours. If you leave, reopen the same link in this browser to continue.</p>'}
    ${!storageOK?'<p class="roomWarn">This browser can’t save your seat. Keep this tab open.</p>':''}
    ${lobby?`<div class="roomLinks"><button class="roomFoot" id="roomRules" aria-haspopup="dialog">How to play</button><button class="roomFoot" id="roomLeave" data-command>${host?'Close game':'Leave game'}</button></div>`:
@@ -303,7 +303,7 @@ export function connect({endpoint,onState,cover}){
    $('#roomCount').textContent=names.length+' / 6'
    if(host){
     $('#roomStart').disabled=names.length<2
-    $('#roomStart').textContent=dealLabel
+    $('#roomStart span').textContent=dealLabel
    }
   }
   const list=$('#roomSeats')

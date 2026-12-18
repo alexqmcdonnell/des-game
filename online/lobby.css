@@ -51,7 +51,7 @@ body.atLobby main#board{
 .roomPanel :is(button,input,a):focus-visible{outline:3px solid #246495;outline-offset:2px}
 .roomPanel input:focus{box-shadow:0 0 0 5px #d9ebf4}
 .roomPanel button:not([disabled]):hover{background:#e6eff7;color:#0b1d36}
-.roomTabs{padding:4px;display:grid;grid-template-columns:1fr 1fr;background:#e6e8e8;border-radius:15px;gap:4px}
+.roomTabs{padding:4px;display:grid;grid-template-columns:1fr 1fr;background:var(--ui-quiet);border-radius:15px;gap:4px}
 .roomTabs button{border:0;background:transparent;color:#465970;font-size:15px;padding-inline:4px}
 .roomTabs button[aria-pressed=true],.roomTabs button[aria-pressed=true]:hover{
  color:#fffaf1;background:#112846;box-shadow:0 2px 4px #0d254622
@@ -62,12 +62,14 @@ body.atLobby main#board{
 }
 
 .roomPanel #roomSubmit,.roomPanel #roomStart,.roomPanel #roomRematch,.roomPanel #roomScan button{
- margin-top:22px;border:none;min-height:54px;width:100%;font:750 18px/1.25 system-ui,sans-serif;
+ margin-top:22px;border:none;min-height:54px;width:100%;font:750 18px/1.25 var(--ui-sans);
  background:var(--ui-accent,#20e1d2);color:#0b1d36;box-shadow:none;transition:background .16s,translate .16s
 }
 .roomPanel .roomPrimary:not([disabled]):hover{background:var(--ui-accent-hover)!important}
 .roomPanel .roomPrimary:active{translate:0 2px}
-.roomPanel .roomPrimary:not(:disabled)::after{content:'→';margin-left:12px}
+.roomPanel .roomPrimary{display:flex;align-items:center;justify-content:center;gap:10px}
+.roomPanel .roomPrimary svg{width:22px;height:22px;flex:none}
+.roomPanel .roomPrimary:disabled svg{display:none}
 .roomPanel .roomMinor{margin-top:13px;width:100%;font-size:15px}
 .roomLinks,.roomTools{display:flex;align-items:center;justify-content:center;gap:12px}
 .roomLinks{gap:18px;margin:14px auto -4px}
