@@ -16,11 +16,83 @@ export function artWall(){
  const run=lineup.map(c=>dreamArt(c.id))
  for(let row=0;row<5;row++){
   const strip=document.createElement('div')
-  const images=run.map((_,i)=>`<img src="${run[(i+row*7)%run.length]}" alt="" fetchpriority="low" decoding="async">`).join('')
+  const images=run.map((_,i)=>`<img src="${run[(i+row*4)%run.length]}" alt="" fetchpriority="low" decoding="async">`).join('')
   strip.innerHTML=images+images
   wall.append(strip)
  }
  return wall
+}
+
+// One entrance per landing. A return to the game, saved deal or invite
+// should always be immediate. Keep the real HTML controls in their final slots.
+let landed=false
+function openCover(wall,menu){
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)')
+ if(reduce.matches||!menu.animate||performance.getEntriesByType('navigation')[0]?.type==='back_forward'||
+  document.referrer.startsWith(location.origin+'/'))return
+ const events=new AbortController(),opts={signal:events.signal}
+ const flights=[]
+ const move=(node,frames,duration,delay=0,easing='cubic-bezier(.18,.8,.22,1)')=>{
+  flights.push(node.animate(frames,{id:'des-opening',duration,delay,easing,fill:'backwards'}))
+ }
+ function finish(){
+  events.abort()
+  for(const f of flights)f.cancel()
+  menu.classList.remove('waitingArt')
+  wall.classList.remove('openingWall')
+ }
+ menu.classList.add('waitingArt','firstCover')
+ wall.classList.add('openingWall')
+ menu.addEventListener('close',finish,opts)
+ window.addEventListener('pointerdown',finish,opts)
+ window.addEventListener('keydown',finish,opts)
+ reduce.addEventListener('change',finish,opts)
+ const hero=menu.querySelector('.cast')
+ const tiles=[]
+ for(const [row,strip] of [...wall.children].entries()){
+  for(const img of strip.children){
+   const r=img.getBoundingClientRect()
+   if(r.left>=innerWidth)break
+   if(r.right>0)tiles.push({img,row,x:(r.left+r.width/2)/innerWidth-.5})
+  }
+ }
+ // Bound the wait on a cold connection. A failed portrait cannot trap the menu.
+ const ready=[hero,...tiles.map(t=>t.img)].map(img=>img.decode?.())
+ Promise.race([Promise.allSettled(ready),new Promise(done=>setTimeout(done,650))]).then(()=>{
+  if(events.signal.aborted)return
+  menu.classList.remove('waitingArt')
+  for(const {img,x,row} of tiles){
+   const dir=x<0?-1:1
+   move(img,[
+    {translate:(row%2?18:-18)+'% 0',rotate:'0deg',opacity:1},
+    {translate:'0 0',rotate:'0deg',opacity:1,offset:.39,easing:'cubic-bezier(.52,.03,.8,.48)'},
+    {translate:dir*48+'vw '+(row-2)*10+'vh',rotate:dir*(row-2)*9+'deg',opacity:0,offset:.81},
+    {opacity:0,offset:.82,translate:'0 0',rotate:'0deg'},
+    {opacity:.78}
+   ],1030,Math.abs(row-2)*33,'linear')
+  }
+  wall.classList.remove('openingWall')
+  // Open onto the painted lid first. Reveal the paper just as the
+  // actions enter, using the measured seam on both portrait and wide covers.
+  const lid=hero.parentElement
+  const seam=menu.offsetHeight>lid.offsetHeight+1?
+   '0 0 '+(menu.offsetHeight-lid.offsetHeight)+'px':'0 '+(menu.offsetWidth-lid.offsetWidth)+'px 0 0'
+  const snap='cubic-bezier(.18,.8,.22,1)'
+  move(menu,[
+   {opacity:0,transform:'scale(.36) rotate(-5deg)',clipPath:'inset('+seam+' round 24px)',easing:snap},
+   {opacity:1,offset:.18,easing:snap},
+   {clipPath:'inset('+seam+' round 20px)',offset:.37,easing:snap},
+   {transform:'scale(1.012) rotate(.35deg)',offset:.62},
+   {clipPath:'inset(0 round 20px)',offset:.92},
+   {transform:'none',clipPath:'inset(0 round 20px)'}
+  ],630,490,'linear')
+  move(hero,[{scale:1.22},{scale:1}],740,495)
+  move(menu.querySelector('h2'),[{opacity:0,transform:'translateY(22px) scale(.62)'},{opacity:1,transform:'scale(1.07)',offset:.64},{transform:'none'}],400,645)
+  for(const [i,part] of [...menu.querySelectorAll('.purpose,.playModes>*,.learnRow,.coverMenu')].entries()){
+   move(part,[{opacity:0,transform:'translateY(24px)'},{opacity:1,transform:'none'}],320,680+i*45)
+  }
+  Promise.allSettled(flights.map(f=>f.finished)).then(finish)
+ })
 }
 
 export function menuCover(extra=''){
@@ -50,6 +122,14 @@ export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound
  }catch{}
  dlg.innerHTML=`
  ${menuCover()}
+ <details class="coverMenu">
+  <summary aria-label="Explore the game">${glyph('<path d="M4 6h16M4 12h16M4 18h16"/>')}</summary>
+  <nav aria-label="Explore the game">
+   <a href="cards.html">Cards</a>
+   <a href="boxes.html">3D boxes</a>
+   <a href="guide.html">Instruction booklet</a>
+  </nav>
+ </details>
  <section class="teach">
   <div class="purpose"><p>Des is a man of many talents. But what is the optimal combination of his skills?</p></div>
   ${resumeOnline}
@@ -64,7 +144,6 @@ export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound
    </button>
    ${players?'<button type="button" id="configureAI" aria-haspopup="dialog">'+settings+'<span></span></button>':''}
   </div>
-  <nav aria-label="Explore the game"><a href="cards.html" >Cards</a><a href="boxes.html" >3D boxes</a><a href="guide.html" >Instruction booklet</a></nav>
   ${players?`<dialog class="aiOptions" aria-labelledby="aiLabel">
     <button class="aiBack" type="button">← Back</button><h3 id="aiLabel">Play vs AI</h3>
     <fieldset class="tableSize"><legend>Players, including you</legend><div>${seats.map(n=>'<label><input type="radio" name="size" value="'+n+'" '+(n===players?'checked':'')+'><span>'+n+'</span></label>').join('')}</div></fieldset>
@@ -91,7 +170,16 @@ export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound
    describe()
   }
  }
- if(window.artURL)dlg.querySelector('nav').remove()
+ const more=dlg.querySelector('.coverMenu')
+ if(window.artURL)more.remove()
+ dlg.addEventListener('click',e=>{if(!more.contains(e.target))more.open=false})
+ dlg.addEventListener('focusin',e=>{if(!more.contains(e.target))more.open=false})
+ dlg.addEventListener('cancel',e=>{
+  if(!more.open)return
+  e.preventDefault()
+  more.open=false
+  more.querySelector('summary').focus()
+ })
  dlg.addEventListener('close',()=>{
   const count=Number(dlg.querySelector('[name=size]:checked')?.value)
   wall.remove()
@@ -107,7 +195,7 @@ export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound
  if(back)back.onclick=()=>dlg.close('resume')
  const wall=artWall()
  document.body.append(wall,dlg)
- if(matchMedia('(max-height:700px)').matches){
+ if(!resumeRound||matchMedia('(max-height:700px)').matches){
   dlg.querySelector('[autofocus]')?.removeAttribute('autofocus')
   const heading=dlg.querySelector('h2')
   heading.tabIndex=-1
@@ -115,4 +203,6 @@ export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound
  }
  dlg.showModal()
  dlg.scrollTop=0
+ if(!landed&&together&&!resumeRound&&!resumeOnline)openCover(wall,dlg)
+ landed=true
 }

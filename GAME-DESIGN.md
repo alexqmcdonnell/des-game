@@ -27,6 +27,12 @@ Spend about 90% of design and review time on mobile. Start at 390 × 844 with fi
 4. **Keep the hand within reach.** Fan from the lower edge. Keep each card's name, printed value and a distinct tap area exposed. Let long hands scroll locally. A live move should fit without scrolling the page. Results and the booklet may scroll.
 5. **Expand on desktop.** Let the same hand, team and actions sit alongside one another. Preserve mouse hover, visible keyboard focus, tap and drag. Keep all outcomes reachable without dragging.
 
+## First impression
+
+Open a fresh visit on five moving rows of unlettered art. The cards part from the center, the six-person Headliner cover rises, then the title lands and the actions enter. Aim for about 1.2 seconds of motion. Use the actual menu elements. Keep the hero visible above two equally sized play modes. Keep How to play and AI settings within reach. Cards, 3D boxes and Instruction booklet live in the top-right menu.
+
+Tap or press a key to settle immediately. A returning player with a saved game, an invite link or reduced motion should get straight to the controls. Keep the lobby’s slow drift separate from the entrance. Check [intro.mjs](intro.mjs) and [welcome.css](welcome.css) together.
+
 ## Interaction contract
 
 | Moment | What changes | What stays clear |
@@ -56,6 +62,7 @@ Use Node 24, the lockfile, Playwright and Chromium. Set CHROMIUM_PATH for the br
 ```sh
 npm test
 npm run build && npm run check:worker
+ARTIFACTS=/tmp/des-phones node qa/menu-entrance.cjs
 ARTIFACTS=/tmp/des-phones node qa/mobile-board.cjs
 ARTIFACTS=/tmp/des-phones node qa/table-fit.cjs
 node qa/phone-reader.cjs
