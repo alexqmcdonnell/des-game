@@ -64,6 +64,16 @@ def deck(doc):
             with Image.open(PRINT/'faces'/(name+'.png')) as im:
                 check(im.size == (750,1050) and same(im.info['dpi'], (300,300), .01), label)
                 check(im.mode == 'RGB', label+' must be opaque')
+                if name != 'Card Back':
+                    # At 300 ppi the inset starts 28 px in on a straight edge.
+                    # At a corner, its arc crosses the diagonal around 32 px.
+                    for x, dx in ((0, 1), (im.width-1, -1)):
+                        for y, dy in ((0, 1), (im.height-1, -1)):
+                            for offset in (0, 29):
+                                check(im.getpixel((x+dx*offset, y+dy*offset)) == (8, 25, 44),
+                                      label+' square navy margin and curved inner frame')
+                            check(any(min(im.getpixel((x+dx*k, y+dy*k))) > 150 for k in range(31, 35)),
+                                  label+' missing rounded keyline')
                 png[name] = sha256(im.tobytes()).digest()
         page = doc[i]
         page_size(page, 180, 252)

@@ -130,8 +130,12 @@ async function render(cards, files) {
       /* The cutter rounds the stock. Continue each face's frame color to trim. */
       #deck > button.playing {border:0!important;padding:0!important;background:#08192c!important}
       #deck > .back {background-color:#081c34!important}
-      #deck > *,#deck .fullArt {border-radius:0!important}
-      #deck > .back::after {content:"";position:absolute;inset:0;border:3cqw solid #081c34}
+      /* Keep the gallery's rounded inset. Cover the outer antialiasing
+         inside the solid 3.7cqw navy margin without touching the keyline. */
+      #deck > * {border-radius:0!important}
+      #deck > *::after {content:"";position:absolute;inset:0;pointer-events:none;
+        border:3cqw solid #08192c}
+      #deck > .back::after {border-color:#081c34}
       #deck > *,#deck .fullArt {
         animation:none!important;transition:none!important;transform:none!important;
         box-shadow:none!important;filter:none!important;outline:none!important}

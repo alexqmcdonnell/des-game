@@ -29,7 +29,7 @@ import {audioControls} from './sound.mjs?v=65'
 import {updateTurn,updateTicker} from './turn.mjs?v=65'
 import {lastPlay} from './narration.mjs?v=65'
 import {guide} from './guide.mjs?v=55'
-import {intro} from './intro.mjs?v=71'
+import {intro} from './intro.mjs?v=72'
 import {reveal} from './reveal.mjs?v=65'
 import * as game from './lineup.mjs?v=65'
 const $=s=>document.querySelector(s),root=$('#board'),modal=$('#modal')
