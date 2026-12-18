@@ -19,13 +19,13 @@ import {specialDecision} from './decisions.mjs?v=43'
 import {feedLine} from './feed.mjs?v=43'
 import {installReading,readCard} from './longpress.mjs?v=43'
 import {selectFinalTeam,finalTable,teamOrigins,slideTeam} from './final.mjs?v=49'
-import {focusTransition,drawGroups,renderFans,animateTable,dealOpening,fanHand,handPositions} from './table-motion.mjs?v=49'
+import {focusTransition,drawGroups,renderFans,animateTable,dealOpening,fanHand,handPositions} from './table-motion.mjs?v=50'
 import {installDrag} from './drag.mjs?v=43'
 import {dreamFace,dreamArt,ruleHTML,sword} from './dream-face.mjs?v=49'
 import {audioControls} from './sound.mjs?v=43'
 import {updateTurn} from './turn.mjs?v=43'
 import {guide} from './guide.mjs?v=43'
-import {intro} from './intro.mjs?v=49'
+import {intro} from './intro.mjs?v=50'
 import {reveal} from './reveal.mjs?v=46'
 import * as game from './lineup.mjs?v=49'
 const $=s=>document.querySelector(s),root=$('#board'),modal=$('#modal')
@@ -935,7 +935,7 @@ function launch(M){
   </div>`:''
   const tip=p?.type==='finalSwap'?(handOpts?'Tap or drag to replace':''):
    p?.type==='play'&&!v.closing&&v.rules<2&&v.hand.every(c=>c.id===5)?'Defend only':
-   six&&p?.type==='trim'?'Tap a card to discard':p?.type==='play'?'<span class="dragLead">Drag or </span>tap to play':p?.type==='place'?'Tap to switch cards':''
+   six&&p?.type==='trim'?'Tap a card to discard':p?.type==='place'?'Tap to switch cards':''
   const showRule=p?.type==='place'&&!state.closing&&p.c!==13&&!my.slots.every(Boolean)
   const hint=action?esc(action.hint):showRule?placementHint(v.played,v):p?txt(cornerHint()):''
   root.dataset.scoring=showScores()?'live':'end'
@@ -990,7 +990,7 @@ function launch(M){
    }
    root.querySelectorAll('.canChoose .playing').forEach(el=>el.tabIndex=-1)
    if(target){
-    const seats=root.querySelectorAll('.canChoose,.rivals .seat:has(.available)')
+    const seats=root.querySelectorAll('.rivals .seat')
     const layout=['','single','pair','three','four','five'][seats.length]
     if(layout)root.querySelector('.rivals').classList.add(layout)
     if(seats.length%2)seats[seats.length-1].classList.add(seats.length===1?'onlyTeam':'oddLast')

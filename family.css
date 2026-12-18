@@ -68,7 +68,6 @@ body:has(#board.lineup) header .bar{justify-content:space-between;gap:10px}
 @media(max-width:450px){
  body:has(#board.lineup) header .nav{display:none}
  .lineup .headline b{font-size:12px}
- .lineup .handHeading .dragLead{display:none}
  .lineup .handHeading>span:first-of-type::first-letter{text-transform:uppercase}
  .lineup:is([data-players="5"],[data-players="6"]) .rivals:not(:has(.available)) .seat{padding-block:4px}
  .lineup:is([data-players="5"],[data-players="6"]) .personal .pitch .formation.public{--max:5.6dvh}

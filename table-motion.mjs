@@ -464,17 +464,17 @@ export function focusTransition(root,question){
  const focus=['target','rival','inspect'].includes(next)
  if(reduced()||root.dataset.phase===next||(!focus&&!root.classList.contains('pickingTeam')))return ()=>{}
  const pieces=()=>Array.from(root.querySelectorAll('.rivals .seat,.personal'))
- const before=pieces().map(el=>el.getBoundingClientRect())
+ const before=pieces().map(el=>({rect:el.getBoundingClientRect(),opacity:getComputedStyle(el).opacity}))
  return ()=>{
   const timing={duration:360,easing:'cubic-bezier(.2,.78,.25,1)'}
   pieces().forEach((el,k)=>{
-   const a=before[k],b=el.getBoundingClientRect()
+   const a=before[k]?.rect,b=el.getBoundingClientRect()
    if(!b.width||!b.height)return
    const transform=a?.width&&a.height?
     'translate('+(a.left-b.left)+'px,'+(a.top-b.top)+'px) scale('+a.width/b.width+','+a.height/b.height+')':'translateY(10px)'
-   el.animate([{transformOrigin:'0 0',transform,opacity:a?.width?1:0},
+   el.animate([{transformOrigin:'0 0',transform,opacity:a?.width?before[k].opacity:0},
     {transformOrigin:'0 0',transform:'none',opacity:getComputedStyle(el).opacity}],timing)
   })
-  root.querySelector('.targetBand')?.animate([{opacity:0,transform:'translateY(-10px)'},{opacity:1,transform:'none'}],timing)
+  root.querySelector('.targetBand')?.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],timing)
  }
 }
