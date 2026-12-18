@@ -1,5 +1,5 @@
 import {countSteps,scoreFormula,scoreReason} from './score-count.mjs?v=43'
-import {getCard} from './lineup-cards.mjs?v=47'
+import {getCard} from './lineup-cards.mjs?v=50'
 import {dreamArt} from './dream-face.mjs?v=49'
 
 // An explicit swap can even exchange two copies of the same Des. For a

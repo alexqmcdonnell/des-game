@@ -105,7 +105,7 @@ The highest score wins. Tied leaders share the win. During play, leave gaps wher
 | Chef | 7 | 2 | Pancake Stack | +2★ for each extra Chef stacked in this spot. Stays together. |
 | Captain | 4 | 2 | All Aboard | Double ★ for the Des directly above or below.<br><small>(Apply multiplication last.)</small> |
 | Hiker | 4 | 1 | Summit | +2★ per adjacent card with 0★ or 1★. |
-| Livie | 5 | 2 | 🎵 Deja Vu | Worth double ★ if you have another Livie on your team. |
+| Livie | 5 | 2 | 🎵 Deja Vu | Double ★ if you have another Livie on your team |
 | Yoga | 4 | 1 | Hold the Pose | +3★ if you keep your team unchanged in the final swap. |
 | Lawn Care | 4 | 1 | Curb Appeal | Once per turn, you may tuck 1 hand or team card face down here. +1★ per card (max +4). |
 

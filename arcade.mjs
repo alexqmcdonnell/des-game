@@ -27,7 +27,7 @@ import {updateTurn} from './turn.mjs?v=43'
 import {guide} from './guide.mjs?v=43'
 import {intro} from './intro.mjs?v=50'
 import {reveal} from './reveal.mjs?v=46'
-import * as game from './lineup.mjs?v=49'
+import * as game from './lineup.mjs?v=50'
 const $=s=>document.querySelector(s),root=$('#board'),modal=$('#modal')
 const key='lineup'
 // Keep seat keys on one origin even if the invite starts on GitHub Pages.
@@ -1253,7 +1253,7 @@ function launch(M){
   speed='Normal'
   $('#reset').textContent='Table'
   const endpoint=location.origin+'/api/table'
-  import('./online/lobby.mjs?v=49').then(({connect})=>{
+  import('./online/lobby.mjs?v=50').then(({connect})=>{
    room=connect({endpoint,onState:roomState})
   }).catch(()=>{root.textContent='Could not load the table. Refresh to try again.'})
  }else start()

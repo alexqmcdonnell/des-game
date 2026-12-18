@@ -2027,7 +2027,7 @@ const [santa,livie,yoga,lawn]=[16,17,18,19]
 import {lawnId,stillId,growth} from './lineup-cards.mjs'
 
 test('Deja Vu doubles every Livie once a second Livie joins the team',()=>{
- assert.equal(cards[livie].condition,'Worth double ★ if you have another Livie on your team.')
+ assert.equal(cards[livie].condition,'Double ★ if you have another Livie on your team')
  assert.equal(score(pad([livie])),2)
  assert.equal(score(pad([livie,null,null,null,null,livie])),8)
  // Ref cannot double Livie twice.

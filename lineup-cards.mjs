@@ -25,7 +25,7 @@ const data=[
  ['Hiker',1,'Summit','+2★ per adjacent card with 0★ or 1★.'],
  // Expansion roles. Art for 16–19 is a placeholder until ChatGPT redraws it (see ART-TODO.md).
  ['Santa',2,'Christmas Spirit','A player of your choice gives you any card from their hand.'],
- ['Livie',2,'Deja Vu','Worth double ★ if you have another Livie on your team.'],
+ ['Livie',2,'Deja Vu','Double ★ if you have another Livie on your team'],
  ['Yoga',1,'Hold the Pose','+3★ if you keep your team unchanged in the final swap.'],
  ['Lawn Care',1,'Curb Appeal','Once per turn, you may tuck 1 hand or team card face down here. +1★ per card (max +4).']
 ]
