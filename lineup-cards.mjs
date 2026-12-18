@@ -25,9 +25,9 @@ const data=[
  ['Hiker',1,'Summit','+2★ per adjacent card with 0★ or 1★.'],
  // Expansion roles. Art for 16–19 is a placeholder until ChatGPT redraws it (see ART-TODO.md).
  ['Santa',2,'Christmas Spirit','A player of your choice gives you any card from their hand.'],
- ['Livie',2,'Deja Vu','Worth double ★ if you have another Livie on your team. (Apply multiplication last.)'],
+ ['Livie',2,'Deja Vu','Worth double ★ if you have another Livie on your team.'],
  ['Yoga',1,'Hold the Pose','+3★ if you keep your team unchanged in the final swap.'],
- ['Lawn Care',1,'Curb Appeal','Start of your turn: discard 1 card to grow him +2★ (max +4). Skip it and he wilts 1★.']
+ ['Lawn Care',1,'Curb Appeal','Once per turn, you may tuck 1 hand or team card face down here. +1★ per card (max +4).']
 ]
 export const SANTA=16,LIVIE=17,YOGA=18,LAWN=19,LAWN_MAX=4,STILL=3
 // Rule variants kept for the simulations. The defaults are the chosen rules.
@@ -41,7 +41,7 @@ export const cards=data.map(([name,stars,power,condition],id)=>({
 }))
 // Board-only ids follow the roles: piles of two to eight Chefs, so a DJ
 // rearrangement or an attack always moves the whole pile, then Lawn Care
-// with one to three growth.
+// with one to four tucked cards.
 const pancake=13,MAX_STACK=8
 export function pancakeId(n){
  if(!Number.isInteger(n)||n<1||n>MAX_STACK)throw new RangeError('Invalid Pancake stack size')

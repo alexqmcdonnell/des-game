@@ -10,7 +10,7 @@ const counts=ids=>cards.map(({id})=>ids.filter(c=>c===id).length)
 const copies=cards.map(c=>c.count)
 const DECK=copies.reduce((a,b)=>a+b,0)
 const pack=()=>cards.flatMap(c=>Array(copies[c.id]).fill(c.id))
-const all=g=>[...g.deck,...g.trash,...g.tray,...g.hands.flat(),...g.rows.flat().flatMap(unwrap)].filter(c=>c!==null)
+const all=g=>[...g.deck,...g.trash,...g.tray,...g.hands.flat(),...g.tucked.flat(2),...g.rows.flat().flatMap(unwrap)].filter(c=>c!==null)
 const intact=g=>assert.deepEqual(counts(all(g)),copies,'all '+DECK+' cards accounted for')
 const pad=a=>Object.assign(blank(),a)
 
@@ -25,7 +25,7 @@ function setup(hand,{team=[],rival=[],other=[doctor,dj,contractor],trash=[],draw
  g.rows=[pad(team),pad(rival),blank(),blank()]
  g.trash=trash.slice()
  g.deck=pack()
- for(const id of [...g.hands.flat(),...g.rows.flat().flatMap(unwrap),...g.trash,...draws]){
+ for(const id of [...g.hands.flat(),...g.tucked.flat(2),...g.rows.flat().flatMap(unwrap),...g.trash,...draws]){
   if(id===null)continue
   const k=g.deck.indexOf(id)
   assert(k!==-1,'fixture ran out of '+cards[id]?.name)
@@ -2049,7 +2049,7 @@ test('Santa works in round 1: the chosen player picks the card to give',()=>{
  intact(s.g)
 })
 
-test('Lawn Care grows two stars per mow, up to four, and wilts when skipped',()=>{
+test('Legacy saves: Lawn Care grows two stars per mow, up to four, and wilts when skipped',()=>{
  const s=setup([jockey,hiker],{team:[lawn]})
  assert.equal(s.q.type,'mow')
  assert(s.q.options.at(-1).pass)
@@ -2091,4 +2091,63 @@ test('Yoga holds the pose for +3 only when the team is kept in the final swap',(
  assert.equal(g.rows[0][0],stillId)
  assert(g.log.some(e=>/holds the pose/.test(e.msg)))
  intact(g)
+})
+
+for(const id of [defender,pickle])test('Lawn Care: a '+cards[id].stars+'★ card from hand adds exactly one star and stays out of Discard',()=>{
+ const s=setup([id,hiker],{team:[lawn,lawn],rules:4,other:[ref]})
+ assert.equal(s.q.type,'play')
+ s.pick('play',o=>o.mow===1&&o.reserve===0)
+ assert.deepEqual(s.g.tucked[0][1],[id])
+ assert.equal(localScore(s.g.rows[0],1),2)
+ assert.equal(s.g.trash.length,0)
+ assert.equal(s.g.log[0].card,undefined)
+ assert(!s.g.log[0].msg.includes(cards[id].name))
+ assert(!s.q.options.some(o=>o.mow!=null))
+ s.place(2)
+ s.next()
+})
+
+test('A newly played Lawn Care can tuck a teammate after play, even with no hand cards',()=>{
+ const s=setup([],{team:[defender],draws:[lawn],rules:4})
+ s.place(1)
+ assert(!s.q.options.some(o=>o.from===1))
+ s.pick('endTurn',o=>o.from===0)
+ assert.equal(s.g.rows[0][0],null)
+ assert.deepEqual(s.g.tucked[0][1],[defender])
+ s.next()
+})
+
+test('Lawn Care takes one Chef and FastPass cannot mow twice',()=>{
+ const s=setup([disney,hiker],{team:[lawn,pancakeId(3)],rules:4})
+ s.place(2)
+ assert(s.q.extra)
+ s.pick('play',o=>o.from===1&&o.mow===0)
+ assert.equal(s.g.rows[0][1],pancakeId(2))
+ assert(s.q.extra)
+ assert(!s.q.options.some(o=>o.mow!=null))
+ s.place(3)
+ s.next()
+})
+
+test('Mowing moves with DJ, then the tucked card goes to Discard when Lawn Care leaves',()=>{
+ const s=setup([dj,hiker],{team:[lawn],rules:4,other:[skipper]})
+ s.pick('play',o=>o.reserve===1)
+ s.place(1)
+ s.pick('remix',o=>o.row[3]===lawnId(1))
+ assert.deepEqual(s.g.tucked[0][3],[hiker])
+ s.place(0)
+ s.pick('target',o=>o.slot===3)
+ assert.deepEqual(s.g.trash,[hiker,lawn])
+ intact(s.g)
+})
+
+test('Ending a turn keeps every tucked card, even when another Lawn Care is available',()=>{
+ const s=setup([hiker],{team:[lawn,lawn],rules:4,other:[ref]})
+ s.pick('play',o=>o.reserve===0&&o.mow===0)
+ s.place(2)
+ for(const hand of [0,0,2])s.place(0,hand)
+ s.place(3)
+ s.pick('endTurn',o=>o.pass)
+ assert.equal(s.g.rows[0][0],lawnId(1))
+ intact(s.g)
 })

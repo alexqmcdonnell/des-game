@@ -177,6 +177,7 @@ async function choose({p,hit,shown,data}){
   case 'block':await hit(vacancy);break
   case 'remix':case 'finalSwap':await hit('#lockMix');break
   case 'tradeOut':case 'gift':case 'trim':case 'offer':await hit('.hand .selectable');break
+  case 'endTurn':return hit('#passTurn')
   case 'mow':await hit('.hand .selectable');await hit('#modal[open] [data-action]');break
   // Use opposing throws even when the two seats are three positions apart.
   case 'rps':await hit('.rallyThrows button',data.snapshot.v.turn===0?0:1);break

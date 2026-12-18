@@ -184,7 +184,7 @@ export function reveal({event,content,title,result,source,departure,land,kind=''
  if(relocate)veil.classList.add('relocate')
  if(event?.blocked!=null)veil.classList.add('guarded')
  const prompt=pause?'Continue':''
- veil.innerHTML='<button class="spot" aria-label="'+(pause?'Continue':'Bot play')+'"><b>'+title+'</b><div class="focusCards">'+content+'</div><strong>'+result+'</strong>'+(prompt?'<small>'+prompt+'</small>':'')+'</button>'
+ veil.innerHTML='<button class="spot" aria-label="'+(pause?'Continue':'Bot play')+'"><b>'+title+'</b><div class="focusCards">'+content+'</div>'+(result?'<strong>'+result+'</strong>':'')+(prompt?'<small>'+prompt+'</small>':'')+'</button>'
  document.body.append(veil)
  const block=veil.querySelector('.focusCards')
  const button=veil.querySelector('button')
@@ -195,7 +195,7 @@ export function reveal({event,content,title,result,source,departure,land,kind=''
    const destination=face.closest('.transferCard')?.querySelector(':scope>b')?.textContent
    if(name&&!label[0].includes(name))label.push(name+(destination?' '+destination:''))
   }
-  label.push(button.querySelector(':scope>strong').textContent,pause?'Continue':'')
+  label.push(button.querySelector(':scope>strong')?.textContent||'',pause?'Continue':'')
   button.setAttribute('aria-label',label.filter(Boolean).map(s=>s.replace(/[.]$/,'')).join('. '))
   // This is a one-button modal. Keep keyboard input off the old table while
   // the public play is paused, especially in Step mode.

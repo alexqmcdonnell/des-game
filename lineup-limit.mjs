@@ -83,7 +83,7 @@ function trial(limit){
   stats.totalStars+=sum(totals)
   stats.winningStars+=Math.max(...totals)
   if(g.closing)stats.closing++
-  const all=[...g.deck,...g.trash,...g.hands.flat(),...g.rows.flat().flatMap(unwrap)]
+  const all=[...g.deck,...g.trash,...g.hands.flat(),...g.tucked.flat(2),...g.rows.flat().flatMap(unwrap)]
   assert.deepEqual(cards.map(c=>all.filter(id=>id===c.id).length),cards.map(c=>c.count))
  }
  assert(stats.unlocks<=stats.anyCorrect&&stats.anyCorrect<=stats.audits)

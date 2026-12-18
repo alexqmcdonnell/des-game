@@ -7,7 +7,7 @@ export function historyRecorder(){
  let start=0
  // A turn starts at its first prompt: Lawn Care upkeep, else the play.
  function step(g,owner,round,wasFinal,next,cancel,answered){
-  if(answered==='mow'&&next?.type==='play'&&next.i===owner)return
+  if(next?.type==='play'&&next.i===owner&&(next.mowed||answered==='mow'))return
   if(cancel||next&&!(next.type==='play'&&!next.extra||next.type==='mow'||next.type==='finalSwap'))return
   const events=g.log.slice(0,g.log.length-start).reverse().flatMap(e=>{
    if(e.quote||e.msg==='let the attack through.')return []

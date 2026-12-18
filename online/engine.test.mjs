@@ -220,3 +220,23 @@ test('every seat sees the final count in the same table order',()=>{
  })
  for(const order of orders)assert.deepEqual(order,['Bo','Cy','Di','Ann'])
 })
+
+test('Only the active player sees mowing options. Reconnect and replay keep the sacrificed card hidden.',()=>{
+ const config={seed:6,first:0,names:['A','B'],peaceful:true,rules:4}
+ const t=table(config)
+ pick(t,'play',o=>o.id===19)
+ pick(t,'place')
+ assert.equal(t.q.type,'endTurn')
+ assert.equal(wire(t,1).v.question,null)
+ const k=t.q.options.findIndex(o=>o.reserve===0)
+ assert(k>0)
+ t.advance(k)
+ const replay=table({...config,moves:[3,0,k]})
+ assert.deepEqual(wire(t,1),wire(replay,1))
+ assert.deepEqual(wire(t,1).trash,[])
+ const event=wire(t,1).v.log.find(e=>e.msg.startsWith('tucked'))
+ assert.equal(event.card,undefined)
+ assert.equal(event.hand,undefined)
+ assert(!event.msg.includes('Skipper'))
+ assert.equal(wire(t,1).v.players[1].slots[0].growth,1)
+})

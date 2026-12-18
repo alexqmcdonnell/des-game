@@ -168,7 +168,7 @@ function simulate(n,limit){
   winning+=high
   team+=sum(scores)/n
   const inventory=copies.map(()=>0)
-  for(const id of [...g.deck,...g.trash,...g.hands.flat(),...g.rows.flat().flatMap(unwrap)])inventory[id]++
+  for(const id of [...g.deck,...g.trash,...g.hands.flat(),...g.tucked.flat(2),...g.rows.flat().flatMap(unwrap)])inventory[id]++
   assert.deepEqual(inventory,copies)
   for(const i of seats){
    assert(!g.rows[i].includes(null))

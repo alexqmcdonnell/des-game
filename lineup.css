@@ -242,3 +242,14 @@ body:has(.lineup) .spot strong{color:white}
 .fullArt.art19{--offset:-2cqw;background:#103e68}
 .fullArt.art17{background:#1a0a2a}
 .fullArt.art17 .portrait{transform-origin:50% 0;transform:translateY(0) scale(.924);mask-image:linear-gradient(#000 85%,transparent)}
+
+/* Optional mowing lives on the eligible teammate, outside the hand. */
+#board .yours [data-mow] .playing{outline:3px solid #248047;outline-offset:2px;box-shadow:0 0 0 6px #baf58080}
+#board .mowTag{position:absolute;z-index:4;left:31%;bottom:27%;transform:translateX(-50%);pointer-events:none;
+ white-space:nowrap;border-radius:1em;padding:.25em .6em;color:white;background:#115434;border:1px solid #d9ff97;font:700 clamp(10px,1.1vw,14px)/1.2 system-ui}
+@media(prefers-reduced-motion:no-preference){
+ #board .mowTag{animation:mowGlow 1.6s ease-in-out infinite alternate}
+ @keyframes mowGlow{to{box-shadow:0 0 0 3px #baf580a8,0 0 10px #90e652}}
+}
+#modal .closeMow{margin-top:16px}
+.chefLayer.tuckedBack{background:#071c32 url(dream/team-back.svg?v=32) center/cover;box-shadow:inset 0 0 0 1px #fff9df;transform:none}

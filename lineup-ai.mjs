@@ -1,5 +1,5 @@
 // Evaluate the fixed 3×2 team layout using the same geometry as the rules.
-import {cards,score,localScore,bonuses,blockSpots,isProtected,around,vertical,doubles,builds,names,places,put,pile,stackSize,getCard,pancakeId,unwrap,growth,PEACE_ROUNDS} from './lineup-cards.mjs?v=43'
+import {cards,score,localScore,bonuses,blockSpots,isProtected,around,vertical,doubles,builds,names,places,put,pile,stackSize,getCard,pancakeId,unwrap,growth,lawnId,PEACE_ROUNDS} from './lineup-cards.mjs?v=46'
 const slots=[0,1,2,3,4,5]
 // Duel Rally preferences, measured in bot rating points only (RALLY.md).
 // A stronger tactical play can still win, and printed scores never change.
@@ -251,10 +251,9 @@ export function bot(g,q,style='balanced',policy=2){
   return estimate(g,j)+total(j)*.15+(known!=null?want(known):0)
  })
  if(q.type==='inspect')return pick(o=>want(o.id))
- // Curb Appeal: mowing earns a star now and saves existing growth from
- // wilting. Spend the least useful card, and keep at least one card.
+ // Older deals still use a separate mowing prompt.
  if(q.type==='mow'){
-  const grown=r.some(id=>growth(id))
+  const grown=g.rules<4&&r.some(id=>growth(id))
   return pick(o=>o.pass?0:1+(grown?1:0)+(remaining?.6:0)-.55*want(o.id)-(hand.length<2?3:0))
  }
  // Doctor can fill an empty spot without spending another turn.
@@ -368,7 +367,23 @@ export function bot(g,q,style='balanced',policy=2){
   return val
  }
  if(q.type==='place')return pick(o=>place(o.id??q.c,o))
- if(q.type==='play'){
+ if(q.type==='play'||q.type==='endTurn'){
+  const start=options.findIndex(o=>o.mow!=null)
+  if(start>=0){
+   const before=score(r)+cover(r)
+   const choices=options.slice(start)
+   const best=maxIndex([...choices,{pass:true}],o=>{
+    if(o.pass)return 0
+    if(o.from==null&&hand.length<2&&q.type==='play')return -1
+    const next=put(r,o.mow,lawnId(growth(r[o.mow])+1))
+    if(o.from!=null)next[o.from]=o.left
+    const gain=score(next)+cover(next)-before
+    return gain+(o.from==null?(remaining?.6:0)-.55*want(o.id):0)
+   },g.rand)
+   if(best<choices.length)return start+best
+   if(q.type==='endTurn')return 0
+   return bot(g,{...q,options:options.slice(0,start)},style,policy)
+  }
   const ratings=new Map()
   return pick(o=>{
    if(o.pass&&!q.extra)return score(r)+ahead*nextGain(r,hand)+(remaining?cover(r):0)+.05
@@ -427,6 +442,8 @@ export function speech(g,q,index){
   const k=gains.indexOf(Math.max(...gains))
   return 'I’ll swap '+role(r[o.a])+' and '+role(r[o.b])+' to boost '+role(o.row[k])+'.'
  }
+ if(q.type==='endTurn'&&o.pass)return 'I’ll end my turn.'
+ if(o.mow!=null)return 'I’ll tuck a card under Lawn Care for one star.'
  if(q.type==='trim')return 'I’ll discard '+role(id)+' and keep my best fits.'
  if(q.type==='rps')return 'I’m locking in my throw. First to two!'
  if(q.type==='guess')return 'I count '+o.n+(o.n===1?' card':' cards')+' in '+possessive(q.target)+' hand.'
@@ -435,7 +452,7 @@ export function speech(g,q,index){
   if(g.peaceful&&g.round<=PEACE_ROUNDS&&(cards[id].attack||id===12))
    return id===1?'I can remix now. Trading starts next round.':'I’ll play '+role(id)+' for the stars. No attacks yet.'
   if(g.closing)return 'I’ll fill a gap with '+role(id)+' for the stars.'
-  if(id===3&&g.hands[q.i].length<2)return 'No extra play this time. Disney still scores.'
+  if(id===3&&g.hands[q.i].length<2)return 'No extra play this time.'
   const noTarget=g.rows.every((row,i)=>i===q.i||row.every(c=>c==null))
   if(id===1&&(g.hands[q.i].length===1||noTarget))return 'I’ll use DJ to rearrange my team.'
   if(id===11&&(g.hands[q.i].length===1||noTarget))return 'I’m playing Bartender for the stars.'

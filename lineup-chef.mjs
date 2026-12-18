@@ -47,7 +47,7 @@ for(const players of [2,4,6]){
    step=it.next(index)
   }
   const counts=cards.map(()=>0)
-  for(const id of [...g.deck,...g.trash,...g.hands.flat(),...g.rows.flat().flatMap(unwrap)])counts[id]++
+  for(const id of [...g.deck,...g.trash,...g.hands.flat(),...g.tucked.flat(2),...g.rows.flat().flatMap(unwrap)])counts[id]++
   assert.deepEqual(counts,stock)
   assert(g.rows.every(row=>!row.includes(null)))
   heights[high]++

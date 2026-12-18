@@ -38,7 +38,7 @@ assert(copies.every(n=>Number.isInteger(n)&&n>0))
 const byRole=()=>cards.map(()=>0)
 function count(g){
  const a=byRole()
- for(const group of [g.deck,g.trash,...g.hands,g.rows.flat().flatMap(unwrap)]){
+ for(const group of [g.deck,g.trash,...g.hands,g.tucked.flat(2),g.rows.flat().flatMap(unwrap)]){
   for(const id of group)if(id!=null){assert(cards[id]);a[id]++}
  }
  assert.deepEqual(a,copies)

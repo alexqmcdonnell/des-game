@@ -1,4 +1,4 @@
-import {getCard} from './lineup-cards.mjs?v=43'
+import {getCard} from './lineup-cards.mjs?v=46'
 import {dreamArt} from './dream-face.mjs?v=43'
 
 // Commands describe the current legal choice. The game still owns all actions.
@@ -59,8 +59,8 @@ export function prompt(q,state,who,swapping){
   case 'inspect':title='Take a card from '+who(q.j);hint='';break
   case 'mow':
    title='Mow the lawn?'
-   hint='Discard a card to grow Lawn Care +2★ (max +4). Skip and he wilts 1★.'
-   hand='Tap a card to discard it'
+   hint=q.hint
+   hand='Tap a card to sacrifice it'
    break
   default:return
  }
