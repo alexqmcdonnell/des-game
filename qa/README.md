@@ -44,7 +44,7 @@ done)
 | hand-fans | 187, 1607 | Count Ruby’s hand before and after Costco, watch it close, then play Investor. Check mobile, desktop, six seats and reduced motion. |
 | hand-gestures | 9046 | Costco, scrolling, hold to read, interruptions and drag placement |
 | resume | 1835 | Refresh during Rally, defense, Diner and Final swap, then finish |
-| spectator | 81 | Audit progress, paired bot throws, secret choices and stable controls |
+| spectator | 81 | Due Diligence and Rally ticker, secret throws and stable hands |
 | closing | 45 and 465 from v31, 4045, 20159, 7, 5 from v32 | Six-seat checkpoints, Defender eligibility, swaps and Chef replacement |
 | family-e2e | 0 by default | Mouse at two seats, touch at four, keyboard activation at six, scores, replay and rematch |
 | card-gallery | — | `cards.html`, 20 roles, 90 copies, direct card selection, zoom and flips |

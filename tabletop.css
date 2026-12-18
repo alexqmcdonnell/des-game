@@ -171,7 +171,7 @@ body:not(.atLobby) main#board.lineup:has(.mat){
 #board.lineup .mat .rivals .profile .rivalName{gap:4px}
 #board.lineup .mat .rivals .profile .rivalName .playerIcon{width:19px;height:19px;margin:0}
 #board.lineup.pickingTeam .mat .rivals .profile .rivalName .playerIcon{width:21px;height:21px}
-#board.lineup .mat .personal .cue[data-signal=bot]:not(:has(.spectator,button)){display:none}
+#board.lineup .mat .personal .cue[data-signal=bot]:not(:has(button)){display:none}
 #board.lineup .mat .personal .cue[data-signal=bot]>h2{display:none}
 @media(max-height:690px),(max-width:360px){
  #board.lineup .mat .shared{height:40px;margin:4px 0}

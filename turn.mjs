@@ -1,3 +1,5 @@
+import {spectator} from './spectator.mjs?v=83'
+import {signs,throwGlyph} from './decisions.mjs?v=84'
 import {lastPlay} from './narration.mjs?v=83'
 import {playerIcon} from './faces.mjs'
 import {bolt} from './dream-face.mjs?v=83'
@@ -68,7 +70,8 @@ export function rollTicker(from,to){
 // A single window on the action. A fresh public play gets one beat, then
 // the live decision takes over. No queue to run behind a fast game.
 const activeCalls=new WeakMap()
-export function updateTicker(board,old,events,who,faces,state,onTurn,calculating){
+export function updateTicker(board,old,events,who,faces,state,onTurn,prompt){
+ const calculating=prompt?.type==='guess'
  const ticker=board.querySelector('.ticker')
  const cue=board.querySelector('.cue')
  const prior=old?.lastElementChild
@@ -139,6 +142,38 @@ export function updateTicker(board,old,events,who,faces,state,onTurn,calculating
   }
   row.append(line)
   return row
+ }
+ const rally=spectator(prompt,state)
+ if(rally){
+  const row=document.createElement('strong'),line=document.createElement('span')
+  const {seats,wins,throws,winner}=rally
+  const [left,right]=seats.map(i=>playerTag(i,who(i),faces))
+  line.className='rallyWatch'
+  line.classList.toggle('revealPoint',events.some(e=>e.point))
+  const score=document.createElement('span')
+  score.className='watchScore'
+  score.textContent=throws?wins.join(' – '):' challenges '
+  if(throws){
+   const [a,b]=throws
+   const point=a===b?null:(a-b+3)%3===1?0:1
+   const hands=throws.map((n,k)=>{
+    const hand=document.createElement('i')
+    hand.className='watchSign'+(point===k?' point':'')
+    hand.innerHTML=throwGlyph(signs[n])
+    return hand
+   })
+   const result=winner!=null?who(winner)+' wins the Rally':point==null?'Tie':who(seats[point])+' wins the point'
+   row.setAttribute('role','img')
+   row.setAttribute('aria-label',who(seats[0])+' threw '+signs[a]+', '+who(seats[1])+' threw '+signs[b]+'. '+result+'. '+wins.join(' to '))
+   if(winner!=null){
+    const tag=winner===seats[0]?left:right
+    tag.className='point'
+    tag.lastElementChild.insertAdjacentHTML('beforebegin','<svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="currentColor" class="rallyCrown"><path d="M3 14 1 5l5 3 4-6 4 6 5-3-2 9Zm0 2h14v2H3Z"/></svg>')
+   }
+   line.append(left,hands[0],score,hands[1],right)
+  }else line.append(left,score,right)
+  row.append(line)
+  return show(row,prior)
  }
  // The responder needs the cause of the decision immediately. Nobody
  // else's snapshot contains the private question.

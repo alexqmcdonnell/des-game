@@ -13,7 +13,6 @@ import {warmCards,warmDetail} from './warm.mjs?v=55'
 import {takeout,guardPulse} from './impact.mjs?v=63'
 import {rallyTable} from './rally.mjs?v=57'
 import {showReplay} from './match-replay.mjs?v=55'
-import {spectator} from './spectator.mjs?v=83'
 import {recap} from './recap.mjs?v=83'
 import {openRival} from './rival.mjs?v=83'
 import {setupNavigation} from './navigation.mjs?v=49'
@@ -1140,8 +1139,7 @@ function launch(M){
   const v=state,p=v.question,a=v.active,my=v.players[me],won=v.winners?.length&&!countPending
   const finale=v.phase==='finalSwap'
   const locked=!p&&q?.type==='rps'&&q.j===me
-  const watch=locked?'<div class="throwLocked"><button type="button" class="openRally">View Rally</button><span>Waiting for '+esc(who(q.i))+'…</span></div>':!p&&!won&&q?spectator({online,type:q.type,i:q.i,j:q.j,c:q.c,wins:q.wins,target:q.target,turn:v.turn,
-   players,reveal:events.some(e=>e.point),lastEvent:v.log[0],lastThrow:v.log.find(e=>e.msg.startsWith('threw '))},who):''
+  const watch=locked?'<div class="throwLocked"><button type="button" class="openRally">View Rally</button><span>Waiting for '+esc(who(q.i))+'…</span></div>':''
   const lastTurn=online?v.log.findIndex(e=>e.i===0&&(e.count===1||e.msg.startsWith('passed '))):-1
   const recent=p&&(p.type==='play'&&!p.extra&&!p.mowed||p.type==='finalSwap')?
    recap(g.log.slice(0,online?(lastTurn<0?g.log.length:lastTurn):g.log.length-session.lastStart),who,M.getCard,
@@ -1192,8 +1190,6 @@ function launch(M){
    'Round '+v.round+(noAttacks?' · No attacks':'')
   if(online)$('#reset').title='Your seat · '+myName
   const oldTicker=previous&&root.querySelector('.ticker')
-  // The Rally scoreboard already calls out the point.
-  const update=watch&&!locked?[]:events.slice().reverse()
   root.innerHTML=`
   <div class="mat">
   ${v.closing&&!won&&!finale?'<div class="closingNote" role="status">Deck empty · Fill the gaps</div>':''}
@@ -1333,7 +1329,7 @@ function launch(M){
    const promptChanged=!!p&&previous?.active!==v.active
    if(online)room.mountChat(shared,promptChanged)
    else soloChat?.mount(shared,promptChanged)
-   updateTicker(root,oldTicker,update,who,playerFaces,v,announceTurn,q?.type==='guess')
+   updateTicker(root,oldTicker,events.slice().reverse(),who,playerFaces,v,announceTurn,q)
    showPrompt(root,action)
    duel.sync(q,v,!online&&speed==='Step'?root.querySelector('.botMoves'):null)
    // Measure both landing spots before animating the surrounding seats.

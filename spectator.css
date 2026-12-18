@@ -1,47 +1,19 @@
-/* One steady readout inside the existing live cue. The ticker names the
-   active player, so a secret throw never moves the scores or announces it. */
-#board.lineup .mat .personal .cue[data-signal]:has(.spectator){
- justify-content:center;align-items:center;gap:6px;padding:4px 0
+/* One public Rally line in the shared ticker. The score and signs stay
+   legible as the existing player tags shorten on a narrow phone. */
+#board .ticker .rallyWatch{
+ gap:clamp(4px,1.6vw,9px);font-variant-numeric:tabular-nums
 }
-#board .cue .spectator{
- width:min(100%,448px);min-width:0;box-sizing:border-box;padding:6px 8px;
- font:600 13px/1.2 system-ui,sans-serif;color:var(--ui-paper);background:var(--ui-ink);
- border-radius:var(--ui-radius);container-type:inline-size;font-variant-numeric:tabular-nums
+#board .ticker .rallyWatch .watchScore{
+ flex:none;min-width:3em;text-align:center
 }
-.spectator :is(b,strong,.watchName){font:750 16px/1.15 var(--ui-sans)}
-.spectator .watchName{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-
-/* Mirrored throws around a stationary first-to-two score. */
-#board .cue .rallyWatch{display:grid;position:relative;align-items:center}
-.rallyWatch .watchTitle{
- position:absolute;left:50%;transform:translateX(-50%);text-align:center;
- color:var(--ui-line);font-size:clamp(10px,3.5cqw,12px);white-space:nowrap
+#board .ticker .rallyWatch .watchSign{
+ display:grid;place-items:center;flex:none;width:24px;height:26px
 }
-.rallyWatch .watchTitle b{display:block;color:var(--ui-paper);font-size:clamp(13px,4.6cqw,16px)}
-.rallyWatch .watchSides{display:grid;grid-template-columns:1fr 1fr;gap:clamp(52px,18cqw,78px)}
-.rallyWatch .watchSide{
- display:grid;min-width:0;grid-template-columns:auto minmax(0,1fr) auto;
- gap:0 clamp(3px,1.4cqw,7px);align-items:center;text-align:left;
- grid-template-areas:"sign name score" "sign hand score"
-}
-.rallyWatch .watchSide:last-child{grid-template-areas:"score name sign" "score hand sign";text-align:right}
-.rallyWatch .watchName{grid-area:name;font-size:clamp(12px,4.6cqw,17px)}
-.rallyWatch .watchHand{grid-area:hand;font-size:clamp(10px,3.7cqw,13px);color:var(--ui-line)}
-.rallyWatch .watchHand:empty{display:none}
-.rallyWatch .watchSide:has(.watchHand:empty) .watchName{grid-row:1/3}
-.rallyWatch .watchSide strong{grid-area:score;font-size:clamp(20px,7.4cqw,28px)}
-.rallyWatch .watchSign{
- grid-area:sign;width:clamp(28px,10cqw,40px);aspect-ratio:1;display:grid;place-items:center;
- border-radius:50%;background:#ffffff19
-}
-.rallyWatch .watchSign i{width:34%;aspect-ratio:5/7;rotate:-10deg;border:1px solid var(--ui-line);border-radius:2px}
-.rallyWatch .watchSign svg{width:64%;height:64%}
-.rallyWatch .point .watchSign{background:var(--ui-accent);color:var(--ui-ink)}
-.rallyWatch .point strong,.rallyWon .point .watchName{color:var(--ui-accent)}
+.rallyWatch .rallyCrown{flex:none;margin-right:3px}
+.rallyWatch .watchSign svg{width:21px;height:21px}
+#board .ticker .rallyWatch .point{color:var(--ui-accent)}
 @media(prefers-reduced-motion:no-preference){
- .revealPoint .watchSign{--reach:-30%;animation:watchThrow .27s ease-out}
- .revealPoint .watchSide:last-child .watchSign{--reach:30%}
- .revealPoint .point strong{animation:watchScore .28s .1s ease-out}
+ .rallyWatch.revealPoint .watchSign{--reach:-30%;animation:watchThrow .27s ease-out}
+ .rallyWatch.revealPoint .watchSign:last-of-type{--reach:30%}
  @keyframes watchThrow{from{transform:translateX(var(--reach)) scale(.8)}70%{transform:scale(1.08)}}
- @keyframes watchScore{50%{transform:scale(1.18)}}
 }
