@@ -27,7 +27,7 @@ Start `python3 -m http.server 4180`. In another terminal, run the suite against 
 ```sh
 base=http://127.0.0.1:4180/
 (set -e
-for test in viewport hand-fans keyboard hand-gestures resume jump spectator closing family-e2e card-gallery review
+for test in viewport hand-fans keyboard hand-gestures resume spectator closing family-e2e card-gallery review
 do
   node "qa/$test.cjs" "$base"
 done)
@@ -40,7 +40,6 @@ done)
 | hand-fans | 187, 1607 | Count Ruby’s hand before and after Costco, watch it close, then play Spreadsheet. Check mobile, desktop, six seats and reduced motion. |
 | hand-gestures | 9046 | Costco, scrolling, hold to read, interruptions and drag placement |
 | resume | 1835 | Refresh during Rally, defense, Diner and Final swap, then finish |
-| jump | 1835, 15, 136 | To my move stops for reactions, Diner, Doctor and final scoring |
 | spectator | 81 | Audit progress, paired bot throws, secret choices and stable controls |
 | closing | 45 and 465 from v31, 4045, 20159, 7, 5 from v32 | Six-seat checkpoints, Defender eligibility, swaps and Chef replacement |
 | family-e2e | 0 by default | Mouse at two seats, touch at four, keyboard activation at six, scores, replay and rematch |
@@ -51,7 +50,6 @@ After deck or bot changes, verify each seed still reaches the intended decisions
 
 ```sh
 node qa/hand-gestures.cjs "$base" 320 568
-node qa/jump.cjs "$base" desktop
 node qa/spectator.cjs "$base" 768
 node qa/closing.cjs "$base" 390
 node qa/family-e2e.cjs "$base" small:2 tablet:3 landscape:5

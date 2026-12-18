@@ -23,7 +23,7 @@ async function test(browser,touch){
   const random=Math.random
   Math.random=()=>{Math.random=random;return 22/4294967296}
   localStorage.setItem('des.tour.v1','done')
-  localStorage.setItem('des.pace','Step')
+  localStorage.setItem('des.pace','Step');localStorage.setItem('des.qa','1')
  })
  const find=s=>page.locator(s)
  const reader=find('dialog#modal[open][data-kind=read]')

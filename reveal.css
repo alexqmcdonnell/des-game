@@ -112,3 +112,6 @@
  color:white;font:600 11px/1 system-ui;text-align:center;padding-top:6px;
  pointer-events:none
 }
+
+/* Bot plays can't be skipped. Only the QA Step pace pauses for Continue. */
+.spotlight:not(.paused) .spot{cursor:default}

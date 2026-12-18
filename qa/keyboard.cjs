@@ -16,7 +16,7 @@ async function test(browser){
   const original=Math.random
   Math.random=()=>{Math.random=original;return 2372/4294967296}
   localStorage.setItem('des.tour.v1','done')
-  localStorage.setItem('des.pace','Step')
+  localStorage.setItem('des.pace','Step');localStorage.setItem('des.qa','1')
  })
  const url=new URL(process.argv[2]||'http://127.0.0.1:4180/')
  url.searchParams.set('players','2')

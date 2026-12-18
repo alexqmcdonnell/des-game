@@ -15,7 +15,7 @@ export function tableMenu(nav,online){
  const view=document.createElement('div')
  view.className='viewSettings'
  view.innerHTML='<label>Scores <select aria-label="When to show scores" id="scoring"><option value="end">At end</option><option value="live">Live</option></select></label>'+
- (online?'':'<label>Pace <select aria-label="Pace" id="speed"><option>Normal</option><option>Learn</option><option>Fast</option><option>Step</option></select></label>')
+ (online?'':'<label>Pace <select aria-label="Pace" id="speed"><option>Normal</option><option>Learn</option><option>Fast</option></select></label>')
  menu.append(...[...nav.children].filter(el=>el!==reset),view)
  nav.append(button,menu)
  const set=open=>{

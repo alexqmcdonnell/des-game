@@ -48,7 +48,7 @@ Lost your connection? Reopen the invite in the same browser on the same device. 
 
 Watch each rival’s cards fan out on their turn. Count the backs before they fold to plan a Spreadsheet steal.
 
-Choose Balanced bots or mix rival strategies. **To my move** fast-forwards the table and stops at your next decision, including a chance to block. Open **Recap** to see what happened while you waited. After the count, open **Match replay** and tap a card to see how it scored on any turn. A resumed game keeps its original bot behaviour.
+Choose Balanced bots or mix rival strategies. Every bot play runs in full so you can follow the table. Open **Recap** to see what happened while you waited. After the count, open **Match replay** and tap a card to see how it scored on any turn. A resumed game keeps its original bot behaviour.
 
 ## Around the table
 

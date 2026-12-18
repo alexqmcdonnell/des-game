@@ -42,7 +42,7 @@ async function play(browser,width,players,reduce){
    const orig=Math.random
    Math.random=()=>{Math.random=orig;return seed/4294967296}
    localStorage.setItem('des.tour.v1','done')
-   localStorage.setItem('des.pace','Step')
+   localStorage.setItem('des.pace','Step');localStorage.setItem('des.qa','1')
   },players===2?187:1607)
   const url=new URL(base)
   url.searchParams.set('players',players)

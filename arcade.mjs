@@ -1,5 +1,5 @@
 import {showHistory} from './logbook.mjs?v=37'
-import {tableMenu} from './table-menu.mjs?v=37'
+import {tableMenu} from './table-menu.mjs?v=39.4'
 import {prompt as actionPrompt,showPrompt} from './prompts.mjs?v=39.3'
 import {teach} from './teach.mjs?v=38'
 import {warmCards,warmDetail} from './warm.mjs?v=36'
@@ -26,7 +26,7 @@ import {audioControls} from './sound.mjs?v=39.1'
 import {updateTurn} from './turn.mjs?v=32'
 import {guide} from './guide.mjs?v=35'
 import {intro} from './intro.mjs?v=39'
-import {reveal} from './reveal.mjs?v=39'
+import {reveal} from './reveal.mjs?v=39.4'
 import * as game from './lineup.mjs?v=39.3'
 const $=s=>document.querySelector(s),root=$('#board'),modal=$('#modal')
 const key='lineup'
@@ -48,7 +48,10 @@ function launch(M){
  const rules=six?meta.rules.map(line=>line.replace('Keep all extras.',
   'If all teams are full, go straight to the final swap. Otherwise everyone with more than six cards chooses which extras to discard face up. Start with the active player and go clockwise. Discards do not use powers.')):meta.rules
  let live=new URLSearchParams(location.search).get('scores')==='live'
- const showScores=(v=state)=>live||!!v?.winners.length
+ // While the final count is still to come, keep the table looking unfinished:
+ // no results card and no revealed scores until the count dialog opens.
+ let countPending=false
+ const showScores=(v=state)=>live||!!v?.winners.length&&!countPending
  const sound=audioControls($('nav'))
  const roundInfo=tableMenu($('header nav'),online)
  document.title=meta.title
@@ -59,7 +62,8 @@ function launch(M){
  {
   try{
    const saved=localStorage.getItem('des.pace')
-   if(['Normal','Fast','Learn','Step'].includes(saved))speed=saved
+   // Step (manual bot moves) is a QA-only pace. Players never see it.
+   if(['Normal','Fast','Learn'].includes(saved)||saved==='Step'&&localStorage.getItem('des.qa')==='1')speed=saved
   }catch{}
   document.addEventListener('visibilitychange',()=>{if(document.hidden)clearTimeout(timer);else schedule()})
  }
@@ -127,6 +131,7 @@ function launch(M){
   }
  }
  function start(){
+  countPending=false
   if(online)return room.room()
   duel.close()
   clearTimeout(timer)
@@ -277,11 +282,13 @@ function launch(M){
   const shifts=[]
   function conclude(){
    if(v.winners.length&&motion){
-    showCount(v,who,sound,()=>{render();announce();$('.cue').scrollIntoView({block:'nearest'})})
+    showCount(v,who,sound,()=>{countPending=false;render();announce();$('.cue').scrollIntoView({block:'nearest'})})
+    if(countPending&&!document.querySelector('.scoreShow')){countPending=false;render();announce()}
    }else announce()
   }
   const apply=(wait=false)=>{
    const old=state
+   countPending=!!(v.winners.length&&motion&&!old?.winners?.length)
    const origins=old?handPositions(root,old.hand):null
    // A local preview is already in the new order. If confirmed quickly,
    // continue any unfinished movement instead of playing it all over again.
@@ -827,7 +834,7 @@ function launch(M){
   root.classList.toggle('discarding',discarding())
   clearPeek()
   if(!modal.open)refs=[]
-  const v=state,p=v.question,a=v.active,my=v.players[me],won=v.winners?.length
+  const v=state,p=v.question,a=v.active,my=v.players[me],won=v.winners?.length&&!countPending
   const finale=v.phase==='finalSwap'
   const locked=!p&&q?.type==='rps'&&q.j===me
   const watch=locked?'<div class="throwLocked"><button type="button" class="openRally">View Rally</button><span>Waiting for '+esc(who(q.i))+'…</span></div>':!p&&!won&&q?spectator({online,type:q.type,i:q.i,j:q.j,c:q.c,wins:q.wins,target:q.target,turn:v.turn,
@@ -849,7 +856,7 @@ function launch(M){
    ({1:'Pick a Des to swap with '+M.getCard(p.gift)?.name,8:'Choose your Rally prize',10:'Choose a Des to discard',11:'Choose a Des to replace',12:'Choose a Des to steal'})[p.c])
   const brief=target?'<div class="targetBand"><div class="targetBrief" role="status"><img alt="" src="'+dreamArt(p.c)+'"><div><b>'+esc(targetCopy)+'</b><span>'+esc(p.type==='rival'?({7:'See their hand and take one card.',8:'Win the Rally to steal a Des.',9:'Name a Des after you choose.'})[p.c]:p.trade?'Your offer joins their team.':action.hint)+'</span></div>'+(p.trade?'<button id="changeOffer">Change card</button>':'')+'</div></div>':''
   document.title=(won?'Results · ':p?(v.turn===me?'Your turn · ':'Your move · '):'')+meta.title
-  const step=!online&&!won&&!p?`<div class="botMoves">
+  const step=!online&&!won&&!p&&speed==='Step'?`<div class="botMoves">
    <button id="step" title="Advance one move">Next move</button>
    <button id="jump" title="Skip ahead to your next decision, including reactions">To my move</button>
   </div>`:''

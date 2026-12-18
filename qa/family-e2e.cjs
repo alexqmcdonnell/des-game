@@ -37,6 +37,12 @@ async function test(browser,scenario){
   Math.random=()=>{Math.random=original;return seed/4294967296}
   localStorage.setItem('des.tour.v1','done')
   localStorage.setItem('des.pace',pace)
+  window.__resultsBeforeCount=false
+  let counted=false
+  new MutationObserver(()=>{
+   if(document.querySelector('.scoreShow'))counted=true
+   else if(!counted&&document.querySelector('#board[data-phase=finished],.results,#again'))window.__resultsBeforeCount=true
+  }).observe(document,{subtree:true,childList:true,attributes:true,attributeFilter:['data-phase']})
  },{seed,pace})
  const loc=s=>page.locator(s).first()
  let last,phase,hovered=false
@@ -59,6 +65,7 @@ async function test(browser,scenario){
  }
  const ready=async()=>page.waitForFunction(()=>{
   const d=document.querySelector('#board')
+  if(document.querySelector('.scoreShow'))return true
   return d?.dataset.phase&&d.dataset.phase!=='waiting'&&!document.querySelector('.quickStart,.spotlight,.rallyChoice[data-stage=result]')
  },null,{timeout:{Fast:90000,Normal:240000,Learn:420000}[pace]})
  try{
@@ -93,7 +100,7 @@ async function test(browser,scenario){
    const state=await page.evaluate(()=>{
     const b=document.querySelector('#board')
     return {
-     phase:b.dataset.phase,
+     phase:document.querySelector('.scoreShow')?'finished':b.dataset.phase,
      overflow:document.documentElement.scrollWidth-innerWidth,
      scores:b.querySelectorAll('[data-points],.feedPoints,.peekMath,.cardPoints').length,
      // Only a turn owner and the hand currently folding can be countable.
@@ -225,6 +232,8 @@ async function test(browser,scenario){
   assert.equal(events.finalSwap,1)
   if(checkRecap)assert(reviews>0)
   if(!reduce){
+   // Results must not flash on the table before the final count opens.
+   assert.equal(await page.evaluate(()=>window.__resultsBeforeCount),false,'Results flashed before the final count')
    await loc('.scoreShow[open]').waitFor()
    await loc('.scoreShow').waitFor({state:'detached',timeout:players*25000})
   }

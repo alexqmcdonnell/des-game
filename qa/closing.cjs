@@ -70,7 +70,7 @@ async function test(browser,seed,device){
    }
    for(const [k,v] of data)localStorage.setItem(k,v)
    localStorage.setItem('des.tour.v1','done')
-   localStorage.setItem('des.pace','Step')
+   localStorage.setItem('des.pace','Step');localStorage.setItem('des.qa','1')
   },await deal(seed))
   const url=new URL(process.argv[2]||'http://127.0.0.1:4180/')
   url.searchParams.set('players','6')

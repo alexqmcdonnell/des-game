@@ -172,7 +172,8 @@ function landCards(veil,destinations,starts,speed,slot){
 }
 
 // Reveal a public play over the old table. Move it into the updated table
-// before allowing another choice. A tap skips the hold, never the play.
+// before allowing another choice. Bot plays always run their full hold;
+// only the QA Step pace pauses for Continue.
 export function reveal({event,content,title,result,source,departure,land,kind='',pause=false,fast=false,finish}){
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
  const lineup=!!document.querySelector('#board.lineup')
@@ -182,8 +183,8 @@ export function reveal({event,content,title,result,source,departure,land,kind=''
  const relocate=theft||event?.trade||event?.gift!=null||!!event?.offer
  if(relocate)veil.classList.add('relocate')
  if(event?.blocked!=null)veil.classList.add('guarded')
- const prompt=pause?'Continue':matchMedia('(pointer: coarse)').matches?'Tap to skip':'Click to skip'
- veil.innerHTML='<button class="spot" aria-label="Continue"><b>'+title+'</b><div class="focusCards">'+content+'</div><strong>'+result+'</strong><small>'+prompt+'</small></button>'
+ const prompt=pause?'Continue':''
+ veil.innerHTML='<button class="spot" aria-label="'+(pause?'Continue':'Bot play')+'"><b>'+title+'</b><div class="focusCards">'+content+'</div><strong>'+result+'</strong>'+(prompt?'<small>'+prompt+'</small>':'')+'</button>'
  document.body.append(veil)
  const block=veil.querySelector('.focusCards')
  const button=veil.querySelector('button')
@@ -194,13 +195,13 @@ export function reveal({event,content,title,result,source,departure,land,kind=''
    const destination=face.closest('.transferCard')?.querySelector(':scope>b')?.textContent
    if(name&&!label[0].includes(name))label.push(name+(destination?' '+destination:''))
   }
-  label.push(button.querySelector(':scope>strong').textContent,'Continue')
+  label.push(button.querySelector(':scope>strong').textContent,pause?'Continue':'')
   button.setAttribute('aria-label',label.filter(Boolean).map(s=>s.replace(/[.]$/,'')).join('. '))
   // This is a one-button modal. Keep keyboard input off the old table while
   // the public play is paused, especially in Step mode.
   veil.addEventListener('keydown',e=>{
    if(e.key==='Tab')e.preventDefault()
-   if(e.key==='Escape'){e.preventDefault();e.stopPropagation();exit()}
+   if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if(pause)exit()}
   })
  }
  const offset=el=>{
@@ -300,12 +301,12 @@ export function reveal({event,content,title,result,source,departure,land,kind=''
   wait=setTimeout(()=>{veil.remove();finish()},reduce?0:285*speed)
  }
  if(!pause)wait=setTimeout(exit,(result.length>50?2200:1620)*speed)
- veil.onclick=exit
+ veil.onclick=()=>{if(pause)exit()}
  // A moving card can swallow the synthetic click during the zoom.
  veil.addEventListener('touchend',e=>{
   if(e.touches.length)return
   if(e.cancelable)e.preventDefault()
-  exit()
+  if(pause)exit()
  },{passive:false})
  button.focus({preventScroll:true})
  return ()=>{clearTimeout(wait);ended=true;cancelled=true;entrance?.cancel();veil.remove()}
