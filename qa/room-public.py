@@ -12,7 +12,7 @@ import time
 import urllib.error
 import urllib.request
 
-PUBLIC = "https://des-of-all-trades-tables.hyperagent-b-3028.chatgpt.site"
+PUBLIC = "https://des-game.alexqmcdonnell.workers.dev"
 LOCAL = "http://127.0.0.1:4193"
 NAMES = ["AmyQA", "BoQA", "CamQA", "DeeQA"]
 RECONNECT_AT = {1: 1, 12: 2, 20: 3, 24: 0}
@@ -47,7 +47,7 @@ def match(public, n):
         payload = dict(code=code, token=keys[i], action=action, **options)
         req = urllib.request.Request(origin + "/api/table",
                                      data=json.dumps(payload).encode(),
-                                     headers={"Content-Type": "application/json", "Origin": origin})
+                                     headers={"User-Agent": "DesGame-QA/1.0 (+https://github.com/alexqmcdonnell/des-game)", "Content-Type": "application/json", "Origin": origin})
         try:
             with clients[i].open(req, timeout=20) as res:
                 check(res.status == status, "Unexpected HTTP success")

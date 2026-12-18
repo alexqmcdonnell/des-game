@@ -31,7 +31,7 @@ import * as game from './lineup.mjs?v=43'
 const $=s=>document.querySelector(s),root=$('#board'),modal=$('#modal')
 const key='lineup'
 // Keep seat keys on one origin even if the invite starts on GitHub Pages.
-import {library,lobby} from './online-host.mjs?v=43'
+import {library,lobby} from './online-host.mjs?v=44'
 const redirect=document.documentElement.hasAttribute('data-online')&&location.origin===new URL(library).origin
 if(redirect)location.replace(lobby+location.hash)
 if(location.protocol.startsWith('http')){

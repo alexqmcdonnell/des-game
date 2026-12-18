@@ -34,9 +34,9 @@ Both game modes can run from a single host with local art, sounds and fonts. The
 
 ## Play with friends
 
-The current public lobby runs the older 72-card release. The 90-card game is available on GitHub Pages for solo play and in this repository for multiplayer hosting.
+The public lobby and solo game use the same 90-card deck. Pushes to main deploy the game to Cloudflare. Tables and saved seats from the previous host stay on that host.
 
-Open the [public lobby](https://des-of-all-trades-tables.hyperagent-b-3028.chatgpt.site/) on your phone or computer. Each player just needs a browser and an internet connection. You can play from different networks without an account or download.
+Open the [public lobby](https://des-game.alexqmcdonnell.workers.dev/) on your phone or computer. Each player just needs a browser and an internet connection. You can play from different networks without an account or download.
 
 1. Choose **Host a table**, enter a nickname and tap **Create table**.
 2. Share the invite link or show the QR code to 1–5 friends. Anyone with the link or ten-character code can join before the deal.

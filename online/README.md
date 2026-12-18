@@ -1,8 +1,8 @@
 # Des of All Trades · Play with friends
 
-[Open the public lobby](https://des-of-all-trades-tables.hyperagent-b-3028.chatgpt.site/) or choose [Play with friends on GitHub Pages](https://alexqmcdonnell.github.io/des-game/online.html). Both links open the same lobby. Two to six people can play from different networks. Each person needs their own browser and an internet connection. No account or installation required.
+[Open the public lobby](https://des-game.alexqmcdonnell.workers.dev/) or choose [Play with friends on GitHub Pages](https://alexqmcdonnell.github.io/des-game/online.html). Both links open the same lobby. Two to six people can play from different networks. Each person needs their own browser and an internet connection. No account or installation required.
 
-The public lobby currently uses the 72-card edition. The code here includes the 90-card expansion.
+The Cloudflare lobby runs the 90-card edition. GitHub main is the production branch.
 
 ## Start a game
 

@@ -1,6 +1,6 @@
 # Host Des of All Trades on your own server
 
-For a game with friends, [open the public lobby](https://des-of-all-trades-tables.hyperagent-b-3028.chatgpt.site/). These instructions are for running an independent copy on a machine you control.
+For a game with friends, [open the public lobby](https://des-game.alexqmcdonnell.workers.dev/). These instructions are for running an independent copy on a machine you control.
 
 Use one always-on Node.js 24 process with a persistent local disk. It serves multiplayer at `/` and `/online.html`, solo at `/index.html` and the room API at `/api/table`. Gameplay, art, sounds and fonts are included. Optional gallery and print links use the public library configured in [online-host.mjs](../online-host.mjs).
 
