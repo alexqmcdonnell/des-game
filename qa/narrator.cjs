@@ -30,11 +30,14 @@ const players=['Alex','Gaspare','Mia','Dave'],faces=[7,3,0,8]
   }
   const title=page.locator('.ticker strong')
   const checkTickerType=async()=>{
-   const consistent=await page.locator('.ticker :is(strong,small,span,b)').evaluateAll(nodes=>
-    nodes.length>0&&nodes.every(el=>{
+   const consistent=await page.locator('.ticker').evaluate(ticker=>{
+    const base=getComputedStyle(ticker)
+    return [...ticker.querySelectorAll('strong,small,b,span:not(.playerIcon)')].every(el=>{
      const style=getComputedStyle(el)
-     return style.fontWeight==='400'&&style.fontFamily.includes('system-ui')
-    }))
+     return style.fontWeight==='400'&&style.fontFamily.includes('system-ui')&&
+      style.fontSize===base.fontSize&&style.lineHeight===base.lineHeight
+    })
+   })
    assert(consistent,'Ticker text including player names stays regular sans')
   }
   // Same decision, seen first by its owner, then a spectator. During

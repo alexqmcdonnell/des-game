@@ -8,9 +8,10 @@ function role(id){
 }
 const owned=(seat,what)=>[seat,(seat?'’s ':' ')+what]
 
-function call(e,previous){
+function call(e,previous,brief){
  const {i,msg='',target,attacker,point,audit}=e
  if(e.blocked!=null&&attacker!=null)return [i,' blocked ',...owned(attacker,'attack!')]
+ if(e.trade&&brief)return [i,' swapped with ',target]
  if(e.trade)return [i,' swapped '+role(e.gift)+' for ',...owned(target,role(e.removed))]
  if(audit){
   const hits=audit.guess.filter((n,k)=>n===audit.actual[k]).length
@@ -32,7 +33,7 @@ function call(e,previous){
   return [i,' played '+next]
  }
  if(target!=null&&e.slot!=null){
-  if(e.gift!=null)return [i,' replaced ',...owned(target,role(e.removed)+' with '+role(e.gift))]
+  if(e.gift!=null)return [i,' replaced ',...owned(target,role(e.removed)+(brief?'':' with '+role(e.gift)))]
   return [i,e.delta>0?' stole ':' removed ',...owned(target,role(e.card.id))]
  }
  if(msg.startsWith('tucked '))return [i,' grew Lawn Care by 1★']
@@ -52,10 +53,10 @@ function call(e,previous){
 
 // Only narrate completed public actions. Walk past draws, targeting,
 // bot dialogue, and bookkeeping without copying arbitrary log text.
-export function lastPlay(log){
+export function lastPlay(log,brief=false){
  for(const [k,e] of log.entries()){
   if(e.quote)continue
-  const line=call(e,log[k+1])
+  const line=call(e,log[k+1],brief)
   if(line)return line
  }
  return []

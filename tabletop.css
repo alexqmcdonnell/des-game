@@ -108,36 +108,25 @@ body:not(.atLobby) main#board.lineup:has(.mat){
 #board.lineup .mat .shared:has(.ticker[data-signal=turn]>strong:last-child){
  background:var(--ui-accent);color:var(--ui-ink)
 }
-#board .ticker{width:100%;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);height:28px;overflow:hidden}
-#board .ticker strong,#board .ticker small{
- grid-area:1/1;display:grid;align-items:center;height:100%;min-width:0;overflow:hidden;grid-template-columns:minmax(0,1fr);text-align:center
+/* The event, attack, thinking and turn rows share a single type scale.
+   Give up name width before changing the size of any part of the line. */
+#board .ticker{
+ width:100%;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);height:28px;overflow:hidden;
+ --face-size:21px;font:400 clamp(14px,3.85vw,16px)/25px var(--ui-sans);letter-spacing:normal
 }
-/* One information scale. The instruction on the mat leads the turn. */
-#board .ticker :is(strong,small){font:400 clamp(14px,3.85vw,16px)/25px var(--ui-sans)}
-#board .ticker small:empty{display:none}
-#board .ticker :is(strong,small)>span{grid-area:1/1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-#board .ticker b{font:inherit}
-#board .ticker :is(.thinking,.incomingAttack){
- justify-self:center;display:flex;align-items:center;min-width:0;max-width:100%;white-space:pre;
- line-height:1.35
+#board .ticker :is(strong,small,b){font:inherit}
+#board .ticker :is(strong,small){
+ grid-area:1/1;display:grid;align-items:center;height:100%;min-width:0;overflow:hidden;grid-template-columns:minmax(0,1fr)
 }
-#board .ticker .incomingAttack .playerIcon{margin:0 5px 0 0}
-#board .ticker :is(.thinking,.incomingAttack) b{
- display:flex;align-items:center;min-width:0;color:inherit;letter-spacing:inherit;
- font:inherit;flex:0 1 auto
+#board .ticker :is(strong,small)>span{
+ grid-area:1/1;justify-self:center;display:flex;align-items:center;min-width:0;max-width:100%;
+ white-space:pre;overflow:hidden
 }
-#board .ticker :is(.thinking,.incomingAttack) b>span:last-child{
+#board .ticker b{display:flex;align-items:center;min-width:calc(var(--face-size) + 4px);color:inherit}
+#board .ticker b>span:last-child{
  min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis
 }
-#board .ticker .thinking .playerIcon{margin:0 6px 0 0}
-#board .ticker small .compactCall{font-size:13px;letter-spacing:-.015em}
-#board .ticker small .shortNames b>span:last-child{
- display:inline-block;max-width:5em;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom
-}
-@media(max-width:360px){
- #board .ticker small .compactCall{font-size:12px}
- #board .ticker small .shortNames b>span:last-child{max-width:3.8em}
-}
+#board .ticker .playerIcon{width:var(--face-size);height:var(--face-size);margin:0 4px 0 0}
 @media(prefers-reduced-motion:no-preference){
  @supports (background-clip:text) or (-webkit-background-clip:text){
   #board .ticker .thinking{
@@ -164,8 +153,7 @@ body:not(.atLobby) main#board.lineup:has(.mat){
 #board.lineup .mat .personal .cue[data-signal=bot]>h2{display:none}
 @media(max-height:690px),(max-width:360px){
  #board.lineup .mat .shared{height:40px;margin:4px 0;padding:6px 9px}
- #board .ticker :is(strong,small){font-size:14px;line-height:22px}
- #board .ticker .playerIcon{height:19px;width:19px}
+ #board .ticker{--face-size:19px;font-size:14px;line-height:22px}
  #board.lineup .mat .rivals .profile .rivalName .playerIcon{height:16px;width:16px}
 }
 @media(min-width:731px){

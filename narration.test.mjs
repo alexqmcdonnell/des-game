@@ -11,6 +11,8 @@ test('a block keeps both seat tags for the blocker, attacker and spectator',()=>
 test('Remix, replacements and theft call out both roles or the stolen stack',()=>{
  const attack={i:1,target:0,gift:0,removed:lawnId(5),slot:2}
  assert.deepEqual(lastPlay([{...attack,trade:true}]),[1,' swapped Doctor for ',0,' Lawn Care'])
+ assert.deepEqual(lastPlay([{...attack,trade:true}],true),[1,' swapped with ',0])
+ assert.deepEqual(lastPlay([attack],true),[1,' replaced ',0,' Lawn Care'])
  assert.deepEqual(lastPlay([attack]),[1,' replaced ',0,' Lawn Care with Doctor'])
  const take={i:0,target:1,slot:1,card:getCard(pancakeId(3))}
  assert.deepEqual(lastPlay([{...take,delta:3}]),[0,' stole ',1,'’s 3 Chefs'])

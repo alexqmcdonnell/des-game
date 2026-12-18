@@ -1,3 +1,4 @@
+import {lastPlay} from './narration.mjs?v=65'
 import {playerIcon} from './faces.mjs'
 import {getCard} from './lineup-cards.mjs?v=60'
 
@@ -58,7 +59,7 @@ function playerTag(index,name,faces){
 // A single window on the action. A fresh public play gets one beat, then
 // the live decision takes over. No queue to run behind a fast game.
 const activeCalls=new WeakMap()
-export function updateTicker(board,old,detail,who,faces,state){
+export function updateTicker(board,old,events,who,faces,state){
  const ticker=board.querySelector('.ticker')
  const cue=board.querySelector('.cue')
  const prior=old?.lastElementChild
@@ -72,11 +73,6 @@ export function updateTicker(board,old,detail,who,faces,state){
 
  function show(row,from){
   ticker.replaceChildren(row)
-  const line=row.firstElementChild
-  if(row.matches('small')&&line.scrollWidth>line.clientWidth){
-   line.classList.add('compactCall')
-   if(line.scrollWidth>line.clientWidth)line.classList.add('shortNames')
-  }
   if(reduce.matches||!from||!row.animate||from.textContent===row.textContent)return
   const opts={duration:205,easing:'cubic-bezier(.22,.72,.25,1)'}
   from.setAttribute('aria-hidden','true')
@@ -112,18 +108,28 @@ export function updateTicker(board,old,detail,who,faces,state){
  }
  const key=[state.active,state.turn,state.phase,state.log.length].join('-')
  const now=performance.now()
- const call=detail.length?{detail,key,until:now+(state.pace==='Fast'?530:state.pace==='Learn'?1800:1150)}:
+ const detail=lastPlay(events)
+ const call=detail.length?{detail,events,key,until:now+(state.pace==='Fast'?530:state.pace==='Learn'?1800:1150)}:
   running?.key===key&&running.until>now?running:null
  if(!call)return show(decision(),prior)
 
  const row=document.createElement('small'),line=document.createElement('span')
- call.detail.forEach((part,k,parts)=>{
-  if(typeof part!=='number')return line.append(part)
-  const label=part?who(part):!k?'You':parts[k+1]?.startsWith(' ')?'your':'you'
-  line.append(playerTag(part,label,faces))
- })
+ function write(parts){
+  line.replaceChildren()
+  parts.forEach((part,k)=>{
+   if(typeof part!=='number')return line.append(part)
+   const label=part?who(part):!k?'You':parts[k+1]?.startsWith(' ')?'your':'you'
+   line.append(playerTag(part,label,faces))
+  })
+ }
+ write(call.detail)
  row.append(line)
  show(row,prior)
+ // Two long card titles can crowd out both players on a small phone.
+ // Shorten the play before sacrificing a name or changing the type size.
+ if([...line.querySelectorAll('b>span:last-child')].some(name=>name.clientWidth<Math.min(34,name.scrollWidth))){
+  write(lastPlay(call.events,true))
+ }
  call.timer=setTimeout(()=>{
   activeCalls.delete(ticker)
   if(ticker.isConnected)show(decision(),row)

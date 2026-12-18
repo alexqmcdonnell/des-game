@@ -27,7 +27,6 @@ import {installDrag} from './drag.mjs?v=57'
 import {dreamFace,dreamArt,ruleHTML,sword} from './dream-face.mjs?v=60'
 import {audioControls} from './sound.mjs?v=65'
 import {updateTurn,updateTicker} from './turn.mjs?v=65'
-import {lastPlay} from './narration.mjs?v=65'
 import {guide} from './guide.mjs?v=55'
 import {intro} from './intro.mjs?v=72'
 import {reveal} from './reveal.mjs?v=65'
@@ -1056,7 +1055,7 @@ function launch(M){
   if(online)$('#reset').title='Your seat · '+myName
   const oldTicker=previous&&root.querySelector('.ticker')
   // The spectator scoreboard already calls out the point or Audit progress.
-  const update=watch&&!locked?[]:lastPlay(events.slice().reverse())
+  const update=watch&&!locked?[]:events.slice().reverse()
   root.innerHTML=`
   <div class="mat">
   ${v.closing&&!won&&!finale?'<div class="closingNote" role="status">Deck empty · Fill the gaps</div>':''}
