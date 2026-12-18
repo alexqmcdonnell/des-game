@@ -25,7 +25,17 @@ test('normal and final plays handle a zero id, replacement and stacking',()=>{
   assert.deepEqual(lastPlay([{i:0,...kind,placed:pancakeId(2)}]),[0,' stacked 2 Chefs'])
  }
 })
-test('Due Diligence counts correct answers, even when there is nothing to steal',()=>{
+test('Due Diligence calls each guess for the player, rival and spectator',()=>{
+ for(const [i,target] of [[0,1],[1,0],[1,2]]){
+  for(const [guess,result] of [[0,'right!'],[1,'wrong']]){
+   const audit={rivals:[target],actual:[0],guess:[guess]}
+   const log=[{i,audit,eligible:0}]
+   assert.deepEqual(lastPlay(log),[i,' got ',target,(target?'’s ':' ')+'hand size '+result])
+   assert.deepEqual(lastPlay(log,true),[i,' guessed '+result])
+  }
+ }
+})
+test('Older Due Diligence reports count correct answers, even when there is nothing to steal',()=>{
  const audit={rivals:[0,1,3],actual:[0,2,3],guess:[0,1,3]}
  assert.deepEqual(lastPlay([{i:2,audit,eligible:1}],true),[2,' got 2/3 guesses right'])
  assert.deepEqual(lastPlay([{i:2,audit,eligible:1}]),[2,' got 2/3 right with Due Diligence'])

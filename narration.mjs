@@ -14,6 +14,11 @@ function call(e,previous,brief){
  if(e.trade&&brief)return [i,' swapped with ',target]
  if(e.trade)return [i,' swapped '+role(e.gift)+' for ',...owned(target,role(e.removed))]
  if(audit){
+  // Current games resolve each hand immediately. Older games can report a whole table.
+  if(audit.rivals.length===1){
+   const result=audit.guess[0]===audit.actual[0]?'right!':'wrong'
+   return brief?[i,' guessed '+result]:[i,' got ',...owned(audit.rivals[0],'hand size '+result)]
+  }
   const hits=audit.guess.filter((n,k)=>n===audit.actual[k]).length
   return [i,' got '+hits+'/'+audit.rivals.length+(brief?' guesses right':' right with Due Diligence')]
  }

@@ -93,7 +93,12 @@ const base=process.argv[2]||'http://127.0.0.1:4180/'
     if(k<2&&process.env.ARTIFACTS){await p.waitForTimeout(420);await shot('guess'+k)}
     if(touch)await dialog.locator('button').tap()
     await dialog.waitFor({state:'detached'})
-    if(k%2===0){
+    // A hit takes the guesser directly to the team picker, which hides the ticker.
+    if(k%2){
+     const call=p.locator('.ticker small:not([aria-hidden])').last()
+     await call.waitFor()
+     assert.match(await call.textContent(),/wrong$/)
+    }else{
      assert.equal(g.q.type,'target')
      assert.equal(g.q.j,target)
      assert(g.q.options.every(o=>o.target===target))
