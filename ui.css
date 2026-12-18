@@ -1,0 +1,148 @@
+/* Des of All Trades · interface system
+   Loaded last on the table pages. This file owns the look of every control
+   on the table, so the same kind of action always looks the same.
+
+   Button roles
+   - Primary:   the move the game is asking for. One per moment.
+   - Secondary: a real alternative or a way back (Change card, Undo).
+   - Quiet:     skip, pass, cancel. Never inviting, always confirmed when it
+                gives up a card's power.
+   - Danger:    confirming something that removes a rival's card.
+
+   Paint and shape properties use !important on purpose: older stylesheets
+   style the same buttons with long, conflicting selectors. New screens should
+   use the role classes (.ui-primary, .ui-secondary, .ui-quiet, .ui-danger)
+   instead of adding colours of their own. */
+
+:root{
+ --ui-ink:#10243b;          /* primary surface, headings */
+ --ui-ink-hover:#1f3b5b;
+ --ui-paper:#fffaf1;        /* cards, panels and dialogs */
+ --ui-line:#c9d3de;
+ --ui-muted:#56606b;
+ --ui-quiet:#eceef1;
+ --ui-quiet-hover:#e1e4e8;
+ --ui-quiet-line:#d2d7dd;
+ --ui-accent:#ffb27d;       /* brand orange: badges and highlights only */
+ --ui-accent-ink:#5a2300;
+ --ui-warn:#fff1d6;         /* rule reminders such as round 1 */
+ --ui-warn-ink:#7a3c00;
+ --ui-danger:#b3261e;
+ --ui-danger-hover:#8f1d17;
+ --ui-radius:10px;
+ --ui-pill:999px;
+ --ui-font:600 15px/1.15 system-ui,-apple-system,'Segoe UI',sans-serif;
+ --ui-font-small:600 13px/1.15 system-ui,-apple-system,'Segoe UI',sans-serif;
+ --ui-focus:0 0 0 3px #18998b;
+}
+
+/* ---------- Shared button shape ---------- */
+:is(.ui-primary,.ui-secondary,.ui-quiet,.ui-danger,
+  #board.lineup :is(button.action,#lockMix,#browseChoices,.openRally,#again,#undoMix,#changeOffer,#changeDes,#passTurn,#replayCount,#newsHistory,.skipAction),
+  #modal :is(button.action,.gold,.skipAction,#skipBack,.fanConfirm,.rvChoice),
+  dialog :is([data-play-card],[data-return-card],.tourNext,.tourSkip,.countSkip)){
+ font:var(--ui-font)!important;
+ border-radius:var(--ui-radius)!important;
+ min-height:40px!important;
+ padding:9px 16px!important;
+ box-shadow:none!important;
+ text-transform:none!important;
+ letter-spacing:0!important;
+ cursor:pointer;
+ transition:background-color .12s,border-color .12s,color .12s;
+}
+
+/* ---------- Primary ---------- */
+:is(.ui-primary,
+  #board.lineup :is(button.action,#lockMix,#browseChoices,.openRally,#again),
+  #modal :is(button.action,.gold,#skipBack,.fanConfirm,.rvChoice),
+  dialog :is([data-play-card],.tourNext)){
+ background:var(--ui-ink)!important;
+ color:#fff!important;
+ border:1px solid var(--ui-ink)!important;
+}
+:is(.ui-primary,
+  #board.lineup :is(button.action,#lockMix,#browseChoices,.openRally,#again),
+  #modal :is(button.action,.gold,#skipBack,.fanConfirm,.rvChoice),
+  dialog :is([data-play-card],.tourNext)):hover{
+ background:var(--ui-ink-hover)!important;
+ border-color:var(--ui-ink-hover)!important;
+ color:#fff!important;
+}
+/* Secondary text inside a primary choice button stays readable. */
+#board.lineup button.action small,#modal button.action small{color:#d7e2ee!important}
+
+/* ---------- Secondary ---------- */
+:is(.ui-secondary,
+  #board.lineup :is(#undoMix,#changeOffer,#changeDes,#replayCount,#newsHistory,.defendChoice>button,.tradeChoice>button:not(.skipAction))){
+ background:#fff!important;
+ color:var(--ui-ink)!important;
+ border:1px solid var(--ui-line)!important;
+}
+:is(.ui-secondary,
+  #board.lineup :is(#undoMix,#changeOffer,#changeDes,#replayCount,#newsHistory,.defendChoice>button,.tradeChoice>button:not(.skipAction))):hover{
+ background:#f1f5f9!important;
+ border-color:var(--ui-ink)!important;
+}
+
+#board.lineup :is(.defendChoice>button,.tradeChoice>button:not(.skipAction)) b{color:var(--ui-ink)!important}
+#board.lineup .defendChoice>button small{color:var(--ui-muted)!important}
+
+/* ---------- Quiet: skip, pass, cancel ---------- */
+:is(.ui-quiet,
+  #board.lineup :is(#passTurn,.skipAction),
+  #modal .skipAction,
+  dialog :is([data-return-card],.tourSkip,.countSkip)){
+ background:var(--ui-quiet)!important;
+ color:var(--ui-muted)!important;
+ border:1px solid var(--ui-quiet-line)!important;
+ font:var(--ui-font-small)!important;
+ min-height:34px!important;
+ padding:7px 14px!important;
+}
+:is(.ui-quiet,
+  #board.lineup :is(#passTurn,.skipAction),
+  #modal .skipAction,
+  dialog :is([data-return-card],.tourSkip,.countSkip)):hover{
+ background:var(--ui-quiet-hover)!important;
+ color:#3d4650!important;
+ border-color:#b9c0c8!important;
+}
+
+/* ---------- Danger: a confirmed loss for a rival ---------- */
+:is(.ui-danger,#modal.danger button.action){
+ background:var(--ui-danger)!important;
+ border-color:var(--ui-danger)!important;
+ color:#fff!important;
+}
+:is(.ui-danger,#modal.danger button.action):hover{background:var(--ui-danger-hover)!important;border-color:var(--ui-danger-hover)!important}
+
+/* Disabled looks the same everywhere. */
+:is(#board.lineup,#modal,dialog) button:disabled{opacity:.45!important;cursor:not-allowed!important}
+:is(#board.lineup,#modal,dialog) button:focus-visible{outline:none!important;box-shadow:var(--ui-focus)!important}
+
+/* ---------- Decision area ---------- */
+/* Every decision reads in the same order: who acts, what to do, why. */
+#board.lineup .cue h2{color:var(--ui-ink)}
+#board.lineup .cue .turnTag{
+ background:var(--ui-ink)!important;color:#fff!important;border-radius:6px;
+ font:800 11px/1 system-ui;letter-spacing:.06em;text-transform:uppercase;padding:6px 8px;
+}
+#board.lineup .cue[data-signal=move] .turnTag{background:var(--ui-danger)!important;color:#fff!important}
+#board.lineup .cue[data-signal=final] .turnTag{background:var(--ui-accent)!important;color:var(--ui-accent-ink)!important}
+/* Actions sit together in one row under the instruction. */
+#board.lineup .cue :is(.swapActions,.botMoves){display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+
+/* ---------- Confirmation dialogs ---------- */
+#modal .skipConfirm{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+#modal[data-kind=act]>button.action{display:flex;margin:10px auto 0;justify-content:center;min-width:min(320px,100%)}
+
+/* ---------- Rule reminders ---------- */
+.roundInfo .noAttacks,.lineup .hand .roundOne{background:var(--ui-warn);color:var(--ui-warn-ink)}
+
+@media (max-width:480px){
+ :is(.ui-primary,.ui-secondary,
+  #board.lineup :is(button.action,#lockMix,#browseChoices,.openRally,#again,#undoMix,#changeOffer,#changeDes,#replayCount,#newsHistory),
+  #modal :is(button.action,.gold,#skipBack,.fanConfirm,.rvChoice),
+  dialog :is([data-play-card],.tourNext)){font-size:14px!important;min-height:38px!important;padding:8px 13px!important}
+}

@@ -4,9 +4,11 @@ import {baseId} from './lineup-cards.mjs?v=40'
 export function dreamArt(id,large=false){
  const art=baseId(id),path='dream/'+art+'.webp'
  if(typeof window!=='undefined'&&window.artURL)return window.artURL(path)
- const revision=art===13||art===7?'39':null
- if(typeof document==='undefined'||!document.documentElement.hasAttribute('data-play'))return path+'?v='+(revision??'32')
- return 'dream/web/'+(large?'large/':'')+art+'.webp?v='+(revision??'35')
+ // One cache key for all art. Bump it to force every browser to refetch,
+ // e.g. after a broken or partial download was cached.
+ const revision='40'
+ if(typeof document==='undefined'||!document.documentElement.hasAttribute('data-play'))return path+'?v='+revision
+ return 'dream/web/'+(large?'large/':'')+art+'.webp?v='+revision
 }
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 // A single vector mark survives printing and does not depend on emoji fonts.

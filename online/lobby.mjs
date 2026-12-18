@@ -273,7 +273,7 @@ export function connect({endpoint,onState}){
    const [role,x,y,scale]=[[1,54,34,1.9],[8,34,30,2.7],[13,32,30,1.8],[7,59,41,1.95],[0,54,34,1.9],[4,41,37,1.75]][seat]
    number.className='seatPortrait'
    number.setAttribute('aria-hidden','true')
-   number.innerHTML=`<img alt="" src="dream/web/${role}.webp?v=${role===13||role===7?'39':'35'}" style="width:${scale*100}%;transform:translate(-${x}%,-${y}%)">`
+   number.innerHTML=`<img alt="" src="dream/web/${role}.webp?v=40" style="width:${scale*100}%;transform:translate(-${x}%,-${y}%)">`
    if(seat===me)li.className='ownSeat'
    label.textContent=name
    detail.textContent=seat===me?(host?'You · Host':'You'):seat===0?'Host':''
