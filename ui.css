@@ -372,6 +372,7 @@ body header #tableSettings:has(#sound[aria-pressed=false]) #testSound{display:no
 #board.lineup .mat .personal .cue[data-signal] .swapActions{grid-area:1/2/3/3;align-self:center}
 #board.lineup:is([data-phase=remix],[data-phase=finalSwap]) .mat .personal .cue[data-signal]>span{grid-area:2/1}
 #board.lineup:is([data-phase=remix],[data-phase=finalSwap]) .mat .personal .cue[data-signal] h2{grid-area:1/1;text-align:left}
+#board.lineup[data-phase=remix] .mat .personal .cue[data-signal]:has(>span:empty) h2{grid-row:1/3;align-self:center}
 @media(max-width:600px),(max-height:510px){
  #board.lineup .mat :is(.swapActions,.targetBrief,.moveChoice) button,
  #board.lineup[data-phase=tradeOut] .mat .cue .skipAction{

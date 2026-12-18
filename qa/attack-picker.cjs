@@ -42,6 +42,7 @@ const names=['Alex','Jo','Ren','Mia','Zoe','Dave'],code='ABCDEF2345'
     assert(await seat.locator('.rivalName').isDisabled())
     assert.equal(await seat.locator('[data-pick],[data-choose-rival]').count(),0)
     assert(await seat.locator('.rivalMat').evaluate(el=>el.inert))
+    assert.equal(await seat.evaluate(el=>getComputedStyle(el).opacity),'1')
     assert(await seat.locator('.attackMinimum').evaluate(el=>{
      const a=el.getBoundingClientRect(),s=el.closest('.seat').getBoundingClientRect()
      return a.left>=s.left&&a.right<=s.right&&a.bottom<=s.bottom
@@ -55,7 +56,7 @@ const names=['Alex','Jo','Ren','Mia','Zoe','Dave'],code='ABCDEF2345'
    await load(8,55)
    const cards=p.locator('[data-inspect]')
    assert.equal(await cards.count(),6)
-   await p.waitForTimeout(450)
+   await cards.evaluateAll(els=>Promise.all(els.flatMap(el=>el.getAnimations().map(animation=>animation.finished))))
    assert(await cards.evaluateAll(els=>{
     const boxes=els.map(e=>e.getBoundingClientRect())
     return boxes.every((b,i)=>!i||b.x>boxes[i-1].x&&b.x<boxes[i-1].right&&Math.abs(b.top-boxes[0].top)<b.height*.25)

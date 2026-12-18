@@ -65,7 +65,7 @@ async function checkHover(page,phase){
    g.advance(type==='rps'&&snapshot.v.turn!==0?1:0)
   }
  }
- // A lone seat on the second row must match the first two.
+ // Three rivals stay in the same row when the whole team is the target.
  for(let seed=1;seed<24&&!fixtures.threeRivals;seed++){
   const group=names.slice(0,4),g=table({seed,names:group})
   for(let rev=1;rev<290&&g.q;rev++){
@@ -111,6 +111,8 @@ async function checkHover(page,phase){
     assert(await page.locator('.pitch').isVisible())
    }
    if(phase==='remix'){
+    assert.equal(await page.locator('#lockMix').innerText(),'Confirm')
+    assert.equal(await page.locator('.cue>span:visible').count(),0)
     const first=page.locator('[data-mix] .playing').first()
     await first.click()
     assert.equal(await first.getAttribute('aria-pressed'),'true')
@@ -136,6 +138,7 @@ async function checkHover(page,phase){
      await card.click()
      assert.equal(await card.getAttribute('aria-pressed'),'true')
      const index=Number(await card.getAttribute('data-hand'))
+     assert.equal(await page.locator('.swapAttack').innerText(),'Confirm')
      assert.equal(await page.locator('.swapAttack').getAttribute('data-action'),String(options.findIndex(o=>o.hand===index)))
      assert.equal(await page.locator('dialog[open]').count(),0)
     }
@@ -151,6 +154,7 @@ async function checkHover(page,phase){
     for(const choice of ['first','last']){
      const target=page.locator('.seat [data-pick]')[choice]()
      await target.locator('button').click()
+     assert.equal(await page.locator('.swapAttack').innerText(),'Confirm')
      assert.equal(await page.locator('.swapAttack').getAttribute('data-action'),await target.getAttribute('data-pick'))
      assert.equal(await page.locator('.seat .lifted').count(),1)
      assert.equal(await page.locator('dialog[open]').count(),0)
@@ -250,6 +254,8 @@ async function checkHover(page,phase){
      }
      if(document.querySelector('.seat.canChoose')){
       const panels=visible('.rivals .seat')
+      if(panels.length===3&&panels.some(el=>el.offsetTop!==panels[0].offsetTop))issues.push('three rivals split into rows')
+      if(!visible('.ticker').length||!visible('.cue h2').length)issues.push('missing in-place team choice')
       for(const e of panels){
        if(!e.querySelector('.rivalMat').inert)issues.push('interactive card during team choice')
        if(Math.abs(e.offsetWidth-panels[0].offsetWidth)>1||Math.abs(e.offsetHeight-panels[0].offsetHeight)>1)issues.push('uneven teams')
@@ -291,6 +297,22 @@ async function checkHover(page,phase){
    }
    if(phase.startsWith('block')||['gift','offer','extra'].includes(phase)){
     const block=phase.startsWith('block')
+    const guard=page.locator('.hand .defenderReady')
+    if(block){
+     assert.equal(await guard.locator('.art5').count(),1)
+     const orbit=()=>guard.evaluate(el=>getComputedStyle(el,'::after').animationName)
+     assert.equal(await orbit(),'none')
+     assert(await guard.evaluate(el=>{
+      const top=el.getBoundingClientRect().top
+      el.classList.remove('defenderReady')
+      const resting=el.getBoundingClientRect().top
+      el.classList.add('defenderReady')
+      return top<resting-3
+     }))
+     await page.emulateMedia({reducedMotion:'no-preference'})
+     assert.equal(await orbit(),'bonusOrbit')
+     await page.emulateMedia({reducedMotion:'reduce'})
+    }
     const pick=page.locator(block?'.yours [data-pick] button':phase==='extra'?'.skipAction':'.hand .selectable')
     for(const [width,height] of [[320,568],[390,844]]){
      await page.setViewportSize({width,height})
@@ -300,6 +322,7 @@ async function checkHover(page,phase){
      assert.equal(a.y,b.y,phase+' split the confirmation buttons')
      assert(a.height>=44&&b.height>=44&&a.x+a.width<b.x&&b.x+b.width<=width)
      if(block){
+      assert(!await guard.isVisible())
       assert.equal(await page.locator('.yours .finalPreview .art5').count(),1)
       assert.equal(await page.locator('.hand .inPreview .art5').count(),1)
       if(await pick.count()>1)await pick.last().tap()
@@ -308,6 +331,7 @@ async function checkHover(page,phase){
      }
      if(process.env.ARTIFACTS)await page.screenshot({path:path.join(process.env.ARTIFACTS,'confirm-'+phase+width+'.jpg')})
      await cancel.tap()
+     if(block)assert(await guard.isVisible())
      assert.equal(await page.locator('.commitMove,.finalPreview,.inPreview').count(),0)
     }
    }

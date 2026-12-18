@@ -29,6 +29,9 @@ async function run(browser,width,height){
   }
   await page.waitForSelector('#lockMix')
   await page.waitForSelector('.spotlight,.directPlay',{state:'detached'})
+  assert.equal(await page.locator('#lockMix').innerText(),'Confirm')
+  assert.equal(await page.locator('.cue>span:visible').count(),0)
+  await capture('rearrange')
   await hit('#lockMix')
   const target='#board[data-phase=target] .seat [data-pick] .playing:has(.art17)'
   const give='#board[data-phase=tradeOut] .hand .selectable:has(.art5)'
@@ -54,6 +57,7 @@ async function run(browser,width,height){
   await page.waitForSelector('.swapAttack:enabled')
   assert.equal(await page.locator('dialog[open]').count(),0)
   assert.equal(await page.locator('.seat .lifted .art17').count(),1)
+  assert.equal(await page.locator('.swapAttack').innerText(),'Confirm')
   await capture('ready')
   await page.evaluate(()=>{
    window.swaps=[]

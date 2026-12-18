@@ -821,7 +821,7 @@ function launch(M){
    brief.querySelector('b').textContent='Take '+(take.height>1?take.height+' Chefs':take.name)
    if(!brief.querySelector('.swapAttack')){
     brief.classList.add('swapReady')
-    brief.insertAdjacentHTML('beforeend','<button class="swapAttack ui-primary">Attack</button>')
+    brief.insertAdjacentHTML('beforeend','<button class="swapAttack ui-primary">Confirm</button>')
    }
    brief.querySelector('.swapAttack').dataset.action=k
    sound?.play('pickup')
@@ -1022,7 +1022,7 @@ function launch(M){
   const take=state.players[p.target].slots[p.slot]
   const name=take.height>1?take.height+' Chefs':take.name.replace(/ Des$/,'')
   const give=state.hand[+el.dataset.hand].name.replace(/ Des$/,'')
-  stageChoice(el,k,'Take '+name,'Attack','Give '+give)
+  stageChoice(el,k,'Take '+name,'Confirm','Give '+give)
   const cue=root.querySelector('.cue')
   const back=cue.querySelector('.cancelMove')
   if(!back)return
@@ -1067,7 +1067,7 @@ function launch(M){
    if(p.type==='trim'||p.type==='play'&&!p.extra)return ''
    if(p.type==='remix'){
     const k=mixIndex()
-    return '<button id="undoMix">Reset</button><button class="action" id="lockMix" data-action="'+k+'">'+(p.canTrade?'Attack…':'Done')+'</button>'
+    return '<button id="undoMix">Reset</button><button class="action" id="lockMix" data-action="'+k+'">Confirm</button>'
    }
    if(['request','inspect','recover'].includes(p.type)){
     return '<button id="browseChoices">'+(p.type==='request'?'Choose a Des':p.type==='recover'?'Browse discard pile':'View '+whose(p.j)+' hand')+'</button>'
@@ -1177,12 +1177,12 @@ function launch(M){
   if((p?.type==='remix'||p?.type==='finalSwap')&&!mix)mix=M.clone(my.slots)
   const inspecting=p?.type==='inspect'
   const next=finale||inspecting||p?.type==='tradeOut'||p?.type==='target'?'':decision(p)
-  const target=['target','rival','inspect'].includes(p?.type)&&M.cards[p.c]
+  // Whole teams are picked in place. Only individual cards need the enlarged view.
+  const target=(p?.type==='target'||inspecting)&&M.cards[p.c]
   const finishFocus=focusTransition(root,p)
-  const targetCopy=target&&(inspecting?who(p.j)+'’s hand':p.type==='rival'?
-   ({7:'Choose a team to inspect',8:'Choose a team to challenge',9:'Choose a team to ask',16:'Choose who gives you a gift'})[p.c]:
+  const targetCopy=target&&(inspecting?who(p.j)+'’s hand':
    ({1:action.title,8:'Choose your Rally prize',10:'Choose a Des to discard',11:'Choose a Des to replace',12:'Choose a Des to steal'})[p.c])
-  const targetDetail=p?.trade?action.hint:p?.type==='rival'&&p.c===16?'They pick the card.':p?.type==='target'&&p.c===12?'Ignores Defender.':''
+  const targetDetail=p?.trade?action.hint:p?.type==='target'&&p.c===12?'Ignores Defender.':''
   const targetControl=inspecting?'<button class="takeInspected ui-primary" disabled>Take a card</button>':
    p?.targetFirst?skip(opts.findIndex(o=>o.pass),'Skip attack'):
    p?.trade?'<button id="changeOffer">Change card</button>':''
@@ -1220,7 +1220,7 @@ function launch(M){
   <div class="zones" ${target?'inert':''}><section class="shared" aria-label="Game status">
    <div class="ticker" role="status" aria-atomic="true"></div>
   </section>
-  <section class="personal" aria-label="Your play area"><div class="arena pitch" aria-label="Your team">
+  <section class="personal" aria-label="Your play area"><div class="arena pitch" aria-label="Your team" ${p?.type==='rival'?'inert':''}>
    <div class="lineupHome"><div class="myrow"><h3>Your team <small>${my.slots.filter(Boolean).length}/6</small> ${scoreButton(0)}</h3><span>${mix&&live&&!finale?'Score after Remix':''}</span></div>${team(0)}</div>
    </div>
   <div class="cue ${p||won?'yours':''}">${watch||'<h2>'+title+'</h2>'}${hint||finale||p?.type==='remix'?'<span>'+hint+'</span>':''}
@@ -1231,7 +1231,7 @@ function launch(M){
   ${p?.type==='place'?'<button title="Change card" aria-label="Change card" id="changeDes">Change card</button>':''}
   ${readyGate()?'<div class="readyGate">'+readyAction()+'</div>':step}</div>
   ${next?'<div class="options">'+next+'</div>':''}
-  <div class="handarea" aria-label="Your hand"><div class="handHeading"><h2>Your hand <small>${v.hand.length}</small></h2><span>${tip}</span><span class="touchHint">${'Hold to read'}</span></div><div class="rail"><h2>Your hand</h2><p>${discarding()?'Pick a card to discard, then confirm.':p?.type==='place'?'Tap another card to switch.':handOpts?'Choose a highlighted card.':'Tap a card to read it.'}</p></div>
+  <div class="handarea" aria-label="Your hand" ${p?.type==='rival'?'inert':''}><div class="handHeading"><h2>Your hand <small>${v.hand.length}</small></h2><span>${tip}</span><span class="touchHint">${'Hold to read'}</span></div><div class="rail"><h2>Your hand</h2><p>${discarding()?'Pick a card to discard, then confirm.':p?.type==='place'?'Tap another card to switch.':handOpts?'Choose a highlighted card.':'Tap a card to read it.'}</p></div>
   <div class="stack hand">${v.hand.map((c,k)=>card(c,finalHand===k?'held':p?.type==='block'?(c.id===5?'selectable':'dim'):['play','place','finalSwap'].includes(p?.type)&&!canSelectHand(k)?'dim':(p?.type==='place'||p?.type==='target'&&p.trade)&&p.hand===k?'held':opts.some(o=>o.hand===k)?'selectable':handOpts?'dim':'',k)).join('')}</div></div>
   </section></div>
   </div>
@@ -1267,6 +1267,8 @@ function launch(M){
    strip.dataset.order=v.hand.map(c=>c.id).join(',')
    if(scrollX&&oldOrder===strip.dataset.order)strip.scrollLeft=scrollX
    const hand=[...root.querySelectorAll('.hand .playing')]
+   // A block always uses the first copy, even if the hand has several.
+   if(p?.type==='block')strip.querySelector('.selectable')?.classList.add('defenderReady')
    const n=hand.length
    const rows=n>6?Math.ceil(n/6):1
    strip.style.setProperty('--rows',rows)

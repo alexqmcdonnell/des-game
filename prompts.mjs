@@ -16,7 +16,7 @@ export function prompt(q,state,who,swapping){
    break
   case 'remix':
    title=swapping?swapping.name?'Move '+swapping.name:'Fill this empty spot':'Rearrange your team'
-   hint=swapping?swapping.name?'Choose a destination.':'Tap a teammate to move here.':'Choose a teammate to move.'
+   hint=swapping?swapping.name?'Choose a destination.':'Tap a teammate to move here.':''
    break
   case 'tradeOut':
    title='Choose 1 card to give'
