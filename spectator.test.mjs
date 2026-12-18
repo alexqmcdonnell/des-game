@@ -33,13 +33,13 @@ test('online Rally keeps the same sides and reveals completed throws together',(
  }
 })
 
-test('online Due Diligence tracks clockwise progress without exposing provisional guesses',()=>{
- const a=open(1,12),b=open(1,12)
- for(const [i,who] of ['Des’s','your','DJ’s'].entries()){
-  const html=watch(a,0)
-  assert.match(html,new RegExp('Checking '+who+' hand.*'+(i+1)+' of 3','s'))
-  assert.equal(html,watch(b,0))
-  a.advance(3)
-  b.advance(4)
+test('Due Diligence gives spectators a public ticker state without a separate panel',()=>{
+ const game=open(1,12)
+ for(const target of [3,0,1]){
+  const snapshot=game.snapshot(0)
+  assert.deepEqual(snapshot.watch,{type:'guess',i:2,c:12,target})
+  assert.equal(snapshot.v.question,null)
+  assert.equal(watch(game,0),'')
+  game.advance(4)
  }
 })

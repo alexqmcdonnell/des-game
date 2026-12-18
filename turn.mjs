@@ -1,5 +1,6 @@
 import {lastPlay} from './narration.mjs?v=83'
 import {playerIcon} from './faces.mjs'
+import {bolt} from './dream-face.mjs?v=83'
 import {getCard,SANTA} from './lineup-cards.mjs?v=83'
 
 // Called after the Dream Team board renders. A prompt can belong to someone
@@ -67,7 +68,7 @@ export function rollTicker(from,to){
 // A single window on the action. A fresh public play gets one beat, then
 // the live decision takes over. No queue to run behind a fast game.
 const activeCalls=new WeakMap()
-export function updateTicker(board,old,events,who,faces,state,onTurn){
+export function updateTicker(board,old,events,who,faces,state,onTurn,calculating){
  const ticker=board.querySelector('.ticker')
  const cue=board.querySelector('.cue')
  const prior=old?.lastElementChild
@@ -90,12 +91,20 @@ export function updateTicker(board,old,events,who,faces,state,onTurn){
   ticker.prepend(from)
   rollTicker(from,row).onfinish=()=>from.remove()
  }
+ function specialAttack(line){
+  line.insertAdjacentHTML('afterbegin','<i role="img" aria-label="Due Diligence" class="specialCall">'+bolt+'</i>')
+ }
  function decision(){
   const row=document.createElement('strong'),line=document.createElement('span')
   if(board.dataset.phase==='countReady'){
    line.append('Final Optimization complete')
+  }else if(calculating){
+   line.className='thinking'
+   specialAttack(line)
+   line.append(playerTag(thinker,who(thinker),faces),thinker?' is calculating…':' are calculating…')
   }else if(thinking){
    line.className='thinking'
+   if(state.log[0]?.audit&&state.log[0].i===thinker&&state.log[0].eligible)specialAttack(line)
    if(state.responder!=null){
     row.classList.add('defenseReply')
     line.innerHTML='<i role="img" aria-label="Considering defense"><svg width="17" height="19" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M10 1.5 18 5v5q0 6-8 10.5Q2 16 2 10V5Z"/><path d="M10 5v11" opacity=".5"/></svg></i>'
@@ -123,7 +132,7 @@ export function updateTicker(board,old,events,who,faces,state,onTurn){
    line.append(title)
   }
   // Keep the sweep in phase through card selection and room refreshes.
-  if(thinking||row.classList.contains('yourTurn')){
+  if(thinking||calculating||row.classList.contains('yourTurn')){
    const now=performance.now()
    line.style.setProperty('--clock',-(now%1600)+'ms')
    line.style.setProperty('--ponder-delay',-(now%4800)+'ms')
@@ -140,13 +149,16 @@ export function updateTicker(board,old,events,who,faces,state,onTurn){
  // Leave a longer beat for two-player calls without delaying input.
  const length=detail.reduce((n,p)=>n+(typeof p==='number'?who(p).length:p.length),0)
  const beat=state.pace==='Fast'?650:Math.min(1850,1050+length*19)+(state.pace==='Learn'?500:0)
- const call=detail.length?{detail,events,key,until:now+beat}:
+ // A final steal may already have passed the turn to the next player.
+ const special=calculating||events.some((e,i)=>e.audit||e.target!=null&&e.delta>0&&state.log[i+1]?.audit)
+ const call=detail.length?{detail,events,key,special,until:now+beat}:
   running?.key===key&&running.until>now?running:null
  if(!call)return show(decision(),prior)
 
  const row=document.createElement('small'),line=document.createElement('span')
  function write(parts){
   line.replaceChildren()
+  if(call.special)specialAttack(line)
   parts.forEach((part,k)=>{
    if(typeof part!=='number')return line.append(part)
    const label=part?who(part):!k?'You':parts[k+1]?.startsWith(' ')?'your':'you'

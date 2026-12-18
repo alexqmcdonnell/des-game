@@ -8,6 +8,7 @@ test('Normal varies with the public decision and leaves time for the hand fan',(
  assert(time('play',1)>time('play'))
  assert(time('finalSwap')>time('play'))
  assert(time('rps')<time('target'))
+ assert(time('guess')>1850+205,'Calculating must follow the longest ticker call')
  assert(time('target')<time('remix'))
  assert.equal(time('block'),decisionTime({type:'block',options:[{block:'pass'}]},'Normal',0))
  assert.equal(decisionTime({type:'play'},'Fast'),250)

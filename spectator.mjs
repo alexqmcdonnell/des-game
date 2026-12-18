@@ -7,18 +7,6 @@ const safe=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAl
 export function spectator(q,who){
  if(!q||!(q.i>0))return ''
  const name=i=>safe(who(i))
- if(q.type==='guess'){
-  const total=q.players-1
-  // Guesses proceed in seat order, excluding the player running Due Diligence.
-  const number=q.online?(q.target-q.i+q.players)%q.players:q.target+(q.target<q.i?1:0)
-  if(!Number.isInteger(total)||total<1||total>5||q.target===q.i||!(number>=1&&number<=total))return ''
-  return `<div class="spectator auditWatch">
-   <b>Due Diligence</b>
-   <div class="watchTarget">Checking ${q.target?name(q.target)+'’s':'your'} hand</div>
-   <strong>${number} of ${total}</strong>
-   <div class="watchTrack" aria-hidden="true">${Array.from({length:total},(_,i)=>'<i class="'+(i<number?'lit':'')+'"></i>').join('')}</div>
-  </div>`
- }
  const finished=q.type==='target'&&q.lastEvent?.i===q.i&&q.lastEvent.msg==='won the Rally.'
  if(q.c!==8||!(q.j>0)||(!finished&&q.type!=='rps'))return ''
  const left=q.turn,right=left===q.i?q.j:q.i

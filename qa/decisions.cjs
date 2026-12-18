@@ -69,6 +69,11 @@ const base=process.argv[2]||'http://127.0.0.1:4180/'
    await p.reload()
    for(let k=0;k<5;k++){
     await p.waitForSelector('.auditProgress .now:nth-child('+(k+1)+')',{state:'attached'})
+    if(!k){
+     const thinking=p.locator('.ticker .thinking:has(.attackBolt)')
+     await thinking.waitFor()
+     assert.equal((await thinking.textContent()).trim(),'You are calculating…')
+    }
     const target=g.q.target,actual=g.g.hands[target].length
     const n=actual+(k%2)
     const num=p.locator('#guessForm input')

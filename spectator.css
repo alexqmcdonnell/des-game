@@ -9,20 +9,7 @@
  border-radius:var(--ui-radius);container-type:inline-size;font-variant-numeric:tabular-nums
 }
 .spectator :is(b,strong,.watchName){font:750 16px/1.15 var(--ui-sans)}
-.spectator :is(.watchName,.watchTarget){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-
-/* Each card is one hand to check, never an estimate or a result. */
-#board .cue .auditWatch{
- display:grid;grid-template-columns:auto minmax(0,1fr) auto;
- grid-template-areas:"title target count" "title target track";
- align-items:center;gap:3px 10px;padding:7px 12px;text-align:center
-}
-.auditWatch b{grid-area:title;color:var(--ui-accent)}
-.auditWatch .watchTarget{grid-area:target;font-size:clamp(12px,4cqw,16px)}
-.auditWatch strong{grid-area:count;font-size:14px}
-.auditWatch .watchTrack{grid-area:track;display:flex;justify-content:center;gap:2px}
-.auditWatch i{width:8px;height:11px;transform:rotate(8deg);border-radius:2px;border:1px solid var(--ui-quiet-line)}
-.auditWatch i.lit{background:var(--ui-accent);border-color:var(--ui-accent)}
+.spectator .watchName{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* Mirrored throws around a stationary first-to-two score. */
 #board .cue .rallyWatch{display:grid;position:relative;align-items:center}
@@ -55,8 +42,6 @@
  .revealPoint .watchSign{--reach:-30%;animation:watchThrow .27s ease-out}
  .revealPoint .watchSide:last-child .watchSign{--reach:30%}
  .revealPoint .point strong{animation:watchScore .28s .1s ease-out}
- .auditWatch .lit:not(:has(+.lit)){animation:watchDeal .22s ease-out}
  @keyframes watchThrow{from{transform:translateX(var(--reach)) scale(.8)}70%{transform:scale(1.08)}}
  @keyframes watchScore{50%{transform:scale(1.18)}}
- @keyframes watchDeal{from{transform:translateY(-4px) rotate(-12deg)}}
 }

@@ -451,7 +451,9 @@ function launch(M){
     roomState(next)
    }else{conclude();schedule()}
   }
-  const reports=events.filter(e=>e.audit)
+  // Only the guesser stops to see the counts before choosing a card.
+  // Everyone else follows the public result in the ticker.
+  const reports=events.filter(e=>e.audit&&e.i===me)
   if(reports.length&&state&&!modal.open&&!showingIntro&&!document.hidden){
    clearPeek()
    cancelReveal=revealGuesses(reports,who,avatar,sound,()=>{
@@ -1185,7 +1187,7 @@ function launch(M){
    'Round '+v.round+(noAttacks?' · No attacks':'')
   if(online)$('#reset').title='Your seat · '+myName
   const oldTicker=previous&&root.querySelector('.ticker')
-  // The spectator scoreboard already calls out the point or Audit progress.
+  // The Rally scoreboard already calls out the point.
   const update=watch&&!locked?[]:events.slice().reverse()
   root.innerHTML=`
   <div class="mat">
@@ -1321,7 +1323,7 @@ function launch(M){
    const promptChanged=!!p&&previous?.active!==v.active
    if(online)room.mountChat(shared,promptChanged)
    else soloChat?.mount(shared,promptChanged)
-   updateTicker(root,oldTicker,update,who,playerFaces,v,announceTurn)
+   updateTicker(root,oldTicker,update,who,playerFaces,v,announceTurn,q?.type==='guess')
    showPrompt(root,action)
    duel.sync(q,v,!online&&speed==='Step'?root.querySelector('.botMoves'):null)
    // Measure both landing spots before animating the surrounding seats.

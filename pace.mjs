@@ -6,7 +6,8 @@ export function decisionTime(q,speed,variation=Math.random()){
  const base={
   play:q.extra?1650:2450,place:880,remix:2150,finalSwap:3350,
   target:prize?2200:1610,tradeOut:1480,block:1540,inspect:1830,
-  recover:1900,guess:1170,rps:920,gift:1350,offer:1260,endTurn:850
+  // Give the last result time to roll out before the next calculation.
+  recover:1900,guess:3000,rps:920,gift:1350,offer:1260,endTurn:850
  }[q.type]??1230
  return Math.round(base*(.8+.4*variation)*(speed==='Learn'?1.45:1))
 }

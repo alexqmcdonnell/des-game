@@ -16,14 +16,14 @@ async function checkPrivacy(){
  assert.match(spectator(tied,who),/Tie/)
  assert.equal(spectator({...tied,pending:2},who),spectator({...tied,pending:1},who))
  const audit={type:'guess',i:2,target:3,players:4}
- assert.match(spectator(audit,who),/3 of 3/)
+ assert.equal(spectator(audit,who),'')
  assert.equal(spectator({...audit,i:0},who),'')
 }
 
 async function play(browser,stage){
  const width=Number(process.argv[3]||390),touch=width<1000
- const p=await browser.newPage({viewport:{width,height:width===320?568:844},isMobile:touch,hasTouch:touch,reducedMotion:'reduce'})
- const errors=[],audits=[],scores=[],positions=[]
+ const p=await browser.newPage({viewport:{width,height:width===320?568:844},isMobile:touch,hasTouch:touch,reducedMotion:stage==='guess'&&width!==320?'no-preference':'reduce'})
+ const errors=[],scores=[],positions=[]
  p.on('pageerror',e=>errors.push(e.message))
  p.setDefaultTimeout(8000)
  // Resume real checkpoints immediately before the bot turns under test.
@@ -44,6 +44,33 @@ async function play(browser,stage){
  },stage)
  await p.reload()
  await hit('.resumeTable')
+ if(stage==='guess'){
+  const calculating=p.locator('.ticker strong:not([aria-hidden]) .thinking:has(.attackBolt)')
+  const call=p.locator('.ticker small:not([aria-hidden]):has(.attackBolt)')
+  for(let i=0;i<3;i++){
+   await calculating.waitFor()
+   assert.equal((await calculating.textContent()).trim(),'Vera is calculating…')
+   assert.equal(await calculating.evaluate(el=>getComputedStyle(el).animationName),width===320?'none':'desThinkingSweep')
+   assert(await calculating.evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+   assert.equal(await p.locator('.spectator,.guessReveal').count(),0)
+   if(!i&&process.env.ARTIFACTS)await p.screenshot({path:process.env.ARTIFACTS+'/calculating'+width+'.png'})
+   await hit('#step')
+   await call.waitFor()
+   assert.match(await call.textContent(),i?/wrong/:/right!/)
+   assert.equal(await p.locator('.spectator,.guessReveal').count(),0)
+   if(!i){
+    await hit('#step')
+    await hit('.spotlight button')
+    await p.locator('.spotlight').waitFor({state:'detached'})
+   }
+  }
+  await p.locator('.ticker strong.yourTurn').waitFor()
+  await p.locator('.ticker .attackBolt').waitFor({state:'detached'})
+  assert.deepEqual(errors,[])
+  console.log('PASS',width,'Due Diligence calculating, hit, steal, misses and handoff')
+  await p.close()
+  return
+ }
  await p.locator('.spectator').waitFor()
  for(let n=0;n<38;n++){
   if(await p.locator('.spotlight').count()){
@@ -60,32 +87,20 @@ async function play(browser,stage){
      text:el.textContent.replace(/\s+/g,' ').trim(),
      clips:el.scrollWidth>el.clientWidth+1||document.documentElement.scrollWidth>innerWidth+1,
      overlaps:a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top,
-     lit:el.querySelectorAll('.watchTrack .lit').length,
      sides:[...el.querySelectorAll('.watchSide')].map(s=>s.textContent.trim()),
      signs:el.querySelectorAll('.watchSign svg').length
     }
    })
    assert(!state.clips&&!state.overlaps,JSON.stringify(state))
-   if(state.lit){
-    audits.push(state.text)
-    assert.equal(state.lit,audits.length)
-    if(state.lit===3)break
-   }else{
-    assert.match(state.sides[0],/^Vera/)
-    assert.match(state.sides[1],/^Ruby/)
-    assert.equal(await p.locator('.feedQuote').count(),0)
-    assert.equal(state.signs,scores.length<2?0:2)
-    scores.push(state.text)
-    positions.push(state.position)
-    if(state.text.includes('wins'))break
-   }
+   assert.match(state.sides[0],/^Vera/)
+   assert.match(state.sides[1],/^Ruby/)
+   assert.equal(await p.locator('.feedQuote').count(),0)
+   assert.equal(state.signs,scores.length<2?0:2)
+   scores.push(state.text)
+   positions.push(state.position)
+   if(state.text.includes('wins'))break
   }
   await hit('#step')
- }
- if(stage==='guess'){
-  assert.deepEqual(audits,['Due Diligence Checking your hand 1 of 3','Due Diligence Checking Ruby’s hand 2 of 3','Due Diligence Checking Miles’s hand 3 of 3'])
-  await p.close()
-  return
  }
  assert.equal(scores.length,7)
  assert(Math.max(...positions)-Math.min(...positions)<1,'Controls shifted between throws')
@@ -96,7 +111,7 @@ async function play(browser,stage){
  await hit('#jump')
  assert.equal(await p.locator('.spectator').count(),0)
  assert.deepEqual(errors,[])
- console.log('PASS',width,'Due Diligence, stable sides, secret throws, final point and handoff')
+ console.log('PASS',width,'stable sides, secret throws, final point and handoff')
 }
 ;(async()=>{
  await checkPrivacy()
