@@ -39,6 +39,16 @@ const {chromium}=require('playwright')
   assert.equal(await page.locator('[data-tuck]').count(),0)
   for(let i=0;i<2;i++){
    if(i)await play(2,1)
+   const centered=await page.locator('[data-mow]').evaluate(cell=>{
+    const card=cell.querySelector('button').getBoundingClientRect()
+    const tag=cell.querySelector('.mowTag'),label=tag.getBoundingClientRect()
+    const growth=cell.querySelector('.growthCount')?.getBoundingClientRect()
+    return Math.abs(label.x+label.width/2-card.x-card.width/2)<1&&
+     Math.abs(label.y+label.height/2-card.y-card.height/2)<1&&
+     (!growth||label.bottom<growth.top)&&getComputedStyle(tag).fontFamily.includes('Bitter')&&
+     getComputedStyle(tag).fontWeight==='400'
+   })
+   assert(centered,'Mow? should be centered in regular Bitter and clear of the growth badge')
    await tap('[data-mow] button')
    assert.equal(await page.locator('dialog[open]').count(),0)
    if(process.env.ARTIFACTS)await page.screenshot({path:process.env.ARTIFACTS+'/mow'+i+'.jpg'})

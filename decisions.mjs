@@ -3,7 +3,7 @@ import {dreamArt,sword} from './dream-face.mjs?v=55'
 // The game owns the choices. These controls send the same option indices as
 // the ordinary action buttons and the Investor form.
 const symbols = {
-  Rock: 'M4 7.5 10 3l7 1 5 9-4 7-11 1-5-6Z M4 7.5l5 5 8-1 5 1.5M9 12.5 7 21m10-9.5 1 8.5M10 3l7 8.5',
+  Rock: 'M2 14 5 7 12 3 19 6 22 14 17 20 7 21Z',
   Paper: 'M5 4a2 2 0 0 1 2-2h7l6 6v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2Zm9-2v6h6M9 12h7m-7 4h5',
   Scissors: 'M9 6a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0Zm0 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0ZM8 8.5 21 20M8 15.5 21 4',
   less: 'M5 12h14', more: 'M5 12h14M12 5v14',

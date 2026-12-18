@@ -467,10 +467,12 @@ body:has(#board.lineup .mat) header .bar .roundInfo{margin-inline:auto}
  inset:auto 1% 30%;transform:none;border-radius:6px;padding:2px 0;white-space:normal;text-wrap:balance;
  font:650 clamp(9px,1.55vh,14px)/1.12 var(--ui-sans);letter-spacing:-.025em
 }
+#board .yours .position[data-mow]{container-type:inline-size}
 #board .yours .mowTag{
- left:31%;bottom:27%;transform:translateX(-50%);white-space:nowrap;
- border-radius:1em;padding:.25em .5em;font:700 clamp(10px,1.1vw,14px)/1.2 var(--ui-sans)
+ inset:50% auto auto 50%;transform:translate(-50%,-50%);white-space:nowrap;
+ border-radius:1em;padding:.23em .52em;font:400 clamp(10px,15cqw,24px)/1.15 var(--ui-instruction)
 }
+#board .yours [data-mow] .growthCount{width:24cqw;height:24cqw;font-size:14cqw;bottom:28cqw}
 #board:not(.mowing,.draggingCard) .yours .position:has(>.poseTag:not([hidden]),>.mowTag)::before{
  content:"";position:absolute;inset:-2px;z-index:3;pointer-events:none;border-radius:7%;
  border:2px solid var(--ui-accent);box-shadow:0 0 7px #20e1d299
