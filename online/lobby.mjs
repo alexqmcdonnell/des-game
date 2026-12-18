@@ -153,18 +153,13 @@ export function connect({endpoint,onState,cover}){
     </div>
     <div id="roomCodeField">
      <label for="roomCode">Invite link or code</label>
-     <input id="roomCode" placeholder="Paste your invite link" autocomplete="off" enterkeyhint="go" autocapitalize="none" spellcheck="false" aria-describedby="roomNote">
+     <input id="roomCode" placeholder="Link or code" autocomplete="off" enterkeyhint="go" autocapitalize="none" spellcheck="false" aria-describedby="roomNote">
 
     </div>
     <div id="roomNote" role="status"></div>
     <button class="roomPrimary" id="roomSubmit"><span></span>${arrow}</button>
    </form>
-   ${resume&&!invited?'<button class="roomMinor" id="roomResume">Return to your game</button>':''}
-   <div class="roomLinks">
-    <button type="button" class="roomFoot" id="roomTeach" aria-haspopup="dialog">How to play</button>
-    ${cover?'':'<a class="roomFoot" href="review.html">Explore</a>'}
-    <a class="roomFoot" href="index.html#ai">Play vs AI</a>
-   </div>`)
+   ${resume&&!invited?'<button class="roomMinor" id="roomResume">Return to your game</button>':''}`)
   const name=$('#roomName'),input=$('#roomCode'),submit=$('#roomSubmit span')
   const create=$('#roomCreateTab'),join=$('#roomJoinTab')
   name.value=get(savedName)||''
@@ -194,17 +189,10 @@ export function connect({endpoint,onState,cover}){
   name.oninput=input.oninput=()=>show()
   input.onblur=()=>{if(!input.value.includes('#')&&valid(clean(input.value)))input.value=format(clean(input.value))}
   if($('#roomResume'))$('#roomResume').onclick=()=>{if(!request)openSeat(last)}
-  let teaching=false
-  $('#roomTeach').onclick=async()=>{
-   if(request||teaching)return
-   teaching=true
-   try{await teach()}
-   finally{teaching=false}
-  }
   show(note)
   $('#roomForm').onsubmit=async e=>{
    e.preventDefault()
-   if(request||teaching)return
+   if(request)return
    const n=name.value.normalize('NFC').trim(),joining=input.required
    if(!/^[\p{L}\p{N}]{1,10}$/u.test(n)||/^(you|host)$/i.test(n)){
     name.focus()
@@ -232,7 +220,6 @@ export function connect({endpoint,onState,cover}){
   const form=$('#roomForm')
   if(form){
    for(const el of form.elements)el.disabled=value
-   $('#roomTeach').disabled=value
    const joining=$('#roomCode').required
    $('#roomSubmit span').textContent=value?(joining?'Joining…':'Creating…'):(joining?'Join':'Create')
    if(value)show()

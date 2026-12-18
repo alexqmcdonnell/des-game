@@ -200,3 +200,24 @@ body.atLobby main#board{
  #roomInvite #roomCopy{font-size:15px;gap:5px}
  #roomInvite #roomToggleQR{width:78px}
 }
+
+/* Let the home choices keep sizing the same strip below the cover. The
+   friends form takes their place without changing the poster crop. */
+@media(max-width:730px) and (orientation:portrait){
+ dialog.dreamWelcome.roomSpread:has(#roomForm)>.teach{
+  display:grid;visibility:hidden;pointer-events:none;grid-area:2/1
+ }
+ .roomSpread .roomPanel:has(#roomForm){
+  grid-area:2/1;align-self:stretch;display:flex;flex-direction:column;
+  justify-content:space-evenly;padding:4px clamp(14px,5.5vw,30px) 10px
+ }
+ .roomPanel:has(#roomForm) .roomTitleRow{margin:0 0 4px}
+ .roomPanel #roomForm{display:grid;column-gap:10px}
+ #roomForm:has(#roomCodeField:not([hidden])){grid-template-columns:minmax(0,43fr) minmax(0,57fr)}
+ #roomForm :is(.roomTabs,#roomNote,#roomSubmit){grid-column:1/-1}
+ #roomForm .roomTabs{padding:2px}
+ #roomForm label{margin:6px 0 3px;line-height:17px;font-size:13px}
+ #roomForm input{min-height:44px;padding-inline:10px}
+ #roomForm #roomSubmit{margin-top:8px;min-height:44px}
+}
+.dreamWelcome .playModes button,.roomPanel .roomTabs button{-webkit-tap-highlight-color:transparent}

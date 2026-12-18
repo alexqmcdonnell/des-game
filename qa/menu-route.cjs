@@ -15,13 +15,23 @@ assert(['localhost','127.0.0.1'].includes(base.hostname))
    return p
   }
   const host=await phone(390,844),guest=await phone(320,568)
-  for(const p of [host,guest]){
+  for(const p of [host,guest,await phone(390,684)]){
    await p.goto(base.href)
    await p.waitForSelector('.qsStart')
    await p.evaluate(()=>{window.firstCover=document.querySelector('.lid')})
    const same=async()=>assert(await p.evaluate(()=>window.firstCover===document.querySelector('.lid')&&document.querySelectorAll('.artWall').length===1))
    const shot=async tag=>{
     if(process.env.ARTIFACTS)await p.screenshot({path:process.env.ARTIFACTS+'/'+tag+p.viewportSize().width+'.jpg'})
+   }
+   await p.evaluate(()=>document.fonts.ready)
+   const height=async()=> (await p.locator('.lid').boundingBox()).height
+   const initial=await height()
+   async function checkForm(){
+    assert(Math.abs(await height()-initial)<1,'Cover size changed')
+    assert.equal(await p.locator('.roomPanel .roomLinks').count(),0)
+    const submit=await p.locator('#roomSubmit').boundingBox()
+    assert(submit.y+submit.height<=p.viewportSize().height)
+    assert(await p.locator('#roomForm').evaluate(el=>el.scrollWidth<=el.clientWidth))
    }
    await p.tap('.withFriends')
    await p.waitForSelector('#roomForm')
@@ -32,9 +42,11 @@ assert(['localhost','127.0.0.1'].includes(base.hostname))
    assert.equal(await p.inputValue('#roomName'),'Ren')
    await p.evaluate(()=>document.fonts.ready)
    await p.waitForTimeout(250)
+   await checkForm()
    await shot('friends')
    await p.tap('#roomJoinTab')
    await p.waitForTimeout(250)
+   await checkForm()
    await shot('join')
    await p.goBack()
    await p.waitForSelector('.qsStart')
