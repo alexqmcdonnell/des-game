@@ -56,3 +56,12 @@
 .lineup .formation .position.available button:focus-visible{
  outline:3px solid #ffda69;outline-offset:1px;box-shadow:0 0 0 5px #102139
 }
+
+#board.lineup.draggingCard .mat .personal .pitch .position.lifted{
+ translate:none;rotate:none;scale:none;animation:none;filter:none;z-index:0
+}
+#board.draggingCard .position[data-mix] .playing{pointer-events:none;transition:translate 230ms cubic-bezier(.2,.72,.26,1)}
+#board.draggingCard .position[data-mix] .dragOrigin{opacity:0}
+#board.draggingCard .position[data-mix] :is(.protectedCard,.poseTag){visibility:hidden}
+#board.draggingCard .slidingAside{filter:drop-shadow(0 6px 5px #071c3266)}
+#board .personal:has(#lockMix:not([data-action="0"])):has(.position.selected:not([data-mix])) .hand{opacity:.5}

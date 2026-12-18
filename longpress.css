@@ -59,3 +59,14 @@ dialog[data-kind=read] .focusActions button:focus-visible{outline:3px solid #fff
  .lowering .focusActions{animation:restoreTable .12s ease-in both}
  @keyframes offerPlay{from{opacity:0;transform:translateY(9px)}}
 }
+
+/* Keep the team visible and playable beside a hand card on wide tables. */
+#modal.besideTeam[open]{box-sizing:border-box;padding-left:41vw}
+#modal.besideTeam::before{backdrop-filter:none;background:linear-gradient(90deg,#06152a33 38%,#06152ad9 54%)}
+#modal.besideTeam [data-destination]{
+ position:fixed;display:grid;place-items:center;box-sizing:border-box;padding:0;margin:0;
+ min-height:0;min-width:0;border:2px solid #99eadf;border-radius:8%;cursor:pointer;
+ background:#9cfff91a;color:#fff;font:700 32px/1 system-ui;text-shadow:0 1px 5px #091f31;
+ box-shadow:0 0 0 2px #0d273b;z-index:5
+}
+#modal.besideTeam [data-destination]:is(:hover,:focus-visible){border-color:#ffd378;background:#ffd37840;outline:3px solid #ffd378}

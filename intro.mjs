@@ -1,6 +1,6 @@
 import {cards as lineup} from './lineup-cards.mjs?v=51'
-import {dreamArt} from './dream-face.mjs?v=51'
-import {teach} from './teach.mjs?v=49'
+import {dreamArt} from './dream-face.mjs?v=53'
+import {teach} from './teach.mjs?v=53'
 export const guides = {
   lineup: ['Des of All Trades', 6, 'Build the ultimate team of Deses. Highest score wins.',
     ['Deal 3 cards to each hand', 'Draw 1 at the start of your turn. Skip this draw only with a full team and 2+ cards in hand. Play one Des and use his power. Keep extras.'],
@@ -42,14 +42,21 @@ export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound
  dlg.setAttribute('aria-labelledby','quickStartTitle')
  const seats=[2,3,4,5,6]
  const together=players&&!window.artURL
+ let resumeOnline=''
+ if(together)try{
+  const code=localStorage.getItem('des.online.last')
+  if(/^[A-Z2-9]{10}$/.test(code)&&localStorage.getItem('des.online.seat.'+code))
+   resumeOnline='<a class="resumeTable onlineReturn" href="online.html#'+code+'">Return to game <small>Play vs friends</small></a>'
+ }catch{}
  dlg.innerHTML=`
  ${menuCover()}
  <section class="teach">
-  <div class="purpose"><p>Des is a man of many talents. But what is the most optimal combination of his skills?</p><p>DJ, diagnose, and defend your way to total Des optimization.</p></div>
+  <div class="purpose"><p>Des is a man of many talents. But what is the optimal combination of his skills?</p></div>
+  ${resumeOnline}
   ${resumeRound?'<button class="resumeTable" autofocus>Resume round '+resumeRound+'<small>'+players+' players</small></button>':''}
   <div class="playModes">
    ${together?'<a href="online.html" class="withFriends">'+friends+'Play vs friends'+arrow+'</a>':''}
-   <button class="qsStart" ${resumeRound?'':'autofocus'}>${cpu}${players?'Play vs AI':'Back to the table'}${arrow}</button>
+   <button class="qsStart" ${resumeRound?'':'autofocus'}>${cpu}${players?'Play vs AI':'Back to the game'}${arrow}</button>
   </div>
   <div class="learnRow">
    <button type="button" class="qsTeach" aria-haspopup="dialog">
@@ -57,9 +64,9 @@ export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound
    </button>
    ${players?'<button type="button" id="configureAI" aria-haspopup="dialog">'+settings+'<span></span></button>':''}
   </div>
-  <nav aria-label="Explore the game"><a href="cards.html" target="_blank" rel="noopener">Cards</a><a href="boxes.html" target="_blank" rel="noopener">3D boxes</a><a href="guide.html" target="_blank" rel="noopener">Instruction booklet</a></nav>
+  <nav aria-label="Explore the game"><a href="cards.html" >Cards</a><a href="boxes.html" >3D boxes</a><a href="guide.html" >Instruction booklet</a></nav>
   ${players?`<dialog class="aiOptions" aria-labelledby="aiLabel">
-    <h3 id="aiLabel">Play vs AI</h3>
+    <button class="aiBack" type="button">← Back</button><h3 id="aiLabel">Play vs AI</h3>
     <fieldset class="tableSize"><legend>Players, including you</legend><div>${seats.map(n=>'<label><input type="radio" name="size" value="'+n+'" '+(n===players?'checked':'')+'><span>'+n+'</span></label>').join('')}</div></fieldset>
     <label class="mixRivals"><input type="checkbox" name="mixed" role="switch" ${mixed?'checked':''}> Mix rival strategies</label>
     <button type="button" class="aiDone">Done</button>
@@ -72,9 +79,18 @@ export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound
    config.setAttribute('aria-label','AI settings, '+n+' players')
   }
   describe()
-  config.onclick=()=>options.showModal()
-  options.querySelector('.aiDone').onclick=()=>options.close()
-  options.onclose=describe
+  let initial
+  config.onclick=()=>{
+   initial=[...options.querySelectorAll('input')].map(el=>el.checked)
+   options.showModal()
+  }
+  options.querySelector('.aiBack').onclick=()=>options.close('cancel')
+  options.oncancel=()=>{options.returnValue='cancel'}
+  options.querySelector('.aiDone').onclick=()=>options.close('save')
+  options.onclose=()=>{
+   if(options.returnValue==='cancel')options.querySelectorAll('input').forEach((el,i)=>el.checked=initial[i])
+   describe()
+  }
  }
  if(window.artURL)dlg.querySelector('nav').remove()
  dlg.addEventListener('close',()=>{
@@ -88,7 +104,7 @@ export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound
   if(players)await teach({firstOnly:true})
   if(dlg.open)dlg.close('new')
  }
- const back=dlg.querySelector('.resumeTable')
+ const back=dlg.querySelector('button.resumeTable')
  if(back)back.onclick=()=>dlg.close('resume')
  const wall=artWall()
  document.body.append(wall,dlg)

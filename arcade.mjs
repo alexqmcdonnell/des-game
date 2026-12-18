@@ -1,7 +1,7 @@
 import {showHistory} from './logbook.mjs?v=43'
-import {tableMenu} from './table-menu.mjs?v=43'
+import {tableMenu} from './table-menu.mjs?v=53'
 import {prompt as actionPrompt,showPrompt} from './prompts.mjs?v=49'
-import {teach} from './teach.mjs?v=49'
+import {teach} from './teach.mjs?v=53'
 import {warmCards,warmDetail} from './warm.mjs?v=49'
 import {takeout,guardPulse} from './impact.mjs?v=43'
 import {rallyTable} from './rally.mjs?v=43'
@@ -10,23 +10,23 @@ import {spectator} from './spectator.mjs?v=43'
 import {recap} from './recap.mjs?v=43'
 import {openRival} from './rival.mjs?v=43'
 import {setupNavigation} from './navigation.mjs?v=49'
-import {newGame,resumeGame,clearGame} from './checkpoint.mjs?v=46'
+import {newGame,resumeGame,clearGame} from './checkpoint.mjs?v=52'
 import {icon} from './icons.mjs?v=43'
 import {browseCards} from './fan.mjs?v=43'
 import {showCount} from './count-show.mjs?v=43'
 import {scoringExample} from './learn.mjs?v=43'
 import {specialDecision} from './decisions.mjs?v=43'
 import {feedLine} from './feed.mjs?v=43'
-import {installReading,readCard} from './longpress.mjs?v=43'
-import {selectFinalTeam,finalTable,teamOrigins,slideTeam} from './final.mjs?v=49'
+import {installReading,readCard} from './longpress.mjs?v=53'
+import {selectFinalTeam,finalTable,teamOrigins,slideTeam,teamSources} from './final.mjs?v=53'
 import {focusTransition,drawGroups,renderFans,animateTable,dealOpening,fanHand,handPositions} from './table-motion.mjs?v=50'
-import {installDrag} from './drag.mjs?v=43'
-import {dreamFace,dreamArt,ruleHTML,sword} from './dream-face.mjs?v=51'
-import {audioControls} from './sound.mjs?v=43'
+import {installDrag} from './drag.mjs?v=53'
+import {dreamFace,dreamArt,ruleHTML,sword} from './dream-face.mjs?v=53'
+import {audioControls} from './sound.mjs?v=53'
 import {updateTurn} from './turn.mjs?v=43'
 import {guide} from './guide.mjs?v=43'
-import {intro} from './intro.mjs?v=51'
-import {reveal} from './reveal.mjs?v=46'
+import {intro} from './intro.mjs?v=53'
+import {reveal} from './reveal.mjs?v=53'
 import * as game from './lineup.mjs?v=51'
 const $=s=>document.querySelector(s),root=$('#board'),modal=$('#modal')
 const key='lineup'
@@ -160,6 +160,7 @@ function launch(M){
    }
    if(!resuming)clearGame()
    session=resuming?saved:newGame(M,{players,first,six,mixed})
+   if(!resuming)session.saveDeal()
    ;({g,dealt}=session)
    root.dataset.players=players
    root.style.setProperty('--rivals',players-1)
@@ -423,7 +424,7 @@ function launch(M){
     title=who(i)+' · DJ swap'
     content=transfer(out,whose(i)+' hand','take')+transfer(c,whose(hit)+' team','team')
     result=(out.height>1?'All '+out.height+' Chefs go into '+(i?whose(i):'your')+' hand. ':'')+'No play powers fire.'
-    sound.play('pass')
+    sound?.play('pass')
    }else if(discarded){
     title=whose(i)+' hand → Discard pile'
     result='Hand limit · '+c.name+' leaves without using a power.'
@@ -461,7 +462,11 @@ function launch(M){
 
    }
   }
-  cancelReveal=reveal({event,content,title,result,source,departure,kind:danger?'danger':'',fast:v.pace==='Fast',pause:v.pace==='Step',
+  // Routine plays go straight from the player's hand to the table.
+  // Keep the narrated reveal for teaching, observers and multi-card moves.
+  const direct=i===me&&msg.startsWith('played ')&&event.slot!=null&&event.old==null&&
+   plays.length===1&&!['Learn','Step'].includes(v.pace)
+  cancelReveal=reveal({event,content,title,result,source,departure,direct,kind:danger?'danger':'',fast:v.pace==='Fast',pause:v.pace==='Step',
    land(){
     if(ticket!==epoch)return
     apply(true)
@@ -488,9 +493,9 @@ function launch(M){
   })
  }
  function cardHTML(c){return dreamFace(c,c.stars,true)}
- function card(c,cls='',hand=-1,points){
+ function card(c,cls='',hand=-1,points,result){
   const id=refs.push(c)-1
-  return `<button class="playing ${cls}" aria-label="${esc(c.name+(c.height>1?', stack of '+c.height+' cards':'')+' '+c.badge+' '+(c.suit||c.power)+' · '+c.condition)}" data-ref="${id}" data-hand="${hand}" draggable="${hand>=0}">${dreamFace(c,points)}</button>`
+  return `<button class="playing ${cls}" ${result?'aria-describedby="'+result+'" ':''}aria-label="${esc(c.name+(c.height>1?', stack of '+c.height+' cards':'')+' '+c.badge+' '+(c.suit||c.power)+' · '+c.condition)}" data-ref="${id}" data-hand="${hand}" draggable="${hand>=0}">${dreamFace(c,points)}</button>`
  }
  function stack(a,cls=''){return '<div class="stack '+cls+'">'+a.map(c=>card(c)).join('')+'</div>'}
  function open(title,html,kind='info'){
@@ -562,9 +567,10 @@ function launch(M){
   const names=spots=>spots.map(k=>row[k].name.replace(' Des','')).join(' + ')
   const added=M.plus(r,s)
   const subtotal=row[s].stars+(added?' + '+added:'')
-  const math=boosts.length?(added?'('+subtotal+')':subtotal)+' × 2':subtotal
-  return {n:M.localScore(r,s),math,addedBy:added?'+'+added+' from '+(row[s].height>1?'extra Chefs':names(supporters)):'',
-   source:boosts.length?'×2 from '+names(boosts)+(boosts.length>1?' · one double':''):''}
+  const echo=M.echoes(r,s)
+  const math=boosts.length||echo?(added?'('+subtotal+')':subtotal)+' × 2':subtotal
+  return {n:M.localScore(r,s),math,addedBy:added?'+'+added+' from '+(row[s].height>1?'extra Chefs':row[s].growth?'mowing':row[s].still?'holding the pose':names(supporters)):'',
+   source:echo?'×2 from another Livie':boosts.length?'×2 from '+names(boosts)+(boosts.length>1?' · one double':''):''}
  }
  function breakdown(row){
   const r=ids(row)
@@ -664,7 +670,7 @@ function launch(M){
    }
    dropOrigin=origin
    submit(k)
-   if(online&&origin&&sent&&root.hasAttribute('aria-busy'))origin.hold(()=>{
+   if(online&&origin&&sent&&root.hasAttribute('aria-busy'))origin.hold?.(()=>{
     if(dropOrigin!==origin)return false
     dropOrigin=null
     return true
@@ -998,7 +1004,11 @@ function launch(M){
    if(inspecting){
     const seat=root.querySelector('.seat.p'+p.j)
     seat.classList.add('inspected')
-    seat.innerHTML='<div class="inspectHand">'+p.options.map(({card:c},k)=>'<div data-inspect="'+k+'">'+card(c)+'</div>').join('')+'</div><button class="takeInspected" disabled>Choose a card</button>'
+    const publicTeam=document.createElement('div')
+    publicTeam.hidden=true
+    publicTeam.append(...seat.childNodes)
+    seat.append(publicTeam)
+    seat.insertAdjacentHTML('beforeend','<div class="inspectHand">'+p.options.map(({card:c},k)=>'<div data-inspect="'+k+'">'+card(c)+'</div>').join('')+'</div><button class="takeInspected" disabled>Choose a card</button>')
    }else renderFans(root,v,previous,events,who)
    const strip=$('.personal .hand')
    strip.dataset.order=v.hand.map(c=>c.id).join(',')
@@ -1014,8 +1024,8 @@ function launch(M){
     el.style.setProperty('--lean',pos*3.3+'deg')
     el.style.setProperty('--arc',Math.round(pos**2*5)+'px')
    })
-   if(finale&&(!p||!v.hand.length||finalPair))root.querySelector('.handarea').innerHTML=finalOrder(v)
-   if(won)root.querySelector('.handarea').innerHTML=finalTable(v,who,scoreButton,total,(c,points,boosted)=>card(c,boosted?'boosted':'',-1,points))
+   if(finale&&(!p||!v.hand.length))root.querySelector('.handarea').innerHTML=finalOrder(v)
+   if(won)root.querySelector('.handarea').innerHTML=finalTable(v,who,scoreButton,total,(c,points,boosted,result)=>card(c,boosted?'boosted':'',-1,points,result))
    for(const slot of root.querySelectorAll('.position .playing')){
     const cell=slot.parentElement
     const owner=Number(cell.parentElement.dataset.owner),index=Number(cell.dataset.slot)
@@ -1051,7 +1061,7 @@ function launch(M){
 
   $('#step')?.addEventListener('click',botStep)
   $('#jump')?.addEventListener('click',toMyMove)
-  if(online&&$('#again'))$('#again').textContent='Table menu'
+  if(online&&$('#again'))$('#again').textContent='Game menu'
   $('#again')?.addEventListener('click',start)
   $('#readyCount')?.addEventListener('click',e=>{e.currentTarget.disabled=true;e.currentTarget.textContent='Ready ✓';room.ready()})
   $('#matchReplay')?.addEventListener('click',()=>{
@@ -1092,7 +1102,7 @@ function launch(M){
  $('#rules').onclick=()=>open(meta.title,guide(key,'<div class="rules"><b>'+esc(meta.goal)+'</b>'+rules.map(t=>'<p>'+esc(t)+'</p>').join('')+'</div><details><summary>Card guide</summary>'+stack(meta.guide,'gallery')+'</details>',scoringExample(M.cards,dreamArt),six))
  $('#reset').onclick=()=>{
   if(online)return room.room()
-  open('Deal again?','<p>Start a fresh game at this table.</p><button id="deal" class="gold">New game</button>')
+  open('Deal again?','<p>Start a fresh game.</p><button id="deal" class="gold">New game</button>')
   $('#deal').onclick=start
  }
  document.addEventListener('click',e=>{
@@ -1145,7 +1155,7 @@ function launch(M){
   if(pick){placement(+pick.dataset.pick);return}
   if(+b.dataset.hand>=0&&state.question?.type==='tradeOut'){
    const idx=state.question.options.findIndex(o=>o.hand===+b.dataset.hand)
-   if(idx>=0){sound.play('pickup');submit(idx);return}
+   if(idx>=0){sound?.play('pickup');submit(idx);return}
   }
   if(+b.dataset.hand>=0&&['play','place','finalSwap'].includes(state.question?.type)){
    if(!canSelectHand(+b.dataset.hand)){inspect(refs[b.dataset.ref],+b.dataset.hand,b);return}
@@ -1154,8 +1164,19 @@ function launch(M){
    if(cancelReveal||sent||showingIntro||modal.open)return
    clearPeek()
    const c=state.hand[k],request=state.question
+   const options=request.type==='finalSwap'?request.options.filter(o=>o.hand===k):
+    M.placePrompt(ids(state.players[0].slots),c.id,state.closing,request.extra,k).options
    readCard(modal,b,c.name,cardHTML(c),{
-    play:()=>{if(request===state.question)selectDes(k)},
+    slots:swapFrom==null?options.map(o=>o.slot):[],
+    play:(slot,rect)=>{
+     if(request!==state.question)return
+     selectDes(k)
+     if(slot==null)return
+     const p=state.question
+     if(!['place','finalSwap'].includes(p?.type))return
+     const pick=p.options.findIndex(o=>o.slot===slot&&(p.type==='place'||o.hand===k))
+     if(pick>=0)placement(pick,rect?{getBoundingClientRect:()=>rect,matches:()=>false}:null)
+    },
     drag:(event,rect)=>request===state.question&&isDragging.fromFocus(event,b,rect)
    })
    return
@@ -1170,18 +1191,58 @@ function launch(M){
   if(b.dataset.action!=null)submit(+b.dataset.action)
  })
 
- function swapSpot(s,startOnly=false){
+ // Keep the same six slots and card nodes as they trade places. Only
+ // instructions, protection markers and committed choices need to change.
+ function refreshRemix(before,pair){
+  const p=state.question
+  if(p.type!=='remix'&&(pair||finalHand!=null)){render();return}
+  const cells=[...root.querySelectorAll('.formation.yours .position')]
+  const buttons=cells.map(el=>el.querySelector('button'))
+  const sources=teamSources(before,mix,pair)
+  const row=ids(mix)
+  for(const [slot,cell] of cells.entries()){
+   const from=sources[slot]??(pair?.includes(slot)?pair[1-pair.indexOf(slot)]:slot)
+   const button=buttons[from]
+   const selected=slot===swapFrom
+   cell.classList.toggle('selected',selected)
+   cell.classList.toggle('lifted',selected&&!!mix[slot])
+   button.setAttribute('aria-pressed',String(selected))
+   if(pair){
+    const location=(slot<3?'top ':'bottom ')+['left','center','right'][slot%3]
+    const locked=!state.closing&&M.isProtected(row,slot)
+    button.setAttribute('aria-label',mix[slot]?button.getAttribute('aria-label').replace(/(top|bottom) (left|center|right)\. (Protected by Defender\. )?/,location+'. '+(locked?'Protected by Defender. ':'')):'Swap here · '+location)
+    cell.replaceChildren(button)
+    if(locked)cell.insertAdjacentHTML('beforeend','<i class="protectedCard" role="img" aria-label="Protected by Defender">'+icon(5)+'</i>')
+   }
+  }
+  if(p.type==='finalSwap'){
+   $('.cue > span:last-of-type').textContent=cornerHint()
+   $('.swapActions').outerHTML=finalControls(p)
+   if($('#undoMix'))$('#undoMix').onclick=()=>swapSpot(swapFrom)
+   return
+  }
+  const prompt=actionPrompt(p,state,who,swapFrom==null?null:mix[swapFrom]||{})
+  $('.cue h2').textContent=prompt.title
+  $('.cue > span:last-of-type').textContent=prompt.hint
+  $('#lockMix').dataset.action=mixIndex()
+ }
+ function swapSpot(s,startOnly=false,release){
   if(!mix||finalPair)return
-  const prior=swapFrom,start=teamOrigins(root,me,mix,prior)
+  const prior=swapFrom,before=mix.slice(),start=teamOrigins(root,me,mix,prior)
+  release?.()
+  for(const el of root.querySelectorAll('.formation.yours .playing')){
+   for(const animation of el.getAnimations())if(['team-shift','team-settle'].includes(animation.id))animation.cancel()
+  }
   if(startOnly||swapFrom==null)swapFrom=s
   else{
    if(state.question.type==='finalSwap'&&s!==prior)finalPair=[Math.min(s,prior),Math.max(s,prior)]
    ;[mix[s],mix[prior]]=[mix[prior],mix[s]]
    swapFrom=null
   }
-  render()
   const changed=!startOnly&&prior!=null&&s!==prior
-  slideTeam(root,start,mix,state.pace,changed?[s,prior]:null)
+  const pair=changed?[s,prior]:null
+  refreshRemix(before,pair)
+  if(changed)slideTeam(root,start,mix,state.pace,pair)
   if(changed)sound?.play('pass')
  }
  const isDragging=installDrag(root,{
@@ -1251,10 +1312,10 @@ function launch(M){
  window.addEventListener('blur',clearPeek)
  if(online){
   speed='Normal'
-  $('#reset').textContent='Table'
+  $('#reset').textContent='Game'
   const endpoint=location.origin+'/api/table'
-  import('./online/lobby.mjs?v=50').then(({connect})=>{
+  import('./online/lobby.mjs?v=53').then(({connect})=>{
    room=connect({endpoint,onState:roomState})
-  }).catch(()=>{root.textContent='Could not load the table. Refresh to try again.'})
+  }).catch(()=>{root.textContent='Could not load the game. Refresh to try again.'})
  }else start()
 }

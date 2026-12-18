@@ -1,4 +1,4 @@
-import {dreamArt} from './dream-face.mjs?v=51'
+import {dreamArt} from './dream-face.mjs?v=53'
 import {cards} from './lineup-cards.mjs?v=43'
 
 const key='des.tour.v1'
@@ -51,6 +51,7 @@ export function teach({firstOnly=false}={}){
    el('#tourText').textContent=body
    el('.tourNext').textContent=i===scenes.length-1?(firstOnly?'Let’s play':'Got it'):'Next  →'
    el('.tourBack').hidden=!i
+   el('.tourSkip').textContent=firstOnly?'Skip':'← Back'
    el('.tourSkip').hidden=i===scenes.length-1
    if(dlg.open&&document.activeElement?.hidden)el('.tourNext').focus()
   }

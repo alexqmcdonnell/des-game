@@ -314,6 +314,11 @@ test('Lobby faces are unique, change only for their owner and follow seats',asyn
  }
  assert.equal(seen.size,12)
  for(let i=1;i<6;i++)room=await act(i,'join')
+ room=await act(0,'face',{expression:room.faces[1]})
+ assert.equal(new Set(room.faces).size,6)
+ const free=Array.from({length:12},(_,i)=>i).find(i=>!room.faces.includes(i))
+ room=await act(0,'face',{expression:free})
+ assert.equal(room.faces[0],free)
  const old=room.faces
  await Promise.all(old.map((_,i)=>act(i,'face',{rev:room.rev})))
  room=await act(0,'poll')

@@ -13,8 +13,8 @@ class TableError extends Error{
  constructor(status,message){super(message);this.status=status}
 }
 const fail=(status,message)=>{throw new TableError(status,message)}
-const stale=()=>fail(409,'The table changed. Check the latest move and try again.')
-const gone=()=>fail(404,'That table has closed or expired. Check the invite or start a new table.')
+const stale=()=>fail(409,'The game changed. Check the latest move and try again.')
+const gone=()=>fail(404,'That game has closed or expired. Check the invite or start a new game.')
 
 async function digest(value){
  const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))
@@ -44,9 +44,9 @@ async function readBody(request){
  }
  let body
  try{body=JSON.parse(text+decoder.decode())}catch{fail(400,'Invalid JSON.')}
- if(!actions.has(body?.action))fail(400,'Unknown table action.')
+ if(!actions.has(body?.action))fail(400,'Unknown game action.')
  if(typeof body.code!=='string'||!/^[A-Z2-9]{10}$/.test(body.code))
-  fail(400,'Enter the 10-character table code.')
+  fail(400,'Enter the 10-character game code.')
  if(typeof body.token!=='string'||!/^[a-f0-9]{64}$/.test(body.token))
   fail(401,'This device has no valid seat key.')
  return body
@@ -97,7 +97,7 @@ async function serve(db,body){
   if(!row)gone()
   const {rev,payload}=row
   if(checking&&body.rev===rev){
-   if(payload!==1)fail(401,'This device no longer has a seat at this table.')
+   if(payload!==1)fail(401,'This device no longer has a seat in this game.')
    return {unchanged:true}
   }
   const room=JSON.parse(payload)
@@ -115,7 +115,7 @@ async function serve(db,body){
   }
   let engine
   if(action==='create'){
-   if(me!==0)fail(409,'That code is taken. Please create another table.')
+   if(me!==0)fail(409,'That code is taken. Please create another game.')
    return result(code,rev,room,me)
   }
   if(action==='join'){
@@ -129,16 +129,16 @@ async function serve(db,body){
    room.names.push(name)
    room.faces.push(freeFace(room.faces))
   }else{
-   if(me<0)fail(401,'This device no longer has a seat at this table.')
+   if(me<0)fail(401,'This device no longer has a seat in this game.')
    if(action==='poll')return result(code,rev,room,me)
    if(action!=='face'&&action!=='leave'&&action!=='ready'&&body.rev!==rev)stale()
    if(action==='face'){
     if(room.status!=='lobby')fail(409,'Faces are locked once play begins.')
     // Recheck the latest roster after every concurrent write. Clients never
     // choose a seat or reserve an expression on another player's behalf.
-    let next=room.faces[me]
-    do next=(next+1)%faceCount
-    while(room.faces.includes(next))
+    const wanted=body.expression
+    let next=Number.isInteger(wanted)&&wanted>=0&&wanted<faceCount?wanted:(room.faces[me]+1)%faceCount
+    while(room.faces.some((id,i)=>i!==me&&id===next))next=(next+1)%faceCount
     room.faces[me]=next
    }else if(action==='leave'||action==='remove'){
     if(room.status!=='lobby')fail(409,'Seats are locked once play begins.')
@@ -156,7 +156,7 @@ async function serve(db,body){
     room.keys.splice(remove,1)
    }else if(action==='start'||action==='rematch'){
     if(me!==0)fail(403,'Only the host can deal.')
-    if(room.status!==(action==='start'?'lobby':'finished'))fail(409,'The table isn’t ready for a new deal.')
+    if(room.status!==(action==='start'?'lobby':'finished'))fail(409,'The game isn’t ready for a new deal.')
     if(room.names.length<2)fail(409,'Invite at least one other player first.')
     room.status='playing'
     room.seed=crypto.getRandomValues(new Uint32Array(1))[0]
@@ -223,7 +223,7 @@ export default {
   try{return reply(await serve(env.DB,await readBody(request)))}
   catch(error){
    if(error instanceof TableError)return reply({error:error.message},error.status)
-   return reply({error:'The table is unavailable. Please reconnect.'},503)
+   return reply({error:'The game is unavailable. Please reconnect.'},503)
   }
  }
 }

@@ -39,7 +39,8 @@ export function cardSounds(ctx,bus){
   counting=count
   const request=serial
   const clip=await load(id)
-  if(!clip||document.hidden||serial!==request)return
+  if(document.hidden||serial!==request)return
+  if(!clip)return false
   const node=ctx.createBufferSource(),volume=ctx.createGain()
   node.buffer=clip
   node.connect(volume).connect(bus)
@@ -52,6 +53,7 @@ export function cardSounds(ctx,bus){
   }
   node.start(t)
   if(count)node.stop(t+.62)
+  return true
  }
  return {play,stop,stopCount(){if(counting)stop()},preload:()=>Array.from({length:16},(_,i)=>load(i))}
 }
@@ -76,6 +78,7 @@ export function audioControls(nav){
  label()
  function build(){
   ctx=new Audio()
+  lastCue.clear()
   bus=ctx.createGain()
   bus.gain.value=.62
   bus.connect(ctx.destination)
@@ -89,6 +92,27 @@ export function audioControls(nav){
    seed=seed*16807%2147483647
    data[i]=seed/1073741824-1
   }
+ }
+ // Let players retry audio on a fresh gesture without leaving a game.
+ const test=document.createElement('button')
+ test.id='testSound'
+ test.textContent='Test sound'
+ test.setAttribute('aria-live','polite')
+ toggle.after(test)
+ let reset
+ test.onclick=()=>{
+  if(!enabled){toggle.click();return}
+  if(ctx&&ctx.state!=='running'){
+   samples?.stop()
+   ctx.close().catch(()=>{})
+   ctx=null
+  }
+  unlock()
+  play('turn')
+  clearTimeout(reset)
+  reset=setTimeout(()=>{
+   test.textContent=ctx?.state==='running'?'Play again':'Retry sound'
+  },450)
  }
  // Browsers suspend audio when the page is hidden, and iOS can leave it
  // "interrupted" for good. Resume on return and on any gesture, and rebuild
@@ -216,7 +240,7 @@ export function audioControls(nav){
  function countCard(id){
   if(!enabled||!samples||document.hidden||!Number.isInteger(id)||id<0||id>30)return
   wake()
-  // Board IDs 16–23 are Chef stacks and share Chef’s recording.
+  // Stacks and growth states share their base card’s recording.
   return samples.play(soundFor(id),true)
  }
  return {play,countCard,stopCount:()=>samples?.stopCount(),action(events){
@@ -224,7 +248,7 @@ export function audioControls(nav){
   const played=events.find(e=>e.card&&(e.msg.startsWith('played ')||e.blocked!=null))
   if(played&&enabled&&samples&&!document.hidden){
    wake()
-   samples.play(soundFor(played.card.id))
+   samples.play(soundFor(played.card.id)).then(ok=>{if(ok===false)play('card')})
    return
   }
   const messages=events.map(e=>e.msg)

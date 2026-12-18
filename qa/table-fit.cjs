@@ -87,18 +87,34 @@ async function checkHover(page,phase){
     await page.setViewportSize({width,height})
     await page.waitForTimeout(85)
     const result=await page.evaluate(()=>{
+     // Small displays scroll through the finished report. Every live
+     // decision still fits one screen, and the report must remain reachable.
+     const report=document.querySelector('.matchFinal.results')
+     const scrollReport=report&&(innerWidth<=790||innerHeight<720)
+     const bottom=scrollReport?document.scrollingElement.scrollHeight:innerHeight
+     if(report){
+      const scores=[...report.querySelectorAll('[data-show-team]:not([hidden]) .scoreStamp b')]
+      const total=report.querySelector('[data-show-team]:not([hidden]) .lineupTitle strong')
+      if(scores.length!==6||scores.reduce((n,s)=>n+parseInt(s.textContent),0)!==parseInt(total.textContent))throw Error('Incorrect score overlay')
+     }
      const overflow=document.scrollingElement.scrollHeight-innerHeight
      const issues=[]
-     if(overflow>1||scrollY>0||document.scrollingElement.scrollWidth>innerWidth+1)issues.push('scroll '+overflow)
+     if((!scrollReport&&overflow>1)||scrollY>0||document.scrollingElement.scrollWidth>innerWidth+1)issues.push('scroll '+overflow)
      for(const el of document.querySelectorAll('.seat,.hand .playing,.position.available,.cue button,.options button,#matchReplay,.results,.targetBrief')){
       const b=el.getBoundingClientRect()
       if(b.height===0)continue
-      if(b.left< -1||b.right>innerWidth+1||b.top< -1||b.bottom>innerHeight+1)
+      if(b.left< -1||b.right>innerWidth+1||b.top< -1||b.bottom>bottom+1)
        issues.push([el.className,Math.round(b.top),Math.round(b.bottom)])
      }
      const size=s=>Math.floor(document.querySelector(s)?.getBoundingClientRect().width||0)
      return {issues,hand:size('.hand .playing'),spot:size('.yours .position')}
     })
+    if(phase==='finished'){
+     const replay=page.locator('#matchReplay')
+     await replay.scrollIntoViewIfNeeded()
+     await replay.click({trial:true})
+     await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}))
+    }
     if(result.issues.length)failures.push({phase,width,...result})
     sizes.push(result.hand+'/'+result.spot)
     if(process.env.ARTIFACTS)await page.screenshot({path:path.join(process.env.ARTIFACTS,phase+width+'.jpg')})

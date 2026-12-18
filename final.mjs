@@ -1,6 +1,6 @@
 import {countSteps,scoreFormula,scoreReason} from './score-count.mjs?v=43'
 import {getCard} from './lineup-cards.mjs?v=51'
-import {dreamArt} from './dream-face.mjs?v=51'
+import {dreamArt} from './dream-face.mjs?v=53'
 
 // An explicit swap can even exchange two copies of the same Des. For a
 // whole Remix only the final layout is public. Keep unchanged copies still
@@ -126,10 +126,19 @@ export function finalTable(v,who,scoreButton,total,cardButton=null){
   </tr>`
  }).join('')
  const lineups=teams.map(({i,points,slots,best})=>{
+  const steps=countSteps(slots)
   const cells=slots.map((c,s)=>{
    if(!c||!cardButton)return ''
-   const bonus=v.players[i].bonuses[s]
-   return `<div class="finalSlot">${cardButton(c,c.stars+bonus,!!bonus)}</div>`
+   const step=steps[s]
+   const {points,add,double,boosters,sources,echo}=step
+   const arrow=k=>({'-3':'↑','-1':'←',1:'→',3:'↓'})[k-s]
+   const gain=add?sources.length?'+'+add/sources.length+' '+sources.map(arrow).join(' '):
+    '+'+add+' '+(c.growth?'Mow':c.still?'Pose':'Stack'):''
+   const multiplier=double?'×2 '+(echo?'Livie':boosters.map(arrow).join(' ')):''
+   const detail=[gain,multiplier].filter(Boolean).join(' · ')
+   const reason=scoreReason(step,steps,slots)
+   const overlay=`<span class="scoreStamp" id="result-${i}-${s}"><span aria-hidden="true">${detail}</span><b>${points} ★</b><span class="accessibleLabel">${escapeName(reason)}</span></span>`
+   return `<div class="finalSlot">${cardButton(c,c.stars,!!detail,'result-'+i+'-'+s)}${overlay}</div>`
   }).join('')
   return `<section id="lineup-${i}" data-show-team="${i}"${hidden(i)}>
     <div class="lineupTitle"><h3>${owner(i)} lineup</h3><strong>${points} ★</strong></div>

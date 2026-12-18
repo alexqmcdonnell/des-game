@@ -24,7 +24,7 @@ export function tableMenu(nav,online){
  }
  button.onclick=()=>set(menu.hidden)
  menu.addEventListener('click',e=>{
-  if(e.target.closest('button:not(#sound),a')){set(false);button.focus()}
+  if(e.target.closest('button:not(#sound,#testSound),a')){set(false);button.focus()}
  })
  document.addEventListener('pointerdown',e=>{
   if(!menu.hidden&&!menu.contains(e.target)&&!button.contains(e.target))set(false)

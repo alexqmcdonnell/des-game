@@ -7,6 +7,12 @@ export function installDrag(root,{getState,canSelectHand,selectDes,placement,swa
  function clearTarget(d){
   if(!d.target)return
   d.hint?.remove()
+  if(d.displaced){
+   const el=d.displaced
+   el.style.translate=''
+   el.classList.remove('slidingAside')
+   d.displaced=null
+  }
   d.target.classList.remove('dragTarget')
   delete d.target.dataset.drop
  }
@@ -131,6 +137,17 @@ export function installDrag(root,{getState,canSelectHand,selectDes,placement,swa
    if(next){
     next.dataset.drop=dropLabel(d,next)
     next.classList.add('dragTarget')
+    // The other teammate physically makes space before the drop. The
+    // original slot remains the hit target if the pointer changes course.
+    if(d.remix&&!reduced.matches){
+     const other=next.querySelector('.playing')
+     if(other){
+      const a=d.origin.parentElement.getBoundingClientRect(),b=next.getBoundingClientRect()
+      other.classList.add('slidingAside')
+      other.style.translate=(a.left-b.left)+'px '+(a.top-b.top)+'px'
+      d.displaced=other
+     }
+    }
     d.hint??=document.createElement('div')
     d.hint.className='dropHint'
     d.hint.setAttribute('aria-hidden','true')
@@ -144,7 +161,7 @@ export function installDrag(root,{getState,canSelectHand,selectDes,placement,swa
   const box=next?.getBoundingClientRect()
   if(box)showDrop(d,bounds,box)
   const scale=box?box.width/d.width:1
-  const occupied=next?.querySelector('.playing')
+  const occupied=!d.remix&&next?.querySelector('.playing')
   const x=box?box.left+(occupied?box.width*.33:0)+.06*(d.x-box.left-box.width/2):d.x-d.width/2
   const y=box?box.top-(occupied?box.height*.52:0)+.09*(d.y-box.top-box.height/2):Math.max(3,d.y-d.width*(d.touch?1.49:1))
   const transform='translate3d('+x+'px,'+y+'px,0) scale('+scale+')'
@@ -240,7 +257,9 @@ export function installDrag(root,{getState,canSelectHand,selectDes,placement,swa
   if(target&&d.remix){
    // Keep the lifted face available just through the synchronous redraw.
    // The swap animation starts where the player released it.
-   try{swap(+target.dataset.mix)}finally{cancel()}
+   // Snapshot the displacement first, then clear its CSS before measuring
+   // the new destinations in slideTeam.
+   try{swap(+target.dataset.mix,false,()=>{clearTarget(d);root.classList.remove("draggingCard")})}finally{cancel()}
    return
   }
   cancel(!target)

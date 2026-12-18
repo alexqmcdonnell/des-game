@@ -105,9 +105,9 @@ function table(M,config,saved=null){
  g.lines=Array(players).fill('')
  if(six)g.handLimit=6
  const stream=M.play(g),moves=[]
- let played=false
+ let saveEnabled=!!saved
  const history=historyRecorder()
- const session={g,frames:history.frames,lastStart:0,dealt:g.hands[0].length,q:stream.next().value,advance}
+ const session={g,frames:history.frames,lastStart:0,dealt:g.hands[0].length,q:stream.next().value,advance,saveDeal}
  session.pending=plan(M,g,session.q,policy)
 
  function step(index){
@@ -116,7 +116,7 @@ function table(M,config,saved=null){
   const cancel=index===-1&&(q.type==='place'||(q.type==='target'&&q.trade))
   if((!cancel&&(index<0||index>=q.options.length))||(q.i!==0&&index!==pending))
    throw new RangeError('Move does not match this turn')
-  if(q.i===0&&!cancel&&(q.type==='place'||q.type==='block'&&q.options[index].block==='place'))played=true
+  if(q.i===0&&!cancel&&(q.type==='place'||q.type==='block'&&q.options[index].block==='place'))saveEnabled=true
   const before=g.log.length
   // An ordinary commitment starts a fresh recap. Reconstruct the same
   // boundary during replay without storing identities or logs.
@@ -137,9 +137,21 @@ function table(M,config,saved=null){
   // All choices (including auto-passes) are recorded. Save only at a
   // visible prompt so a reload never pauses to show a private decision.
   while(hiddenPass(session.q,session.pending))events+=step(session.pending)
+  persist()
+  return events
+ }
+
+ // Menu previews never replace a save. The actual deal opts into saving
+ // immediately, even before the first placement.
+ function saveDeal(){
+  if(moves.length||saved)return
+  saveEnabled=true
+  persist()
+ }
+ function persist(){
   if(!session.q||moves.length>MAX_MOVES){
    if(saved)release(saved)
-  }else if(played){
+  }else if(saveEnabled){
    const data={v:VERSION,time:Date.now(),seed,players,first,six,moves,
     ...(mixed?{mixed:true}:{}),...(policy===2?{policy}:{}),...(peaceful?{peaceful:true}:{}),...(rules?{rules}:{})}
    try{
@@ -150,13 +162,12 @@ function table(M,config,saved=null){
     }
    }catch{} // Disabled storage or quota. Keep playing and retry next move.
   }
-  return events
  }
 
  if(saved){
   const {check,...data}=config
   for(const index of data.moves)step(index)
-  if(!played||!session.q||hiddenPass(session.q,session.pending)||checksum(data,session)!==check)return null
+  if(!session.q||hiddenPass(session.q,session.pending)||checksum(data,session)!==check)return null
  }
  return session
 }
@@ -181,7 +192,7 @@ export function resumeGame(M,{players,six=false}={}){
      !integer(data.first,0,data.players-1)||typeof data.six!=='boolean'||(data.mixed!=null&&data.mixed!==true)||
      (data.policy!==undefined&&data.policy!==2)||(data.peaceful!==undefined&&data.peaceful!==true)||(data.rules!==undefined&&![3,4].includes(data.rules))||
      !integer(data.check,0,0xffffffff)||!Array.isArray(data.moves)||
-     !integer(data.moves.length,1,MAX_MOVES))throw new Error('Invalid save')
+     !integer(data.moves.length,0,MAX_MOVES))throw new Error('Invalid save')
   // An explicit URL for a different mode should not erase a valid save.
   if(data.six!==six||(players!=null&&players!==data.players))return null
   const session=table(M,data,raw)

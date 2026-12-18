@@ -6,14 +6,14 @@ The Cloudflare lobby runs the 90-card edition. GitHub main is the production bra
 
 ## Start a game
 
-1. **Host** — Choose **Host a table**, enter a nickname and tap **Create table**. Tap **Copy link** and send it privately to your friends, or choose **QR code** for players nearby.
-2. **Guests** — Open the invite or scan the QR code, enter a nickname and tap **Join table**. If you only have the ten-character code, choose **Join a table** in the lobby and enter it there.
-3. **Deal** — Anyone with the invite link or code can join a waiting table. Check the names and remove unexpected guests before tapping **Deal the cards**. That locks the seats.
-4. **Play** — Drag a Des from your hand onto your team. To look first, tap a card, then tap **Play** and choose a spot. You can also drag from the close-up or tap **×** to cancel. Watch for reactions between turns. After scoring, the host can open **Table** and choose **Deal again**. The opening player rotates.
+1. **Host** — Choose **Host**, enter a nickname and tap **Create**. Tap **Copy link** and send it privately to your friends, or show the QR code for players nearby.
+2. **Guests** — Open the invite or scan the QR code, enter a nickname and tap **Join**. If you only have the ten-character code, choose **Join** in the lobby and enter it there.
+3. **Deal** — Anyone with the invite link or code can join a waiting game. Check the names and remove unexpected guests before tapping **Deal the cards**. That locks the seats.
+4. **Play** — Drag a Des from your hand onto your team. To look first, tap a card, then tap **Play** and choose a spot. You can also drag from the close-up or tap **×** to cancel. Watch for reactions between turns. After scoring, the host can open **Game** and choose **Deal again**. The opening player rotates.
 
 ## Get back to your seat
 
-The game reconnects automatically after an interruption. If you closed the tab, reopen the invite in the **same browser on the same device**. The invite identifies the table. Your browser stores a separate, private seat key. Clearing site data or ending a private browsing session can erase that key.
+The game reconnects automatically after an interruption. If you closed the tab, choose **Return to table** on the main menu or reopen the invite in the **same browser on the same device**. Use the same site where you joined. The workers.dev address and desgame.ca have separate browser storage. The invite identifies the table. Your browser stores a separate, private seat key. Clearing site data or ending a private browsing session can erase that key.
 
 If a move was interrupted, wait for the board to refresh. Play it again only if prompted. The game waits when a disconnected player needs to act. A bot never takes over. Tables expire after 24 hours without a move or lobby change.
 

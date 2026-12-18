@@ -174,9 +174,38 @@ function landCards(veil,destinations,starts,speed,slot){
 // Reveal a public play over the old table. Move it into the updated table
 // before allowing another choice. Bot plays always run their full hold;
 // only the QA Step pace pauses for Continue.
-export function reveal({event,content,title,result,source,departure,land,kind='',pause=false,fast=false,finish}){
+export function reveal({event,content,title,result,source,departure,land,direct=false,kind='',pause=false,fast=false,finish}){
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
  const lineup=!!document.querySelector('#board.lineup')
+ // Reuse the landing path without a stop in the center of the screen.
+ // Capture the source before land() replaces the table. A released drag
+ // may already be on target, in which case only the landing edge is needed.
+ if(direct){
+  let cancelled=false,flights=[],overlay
+  const start=cardBounds(source),slot=oldSlot(event)
+  queueMicrotask(()=>{
+   if(cancelled)return
+   const dest=land()
+   const face=landingFaces(dest,1)[0],end=face?.getBoundingClientRect()
+   if(reduce||!start?.width||!end?.width||
+      (Math.hypot(start.left-end.left,start.top-end.top)<10&&Math.abs(start.width-end.width)<8)){
+    markLanding(face,0,fast)
+    finish()
+    return
+   }
+   overlay=document.createElement('div')
+   overlay.className='directPlay'
+   overlay.setAttribute('aria-hidden','true')
+   overlay.innerHTML='<div class="focusCards">'+content+'</div>'
+   document.body.append(overlay)
+   flights=landCards(overlay,dest,[start],fast?.65:1.18,slot)
+   Promise.allSettled(flights.map(a=>a.finished)).then(()=>{
+    overlay.remove()
+    if(!cancelled)finish()
+   })
+  })
+  return ()=>{cancelled=true;flights.forEach(a=>a.cancel());overlay?.remove()}
+ }
  const veil=document.createElement('div')
  veil.className='spotlight '+kind+(pause?' paused':'')+(lineup?' teamReveal':'')
  const theft=event?.target!=null&&event.delta>0&&!event.trade

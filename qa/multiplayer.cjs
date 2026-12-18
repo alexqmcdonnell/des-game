@@ -56,7 +56,8 @@ async function seatPlayers(clients){
  await host.p.waitForFunction(invite=>navigator.clipboard.readText().then(s=>s===invite),invitation)
  for(const guest of guests){
   await guest.p.goto(invitation)
-  await guest.p.waitForSelector('#roomCode')
+  await guest.p.waitForSelector('#roomName')
+  assert.equal(await guest.p.locator('#roomCode').isVisible(),false)
   assert.equal((await guest.p.inputValue('#roomCode')).replace(/\s/g,''),new URL(invitation).hash.slice(1))
   await guest.p.fill('#roomName',guest.name)
   await enterTable(guest)
@@ -100,7 +101,9 @@ async function sync(clients,rev,errors){
   const phase=v.question?.type||(data.status==='finished'?'finished':'waiting')
   if(v.round===1){
    assert.equal(v.peaceful,true,'New deals must use a peaceful opening')
-   if(v.question)assert(['play','remix','endTurn'].includes(phase),'First-round challenge: '+phase)
+   // Santa's gift can ask a rival for a card during the peaceful opening.
+   const gift=v.question?.c===16&&['rival','offer'].includes(phase)
+   if(v.question)assert(gift||['play','remix','endTurn','trim'].includes(phase),'First-round challenge: '+phase)
   }
   if(!v.question)assert.equal(v.played,null)
   assert(v.players.every(player=>!player.cards.length&&!player.hand))
@@ -241,7 +244,9 @@ async function exercise(browser,n){
    if(active===guest&&!resumed){
     const before=guest.data.snapshot.v
     guest.data=null
-    await guest.p.reload()
+    // Reopen the site without an invite, then return via the saved seat.
+    await guest.p.goto(new URL('index.html',base).href)
+    await guest.hit('.onlineReturn')
     active=await sync(clients,rev,errors)
     assert(active===guest)
     assert.deepEqual(guest.data.snapshot.v.hand,before.hand)

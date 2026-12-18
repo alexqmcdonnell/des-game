@@ -53,22 +53,46 @@ export function readCard(modal,source,name,html,actions){
   '<button type="button" data-play-card autofocus aria-describedby="readingFace">Play</button></div></div>':
   '<button type="button" class="close" aria-label="Put card back" aria-describedby="readingFace" autofocus><span class="zoom" id="readingFace">'+html+'</span></button>'
  layer.showModal()
+ // A native dialog makes the underlying board inert. Mirror only legal hit
+ // areas over their actual slots, keeping the same keyboard and cancel paths.
+ if(actions?.slots?.length&&matchMedia('(min-width:971px)').matches){
+  layer.classList.add('besideTeam')
+  for(const slot of actions.slots){
+   const cell=document.querySelector('.yours [data-slot="'+slot+'"]')
+   const hit=document.createElement('button')
+   hit.type='button'
+   hit.dataset.destination=slot
+   hit.setAttribute('aria-label','Play here. '+cell.querySelector('button').getAttribute('aria-label'))
+   hit.textContent=cell.querySelector('.vacant')?'+':''
+   layer.append(hit)
+   const box=cell.getBoundingClientRect()
+   Object.assign(hit.style,{left:box.left+'px',top:box.top+'px',width:box.width+'px',height:box.height+'px'})
+  }
+ }
  const card=layer.querySelector('.zoom')
  const {restore,lower}=lift(layer,source)
  const control=new AbortController()
  const on=(type,fn)=>layer.addEventListener(type,fn,{signal:control.signal})
  let start,dragged=false,closing=false
- function dismiss(play=false){
+ function dismiss(play=false,slot){
   if(closing)return
   closing=true
+  if(slot!=null&&source.isConnected){
+   const rect=card.getBoundingClientRect()
+   restore()
+   layer.close()
+   actions.play(slot,rect)
+   return
+  }
   lower(()=>{
    if(!layer.open||!card.isConnected)return
    layer.close()
-   if(play&&source.isConnected)actions.play()
+   if(play&&source.isConnected)actions.play(slot)
   })
  }
  on('close',()=>{
   control.abort()
+  layer.classList.remove('besideTeam')
   restore()
   if(nested){layer.remove();return}
   if(card.isConnected&&!layer.open){
@@ -77,12 +101,15 @@ export function readCard(modal,source,name,html,actions){
    delete layer.dataset.kind
   }
  })
+ if(layer.classList.contains('besideTeam'))window.addEventListener('resize',()=>dismiss(),{signal:control.signal})
  on('cancel',e=>{e.preventDefault();dismiss()})
  on('keydown',e=>e.stopPropagation())
  on('click',e=>{
   e.stopPropagation()
   if(e.detail&&dragged)return
   if(actions&&card.contains(e.target))return
+  const dest=e.target.closest('[data-destination]')
+  if(dest)return dismiss(true,+dest.dataset.destination)
   dismiss(!!e.target.closest('[data-play-card]'))
  })
  on('pointerdown',e=>{

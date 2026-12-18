@@ -307,3 +307,15 @@ test('mixed tables keep priorities across refreshes and re-deals without changin
  }
 })
 
+
+test('an accepted deal resumes before the first placement, including a pending card',t=>{
+ const storage=memory(t)
+ const game=newGame(M,{players:4,seed:18})
+ game.saveDeal()
+ assert.deepEqual(JSON.parse(storage.raw).moves,[])
+ const resumed=resumeGame(M)
+ assert.deepEqual(snapshot(resumed),snapshot(game))
+ resumed.advance(0)
+ assert.equal(resumed.q.type,'place')
+ assert.deepEqual(snapshot(resumeGame(M)),snapshot(resumed))
+})

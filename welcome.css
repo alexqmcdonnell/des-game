@@ -93,7 +93,7 @@ dialog.dreamWelcome::backdrop,body.atLobby:has(#board.lineup){
   width:min(92vw,480px);height:min(90dvh,880px);max-height:94dvh;border-radius:20px
  }
  .lid{min-height:0}
- .lid .cast{width:min(100%,94cqh);top:max(-4cqh,calc(2cqh - 5cqw))}
+ .lid .cast{width:100%;mask-image:none;top:0}
  .lid #quickStartTitle{bottom:5%}
  .lid .wordmark{height:min(27cqw,23cqh)}
  .lid::after{background:linear-gradient(transparent 48%,#0c103320 57%,#0a1030e3 83%,#0b102d)}
@@ -155,4 +155,37 @@ dialog.dreamWelcome::backdrop{background:transparent}
 @media(max-height:560px){
  .dreamWelcome .playModes:has(.withFriends)>:is(.qsStart,.withFriends){min-height:56px;font-size:14px;padding:6px 2px;gap:3px}
  .dreamWelcome .playModes:has(.withFriends) svg:first-child{width:22px;height:22px}
+}
+
+.roomSpread .menuBack,.aiOptions .aiBack{
+ display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;
+ border-radius:22px;padding:0 15px;font:700 15px/1 system-ui;text-decoration:none
+}
+.roomTitleRow{position:relative;display:flex;align-items:center;justify-content:center;margin-bottom:16px;min-height:44px}
+.roomSpread .roomTitleRow h2#roomHeading{margin:0;padding:0 46px;text-wrap:balance}
+.roomSpread .menuBack{
+ position:absolute;left:0;top:50%;translate:0 -50%;width:42px;
+ background:#e5edee;color:#112943;font-size:0;padding:0;gap:0
+}
+.roomSpread .menuBack::before{content:'←';font:700 22px/1 system-ui}
+.roomSpread .menuBack:hover{background:#c7e6e6}
+.roomSpread .menuBack:focus-visible{outline:3px solid #246495}
+@media(max-height:730px){.roomTitleRow{margin-bottom:6px}}
+.dreamWelcome .aiOptions .aiBack{background:#e7eeee;color:#14314a;border:0;margin:0 0 12px}
+@media(prefers-reduced-motion:no-preference){
+ @view-transition{navigation:auto}
+ .roomSpread .lid,.dreamWelcome .lid{view-transition-name:game-cover}
+ ::view-transition-group(game-cover){animation-duration:.28s}
+}
+@media(max-width:730px) and (orientation:portrait){
+ @container (aspect-ratio > 1/1){
+  .lid .cast{top:-6cqw}
+  .lid #quickStartTitle{bottom:3%}
+  .lid .wordmark{height:18cqh}
+ }
+ @container (aspect-ratio > 13/10){
+  .lid .cast{display:none}
+  .lid #quickStartTitle{inset:0}
+  .lid .wordmark{height:min(56cqh,26cqw)}
+ }
 }

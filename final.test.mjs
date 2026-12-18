@@ -85,3 +85,14 @@ test('a winning stack explains its layers and the Captain multiplier',t=>{
  assert.match(html,/2 extra Chefs · Captain doubles it/)
  assert.equal(html.match(/class="finalCup"/g).length,1)
 })
+
+test('lineup overlays identify contributing edges and count a double only once',t=>{
+ globalThis.window={}
+ t.after(()=>{delete globalThis.window})
+ const slots=[4,6,4,17,14,17].map(getCard)
+ const v={players:[{slots,bonuses:[0,6,0,2,0,2]}],winners:[0],log:[]}
+ const html=finalTable(v,()=>'You',()=>'',row=>score(row.map(c=>c.id)),()=>'<button></button>')
+ assert.equal(html.match(/class="scoreStamp"/g).length,6)
+ assert.match(html,/\+1 ← → ↓ · ×2 ← → ↓<\/span><b>6 ★/)
+ assert.equal(html.match(/×2 Livie<\/span><b>4 ★/g).length,2)
+})
