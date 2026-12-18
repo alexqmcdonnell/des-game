@@ -1,3 +1,4 @@
+import {rollTicker} from './turn.mjs?v=83'
 import {playerIcon} from './faces.mjs'
 
 const svg=path=>'<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="'+path+'"/></svg>'
@@ -21,12 +22,27 @@ export function tableChat(post){
  bubble.setAttribute('role','status')
  bubble.setAttribute('aria-atomic','true')
  const queue=[]
- let last=0,shared,timer,editing=false,sending=false,current
+ let last=0,shared,timer,exit,editing=false,sending=false,current
  function dismiss(){
+  if(exit){
+   exit.onfinish=null
+   exit.cancel()
+   exit=null
+  }
   bubble.remove()
+  bubble.classList.remove('leaving')
   current=null
   clearTimeout(timer)
   if(queue.length)timer=setTimeout(show,700)
+ }
+ function leave(){
+  if(exit)return
+  clearTimeout(timer)
+  const ticker=shared?.querySelector('.ticker')
+  if(!ticker?.animate||!bubble.isConnected||matchMedia('(prefers-reduced-motion: reduce)').matches)return dismiss()
+  bubble.classList.add('leaving')
+  exit=rollTicker(bubble,ticker)
+  exit.onfinish=dismiss
  }
  function show(){
   if(!shared?.isConnected||editing||current||!queue.length)return
@@ -59,9 +75,9 @@ export function tableChat(post){
    }
    requestAnimationFrame(pan)
   }
-  timer=setTimeout(dismiss,duration)
+  timer=setTimeout(leave,duration)
  }
- bubble.onclick=dismiss
+ bubble.onclick=leave
  function close(){
   editing=false
   form.remove()
@@ -73,7 +89,7 @@ export function tableChat(post){
   dismiss()
   button.hidden=true
   shared.append(form)
-  input.focus()
+  input.focus({preventScroll:true})
  }
  form.onkeydown=e=>{
   e.stopPropagation()
@@ -112,7 +128,7 @@ export function tableChat(post){
   },
   mount(el,priority){
    shared=el
-   if(current)queue.unshift(current)
+   if(current&&!exit)queue.unshift(current)
    dismiss()
    if(!shared){close();return}
    shared.append(button)
@@ -128,11 +144,11 @@ export function tableChat(post){
    if(queue.length)timer=setTimeout(show,priority?1600:350)
   },
   dispose(){
-   clearTimeout(timer)
+   queue.length=0
+   dismiss()
    shared=null
    button.remove()
    form.remove()
-   bubble.remove()
   }
  }
 }

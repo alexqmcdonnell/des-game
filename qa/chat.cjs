@@ -50,10 +50,30 @@ const code='ABCDEFGHJK',key=i=>String(i+1).repeat(64)
   await solo.tap('#chatEntry [type=submit]')
   await solo.waitForSelector('.chatCall')
   assert.equal((await solo.locator('.chatCall').textContent()).trim(),'YouWhat a play!')
+  // Record both animations at creation, even on a slow test runner.
+  await solo.evaluate(()=>{
+   window.exits=[]
+   new MutationObserver(()=>{
+    const out=document.querySelector('.chatCall.leaving')
+    if(!out)return
+    const ticker=document.querySelector('.ticker')
+    window.exits.push([out,ticker].map(el=>{
+     const effect=el.getAnimations()[0].effect
+     return [effect.getTiming().duration,...effect.getKeyframes().map(f=>f.transform)]
+    }))
+   }).observe(document.querySelector('.shared'),{subtree:true,attributes:true,attributeFilter:['class']})
+  })
   await solo.waitForTimeout(300)
   await capture(solo,'solo-chat')
   await solo.waitForSelector('.chatCall',{state:'detached'})
   assert(await solo.locator('.ticker strong.yourTurn').isVisible())
+  await solo.tap('#tableChat')
+  await solo.fill('#chatEntry input','Tap to dismiss')
+  await solo.tap('#chatEntry [type=submit]')
+  await solo.tap('.chatCall')
+  await solo.waitForSelector('.chatCall',{state:'detached'})
+  const roll=[[205,'translateY(0px)','translateY(-100%)'],[205,'translateY(100%)','translateY(0px)']]
+  assert.deepEqual(await solo.evaluate(()=>window.exits),[roll,roll])
   assert.deepEqual(errors,[])
   await solo.close()
   console.log('PASS local AI ticker chat and turn restoration with no room request')

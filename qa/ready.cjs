@@ -95,6 +95,8 @@ async function run(browser,players,width,height,first,reduce,tie=false){
   await page.waitForSelector('#board[data-phase=finished] .matchFinal')
   assert.equal(await page.locator('.scoreShow,.readyGate').count(),0)
   assert.equal(await page.locator('.matchFinal tbody tr').count(),players)
+  assert(await page.evaluate(()=>getComputedStyle(document.body).position!=='fixed'&&
+   getComputedStyle(document.documentElement).overflowY!=='hidden'),'Release the page for results')
   const again=page.locator('#again')
   await again.waitFor()
   for(const top of [0,9999]){

@@ -56,6 +56,14 @@ function playerTag(index,name,faces){
  return tag
 }
 
+// The game call and chat share one clipped line and move together.
+export function rollTicker(from,to){
+ const opts={duration:205,easing:'cubic-bezier(.22,.72,.25,1)'}
+ from.getAnimations().forEach(a=>a.cancel())
+ to.animate({transform:['translateY(100%)','translateY(0)']},opts)
+ return from.animate({transform:['translateY(0)','translateY(-100%)']},opts)
+}
+
 // A single window on the action. A fresh public play gets one beat, then
 // the live decision takes over. No queue to run behind a fast game.
 const activeCalls=new WeakMap()
@@ -78,14 +86,9 @@ export function updateTicker(board,old,events,who,faces,state,onTurn){
   ticker.replaceChildren(row)
   if(row.classList.contains('yourTurn'))onTurn?.()
   if(reduce.matches||!from||!row.animate||from.textContent===row.textContent)return
-  const opts={duration:205,easing:'cubic-bezier(.22,.72,.25,1)'}
-  // Keep the sky background attached to its moving label. An interrupted
-  // entrance must not finish on top of the outgoing animation.
-  from.getAnimations().forEach(a=>a.cancel())
   from.setAttribute('aria-hidden','true')
   ticker.prepend(from)
-  from.animate({transform:['translateY(0)','translateY(-100%)']},opts).onfinish=()=>from.remove()
-  row.animate({transform:['translateY(100%)','translateY(0)']},opts)
+  rollTicker(from,row).onfinish=()=>from.remove()
  }
  function decision(){
   const row=document.createElement('strong'),line=document.createElement('span')

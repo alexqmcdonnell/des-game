@@ -1,5 +1,15 @@
 /* One screen. Top to bottom: rivals, the common strip, then your team.
    The layout is sized by available space, including the browser's dynamic bars. */
+/* Mobile WebKit can bounce even a perfectly fitted page. Pin only the
+   live table. Nested scrollers keep their own gestures, including long hands. */
+@media (any-pointer:coarse), (max-width:680px){
+ html:has(body:not(.atLobby) #board.lineup:not([data-phase="finished"]) .mat){
+  overflow:hidden;overscroll-behavior:none
+ }
+ body:not(.atLobby):has(#board.lineup:not([data-phase="finished"]) .mat){
+  position:fixed;inset:0;overflow:clip;overscroll-behavior:none
+ }
+}
 body:has(#board.lineup .mat):not(.atLobby){
  --head:calc(46px + env(safe-area-inset-top));--g:clamp(6px,1.6vw,14px);--table-width:1280px;
  margin:0;padding:0;min-height:0;height:100dvh;background:radial-gradient(ellipse at 48% 0,#1d354f,var(--ui-ink) 68%);

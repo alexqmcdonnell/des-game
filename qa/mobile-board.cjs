@@ -30,6 +30,20 @@ function fixtures(table){
  }
  return found
 }
+async function swipeBoard(page){
+ const session=await page.context().newCDPSession(page)
+ const header=page.locator('header'),hand=page.locator('.handarea')
+ const before=[await header.boundingBox(),await hand.boundingBox()]
+ try{
+  const send=(type,y)=>session.send('Input.dispatchTouchEvent',{type,touchPoints:y?[{x:130,y}]:[]})
+  for(const dy of [-35,35]){
+   await send('touchStart',375)
+   for(let i=1;i<=5;i++)await send('touchMove',375+dy*i)
+   assert.deepEqual([await header.boundingBox(),await hand.boundingBox()],before)
+   await send('touchEnd')
+  }
+ }finally{await session.detach()}
+}
 function measure({active,teamCount,handCount}){
  const all=s=>[...document.querySelectorAll(s)]
  const one=s=>document.querySelector(s)
@@ -40,6 +54,8 @@ function measure({active,teamCount,handCount}){
  const inside=(r,b)=>r.left>=b.left-1&&r.right<=b.right+1&&r.top>=b.top-1&&r.bottom<=b.bottom+1
  const screen={left:0,top:0,right:innerWidth,bottom:innerHeight}
  const hit=(e,r,x=.5,y=.5)=>e.contains(document.elementFromPoint(r.x+r.width*x,r.y+r.height*y))
+ const html=getComputedStyle(document.documentElement)
+ if(html.overscrollBehaviorY!=='none'||html.overflowY!=='hidden'||getComputedStyle(document.body).position!=='fixed')bad('unlocked mobile table')
  if(scrollY||scrollX||document.documentElement.scrollHeight>innerHeight+1||document.documentElement.scrollWidth>innerWidth+1)bad('page scroll')
  const header=one('header')
  const controls=all('header .bar>a,#tableMenu,.rivalName,.cue button,.options button')
@@ -137,6 +153,7 @@ function measure({active,teamCount,handCount}){
     console.log(kind,width,height,JSON.stringify(metrics))
     if(metrics.issues.length)failures.push({kind,width,height,issues:metrics.issues})
     if(process.env.ARTIFACTS)await page.screenshot({path:path.join(process.env.ARTIFACTS,kind+width+'.jpg')})
+    if(kind==='full'&&width===390&&height===780)await swipeBoard(page)
     if(kind==='full'){
      const menu=page.locator('#tableMenu')
      await menu.tap()
