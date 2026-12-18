@@ -1,6 +1,8 @@
 /* Only playable cards reserve touch gestures. The gaps, rail and rest of the
    table remain available for vertical scrolling and pinch zoom. */
 .lineup .hand .playing.selectable,
+.lineup .hand .playing[data-tuck],
+.lineup[data-phase=endTurn]:has([data-mow]) .hand .playing,
 .lineup:has(#changeDes) .hand .playing,
 .lineup .lineupHome [data-mix] .playing{
  touch-action:var(--card-gesture,none);cursor:grab;user-select:none;-webkit-user-select:none;

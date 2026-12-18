@@ -710,7 +710,7 @@ function launch(M){
    drag:(event,rect)=>request===state.question&&isDragging.fromFocus(event,b,rect)
   },reuse)
  }
- function chooseMow(slot){
+ function chooseMow(slot,quiet=false){
   if(sent||showingIntro||cancelReveal)return
   clearPeek()
   root.classList.add('mowing')
@@ -728,9 +728,35 @@ function launch(M){
    card.setAttribute('aria-label','Tuck '+o.label+' face down for 1 star')
   })
   lawn.querySelector('button').setAttribute('aria-label','Cancel mowing')
-  sound?.play('pickup')
+  if(!quiet)sound?.play('pickup')
+ }
+ function previewTuck(slot,hand,rect=null){
+  // A direct drag may have opened the ordinary play preview. Go back
+  // to the original hand before resolving the optional tuck instead.
+  if(state.question?.type==='place')advance(-1)
+  const k=state.question?.options.findIndex(o=>o.mow===slot&&o.reserve===hand)
+  if(k>=0)stageTuck(k,rect)
+ }
+ function stageTuck(k,rect){
+  const o=state.question?.options[k]
+  if(o?.mow==null||sent||cancelReveal||showingIntro)return
+  if(!root.classList.contains('mowing'))chooseMow(o.mow,true)
+  const lawn=root.querySelector('.mowDestination button')
+  const source=root.querySelector('[data-tuck="'+k+'"]')
+  if(!lawn||!source)return
+  const count=(state.players[me].slots[o.mow].growth||0)+1
+  const name=M.getCard(o.id).name.replace(/ Des$/,'')
+  const fly=!matchMedia('(prefers-reduced-motion: reduce)').matches&&
+   tuckFlight(root,{mowed:o.mow,hand:o.reserve,from:o.from},rect)
+  stageChoice(lawn,k,'Give up '+name+'?','Tuck +1★','Its power won’t activate.','tuckChoice')
+  root.querySelector('.cancelMove').onclick=cancelMow
+  source.classList.add('inPreview')
+  lawn.innerHTML=dreamFace(M.getCard(M.lawnId(count)))
+  lawn.setAttribute('aria-label','Lawn Care, '+count+' tucked. Cancel tuck.')
+  fly?.()
  }
  function cancelMow(){
+  if(sent)return
   const slot=root.querySelector('.mowDestination')?.dataset.slot
   render()
   root.querySelector('[data-mow="'+slot+'"] button')?.focus({preventScroll:true})
@@ -1362,7 +1388,8 @@ function launch(M){
  document.addEventListener('click',e=>{
   const b=e.target.closest('button')
   if(root.classList.contains('mowing')&&root.contains(e.target)){
-   if(b?.dataset.tuck!=null)submit(+b.dataset.tuck)
+   if(b?.matches('.tuckChoice .commitMove'))submit(+b.dataset.action)
+   else if(b?.dataset.tuck!=null&&!root.querySelector('.tuckChoice'))stageTuck(+b.dataset.tuck)
    else if(!sent&&(b?.id==='cancelMow'||b?.closest('.mowDestination')))cancelMow()
    return
   }
@@ -1510,8 +1537,8 @@ function launch(M){
   if(changed)sound?.play('pass')
  }
  const isDragging=installDrag(root,{
-  getState:()=>state,canSelectHand,selectDes,placement,swap:swapSpot,clearPeek,
-  busy:()=>!!(root.classList.contains("mowing")||showingIntro||cancelReveal||modal.open||sent)
+  getState:()=>state,canSelectHand,selectDes,placement,previewTuck,swap:swapSpot,clearPeek,
+  busy:()=>!!(root.querySelector(".tuckChoice")||showingIntro||cancelReveal||modal.open||sent)
  })
  installReading(root,el=>cardHTML(refs[el.dataset.ref]),()=>!!(showingIntro||cancelReveal||modal.open||sent))
  function clearPeek(){

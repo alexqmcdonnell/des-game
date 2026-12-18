@@ -687,3 +687,19 @@ body:has(#board.lineup .mat) header .bar .roundInfo{margin-inline:auto}
  17%,29%{transform:translate(2px,-1px) scale(.62,.8)}
  66%,74%{transform:translate(-1px,0) scale(.87,1)}
 }
+
+/* Tucking is a sacrifice. Expose the back and keep both choices together. */
+#board.lineup.mowing .mat .personal .cue[data-signal].tuckChoice{
+ display:grid;grid-template-columns:minmax(0,auto) auto auto;align-items:center;
+ gap:6px;justify-content:center
+}
+#board.lineup.mowing .mat .personal .cue.tuckChoice button{padding-inline:9px!important}
+#board.lineup.mowing .mat .mowDestination button.stagedCard{
+ rotate:0;scale:1;translate:none;box-shadow:none
+}
+#board.mowing .mowDestination .stagedCard .tuckedBack~.fullArt{top:15cqw}
+#board.mowing:has(.tuckChoice) .hand .playing[data-tuck]{outline:none;pointer-events:none}
+@media(max-width:360px){
+ #board.lineup.mowing .mat .personal .cue[data-signal].tuckChoice{grid-template-columns:auto auto}
+ #board.lineup.mowing .mat .tuckChoice>div{grid-column:1/-1;text-align:center}
+}

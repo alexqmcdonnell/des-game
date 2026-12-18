@@ -219,7 +219,7 @@ async function test(browser,scenario){
     case 'block':await hit('[data-pick] button.vacant');break
     case 'remix':await hit('#lockMix');break
     case 'endTurn':
-     if(events.endTurn%2){await hit('[data-mow] button');await hit('[data-tuck]')}
+     if(events.endTurn%2){await hit('[data-mow] button');await hit('[data-tuck]');await hit('.tuckChoice .commitMove')}
      else await hit('#passTurn')
      break
     case 'mow':

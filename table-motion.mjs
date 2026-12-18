@@ -576,12 +576,12 @@ export function focusTransition(root,question){
  }
 }
 
-// Capture the local card only when the accepted move arrives. No other
+// Flip the local card on preview, once. No other
 // browser needs to know which face was under the player's finger.
-export function tuckFlight(root,event){
+export function tuckFlight(root,event,origin=null){
  const card=root.querySelector(event.from!=null?'.yours [data-slot="'+event.from+'"] .playing':'.hand [data-hand="'+event.hand+'"]')
- if(!card?.offsetWidth)return
- const start=card.getBoundingClientRect(),face=card.querySelector('.fullArt').cloneNode(true)
+ if(!card?.offsetWidth||card.classList.contains('inPreview'))return
+ const start=origin||card.getBoundingClientRect(),face=card.querySelector('.fullArt').cloneNode(true)
  return ()=>{
   const lawn=root.querySelector('.yours [data-slot="'+event.mowed+'"] .playing')
   if(!lawn?.offsetWidth)return

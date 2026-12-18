@@ -1,6 +1,6 @@
 // A single pointer gesture survives the board re-render that exposes destinations.
 // Ordinary taps and keyboard clicks stay with the existing button handlers.
-export function installDrag(root,{getState,canSelectHand,selectDes,placement,swap,clearPeek,busy}){
+export function installDrag(root,{getState,canSelectHand,selectDes,placement,previewTuck,swap,clearPeek,busy}){
  let drag=null,frame=0,suppressClick=false
 
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
@@ -78,9 +78,10 @@ export function installDrag(root,{getState,canSelectHand,selectDes,placement,swa
  function targetAt(d){
   const hit=document.elementFromPoint(d.x,d.y)
   if(!d.team.contains(hit))return null
-  const selector=d.remix?'[data-mix]':'[data-pick]'
+  const valid=cell=>d.remix?cell.matches('[data-mix]')&&+cell.dataset.mix!==d.index:
+   d.tuckSlots?.has(+cell.dataset.slot)||!d.tuckOnly&&cell.matches('[data-pick]')
   const cell=hit.closest('.position')
-  if(cell)return cell.matches(selector)&&!(d.remix&&+cell.dataset.mix===d.index)?cell:null
+  if(cell)return valid(cell)?cell:null
   // Split only the thin gaps in the grid between adjacent slots. Never
   // redirect a release from an occupied or otherwise ineligible spot.
   let closest=null,distance=Infinity
@@ -89,9 +90,10 @@ export function installDrag(root,{getState,canSelectHand,selectDes,placement,swa
    const gap=Math.hypot(Math.max(box.left-d.x,0,d.x-box.right),Math.max(box.top-d.y,0,d.y-box.bottom))
    if(gap<distance){closest=candidate;distance=gap}
   }
-  return distance<=7&&closest.matches(selector)&&!(d.remix&&+closest.dataset.mix===d.index)?closest:null
+  return distance<=7&&valid(closest)?closest:null
  }
  function dropLabel(d,cell){
+  if(d.tuckSlots?.has(+cell.dataset.slot))return 'Tuck +1★'
   if(d.block)return 'Block'
   const occupied=cell.querySelector('.playing')
   if(d.remix)return occupied?'Swap':'Move'
@@ -225,9 +227,9 @@ export function installDrag(root,{getState,canSelectHand,selectDes,placement,swa
   // Include the layered paper and count when lifting a Chef stack.
   for(const layer of d.source.querySelectorAll(':scope > .fullArt,:scope > .chefLayer'))ghost.append(layer.cloneNode(true))
   if(d.remix)swap(d.index,true)
-  else if(!d.block)selectDes(d.index,true)
+  else if(!d.block&&!d.tuckOnly)selectDes(d.index,true)
   d.state=getState()
-  if(busy()||d.state.question?.type!==(d.remix||d.type==='finalSwap'?d.type:d.block?'block':'place'))return cancel()
+  if(busy()||d.state.question?.type!==(d.tuckOnly||d.remix||d.type==='finalSwap'?d.type:d.block?'block':'place'))return cancel()
   d.team=root.querySelector('.lineupHome .formation')
   d.origin=root.querySelector(d.remix?'[data-mix="'+d.index+'"] .playing':'.hand [data-hand="'+d.index+'"]')
   d.origin?.classList.add('dragOrigin')
@@ -240,13 +242,21 @@ export function installDrag(root,{getState,canSelectHand,selectDes,placement,swa
   if(!root.contains(target)||busy())return
   const type=getState()?.question?.type,block=type==='block'
   const remix=type==='remix'||(type==='finalSwap'&&!target.closest('.hand'))
-  if(!remix&&!block&&type!=='finalSwap'&&type!=='play'&&type!=='place')return
+  if(!remix&&!block&&type!=='endTurn'&&type!=='finalSwap'&&type!=='play'&&type!=='place')return
   const source=target.closest(remix?'.lineupHome [data-mix] .playing':'.hand .playing[data-hand]')
   if(!source?.offsetWidth)return
   const index=remix?+source.closest('[data-mix]').dataset.mix:+source.dataset.hand
   if(block&&getState().hand[index]?.id!==5)return
-  if(!remix&&!block&&!canSelectHand(index))return
-  return {source,index,type,remix,block,state:getState(),pointer:e.pointerId,touch:e.pointerType==='touch',
+  // A full team already uses a direct drop to replace a teammate.
+  // In that case the player chooses Mow first to change the intent.
+  const state=getState(),mowing=root.classList.contains('mowing')
+  const tuckOnly=mowing||type==='endTurn'
+  if(mowing&&!source.hasAttribute('data-tuck'))return
+  const tuckSlots=tuckOnly||type==='play'&&state.players[0].slots.includes(null)?
+   new Set(state.question.options.filter(o=>o.reserve===index&&o.mow!=null&&
+    (!mowing||root.querySelector('.mowDestination')?.dataset.slot===String(o.mow))).map(o=>o.mow)):null
+  if(tuckOnly?!tuckSlots.size:!remix&&!block&&!canSelectHand(index))return
+  return {source,index,type,remix,block,state,tuckSlots,tuckOnly,pointer:e.pointerId,touch:e.pointerType==='touch',
    startX:e.clientX,startY:e.clientY}
  }
  window.addEventListener('pointerdown',e=>{
@@ -291,6 +301,10 @@ export function installDrag(root,{getState,canSelectHand,selectDes,placement,swa
    return
   }
   cancel(!target)
+  if(target&&d.tuckSlots?.has(+target.dataset.slot)){
+   previewTuck(+target.dataset.slot,d.index,rect)
+   return
+  }
   if(target)placement(+target.dataset.pick,{
    getBoundingClientRect:()=>rect,matches:()=>false,
    hold:release=>park(d,rect,release)
