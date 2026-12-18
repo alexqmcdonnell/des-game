@@ -303,3 +303,28 @@ test('a table dealt from the 72-card deck returns to its lobby for a new deal',a
  assert.equal(fresh.status,'playing')
  assert.equal(fresh.snapshot.v.hand.length,fresh.snapshot.v.turn===0?4:3)
 })
+
+test('Lobby faces are unique, change only for their owner and follow seats',async t=>{
+ const {act}=setup(t)
+ let room=await act(0,'create')
+ const seen=new Set()
+ for(let k=0;k<12;k++){
+  seen.add(room.faces[0])
+  room=await act(0,'face',{rev:room.rev})
+ }
+ assert.equal(seen.size,12)
+ for(let i=1;i<6;i++)room=await act(i,'join')
+ const old=room.faces
+ await Promise.all(old.map((_,i)=>act(i,'face',{rev:room.rev})))
+ room=await act(0,'poll')
+ assert.equal(new Set(room.faces).size,6)
+ room.faces.forEach((v,i)=>assert.notEqual(v,old[i]))
+ const next=await act(2,'face',{seat:0,rev:room.rev})
+ assert.equal(next.faces[0],room.faces[0])
+ await act(1,'leave')
+ room=await act(0,'poll')
+ assert.deepEqual(room.faces,next.faces.filter((_,i)=>i!==1))
+ await act(0,'start',{rev:room.rev})
+ await act(1,'face',{},401)
+ await act(0,'face',{},409)
+})

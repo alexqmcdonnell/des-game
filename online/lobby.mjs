@@ -1,3 +1,4 @@
+import {face} from '../faces.mjs'
 import {artWall,menuCover} from '../intro.mjs?v=49'
 // Room URLs contain an invitation only. The random key proving ownership
 // of a seat stays in the player's browser and goes only to the table API.
@@ -269,14 +270,25 @@ export function connect({endpoint,onState}){
   }
   const list=$('#roomSeats')
   const previousCount=list.childElementCount
+  const refocus=list.contains(document.activeElement)&&document.activeElement.matches('.seatPortrait')
+  const prior=new Map([...list.children].map(li=>[li.querySelector('b').textContent,li.dataset.face]))
   list.replaceChildren()
   names.forEach((name,seat)=>{
    const li=document.createElement('li')
-   const number=document.createElement('span'),label=document.createElement('b'),detail=document.createElement('small')
-   const [role,x,y,scale]=[[1,54,34,1.9],[8,34,30,2.7],[13,32,30,1.8],[7,59,41,1.95],[0,54,34,1.9],[4,41,37,1.75]][seat]
+   const editable=lobby&&seat===me
+   const number=document.createElement(editable?'button':'span'),label=document.createElement('b'),detail=document.createElement('small')
+   const id=data.faces?.[seat]??seat
+   li.dataset.face=id
    number.className='seatPortrait'
-   number.setAttribute('aria-hidden','true')
-   number.innerHTML=`<img alt="" src="dream/web/${role}.webp?v=42" style="width:${scale*100}%;transform:translate(-${x}%,-${y}%)">`
+   number.innerHTML=face(id)
+   if(editable){
+    number.type='button'
+    number.dataset.command='face'
+    number.title='Change your expression'
+    number.setAttribute('aria-label','Change your expression. '+number.firstElementChild.getAttribute('aria-label'))
+    number.onclick=()=>send('face')
+   }
+   if(prior.has(name)&&prior.get(name)!==String(id))number.classList.add('facePop')
    if(seat===me)li.className='ownSeat'
    label.textContent=name
    detail.textContent=seat===me?(host?'You · Host':'You'):seat===0?'Host':''
@@ -292,6 +304,7 @@ export function connect({endpoint,onState}){
     li.append(remove)
    }
    list.append(li)
+   if(editable&&refocus)number.focus({preventScroll:true})
   })
   if(lobby){
    const url=invite(code)

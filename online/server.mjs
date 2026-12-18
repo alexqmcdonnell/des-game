@@ -1,9 +1,14 @@
+import {faceCount} from '../faces.mjs'
+function freeFace(used){
+ const choices=Array.from({length:faceCount},(_,i)=>i).filter(i=>!used.includes(i))
+ return choices[Math.floor(Math.random()*choices.length)]
+}
 import {table} from './engine.mjs'
 
 const DAY=24*60*60*1000
 import {library} from '../online-host.mjs'
 const allowedSite=new URL(library).origin
-const actions=new Set(['create','join','start','move','poll','rematch','leave','remove','ready'])
+const actions=new Set(['create','join','face','start','move','poll','rematch','leave','remove','ready'])
 class TableError extends Error{
  constructor(status,message){super(message);this.status=status}
 }
@@ -52,6 +57,7 @@ async function readBody(request){
 function result(code,rev,room,me,engine){
  const {game,status,names}=room
  const out={code,rev,status,names,me,game}
+ if(status==='lobby')out.faces=room.faces
  if(game&&status!=='lobby')out.snapshot=(engine||table(room)).snapshot(me)
  // Seats that pressed Ready for the final count. Absent on older rooms.
  if(Array.isArray(room.ready))out.ready=room.ready.slice()
@@ -71,7 +77,7 @@ async function serve(db,body){
  const [key,credential]=await Promise.all([digest(code),digest(code+':'+token)])
  const now=Date.now(),expires=now+DAY
  if(action==='create'){
-  const room={status:'lobby',game:0,names:[playerName(body.name)],keys:[credential]}
+  const room={status:'lobby',game:0,faces:[freeFace([])],names:[playerName(body.name)],keys:[credential]}
   // Each new table also clears a bounded number of abandoned ones. Expired
   // rows never grant access, even if physical cleanup hasn't reached them.
   const [,insert]=await db.batch([
@@ -95,6 +101,7 @@ async function serve(db,body){
    return {unchanged:true}
   }
   const room=JSON.parse(payload)
+  room.faces??=room.names.map((_,i)=>i)
   let me=room.keys.indexOf(credential)
   // A deal from the 72-card deck can't be replayed with the 90-card engine.
   // Send that table back to its lobby so the host can deal again.
@@ -120,11 +127,20 @@ async function serve(db,body){
    me=room.names.length
    room.keys.push(credential)
    room.names.push(name)
+   room.faces.push(freeFace(room.faces))
   }else{
    if(me<0)fail(401,'This device no longer has a seat at this table.')
    if(action==='poll')return result(code,rev,room,me)
-   if(action!=='leave'&&action!=='ready'&&body.rev!==rev)stale()
-   if(action==='leave'||action==='remove'){
+   if(action!=='face'&&action!=='leave'&&action!=='ready'&&body.rev!==rev)stale()
+   if(action==='face'){
+    if(room.status!=='lobby')fail(409,'Faces are locked once play begins.')
+    // Recheck the latest roster after every concurrent write. Clients never
+    // choose a seat or reserve an expression on another player's behalf.
+    let next=room.faces[me]
+    do next=(next+1)%faceCount
+    while(room.faces.includes(next))
+    room.faces[me]=next
+   }else if(action==='leave'||action==='remove'){
     if(room.status!=='lobby')fail(409,'Seats are locked once play begins.')
     if(action==='remove'){
      if(me!==0)fail(403,'Only the host can remove a player.')
@@ -135,6 +151,7 @@ async function serve(db,body){
      continue
     }
     const remove=action==='leave'?me:seat
+    room.faces.splice(remove,1)
     room.names.splice(remove,1)
     room.keys.splice(remove,1)
    }else if(action==='start'||action==='rematch'){
@@ -183,7 +200,7 @@ async function serve(db,body){
   const changed=await db.prepare('UPDATE des_rooms SET rev=rev+1,expires=?,payload=? WHERE room_key=? AND rev=? AND payload=?')
    .bind(expires,JSON.stringify(room),key,rev,payload).run()
   if(changed.meta.changes)return action==='leave'?{left:true}:result(code,rev+1,room,me,engine)
-  if(action!=='join'&&action!=='leave'&&action!=='ready')stale()
+  if(action!=='face'&&action!=='join'&&action!=='leave'&&action!=='ready')stale()
  }
  stale()
 }
