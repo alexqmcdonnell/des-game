@@ -28,7 +28,7 @@ Pick **Play vs AI** or **Play vs friends**. The first deal opens four illustrate
 
 **Expansion · 90 cards.** Santa, Livie, Yoga and Lawn Care join the deck. The [deck-size pass](simulations/expansion/README.md) explains the counts. [Artwork and audio notes](ART-TODO.md). Saved solo games and online tables from the 72-card deck can't be resumed.
 
-[Read the family guide](design/lineup/family-guide.pdf) · [Game rules](lineup.md) · [Multiplayer hosting](online/README.md#deploy-the-worker) · [Run with Node or Docker](online/SELF-HOSTING.md) · [Performance checks](qa/README.md#loading-and-hosting)
+[Read the instruction booklet](design/lineup/instruction-booklet.pdf) · [Game rules](lineup.md) · [Multiplayer hosting](online/README.md#deploy-the-worker) · [Run with Node or Docker](online/SELF-HOSTING.md) · [Performance checks](qa/README.md#loading-and-hosting)
 
 Both game modes can run from a single host with local art, sounds and fonts. The repository includes the room service, database migrations, web artwork, print originals and release scripts. It excludes live tables, credentials and private seat keys. The v32 playtest reports and tagged offline archives below predate the new opening rule.
 
@@ -48,7 +48,7 @@ Lost your connection? Reopen the invite in the same browser on the same device. 
 
 [Swipe through the cards](https://desgame.ca/swipe.html?v=42) · [Two-column mobile grid](https://desgame.ca/swipe.html?v=42#grid) · [20 fronts PDF](design/lineup/review-20.pdf)
 
-[**Open the complete set**](https://desgame.ca/review.html?ui=42) · [Flip the guide](https://desgame.ca/guide.html?ui=42) · [Playtest report and puzzles](https://desgame.ca/report.html?ui=32.1) · [Two-page report](design/lineup/playtest-report.pdf) · [Offline ZIP](https://github.com/alexqmcdonnell/des-game/archive/refs/tags/family-kit-v32.4.zip)
+[**Open the complete set**](https://desgame.ca/review.html?ui=42) · [Read the booklet](https://desgame.ca/guide.html?ui=42) · [Playtest report and puzzles](https://desgame.ca/report.html?ui=32.1) · [Two-page report](design/lineup/playtest-report.pdf) · [Offline ZIP](https://github.com/alexqmcdonnell/des-game/archive/refs/tags/family-kit-v32.4.zip)
 
 Watch each rival’s cards fan out on their turn. Count the backs before they fold to plan a Spreadsheet steal.
 
@@ -56,7 +56,7 @@ Choose Balanced bots or mix rival strategies. Every bot play runs in full so you
 
 ## Around the table
 
-Start with the [two-sided family guide](design/lineup/family-guide.pdf). Keep the [full rules](lineup.md) handy for card powers and attack timing.
+Start with the [instruction booklet](design/lineup/instruction-booklet.pdf). Keep the [full rules](lineup.md) handy for card powers and attack timing.
 
 1. **[Setup](lineup.md#set-up-the-table)** · Shuffle all 90 cards. Deal three each and leave room for two rows of three per player.
 2. **[Main gameplay](lineup.md#take-a-turn)** · Draw one unless your team is full and you hold at least two cards. Play a Des into a gap and use his power. Defender can be played anytime or kept to block attacks.
@@ -87,7 +87,7 @@ Use US Letter paper at **100% actual size**. Test one sheet before printing the 
 | --- | --- |
 | [Card fronts](design/lineup/cards.pdf) | One set of ten sheets, nine cards per sheet. Trim each to 2½ × 3½ inches. |
 | [Matching backs](design/lineup/home-backs.pdf) | Use the same reversible Lattice design behind every sheet of fronts. For single-sided prints, use opaque sleeves. |
-| [Family guide](design/lineup/family-guide.pdf) | One sheet. Trim the outside edge and fold along the dotted lines to tuck it into the box. |
+| [Instruction booklet](design/lineup/instruction-booklet.pdf) | [Print and fold](design/lineup/booklet-letter.pdf) on two landscape Letter sheets. Flip on the short edge. |
 | [Scorepad](design/lineup/scorepad.pdf) | One sheet for up to four players, two for five or six. Bring a pencil. |
 
 ### For a print shop

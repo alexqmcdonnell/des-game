@@ -4,7 +4,7 @@ Des is a man of many talents. But what is the most optimal combination of his sk
 
 DJ, diagnose, and defend your way to total Des optimization.
 
-[Play · Unlimited hand](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=32) · [Six-card hand trial](https://alexqmcdonnell.github.io/des-game/?game=lineup&limit=6&ui=32) · 2–6 players · [Live card gallery](https://alexqmcdonnell.github.io/des-game/cards.html?ui=32) · [Print cards](design/lineup/cards.pdf) · [Family guide](design/lineup/family-guide.pdf) · [Scorepad](design/lineup/scorepad.pdf) · [Matchup guide](LINEUP-MATRIX.md)
+[Play · Unlimited hand](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=32) · [Six-card hand trial](https://alexqmcdonnell.github.io/des-game/?game=lineup&limit=6&ui=32) · 2–6 players · [Live card gallery](https://alexqmcdonnell.github.io/des-game/cards.html?ui=32) · [Print cards](design/lineup/cards.pdf) · [Instruction booklet](design/lineup/instruction-booklet.pdf) · [Scorepad](design/lineup/scorepad.pdf) · [Matchup guide](LINEUP-MATRIX.md)
 
 [Spin the seven boxes](https://alexqmcdonnell.github.io/des-game/boxes.html?compare=1&ui=32) · [Compare card backs](https://alexqmcdonnell.github.io/des-game/backs.html) · [Full print book](design/lineup/print-all.pdf)
 

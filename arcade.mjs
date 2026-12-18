@@ -25,7 +25,7 @@ import {dreamFace,dreamArt,ruleHTML,sword} from './dream-face.mjs?v=49'
 import {audioControls} from './sound.mjs?v=43'
 import {updateTurn} from './turn.mjs?v=43'
 import {guide} from './guide.mjs?v=43'
-import {intro} from './intro.mjs?v=50'
+import {intro} from './intro.mjs?v=51'
 import {reveal} from './reveal.mjs?v=46'
 import * as game from './lineup.mjs?v=50'
 const $=s=>document.querySelector(s),root=$('#board'),modal=$('#modal')

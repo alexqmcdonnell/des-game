@@ -1,7 +1,7 @@
 // Build the portable release and a lean Cloudflare Worker from the same allowlist.
 const {build,transform}=require('esbuild')
 const {resolve,dirname,relative}=require('node:path')
-const {cp,readFile,mkdir,writeFile,readdir}=require('node:fs/promises')
+const {cp,readFile,mkdir,writeFile,readdir,unlink}=require('node:fs/promises')
 const {createHash}=require('node:crypto')
 const {gzipSync}=require('node:zlib')
 const root=resolve(__dirname,'..')
@@ -77,6 +77,11 @@ async function bundle(){
   for(const entry of await readdir(dir,{recursive:true,withFileTypes:true})){
    if(entry.isDirectory())continue
    const name=relative(dir,resolve(entry.parentPath,entry.name)).replaceAll('\\','/')
+   // A regenerated PDF has a new content hash. Retire only our old parts.
+   if(entry.isFile()&&!allowed.has(name)&&/^print\/[a-f0-9]{24}-[0-9]+\.bin$/.test(name)){
+    await unlink(resolve(dir,name))
+    continue
+   }
    if(!entry.isFile()||!allowed.has(name))throw Error('Unexpected public file: '+name)
   }
   const worker=resolve(dest,'cloudflare/index.js')

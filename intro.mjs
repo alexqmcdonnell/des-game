@@ -57,7 +57,7 @@ export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound
    </button>
    ${players?'<button type="button" id="configureAI" aria-haspopup="dialog">'+settings+'<span></span></button>':''}
   </div>
-  <nav aria-label="Explore the game"><a href="cards.html" target="_blank" rel="noopener">Cards</a><a href="boxes.html" target="_blank" rel="noopener">3D boxes</a><a href="guide.html" target="_blank" rel="noopener">Family guide</a></nav>
+  <nav aria-label="Explore the game"><a href="cards.html" target="_blank" rel="noopener">Cards</a><a href="boxes.html" target="_blank" rel="noopener">3D boxes</a><a href="guide.html" target="_blank" rel="noopener">Instruction booklet</a></nav>
   ${players?`<dialog class="aiOptions" aria-labelledby="aiLabel">
     <h3 id="aiLabel">Play vs AI</h3>
     <fieldset class="tableSize"><legend>Players, including you</legend><div>${seats.map(n=>'<label><input type="radio" name="size" value="'+n+'" '+(n===players?'checked':'')+'><span>'+n+'</span></label>').join('')}</div></fieldset>

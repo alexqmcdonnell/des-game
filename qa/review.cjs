@@ -28,21 +28,13 @@ const base=process.argv[2]||'http://localhost:4180/', out=process.env.ARTIFACTS
   assert(pitch.every(([,font])=>font===pitch[0][1]))
   assert.equal(await p.locator('a.feature').count(),4)
   await shot('home',true)
-  await visit('guide.html?ui=32','.paper button')
+  await visit('guide.html','.book .leaf')
+  assert.equal(await p.locator('.leaf').count(),8)
+  assert.equal(await p.locator('.kit a[href$=".pdf"]').count(),3)
+  await click('.toc a[href="#attacks"]')
+  assert.match(await p.locator('#attacks').innerText(),/Watch out for attacks/)
   await shot('rules',true)
-  for(const side of ['front','back']){
-   await click('[data-side='+side+']')
-   assert.equal(await p.locator('.paper img:visible').count(),1)
-   assert.match(await p.locator('.paper img:visible').getAttribute('src'),new RegExp(side+'.png'))
-   await click('.paper button')
-   for(let i=0;i<6;i++){
-    assert.match(await p.locator('dialog output').innerText(),new RegExp((i+1)+' / 6'))
-    if(i===4)await shot('enlarged-'+side)
-    await click('#next')
-   }
-   await click('#done')
-  }
-  await visit('?ui=32&players=4','.qsStart')
+  await visit('index.html?players=4','.qsStart')
   await shot('welcome')
   if(!process.env.SKIP_REPORT){
    await visit('report.html?ui=32','#puzzle')

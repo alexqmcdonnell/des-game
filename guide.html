@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#102139">
-<meta name="description" content="Read both sides of the printed guide and explore an example of scoring in Des of All Trades.">
-<title>Des of All Trades · Family guide</title>
+<meta name="description" content="Learn the 90-card game, check every power and score a complete team.">
+<title>Des of All Trades · Instruction booklet</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="review.css?v=42">
 </head>
@@ -28,99 +28,148 @@
     <nav aria-label="Contents"><a href="review.html?ui=32">All files</a><a class="playLink" href="./?ui=32">Play</a></nav>
   </div>
 </header>
-<main class="guidePage wrap">
- <div class="caption">
-  <div>
-   <p class="eyebrow">Des of All Trades</p>
-   <h2>Family guide</h2>
-   <p>Pick a panel to read it up close. Flip the sheet to see how a team scores.</p>
-  </div>
-  <div class="turner" aria-label="Sheet side" role="group">
-   <button type="button" aria-pressed="true" data-side="front">Front · Rules</button>
-   <button type="button" aria-pressed="false" data-side="back">Back · Scoring</button>
-  </div>
-  <div class="inkLinks">
-   <a href="design/lineup/family-guide.pdf?v=39">Print both sides <small>PDF</small></a>
-   <a href="design/lineup/scorepad.pdf?v=32">Scorepad <small>PDF</small></a>
-  </div>
+<style>
+body{background:#edf1f3;color:#11263d}
+.kit{max-width:680px;margin:20px auto 32px;padding:0 16px;text-align:center}
+.kit p{font:15px/1.5 system-ui;margin:14px 0}
+.kit a{display:inline-block;margin:4px;padding:12px 14px;background:#11263d;border-radius:9px;color:white;text-decoration:none;font:700 15px system-ui}
+.kit a:first-child{background:#ffb17f;color:#11263d}
+.book{counter-reset:leaf;max-width:624px;margin:auto;padding:0 10px}
+.leaf{counter-increment:leaf;position:relative;box-sizing:border-box;margin:0 auto 20px;background:#fffdf8;padding:clamp(18px,5vw,38px) clamp(17px,4vw,34px) 62px;font:16px/1.48 Bitter,serif;border-radius:12px;box-shadow:0 3px 15px #0c264615}
+.leaf:after{content:"DES OF ALL TRADES    /    " counter(leaf,decimal-leading-zero);position:absolute;bottom:21px;left:7%;width:86%;border-top:1px solid #bdccd1;padding-top:8px;font:700 11px system-ui;letter-spacing:1.6px;color:#456179}
+.leaf h2{font:700 clamp(26px,5vw,33px)/1.08 Bitter,serif;letter-spacing:-.04em;margin:6px 0 16px;color:inherit}
+.leaf h3{font:700 1.12em/1.2 Bitter,serif;letter-spacing:-.02em;margin:1em 0 .3em;color:#00605a}
+.leaf p{margin:.6em 0;font:inherit;color:inherit}
+.leaf .chapter{font:400 14px/1.2 Bungee,sans-serif;color:#925023}
+.leaf aside{border-left:4px solid #e88249;background:#ffecd9;padding:.68em .82em;margin-top:1em}
+.leaf .strip,.teamExample{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.strip img,.teamExample img{width:100%;aspect-ratio:1.4;object-fit:cover;object-position:50% 27%;border-radius:6px;display:block}
+.leaf .strip{margin-bottom:1.25em}
+.leaf .coverArt{display:block;width:100%;height:auto;max-height:340px;object-fit:cover;object-position:50% 32%;border-radius:8px;margin:0 auto 20px}
+.leaf .toc{list-style:none;margin:12px 0 0;padding:0}
+.toc a{display:flex;justify-content:space-between;border-top:1px solid #d6dddf;padding:6px 0;color:#10243b;font-weight:bold;text-decoration:none}
+.toc a:hover{text-decoration:underline}
+.teamExample figure{margin:0;background:#10243b;color:white;text-align:center;border-radius:7px;overflow:hidden;font:700 14px/1.8 system-ui}
+.teamExample img{aspect-ratio:1.16;border-radius:0}
+.teamExample strong{color:#ffbc8c}
+@page{size:5.5in 8.5in;margin:0}
+@media print{
+ html,body{margin:0;padding:0;background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ header,.symbols,.kit{display:none}
+ .book{padding:0;margin:0;max-width:none}
+ .leaf{break-after:page;width:5.5in;height:8.5in;padding:34px 36px 62px;margin:0;font:12pt/1.4 Bitter,serif;border-radius:0;box-shadow:none}
+ .leaf:last-child{break-after:auto;font:11pt/1.35 Bitter,serif}
+ .leaf h2{font-size:23pt}
+ .leaf .coverArt{height:310px}
+ .leaf:after{bottom:23px}
+}
+</style>
+<section class="kit">
+ <a href="design/lineup/booklet-letter.pdf">Print &amp; fold</a>
+ <a href="design/lineup/instruction-booklet.pdf">Read PDF</a>
+ <a href="design/lineup/scorepad.pdf">Scorepad</a>
+ <p>Print both sides of two US Letter sheets in landscape at actual size. Flip on the short edge. Put the sheet with the cover on the outside, nest the other sheet inside and fold down the middle.</p>
+</section>
+<main class="book">
+<section class="leaf">
+ <img class="coverArt" src="packaging/posters/headliner.webp" alt="DJ Des and his team">
+ <div class="chapter">Des of All Trades</div>
+ <h2>Instruction booklet</h2>
+ <p>2–6 players · 90 cards · 20 different Deses</p>
+ <ol class="toc">
+  <li><a href="#build">Build the best team <b>02</b></a></li>
+  <li><a href="#fill">Fill six spots <b>03</b></a></li>
+  <li><a href="#powers">Every Des has a power <b>04</b></a></li>
+  <li><a href="#stacks">Stacks, mowing and Remix <b>05</b></a></li>
+  <li><a href="#attacks">Watch out for attacks <b>06</b></a></li>
+  <li><a href="#final">Final Optimization <b>07</b></a></li>
+  <li><a href="#example">Score a team <b>08</b></a></li>
+ </ol>
+</section>
+<section class="leaf" id="build">
+ <div class="chapter">01 · The goal</div><h2>Build the best team</h2>
+ <div class="strip"><img src="dream/web/large/1.webp" alt="DJ"><img src="dream/web/large/0.webp" alt="Doctor"><img src="dream/web/large/5.webp" alt="Defender"></div>
+ <p>DJ, diagnose, and defend your way to total Des optimization. Build a team of six Deses that earns the most stars when the game ends.</p>
+ <h3>Set the table</h3>
+ <p>Choose a first player. Shuffle all 90 cards together. Starting with that player, deal one card at a time clockwise until everyone has three. Keep your hand private.</p>
+ <p>Place the rest face down in the middle as the draw pile. Leave room beside it for a face-up discard pile.</p>
+ <h3>Leave room for two rows of three</h3>
+ <p>Each player has their own six spots. Play face up so everyone can see the teams. Cards are adjacent when they share an edge. Diagonals never count.</p>
+ <aside><b>Plan ahead.</b> A middle spot touches three teammates. A corner touches only two. Where you play a Des can matter as much as which Des you play.</aside>
+</section>
+<section class="leaf" id="fill">
+ <div class="chapter">02 · Your turn</div><h2>Fill six spots</h2>
+ <p>Play clockwise. One turn each makes a round. In the first two rounds, play any Des, but skip attacks and Audit. DJ can still rearrange your team.</p>
+ <h3>1. Draw one</h3>
+ <p>Skip this draw only if your team is full <b>and</b> you already have at least two cards in hand.</p>
+ <h3>2. Play one Des</h3>
+ <p>Fill an empty spot if you can. You can stack Chef instead. If your team is full, discard a teammate and replace him, stack Chef or pass. If you hold only Defenders, you may pass even with empty spots.</p>
+ <h3>3. Resolve the power</h3>
+ <p>Follow the card, including any blocks or extra plays. Skip a power with no legal target. Keep your remaining cards. There’s no end draw or hand limit.</p>
+ <p>If every team is full after the turn, go to Final Optimization on page 7. Otherwise, the next player starts a turn.</p>
+ <aside><b>Out of cards?</b> Reshuffle discards once when a draw is needed or teams still have gaps at turn end. If the deck runs out again or there’s nothing to shuffle, finish the turn. If still empty, follow the gap rule on page 7.</aside>
+</section>
+<section class="leaf" id="powers">
+ <div class="chapter">03 · Card powers</div><h2>Every Des has a power</h2>
+ <div class="strip"><img src="dream/web/large/0.webp" alt="Doctor"><img src="dream/web/large/2.webp" alt="Costco"><img src="dream/web/large/3.webp" alt="Disney"></div>
+ <p>Play powers happen once when you play a Des from your hand onto your team, including during an extra play. Moving, giving or recovering a Des never triggers a play power.</p>
+ <h3>Get more cards</h3>
+ <p><b>Doctor</b> picks any discard. Add it to your hand or put it in an empty team spot. You can’t stack a recovered Chef.</p>
+ <p><b>Costco</b> draws two cards. <b>Santa</b> chooses a rival who has cards in hand. That player chooses one to give you. Defender can’t block Santa.</p>
+ <p><b>Disney</b> lets you play another Des. Resolve that power, then draw one. Skip the extra play and you skip the draw. Another Disney can extend the chain. Draw once for each extra play you complete.</p>
+ <aside><b>Scoring powers wait until the end.</b> Hiker gets +2★ per neighbor with 0★ or 1★ printed on it. Next to Defender, Hiker goes from 1★ to 3★. See page 8 for a full example.</aside>
+</section>
+<section class="leaf" id="stacks">
+ <div class="chapter">03 · Card powers</div><h2>Stacks, mowing and Remix</h2>
+ <div class="strip"><img src="dream/web/large/13.webp" alt="Chef"><img src="dream/web/large/19.webp" alt="Lawn Care"><img src="dream/web/large/1.webp" alt="DJ"></div>
+ <h3>Chef · Build a pancake stack</h3>
+ <p>Play one Chef per turn, even with Disney. Play him alone or onto another Chef. A stack fills one spot and moves together. Each Chef adds 2★. If stolen or discarded, send all its Chefs to the same destination as separate cards.</p>
+ <h3>Lawn Care · Mow once per turn</h3>
+ <p>Before or after a play on your turn, you may tuck one card from your hand or another team spot face down under Lawn Care. Take only one Chef from a stack. Mowing is extra. You still get your normal play.</p>
+ <p>Each tucked card adds exactly 1★, up to +4★. Ignore its printed stars and power. Keep tucked cards under Lawn Care when he moves. Discard them only when he leaves the team.</p>
+ <h3>DJ · Rearrange, then trade</h3>
+ <p>Move teammates between your six spots as often as you like. From round 3, you may give one hand card to a rival’s team and take one unprotected teammate into your hand. Your card fills their spot. A block stops only the trade.</p>
+</section>
+<section class="leaf" id="attacks">
+ <div class="chapter">04 · From turn 3</div><h2>Watch out for attacks</h2>
+ <p>A sword marks an attack. To block one, immediately play <b>Defender</b> from your hand into an empty spot. A full team can’t block. You may also play him on a normal turn.</p>
+ <p>Defender protects adjacent teammates from attacks while he’s beside them. Defender himself can still be targeted.</p>
+ <h3>When to block</h3>
+ <p><b>Contractor</b> privately looks through one rival’s hand and takes a card. Block before he looks.</p>
+ <p><b>Diner</b> asks a rival for a specific Des. Block after he asks. Otherwise, give him one if you have it, or choose another hand card to give him.</p>
+ <p><b>Skipper</b> discards a rival teammate. Block after he points to the target. <b>Bartender</b> discards a rival teammate and replaces him with a card from hand. Block Bartender or DJ after seeing the offer. A blocked offer stays in hand.</p>
+ <p><b>Pickle</b> challenges a rival to rock, paper, scissors. Block before playing. Replay ties. First to two wins takes an unprotected Des from the loser’s team into hand. No second block.</p>
+ <aside><b>Spreadsheet · Audit</b> starts in round 3. Guess every rival’s hand size, then reveal counts together. For each hit, take one Des from that team into hand. Skip empty teams. Audit ignores blocks and protection.</aside>
+</section>
+<section class="leaf" id="final">
+ <div class="chapter">05 · End of the game</div><h2>Final Optimization</h2>
+ <p>When all teams are full, make one last move to perfect your team. Then calculate final scores! May the best Des win.</p>
+ <h3>One choice per player</h3>
+ <p>Start with the next player clockwise after the turn that filled the last spot. Go around once. Choose exactly one option.</p>
+ <ol>
+  <li>Switch the positions of two teammates.</li>
+  <li>Discard one teammate, including any stack, and replace him with one card from your hand.</li>
+  <li>Add one Chef from your hand to a Chef stack.</li>
+  <li>Keep your team unchanged.</li>
+ </ol>
+ <p>No draws, attacks, mowing or play powers. Only scoring powers count. If you keep your team unchanged, <b>each Yoga</b> earns +3★. Moving even two other teammates costs you this bonus.</p>
+ <aside><b>Gap rule for an exhausted deck</b><br>Go clockwise, skipping full teams. Fill one empty spot per turn without regular draws, stacking or play powers. If you have no card to play, draw one, reshuffling discards if needed. If both piles are empty, take a random card from the largest hand. Once all teams are full, make the final choices above.</aside>
+</section>
+<section class="leaf" id="example">
+ <div class="chapter">05 · Final scoring</div><h2>Score a team</h2>
+ <p>Score each spot once. Start with printed stars, add bonuses and then double at most once. Always use a neighbor’s printed value. A Chef stack counts as one 2★ neighbor.</p>
+ <p><b>Jockey</b> adds 1★ per neighbor. <b>Hiker</b> adds 2★ per neighbor with 0★ or 1★. Count Chef, Lawn Care and Yoga bonuses before doubling.</p>
+ <p><b>Captain</b> doubles the spot directly above or below. <b>Ref</b> doubles adjacent Pickles, Skippers and Jockeys. Each <b>Livie</b> doubles if another Livie is on the team.</p>
+ <div class="teamExample">
+  <figure><img src="dream/web/large/5.webp" alt="">Defender <strong>0★</strong></figure>
+  <figure><img src="dream/web/large/15.webp" alt="">Hiker <strong>10★</strong></figure>
+  <figure><img src="dream/web/large/0.webp" alt="">Doctor <strong>1★</strong></figure>
+  <figure><img src="dream/web/large/17.webp" alt="">Livie <strong>4★</strong></figure>
+  <figure><img src="dream/web/large/14.webp" alt="">Captain <strong>2★</strong></figure>
+  <figure><img src="dream/web/large/17.webp" alt="">Livie <strong>4★</strong></figure>
  </div>
- <div class="paper" id="paper">
-   <img src="design/lineup/guide-front.png?v=39" width="1566" height="1440" alt="Family guide. Select a panel to read the rules.">
-   <img src="design/lineup/guide-back.png?v=39" width="1566" height="1440" alt="The top row scores 11 and the bottom row scores 9, for 20 stars in all." hidden>
- </div>
- <div class="printTips"><b>At home</b> · Print at actual size on US Letter. Flip on the long edge, trim, then fold along the dotted lines.</div>
+ <p>Defender and Doctor each add 2★ to Hiker. Captain doubles him to (1 + 2 + 2) × 2 = 10★. Both Livies double.</p>
+ <aside><b>0 + 10 + 1 + 4 + 2 + 4 = 21★</b><br>Highest total wins. Tied leaders share the win.</aside>
+</section>
 </main>
-<dialog class="panelReader" aria-label="Read a panel">
- <div class="panelZoom"><img alt=""></div>
- <div class="panelControls">
-  <button id="prev" aria-label="Previous panel">←</button>
-  <output aria-live="polite"></output>
-  <button id="next" aria-label="Next panel">→</button>
-  <button id="done">Done</button>
- </div>
-</dialog>
-<script>
-const sheet=document.querySelector('#paper'), reader=document.querySelector('dialog')
-const pics=[...sheet.querySelectorAll('img')], tabs=[...document.querySelectorAll('[data-side]')]
-const titles=[['Cover','Setup','On your turn','Key rules','Finale','Scoring'],['Skipper Des','Ref Des','Pickle Des','Costco Des','Hiker Des','Contractor Des']]
-const reading=[
- ['Des of All Trades. Family guide for two to six players.',
-  'Highest score wins. Build two rows of three. Shuffle all 90 cards and deal three each. Hide hands and counts. Pick a starter and play clockwise. Draw face down and discard face up. Round one lasts one turn per player. Play as usual, but skip attacks and Audit, even on extra plays. DJ can still rearrange.',
-  'Draw one unless your team is full and you hold at least two cards. Fill a gap or stack a Chef. With a full team, replace a Des or pass. Discard anyone replaced. Holding only Defenders? Play one or pass. Play powers only fire from hand to your team. DJ’s trade and Disney’s extra play are optional.',
-  'The sword marks an attack. Attacks and Audit start in round three; before that you can still play those cards for their stars. When attacked, play Defender into a gap to block. He guards adjacent cards except other Defenders. Block Rally before the first throw. First to two wins. Replay ties. Audit ignores Defender. Guess all hand counts before anyone reveals. Doctor takes a discard into hand or a gap, without using its play power. Add one Chef per turn. Stacks move together.',
-  'Shuffle discards once if the deck runs out. If still empty at turn end, fill gaps in turn with any Des. Draw only if out of cards. Scoring powers only. When a turn ends with all teams full, go clockwise once from the next player. Swap two teammates, replace one from hand, stack a Chef or keep your team. No draws or play powers. Defender stays in hand.',
-  'Score each spot. Add bonuses first, then double at most once. Adjacent cards share an edge. Jockey gets three stars for three adjacent cards. Ref doubles that to six. Add all six scores. Highest total wins. Tied leaders share the win.'],
- ['Skipper earns four stars. Ref doubles his two.',
-  'Ref earns one star and doubles Skipper and Pickle.',
-  'Pickle earns six stars. Ref doubles his three. The top row scores eleven.',
-  'Costco earns one printed star.',
-  'Hiker earns seven stars. Start with one. Add two for each one-star adjacent card, Costco, Ref and Contractor.',
-  'Contractor earns one printed star. The bottom row scores nine. This team earns twenty stars.']
-]
-let current=0, panel=0
-const areas=titles[0].map((_,i)=>{
- const b=document.createElement('button')
- b.addEventListener('click',()=>openPanel(i))
- sheet.append(b)
- return b
-})
-function flip(i,update=true){
- current=i
- tabs.forEach((t,k)=>{t.setAttribute('aria-pressed',k===i);pics[k].hidden=k!==i})
- areas.forEach((b,k)=>b.setAttribute('aria-label','Enlarge '+titles[i][k]))
- if(update){
-   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
-    sheet.animate([{transform:'perspective(1200px) rotateY(-52deg)',opacity:.35},{transform:'none',opacity:1}],{duration:285,easing:'ease-out'})
-   location.hash=i?'back':'front'
- }
-}
-tabs.forEach((t,i)=>t.onclick=()=>flip(i))
-function openPanel(i){
- panel=(i+6)%6
- const img=reader.querySelector('img')
- img.src=pics[current].src
- img.style.left=(-100*(panel%3))+'%'
- img.style.top=(-100*Math.floor(panel/3))+'%'
- img.alt=reading[current][panel]
- // Page badges span two columns. In the one-panel reading view keep
- // only the score for this card. The full sheet shows every connection.
- const frame=img.parentElement
- frame.dataset.edges=!current?'':panel%3===0?'right':panel%3===2?'left':'both'
- frame.style.setProperty('--paper-tone',panel%2?'#fff':'#f5f6f3')
- reader.querySelector('output').textContent=(current?'Back':'Front')+' · '+(panel+1)+' / 6'
- if(!reader.open)reader.showModal()
-}
-document.getElementById('prev').onclick=()=>openPanel(panel-1)
-document.getElementById('next').onclick=()=>openPanel(panel+1)
-document.getElementById('done').onclick=()=>reader.close()
-reader.addEventListener('click',e=>{if(e.target===reader)reader.close()})
-document.addEventListener('keydown',e=>{
- if(!['ArrowLeft','ArrowRight'].includes(e.key))return
- if(reader.open)openPanel(panel+(e.key==='ArrowRight'?1:-1))
- else flip(1-current)
-})
-function loadSide(){flip(+(location.hash==='#back'),false)}
-window.addEventListener('hashchange',loadSide)
-loadSide()
-</script>
 </body></html>

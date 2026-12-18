@@ -68,6 +68,15 @@ async function seatPlayers(clients){
   assert.equal(await c.shown('#roomStart'),c===host)
   assert(await c.p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Lobby overflows')
  }))
+ const faces=()=>Array.from(document.querySelectorAll('#roomSeats [data-face]'),el=>el.dataset.face)
+ const before=await host.p.evaluate(faces)
+ assert.equal(new Set(before).size,clients.length)
+ await Promise.all(clients.map(c=>c.hit('.ownSeat button.seatPortrait')))
+ await Promise.all(clients.map(c=>c.p.waitForFunction(old=>
+  Array.from(document.querySelectorAll('#roomSeats [data-face]')).every((el,i)=>el.dataset.face!==old[i]),before)))
+ const after=await host.p.evaluate(faces)
+ assert.equal(new Set(after).size,clients.length)
+ for(const c of clients)assert.deepEqual(await c.p.evaluate(faces),after)
  await host.hit('#roomStart')
 }
 

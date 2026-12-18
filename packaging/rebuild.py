@@ -48,6 +48,8 @@ def build(stage, args):
                 run('node', 'export-cards.cjs', '--url', base+'cards.html', '--png-only', '--dir', stage)
                 shutil.copytree(stage/'Cards', PRINT/'faces',dirs_exist_ok=True)
                 run('node','packaging/overview.cjs',base)
+                run('node','packaging/booklet.cjs',base+'guide.html')
+                run(PY,'packaging/booklet.py')
             finally:
                 server.shutdown()
         run(PY, 'packaging/print-deck.py', '--cards', stage/'Cards', '--letter-backs', PRINT/'home-backs.pdf')
