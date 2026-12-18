@@ -29,7 +29,7 @@ function call(e,previous,brief){
  if(e.count===1||e.final){
   if(getCard(e.placed)?.height>1)return [i,' stacked '+role(e.placed)]
   const next=role(e.placed??e.card?.id)
-  if(e.old!=null)return [i,' replaced '+role(e.old)+' with '+next]
+  if(e.old!=null)return [i,brief?' put in '+next:' replaced '+role(e.old)+' with '+next]
   return [i,' played '+next]
  }
  if(target!=null&&e.slot!=null){

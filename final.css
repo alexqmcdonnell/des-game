@@ -1,7 +1,7 @@
 /* Final count. The six buttons follow the actual positions on the team. */
 body:has(.scoreShow[open]){overflow:hidden}
 dialog.scoreShow{
- --gold:#e1f1fc;--blue:#aadfff;--navy:#102139;--highlight:var(--ui-accent,#a8dcff);--gap:clamp(8px,1.45dvh,13px);
+ --gold:var(--ui-accent);--blue:var(--ui-paper);--navy:var(--ui-ink);--highlight:var(--ui-accent,#20e1d2);--gap:clamp(8px,1.45dvh,13px);
  --tile:min(130px,25.5vw,max(65px,calc((100dvh - 402px) / 2.8)));
  width:min(506px,96vw);max-width:96vw;max-height:97dvh;overflow:auto;overscroll-behavior:contain;
  padding:15px clamp(10px,3.5vw,24px) 14px;color:white;
@@ -46,7 +46,7 @@ button.countTile{
 .countTile.countActive{z-index:2;transform:translateY(-2%) scale(1.04);box-shadow:0 0 0 3px white,0 7px 24px #05131f}
 button.countLink{box-shadow:0 0 0 3px var(--blue),0 0 17px #aee1ff65}
 .counted b,.countActive b{background:var(--blue);color:var(--navy)}
-.countTile.countX{box-shadow:0 0 0 3px var(--gold),0 0 26px #a8dcff73}
+.countTile.countX{box-shadow:0 0 0 3px var(--gold),0 0 26px #20e1d273}
 .countX b,.teamTallied .countTile b{color:#231904;background:var(--gold)}
 .countTile[data-plus]::before,.countBooster span::before{
  content:attr(data-plus);position:absolute;inset:4% auto auto 5%;background:var(--blue);color:#061d39;border-radius:6px;
@@ -70,7 +70,7 @@ button.countLink{box-shadow:0 0 0 3px var(--blue),0 0 17px #aee1ff65}
 .countTeams{gap:5px}
 .countTeams button{flex:1;min-width:0;min-height:46px;padding:6px 1px;border:1px solid #91b9e24d;border-radius:9px;background:#081a33a6;display:grid;gap:3px;font-size:13px;color:#c3d4e8;font-weight:600}
 .countTeams b{font:17px/1.2 Bungee,sans-serif}
-.countTeams .countNow{color:var(--gold);border-color:var(--ui-accent,#a8dcff);background:#293b52}
+.countTeams .countNow{color:var(--gold);border-color:var(--ui-accent,#20e1d2);background:#293b52}
 .countTeams .countDone{color:#f3f9ff}
 #countHelp{font-size:13px;color:#c6ddf3;margin-top:10px;text-wrap:balance}
 #replayCount{background:#173e66;border:0;color:white;font-size:13px;font-weight:650;padding:8px 12px}
@@ -160,7 +160,7 @@ button.countLink{box-shadow:0 0 0 3px var(--blue),0 0 17px #aee1ff65}
 .replayScores .loss{color:#b03831}
 .replayScores button[aria-pressed=true],.replayHead button[aria-pressed=true]{background:#15385f;color:white;border-color:#15385f}
 .replayScores button[aria-pressed=true] .gain{color:#8aebd8}
-.replayScores button[aria-pressed=true] .loss{color:var(--ui-accent,#a8dcff)}
+.replayScores button[aria-pressed=true] .loss{color:var(--ui-accent,#20e1d2)}
 .replayHead{justify-content:space-between;margin-bottom:9px}
 .replayHead b{font:700 18px var(--ui-sans)}
 .replayHead button{font-size:14px}
@@ -249,7 +249,7 @@ button.countLink{box-shadow:0 0 0 3px var(--blue),0 0 17px #aee1ff65}
 #board.lineup.finalSwap .position:has(.finalPreview){z-index:8;overflow:visible}
 #board.lineup.finalSwap .position .finalPreview{
  position:absolute;inset:19% 4% auto auto;width:76%;height:76%;object-fit:cover;
- border:2px solid var(--ui-accent,#a8dcff);box-shadow:0 5px 12px #07162caa;border-radius:8%;
+ border:2px solid var(--ui-accent,#20e1d2);box-shadow:0 5px 12px #07162caa;border-radius:8%;
  pointer-events:none;z-index:6
 }
 #board.lineup.finalSwap .position:has(.finalPreview) .poseTag{display:none}

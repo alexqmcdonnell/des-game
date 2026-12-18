@@ -21,6 +21,7 @@ test('Remix, replacements and theft call out both roles or the stolen stack',()=
 test('normal and final plays handle a zero id, replacement and stacking',()=>{
  for(const kind of [{count:1},{final:true}]){
   assert.deepEqual(lastPlay([{i:0,...kind,placed:1,old:0}]),[0,' replaced Doctor with DJ'])
+  assert.deepEqual(lastPlay([{i:1,...kind,placed:19,old:7}],true),[1,' put in Lawn Care'])
   assert.deepEqual(lastPlay([{i:0,...kind,placed:pancakeId(2)}]),[0,' stacked 2 Chefs'])
  }
 })

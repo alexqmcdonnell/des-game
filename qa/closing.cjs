@@ -138,7 +138,11 @@ async function test(browser,seed,device){
   }
   await p.waitForFunction(()=>document.querySelector('#board').dataset.phase!=='finalSwap'||document.querySelector('.spotlight'))
   if(await p.locator('.spotlight').count())await hit('.spotlight button')
-  await phase(seed===116?'finished':'waiting')
+  if(seed===116){
+   await phase('countReady')
+   await hit('#readyCount')
+   await phase('finished')
+  }else await phase('waiting')
   if(seed===116)assert.equal(await p.locator('.yours [data-slot="3"] .chefCount').count(),0)
   if(seed===45||seed===465||seed===4045||seed===20159)assert.equal(await p.locator('.yours [data-slot="0"] .art6').count(),1)
   assert.deepEqual(errors,[])

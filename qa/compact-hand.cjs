@@ -59,7 +59,7 @@ async function verify(browser,width,height,touch){
   const s=getComputedStyle(el)
   return [s.backgroundColor,s.color]
  })
- assert.deepEqual(palette,['rgb(168, 220, 255)','rgb(16, 36, 59)'],'Reader Play must contrast with the dark backdrop')
+ assert.deepEqual(palette,['rgb(32, 225, 210)','rgb(11, 29, 54)'],'Reader Play must contrast with the dark backdrop')
  if(touch){
   for(const index of [0,3,1,2]){
    const box=await hand.nth(index).boundingBox()

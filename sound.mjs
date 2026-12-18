@@ -139,7 +139,7 @@ export function audioControls(nav){
    ctx=null
   }
   unlock()
-  play('turn')
+  play('preview')
   clearTimeout(reset)
   reset=setTimeout(()=>{
    test.textContent=ctx?.state==='running'?'Play again':'Retry sound'
@@ -207,7 +207,14 @@ export function audioControls(nav){
    src.connect(filter);voice(filter,t,level,life);src.start(t,0,life)
   }
   switch(effect){
-   case 'turn':bell(587.33,0);bell(880,.115);break
+   case 'preview':bell(587.33,0);bell(880,.115);break
+   case 'turn':
+    // A quick rising pickup with a longer, brighter landing on the octave.
+    note(587.33,0,.22,.19)
+    note(880,.088,.25,.16)
+    note(1174.66,.195,.53,.18)
+    note(2349.32,.195,.13,.035)
+    break
    case 'respond':bell(740,0);bell(587.33,.1);break
    case 'shuffle':
     for(const t of [0,.065,.128,.194,.255,.32])brush(1950,5400,.07,.08,t)
@@ -266,7 +273,7 @@ export function audioControls(nav){
   label()
   if(enabled)unlock()
   if(bus)bus.gain.setTargetAtTime(enabled?.62:0,ctx.currentTime,.008)
-  if(enabled)play('turn')
+  if(enabled)play('preview')
  }
  function countCard(id){
   if(!enabled||!samples||document.hidden||!Number.isInteger(id)||!getCard(id))return

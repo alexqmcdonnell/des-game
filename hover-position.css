@@ -1,7 +1,7 @@
 /* A short gap can show the same card as a landscape rule panel. */
 .zoom.preview.rulePreview{
  aspect-ratio:auto;box-sizing:border-box;color:var(--ui-paper);background:var(--ui-ink);
- border:1px solid #a8dcff99;border-radius:13px;box-shadow:0 5px 15px #06152a55;pointer-events:none
+ border:1px solid #20e1d299;border-radius:13px;box-shadow:0 5px 15px #06152a55;pointer-events:none
 }
 .zoom.preview.rulePreview .fullArt{
  position:relative;inset:auto;display:grid;grid-template-columns:auto 1fr auto;
@@ -16,7 +16,7 @@
 .rulePreview .fullArt .topline{
  position:static;grid-area:1/2;gap:7px;height:auto;justify-content:start
 }
-.rulePreview .fullArt .topline :is(span,b){
+.zoom.rulePreview .fullArt .topline :is(span,b){
  position:static;transform:none;font:400 16px/1.2 Bungee,sans-serif;
  -webkit-text-stroke:0;white-space:normal;letter-spacing:0;text-shadow:none
 }
@@ -44,6 +44,6 @@
 @container(max-width:340px){
  .rulePreview .fullArt img.portrait{display:none}
  .zoom.preview.rulePreview .fullArt{grid-template-columns:0 1fr auto;column-gap:2px}
- .rulePreview .fullArt .topline :is(span,b){font-size:14px}
+ .zoom.rulePreview .fullArt .topline :is(span,b){font-size:14px}
 }
 .zoom.preview .peekProtection{max-width:100%;white-space:normal;text-align:center}

@@ -1,7 +1,7 @@
 /* State changes are scoped to the Dream Team cue and its legal action area. */
 .lineup .cue[data-signal] {
   --turn-ink:#142f50;
-  --turn-blue:#a8dcff;
+  --turn-blue:var(--ui-accent);
   border-radius:12px;
   min-height:44px;
   padding:6px 10px;
@@ -50,7 +50,7 @@
 .lineup .turnFocus .playing.selectable {
   outline:2px solid #245982;
   outline-offset:2px;
-  box-shadow:0 0 0 3px #a8dcff,0 4px 7px #142f501c;
+  box-shadow:0 0 0 3px #20e1d2,0 4px 7px #142f501c;
 }
 .lineup .pitch.turnFocus,.lineup .seat.turnFocus {
   box-shadow:inset 0 0 0 2px #387ebc;
@@ -75,8 +75,8 @@
   body:has(.spotlight,.quickStart[open]) .lineup .cue.turnArrival .turnTag {animation-play-state:paused}
   @keyframes desTurn {
     from {transform:translateX(-6px) scale(.94)}
-    55% {transform:translateX(1px) scale(1.055);box-shadow:0 0 0 4px #a8dcff44}
-    to {transform:none;box-shadow:0 0 0 6px #a8dcff00}
+    55% {transform:translateX(1px) scale(1.055);box-shadow:0 0 0 4px #20e1d244}
+    to {transform:none;box-shadow:0 0 0 6px #20e1d200}
   }
 }
 #sound{display:grid;place-items:center;padding:7px;color:#245982;background:#e7f2ff}

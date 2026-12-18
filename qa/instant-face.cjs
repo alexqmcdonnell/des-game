@@ -73,5 +73,18 @@ assert(['localhost','127.0.0.1'].includes(url.hostname))
   await avatar.click()
   assert.deepEqual(await avatar.evaluate(el=>el.getAnimations({subtree:true}).map(a=>a.animationName)),[])
   console.log('PASS monochrome hover and press, matching local and remote bounce, reduced motion')
+  let resume
+  const delayed=new Promise(resolve=>resume=resolve)
+  await p.route('**/api/table*',async route=>{
+   if(route.request().postDataJSON().action==='face')await delayed
+   await route.continue()
+  })
+  for(let i=0;i<3;i++)await seat.locator('.seatPortrait').tap()
+  const picked=await seat.locator('svg').first().getAttribute('aria-label')
+  await p.tap('#roomStart')
+  resume()
+  await guest.waitForSelector('.hand .playing')
+  assert.equal(await guest.locator('.seat .playerIcon svg').first().getAttribute('aria-label'),picked)
+  console.log('PASS dealing during a burst of avatar changes keeps the last face')
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

@@ -1,7 +1,7 @@
 /* The same mint edge connects the chosen card, legal spots and landing.
    No layout shifts — especially on short phones with a scrolling hand. */
 .lineup,.teamReveal,.desDragGhost{
- --lift-ink:#0a1a2f;--lift-ivory:#fffbef;--lift-mint:#72e0cf;--lift-blue:var(--ui-accent,#a8dcff)
+ --lift-ink:#0a1a2f;--lift-ivory:#fffbef;--lift-mint:#72e0cf;--lift-blue:var(--ui-accent,#20e1d2)
 }
 .lineup .personal .hand .playing.held:not(.dragOrigin){
  outline:2px solid var(--lift-ink);outline-offset:2px;
@@ -44,7 +44,7 @@
  box-shadow:0 0 0 2px #0a1a2f,0 4px 10px #0a1a2f55;
  border-radius:7px;padding:5px 9px
 }
-.dropHint[data-action=Replace],.dropHint[data-action=Block]{background:var(--ui-accent,#a8dcff)}
+.dropHint[data-action=Replace],.dropHint[data-action=Block]{background:var(--ui-accent,#20e1d2)}
 .lineup .playing>.landingEdge{border-color:var(--lift-mint)}
 .lineup .motionNote{
  color:var(--lift-ivory);background:var(--lift-ink);border-color:var(--lift-mint);
@@ -105,7 +105,7 @@ body:has(#board.lineup) .teamReveal .spot>strong{
 .lineup .position .playing.liftedAway,
 .lineup .position:has(.liftedAway)>.protectedCard{visibility:hidden}
 .teamReveal .originEdge.liftEdge{
- background:#a8dcff28;box-shadow:0 0 0 2px var(--lift-blue),0 0 16px #a8dcff88
+ background:#20e1d228;box-shadow:0 0 0 2px var(--lift-blue),0 0 16px #20e1d288
 }
 .teamReveal .foldBack{
  position:absolute;inset:0;z-index:8;border-radius:6%;

@@ -119,6 +119,13 @@ async function test(browser,scenario){
    assert(state.overflow<=1,'Horizontal page overflow '+state.overflow)
    assert.deepEqual(errors,[])
    if(phase==='finished')break
+   if(phase==='countReady'){
+    assert.equal(await page.locator('.readyList li').count(),players)
+    assert.equal(await page.locator('.scoreShow,.results').count(),0)
+    await hit('#readyCount')
+    await page.waitForSelector(reduce?'.results':'.scoreShow[open]')
+    continue
+   }
    if(checkRecap&&['play','finalSwap'].includes(phase)){
     await hit('#tableMenu')
     await hit('#history')

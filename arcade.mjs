@@ -4,7 +4,7 @@ import {dealFaces,playerIcon} from './faces.mjs'
 import {showHistory} from './logbook.mjs?v=43'
 import {tableMenu} from './table-menu.mjs?v=55'
 import {prompt as actionPrompt,showPrompt} from './prompts.mjs?v=65'
-import {teach} from './teach.mjs?v=57'
+import {teach} from './teach.mjs?v=76'
 import {warmCards,warmDetail} from './warm.mjs?v=55'
 import {takeout,guardPulse} from './impact.mjs?v=63'
 import {rallyTable} from './rally.mjs?v=57'
@@ -25,10 +25,10 @@ import {previewFinalPlay,selectFinalTeam,finalTable,teamOrigins,slideTeam,teamSo
 import {tuckFlight,focusTransition,drawGroups,renderFans,animateTable,dealOpening,fanHand,handPositions} from './table-motion.mjs?v=63'
 import {installDrag} from './drag.mjs?v=57'
 import {dreamFace,dreamArt,ruleHTML,sword} from './dream-face.mjs?v=60'
-import {audioControls} from './sound.mjs?v=65'
-import {updateTurn,updateTicker} from './turn.mjs?v=65'
+import {audioControls} from './sound.mjs?v=76'
+import {updateTurn,updateTicker} from './turn.mjs?v=76'
 import {guide} from './guide.mjs?v=55'
-import {intro} from './intro.mjs?v=72'
+import {intro} from './intro.mjs?v=76'
 import {reveal} from './reveal.mjs?v=65'
 import * as game from './lineup.mjs?v=65'
 const $=s=>document.querySelector(s),root=$('#board'),modal=$('#modal')
@@ -51,9 +51,9 @@ function launch(M){
  // While the final count is still to come, keep the table looking unfinished:
  // no results card and no revealed scores until the count dialog opens.
  let countPending=false,countDone=false
- // Online: seats ready for the final count (absolute), plus my seat and names.
- let readyInfo=null
- const readyGate=()=>online&&countPending&&readyInfo&&Array.isArray(readyInfo.ready)&&readyInfo.ready.length<readyInfo.names.length
+ // Ready votes use table order, while cards and avatars use viewer-relative seats.
+ let readyInfo=null,readyTimer
+ const readyGate=()=>countPending&&readyInfo&&readyInfo.ready.length<players
  const showScores=(v=state)=>live||!!v?.winners.length&&!countPending
  const sound=audioControls($('nav'))
  const roundInfo=tableMenu($('header nav'),online)
@@ -138,6 +138,8 @@ function launch(M){
   }
  }
  function start(){
+  clearTimeout(readyTimer)
+  readyInfo=null
   countPending=false
   countDone=false
   if(online)return room.room()
@@ -169,7 +171,6 @@ function launch(M){
    mix=null;swapFrom=null;finalHand=null;finalPair=null
    plan()
    showingIntro=false
-   if(state.question)sound?.play('turn')
    // A short phone can otherwise open with just the card titles on screen.
    // Frame the first hand once, before any deal animation measures its path.
    // Later scrolling belongs to the player.
@@ -300,9 +301,17 @@ function launch(M){
   const note=document.createElement('div')
   note.className='attackNotice'
   note.setAttribute('role','status')
-  note.innerHTML=sword+'<div><strong>Attacks are live!</strong><span>Turn '+(M.PEACE_ROUNDS+1)+'</span></div>'
+  note.innerHTML=sword+'<div><strong>Attacks are live!</strong><span>Round '+(M.PEACE_ROUNDS+1)+'</span></div>'
   document.body.append(note)
   setTimeout(()=>note.remove(),3600)
+ }
+ // Both game modes rotate the local seat to zero. Arm once per actual
+ // handoff, even when the same player answers several questions in a turn.
+ let turnPending=false
+ function announceTurn(){
+  if(!turnPending||state.turn!==me||state.active!==me||!state.question)return
+  turnPending=false
+  sound?.play('turn')
  }
  function receive(v){
   stopReveal()
@@ -314,19 +323,27 @@ function launch(M){
    if(v.question||v.pace==='Step')focusChoice(v)
    if(!sound)return
    if(v.winners.length)sound.play(v.winners.includes(me)?'win':'finish')
-   else if(arriving)sound.play($('.cue').dataset.signal==='move'?'respond':'turn')
+   else if(arriving&&$('.cue').dataset.signal==='move')sound.play('respond')
   }
   const shifts=[]
   function conclude(){
-   if(v.winners.length&&motion&&countPending&&readyGate())return
-   if(v.winners.length&&motion&&countPending){
-    showCount(v,who,sound,()=>{countPending=false;countDone=true;render();announce();$('.cue').scrollIntoView({block:'nearest'})})
-    if(countPending&&!document.querySelector('.scoreShow')){countPending=false;render();announce()}
+   if(readyGate()){
+    if(!online)waitForRivals()
+    return
+   }
+   if(countPending){
+    if(motion)showCount(v,who,sound,()=>{countPending=false;countDone=true;render();announce();$('.cue').scrollIntoView({block:'nearest'})})
+    if(countPending&&!document.querySelector('.scoreShow')){countPending=false;countDone=true;render();announce()}
    }else announce()
   }
   const apply=(wait=false)=>{
    const old=state
-   countPending=!!(v.winners.length&&motion&&!countDone&&(!old?.winners?.length||online))
+   if(!online&&v.winners.length&&!old?.winners?.length){
+    readyInfo={ready:[],me,names:M.names.slice(0,players),done:conclude}
+    v.countOrder=v.players.map((_,k)=>(g.first+k)%players)
+   }
+   // Motion preferences only change the reveal. Every seat still votes.
+   countPending=!!(v.winners.length&&!countDone&&(motion||readyInfo?.ready.length<players))
    const origins=old?handPositions(root,old.hand):null
    // A local preview is already in the new order. If confirmed quickly,
    // continue any unfinished movement instead of playing it all over again.
@@ -339,6 +356,7 @@ function launch(M){
    }
    const tucked=motion&&events.find(e=>e.mowed!=null&&e.i===me)
    const tuck=tucked&&tuckFlight(root,tucked)
+   if(!old||old.round!==v.round||old.turn!==v.turn)turnPending=v.turn===me
    state=v;sent=false;render(old,events)
    if(tuck)tuck()
    if(v.peaceful&&old?.round<=M.PEACE_ROUNDS&&v.round===M.PEACE_ROUNDS+1&&!v.closing)announceAttacks()
@@ -782,9 +800,9 @@ function launch(M){
  function openingHint(c,v){
   if(!v.peaceful||v.closing||v.round>M.PEACE_ROUNDS||!c)return ''
   const turn=M.PEACE_ROUNDS+1
-  if(c.id===1)return 'You can rearrange now. Attacks start on turn '+turn+'.'
-  if(c.id===12)return 'You can play now. Attacks start on turn '+turn+'.'
-  return c.attack?'You can play now. Attacks start on turn '+turn+'.':''
+  if(c.id===1)return 'You can rearrange now. Attacks start in round '+turn+'.'
+  if(c.id===12)return 'You can play now. Attacks start in round '+turn+'.'
+  return c.attack?'You can play now. Attacks start in round '+turn+'.':''
  }
  function placementHint(c,v){
   if(openingHint(c,v))return ''
@@ -966,14 +984,39 @@ function launch(M){
   }
   return feedLine(live?e:{...e,msg:e.msg.replace(/ [(][+−-]?\d+ ★[)]\.$/,'.')},who,txt,card)
  }
- // Online showdown: every player confirms before the final count starts.
+ // Mirrors the room's Ready updates without touching the deal or bot RNG.
+ function waitForRivals(){
+  const remaining=g.seats.filter(i=>i!==me&&!readyInfo.ready.includes(i))
+  if(!remaining.length)return
+  const delay=remaining.length===players-1?1200:520
+  readyTimer=setTimeout(()=>{
+   const i=remaining[Math.floor(Math.random()*remaining.length)]
+   confirmReady(i)
+   if(readyGate())waitForRivals()
+  },(delay+Math.random()*650)*(speed==='Fast'?.35:1))
+ }
+ function confirmReady(i){
+  if(!readyGate()||readyInfo.ready.includes(i))return
+  readyInfo.ready.push(i)
+  if(!readyGate())return readyInfo.done()
+  // Don't rebuild a button under the player's finger when a rival checks in.
+  root.querySelectorAll('.readyList li')[i].classList.add('isReady')
+  if(readyInfo.ready.includes(me))root.querySelector('.readyAction').innerHTML=readyAction()
+ }
+ function readyAction(){
+  const {ready,me:seat,names}=readyInfo
+  if(!ready.includes(seat))return '<button type="button" id="readyCount" class="ui-primary">I’m ready</button>'
+  const waiting=names.filter((_,i)=>!ready.includes(i))
+  const label=waiting.length===1?esc(waiting[0]):waiting.length+' players'
+  return '<p class="readyWait" role="status">Waiting for '+label+'…</p>'
+ }
  function readyPanel(){
   const {ready,me:seat,names}=readyInfo
-  const mine=ready.includes(seat)
-  const chips=names.map((n,i)=>'<li class="'+(ready.includes(i)?'isReady':'')+'">'+(ready.includes(i)?'✓ ':'')+esc(i===seat?'You':n)+'</li>').join('')
-  const waiting=names.filter((n,i)=>!ready.includes(i)&&i!==seat)
-  return '<div class="readyGate"><p>Final Optimization is complete. The count starts when everyone is ready.</p><ul class="readyList">'+chips+'</ul>'+
-   (mine?'<p class="readyWait" role="status">Waiting for '+esc(waiting.join(', ').replace(/, ([^,]*)$/,' and $1'))+'…</p>':'<button type="button" id="readyCount" class="ui-primary">I’m ready · Reveal the scores</button>')+'</div>'
+  const chips=names.map((n,i)=>{
+   const icon=playerIcon(playerFaces[(i-seat+players)%players])
+   return '<li class="'+(ready.includes(i)?'isReady':'')+'">'+icon+'<b>'+esc(i===seat?'You':n)+'</b><span class="check">✓</span></li>'
+  }).join('')
+  return '<div class="readyGate"><ul class="readyList" aria-label="Players ready">'+chips+'</ul><div class="readyAction">'+readyAction()+'</div></div>'
  }
  function finalControls(p){
   if(p?.type!=='finalSwap')return ''
@@ -1014,7 +1057,9 @@ function launch(M){
     !g.log[0]?.i&&g.log[0]?.msg==='drew 1 card.'?v.hand.at(-1):null):null
   const action=actionPrompt(p,v,who,swapFrom==null?null:mix[swapFrom]||{})
   const pass=p?.type==='play'&&!p.extra?p.options.findIndex(o=>o.pass):-1
-  const title=countPending&&v.winners?.length?'Final count':won?v.winners.map(who).join(' & ')+(v.winners.length>1?' tie for first!':v.winners[0]!==me?' wins!':' win!'):action?esc(action.title):p?finale?esc(finalCommand()):p.type==='endTurn'?'Mow for +1★?':p.type==='play'&&!v.closing&&p.options.length>1?(pass<0?'Play a card':'Replace a teammate'):txt(p.title):a===0?'Waiting for a response':who(a)+'’s turn'
+  // Passing can also mean the only cards left are Defenders.
+  const playTitle=pass<0?'Play a card':my.slots.includes(null)?'Play Defender':'Replace a teammate'
+  const title=readyGate()?'Ready for results?':countPending?'Final count':won?v.winners.map(who).join(' & ')+(v.winners.length>1?' tie for first!':v.winners[0]!==me?' wins!':' win!'):action?esc(action.title):p?finale?esc(finalCommand()):p.type==='endTurn'?'Mow for +1★?':p.type==='play'&&!v.closing&&p.options.length>1?playTitle:txt(p.title):a===0?'Waiting for a response':who(a)+'’s turn'
   const opts=p?.options||[], handOpts=!finalPair&&opts.some(o=>Number.isInteger(o.hand))
   if((p?.type==='remix'||p?.type==='finalSwap')&&!mix)mix=M.clone(my.slots)
   const inspecting=p?.type==='inspect'
@@ -1150,7 +1195,12 @@ function launch(M){
   $('#jump')?.addEventListener('click',toMyMove)
   if(online&&$('#again'))$('#again').textContent='Game menu'
   $('#again')?.addEventListener('click',start)
-  $('#readyCount')?.addEventListener('click',e=>{e.currentTarget.disabled=true;e.currentTarget.textContent='Ready ✓';room.ready()})
+  $('#readyCount')?.addEventListener('click',e=>{
+   e.currentTarget.disabled=true
+   if(!online)return confirmReady(me)
+   e.currentTarget.textContent='Ready ✓'
+   room.ready()
+  })
   $('#matchReplay')?.addEventListener('click',()=>{
    if(state.winners.length)showReplay({frames:session.frames,modal,open,who})
   })
@@ -1177,7 +1227,7 @@ function launch(M){
     }
    }
    updateTurn(state)
-   updateTicker(root,oldTicker,update,who,playerFaces,v)
+   updateTicker(root,oldTicker,update,who,playerFaces,v,announceTurn)
    showPrompt(root,action)
    duel.sync(q,v,!online&&speed==='Step'?root.querySelector('.botMoves'):null)
    // Measure both landing spots before animating the surrounding seats.
@@ -1444,7 +1494,7 @@ function launch(M){
  for(const event of ['pointercancel','click','scroll','keydown'])document.addEventListener(event,clearPeek,true)
  window.addEventListener('blur',clearPeek)
  async function openFriends(cover,panel){
-  const {connect}=await import('./online/lobby.mjs?v=66')
+  const {connect}=await import('./online/lobby.mjs?v=76')
   if(cover){
    if(!panel.isConnected)return
    cover.classList.add('roomSpread')

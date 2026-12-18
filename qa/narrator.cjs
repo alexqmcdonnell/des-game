@@ -17,6 +17,16 @@ const players=['Alex','Gaspare','Mia','Dave'],faces=[7,3,0,8]
   page.on('pageerror',e=>errors.push(e.message))
   page.setDefaultTimeout(15000)
   await page.addInitScript(code=>localStorage.setItem('des.online.seat.'+code,'1'.repeat(64)),code)
+  // Observe actual Web Audio scheduling. Keep the context and sound
+  // controls intact so muted players and spectators exercise production code.
+  await page.addInitScript(()=>{
+   window.notes=[]
+   const set=AudioParam.prototype.setValueAtTime
+   AudioParam.prototype.setValueAtTime=function(hz,time){
+    if(hz>1)notes.push([hz,time,document.querySelector('.ticker .yourTurn')?.textContent.trim()])
+    return set.call(this,hz,time)
+   }
+  })
   let state
   await page.route('**/api/table*',r=>r.fulfill({json:state}))
   async function load(seed,rev,me,names){
@@ -42,19 +52,24 @@ const players=['Alex','Gaspare','Mia','Dave'],faces=[7,3,0,8]
   }
   // Same decision, seen first by its owner, then a spectator. During
   // defense the owner is different from the player whose turn it is.
-  for(const [rev,local] of [[24,'Gaspare attacks with Contractor'],[25,'Your turn']]){
+  for(const [rev,local] of [[24,'Gaspare attacks with Contractor'],[25,'Your turn!']]){
    await load(1,rev,rev===24?0:2)
    assert.equal((await title.textContent()).trim(),local)
    assert.equal(await title.locator('.thinking').count(),0)
    if(rev===25)assert.equal(await title.locator('svg').getAttribute('aria-label'),'Sunny')
    await checkTickerType()
-   const band=await page.locator('.shared').evaluate(el=>{
+   const band=await title.evaluate(el=>{
     const style=getComputedStyle(el)
     return [style.backgroundColor,style.color]
    })
    if(rev===24)assert.deepEqual(band,['rgba(0, 0, 0, 0)','rgb(255, 255, 255)'])
    else{
     assert.notEqual(band[0],'rgba(0, 0, 0, 0)')
+    for(const motion of ['no-preference','reduce']){
+     await page.emulateMedia({reducedMotion:motion})
+     const effects=await title.evaluate(el=>el.getAnimations({subtree:true}).map(a=>a.animationName))
+     assert.deepEqual(effects,motion==='reduce'?[]:['desThinkingSweep'])
+    }
     if(process.env.ARTIFACTS)await page.screenshot({path:process.env.ARTIFACTS+'/turn.png'})
    }
    const type=await page.evaluate(()=>{
@@ -126,6 +141,7 @@ const players=['Alex','Gaspare','Mia','Dave'],faces=[7,3,0,8]
     assert.equal(await page.locator('.cue h2').innerText(),'Block with Defender?')
     assert.equal(await title.locator('svg').getAttribute('aria-label'),'Wink')
    }
+   await page.locator('.shared').tap()
    state=fixture(1,25,i)
    const defense=page.locator('.guarded .spot')
    await defense.waitFor()
@@ -155,10 +171,28 @@ const players=['Alex','Gaspare','Mia','Dave'],faces=[7,3,0,8]
    await title.waitFor()
    await page.locator('.ticker small').waitFor({state:'detached'})
    assert.deepEqual(await page.locator('.shared').boundingBox(),after)
-   assert.equal((await title.textContent()).trim(),i===2?'Your turn':'Mia is thinking...')
+   assert.equal((await title.textContent()).trim(),i===2?'Your turn!':'Mia is thinking...')
+   if(i===2){
+    // Re-render the same turn in placement mode.
+    state=fixture(1,26,i)
+    await page.waitForSelector('#board[data-phase=place]')
+   }
+   const tones=await page.evaluate(()=>notes.filter(([hz])=>[587.33,880,1174.66].includes(hz)))
+   assert.deepEqual(tones.map(([hz,,label])=>[hz,label]),i===2?
+    [[587.33,'Your turn!'],[880,'Your turn!'],[1174.66,'Your turn!']]:[])
+
   }
   await page.setViewportSize({width:390,height:844})
   await page.emulateMedia({reducedMotion:'reduce'})
+  await load(78,73,0)
+  assert.equal(await page.locator('.cue h2').innerText(),'Play Defender')
+  assert(await page.locator('#passTurn').isVisible())
+  for(const [seed,rev,me,label] of [[2,12,1,'Alex played Santa'],[2,37,0,'Mia asked for Doctor'],[1,29,0,'Mia challenged you']]){
+   await load(seed,rev,me)
+   assert.equal((await title.textContent()).trim(),label)
+   assert.equal(await page.locator('.ticker .yourTurn').count(),0)
+   await checkTickerType()
+  }
   await load(2,51,1)
   assert(state.snapshot.trash.length>0)
   assert.deepEqual(fixture(2,51,0).snapshot.trash,[])
@@ -168,6 +202,6 @@ const players=['Alex','Gaspare','Mia','Dave'],faces=[7,3,0,8]
   await page.locator('#browseChoices').tap()
   await page.waitForSelector('.fanConfirm')
   assert.deepEqual(errors,[])
-  console.log('PASS narrator, thinking states and motion, rotated avatars, blocked attack and Doctor-only recovery')
+  console.log('PASS narrator, private turn chime, motion, response prompts, rotated avatars, blocked attack and Doctor-only recovery')
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

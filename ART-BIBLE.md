@@ -6,6 +6,10 @@
 
 The 24 monochrome [player icons](faces.mjs) use just eyes and a mouth. Pair bold, rounded shapes into distinctive expressions. Use the same drawing in the lobby, at each seat, in the ticker and in results. Check each at 16 px on the board and 40 px in the lobby. Keep the ink dark against a light surface through taps, hover and shimmer. Reserve the colourful illustrated portraits for Des cards and packaging.
 
+## Interface colour
+
+Keep the artwork dominant. Frame it in deep navy and warm ivory. Take one highlight from DJ’s shirt, turquoise **#20e1d2**, and use it sparingly for the action that matters now. Use navy type and icons on this highlight. The [game design bible](GAME-DESIGN.md) defines the control states and contrast checks. Keep this treatment separate from printed card and packaging colours.
+
 ## Draw Des
 
 The [likeness guide](artwork/canon/des-illustrated.png) illustrates three family photos. Left shows the bare head, middle the quiet smile under a cap, right the bigger grin. Include the closest original photo when available.

@@ -205,7 +205,7 @@ async function checkHover(page,phase){
       }
       if(innerWidth<innerHeight&&cell.matches('[data-pick]')&&cell.offsetWidth<36)issues.push(['narrow rival target',cell.offsetWidth])
      }
-     const ink='rgb(16, 36, 59)',white='rgb(255, 255, 255)'
+     const accent='rgb(32, 225, 210)',ink='rgb(11, 29, 54)',white='rgb(255, 255, 255)'
      const checkType=(el,heading)=>{
       const style=getComputedStyle(el)
       const size=parseFloat(style.fontSize)
@@ -222,7 +222,7 @@ async function checkHover(page,phase){
       const primary=el.matches('.ui-primary,.action,#lockMix,#again,.swapAttack,.takeInspected')
       const secondary=el.matches('.ui-secondary,#changeTarget,#changeOffer,#undoMix,#replayCount,.defendChoice>button')
       if((primary||secondary)&&!el.matches(':hover')&&
-         (style.color!==(primary?white:ink)||style.backgroundColor!==(primary?ink:white)))
+         (style.color!==ink||style.backgroundColor!==(primary?accent:white)))
        issues.push([name,style.color,style.backgroundColor])
       if(el.offsetHeight<(el.matches('.skipAction,.ui-quiet')?34:38))issues.push([name,'short button',el.offsetHeight])
      }

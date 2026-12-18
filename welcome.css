@@ -4,7 +4,7 @@ body header .bar > a h1 .wordmark{
  --mark-sub:#a7ebe8;stroke:none
 }
 dialog.dreamWelcome[open],.roomSpread{
- --ink:#0b1d36;--paper:#fffaf1;--muted:#44576e;--highlight:var(--ui-accent,#a8dcff);
+ --ink:var(--ui-ink);--paper:var(--ui-paper);--muted:#44576e;--highlight:var(--ui-accent,#20e1d2);
  color:var(--ink);background:var(--paper);display:grid;grid-template-columns:44% minmax(0,1fr);
  width:min(912px,95vw);padding:0;border:0;border-radius:26px;overflow:hidden;
  box-shadow:0 20px 72px #020e2099;
@@ -47,10 +47,10 @@ dialog.dreamWelcome::backdrop,body.atLobby:has(#board.lineup){
  transition:background .14s,translate .14s
 }
 .dreamWelcome .playModes .withFriends,.dreamWelcome .playModes .qsStart:only-child,.aiOptions .aiDone{
- background:var(--highlight);color:var(--ink);box-shadow:none
+ background:var(--highlight);color:var(--ink);box-shadow:0 3px 0 var(--ui-teal)
 }
 .dreamWelcome .playModes .qsStart:hover{background:#19375a}
-.dreamWelcome .playModes .withFriends:hover,.dreamWelcome .playModes .qsStart:only-child:hover,.aiOptions .aiDone:hover{background:var(--ui-accent,#a8dcff)}
+.dreamWelcome .playModes .withFriends:hover,.dreamWelcome .playModes .qsStart:only-child:hover,.aiOptions .aiDone:hover{background:var(--ui-accent-hover)}
 .dreamWelcome .playModes :is(button,a):active,.aiOptions .aiDone:active{translate:0 2px}
 .dreamWelcome .playModes svg{width:24px;height:24px;flex:none}
 .dreamWelcome .playModes svg:last-child{margin-left:auto;width:21px}
@@ -64,7 +64,7 @@ dialog.dreamWelcome::backdrop,body.atLobby:has(#board.lineup){
 }
 .dreamWelcome .learnRow button{
  display:inline-flex;align-items:center;justify-content:center;gap:7px;
- padding:5px 2px;background:transparent;border:none;color:#214967;box-shadow:none;
+ padding:5px 2px;background:transparent;border:none;color:var(--ui-ink);box-shadow:none;
  font:650 15px/1.2 system-ui,sans-serif;min-height:44px;text-decoration:none
 }
 .dreamWelcome .learnRow button:hover{color:var(--ink);text-decoration:underline}
@@ -77,7 +77,7 @@ dialog.dreamWelcome::backdrop,body.atLobby:has(#board.lineup){
 .aiOptions h3{font:700 clamp(22px,6vw,29px)/1.2 Bitter,Georgia,serif;text-align:center;margin:0;letter-spacing:-.03em;outline:none}
 .aiOptions .aiBack{
  width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;
- border-radius:50%;background:var(--ui-secondary,#e1effb);color:var(--ink);box-shadow:none
+ border-radius:50%;background:var(--ui-quiet);color:var(--ink);box-shadow:none
 }
 .aiOptions svg{height:22px;width:22px}
 .aiOptions .tableSize{display:block;min-width:0;width:100%;padding:0;margin:clamp(8px,2dvh,20px) 0}
@@ -85,12 +85,12 @@ dialog.dreamWelcome::backdrop,body.atLobby:has(#board.lineup){
 .aiOptions .tableSize div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .aiOptions .tableSize label{width:auto}
 .aiOptions .tableSize span{
- height:clamp(44px,6.3dvh,56px);font:700 20px/1 Bitter,Georgia,serif;
+ height:clamp(44px,6.3dvh,56px);font:700 20px/1 var(--ui-sans);
  border-radius:12px;border-color:#aec4d7;transition:background .14s,color .14s
 }
 .aiOptions .tableSize input:checked+span{color:var(--paper);border-color:var(--ink);background:var(--ink)}
 .aiOptions .aiDone{justify-content:center;min-height:clamp(48px,6.8dvh,58px);gap:10px}
-.aiOptions .aiDone:hover,.aiOptions .aiBack:hover{background:#91cef7}
+.aiOptions .aiDone:hover,.aiOptions .aiBack:hover{background:var(--ui-tint)}
 @media(prefers-reduced-motion:reduce){.aiOptions .tableSize span{transition:none}}
 @media(max-width:730px) and (orientation:portrait){
  dialog.dreamWelcome[open],.roomSpread{

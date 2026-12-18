@@ -267,7 +267,7 @@ async function exercise(browser,n){
   }
   assert(!active&&resumed,'Game did not finish after reconnect')
   assert.equal(events.finalSwap,n)
-  if(process.env.MOTION){
+  {
    // Online showdown: nobody sees the count until every seat presses Ready.
    for(const [k,c] of clients.entries()){
     await c.p.waitForSelector('#readyCount')
@@ -276,7 +276,7 @@ async function exercise(browser,n){
     await c.hit('#readyCount')
     if(k<clients.length-1)await c.p.waitForSelector('.readyWait')
    }
-   await Promise.all(clients.map(c=>c.p.waitForSelector('.scoreShow[open]',{timeout:15000})))
+   await Promise.all(clients.map(c=>c.p.waitForSelector(process.env.MOTION?'.scoreShow[open]':'.results',{timeout:15000})))
   }
   const scores=await Promise.all(clients.map(async c=>{
    if(await c.shown('.scoreShow .countSkip'))await c.hit('.scoreShow .countSkip')

@@ -107,6 +107,8 @@ async function test(browser){
   await resume('finalSwap',team)
   await choosePair()
   await tap('#lockMix')
+  await phase('countReady')
+  await tap('#readyCount')
   await phase('finished')
   const totals=await p.locator('.results [data-points]').allTextContents()
   assert.deepEqual(totals.map(Number.parseFloat),[17,13])

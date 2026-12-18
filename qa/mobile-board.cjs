@@ -57,7 +57,7 @@ function measure({active,teamCount,handCount}){
  if(bar.top<box(one('.rivals')).bottom-1||bar.bottom>box(one('.personal')).top+1)bad('bar overlaps cards')
  const narrator=one('.ticker strong')
  const actor=one('.seat.lit .rivalName .playerName')?.textContent
- if(narrator.textContent.trim()!==(active?actor+' is thinking...':'Your turn'))bad('wrong narrator')
+ if(narrator.textContent.trim()!==(active?actor+' is thinking...':'Your turn!'))bad('wrong narrator')
  if(!!narrator.querySelector('.thinking')!==!!active)bad('wrong thinking state')
  if(!inside(box(narrator),bar)||narrator.scrollWidth>narrator.clientWidth+1)bad('clipped narrator')
  const lit=all('.rivals .seat.lit')

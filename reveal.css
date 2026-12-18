@@ -33,7 +33,7 @@
 .spot>small{font-size:14px;font-weight:400;color:#dae8e6}
 #modal.danger{border:none;background:white}
 #modal.danger h2,.discarding .cue h2{color:#ad1c2b}
-.discarding .cue{background:#ffefe9;border:1px solid var(--ui-accent,#a8dcff);border-radius:12px;padding:10px}
+.discarding .cue{background:#ffefe9;border:1px solid var(--ui-accent,#20e1d2);border-radius:12px;padding:10px}
 #modal.danger .action,#modal.danger .gold{border:none}
 .discarding .hand .playing:after{top:auto;bottom:0;font:600 14px system-ui;left:0;border-radius:0 0 6px 6px}
 #modal .pickcard strong,.destination strong{font:600 14px system-ui;letter-spacing:0}
@@ -89,7 +89,7 @@
 }
 .teamReveal .originEdge{
  position:fixed;pointer-events:none;border-radius:7%;z-index:-1;
- box-shadow:0 0 0 2px #e1f1fc,0 0 14px #a8dcff60
+ box-shadow:0 0 0 2px #e1f1fc,0 0 14px #20e1d260
 }
 .teamReveal.landing .originEdge{display:none}
 .teamReveal .spot:focus-visible>small{color:white;text-decoration:underline;text-underline-offset:4px}

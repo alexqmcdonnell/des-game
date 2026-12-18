@@ -63,9 +63,9 @@ body.atLobby main#board{
 
 .roomPanel #roomSubmit,.roomPanel #roomStart,.roomPanel #roomRematch,.roomPanel #roomScan button{
  margin-top:22px;border:none;min-height:54px;width:100%;font:750 18px/1.25 system-ui,sans-serif;
- background:var(--ui-accent,#a8dcff);color:#0b1d36;box-shadow:none;transition:background .16s,translate .16s
+ background:var(--ui-accent,#20e1d2);color:#0b1d36;box-shadow:none;transition:background .16s,translate .16s
 }
-.roomPanel .roomPrimary:not([disabled]):hover{background:var(--ui-accent,#a8dcff)!important}
+.roomPanel .roomPrimary:not([disabled]):hover{background:var(--ui-accent-hover)!important}
 .roomPanel .roomPrimary:active{translate:0 2px}
 .roomPanel .roomPrimary:not(:disabled)::after{content:'→';margin-left:12px}
 .roomPanel .roomMinor{margin-top:13px;width:100%;font-size:15px}
@@ -79,7 +79,7 @@ body.atLobby main#board{
 }
 .roomPanel .roomFoot:hover{text-decoration:underline}
 #roomNote:not(:empty),.roomWarn{font-size:14px;font-weight:600;color:#903524;margin:10px 0 0}
-.roomInviteBar{background:#102640;color:#fffaf1;border-radius:16px;padding:16px;text-align:center}
+.roomInviteBar{background:var(--ui-ink);color:var(--ui-paper);border-radius:16px;padding:16px;text-align:center}
 .roomTools{gap:7px}
 .roomTools button{display:flex;align-items:center;gap:6px;flex:1;justify-content:center;text-wrap:nowrap;
  background:#ffffff10;color:#fffaf1;border:1px solid #bce2ec60;font-size:14px;padding:6px 8px}
@@ -178,7 +178,7 @@ body.atLobby main#board{
 #roomForm.invited .roomTabs[hidden],#roomCodeField[hidden]{display:none!important}
 #roomInvite{align-items:stretch;gap:12px;margin:0}
 #roomInvite #roomCopy{
- flex:1;min-height:64px;background:#b1ede8;color:#102640;border:0;border-radius:13px;
+ flex:1;min-height:64px;background:var(--ui-accent);color:#102640;border:0;border-radius:13px;
  font:700 clamp(16px,4.5vw,21px)/1 var(--ui-sans);gap:9px
 }
 #roomInvite #roomCopy svg{width:22px;height:22px}

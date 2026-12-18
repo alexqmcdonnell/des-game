@@ -1,6 +1,6 @@
-import {lastPlay} from './narration.mjs?v=65'
+import {lastPlay} from './narration.mjs?v=76'
 import {playerIcon} from './faces.mjs'
-import {getCard} from './lineup-cards.mjs?v=60'
+import {getCard,SANTA} from './lineup-cards.mjs?v=60'
 
 // Called after the Dream Team board renders. A prompt can belong to someone
 // other than the current turn owner (a rally, its prize, or a defense).
@@ -25,7 +25,7 @@ export function updateTurn(state) {
   if (mine) {
     const tag = document.createElement('strong')
     tag.className = 'turnTag'
-    tag.textContent = q.type==='block' ? 'Defend' : response ? 'Your move' : 'Your turn'
+    tag.textContent = q.type==='block' ? 'Defend' : response ? 'Your move' : 'Your turn!'
     cue.prepend(tag)
   } else if (response && title) {
     title.textContent = title.textContent.replace(/’s turn$/, '’s move')
@@ -59,13 +59,15 @@ function playerTag(index,name,faces){
 // A single window on the action. A fresh public play gets one beat, then
 // the live decision takes over. No queue to run behind a fast game.
 const activeCalls=new WeakMap()
-export function updateTicker(board,old,events,who,faces,state){
+export function updateTicker(board,old,events,who,faces,state,onTurn){
  const ticker=board.querySelector('.ticker')
  const cue=board.querySelector('.cue')
  const prior=old?.lastElementChild
  const running=activeCalls.get(old)
  clearTimeout(running?.timer)
+ running?.observer?.disconnect()
  if(!ticker||board.classList.contains('pickingTeam')||board.dataset.phase==='finished')return
+ const q=state.question
  const thinking=!state.question&&state.active>0&&!state.winners?.length
  const title=cue.querySelector('.turnTag')?.textContent||cue.querySelector('h2')?.textContent||'Waiting'
  const reduce=matchMedia('(prefers-reduced-motion: reduce)')
@@ -73,43 +75,61 @@ export function updateTicker(board,old,events,who,faces,state){
 
  function show(row,from){
   ticker.replaceChildren(row)
+  if(row.classList.contains('yourTurn'))onTurn?.()
   if(reduce.matches||!from||!row.animate||from.textContent===row.textContent)return
   const opts={duration:205,easing:'cubic-bezier(.22,.72,.25,1)'}
+  // Keep the sky background attached to its moving label. An interrupted
+  // entrance must not finish on top of the outgoing animation.
+  from.getAnimations().forEach(a=>a.cancel())
   from.setAttribute('aria-hidden','true')
   ticker.prepend(from)
-  from.animate({transform:['translateY(0)','translateY(-105%)']},opts).onfinish=()=>from.remove()
-  row.animate({transform:['translateY(105%)','translateY(0)']},opts)
+  from.animate({transform:['translateY(0)','translateY(-100%)']},opts).onfinish=()=>from.remove()
+  row.animate({transform:['translateY(100%)','translateY(0)']},opts)
  }
  function decision(){
   const row=document.createElement('strong'),line=document.createElement('span')
-  if(thinking){
+  if(board.dataset.phase==='countReady'){
+   line.append('Final Optimization complete')
+  }else if(thinking){
    // Use only the public actor. Concealed reactions stay anonymous.
    line.className='thinking'
    line.append(playerTag(state.active,who(state.active),faces),document.createTextNode(' is thinking...'))
-   line.style.setProperty('--clock',-(performance.now()%4800)+'ms')
+  }else if(q?.type==='block'){
+   const attack=getCard(q.c)
+   const name=q.trade||q.c===8||q.c===10?attack.power:attack.name.replace(/ Des$/,'')
+   line.className='incomingAttack'
+   line.append(playerTag(q.attacker,who(q.attacker),faces),' attacks with '+name)
+  }else if(q?.type==='offer'){
+   const ask=q.c===SANTA?' played Santa':' asked for '+getCard(q.request).name.replace(/ Des$/,'')
+   line.append(playerTag(q.j,who(q.j),faces),ask)
+  }else if(q?.type==='rps'){
+   const rival=playerTag(q.j,who(q.j),faces)
+   if(state.turn===0)line.append('You challenged ',rival)
+   else line.append(rival,' challenged you')
+  }else if(q?.type==='target'&&q.c===8){
+   line.append(playerTag(0,'You',faces),' won the Rally!')
+  }else if(q?.type==='trim'){
+   line.append('Hand limit reached')
   }else{
+   if(cue.dataset.signal==='turn')row.className='yourTurn'
    if(cue.dataset.signal==='turn'||cue.dataset.signal==='move')line.innerHTML=playerIcon(faces?.[0]??0)
    line.append(title)
   }
+  // Keep the sweep in phase through card selection and room refreshes.
+  if(thinking||row.classList.contains('yourTurn'))line.style.setProperty('--clock',-(performance.now()%1600)+'ms')
   row.append(line)
   return row
  }
- // Only the threatened seat gets this question. Keep the attack in view
- // until the player answers, even if another event just rolled through.
- const q=state.question
- if(q?.type==='block'){
-  const row=document.createElement('strong'),line=document.createElement('span')
-  const attack=getCard(q.c)
-  const name=q.trade||q.c===8||q.c===10?attack.power:attack.name.replace(/ Des$/,'')
-  line.className='incomingAttack'
-  line.append(playerTag(q.attacker,who(q.attacker),faces),' attacks with '+name)
-  row.append(line)
-  return show(row,prior)
- }
- const key=[state.active,state.turn,state.phase,state.log.length].join('-')
+ // The responder needs the cause of the decision immediately. Nobody
+ // else's snapshot contains the private question.
+ if(q?.type==='block'||q?.type==='offer')return show(decision(),prior)
+ const key=[state.active,state.turn,state.log.length].join('-')
  const now=performance.now()
  const detail=lastPlay(events)
- const call=detail.length?{detail,events,key,until:now+(state.pace==='Fast'?530:state.pace==='Learn'?1800:1150)}:
+ // Leave a longer beat for two-player calls without delaying input.
+ const length=detail.reduce((n,p)=>n+(typeof p==='number'?who(p).length:p.length),0)
+ const beat=state.pace==='Fast'?650:Math.min(1850,1050+length*19)+(state.pace==='Learn'?500:0)
+ const call=detail.length?{detail,events,key,until:now+beat}:
   running?.key===key&&running.until>now?running:null
  if(!call)return show(decision(),prior)
 
@@ -122,15 +142,29 @@ export function updateTicker(board,old,events,who,faces,state){
    line.append(playerTag(part,label,faces))
   })
  }
- write(call.detail)
  row.append(line)
- show(row,prior)
  // Two long card titles can crowd out both players on a small phone.
  // Shorten the play before sacrificing a name or changing the type size.
- if([...line.querySelectorAll('b>span:last-child')].some(name=>name.clientWidth<Math.min(34,name.scrollWidth))){
-  write(lastPlay(call.events,true))
+ function fit(){
+  write(call.detail)
+  if(line.scrollWidth>line.clientWidth+1||[...line.querySelectorAll('b>span:last-child')].some(name=>name.clientWidth<Math.min(34,name.scrollWidth))){
+   write(lastPlay(call.events,true))
+  }
+ }
+ ticker.replaceChildren(row)
+ fit()
+ show(row,prior)
+ if(window.ResizeObserver){
+  let width=ticker.clientWidth
+  call.observer=new ResizeObserver(()=>{
+   if(width===ticker.clientWidth||!ticker.isConnected)return
+   width=ticker.clientWidth
+   fit()
+  })
+  call.observer.observe(ticker)
  }
  call.timer=setTimeout(()=>{
+  call.observer?.disconnect()
   activeCalls.delete(ticker)
   if(ticker.isConnected)show(decision(),row)
  },call.until-now)

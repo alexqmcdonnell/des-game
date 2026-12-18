@@ -1,0 +1,101 @@
+// Resume a real game on the last human decision. The browser plays the
+// final move, checks in and reaches the results without any engine hooks.
+const assert=require('node:assert/strict')
+const {chromium}=require('playwright')
+
+async function checkpoint(players){
+ const game=await import('../lineup.mjs')
+ const {newGame}=await import('../checkpoint.mjs')
+ const storage=new Map()
+ Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{
+  getItem:key=>storage.get(key)??null,
+  setItem:(key,value)=>storage.set(key,value),
+  removeItem:key=>storage.delete(key)
+ }})
+ const table=newGame(game,{seed:players===6?41:1,players})
+ while(table.q&&(table.q.i!==0||table.q.type!=='finalSwap'))table.advance(table.pending??0)
+ assert.equal(table.q?.finalIndex,players-1)
+ assert.equal(storage.size,1)
+ return [...storage]
+}
+
+async function run(browser,players,width,height,first,reduce){
+ const page=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:true,
+  reducedMotion:reduce?'reduce':'no-preference'})
+ const errors=[]
+ page.on('pageerror',e=>errors.push(e.message))
+ const capture=async step=>{
+  if(process.env.ARTIFACTS)await page.screenshot({path:process.env.ARTIFACTS+'/ready-'+players+'-'+width+'-'+step+'.png'})
+ }
+ page.setDefaultTimeout(15000)
+ try{
+  await page.addInitScript(data=>{
+   for(const [key,value] of data)localStorage.setItem(key,value)
+   localStorage.setItem('des.tour.v1','done')
+   localStorage.setItem('des.pace','Normal')
+  },await checkpoint(players))
+  const url=new URL('index.html?players='+players,process.argv[2]||'http://127.0.0.1:4180/')
+  await page.goto(url.href,{waitUntil:'domcontentloaded'})
+  await page.tap('.resumeTable')
+  await page.waitForSelector('#board[data-phase=finalSwap] #lockMix')
+  await page.evaluate(()=>{
+   window.readyTrace={counts:[],shows:0,leak:false}
+   new MutationObserver(records=>{
+    for(const record of records)for(const el of record.addedNodes)
+     if(el.matches?.('.scoreShow'))readyTrace.shows++
+    if(!document.querySelector('.readyGate')||document.querySelector('.scoreShow'))return
+    const n=document.querySelectorAll('.readyList li.isReady').length
+    if(readyTrace.counts.at(-1)!==n)readyTrace.counts.push(n)
+    if(document.querySelector('.matchFinal,[data-points],.scoreStamp'))readyTrace.leak=true
+   }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']})
+  })
+  await page.tap('#lockMix')
+  const ready=page.locator('#readyCount')
+  await ready.waitFor()
+  if(first)await ready.tap()
+  const list=page.locator('.readyList li')
+  assert.equal(await list.count(),players)
+  assert.equal(await list.first().locator('b').innerText(),'You')
+  assert.equal(await list.locator('.playerIcon').count(),players)
+  if(first){
+   assert(await list.first().evaluate(el=>el.classList.contains('isReady')))
+   await page.waitForSelector('.readyWait')
+   assert.equal(await ready.count(),0)
+  }else{
+   await page.waitForFunction(n=>document.querySelectorAll('.readyList .isReady').length===n,players-1)
+   assert(await ready.isEnabled())
+   assert(!await list.first().evaluate(el=>el.classList.contains('isReady')))
+  }
+  await capture(first?'waiting':'last')
+  assert.equal(await page.locator('.matchFinal,.scoreShow,[data-points],.scoreStamp').count(),0)
+  assert(await page.locator('.readyGate').evaluate(el=>{
+   const r=el.getBoundingClientRect()
+   return r.top>=0&&r.left>=0&&r.bottom<=innerHeight+1&&r.right<=innerWidth+1
+  }),'Ready controls must fit on screen')
+  if(!first)await ready.tap()
+  if(!reduce){
+   await page.waitForSelector('.scoreShow[open]')
+   await page.tap('.countSkip')
+  }
+  await page.waitForSelector('#board[data-phase=finished] .matchFinal')
+  assert.equal(await page.locator('.scoreShow,.readyGate').count(),0)
+  assert.equal(await page.locator('.matchFinal tbody tr').count(),players)
+  const trace=await page.evaluate(()=>readyTrace)
+  assert.equal(trace.leak,false)
+  assert.equal(trace.shows,reduce?0:1)
+  assert.deepEqual(trace.counts,Array.from({length:players},(_,i)=>i))
+  assert.deepEqual(errors,[])
+  console.log('PASS',players,'seats',width,height,first?'first':'last',reduce?'reduced':'animated',trace)
+ }catch(error){
+  await capture('error')
+  throw error
+ }finally{await page.close()}
+}
+
+;(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium'})
+ try{
+  for(const scenario of [[6,390,844,true,false],[6,320,568,false,true],[6,844,390,false,false],[2,390,844,true,true]])
+   await run(browser,...scenario)
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

@@ -485,12 +485,14 @@ export function connect({endpoint,onState,cover}){
      form()
     }else if(result)accept(result)
     if(action==='face'){
+     // A queued Deal must wait for the final local expression, even if
+     // several taps arrived while the first request was in flight.
+     if(data?.status==='lobby'&&desiredFace!=null)return send('face',{expression:desiredFace})
      const next=afterFace
      afterFace=null
      if(data?.status==='lobby'){
       if(!result)roomView()
-      if(next){desiredFace=null;return next()}
-      if(desiredFace!=null)return send('face',{expression:desiredFace})
+      if(next)return next()
      }
      desiredFace=null
     }
