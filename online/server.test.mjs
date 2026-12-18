@@ -365,7 +365,9 @@ test('Lobby faces are unique, change only for their owner and follow seats',asyn
  const free=freeFace(room.faces.slice(1),room.faces[0]+1,room.faces[0])
  room=await act(0,'face',{expression:free})
  assert.equal(room.faces[0],free)
- const shared=freeFace(room.faces.slice(2),0)
+ // Both players must be able to claim this face before either changes.
+ // A face sharing a feature with each of them would be unavailable to both.
+ const shared=freeFace(room.faces,0)
  await Promise.all([0,1].map(i=>act(i,'face',{expression:shared,rev:room.rev})))
  room=await act(0,'poll')
  checkFaces(room.faces)
