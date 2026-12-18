@@ -173,9 +173,7 @@ dialog.dreamWelcome::backdrop{background:transparent}
 @media(max-height:730px){.roomTitleRow{margin-bottom:6px}}
 .dreamWelcome .aiOptions .aiBack{background:#e7eeee;color:#14314a;border:0;margin:0 0 12px}
 @media(prefers-reduced-motion:no-preference){
- @view-transition{navigation:auto}
- .roomSpread .lid,.dreamWelcome .lid{view-transition-name:game-cover}
- ::view-transition-group(game-cover){animation-duration:.28s}
+ .dreamWelcome .teach,.roomSpread .roomPanel{animation:stampIn .22s ease-out both}
 }
 @media(max-width:730px) and (orientation:portrait){
  @container (aspect-ratio > 1/1){

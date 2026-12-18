@@ -236,7 +236,7 @@ body:has(.lineup) .spot strong{color:white}
  mask-image:linear-gradient(transparent,#000 7cqw)
 }
 .fullArt.art16{--offset:-6cqw;background:#541b16}
-.fullArt.art18{--offset:21cqw;background:#36135a}
+.fullArt.art18{--offset:21cqw;background:#087bc0}
 .fullArt:is(.art16,.art19) .portrait{mask-image:linear-gradient(#000 85%,transparent)}
 .fullArt.art19{--offset:-3cqw;background:#103e68}
 .fullArt.art17{background:#1a0a2a}

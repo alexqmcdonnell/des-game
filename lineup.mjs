@@ -1,5 +1,5 @@
-import {YOGA,STILL,stillId,variants,SANTA,LAWN,LAWN_MAX,PEACE_ROUNDS,lawnId,growth,gain,echoes,cards,getCard,baseId,stackSize,pancakeId,unwrap,places,pile,score,localScore,bonuses,seats,names,slots,edges,neighbors,isProtected,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical} from './lineup-cards.mjs?v=51'
-import {bot,speech} from './lineup-ai.mjs?v=47'
+import {YOGA,STILL,stillId,variants,SANTA,LAWN,LAWN_MAX,PEACE_ROUNDS,lawnId,growth,gain,echoes,cards,getCard,baseId,stackSize,pancakeId,unwrap,places,pile,score,localScore,bonuses,seats,names,slots,edges,neighbors,isProtected,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical} from './lineup-cards.mjs?v=54'
+import {bot,speech} from './lineup-ai.mjs?v=54'
 export {YOGA,STILL,stillId,variants,SANTA,LAWN,LAWN_MAX,PEACE_ROUNDS,lawnId,growth,gain,echoes,cards,getCard,baseId,stackSize,pancakeId,unwrap,places,pile,score,localScore,bonuses,seats,names,slots,edges,neighbors,isProtected,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical,bot,speech}
 
 export const meta={
@@ -16,10 +16,10 @@ export const meta={
  'Start with printed stars and add every matching adjacent card bonus. Adjacent means sharing an edge. Diagonals never count. Jockey gets 1 star per adjacent card. Hiker gets 2 per adjacent card with 0 or 1 printed star. A Chef stack counts as an adjacent card with 2 printed stars. These bonuses stack. Double this subtotal last if Ref or Captain applies. Recount when the team changes.',
  'Play one Chef to start a Pancake Stack worth 2 stars. On a later turn, you may add one Chef to a stack instead of filling a spot. Even with FastPass, play only one Chef per turn. Each extra Chef adds 2 stars. Captain doubles the whole stack. A stack fills one spot and moves together. If stolen or discarded, all its Chefs go to the same destination as individual cards.',
  'Doctor adds any discard to your hand or an empty spot on your team. A recovered teammate joins without a play power or stacking. Skip recovery if the pile is empty. Costco draws two cards. Disney lets you play another Des, resolve his power, then draw one card. Skip the extra play and you skip its draw. A second Disney can grant another extra play. Draw once for each extra play you completed.',
- 'A sword marks an Attack. DJ rearranges his own team first, including empty spots. He can then swap one card from his hand with an unprotected rival teammate. The teammate goes into his hand, including every Chef in a stack. The offered card takes that spot without activating its play power. Blocking stops only the trade.',
+ 'A sword marks an Attack. DJ rearranges his own team first, including empty spots. He can then swap one card from his hand with an unprotected rival teammate. The teammate goes into his hand, including every Chef in a stack. The card from hand takes that spot without activating its play power. Blocking stops only the swap.',
  'Contractor privately sees one rival’s hand and takes a card. Diner asks a rival with cards in hand for a specific Des by name. They give you one copy if they have it. Otherwise they choose another card to give you. Spreadsheet guesses every rival’s hand size. Reveal the counts together. For each correct guess, steal one Des from that rival’s team into your hand. Skip empty teams. Audit has no sword. It bypasses both a block and protection on the team.',
  'Skipper discards a rival teammate. For Bartender, choose a rival teammate first, then choose his replacement from your hand. The rival may block after seeing the gift. If unblocked, discard the target and put the gift in his spot. Gifts score normally but never activate a play power. A gifted Disney grants no extra play. Pickle challenges a rival to Rock, Paper, Scissors. Ties replay. The first to two wins chooses one Des from the loser’s team to steal into hand.',
- 'When threatened by a sword Attack, play Defender from hand into an empty spot to block immediately. A full team cannot block. Block Contractor before inspection, Diner after the request, Pickle before the Rally, Skipper after targeting, and DJ or Bartender after seeing the offer. A blocked offer stays in hand. A Rally has no second block. Only a new Defender from hand can block an Attack.',
+ 'When threatened by a sword Attack, play Defender from hand into an empty spot to block immediately. A full team cannot block. Block Contractor before inspection, Diner after the request, Pickle before the Rally, Skipper after targeting, and DJ or Bartender once both cards are revealed. The attacker keeps their card if blocked. A Rally has no second block. Only a new Defender from hand can block an Attack.',
  'Defender stays for 0 stars and protects adjacent teammates against Attacks, including the Rally prize. Defenders themselves remain legal targets. Protection moves with Defender and ends when he leaves. A gifted or recovered Defender protects adjacent cards too. Play Defender like any Des, or keep him in hand to block. If you hold only Defenders, you may pass instead. During scoring-only gap filling, any card may fill a spot. Skip a power with no legal target.',
  'Empty deck? Shuffle the discard pile into a new deck once. Do this when you need to draw, even mid-power, or at the end of a turn if anyone still has gaps. If the deck runs out again or there are no discards, finish the turn with any draws available. If the deck is still empty, go clockwise filling gaps. Skip full teams. Play just one card into an empty spot. Scoring still applies, but skip stacking, play powers and regular draws. Only if a player needs a card to play, draw one, shuffling the discards into a new deck if needed. If both piles are empty, take a random card from the largest hand.'
  ],guide:cards
@@ -128,7 +128,7 @@ export function* play(g,labels=names){
   if(!options.length)return false
   const desc=c===1?'Swap '+name(id)+' for '+name(gift)+'. No play powers fire.':c===7?'Show your hand and give up one card.':c===8?'Play the Rally. Winner steals from the loser.':c===9?'Give '+name(request)+' if you have it. Otherwise choose another card to give.':c===11?'Replace '+name(id)+' with '+name(gift)+'. No play power fires.':'Discard '+name(id)+'.'
   options.push({block:'pass',label:'Let it through',desc})
-  const defense=yield* ask(j,'block',c===8?'Block the Rally?':slot==null?'Protect your hand?':'Defend '+name(id)+'?',labels[i]+(i===local?' want to ':' wants to ')+goal+'.',options,{c,j,slot,attacker:i,gift,request,...(c===1?{trade:true}:{})})
+  const defense=yield* ask(j,'block',c===8?'Block the Rally?':slot==null?'Protect your hand?':'Defend '+name(id)+'?',c===1?labels[i]+' attacks with Remix.':labels[i]+(i===local?' want to ':' wants to ')+goal+'.',options,{c,j,slot,attacker:i,gift,request,...(c===1?{trade:true}:{})})
   if(defense.block==='pass'){
    log(j,'let the attack through.')
    return false
@@ -150,13 +150,13 @@ export function* play(g,labels=names){
   const targets=rivalTargets(i,null,1)
   if(!targets.length||!hands[i].length)return
   const options=hands[i].map((id,hand)=>({...choice(id),hand}))
-  options.push({pass:true,label:'Skip trade'})
-  // Keep the offer in hand until both the trade and the reaction are settled.
+  options.push({pass:true,label:'Skip attack'})
+  // Keep the card in hand until the attack resolves.
   let out,pick
   do{
-   out=yield* ask(i,'tradeOut','Remix · Attack','Choose 1 card from your hand to give, or skip the trade.',options,{c:1})
+   out=yield* ask(i,'tradeOut','Remix · Attack','Choose 1 card to give.',options,{c:1})
    if(out.pass)return
-   pick=yield* ask(i,'target','Give '+name(out.id),'Take a rival teammate into your hand. Your card takes their spot.',targets,{c:1,gift:out.id,hand:out.hand,trade:true})
+   pick=yield* ask(i,'target','Give '+name(out.id),'Choose 1 card to take.',targets,{c:1,gift:out.id,hand:out.hand,trade:true})
   }while(!pick)
   const {id:gift,hand}=out
   const {target:j,slot,id}=pick
@@ -403,7 +403,7 @@ export function* play(g,labels=names){
   if(c===1){
    const placed=rows[i]
    const canTrade=!opening&&hands[i].length>0&&rivalTargets(i,null,1).length>0
-   const remix=yield* ask(i,'remix','Rearrange your team','Move your teammates as often as you like.'+(canTrade?' Next, you can trade with a rival.':''),arrangements(placed),{c,canTrade})
+   const remix=yield* ask(i,'remix','Rearrange your team','Move your teammates as often as you like.',arrangements(placed),{c,canTrade})
    // Identical stacks move in their original left-to-right order.
    const used=new Set()
    g.tucked[i]=remix.row.map(id=>{

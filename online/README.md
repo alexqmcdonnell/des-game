@@ -13,7 +13,7 @@ The Cloudflare lobby runs the 90-card edition. GitHub main is the production bra
 
 ## Get back to your seat
 
-The game reconnects automatically after an interruption. If you closed the tab, choose **Return to table** on the main menu or reopen the invite in the **same browser on the same device**. Use the same site where you joined. The workers.dev address and desgame.ca have separate browser storage. The invite identifies the table. Your browser stores a separate, private seat key. Clearing site data or ending a private browsing session can erase that key.
+The game reconnects automatically after an interruption. If you closed the tab, choose **Return to game** on the main menu or reopen the invite in the **same browser on the same device**. Use the same site where you joined. The workers.dev address and desgame.ca have separate browser storage. The invite identifies the table. Your browser stores a separate, private seat key. Clearing site data or ending a private browsing session can erase that key.
 
 If a move was interrupted, wait for the board to refresh. Play it again only if prompted. The game waits when a disconnected player needs to act. A bot never takes over. Tables expire after 24 hours without a move or lobby change.
 

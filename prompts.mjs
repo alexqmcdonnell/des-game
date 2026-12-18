@@ -1,5 +1,5 @@
-import {getCard} from './lineup-cards.mjs?v=51'
-import {dreamArt} from './dream-face.mjs?v=53'
+import {getCard} from './lineup-cards.mjs?v=54'
+import {dreamArt} from './dream-face.mjs?v=54'
 
 // Commands describe the current legal choice. The game still owns all actions.
 export function prompt(q,state,who,swapping){
@@ -16,16 +16,16 @@ export function prompt(q,state,who,swapping){
    break
   case 'remix':
    title=swapping?swapping.name?'Move '+swapping.name:'Fill this empty spot':'Rearrange your team'
-   hint=swapping?swapping.name?'Tap a teammate to switch places or an empty spot to move there.':'Tap a teammate to move here.':'Choose a teammate to move.'+(q.canTrade?' Optional trade next.':'')
+   hint=swapping?swapping.name?'Tap a spot to move or swap.':'Tap a teammate to move here.':'Choose a teammate to move.'
    break
   case 'tradeOut':
    title='Choose 1 card to give'
-   hint='From your hand to a rival’s team. Next, choose what to take.'
+   hint='From your hand.'
    hand='Choose 1 card to give'
    break
   case 'target':
    title=q.trade?'Choose 1 card to take':c===11?'Pick a rival Des to replace':c===10?'Pick a rival Des to discard':'Steal a rival Des'
-   hint=q.trade?'You give '+getCard(q.gift).name+' to their team and take their card into your hand.':c===11?'Next, choose a replacement from your hand.':c===10?'Their spot will be empty.':c===12?'Take a Des into your hand. Audit ignores protection.':'Take a Des into your hand.'
+   hint=q.trade?'Giving '+getCard(q.gift).name:c===11?'Next, choose a replacement from your hand.':c===10?'Their spot will be empty.':c===12?'Take a Des into your hand. Audit ignores protection.':'Take a Des into your hand.'
    break
   case 'gift':
    title='Choose a replacement'

@@ -1,7 +1,7 @@
 import {showHistory} from './logbook.mjs?v=43'
-import {tableMenu} from './table-menu.mjs?v=53'
+import {tableMenu} from './table-menu.mjs?v=54'
 import {prompt as actionPrompt,showPrompt} from './prompts.mjs?v=49'
-import {teach} from './teach.mjs?v=53'
+import {teach} from './teach.mjs?v=54'
 import {warmCards,warmDetail} from './warm.mjs?v=49'
 import {takeout,guardPulse} from './impact.mjs?v=43'
 import {rallyTable} from './rally.mjs?v=43'
@@ -17,17 +17,17 @@ import {showCount} from './count-show.mjs?v=43'
 import {scoringExample} from './learn.mjs?v=43'
 import {specialDecision} from './decisions.mjs?v=43'
 import {feedLine} from './feed.mjs?v=43'
-import {installReading,readCard} from './longpress.mjs?v=53'
-import {selectFinalTeam,finalTable,teamOrigins,slideTeam,teamSources} from './final.mjs?v=53'
+import {installReading,readCard} from './longpress.mjs?v=54'
+import {selectFinalTeam,finalTable,teamOrigins,slideTeam,teamSources} from './final.mjs?v=54'
 import {focusTransition,drawGroups,renderFans,animateTable,dealOpening,fanHand,handPositions} from './table-motion.mjs?v=50'
-import {installDrag} from './drag.mjs?v=53'
-import {dreamFace,dreamArt,ruleHTML,sword} from './dream-face.mjs?v=53'
-import {audioControls} from './sound.mjs?v=53'
+import {installDrag} from './drag.mjs?v=54'
+import {dreamFace,dreamArt,ruleHTML,sword} from './dream-face.mjs?v=54'
+import {audioControls} from './sound.mjs?v=54'
 import {updateTurn} from './turn.mjs?v=43'
 import {guide} from './guide.mjs?v=43'
-import {intro} from './intro.mjs?v=53'
-import {reveal} from './reveal.mjs?v=53'
-import * as game from './lineup.mjs?v=51'
+import {intro} from './intro.mjs?v=54'
+import {reveal} from './reveal.mjs?v=54'
+import * as game from './lineup.mjs?v=54'
 const $=s=>document.querySelector(s),root=$('#board'),modal=$('#modal')
 const key='lineup'
 // Keep seat keys on one origin even if the invite starts on GitHub Pages.
@@ -548,7 +548,7 @@ function launch(M){
   return k<0?'':'<button type="button" class="skipAction" data-skip="'+k+'">'+esc(label)+'</button>'
  }
  const skipCopy={
-  'Skip trade':['Skip the trade?','Keep your new positions and all cards in your hand.'],
+  'Skip attack':['Skip the attack?','Keep your lineup and hand.'],
   'Skip extra play':['Skip the extra play?','Disney’s FastPass ends. You won’t play another Des or draw 1.'],
   'Skip mowing':['Skip mowing?','Lawn Care wilts 1★ this turn.']
  }
@@ -635,9 +635,8 @@ function launch(M){
   if(p?.type==='recoverTo'){submit(k);return}
   if(p?.trade&&p.type==='target'){
    const {target,id}=p.options[k],offer=M.getCard(p.gift),take=M.getCard(id)
-   const detail=take.height>1?'All '+take.height+' Chefs go to your hand. ':''
-   const defense=state.players[target].slots.every(Boolean)?'A full team can’t block.':who(target)+' could block with a Defender from hand.'
-   open('Trade with '+who(target)+'?', '<div class="transferCards">'+transfer(offer,'Give to '+who(target),'team')+transfer(take,'Take into hand','take')+'</div><p>'+detail+(offer.id===5?'Defender will guard '+whose(target)+' adjacent teammates. ':'No play powers fire. ')+defense+'</p>'+button({label:'Offer trade'},k),'act')
+   const cards=transfer(offer,'Give to '+who(target),'team')+transfer(take,take.height>1?'Take all '+take.height+' Chefs':'Take into hand','take')
+   open('Swap cards?', '<div class="transferCards">'+cards+'</div>'+button({label:'Attack'},k),'act')
    return
   }
   if(p?.type==='finalSwap'){
@@ -748,7 +747,7 @@ function launch(M){
   if(p?.type==='trim')return 'Keep six. Discards go face up and use no power.'
   if(p?.type==='finalSwap'){
    if(finalHand!=null)return state.question.options.some(o=>o.stack&&o.hand===finalHand)?'Tap a Chef stack to add to it, or a teammate to replace. Scoring only.':'Choose a teammate to discard for '+state.hand[finalHand].name+'. Scoring only.'
-   if(finalPair)return mix[finalPair[1]].name+' and '+mix[finalPair[0]].name+' will trade places.'
+   if(finalPair)return mix[finalPair[1]].name+' and '+mix[finalPair[0]].name+' will switch places.'
    if(swapFrom!=null)return 'Choose a teammate to switch places with '+mix[swapFrom].name+'.'
    return p.options.some(o=>Number.isInteger(o.hand))?(p.options.some(o=>o.stack)?'Swap two teammates, replace one from hand or stack a Chef. Scoring only.':'Swap two teammates or replace one from hand. Scoring only.'):'Swap two teammates or keep your team.'
   }
@@ -825,8 +824,8 @@ function launch(M){
   const tailored=specialDecision({...p,rivals:players-1},who,state)
   if(tailored)return tailored
   {
-   if(p.type==='target'&&p.trade)return '<button id="changeOffer">Change offer</button>'
-   if(p.type==='tradeOut')return skip(opts.findIndex(o=>o.pass),'Skip trade')
+   if(p.type==='target'&&p.trade)return '<button id="changeOffer">Change card</button>'
+   if(p.type==='tradeOut')return skip(opts.findIndex(o=>o.pass),'Skip attack')
    if(p.type==='recoverTo')return button({label:'Take into hand'},opts.findIndex(o=>o.hand===true))
    if(p.type==='offer'||p.type==='rival')return ''
    if(p.type==='endTurn')return ''
@@ -834,7 +833,7 @@ function launch(M){
    if(p.type==='trim'||p.type==='play'&&!p.extra)return ''
    if(p.type==='remix'){
     const k=mixIndex()
-    return '<button id="undoMix">Reset positions</button><button class="action" id="lockMix" data-action="'+k+'">'+(p.canTrade?'Next · Optional trade':'Done arranging')+'</button>'
+    return '<button id="undoMix">Reset positions</button><button class="action" id="lockMix" data-action="'+k+'">'+(p.canTrade?'Next · Attack':'Done arranging')+'</button>'
    }
    if(['request','inspect','recover'].includes(p.type)){
     return '<button id="browseChoices">'+(p.type==='request'?'Choose a Des':p.type==='recover'?'Browse discard pile':'View '+whose(p.j)+' hand')+'</button>'
@@ -933,7 +932,7 @@ function launch(M){
   const targetCopy=target&&(inspecting?who(p.j)+'’s hand':p.type==='rival'?
    ({7:'Choose a team to inspect',8:'Choose a team to challenge',9:'Choose a team to ask',16:'Choose who gives you a gift'})[p.c]:
    ({1:action.title,8:'Choose your Rally prize',10:'Choose a Des to discard',11:'Choose a Des to replace',12:'Choose a Des to steal'})[p.c])
-  const brief=target?'<div class="targetBand"><div class="targetBrief" role="status"><img alt="" src="'+dreamArt(p.trade?p.gift:p.c)+'"><div><b>'+esc(targetCopy)+'</b><span>'+esc(p.type==='rival'?({7:'See their hand and take one card.',8:'Win the Rally to steal a Des.',9:'Name a Des after you choose.',16:'They pick a card from their hand for you.'})[p.c]:inspecting?'Choose 1 card to take into your hand.':action.hint)+'</span></div>'+(p.trade?'<button id="changeOffer">Change offer</button>':'')+'</div></div>':''
+  const brief=target?'<div class="targetBand"><div class="targetBrief" role="status"><img alt="" src="'+dreamArt(p.trade?p.gift:p.c)+'"><div><b>'+esc(targetCopy)+'</b><span>'+esc(p.type==='rival'?({7:'See their hand and take one card.',8:'Win the Rally to steal a Des.',9:'Name a Des after you choose.',16:'They pick a card from their hand for you.'})[p.c]:inspecting?'Choose 1 card to take into your hand.':action.hint)+'</span></div>'+(p.trade?'<button id="changeOffer">Change card</button>':'')+'</div></div>':''
   document.title=(won?'Results · ':p?(v.turn===me?'Your turn · ':'Your move · '):'')+meta.title
   const step=!online&&!won&&!p&&speed==='Step'?`<div class="botMoves">
    <button id="step" title="Advance one move">Next move</button>
@@ -972,7 +971,7 @@ function launch(M){
    <div class="lineupHome"><div class="myrow"><h3>Your team <small>${my.slots.filter(Boolean).length}/6</small> ${scoreButton(0)}</h3><span>${mix&&live&&!finale?'Score after Remix':''}</span></div>${team(0)}</div>
    </div>
   <div class="cue ${p||won?'yours':''}">${watch||'<h2>'+title+'</h2>'}${won||hint?'<span>'+(won?'Every team has six full spots.':hint)+'</span>':''}
-  ${p?.type==='tradeOut'?skip(opts.findIndex(o=>o.pass),'Skip trade'):''}
+  ${p?.type==='tradeOut'?skip(opts.findIndex(o=>o.pass),'Skip attack'):''}
   ${finalControls(p)}
   ${p?.type==='endTurn'?'<button id="passTurn" data-action="0">End turn</button>':''}
   ${pass>=0?'<button id="passTurn" data-action="'+pass+'">Pass</button>':''}
@@ -1314,7 +1313,7 @@ function launch(M){
   speed='Normal'
   $('#reset').textContent='Game'
   const endpoint=location.origin+'/api/table'
-  import('./online/lobby.mjs?v=53').then(({connect})=>{
+  import('./online/lobby.mjs?v=54').then(({connect})=>{
    room=connect({endpoint,onState:roomState})
   }).catch(()=>{root.textContent='Could not load the game. Refresh to try again.'})
  }else start()

@@ -10,11 +10,12 @@ async function play(browser){
  const p=await browser.newPage({
   viewport:{width:+width,height:+height},hasTouch:true,isMobile:true,reducedMotion:'reduce'
  })
+ p.setDefaultTimeout(8500)
  const errors=[]
  p.on('pageerror',e=>errors.push(e.message))
  await p.addInitScript(()=>{
   const original=Math.random
-  Math.random=()=>{Math.random=original;return 207/4294967296}
+  Math.random=()=>{Math.random=original;return 13221/4294967296}
   localStorage.setItem('des.tour.v1','done')
   localStorage.setItem('des.pace','Fast')
  })
@@ -36,6 +37,7 @@ async function play(browser){
  const hand=p.locator('.hand')
  const cards=hand.locator('.playing')
  async function fitted(size){
+  if(process.env.ARTIFACTS)await p.screenshot({path:process.env.ARTIFACTS+'/hand'+width+'-'+size+'.jpg'})
   const state=await hand.evaluate(el=>{
    const items=[...el.querySelectorAll('.playing')]
    const misses=[]
@@ -75,6 +77,8 @@ async function play(browser){
    await p.waitForSelector('#board[data-phase=place]')
    await tap(target)
   }
+  await p.waitForFunction(()=>['play','endTurn','waiting'].includes(document.querySelector('#board').dataset.phase))
+  if(await phase()==='endTurn')await tap(p.locator('#passTurn'))
   await p.waitForFunction(size=>document.querySelector('#board').dataset.phase==='play'
    &&document.querySelectorAll('.hand .playing').length===size&&!document.querySelector('.spotlight'),size)
   await fitted(size)
@@ -131,11 +135,11 @@ async function play(browser){
  if(await phase()==='place')await tap(p.locator('#changeDes'))
  assert.equal(await phase(),'play')
  await focusCard(cards.last())
- assert.equal(await reader.locator('.art3').count(),1)
+ assert.equal(await reader.locator('.art2').count(),1)
  await tap(reader.locator('[data-play-card]'))
  await p.waitForSelector('#board[data-phase=place]')
  assert.equal(await phase(),'place')
- assert.equal(await hand.locator('.held .art3').count(),1)
+ assert.equal(await hand.locator('.held .art2').count(),1)
  await fitted(6)
  await tap(p.locator('#changeDes'))
  await bulk(1,8)
@@ -143,10 +147,10 @@ async function play(browser){
  await hold(cards.last())
  const destination=p.locator('.yours [data-slot="3"] button')
  await swipe(await center(cards.last()),await center(destination))
- // Rival selection deliberately takes over the board. The committed card
+ // Rival selection shifts focus to the other seat. The committed card
  // must be in its slot, even while the player's zone is out of view.
  await p.locator('#board[data-phase=rival] .yours [data-slot="3"] .art7').waitFor({state:'attached',timeout:10000})
- await p.locator('.spotlight').waitFor({state:'detached'})
+ await p.locator('.spotlight,.directPlay,.landingEdge').first().waitFor({state:'detached'})
  await tap(p.locator('.seat button[data-choose-rival]').first())
  await p.waitForSelector('#board[data-phase=inspect]')
  assert(await p.locator('.yours [data-slot="3"] .art7').isVisible())

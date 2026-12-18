@@ -38,7 +38,7 @@ The public lobby and solo game use the same 90-card deck. Pushes to main deploy 
 
 Open the [public lobby](https://desgame.ca/) on your phone or computer. Each player just needs a browser and an internet connection. You can play from different networks without an account or download.
 
-1. Choose **Host a table**, enter a nickname and tap **Create table**.
+1. Choose **Host**, enter a nickname and tap **Create**.
 2. Share the invite link or show the QR code to 1–5 friends. Anyone with the link or ten-character code can join before the deal.
 3. Check the names, then tap **Deal the cards**.
 

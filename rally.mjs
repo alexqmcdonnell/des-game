@@ -1,5 +1,5 @@
 import {throwGlyph} from './decisions.mjs?v=43'
-import {dreamArt} from './dream-face.mjs?v=53'
+import {dreamArt} from './dream-face.mjs?v=54'
 
 const signs=['Rock','Paper','Scissors']
 // This dialog lives outside the board. Room snapshots and bot turns replace
@@ -24,7 +24,7 @@ export function rallyTable(who,sound){
    <div class="duelSign"></div><span class="duelName"></span></div>`
   panel.innerHTML=`<div class="rallyHeading"><img alt="" src="${dreamArt(8)}"><div>
    <b id="rallyTitle">Rally</b><span id="rallyGoal"></span></div>
-   <button class="rallyClose" aria-label="Return to table">×</button></div>
+   <button class="rallyClose" aria-label="Return to game">×</button></div>
    <div class="duelRow">${side()}<strong></strong>${side()}</div>
    <div class="rallyPoints" role="status" aria-atomic="true"><b></b><small></small></div>
    <div class="rallyThrows" role="group" aria-label="Choose your throw">${signs.map((name,k)=>

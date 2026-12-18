@@ -1,4 +1,4 @@
-import {sword} from './dream-face.mjs?v=53'
+import {sword} from './dream-face.mjs?v=54'
 import {guides} from './intro.mjs?v=43'
 
 // The card gallery is a separate disclosure so a player looking up one card

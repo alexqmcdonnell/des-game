@@ -6,4 +6,4 @@ Santa, Livie, Yoga and Lawn Care have finished portraits in `dream/16.webp` thro
 
 After editing a master, run `npm run media` for both web sizes and previews, then `python3 packaging/rebuild.py --cards` for the 90-card deck, individual faces, review sheet, guide and home prints. Check `npm run build && npm run check:worker` before release.
 
-The four roles still reuse the Disney, DJ, Captain and Costco clips respectively, via `soundFor` in `sound.mjs`.
+Santa, Livie and Lawn Care reuse the Disney, DJ and Costco clips respectively. Yoga uses ocean waves and Captain uses a foghorn, via `soundFor` in `sound.mjs`.

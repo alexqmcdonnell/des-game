@@ -39,7 +39,7 @@ export function gameAssets({localLibrary=false}={}){
  add('packaging/posters/headliner.webp')
  for(const {id:i} of cards){
   add('dream/'+i+'.webp')
-  if(i<16)add('sounds/'+i+'.mp3')
+  if(i<16||i===18)add('sounds/'+i+'.mp3')
  }
  if(existsSync(new URL('dream/web/cover.webp',root))){
   add('dream/web/cover.webp')

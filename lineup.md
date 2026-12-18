@@ -132,7 +132,7 @@ One Ref can double several eligible Deses. Two Captains in the same column can e
 | --- | ---: | ---: | --- | --- |
 | Doctor | 3 | 1 | Resuscitate | Add any card from the Discard pile to your hand or team. |
 | Costco | 3 | 1 | Buy in Bulk | Draw 2 cards. |
-| DJ | 4 | 2 | Remix | Rearrange your team however you wish. Then 🗡️ **Attack:** Swap 1 card in your hand for 1 on a rival's team. |
+| DJ | 4 | 2 | Remix | Rearrange your team however you wish. Then 🗡️ **Attack:** Swap 1 card from a rival team with one from your hand. |
 | Disney | 4 | 2 | FastPass | Play another Des, then draw 1 card. |
 | Santa | 4 | 2 | Christmas Spirit | A player of your choice gives you any card from their hand. They choose which. Not an attack, so it works from round 1 and can’t be blocked. |
 
@@ -142,7 +142,7 @@ One Ref can double several eligible Deses. Two Captains in the same column can e
 
 For example, start with four cards after your opening draw. Play Disney, Disney and Costco. You have one card left. Draw two for Costco, then one for the second Disney and one for the first. You finish with five.
 
-**Remix.** Rearrange your team first. Swap any two spots, including empty ones, as often as you like. From round 3 onward, you may then swap one card from your hand with one unprotected teammate on a rival’s team. Their Des goes into your hand. Take an entire Chef stack and separate the cards in hand. Put your swapped card in the vacated spot on the rival’s team. Neither transfer triggers a play power. A block cancels only the trade.
+**Remix.** Rearrange your team first. Swap any two spots, including empty ones, as often as you like. From round 3 onward, you may then swap one card from your hand with one unprotected teammate on a rival’s team. Their Des goes into your hand. Take an entire Chef stack and separate the cards in hand. Put your swapped card in the vacated spot on the rival’s team. Neither transfer triggers a play power. A block cancels only the swap.
 
 ## Attacks, Audit and defense
 

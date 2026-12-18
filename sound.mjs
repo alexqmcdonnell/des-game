@@ -1,12 +1,12 @@
+import {baseId} from './lineup-cards.mjs?v=54'
 // Public card plays have their own recordings. The quieter table sounds
 // are synthesized independently and never touch the game's RNG.
 // Board ids 20–26 are Chef stacks. The expansion roles borrow a clip until
-// they get their own: Santa→Disney, Livie→DJ, Yoga→Captain, Lawn Care→Costco.
-const borrowed={16:3,17:1,18:14,19:2}
+// they get their own: Santa→Disney, Livie→DJ, Lawn Care→Costco.
+const borrowed={16:3,17:1,19:2}
 export function soundFor(id){
- if(id>=20&&id<=26)return 13
- if(id>26)return id===30?14:2
- return borrowed[id]??id
+ const role=baseId(id)
+ return borrowed[role]??role
 }
 export function cardSounds(ctx,bus){
  const clips=new Map()
@@ -14,7 +14,7 @@ export function cardSounds(ctx,bus){
  function load(id){
   if(!clips.has(id)){
    const path='sounds/'+id+'.mp3'
-   const version=id===13?'?v=38.2':id===3?'?v=25':''
+   const version=id===14?'?v=54':id===13?'?v=38.2':id===3?'?v=25':''
    const embedded=window.artURL?.(path)
    // Self-contained HTML builds prohibit fetch, including data URLs.
    const bytes=embedded?Promise.resolve(Uint8Array.from(atob(embedded.split(',')[1]),c=>c.charCodeAt(0)).buffer)
@@ -55,7 +55,7 @@ export function cardSounds(ctx,bus){
   if(count)node.stop(t+.62)
   return true
  }
- return {play,stop,stopCount(){if(counting)stop()},preload:()=>Array.from({length:16},(_,i)=>load(i))}
+ return {play,stop,stopCount(){if(counting)stop()},preload:()=>[...Array.from({length:16},(_,i)=>load(i)),load(18)]}
 }
 
 export function audioControls(nav){
@@ -84,7 +84,7 @@ export function audioControls(nav){
   bus.connect(ctx.destination)
   samples=cardSounds(ctx,bus)
   // Load only clips the table actually uses. A fast click during the
-  // lobby must not start sixteen downloads ahead of the player's hand.
+  // lobby must not start seventeen downloads ahead of the player's hand.
   noise=ctx.createBuffer(1,Math.floor(ctx.sampleRate*.16),ctx.sampleRate)
   const data=noise.getChannelData(0)
   let seed=23
@@ -238,7 +238,7 @@ export function audioControls(nav){
   if(enabled)play('turn')
  }
  function countCard(id){
-  if(!enabled||!samples||document.hidden||!Number.isInteger(id)||id<0||id>30)return
+  if(!enabled||!samples||document.hidden||!Number.isInteger(id)||id<0||id>31)return
   wake()
   // Stacks and growth states share their base card’s recording.
   return samples.play(soundFor(id),true)

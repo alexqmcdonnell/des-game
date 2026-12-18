@@ -8,7 +8,7 @@ const colors=['#ad1633','#7822a9','#9b3921','#3d51af','#282b34','#006b62','#aa47
 const copies=[3,4,3,4,4,7,5,6,6,5,5,4,2,7,4,4,4,5,4,4]
 const data=[
  ['Doctor',1,'Resuscitate','Add any card from the Discard pile to your hand or team.'],
- ['DJ',2,'Remix',"Rearrange your team however you wish. Then Attack: Swap 1 card in your hand for 1 on a rival's team."],
+ ['DJ',2,'Remix',"Rearrange your team however you wish. Then Attack: Swap 1 card from a rival team with one from your hand."],
  ['Costco',1,'Buy in Bulk','Draw 2 cards.'],
  ['Disney',2,'FastPass','Play another Des, then draw 1 card.'],
  ['Ref',1,'Official Ruling','Double ★ for adjacent Pickle, Skipper, and Jockey. (Apply multiplication last.)'],

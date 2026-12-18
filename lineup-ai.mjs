@@ -1,5 +1,5 @@
 // Evaluate the fixed 3×2 team layout using the same geometry as the rules.
-import {cards,score,localScore,bonuses,blockSpots,isProtected,around,vertical,doubles,builds,names,places,put,pile,stackSize,getCard,pancakeId,unwrap,growth,lawnId,PEACE_ROUNDS} from './lineup-cards.mjs?v=51'
+import {cards,score,localScore,bonuses,blockSpots,isProtected,around,vertical,doubles,builds,names,places,put,pile,stackSize,getCard,pancakeId,unwrap,growth,lawnId,PEACE_ROUNDS} from './lineup-cards.mjs?v=54'
 const slots=[0,1,2,3,4,5]
 // Duel Rally preferences, measured in bot rating points only (RALLY.md).
 // A stronger tactical play can still win, and printed scores never change.
@@ -461,7 +461,7 @@ export function speech(g,q,index){
   if(id===12&&noTarget)return 'I can count hands now, but there’s no one to steal yet.'
   return [
    g.trash.length?'I’ll bring back a discard.':r.includes(null)?'No discards yet. Doctor can still score.':'I can recover the teammate I replace.',
-   'I’ll rearrange my team, then look for a trade from my hand.',
+   'I’ll rearrange my team.',
    'I want two more options in hand.',
    q.extra?'Another Disney! I can keep the chain going.':'I can play another Des and draw a card afterward.',
    'Ref can double Jockey, Pickle and Skipper.',
@@ -508,7 +508,7 @@ export function speech(g,q,index){
   return 'I’ll play Defender to '+purpose+' and fill a gap.'
  }
  if(q.type==='offer')return 'I’ll give '+rivalName(q.j)+' '+role(o.id)+'.'
- if(q.type==='tradeOut')return o.pass?'I’ll keep my hand and skip the trade.':'I’ll offer '+role(o.id)+' from my hand.'
+ if(q.type==='tradeOut')return o.pass?'I’ll skip the attack.':'I’ll give '+role(o.id)+'.'
  if(q.type==='remix'){
   if(o.pass)return 'I’ll keep these teammates together.'
   for(const s of slots)if(o.row[s]!=null&&o.row[s]!==r[s]){
@@ -522,7 +522,7 @@ export function speech(g,q,index){
   const spot=possessive(o.target)+' '+role(victim[o.slot])
   const before=bonuses(victim),now=bonuses(after)
   const broken=before.findIndex((n,s)=>s!==o.slot&&n>now[s])
-  if(q.c===1)return 'I’ll offer '+role(q.gift)+' to get '+spot+' into my hand.'
+  if(q.c===1)return 'I’ll swap '+role(q.gift)+' for '+spot+'.'
   if(q.c===11)return 'I’ll try to replace '+spot+'.'
   if(q.c===12)return 'I got that count right. I’ll take '+spot+(isProtected(victim,o.slot)?' through the shield.':'.')
   if(broken!==-1)return 'I’ll target '+spot+' to break up the pairing with '+role(victim[broken])+'.'

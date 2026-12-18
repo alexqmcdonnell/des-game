@@ -1,6 +1,6 @@
-import {cards as lineup} from './lineup-cards.mjs?v=51'
-import {dreamArt} from './dream-face.mjs?v=53'
-import {teach} from './teach.mjs?v=53'
+import {cards as lineup} from './lineup-cards.mjs?v=54'
+import {dreamArt} from './dream-face.mjs?v=54'
+import {teach} from './teach.mjs?v=54'
 export const guides = {
   lineup: ['Des of All Trades', 6, 'Build the ultimate team of Deses. Highest score wins.',
     ['Deal 3 cards to each hand', 'Draw 1 at the start of your turn. Skip this draw only with a full team and 2+ cards in hand. Play one Des and use his power. Keep extras.'],

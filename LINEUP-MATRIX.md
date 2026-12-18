@@ -92,7 +92,7 @@ These ceilings measure scoring potential only. Getting these exact cards while r
 | Key | Des | Copies | ★ | Ability | Effect |
 | --- | --- | --- | --- | --- | --- |
 | Doc | Doctor | 3 | 1 | Resuscitate | Add any card from the Discard pile to your hand or team. |
-| DJ | DJ | 4 | 2 | Remix | Rearrange your team however you wish. Then Attack: Swap 1 card in your hand for 1 on a rival's team. |
+| DJ | DJ | 4 | 2 | Remix | Rearrange your team however you wish. Then Attack: Swap 1 card from a rival team with one from your hand. |
 | Cos | Costco | 3 | 1 | Buy in Bulk | Draw 2 cards. |
 | Dis | Disney | 5 | 2 | FastPass | Play another Des, then draw 1 card. |
 | Ref | Ref | 4 | 1 | Official Ruling | Double ★ for adjacent Pickle, Skipper, and Jockey.<br><small>(Apply multiplication last.)</small> |

@@ -348,7 +348,7 @@ body:has(#board.lineup .mat) header .bar .roundInfo{margin-inline:auto}
  #board.lineup[data-phase=guess] .mat .cue h2{flex-basis:100%}
 }
 @media(max-width:680px) and (orientation:portrait){
- #board.lineup .mat .personal .cue[data-signal] #changeDes{font-size:0;padding:0;min-width:29px;min-height:29px;display:grid;place-items:center}
+ #board.lineup .mat .personal .cue[data-signal] #changeDes{font-size:0!important;padding:0!important;min-width:38px;min-height:38px;display:grid;place-items:center}
  #board.lineup .mat .personal .cue[data-signal] #changeDes:before{content:'×';font:600 20px/1 system-ui}
  #board.lineup .mat .personal .cue[data-signal] #changeDes{order:2}
  #board.lineup .mat .personal .cue[data-signal]>span{flex-basis:100%;order:3}
@@ -441,4 +441,58 @@ body:has(#board.lineup .mat) header .bar .roundInfo{margin-inline:auto}
  position:absolute;z-index:3;pointer-events:none;inset:auto 1% 22%;transform:none;white-space:normal;border-radius:6px;
  background:#073f3df5;color:#fff;box-shadow:0 0 0 1px #aff9db;text-align:center;
  font:750 clamp(9px,1.6vh,15px)/1.13 system-ui;padding:3px 0
+}
+
+/* Each card gives half the shared overlap to each neighbour. Reserve the
+   outer halves and room for tilted corners so both ends stay tappable. */
+#board.lineup:not(.pickingTeam) .mat .personal .handarea .stack.hand:has(>:nth-child(2)){
+ --overlap:.09;--clear:41px;--row-space:6px;
+ --card:min(218px,calc((100cqw - 16px)/(var(--cols) * (1 - var(--overlap)) + var(--overlap))),
+  calc(((100cqh - var(--clear) + var(--row-space))/var(--rows) - var(--row-space))/1.4));
+ gap:var(--row-space) 0
+}
+#board.lineup:not(.pickingTeam) .mat .personal .handarea .stack.hand .playing:not(:only-child){
+ margin-inline:calc(var(--card) * var(--overlap) * -.5);box-shadow:-2px 2px 6px #08192c4d
+}
+#board:not(.pickingTeam) .hand:has(>:nth-child(2)) .playing:not(:last-child) .topline{right:12cqw}
+#board:not(.pickingTeam) .hand:has(>:nth-child(2)) .playing:not(:last-child) .ability{right:11cqw}
+@media(max-width:730px),(max-height:540px){
+ #board.lineup:not(.pickingTeam) .mat .personal .handarea .stack.hand:has(>:nth-child(2)){
+  --overlap:.21;--clear:37px
+ }
+ #board:not(.pickingTeam) .hand:has(>:nth-child(2)) .playing:not(.held,:focus-visible,.dragOrigin){
+  rotate:calc(var(--lean)*1.4)
+ }
+ /* Keep both identifying marks on the exposed part. Tap to read full rules. */
+ #board:not(.pickingTeam) .hand .fullArt :is(.ability,.topline small){display:none}
+ #board:not(.pickingTeam) .hand .fullArt:after{background:linear-gradient(#051424df,transparent 23%,transparent 62%,#041223f5 91%)}
+ #board:not(.pickingTeam) .hand .fullArt .topline span{font-size:12cqw}
+ #board:not(.pickingTeam) .hand :is(.art5,.art7,.art11,.art12,.art19) .topline span{font-size:10.4cqw}
+ #board:not(.pickingTeam) .hand .fullArt .topline b{position:absolute;left:3cqw;top:101cqw;font-size:20cqw;gap:2cqw}
+ #board:not(.pickingTeam) .hand .fullArt .topline b svg{width:16cqw;height:16cqw}
+}
+@media(max-height:690px){
+ #board.lineup:not(.pickingTeam) .mat .personal .handarea .stack.hand:has(>:nth-child(2)){--clear:19px}
+}
+
+/* Preserve accessible labels and draw anchors without reserving two rows. */
+@media(max-width:730px),(max-height:540px){
+ #board.lineup .mat .personal .handarea{grid-template-rows:100%;position:relative}
+ #board.lineup .mat .personal .pitch .myrow:not(:has(.score)),
+ #board.lineup .mat .personal .handarea .handHeading{
+  display:block;position:absolute;top:0;left:50%;width:1px;height:1px;
+  clip-path:inset(50%);overflow:hidden;white-space:nowrap;margin:0
+ }
+ #board.lineup .mat .personal .lineupHome:not(:has(.myrow .score)){grid-template-rows:100%;gap:0}
+ #board.lineup:not(.pickingTeam) .mat .personal .lineupHome:not(:has(.myrow .score)) .formation.public{
+  --w:min(calc((100cqw - 2 * var(--gap) - 10px)/3),calc((100cqh - 9px - var(--gap))/2.8))
+ }
+ #board.lineup .mat .personal .pitch .myrow:has(.score) h3{font-size:0}
+ #board.lineup .mat .personal .pitch .myrow h3 .score{font-size:13px}
+ #board.lineup:not(.pickingTeam) .mat .personal .handarea .stack.hand:has(>:nth-child(2)){--clear:20px}
+}
+/* Keep the team under the pointer when a drag starts on a short phone. */
+@media(max-width:680px) and (orientation:portrait){
+ #board.lineup.draggingCard[data-phase=place] .mat .personal .cue[data-signal]>span,
+ #board.lineup.draggingCard[data-phase=place] .mat .personal .cue[data-signal] #changeDes{display:none}
 }
