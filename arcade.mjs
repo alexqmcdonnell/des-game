@@ -593,7 +593,7 @@ function launch(M){
   lawn.classList.add('mowDestination')
   lawn.querySelector('.mowTag').hidden=true
   const cue=root.querySelector('.personal .cue')
-  cue.innerHTML='<h2 role="status">Pick a card to tuck for +1★</h2><button id="cancelMow">Cancel</button>'
+  cue.innerHTML='<h2 role="status">Pick a card to tuck for +1★</h2><button id="cancelMow" class="ui-secondary">Cancel</button>'
   state.question.options.forEach((o,k)=>{
    if(o.mow!==slot)return
    const card=root.querySelector(o.from!=null?'.yours [data-slot="'+o.from+'"] .playing':'.hand [data-hand="'+o.reserve+'"]')
@@ -649,7 +649,7 @@ function launch(M){
    brief.querySelector('b').textContent='Take '+(take.height>1?take.height+' Chefs':take.name)
    if(!brief.querySelector('.swapAttack')){
     brief.classList.add('swapReady')
-    brief.insertAdjacentHTML('beforeend','<button class="swapAttack">Attack</button>')
+    brief.insertAdjacentHTML('beforeend','<button class="swapAttack ui-primary">Attack</button>')
    }
    brief.querySelector('.swapAttack').dataset.action=k
    sound?.play('pickup')
@@ -807,7 +807,7 @@ function launch(M){
   el.setAttribute('aria-pressed','true')
   strip.classList.add('moveChoice')
   strip.innerHTML='<div role="status"><b>'+esc(title)+'</b>'+(hint?'<small>'+esc(hint)+'</small>':'')+'</div>'+
-   '<button class="cancelMove">Cancel</button><button class="commitMove" data-action="'+k+'">'+esc(label)+'</button>'
+   '<button class="cancelMove ui-secondary">Cancel</button><button class="commitMove ui-primary" data-action="'+k+'">'+esc(label)+'</button>'
   strip.querySelector('.cancelMove').onclick=()=>{if(!sent)render()}
   sound?.play('pickup')
  }
@@ -842,7 +842,7 @@ function launch(M){
    if(p.type==='trim'||p.type==='play'&&!p.extra)return ''
    if(p.type==='remix'){
     const k=mixIndex()
-    return '<button id="undoMix">Reset positions</button><button class="action" id="lockMix" data-action="'+k+'">'+(p.canTrade?'Next · Attack':'Done arranging')+'</button>'
+    return '<button id="undoMix">Reset</button><button class="action" id="lockMix" data-action="'+k+'">'+(p.canTrade?'Next':'Done')+'</button>'
    }
    if(['request','inspect','recover'].includes(p.type)){
     return '<button id="browseChoices">'+(p.type==='request'?'Choose a Des':p.type==='recover'?'Browse discard pile':'View '+whose(p.j)+' hand')+'</button>'
@@ -1015,7 +1015,7 @@ function launch(M){
     seat.classList.add('inspected')
     const rivals=seat.parentElement
     for(const other of rivals.querySelectorAll('.seat'))other.inert=true
-    rivals.insertAdjacentHTML('beforeend','<div class="inspectSpread"><div class="inspectHand">'+p.options.map(({card:c},k)=>'<div data-inspect="'+k+'">'+card(c)+'</div>').join('')+'</div><button class="takeInspected" disabled>Choose a card</button></div>')
+    rivals.insertAdjacentHTML('beforeend','<div class="inspectSpread"><div class="inspectHand">'+p.options.map(({card:c},k)=>'<div data-inspect="'+k+'">'+card(c)+'</div>').join('')+'</div><button class="takeInspected ui-primary" disabled>Choose a card</button></div>')
    }else renderFans(root,v,previous,events,who)
    const strip=$('.personal .hand')
    strip.dataset.order=v.hand.map(c=>c.id).join(',')
@@ -1083,6 +1083,11 @@ function launch(M){
   }
   {
    root.querySelectorAll('[data-mow] button').forEach(b=>b.setAttribute('aria-label','Mow for +1 star. '+b.getAttribute('aria-label')))
+   if(p?.type==='remix'){
+    const actions=root.querySelector('.personal .options')
+    actions.classList.add('swapActions')
+    root.querySelector('.cue').append(actions)
+   }
    updateTurn(state)
    showPrompt(root,action)
    duel.sync(q,v,!online&&speed==='Step'?root.querySelector('.botMoves'):null)

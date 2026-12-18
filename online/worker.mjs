@@ -5,7 +5,8 @@ import files from 'des-assets'
 export default {
  fetch(req,env){
   const url=new URL(req.url),{pathname}=url
-  if(url.hostname==='www.desgame.ca'){
+  if(url.hostname==='www.desgame.ca'||(url.hostname==='desgame.ca'&&url.protocol==='http:')){
+   url.protocol='https:'
    url.hostname='desgame.ca'
    return Response.redirect(url.href,308)
   }

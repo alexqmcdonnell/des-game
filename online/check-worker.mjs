@@ -5,6 +5,11 @@ import {gzipSync} from 'node:zlib'
 import {gameAssets} from './node-assets.mjs'
 import worker from '../dist/worker/index.js'
 const base='https://test.invalid/'
+for(const host of ['http://desgame.ca','http://www.desgame.ca','https://www.desgame.ca']){
+ const res=await worker.fetch(new Request(host+'/online.html?invite=1'),{})
+ assert.equal(res.status,308)
+ assert.equal(res.headers.get('Location'),'https://desgame.ca/online.html?invite=1')
+}
 const req=(path,options)=>worker.fetch(new Request(new URL(path,base),options),{})
 async function verify(path,type){
  const res=await req(path)
