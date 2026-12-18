@@ -25,7 +25,7 @@ const data=[
  ['Hiker',1,'Summit','+2★ per adjacent card with 0★ or 1★.'],
  // Expansion roles. See ART-BIBLE.md for the approved portraits.
  ['Santa',2,'Christmas Spirit','A player of your choice gives you any card from their hand.'],
- ['Concert',2,'Deja Vu','+2★ for each teammate directly to the left or right also worth 2★.'],
+ ['Concert',2,'Deja Vu','+2★ for each teammate directly to the left or right with 2★ on the card. (A stack counts once.)'],
  ['Yoga',1,'Hold the Pose','+3★ if you keep your team unchanged during Final Optimization.'],
  ['Lawn Care',1,'Careful Growth','Once per turn, you may place 1 card from your hand under this card. +1★ for each card. (cards are discarded if Lawn Care moves)']
 ]

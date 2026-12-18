@@ -2080,7 +2080,11 @@ test('Deja Vu counts only immediate horizontal teammates with 2 printed stars',(
  assert.equal(localScore(pad([null,null,concert,dj]),2),2)
  assert.equal(localScore(pad([null,null,dj,concert]),3),2)
  assert.equal(localScore(pad([dj,concert,disney,null,dj]),1),6)
- assert.equal(localScore(pad([lawnId(1),concert,pancakeId(3)]),1),4)
+ // A stack is one qualifying neighbor, however many Chefs it contains.
+ for(let n=1;n<=cards[chef].count;n++){
+  assert.equal(localScore(pad([lawnId(1),concert,pancakeId(n)]),1),4)
+  assert.equal(localScore(pad([pancakeId(n),concert,dj]),1),6)
+ }
  assert.equal(localScore(pad([dj,concert,concert,null,captain]),1),12)
 })
 
