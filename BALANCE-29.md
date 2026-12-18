@@ -1,6 +1,6 @@
 # Des of All Trades • v29 playtest report
 
-[Play with four](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=29&players=4) · [Two](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=29&players=2) · [Six](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=29&players=6) · [Physical rules](lineup.md) · [All 256 matchups](LINEUP-MATRIX.md) · [72-card PDF](design/lineup/deck-72.pdf)
+[Play with four](https://desgame.ca/?game=lineup&ui=29&players=4) · [Two](https://desgame.ca/?game=lineup&ui=29&players=2) · [Six](https://desgame.ca/?game=lineup&ui=29&players=6) · [Physical rules](lineup.md) · [All 256 matchups](LINEUP-MATRIX.md) · [72-card PDF](design/lineup/deck-72.pdf)
 
 **Four players is the best first test.** Expect about 31 turns, 25 minutes and 17 turns involving a rival. All four bot strategies won between 23.9% and 26.2% of the available win credit. The next design question is whether players can afford to fill their sixth spot. At six seats, the first team to fill earned only 10.6% of win credit. Filling early gives rivals more chances to break your layout and you lose the ability to block from hand.
 

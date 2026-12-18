@@ -8,7 +8,7 @@ import server from './server.mjs'
 import {table} from './engine.mjs'
 
 const endpoint='https://game.example/api/table'
-const github='https://alexqmcdonnell.github.io'
+const site=new URL(endpoint).origin
 const code='ABCDEFGHIJ'
 const names=['Ari','Bea','Cam','Des','Éli','Fox','Greg']
 const token=i=>(i+10).toString(16).padStart(64,'0')
@@ -32,7 +32,7 @@ function setup(t,onRead){
  }
  async function send(body,options={}){
   const request=new Request(endpoint,{
-   method:'POST',headers:{'Content-Type':'application/json',Origin:github},body:JSON.stringify(body),...options
+   method:'POST',headers:{'Content-Type':'application/json',Origin:site},body:JSON.stringify(body),...options
   })
   const answer=await server.fetch(request,{DB})
   assert.equal(answer.headers.get('Cache-Control'),'no-store')
@@ -59,9 +59,9 @@ function setup(t,onRead){
 
 test('JSON, CORS and room credentials are required',async t=>{
  const {act,send,db}=setup(t)
- const pre=await server.fetch(new Request(endpoint,{method:'OPTIONS',headers:{Origin:github}}),{})
+ const pre=await server.fetch(new Request(endpoint,{method:'OPTIONS',headers:{Origin:site}}),{})
  assert.equal(pre.status,204)
- assert.equal(pre.headers.get('Access-Control-Allow-Origin'),github)
+ assert.equal(pre.headers.get('Access-Control-Allow-Origin'),site)
  assert.equal((await send({}, {headers:{Origin:'https://other.example'}})).status,403)
  assert.equal((await send({}, {headers:{'Content-Type':'text/plain'}})).status,415)
  assert.equal((await send('a'.repeat(3000))).status,413)

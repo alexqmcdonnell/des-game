@@ -2,7 +2,7 @@
 
 Run python3 build-gallery.py [output_directory]. Set CHROMIUM_PATH to select
 your browser, or install Chromium with Python Playwright. No web server needed.
-DES_KIT=1 sets relative links for the extracted review ZIP instead of GitHub Pages.
+DES_KIT=1 sets relative links for the extracted review ZIP instead of desgame.ca.
 """
 from pathlib import Path
 from argparse import ArgumentParser
@@ -50,7 +50,7 @@ def build(output):
     def link(match):
         target = match[1]
         dest = (local[target.partition('?')[0]] if kit else
-                'https://alexqmcdonnell.github.io/des-game/' + target.removeprefix('./'))
+                'https://desgame.ca/' + target.removeprefix('./'))
         return f'href="{dest}"'
 
     html = re.sub(r'<a\b[^>]*>', lambda tag: re.sub(r'href="([^"]+)"', link, tag[0]), html)

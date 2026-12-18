@@ -36,7 +36,7 @@ const friends=glyph('<circle cx="9" cy="8" r="4"/><path d="M2 20v-1a6 6 0 0 1 6-
 const cpu=glyph('<rect x="3" y="7" width="18" height="13" rx="4"/><path d="M12 3v4M8 12v2m8-2v2M9 17h6"/>')
 const arrow=glyph('<path d="M4 12h15m-6-6 6 6-6 6"/>')
 const settings=glyph('<path d="M4 7h6m4 0h6M4 17h10m4 0h2"/><circle cx="12" cy="7" r="2"/><circle cx="16" cy="17" r="2"/>')
-export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound=null,mixed=false){
+export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound=null){
  const dlg=document.createElement('dialog')
  dlg.className='quickStart dreamWelcome'
  dlg.setAttribute('aria-labelledby','quickStartTitle')
@@ -68,7 +68,6 @@ export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound
   ${players?`<dialog class="aiOptions" aria-labelledby="aiLabel">
     <button class="aiBack" type="button">← Back</button><h3 id="aiLabel">Play vs AI</h3>
     <fieldset class="tableSize"><legend>Players, including you</legend><div>${seats.map(n=>'<label><input type="radio" name="size" value="'+n+'" '+(n===players?'checked':'')+'><span>'+n+'</span></label>').join('')}</div></fieldset>
-    <label class="mixRivals"><input type="checkbox" name="mixed" role="switch" ${mixed?'checked':''}> Mix rival strategies</label>
     <button type="button" class="aiDone">Done</button>
   </dialog>`:''}
  </section>`
@@ -97,7 +96,7 @@ export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound
   const count=Number(dlg.querySelector('[name=size]:checked')?.value)
   wall.remove()
   dlg.remove()
-  done(count,Boolean(resumeRound)&&dlg.returnValue!=='new',!!dlg.querySelector('[name=mixed]:checked'))
+  done(count,Boolean(resumeRound)&&dlg.returnValue!=='new')
  },{once:true})
  dlg.querySelector('.qsTeach').onclick=()=>teach()
  dlg.querySelector('.qsStart').onclick=async()=>{

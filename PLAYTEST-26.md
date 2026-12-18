@@ -1,6 +1,6 @@
 # How the table changed in v26–28
 
-[Play the current game](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=29) · [Current rules](lineup.md) · [Current balance tests](BALANCE-29.md)
+[Play the current game](https://desgame.ca/?game=lineup&ui=29) · [Current rules](lineup.md) · [Current balance tests](BALANCE-29.md)
 
 These trials use earlier card pools and rules. Each answers a different design question.
 

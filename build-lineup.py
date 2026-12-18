@@ -8,7 +8,7 @@ import sys
 from bundle import css, dream_art, inline, page, read
 
 ROOT = Path(__file__).resolve().parent
-LIVE = "https://alexqmcdonnell.github.io/des-game/"
+LIVE = "https://desgame.ca/"
 IMPORT = re.compile(r"""from\s*['"]\./([\w-]+)\.mjs(?:\?[^'"]*)?['"]""")
 
 

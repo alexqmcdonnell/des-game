@@ -1,6 +1,6 @@
 # Des of All Trades playtest
 
-[Play this edition](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=23) · [Rules](lineup.md) · [Earlier editions](design/lineup/previous-playtests.md) · [Diner trials](DINER-TEST.md) · [Chef counts](CHEF-TEST.md)
+[Play this edition](https://desgame.ca/?game=lineup&ui=23) · [Rules](lineup.md) · [Earlier editions](design/lineup/previous-playtests.md) · [Diner trials](DINER-TEST.md) · [Chef counts](CHEF-TEST.md)
 
 ## v23 · Spreadsheet rewards each correct guess
 

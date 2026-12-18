@@ -35,7 +35,6 @@ export function gameAssets({localLibrary=false}={}){
  }
  add('index.html')
  add('online.html')
- add('online-host.mjs')
  add('packaging/posters/headliner.webp')
  for(const {id:i} of cards){
   add('dream/'+i+'.webp')

@@ -11,7 +11,7 @@ const os=require('node:os')
 const {chromium,devices}=require('playwright')
 const [base='http://127.0.0.1:4180/',...cases]=process.argv.slice(2)
 const reduce=process.env.REDUCE==='1',live=process.env.LIVE==='1'
-const mixed=process.env.MIXED==='1',checkRecap=process.env.RECAP==='1'
+const checkRecap=process.env.RECAP==='1'
 const pace=process.env.PACE||'Fast'
 assert(['Fast','Normal','Learn'].includes(pace),'PACE must be Fast, Normal or Learn')
 const seed=Number(process.env.SEED??0)
@@ -80,13 +80,12 @@ async function test(browser,scenario){
    await page.keyboard.press('Space')
   }else await hit(seats)
   assert.equal(await loc('.tableSize input:checked').inputValue(),n)
-  if(mixed&&keyboard){await loc('[name=mixed]').focus();await page.keyboard.press('Space')}
-  else if(mixed)await hit('[name=mixed]')
+  assert.equal(await page.locator('[name=mixed]').count(),0)
   await hit(".aiDone")
   await hit('.qsStart')
   await ready()
-  if(mixed){
-   assert.equal(new URL(page.url()).searchParams.get('rivals'),'mixed')
+  {
+   assert.equal(new URL(page.url()).searchParams.has('rivals'),false)
    await hit('.rivalName')
    assert.match(await loc('.rvApproach').innerText(),/Rush|Engine|Attack/)
    await hit('#modal .close')

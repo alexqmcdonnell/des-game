@@ -25,20 +25,17 @@ import {dreamFace,dreamArt,ruleHTML,sword} from './dream-face.mjs?v=55'
 import {audioControls} from './sound.mjs?v=55'
 import {updateTurn} from './turn.mjs?v=43'
 import {guide} from './guide.mjs?v=55'
-import {intro} from './intro.mjs?v=57'
+import {intro} from './intro.mjs?v=58'
 import {reveal} from './reveal.mjs?v=57'
 import * as game from './lineup.mjs?v=55'
 const $=s=>document.querySelector(s),root=$('#board'),modal=$('#modal')
 const key='lineup'
-// Keep seat keys on one origin even if the invite starts on GitHub Pages.
-import {library,lobby} from './online-host.mjs?v=49'
-const redirect=document.documentElement.hasAttribute('data-online')&&location.origin===new URL(library).origin
-if(redirect)location.replace(lobby+location.hash)
 if(location.protocol.startsWith('http')){
  const route=new URL(location.href)
  if(route.searchParams.has('game')){route.searchParams.delete('game');history.replaceState(null,'',route)}
 }
-if(!redirect){launch(game);warmCards()}
+launch(game)
+warmCards()
 function launch(M){
  const {meta}=M
  const focusChoice=setupNavigation(root)
@@ -74,7 +71,6 @@ function launch(M){
  const who=i=>(roomNames||M.names)[i]
  const duel=rallyTable(who,sound)
  const approach=i=>({rush:'Rush · Plays for points now',engine:'Engine · Builds for later',attack:'Attack · Disrupts other teams'}[g.styles?.[i]]||'')
- let mixed=new URLSearchParams(location.search).get('rivals')==='mixed'
  const requested=Number(new URLSearchParams(location.search).get('players'))
  let players=Number.isInteger(requested)&&requested>=2&&requested<=6?requested:4
  const alias=s=>String(s??'').replace(/\bHost\b/g,'you')
@@ -146,20 +142,18 @@ function launch(M){
   showingIntro=true
   const saved=session?null:resumeGame(M,{six,players:requested>=2&&requested<=6?requested:undefined})
   if(saved)players=saved.g.seats.length
-  intro(key,(n,keep,chooseMixed)=>{
+  intro(key,(n,keep)=>{
    const resuming=keep&&saved
    const first=g&&n===players?(g.starter+1)%players:0
    players=resuming?saved.g.seats.length:n
-   mixed=resuming?!!saved.g.styles:chooseMixed
    if(location.protocol.startsWith('http')){
     const path=new URL(location.href)
     path.searchParams.set('players',players)
-    if(mixed)path.searchParams.set('rivals','mixed')
-    else path.searchParams.delete('rivals')
+    path.searchParams.delete('rivals')
     history.replaceState(null,'',path)
    }
    if(!resuming)clearGame()
-   session=resuming?saved:newGame(M,{players,first,six,mixed})
+   session=resuming?saved:newGame(M,{players,first,six,mixed:true})
    if(!resuming)session.saveDeal()
    ;({g,dealt}=session)
    root.dataset.players=players
@@ -180,7 +174,7 @@ function launch(M){
    if(!resuming)dealOpening(root,sound,speed,dealt,state,who)
    else if($('#browseChoices'))showFan(state.question)
    schedule()
-  },M.cards,dreamFace,six,players,saved?.g.round,saved?!!saved.g.styles:mixed)
+  },M.cards,dreamFace,six,players,saved?.g.round)
  }
  function mixIndex(){
   return state.question.options.findIndex(o=>o.row.every((id,s)=>id===(mix[s]?.id??null)))
@@ -1325,7 +1319,12 @@ function launch(M){
    if(near?.querySelector('.playing'))near.classList.add('edgeNeighbour')
   }
  }
- document.addEventListener('pointermove',e=>{
+ document.addEventListener('pointermove',previewCard)
+ document.addEventListener('focusin',e=>{
+  if(e.target.matches('.hand [data-ref]:focus-visible'))previewCard(e)
+ })
+ document.addEventListener('focusout',e=>{if(e.target===peekSource)clearPeek()})
+ function previewCard(e){
   const el=e.target.closest('[data-ref]')
   if(el===peekSource||e.pointerType==='touch')return
   clearPeek()
@@ -1349,7 +1348,7 @@ function launch(M){
   peek.style.left=Math.max(6,rect.right+w+12<innerWidth?rect.right+8:rect.left-w-8)+'px'
   const topPad=6+(peek.querySelector('.peekProtection')?.offsetHeight||0)/2
   peek.style.top=Math.max(topPad,Math.min(innerHeight-w*1.4-(cell?78:8),rect.top+rect.height/2-w*.7))+'px'
- })
+ }
  document.addEventListener('keydown',e=>{
   if(!state||sent||document.body.classList.contains('atLobby')||e.target.closest('.rallyChoice'))return
   if(!e.repeat&&!modal.open&&!showingIntro&&!cancelReveal&&!isDragging()&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&

@@ -84,8 +84,6 @@ dialog.dreamWelcome::backdrop,body.atLobby:has(#board.lineup){
 .aiOptions .tableSize div{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
 .aiOptions .tableSize label{width:auto}
 .aiOptions .tableSize span{height:46px}
-.aiOptions .mixRivals{display:flex;align-items:center;gap:10px;min-height:48px;font-size:15px}
-.aiOptions .mixRivals input{accent-color:#194964;width:21px;height:21px;margin:0}
 .aiOptions .aiDone{margin-top:12px;justify-content:center;min-height:48px}
 @media(max-width:730px) and (orientation:portrait){
  dialog.dreamWelcome[open],.roomSpread{

@@ -293,9 +293,9 @@ def build(stage, output):
             for name, source in sorted(files.items()):
                 target = TITLE+'/'+name
                 if source.suffix == '.html' and source.name in ('lineup.html', TITLE+'-Gallery.html'):
-                    html = source.read_text().replace('https://alexqmcdonnell.github.io/des-game/review.html','../Start%20here.html')
-                    html = html.replace('https://alexqmcdonnell.github.io/des-game/boxes.html','boxes.html')
-                    html = html.replace('href="https://alexqmcdonnell.github.io/des-game/"','href="../Start%20here.html"')
+                    html = source.read_text().replace('https://desgame.ca/review.html','../Start%20here.html')
+                    html = html.replace('https://desgame.ca/boxes.html','boxes.html')
+                    html = html.replace('href="https://desgame.ca/"','href="../Start%20here.html"')
                     dest.writestr(target,html)
                 elif source.suffix == '.md':
                     dest.writestr(target, notes(source, files))

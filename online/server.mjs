@@ -6,8 +6,6 @@ function freeFace(used){
 import {table} from './engine.mjs'
 
 const DAY=24*60*60*1000
-import {library} from '../online-host.mjs'
-const allowedSite=new URL(library).origin
 const actions=new Set(['create','join','face','start','move','poll','rematch','leave','remove','ready'])
 class TableError extends Error{
  constructor(status,message){super(message);this.status=status}
@@ -211,7 +209,7 @@ export default {
   const reply=(body,status=200)=>Response.json(body,{status,headers})
   const url=new URL(request.url),origin=request.headers.get('Origin')
   if(url.pathname!=='/api/table')return reply({error:'Not found.'},404)
-  if(origin&&origin!==url.origin&&origin!==allowedSite)return reply({error:'Use the official game site.'},403)
+  if(origin&&origin!==url.origin)return reply({error:'Use the official game site.'},403)
   if(origin)headers.set('Access-Control-Allow-Origin',origin)
   if(request.method==='OPTIONS'){
    headers.set('Access-Control-Allow-Methods','POST, OPTIONS')

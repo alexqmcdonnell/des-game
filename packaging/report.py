@@ -16,7 +16,7 @@ font('Body','body/bitter')
 font('Strong','body/bitter-bold')
 ink,teal,red,muted='#081C34','#105B68','#A03723','#40556A'
 cyan,cream,ice,white='#71E3E8','#FFBC99','#E3F4F6','#FFFFFF'
-url='https://alexqmcdonnell.github.io/des-game/report.html?ui=32'
+url='https://desgame.ca/report.html?ui=32'
 doc=Canvas(str(root/'design/lineup/playtest-report.pdf'),pagesize=(612,792),invariant=True)
 doc.setTitle('Des of All Trades | Family playtest report')
 doc.setAuthor('Des of All Trades')
@@ -61,7 +61,7 @@ def page(number,title,question):
     paragraph(36,132,question,540,2,12,16)
     rect(36,728,540,1,teal)
     label(36,749,'Family edition   /   v32',9.5,'Title',teal)
-    label(576,749,'alexqmcdonnell.github.io/des-game/report.html',10,'Strong',teal,'right')
+    label(576,749,'desgame.ca/report.html',10,'Strong',teal,'right')
     doc.linkURL(url,(264,35,576,59),relative=0)
 
 def row(y,title,vs,highlight=False):

@@ -4,9 +4,9 @@ Des is a man of many talents. But what is the most optimal combination of his sk
 
 DJ, diagnose, and defend your way to total Des optimization.
 
-[Play · Unlimited hand](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=32) · [Six-card hand trial](https://alexqmcdonnell.github.io/des-game/?game=lineup&limit=6&ui=32) · 2–6 players · [Live card gallery](https://alexqmcdonnell.github.io/des-game/cards.html?ui=32) · [Print cards](design/lineup/cards.pdf) · [Instruction booklet](design/lineup/instruction-booklet.pdf) · [Scorepad](design/lineup/scorepad.pdf) · [Matchup guide](LINEUP-MATRIX.md)
+[Play · Unlimited hand](https://desgame.ca/?game=lineup&ui=32) · [Six-card hand trial](https://desgame.ca/?game=lineup&limit=6&ui=32) · 2–6 players · [Live card gallery](https://desgame.ca/cards.html?ui=32) · [Print cards](design/lineup/cards.pdf) · [Instruction booklet](design/lineup/instruction-booklet.pdf) · [Scorepad](design/lineup/scorepad.pdf) · [Matchup guide](LINEUP-MATRIX.md)
 
-[Spin the seven boxes](https://alexqmcdonnell.github.io/des-game/boxes.html?compare=1&ui=32) · [Compare card backs](https://alexqmcdonnell.github.io/des-game/backs.html) · [Full print book](design/lineup/print-all.pdf)
+[Spin the seven boxes](https://desgame.ca/boxes.html?compare=1&ui=32) · [Compare card backs](https://desgame.ca/backs.html) · [Full print book](design/lineup/print-all.pdf)
 
 ## Read aloud
 
@@ -67,7 +67,7 @@ There’s no automatic draw at the end of a turn. Disney’s FastPass draw is pa
 
 ### Six-card hand trial
 
-Compare [unlimited hands](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=32) with the [six-card trial](https://alexqmcdonnell.github.io/des-game/?game=lineup&limit=6&ui=32). Use the same deck, deal and turn order. The trial changes only what you keep between turns.
+Compare [unlimited hands](https://desgame.ca/?game=lineup&ui=32) with the [six-card trial](https://desgame.ca/?game=lineup&limit=6&ui=32). Use the same deck, deal and turn order. The trial changes only what you keep between turns.
 
 If the game continues after a regular turn, check hands after all powers resolve. Start with the active player and go clockwise. Anyone holding more than six chooses cards to discard face up, one at a time, until they have six. Discarding never triggers a power. A player who won a Rally on someone else’s turn may also have to discard.
 
@@ -204,8 +204,8 @@ Otherwise discard the target and place the gift in the same spot. The rival take
 You can resume a game in the same browser for up to seven days. The game saves confirmed choices. If you close the page partway through a move, you may need to choose the target or confirm a swap again. Starting a new game replaces that save. Private browsing or disabled storage can prevent saving.
 
 
-The [v31 gallery](https://alexqmcdonnell.github.io/des-game/cards.html?ui=32) shows all 16 Deses at card, hand and board sizes. Tap a card to read its power and copy count. Bungee sets names and star values. Bitter Bold identifies each power, with regular Bitter for its instructions. It also works as a reference during a physical game.
+The [v31 gallery](https://desgame.ca/cards.html?ui=32) shows all 16 Deses at card, hand and board sizes. Tap a card to read its power and copy count. Bungee sets names and star values. Bitter Bold identifies each power, with regular Bitter for its instructions. It also works as a reference during a physical game.
 
-In [the game](https://alexqmcdonnell.github.io/des-game/?game=lineup&ui=39), tap a card, tap **Play** and choose a highlighted spot. You can also drag from your hand or the enlarged card. Choose your move from the visible cards, just as you would at the table. Physical scoring hides totals until the end. Switch to live scoring to see score changes after you commit and tap a team score to check the arithmetic. Follow card movements and listen for play and draw cues, or mute them with **Sound**.
+In [the game](https://desgame.ca/?game=lineup&ui=39), tap a card, tap **Play** and choose a highlighted spot. You can also drag from your hand or the enlarged card. Choose your move from the visible cards, just as you would at the table. Physical scoring hides totals until the end. Switch to live scoring to see score changes after you commit and tap a team score to check the arithmetic. Follow card movements and listen for play and draw cues, or mute them with **Sound**.
 
 When your team is full, **Pass** keeps it intact. If you hold only Defenders, you may pass even with open spots. **Skip extra play** declines FastPass, even if you have an empty spot. Neither choice gives another draw.
