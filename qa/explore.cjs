@@ -34,14 +34,15 @@ const base=process.argv[2]||'http://127.0.0.1:4180/'
    await p.evaluate(()=>document.fonts.ready)
    await check(0)
    assert.equal(await p.locator('.labDeck button').count(),20)
-   // Buffet keeps exact deck counts through a second meal, swap and undo.
+   // Gluten-Free Menu resolves on placement and preserves inventory through nesting, swaps and undo.
    const copies=async(id,n)=>assert.match(await p.locator('[data-draw="'+id+'"]').getAttribute('aria-label'),new RegExp(n+' left$'))
    await draw(13);await spot(0);await action('more');await action('more')
-   await spot(0);await draw(9);await draw(5);await spot(1)
-   await action('eat');await check(8);await copies(13,4);await copies(5,6)
-   await action('undo');await check(6)
-   await spot(1);await action('eat');await draw(9);await spot(0)
-   await action('eat');await check(10);await copies(13,4);await copies(9,3)
+   await spot(0);await spot(2);await draw(5)
+   await draw(9);await check(8);await copies(13,4);await copies(5,6)
+   await spot(1);assert.equal(await p.locator('[data-do="eat"]').count(),0)
+   await action('undo');await check(6);await copies(9,5)
+   await draw(9);await draw(9)
+   await check(10);await copies(13,4);await copies(9,3)
    await spot(0);await spot(3);await copies(13,4)
    await spot(3);await action('remove');await copies(13,7);await copies(9,5)
    await action('undo');await copies(9,3);await copies(13,4)
@@ -94,6 +95,11 @@ const base=process.argv[2]||'http://127.0.0.1:4180/'
     }
     await destination.evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished)))
    }
+   await drag('[data-draw="9"]',2)
+   await check(3);await copies(12,0)
+   await drag('[data-spot="2"]',1)
+   await check(3)
+   await action('undo');await action('undo')
    await drag('[data-draw="8"]',5)
    await check(5)
    await drag('[data-spot="5"]',1)

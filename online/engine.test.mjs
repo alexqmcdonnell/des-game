@@ -306,7 +306,7 @@ test('A fifth tuck survives multiplayer replay while a saved four-tuck deal keep
 
 test('Careful Growth offers only hand cards in a new online game',()=>{
  const t=table({seed:6,names:['A','B']})
- assert.equal(t.g.rules,12)
+ assert.equal(t.g.rules,13)
  play(t,19)
  pick(t,'endTurn',o=>o.pass)
  play(t,0)
@@ -354,5 +354,28 @@ test('Only the owner gets Eat? and both seats see a replayed Buffet',()=>{
   assert.equal(team.slots[0],null)
   assert.equal(team.slots[1].meal,1)
   assert.equal(team.score,'2 ★')
+ }
+})
+
+test('Gluten-Free Menu resolves in the placement move for both seats and on replay',()=>{
+ const deal={seed:17,names:['Rose','Kai'],rules:13,peaceful:true}
+ const t=table(deal),moves=[]
+ for(const id of [13,13,9]){
+  moves.push(t.q.options.findIndex(o=>o.id===id),0)
+  play(t,id)
+ }
+ assert.equal(t.q.i,1)
+ assert.equal(t.q.type,'play')
+ const restored=table({...deal,moves})
+ for(const me of [0,1]){
+  const snapshot=wire(t,me)
+  assert.deepEqual(wire(restored,me),snapshot)
+  const team=snapshot.v.players[me]
+  assert.equal(team.slots[0],null)
+  assert.equal(team.slots[1].power,'Gluten-Free Menu')
+  assert.equal(team.slots[1].meal,1)
+  assert.equal(team.score,'2 ★')
+  assert.deepEqual(snapshot.v.log.filter(e=>e.eat!=null).map(e=>[e.i,e.eat,e.meal]),[[me,1,1]])
+  assert.ok(!snapshot.v.question?.options.some(o=>o.eat!=null))
  }
 })

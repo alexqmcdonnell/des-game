@@ -21,7 +21,7 @@ export function playFilm(play,who,avatar,sound,rules){
  dialog.setAttribute('aria-labelledby','filmTitle')
  const {actor,card,kind,stages}=play
  const name=getCard(card).name.replace(/ Des$/,'')
- const action={swap:'rearranged the team',eat:'ate at the Buffet',mow:'mowed the lawn',counter:'won the Rally',pose:'held the pose'}[kind]||'played '+name
+ const action={swap:'rearranged the team',eat:rules===12?'ate at the Buffet':'used Gluten-Free Menu',mow:'mowed the lawn',counter:'won the Rally',pose:'held the pose'}[kind]||'played '+name
  const title=avatar(actor)+escape(who(actor))+' '+action
  dialog.innerHTML=`<div class="filmHead"><div><small>${play.final?'Final Optimization':'Round '+play.round} · ${play.swing}★ swing</small>
   <h2 id="filmTitle">Play of the Game</h2></div><button aria-label="Close replay"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M5 5l14 14M5 19 19 5"/></svg></button></div>

@@ -61,7 +61,7 @@ function remixScore(row,rules,score){
  cache.set(key,best)
  return best
 }
-function bestGain(row,hand,closing,score){
+function bestGain(row,hand,closing,score,specialMenu){
  if(!hand.length)return 0
  const base=score(row),next=row.slice()
  let best=0
@@ -69,7 +69,8 @@ function bestGain(row,hand,closing,score){
   for(const {slot} of places(row,id,closing)){
    if(id===13&&stackSize(row[slot])===cards[13].count)continue
    next[slot]=pile(row,slot,id)
-   best=Math.max(best,score(next)-base)
+   const result=specialMenu&&id===DINER?buffet(next,slot)?.row??next:next
+   best=Math.max(best,score(result)-base)
    next[slot]=row[slot]
   }
  }
@@ -107,7 +108,6 @@ const steals=id=>id===8||id===12
 export function bot(g,q,style='balanced',policy=2){
  const {cards,score,localScore}=scoringFor(g.rules)
  const cover=row=>protectedValue(row,localScore)
- const nextGain=(row,hand,closing=false)=>bestGain(row,hand,closing,score)
  const {i,options}=q
  if(options.length<2)return 0
  if(q.type==='finalSwap'){
@@ -126,6 +126,7 @@ export function bot(g,q,style='balanced',policy=2){
  // a block would hand a rival the win and when an attack buys another turn.
  const allFull=close&&!r.includes(null)
  const remaining=!allFull&&!g.closing
+ const nextGain=(row,hand,closing=false)=>bestGain(row,hand,closing,score,g.rules>=13&&remaining&&!closing)
  const pressure=style==='attack'?1.25:style==='rush'?.35:.74
  const ahead=remaining?(style==='engine'?.64:style==='rush'?0:.43):0
  const pick=rate=>maxIndex(options,rate,g.rand)
@@ -319,12 +320,15 @@ export function bot(g,q,style='balanced',policy=2){
  }
  let trade,djValue
  function place(id,{slot,point}){
-  const row=put(r,slot,pile(r,slot,id),point)
+  let row=put(r,slot,pile(r,slot,id),point)
   const rest=hand.slice()
   rest.splice(rest.indexOf(id),1)
   if(g.closing)return score(row)+(row.includes(null)?nextGain(row,rest,true):0)
+  // Gluten-Free Menu is mandatory. Judge the board after consumption, including
+  // newly open spots, lost position bonuses and the next possible play.
+  if(id===DINER&&g.rules>=13)row=buffet(row,slot)?.row??row
   let val=id===1?remixScore(row,g.rules,score):score(row)
-  if(id===DINER&&g.rules>=12){
+  if(id===DINER&&g.rules===12){
    const meal=buffet(row,slot)
    if(meal)val=Math.max(val,score(meal.row)+meal.food.length)
   }

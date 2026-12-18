@@ -128,7 +128,7 @@ test('simultaneous polls commit a due bot play and placement exactly once',async
 test('two devices and two bots finish Final Optimization, wait for humans and rematch',async t=>{
  const {act,start,seed,read,tick}=setup(t)
  await start()
- seed(0)
+ seed(7)
  let host=await act(0,'poll')
  const final=new Set()
  let humanReaction=false
@@ -197,7 +197,7 @@ for(const onlyBots of [false,true])test(onlyBots?'two tied bots can resolve the 
 
  // Replay a known tied deal up to the host's final choice. Let the handler
  // calculate the scores and create its own tie, including the bot schedule.
- const deal=onlyBots?16:34
+ const deal=onlyBots?118:34
  const game=table({names:state.names,seed:deal})
  const moves=[]
  while(game.q&&!(game.q.type==='finalSwap'&&game.q.i===0)){

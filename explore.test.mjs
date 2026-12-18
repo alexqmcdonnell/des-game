@@ -43,27 +43,38 @@ test('Explore reserves enough physical cards to fill all six spots',()=>{
  assert.equal(exploreMove(row,'draw',1,0)[1],0)
 })
 
-test('Buffet eats every Chef and Lawn Care without its tucks, then moves intact',()=>{
- const start=[pancakeId(3),DINER,lawnId(4),null,0,null]
- const meal=exploreMove(start,'eat',1)
+test('Gluten-Free Menu immediately consumes every Chef and Lawn Care without its tucks, then moves intact',()=>{
+ const start=[pancakeId(3),null,lawnId(4),null,0,null]
+ const meal=exploreMove(start,'draw',1,DINER)
  assert.deepEqual(meal.map(consumed),[0,5,0,0,0,0])
  assert.equal(score(meal),10)
  const moved=exploreMove(meal,'swap',1,4)
  assert.equal(score(moved),10)
  const full=exploreMove(moved,'draw',1,13)
- assert.equal(exploreMove(full,'eat',4),full)
- assert.equal(exploreMove(full,'eat',0),full)
+ assert.equal(score(full),12)
+ assert.equal(consumed(full[4]),5)
+})
+
+test('Explore cannot save Gluten-Free Menu for a later neighbor or trigger it on a move',()=>{
+ const start=exploreMove([null,null,null,null,null,null],'draw',0,DINER)
+ const neighbor=exploreMove(start,'draw',1,8)
+ const moved=exploreMove(neighbor,'swap',2,0)
+ assert.deepEqual(moved,[null,8,DINER,null,null,null])
+ assert.equal(score(moved),3)
+ const replaced=exploreMove(moved,'draw',1,DINER)
+ assert.equal(consumed(replaced[1]),1)
+ assert.equal(score(replaced),2)
 })
 
 test('Explore counts nested meals and reserves the copies under Diner',()=>{
- const first=exploreMove([pancakeId(6),DINER,null,null,null,null],'eat',1)
- const second=exploreMove(exploreMove(first,'draw',2,DINER),'eat',2)
+ const first=exploreMove([pancakeId(6),null,null,null,null,null],'draw',1,DINER)
+ const second=exploreMove(first,'draw',2,DINER)
  assert.equal(consumed(second[2]),7)
  const tucks=[[],[],[DINER,...Array(6).fill(13)],[],[],[]]
  const last=exploreMove(second,'draw',0,13,tucks)
  assert.equal(exploreMove(last,'more',0,null,tucks),last)
  assert.equal(exploreMove(last,'draw',3,13,tucks),last)
  const max=cards.reduce((sum,c)=>sum+c.count,0)-6
- const limited=[DINER,13,null,null,null,lawnId(max)]
- assert.equal(exploreMove(limited,'eat',0),limited)
+ const limited=[null,13,null,null,null,lawnId(max)]
+ assert.equal(exploreMove(limited,'draw',0,DINER),limited)
 })

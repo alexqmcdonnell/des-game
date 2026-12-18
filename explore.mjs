@@ -1,5 +1,5 @@
 import {scoringPreview} from './scoring-preview.mjs'
-import {cards,getCard,baseId,stackSize,pancakeId,pile,LAWN,lawnId,growth,YOGA,stillId,score,DINER,buffet,consumed,unwrap} from './lineup-cards.mjs?v=83'
+import {cards,getCard,baseId,stackSize,pancakeId,pile,LAWN,lawnId,growth,YOGA,stillId,score,DINER,buffet,consumed,unwrap,around,put} from './lineup-cards.mjs?v=83'
 import {dreamArt} from './dream-face.mjs?v=83'
 import {countSteps,scoreFormula,scoreReason} from './score-count.mjs?v=55'
 import {scoreEdges} from './final.mjs?v=84'
@@ -21,14 +21,14 @@ function remaining(row,id,tucks=[]){
 }
 export function exploreMove(row,action,s,value,tucks=[]){
  const next=row.slice(),id=row[s]
- if(action==='eat'){
-  const option=buffet(row,s)
-  return option&&spare(option.row)>=0?option.row:row
- }
  if(action==='clear')return blank()
  if(action==='draw'){
   if(!cards[value]||remaining(row,value,tucks)<=0)return row
   if(stackSize(id)&&value===chef&&!spare(row))return row
+  if(value===DINER){
+   const meal=buffet(put(row,s,DINER),s)
+   if(meal)return spare(meal.row)>=0?meal.row:row
+  }
   next[s]=value===YOGA&&row.includes(stillId)?stillId:pile(row,s,value)
  }else if(action==='swap'){
   if(s===value)return row
@@ -149,15 +149,6 @@ export function openExplore(existing,back){
      detail=chefMode?'Pancake Stack · '+count+' of '+cards[chef].count:'Cards tucked · '+count
      buttons+=tool('less','−',chefMode?'Unstack Chef':'Remove tuck',count<=(chefMode?1:0))+
       tool('more','+',chefMode?'Stack Chef':'Tuck a card',!spare(row)||chefMode&&!leftOf(chef))
-    }else if(c.id===DINER){
-     const option=buffet(row,s)
-     detail='Place a teammate next to Diner.'
-     if(option){
-      const blocked=spare(option.row)<0
-      detail=blocked?'Return cards to the deck first.':
-       'Eat all neighbors for +'+2*option.meal+'★.'+(option.discarded?' Lose '+option.discarded+'★ of growth.':'')
-      buttons+=tool('eat','Eat!',option.label,blocked)
-     }
     }else if(baseId(c.id)===YOGA){
      detail='All Yogas · +3★ each if unchanged'
      buttons+=tool('hold','Hold','Hold all Yoga poses',false,c.id===stillId)
@@ -165,7 +156,7 @@ export function openExplore(existing,back){
     buttons+=tool('remove',icon('M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7'),'Remove '+c.name)
    }else if(stackSize(c.id))detail='Drop another Chef here to stack.'
    else if(baseId(c.id)===LAWN)detail='Drop a card here to tuck it for +1★.'
-   else if(c.id===DINER)detail='Tap Diner to try Buffet.'
+   else if(c.id===DINER)detail='No adjacent cards when played.'
    else if(baseId(c.id)===YOGA)detail='Tap Yoga to try holding the pose.'
    else if(detail==='Printed stars')detail='Tap a teammate to move or replace.'
   }else{
@@ -182,6 +173,7 @@ export function openExplore(existing,back){
   const saved=cmd==='undo'?undo.pop():null
   const next=saved?.row??exploreMove(row,cmd,s,value,tucks)
   if(!saved&&next.every((id,k)=>id===row[k])){reset();render();return}
+  const food=cmd==='draw'&&value===DINER&&consumed(next[s])?around(row,s):[]
   if(saved)tucks=saved.tucks
   else{
    undo.push({row,tucks})
@@ -190,7 +182,7 @@ export function openExplore(existing,back){
     if(consumed(id)){
      // Keep every copy off the deck, even inside a second meal. Only
      // Lawn Care's own card joins the meal. Its tucks return to the deck.
-     if(cmd==='eat'&&i===s)return buffet(row,s).food.flatMap(k=>
+     if(food.length&&i===s)return food.flatMap(k=>
       [...unwrap(row[k]),...(consumed(row[k])?tucks[k]:[])])
      if(cmd==='swap'&&(s===i||value===i))return tucks[i===s?value:s]
      return tucks[i]
@@ -203,6 +195,7 @@ export function openExplore(existing,back){
   const adjusting=['hold','more','less','tuck'].includes(cmd)
   const swapped=cmd==='swap'?spots[value].getBoundingClientRect():null
   const to=spots[s]?.getBoundingClientRect()
+  const bites=reduced.matches?[]:food.map(i=>spots[i].querySelector('img'))
   row=next
   reset()
   if(adjusting)selected=s
@@ -214,6 +207,18 @@ export function openExplore(existing,back){
    const x=a.left-b.left+(a.width-b.width)/2,y=a.top-b.top+(a.height-b.height)/2
    el.animate([{transform:'translate('+x+'px,'+y+'px) scale('+a.width/b.width+') rotate(-4deg)',zIndex:5},
     {transform:'none',zIndex:5}],{duration:240,easing:'cubic-bezier(.2,.75,.3,1)'})
+  }
+  // Draw the portraits from their original spots under the arriving Diner.
+  // Keep the empty destinations tappable throughout.
+  for(const [k,img] of bites.entries()){
+   const source=spots[food[k]]
+   const x=spots[s].offsetLeft-source.offsetLeft,y=spots[s].offsetTop-source.offsetTop
+   img.className='mealCard'
+   Object.assign(img.style,{left:source.offsetLeft+'px',top:source.offsetTop+'px',width:source.offsetWidth+'px',height:source.offsetHeight+'px'})
+   team.append(img)
+   const slide=img.animate([{transform:'none'},{transform:'translate('+x+'px,'+y+'px) scale(.9)',opacity:0}],
+    {duration:285,delay:55,easing:'ease-in'})
+   slide.onfinish=slide.oncancel=()=>img.remove()
   }
   fly(spots[s],from,to)
   if(cmd==='swap')fly(spots[value],to,swapped)
@@ -258,6 +263,10 @@ export function openExplore(existing,back){
   const draw=origin.dataset.draw
   if(stackSize(row[s])&&(draw!=null?Number(draw)===chef:stackSize(row[origin.dataset.spot])))return 'Stack'
   if(draw!=null&&baseId(row[s])===LAWN)return 'Tuck +1★'
+  if(Number(draw)===DINER){
+   const meal=buffet(put(row,s,DINER),s)
+   return meal&&spare(meal.row)<0?'Return cards to the deck first':cards[DINER].power+' · +'+2*(meal?.meal??0)+'★'
+  }
   return ''
  })
  render()

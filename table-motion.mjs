@@ -607,8 +607,8 @@ export function focusTransition(root,question){
  }
 }
 
-// Lawn Care previews a private hand card. Buffet moves public teammates
-// only after confirmation, so all seats can watch them tuck.
+// Lawn Care previews a private hand card. Diner gathers public teammates
+// as he lands, so all seats can watch them tuck.
 export function tuckFlight(root,event,origin=null){
  const team=event.i?'.p'+event.i:'.yours'
  const card=root.querySelector(event.from!=null?team+' [data-slot="'+event.from+'"] .playing':'.hand [data-hand="'+event.hand+'"]')

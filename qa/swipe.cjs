@@ -34,7 +34,7 @@ const expected='Ref Pickle DJ Doctor Skipper Contractor Diner Bartender Chef Cos
  await hit('#grid button:nth-child(7)')
  await check(6)
  await hit('#read')
- assert.match(await p.locator('#rule').innerText(),/Ask a specific rival for a specific Des/)
+ assert.match(await p.locator('#rule').innerText(),/Consume all adjacent cards.*\+2★ for every card consumed/)
  await hit('#done')
  await hit('#stage .slide:nth-child(7) img')
  await p.waitForSelector('#zoom:not([hidden])')

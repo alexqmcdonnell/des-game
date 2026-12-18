@@ -9,14 +9,18 @@ Serve the project root on port 4180 with `python3 -m http.server 4180 --bind 127
 ## Rules and bot games
 
 ```sh
-node --test lineup-scenarios.mjs *.test.mjs
+npm test
 node lineup-test.mjs 24
 node simulations/attack-check.mjs 2304
 ```
 
 The first command covers card interactions, saves, recaps, motion and scoring. The second runs 24 seeded games per four-player lineup. For a specific table, try `node lineup-test.mjs 120 balanced,rush,attack`. The last command runs 2,304 games each at two, four and six seats.
 
+Run `node qa/buffet.cjs` on port 4180 to play Chef then Diner. The old filename is retained. Expect immediate consumption, a tucked edge and +2★ without a second action. Use `node qa/explore.cjs` for movement and undo.
+
 ## Online tables
+
+Restart the local room server after edits. It reads assets at startup. Run `node qa/play-again.cjs` on port 4193 for a guest-first return to the lobby and a new deal.
 
 Run `node qa/menu-links.cjs` against the static server on port 4180 for phone taps, dropped clicks, Back, scrolling and keyboard access. Set `BROWSER=webkit` for the iPhone browser profile.
 

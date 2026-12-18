@@ -99,8 +99,13 @@ async function inspect(browser,touch){
    assert.equal(await p.locator('#detail .attackSword').count(),0)
    assert.equal(await p.locator('#detail .ability small').textContent(),'(Cannot be blocked by Defender)')
   }
-  if(c.name==='Diner Des')assert.equal(await p.locator('#detail .ability>span').textContent(),
-   'Once per game, this card can consume all adjacent cards. Place consumed cards underneath. +2★ for every card consumed.')
+  if(c.name==='Diner Des'){
+   assert.equal(c.power,'Gluten-Free Menu')
+   const ability=p.locator('#detail .ability>span')
+   assert.equal(await ability.textContent(),'Consume all adjacent cards. +2★ for every card consumed. (Place consumed cards under this card.)')
+   assert.equal(await ability.locator('small').textContent(),'(Place consumed cards under this card.)')
+   assert.equal(await ability.locator('.attackTerm').count(),0)
+  }
   assert.match(await p.locator('#proofPDF').getAttribute('href'),/(?:print|03-Production)\/Des-Minuteman-90-Cards\.pdf/)
   assert.equal(await p.locator('#proofPDF').evaluate(a=>a.hash),'#page='+pages[c.id])
   await fits()

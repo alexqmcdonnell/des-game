@@ -253,6 +253,17 @@ for(const n of [2,4,6])test(n+' devices can play all the way to a fresh rematch'
   const guest=await act(i,'poll',{rev:host.rev-1})
   assert.deepEqual(guest.snapshot.v.winners.map(j=>(j+i)%n),host.snapshot.v.winners)
  }
+ // Gluten-Free Menu can change a formerly decisive deal into a tie. Finish
+ // scoring and settle each pair before asking the host for a fresh deal.
+ for(let i=n-1;i>=0;i--)current=await act(i,'ready')
+ while(current.tie&&current.tie.champion==null){
+  const {point,pair}=current.tie
+  assert.ok(point<2*n)
+  await act(pair[0],'rally',{game:1,point,index:0})
+  await act(pair[1],'rally',{game:1,point,index:2})
+  current=await act(0,'poll')
+ }
+ assert.equal(current.snapshot.v.winners.length,1)
  await act(1,'rematch',{rev:current.rev},403)
  const next=await act(0,'rematch',{rev:current.rev})
  assert.equal(next.game,2)
@@ -402,7 +413,7 @@ test('DJ keeps the provisional pick private, cancels only step two and replays b
   if(status===200)state=result
  }
  const prompt=()=>state.snapshot.v.question
- assert.equal(state.snapshot.v.rules,12)
+ assert.equal(state.snapshot.v.rules,13)
  assert.equal(prompt().type,'target')
  assert.equal(prompt().options.at(-1).pass,true)
  await move(-1,400)

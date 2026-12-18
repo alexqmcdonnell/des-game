@@ -16,7 +16,7 @@ Give Jockey three adjacent cards and he earns three stars. Make one of them Ref 
 
 ## Design references
 
-[Game design bible](GAME-DESIGN.md) · [Art bible](ART-BIBLE.md) · [Rules](lineup.md)
+[Session handoff](HANDOFF.md) · [Game design bible](GAME-DESIGN.md) · [Art bible](ART-BIBLE.md) · [Rules](lineup.md)
 
 ## Current game
 
@@ -24,17 +24,17 @@ Tap a card in your hand for a closer look. On a phone, tap a different hand card
 
 The center bar shows whose turn it is and what just happened. Watch the cards fan out on each rival’s turn to help with Investor’s Due Diligence. Open **Menu → History** to catch up. The top-right menu keeps rules, sound and viewing options within reach.
 
-Choose **Play vs friends** or **Play vs AI**. For a solo game, select one to five AI opponents and tap **Begin**. The first deal opens five illustrated cards covering the goal, placement, powers, attacks and Final Optimization. Swipe or tap Next. Choose **How to play** to replay them. Follow the highlighted cards to make a choice.
+Choose **Play vs friends** or **Play vs AI**. For a solo game, select one to five AI opponents and tap **Begin**. The first deal opens six illustrated scenes covering the goal, placement, powers, attacks and Final Optimization. Swipe or tap Next. Choose **How to play** to replay them. Follow the highlighted cards to make a choice.
 
-Open **Menu → Explore** to try a team of six. Drop Chef on Chef to stack pancakes, tuck cards under Lawn Care, or select Yoga and choose **Hold**. Drag a teammate back to the deck to return it. Hover or press and hold to read a card’s ability.
+Open **Menu → Explore** to try a team of six. Place Diner to consume adjacent cards immediately. Drop Chef on Chef to stack pancakes, tuck cards under Lawn Care, or select Yoga and choose **Hold**. Drag a teammate back to the deck to return it. Hover or press and hold to read a card’s ability.
 
 **Rally** keeps both players in one window. Pick a throw in secret. The first to win two points gets to steal a Des if there’s an eligible target.
 
-**Everyone gets two safe turns.** Play any Des as usual, attack cards included. Their attacks and Investor’s Due Diligence don’t trigger in rounds one and two, even on a FastPass. DJ can rearrange your team. Attacks start in round three.
+**Everyone gets two safe turns.** Play any Des as usual, attack cards included. Their attacks and Investor’s Due Diligence don’t trigger in rounds one and two, even on a FastPass. DJ can rearrange your team. From round three, you can attack teams with at least two occupied spots.
 
 **Expansion · 90 cards.** Santa, Concert, Yoga and Lawn Care join the deck. The [deck-size pass](simulations/expansion/README.md) explains the counts. [Artwork and audio notes](ART-TODO.md). Saved solo games and online tables from the 72-card deck can't be resumed.
 
-[Read the instruction booklet](design/lineup/instruction-booklet.pdf) · [Game rules](lineup.md) · [Multiplayer hosting](online/README.md#deploy-the-worker) · [Run with Node or Docker](online/SELF-HOSTING.md) · [Performance checks](qa/README.md#loading-and-hosting)
+[Read the instruction booklet](https://desgame.ca/guide.html) · [Game rules](lineup.md) · [Multiplayer hosting](online/README.md#deploy-the-worker) · [Run with Node or Docker](online/SELF-HOSTING.md) · [Performance checks](qa/README.md#loading-and-hosting)
 
 Both game modes can run from a single host with local art, sounds and fonts. The repository includes the room service, database migrations, web artwork, print originals and release scripts. It excludes live tables, credentials and private seat keys. The v32 playtest reports and tagged offline archives predate the new opening rule.
 
@@ -62,7 +62,7 @@ Open **Menu → History** to see what happened while you waited. After the count
 
 ## Around the table
 
-Start with the [instruction booklet](design/lineup/instruction-booklet.pdf). Keep the [full rules](lineup.md) handy for card powers and attack timing.
+Start with the [instruction booklet](https://desgame.ca/guide.html). Keep the [full rules](lineup.md) handy for card powers and attack timing.
 
 1. **[Setup](lineup.md#set-up-the-table)** · Shuffle all 90 cards. Deal three each and leave room for two rows of three per player.
 2. **[Main gameplay](lineup.md#take-a-turn)** · Draw one unless your team is full and you hold at least two cards. Play a Des into a gap and use his power. Defender can be played anytime or kept to block attacks.
@@ -76,9 +76,11 @@ To try a round on screen, choose a table size. Hover over a played card or tap i
 
 Use the two files above at 100% scale. The 180 deck pages alternate fronts and matching backs. Trim to 2½ × 3½ inches and round the corners. For the box, **print page 1 only**. Page 2 is the cutting and scoring guide. Page 3 is the reference template.
 
-These are the submitted files. The printed Investor still says **Audit** and Defender uses the earlier wording.
+The deck follows the current card gallery. Card changes regenerate the Minuteman PDF with the same trim, bleed and Lattice backs.
 
 ## Design and playtesting
+
+These studies capture earlier decisions, including the 72-card game. Start with the [session handoff](HANDOFF.md) and [current rules](lineup.md) when resuming development.
 
 - [Lead changes](simulations/swings.mjs) measures rival contact, upsets and comebacks over [72,000 games](simulations/swings.jsonl). The [round-by-round study](simulations/standings/README.md) follows early leaders and losing positions.
 - [When to use Defender](simulations/defender/README.md) compares blocking and letting each attack through on the same deal.
@@ -87,22 +89,13 @@ These are the submitted files. The printed Investor still says **Audit** and Def
 
 - [Deck comparison](NIGHT-DECK.md) covers 290,736 simulated games. Moving one copy from Investor to DJ cut the six-player reshuffle rate from 31.3% to 18.2% with mixed bots. Roughly 52% of turns still involved another player. See [seat order and repeated attacks](FAIR-START.md) and the [table diary](TABLE-DIARY.md).
 - [Play notes](PLAYNOTES.md) walk through decisions at the table. [Attack simulations](ATTACKS.md) report results for v30. Bot results describe the strategies tested and may differ from family play.
-- The [matchup guide](LINEUP-MATRIX.md) lists copy counts, scoring combinations, tradeoffs and worked examples. [All 20 faces](design/lineup/card-lineup.png) fit on one reference image.
+- The [historical matchup guide](LINEUP-MATRIX.md) documents earlier combinations. See the [current 20 faces](design/lineup/review-20.pdf) for today’s powers.
 - [Cards and scoring](lineup-cards.mjs), [turn rules](lineup.mjs) and [bot decisions](lineup-ai.mjs) drive the digital game. See [sound credits](sounds/CREDITS.md) for sources and licenses.
 
 ## Run and verify
 
 See the [build instructions](packaging/README.md) to regenerate the physical game, offline edition and review ZIP.
 
-From the repository root, run `python3 -m http.server 4173` and open [localhost:4173](http://localhost:4173/). The browser loads the modules directly. To make a portable offline copy, run `python3 build-lineup.py ../Des-of-All-Trades.html`.
-
-With Node.js 22 or newer, run the rules and interface tests, then reproduce the seeded simulation at tables of two, four and six.
-
-```sh
-node --test lineup-scenarios.mjs *.test.mjs
-node simulations/attack-check.mjs 2304
-```
-
-Run `node lineup-matrix.mjs` to regenerate the matchup guide. See the [browser playtests](qa/README.md) for drag, touch, keyboard, recovery and full-game checks.
+Use Node.js 24 and `npm ci`, then run `npm test` and `npm run build && npm run check:worker`. For solo and gallery checks, run `python3 -m http.server 4180 --bind 127.0.0.1`. For local multiplayer, run `node online/local.mjs` on port 4193 and restart it after source edits. See the [browser playtests](qa/README.md) and [handoff](HANDOFF.md) for focused checks. To make a portable offline copy, run `python3 build-lineup.py ../Des-of-All-Trades.html`.
 
 For future card art, start with the [Des portrait references](artwork/canon/README.md) and [artwork instructions](ART-TODO.md).

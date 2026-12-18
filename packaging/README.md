@@ -1,8 +1,8 @@
 # Rebuild Des of All Trades
 
-**For printing, use the [two submitted Minuteman PDFs](../print/README.md).** The tools below create development proofs, models and historical archives. Their output stays separate from the Minuteman files.
+**For printing, use the [current Minuteman files](../print/README.md).** Card builds refresh the production deck. Box proofs and historical archives stay separate from the approved 32.5 mm tuck box.
 
-Run these commands from the repository root. Use Python 3.11 or newer, Node.js 22 or newer, npm, Chromium or Google Chrome, and `unzip` for the offline check.
+Run these commands from the repository root. Use Python 3.11 or newer, Node.js 24 or newer, npm, Chromium or Google Chrome, and `unzip` for the offline check.
 
 ```sh
 python3 -m venv .venv
@@ -21,6 +21,7 @@ The full build refreshes print files in `design/lineup/`, models in `design/boxe
 | Flag | When to use it |
 | --- | --- |
 | `--boxes` | Refresh all seven 90-card 3D mockups, the 90-card Headliner wrap, original 72-card PrintVie wraps, guides and comparison sheets without changing the archived print book. |
+| `--minuteman` | Regenerate the gallery PNGs, swipe review, 20-front PDF and Minuteman deck from the game. Verify the deck without rebuilding with `python3 packaging/minuteman.py --check`. |
 | `--cards` | Card copy, counts, face layout or guide changed. Rebuild the 90-card faces, PDFs, guide and gallery sheet. The 72-card box and archive kit remain separate. |
 | `--package-only` | Only the digital game or review notes changed. Reuse existing print files and faces to assemble the offline kit. |
 | `--output PATH` | Choose a different ZIP destination in any mode. Generated assets still go into the repository. |

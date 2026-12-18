@@ -693,7 +693,7 @@ function launch(M){
   const subtotal=row[s].stars+(added?' + '+added:'')
   const echo=echoes(r,s)
   const math=boosts.length||echo?(added?'('+subtotal+')':subtotal)+' × 2':subtotal
-  return {n:localScore(r,s),math,addedBy:added?'+'+added+' from '+(row[s].height>1?'extra Chefs':row[s].meal?'Buffet':row[s].growth?'mowing':row[s].still?'holding the pose':names(supporters)):'',
+  return {n:localScore(r,s),math,addedBy:added?'+'+added+' from '+(row[s].height>1?'extra Chefs':row[s].meal?row[s].power:row[s].growth?'mowing':row[s].still?'holding the pose':names(supporters)):'',
    source:echo?'×2 from another Concert':boosts.length?'×2 from '+names(boosts)+(boosts.length>1?' · one double':''):''}
  }
  function breakdown(row){

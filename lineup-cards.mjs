@@ -16,7 +16,7 @@ const data=[
  ['Jockey',0,'Photo Finish','+1★ per adjacent card.'],
  ['Contractor',1,'Home Inspection','Attack: See a rival’s full hand. Take any 1 card.'],
  ['Pickle',3,'Rally','Attack: Challenge a rival to rock paper scissors. Winner takes 1 card from loser’s team and adds to their hand.'],
- ['Diner',0,'Buffet','Once per game, this card can consume all adjacent cards. Place consumed cards underneath. +2★ for every card consumed.'],
+ ['Diner',0,'Gluten-Free Menu','Consume all adjacent cards. +2★ for every card consumed. (Place consumed cards under this card.)'],
  ['Skipper',2,'Takeout','Attack: Discard 1 Des from a rival’s team.'],
  ['Bartender',2,'On the House','Attack: Discard 1 rival card. Replace it with a card from your hand.'],
  ['Investor',1,'Due Diligence','Special Attack: Guess each rival’s hand size. For each correct guess, take 1 card from their team into your hand. (Cannot be blocked by Defender)'],
@@ -48,7 +48,7 @@ const specialPowers=new Set([12])
 export const PEACE_ROUNDS=2
 export const cards=data.map(([name,stars,power,condition],id)=>({
  id,art:id>=13?id+2:id,name:name+' Des',stars,power,badge:'★'+stars,color:colors[id],
- timing:id===5?'guard':[4,6,9,13,14,15,17,18,19].includes(id)?'score':'play',
+ timing:id===5?'guard':[4,6,13,14,15,17,18,19].includes(id)?'score':'play',
  text:power,condition,attack:swordPowers.has(id)||specialPowers.has(id),blockable:swordPowers.has(id),count:copies[id]
 }))
 // Use alphabetical order for browsing only. Deck and move indices are stable.
@@ -79,8 +79,10 @@ const lawns=new Map()
 // Negative board IDs keep meals separate from uncapped Lawn Care growth.
 // -1 is reserved for empty spots in the bot's arrangement cache.
 export const DINER=9,SPENT_DINER=-2
-// A stolen, discarded or recovered copy stays spent, even after a reshuffle.
-const spent={...cards[DINER],id:SPENT_DINER,count:0,spent:true,condition:'This Diner has already used Buffet.'}
+// Rule 12 saves remember whether a Diner has used his optional meal.
+const buffetCard={...cards[DINER],timing:'score',power:'Buffet',text:'Buffet',
+ condition:'Once per game, this card can consume all adjacent cards. Place consumed cards underneath. +2★ for every card consumed.'}
+const spent={...buffetCard,id:SPENT_DINER,count:0,spent:true,condition:'This Diner has already used Buffet.'}
 export const consumed=id=>Number.isSafeInteger(id)&&id<SPENT_DINER?SPENT_DINER-id:0
 const diners=new Map()
 export function getCard(id){
@@ -149,11 +151,15 @@ export function doubles(a,b,vertical){
 // scores. Bind the rules once, without changing other games on this worker.
 function makeScoring(rules){
  const legacy=rules<11
- const deck=rules<12?cards.slice():cards
+ const deck=rules<13?cards.slice():cards
+ if(rules===12)deck[DINER]=buffetCard
  if(legacy)deck[CONCERT]={...cards[CONCERT],condition:'Double ★ if you have another Concert on your team'}
  if(rules<12)deck[DINER]={...cards[DINER],stars:3,badge:'★3',attack:true,blockable:true,timing:'play',
   power:'Gluten-free Menu',text:'Gluten-free Menu',condition:'Attack: Ask a specific rival for a specific Des. If it’s in their hand, you take it. If not, they choose a card to give you.'}
- const card=rules<12?id=>deck[id]??getCard(id):getCard
+ const card=rules<13?id=>{
+  if(rules===12&&consumed(id))return {...buffetCard,id,meal:consumed(id),count:0}
+  return deck[id]??getCard(id)
+ }:getCard
  const echoes=(row,s)=>legacy&&row[s]===CONCERT&&row.filter(id=>id===CONCERT).length>1
  // The same edge determines both the score and its on-screen pointer.
  function gain(a,b,isVertical){
@@ -197,6 +203,6 @@ function makeScoring(rules){
  }
  return {cards:deck,getCard:card,gain,builds,echoes,doubled,plus,tally,localScore,bonuses,score}
 }
-const current=makeScoring(12),concert=makeScoring(11),original=makeScoring(10)
-export const scoringFor=rules=>rules<11?original:rules<12?concert:current
+const current=makeScoring(13),optional=makeScoring(12),concert=makeScoring(11),original=makeScoring(10)
+export const scoringFor=rules=>rules<11?original:rules<12?concert:rules===12?optional:current
 export const {gain,builds,echoes,doubled,plus,tally,localScore,bonuses,score}=current

@@ -2,7 +2,7 @@ import {buffet,consumed,DINER,SPENT_DINER,recoverySlots,attackableTeam,disturbed
 import {bot} from './lineup-ai.mjs?v=83'
 export {buffet,consumed,DINER,attackableTeam,disturbed,YOGA,STILL,stillId,variants,SANTA,LAWN,PEACE_ROUNDS,lawnId,growth,scoringFor,gain,echoes,cards,getCard,baseId,stackSize,pancakeId,unwrap,places,pile,score,localScore,bonuses,seats,names,slots,edges,neighbors,isProtected,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical,bot}
 
-export const RULES=12
+export const RULES=13
 // Only an uncommitted second choice can be undone. Earlier saves pick
 // the outgoing hand card before choosing a rival teammate.
 export function canCancel(q){
@@ -24,7 +24,7 @@ export const meta={
  'Play one Chef to start a Pancake Stack worth 2 stars. On a later turn, you may add one Chef to a stack instead of filling a spot. Even with FastPass, play only one Chef per turn. Each extra Chef adds 2 stars. Captain doubles the whole stack. A stack fills one spot and moves together. If stolen or discarded, all its Chefs go to the same destination as individual cards.',
  'Doctor adds any discard to your hand or an empty spot on your team. If your team is full, you can replace a teammate instead. A recovered teammate joins without a play power or stacking. Skip recovery if the pile is empty. Costco draws two cards. Disney lets you play another Des, resolve his power, then draw one card. Skip the extra play and you skip its draw. A second Disney can grant another extra play. Draw once for each extra play you completed.',
  'A sword marks a blockable Attack. A lightning bolt marks a Special Attack, which Defender cannot block. DJ rearranges his own team first, including empty spots. He can then swap one card from his hand with an unprotected rival teammate. The teammate goes into his hand, including every Chef in a stack. The card from hand takes that spot without activating its play power. Blocking stops only the swap.',
- 'Contractor privately sees one rival’s hand and takes a card. Once per game per Diner, before or after your regular play, consume all adjacent cards for +2★ each. Keep them beneath Diner when he moves. Count every Chef and any meals under other Diners. Discard Lawn Care tucks without counting them. Discard the meal when Diner leaves the team. Investor’s Special Attack is Due Diligence. Guess one rival’s hand size at a time. Reveal their count immediately. On a hit, take one Des from their team into your hand before guessing again. Skip teams with fewer than two teammates. Due Diligence can take protected teammates.',
+ 'Contractor privately sees one rival’s hand and takes a card. When you play Diner, Gluten-Free Menu immediately consumes all adjacent cards for +2★ each. Place consumed cards under Diner. They move with him. Count every Chef and any meals under other Diners. Discard Lawn Care tucks without counting them. Discard the meal when Diner leaves the team. Investor’s Special Attack is Due Diligence. Guess one rival’s hand size at a time. Reveal their count immediately. On a hit, take one Des from their team into your hand before guessing again. Skip teams with fewer than two teammates. Due Diligence can take protected teammates.',
  'Skipper discards a rival teammate. For Bartender, choose a rival teammate first, then choose his replacement from your hand. The rival may block after seeing the gift. If unblocked, discard the target and put the gift in his spot. Gifts score normally but never activate a play power. A gifted Disney grants no extra play. Pickle challenges a rival to Rock, Paper, Scissors. Ties replay. The first to two wins chooses one Des from the loser’s team to steal into hand.',
  'When threatened by a sword Attack, play Defender from hand into an empty spot to block immediately. A full team cannot block. Block Contractor before inspection, Pickle before the Rally, Skipper after targeting, and DJ or Bartender once both cards are revealed. The attacker keeps their card if blocked. A Rally has no second block. Only a new Defender from hand can block an Attack.',
  'Defender stays for 0 stars and protects adjacent teammates against Attacks, including the Rally prize. Defenders themselves remain legal targets. Protection moves with Defender and ends when he leaves. A gifted or recovered Defender protects adjacent cards too. Play Defender like any Des, or keep him in hand to block. If you hold only Defenders, you may pass instead. During scoring-only gap filling, any card may fill a spot. Skip a power with no legal target.',
@@ -149,9 +149,9 @@ export function* play(g,labels=names){
  }
  // Rally checks the challenged team when choosing a rival. Its prize
  // still belongs to the winner, even if the challenger has only Pickle.
- // A meal goes to discard separately. Its Diner cannot eat a second
- // time, even if Doctor brings the same copy back onto the table.
- const leaving=id=>consumed(id)||id===SPENT_DINER?[SPENT_DINER]:unwrap(id)
+ // Only rule 12 marked a Diner as spent for the rest of the game.
+ // A new play from hand can now trigger Gluten-Free Menu again.
+ const leaving=id=>g.rules===12&&(consumed(id)||id===SPENT_DINER)?[SPENT_DINER]:unwrap(id)
  const eligible=j=>attackableTeam(rows[j],g.rules)
  function rivalTargets(i,rival,c){
   const targets=[]
@@ -289,7 +289,7 @@ export function* play(g,labels=names){
  // These are optional actions on a normal play, never a separate prompt.
  function optionalActions(i){
   const options=mowing(i)
-  if(g.rules>=12&&!g.closing)rows[i].forEach((id,s)=>{
+  if(g.rules===12&&!g.closing)rows[i].forEach((id,s)=>{
    const option=buffet(rows[i],s)
    if(option)options.push(option)
   })
@@ -297,16 +297,19 @@ export function* play(g,labels=names){
  }
  function takeAction(i,pick){
   if(pick.mow!=null)return mow(i,pick)
-  const {eat,food,meal,row}=pick
+  ate=true
+  consume(i,pick)
+ }
+ function consume(i,{eat,food,meal,row}){
   const stack=g.tucked[i][eat]
   for(const s of food){
    const id=rows[i][s]
    if(growth(id))release(i,s)
    stack.push(...leaving(id),...g.tucked[i][s].splice(0))
   }
-  ate=true
   rows[i]=row
-  log(i,'consumed '+meal+' card'+(meal===1?'':'s')+' at the Buffet (+'+2*meal+'★).',undefined,0,{eat,meal})
+  const menu=g.rules===12?' at the Buffet':''
+  log(i,'consumed '+meal+' card'+(meal===1?'':'s')+menu+' (+'+2*meal+'★).',undefined,0,{eat,meal})
  }
  let ate=false,mowed=false
  function mowing(i){
@@ -428,8 +431,12 @@ export function* play(g,labels=names){
   const placed=rows[i]=put(row,slot,id,point)
   g.played=null
   const action=adding?'Chef Des on the stack ('+stackSize(id)+' Chefs)':name(c)
-  log(i,'played '+action+(old!=null?', replacing '+name(old):'')+' ('+sign(score(placed)-before)+').',c,-1,{old,slot,hand,count:1,placed:id})
-  if(!g.closing)yield* resolve(i,c)
+  // Resolve from this exact slot after replacement, before any FastPass
+  // draw or end-of-turn check. Moving or recovering a card skips this path.
+  const menu=c===DINER&&g.rules>=13&&!g.closing?buffet(placed,slot):null
+  log(i,'played '+action+(old!=null?', replacing '+name(old):'')+' ('+sign(score(menu?.row??placed)-before)+').',c,-1,{old,slot,hand,count:1,placed:id})
+  if(menu)consume(i,menu)
+  else if(!g.closing)yield* resolve(i,c)
   if(extra)draw(i,1)
  }
  function* resolve(i,c){

@@ -4,9 +4,7 @@ Des is a man of many talents. But what is the most optimal combination of his sk
 
 DJ, diagnose, and defend your way to total Des optimization.
 
-[Play · Unlimited hand](https://desgame.ca/?game=lineup&ui=32) · [Six-card hand trial](https://desgame.ca/?game=lineup&limit=6&ui=32) · 2–6 players · [Live card gallery](https://desgame.ca/cards.html?ui=32) · [Print cards](design/lineup/cards.pdf) · [Instruction booklet](design/lineup/instruction-booklet.pdf) · [Scorepad](design/lineup/scorepad.pdf) · [Matchup guide](LINEUP-MATRIX.md)
-
-[Spin the seven boxes](https://desgame.ca/boxes.html?compare=1&ui=32) · [Compare card backs](https://desgame.ca/backs.html) · [Full print book](design/lineup/print-all.pdf)
+[Play](https://desgame.ca/) · 2–6 players · [Card gallery](https://desgame.ca/cards.html) · [Print with Minuteman](print/README.md) · [Instruction booklet](https://desgame.ca/guide.html)
 
 ## Read aloud
 
@@ -43,9 +41,10 @@ Play clockwise. Each player takes one turn per round. There’s no round limit.
 
 1. **Check for a draw.** Draw one at the start of a regular turn. Skip this draw only if **all six spots are filled and you have at least two cards in hand**. With a full team and one card, draw one to reach two. With an empty hand, draw just one. The rule is the same for two through six players.
 2. **Careful Growth (optional).** Once during your turn, before or after a play (including the play that adds Lawn Care), you may place one card from your hand face down under one Lawn Care. Leave an edge showing for each tucked card. Each adds 1★ at final scoring, regardless of its printed stars or power. If Lawn Care changes spots or leaves your team, put all cards under it in Discard. Moving other teammates leaves its growth intact.
-3. **Buffet (optional).** Each Diner may eat once per game, before or after your regular play, including the turn he joins. Put all adjacent cards under him for +2★ each. Count every Chef and any cards under another Diner. Discard cards under Lawn Care without counting them. A meal moves with Diner. If he leaves your team, discard his meal unless another Diner ate him. A Diner who returns after using Buffet cannot eat again.
-4. **Play or pass.** Mowing or eating leaves your normal play available. If you tucked your last hand card, you have no card left to play. Any Des can be played, including Defender. If you hold only Defenders after the draw check, you may pass to keep them for blocking. Otherwise, fill an empty spot. If your team is full, replace a teammate or pass and keep your hand and team intact. You may instead add one Chef to an existing stack, even with empty spots.
-5. **Use his power.** A play power triggers once, only when you play a Des from your hand onto your own team. Skip it if there’s no legal target. Disney’s extra play, DJ’s swap and DJ’s rearrangement are optional. Name the target of a sword Attack and pause for a possible Defender before moving any cards. Resolve the entire play before continuing.
+3. **Play or pass.** Mowing leaves your normal play available. If you tucked your last hand card, you have no card left to play. Any Des can be played, including Defender. If you hold only Defenders after the draw check, you may pass to keep them for blocking. Otherwise, fill an empty spot. If your team is full, replace a teammate or pass and keep your hand and team intact. You may instead add one Chef to an existing stack, even with empty spots.
+4. **Use his power.** A play power triggers once, only when you play a Des from your hand onto your own team. Skip it if there’s no legal target. Disney’s extra play, DJ’s swap and DJ’s rearrangement are optional. Name the target of a sword Attack and pause for a possible Defender before moving any cards. Resolve the entire play before continuing.
+
+**Diner’s Gluten-Free Menu.** When you play Diner, immediately place all adjacent cards under him. Each adds 2★. Count every Chef and any cards under another Diner. Discard cards under Lawn Care without counting them. The meal moves with Diner. If he leaves your team, discard his meal unless another Diner ate him. Moving Diner or placing a teammate next to him later does not trigger his power.
 
 There’s no automatic draw at the end of a turn. Disney’s FastPass draw is part of his power. Keep any extra cards from powers. The standard game has no hand limit.
 
@@ -108,7 +107,6 @@ The highest score wins. Tied leaders play **One last rally**. Play Rock, Paper, 
 | Hiker | 4 | 1 | Summit | +2★ per adjacent card with 0★ or 1★. |
 | Concert | 5 | 2 | 🎵 Deja Vu | +2★ for each teammate directly to the left or right with 2★ on the card. |
 | Yoga | 4 | 1 | Hold the Pose | +3★ if you keep your team unchanged during Final Optimization. |
-| Diner | 5 | 0 | 🍽️ Buffet | Once per game, this card can consume all adjacent cards. Place consumed cards underneath. +2★ for every card consumed. |
 | Lawn Care | 4 | 1 | Careful Growth | Once per turn, you may place 1 card from your hand under this card. +1★ for each card. (cards are discarded if Lawn Care moves) |
 
 ### Scorepad example
@@ -132,6 +130,7 @@ One Ref can double several eligible Deses. Two Captains in the same column can e
 
 | Des | Copies | Stars | Power | What happens |
 | --- | ---: | ---: | --- | --- |
+| Diner | 5 | 0 | 🍽️ Gluten-Free Menu | Consume all adjacent cards. +2★ for every card consumed. (Place consumed cards under this card.) |
 | Doctor | 3 | 1 | Resuscitate | Add any card from the Discard pile to your hand or team. |
 | Costco | 3 | 1 | Buy in Bulk | Draw 2 cards. |
 | DJ | 4 | 2 | Remix | Rearrange your team however you wish. Then 🗡️ **Attack:** Swap 1 card from a rival team with one from your hand. |
@@ -199,11 +198,10 @@ Otherwise discard the target and place the gift in the same spot. The rival take
 
 ## Trying the digital table
 
-You can resume a game in the same browser for up to seven days. The game saves confirmed choices. If you close the page partway through a move, you may need to choose the target or confirm a swap again. Starting a new game replaces that save. Private browsing or disabled storage can prevent saving.
+Resume an unfinished solo game in the same browser for up to seven days. Friends’ tables expire after 24 hours without a move or lobby change. Reopen the invite on the same device to get your seat back. After scoring, **Play Again** returns you to the lobby or AI setup.
 
+The [gallery](https://desgame.ca/cards.html) shows all 20 Deses. Tap a card to read its power and copy count. Choose **Explore** from the menu to test how a team scores.
 
-The [v31 gallery](https://desgame.ca/cards.html?ui=32) shows all 16 Deses at card, hand and board sizes. Tap a card to read its power and copy count. Bungee sets names and star values. Bitter Bold identifies each power, with regular Bitter for its instructions. It also works as a reference during a physical game.
-
-In [the game](https://desgame.ca/?game=lineup&ui=39), tap a card, tap **Play** and choose a highlighted spot. You can also drag from your hand or the enlarged card. Choose your move from the visible cards, just as you would at the table. Physical scoring hides totals until the end. Switch to live scoring to see score changes after you commit and tap a team score to check the arithmetic. Follow card movements and listen for play and draw cues, or mute them with **Sound**.
+In [the game](https://desgame.ca/), tap a card, tap **Play** and choose a highlighted spot. You can also drag from your hand or the enlarged card.
 
 When your team is full, **Pass** keeps it intact. If you hold only Defenders, you may pass even with open spots. **Skip extra play** declines FastPass, even if you have an empty spot. Neither choice gives another draw.

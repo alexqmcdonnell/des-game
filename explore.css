@@ -31,6 +31,7 @@ dialog.explorer[open]{
 .labCard:before{content:"";z-index:1;border-radius:inherit;box-shadow:inset 0 0 0 1px #fff6;
  background:linear-gradient(#041022cb,transparent 26%,transparent 58%,#031124f5 96%)}
 .labCard.labEmpty:before{display:none}
+.labMat .mealCard{position:absolute;pointer-events:none;border-radius:7%;object-fit:cover;object-position:50% 26%}
 .labCard :is(span,b){position:absolute;z-index:1;white-space:nowrap;letter-spacing:-.025em;text-shadow:0 1px 3px #000,0 0 4px #011227}
 .labMat .labCard span{top:6%;font:400 11.6cqw/1 Bungee,sans-serif}
 .labMat .labCard b{bottom:6%;font:400 20cqw/1 Bungee,sans-serif}

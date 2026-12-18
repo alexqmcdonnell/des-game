@@ -1,6 +1,6 @@
 """Regenerate all current physical and digital deliverables from the repository.
 
-Run python3 packaging/rebuild.py. Pass --cards for a copy/count-only change,
+Run python3 packaging/rebuild.py. Pass --minuteman for the production deck and swipe proofs,
 or --package-only when only gameplay or notes have changed since printing.
 Neither mode publishes, commits, or installs anything.
 """
@@ -32,10 +32,10 @@ def run(*cmd, **env):
 
 def build(stage, args):
     if not args.package_only:
-        if not args.cards and not args.boxes:
+        if not args.cards and not args.boxes and not args.minuteman:
             run('node', 'packaging/trades-back.mjs')
             run(PY, 'packaging/print-backs.py')
-        if not args.cards:
+        if not args.cards and not args.minuteman:
             art = stage/'panels'
             run('node', 'packaging/edition.cjs', art)
             run(PY, 'packaging/build-models.py', '--variants', art)
@@ -54,6 +54,10 @@ def build(stage, args):
                 if not args.boxes:
                     run('node', 'export-cards.cjs', '--url', base+'cards.html', '--png-only', '--dir', stage)
                     shutil.copytree(stage/'Cards', PRINT/'faces',dirs_exist_ok=True)
+                    run(PY, 'packaging/swipe.py')
+                    run(PY, 'packaging/minuteman.py')
+                    if args.minuteman:
+                        return
                 run('node','packaging/overview.cjs',base)
                 run('node','packaging/booklet.cjs',base+'guide.html')
                 run(PY,'packaging/booklet.py')
@@ -64,7 +68,6 @@ def build(stage, args):
             run(PY, 'packaging/family-guide.py')
             return
         run(PY, 'packaging/print-deck.py', '--cards', stage/'Cards', '--letter-backs', PRINT/'home-backs.pdf')
-        run(PY, 'packaging/swipe.py')
         run(PY, "packaging/family-guide.py")
         run('node', 'print-dream.cjs', EXPORTED_CARDS=str(stage/'Cards'))
         if args.cards:
@@ -90,6 +93,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     version = parser.add_mutually_exclusive_group()
     version.add_argument('--boxes', action='store_true')
+    version.add_argument('--minuteman', action='store_true')
     version.add_argument('--cards', action='store_true')
     version.add_argument('--package-only', action='store_true')
     parser.add_argument('--output', type=Path, default=ROOT.parent/'Des-of-All-Trades.zip')

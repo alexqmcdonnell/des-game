@@ -41,7 +41,7 @@ function call(e,previous,brief){
   if(e.gift!=null)return [i,' replaced ',...owned(target,role(e.removed)+(brief?'':' with '+role(e.gift)))]
   return [i,e.delta>0?' stole ':brief?' removed ':' knocked out ',...owned(target,role(e.card.id))]
  }
- if(e.eat!=null)return [i,' ate '+e.meal+' at the Buffet (+'+2*e.meal+'★)']
+ if(e.eat!=null)return [i,' consumed '+e.meal+(e.meal===1?' card':' cards')+' (+'+2*e.meal+'★)']
  if(msg.startsWith('tucked '))return [i,' grew Lawn Care by 1★']
  if(msg.startsWith('passed '))return [i,' passed']
  if(msg.startsWith('rearranged '))return [i,' remixed the team']

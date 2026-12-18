@@ -121,14 +121,14 @@ test('reload in private choices, Rally, trade cancellation, hand limits and fina
  }
 })
 
-test('a saved rule 11 Diner still requests a card while a new game restores Buffet and its meal',t=>{
+test('old saves keep the rule 11 request and rule 12 optional Buffet',t=>{
  memory(t)
  const old=newGame({...M,RULES:11},{seed:3,players:2})
  while(old.q&&(old.q.i!==0||old.q.type!=='request'))old.advance(old.pending??0)
  assert.equal(old.q.type,'request')
  assert.deepEqual(snapshot(resumeGame(M)),snapshot(old))
 
- const current=newGame(M,{seed:0,players:2})
+ const current=newGame({...M,RULES:12},{seed:0,players:2})
  while(current.q&&(current.q.i!==0||!current.q.options.some(o=>o.eat!=null)))current.advance(current.pending??0)
  assert.equal(current.q.type,'endTurn')
  const restored=resumeGame(M)
@@ -322,4 +322,23 @@ test('an accepted deal resumes before the first placement, including a pending c
  resumed.advance(0)
  assert.equal(resumed.q.type,'place')
  assert.deepEqual(snapshot(resumeGame(M)),snapshot(resumed))
+})
+
+test('resuming either side of a Diner placement consumes the same neighbor exactly once',t=>{
+ memory(t)
+ const s=newGame(M,{seed:17,players:2})
+ const choose=(game,id)=>game.advance(game.q.options.findIndex(o=>o.id===id))
+ choose(s,13)
+ s.advance(0)
+ while(s.q.i!==0)s.advance(s.pending)
+ choose(s,M.DINER)
+ assert.equal(s.q.type,'place')
+ const resumed=resumeGame(M)
+ assert.deepEqual(snapshot(resumed),snapshot(s))
+ for(const game of [s,resumed])game.advance(game.q.options.findIndex(o=>o.slot===1))
+ assert.deepEqual(s.g.tucked[0][1],[13])
+ assert.equal(s.g.rows[0][0],null)
+ assert.equal(M.localScore(s.g.rows[0],1),2)
+ assert.deepEqual(snapshot(resumed),snapshot(s))
+ assert.deepEqual(snapshot(resumeGame(M)),snapshot(s))
 })
