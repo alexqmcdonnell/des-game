@@ -1,8 +1,8 @@
 // Run with node --test lineup-scenarios.mjs. No bots or UI needed.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {create,play,view} from './lineup.mjs?v=32'
-import {cards,pancakeId,unwrap,score,localScore,bonuses,blockSpots,positions,legalSpots,around,layout,isProtected} from './lineup-cards.mjs?v=32'
+import {create,play,view} from './lineup.mjs?v=40'
+import {cards,pancakeId,unwrap,score,localScore,bonuses,blockSpots,positions,legalSpots,around,layout,isProtected} from './lineup-cards.mjs?v=40'
 
 const [doctor,dj,costco,disney,ref,defender,jockey,contractor,pickle,diner,skipper,bartender,sheet,chef,captain,hiker]=cards.map(c=>c.id)
 const blank=()=>Array(6).fill(null)
@@ -1585,6 +1585,11 @@ test('each eligible hand index can replace any teammate once, discarding the who
    for(let slot=0;slot<6;slot++){
     const o=choices.find(o=>o.hand===hand&&o.slot===slot)
     assert(o?.label)
+    // A Chef joins the Chef stack instead of replacing it.
+    if(card===chef&&slot===0){
+     assert.deepEqual([o.stack,o.prior,o.row[0]],[true,before[0],pancakeId(4)])
+     continue
+    }
     assert.equal(o.old,before[slot])
     assert.equal(o.id,card)
     const row=before.slice()
@@ -1592,6 +1597,7 @@ test('each eligible hand index can replace any teammate once, discarding the who
     assert.deepEqual(o.row.slice(),row)
    }
   }
+  if(id===chef)continue // Covered by the final stacking scenario.
   s.pick('finalSwap',o=>o.hand===2&&o.slot===0)
   assert.equal(s.q.type,'finalSwap')
   assert.equal(s.q.i,2)
@@ -1958,4 +1964,39 @@ test('a nested FastPass draws the last card and uses the reserve once before clo
  assert.deepEqual(s.g.hands[0],[hiker,chef,skipper])
  assert.deepEqual(s.g.trash,[])
  assert(s.g.closing)
+})
+
+test('a final Chef from hand can join a Chef stack as the final play',()=>{
+ const g=create(()=>.42,0,2)
+ const tower=pancakeId(3)
+ g.rows=[pad([pickle,diner,diner,skipper,diner]),[tower,doctor,dj,disney,ref,costco]]
+ g.hands=[[chef],[chef,jockey]]
+ g.deck=pack()
+ for(const id of [...g.rows.flat().flatMap(unwrap),...g.hands.flat()]){
+  const k=g.deck.indexOf(id)
+  assert.notEqual(k,-1)
+  g.deck.splice(k,1)
+ }
+ intact(g)
+ const it=play(g)
+ assert.equal(it.next().value.type,'play')
+ assert.equal(it.next(0).value.type,'place')
+ let q=it.next(0).value
+ assert.equal(q.type,'finalSwap')
+ assert.equal(q.i,1)
+ const stacks=q.options.filter(o=>o.stack)
+ assert.deepEqual(stacks.map(o=>[o.hand,o.slot]),[[0,0]],'only the Chef can stack, and only on the stack')
+ assert(!q.options.some(o=>o.hand===0&&o.slot===0&&!o.stack),'stacking replaces the no-op Chef-for-stack replacement')
+ const trash=g.trash.slice(),before=score(g.rows[1])
+ q=it.next(q.options.indexOf(stacks[0])).value
+ assert.equal(g.rows[1][0],pancakeId(4))
+ assert.deepEqual(g.hands[1],[jockey])
+ assert.deepEqual(g.trash,trash,'nothing is discarded')
+ assert.equal(score(g.rows[1]),before+2)
+ const e=g.log.find(e=>e.stacked)
+ assert.deepEqual([e.i,e.final,e.prior,e.placed,e.slot],[1,true,tower,pancakeId(4),0])
+ assert.equal(q.type,'finalSwap')
+ assert.equal(q.i,0)
+ assert(it.next(q.options.findIndex(o=>o.pass)).done)
+ intact(g)
 })

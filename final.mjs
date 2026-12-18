@@ -1,6 +1,6 @@
-import {countSteps,scoreFormula,scoreReason} from './score-count.mjs?v=32'
-import {getCard} from './lineup-cards.mjs?v=32.2'
-import {dreamArt} from './dream-face.mjs?v=35'
+import {countSteps,scoreFormula,scoreReason} from './score-count.mjs?v=40'
+import {getCard} from './lineup-cards.mjs?v=40'
+import {dreamArt} from './dream-face.mjs?v=40'
 
 // An explicit swap can even exchange two copies of the same Des. For a
 // whole Remix only the final layout is public. Keep unchanged copies still
@@ -95,7 +95,7 @@ export function finalTable(v,who,scoreButton,total){
   const move=v.log.find(e=>e.i===i&&(e.swap||e.final))
   if(!move)return {i,points:team,change:'Kept'}
   const before=player.slots.slice()
-  if(move.final)before[move.slot]=getCard(move.old)
+  if(move.final)before[move.slot]=getCard(move.stacked?move.prior:move.old)
   else{
    const [a,b]=move.swap
    ;[before[a],before[b]]=[before[b],before[a]]

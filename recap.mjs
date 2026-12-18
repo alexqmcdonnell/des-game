@@ -33,6 +33,7 @@ export function recap(entries,who,getCard,drawn){
    const mine=e.msg.startsWith('inspected your ')
    say(actor+' took a card '+(mine?'from your hand.':'with Contractor.'),mine?4:1)
   }else if(e.swap)say(actor+' swapped two teammates.')
+  else if(e.final&&e.stacked)say(actor+' added a Chef to the stack.')
   else if(e.final)say(actor+' replaced '+name(getCard(e.old))+' with '+name(e.card)+'.')
   else if(e.msg.startsWith('passed ')||e.msg==='kept the team in place.')say(actor+' passed.')
   else if(e.msg.startsWith('rearranged '))say(actor+' rearranged the team.')

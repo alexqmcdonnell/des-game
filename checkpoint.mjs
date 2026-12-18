@@ -1,4 +1,4 @@
-import {historyRecorder} from './match-history.mjs?v=32.2'
+import {historyRecorder} from './match-history.mjs?v=40'
 // One local table. Bump VERSION if a rule, bot, option ordering or RNG change
 // would give an old sequence of choices a different meaning.
 const VERSION=1, KEY='des.lineup.resume.v'+VERSION

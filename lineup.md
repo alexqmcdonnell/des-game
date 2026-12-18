@@ -10,7 +10,7 @@ DJ, diagnose, and defend your way to total Des optimization.
 
 ## Read aloud
 
-> We’re each building two rows of three Deses. On your first turn, skip attacks and Audit, even on extra plays. DJ can still rearrange your team. Draw one at the start of your turn unless your team is full and you hold at least two cards. Then fill an empty spot or add to a Chef stack and use your Des’s power. Hold Defender for attacks. He needs an empty spot to block. If you have only Defenders, pass. Once your team is full, replace someone, stack or pass. Neighbors share an edge. When a turn ends with every team full, each of us can swap two teammates, replace one from hand or keep our team. Then score each spot in any order. Add its bonuses before doubling. Add those six spot scores. Highest score wins!
+> We’re each building two rows of three Deses. On your first turn, skip attacks and Audit, even on extra plays. DJ can still rearrange your team. Draw one at the start of your turn unless your team is full and you hold at least two cards. Then fill an empty spot or add to a Chef stack and use your Des’s power. Hold Defender for attacks. He needs an empty spot to block. If you have only Defenders, pass. Once your team is full, replace someone, stack or pass. Neighbors share an edge. When a turn ends with every team full, each of us can swap two teammates, replace one from hand, stack a Chef or keep our team. Then score each spot in any order. Add its bonuses before doubling. Add those six spot scores. Highest score wins!
 
 ## Set up the table
 
@@ -80,6 +80,7 @@ Choose **one** option for your own team.
 
 - **Swap** any two teammates. Move each Chef stack intact.
 - **Replace** one teammate with one Des from your hand other than Defender. Discard everything in the chosen spot, even a whole Chef stack. Put the new Des there by himself.
+- **Stack** one Chef from your hand onto one of your Chef stacks. This counts as your final play. Nothing is discarded.
 - **Keep** your team as it is.
 
 No draws, stacking or play powers. For example, replacing a teammate with Costco gives you his printed star without drawing two cards. Scoring effects still count. Tally the teams after everyone decides.

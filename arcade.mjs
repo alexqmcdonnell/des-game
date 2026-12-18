@@ -1,37 +1,37 @@
-import {showHistory} from './logbook.mjs?v=37'
-import {tableMenu} from './table-menu.mjs?v=39.4'
-import {prompt as actionPrompt,showPrompt} from './prompts.mjs?v=39.3'
-import {teach} from './teach.mjs?v=38'
-import {warmCards,warmDetail} from './warm.mjs?v=36'
-import {takeout,guardPulse} from './impact.mjs?v=39'
-import {rallyTable} from './rally.mjs?v=38'
-import {showReplay} from './match-replay.mjs?v=35'
-import {spectator} from './spectator.mjs?v=33'
-import {recap} from './recap.mjs?v=39.3'
-import {openRival} from './rival.mjs?v=39.3'
-import {setupNavigation} from './navigation.mjs?v=37'
-import {newGame,resumeGame,clearGame} from './checkpoint.mjs?v=35'
-import {icon} from './icons.mjs?v=32'
-import {browseCards} from './fan.mjs?v=37'
-import {showCount} from './count-show.mjs?v=35'
-import {scoringExample} from './learn.mjs?v=32'
-import {specialDecision} from './decisions.mjs?v=39.1'
-import {feedLine} from './feed.mjs?v=32'
-import {installReading,readCard} from './longpress.mjs?v=39'
-import {finalTable,teamOrigins,slideTeam} from './final.mjs?v=39'
-import {drawGroups,renderFans,animateTable,dealOpening,fanHand,handPositions} from './table-motion.mjs?v=39'
-import {installDrag} from './drag.mjs?v=39'
-import {dreamFace,dreamArt,ruleHTML} from './dream-face.mjs?v=39'
-import {audioControls} from './sound.mjs?v=39.1'
-import {updateTurn} from './turn.mjs?v=32'
-import {guide} from './guide.mjs?v=35'
-import {intro} from './intro.mjs?v=39'
-import {reveal} from './reveal.mjs?v=39.4'
-import * as game from './lineup.mjs?v=39.3'
+import {showHistory} from './logbook.mjs?v=40'
+import {tableMenu} from './table-menu.mjs?v=40'
+import {prompt as actionPrompt,showPrompt} from './prompts.mjs?v=40'
+import {teach} from './teach.mjs?v=40'
+import {warmCards,warmDetail} from './warm.mjs?v=40'
+import {takeout,guardPulse} from './impact.mjs?v=40'
+import {rallyTable} from './rally.mjs?v=40'
+import {showReplay} from './match-replay.mjs?v=40'
+import {spectator} from './spectator.mjs?v=40'
+import {recap} from './recap.mjs?v=40'
+import {openRival} from './rival.mjs?v=40'
+import {setupNavigation} from './navigation.mjs?v=40'
+import {newGame,resumeGame,clearGame} from './checkpoint.mjs?v=40'
+import {icon} from './icons.mjs?v=40'
+import {browseCards} from './fan.mjs?v=40'
+import {showCount} from './count-show.mjs?v=40'
+import {scoringExample} from './learn.mjs?v=40'
+import {specialDecision} from './decisions.mjs?v=40'
+import {feedLine} from './feed.mjs?v=40'
+import {installReading,readCard} from './longpress.mjs?v=40'
+import {finalTable,teamOrigins,slideTeam} from './final.mjs?v=40'
+import {drawGroups,renderFans,animateTable,dealOpening,fanHand,handPositions} from './table-motion.mjs?v=40'
+import {installDrag} from './drag.mjs?v=40'
+import {dreamFace,dreamArt,ruleHTML} from './dream-face.mjs?v=40'
+import {audioControls} from './sound.mjs?v=40'
+import {updateTurn} from './turn.mjs?v=40'
+import {guide} from './guide.mjs?v=40'
+import {intro} from './intro.mjs?v=40'
+import {reveal} from './reveal.mjs?v=40'
+import * as game from './lineup.mjs?v=40'
 const $=s=>document.querySelector(s),root=$('#board'),modal=$('#modal')
 const key='lineup'
 // Keep seat keys on one origin even if the invite starts on GitHub Pages.
-import {library,lobby} from './online-host.mjs?v=35'
+import {library,lobby} from './online-host.mjs?v=40'
 const redirect=document.documentElement.hasAttribute('data-online')&&location.origin===new URL(library).origin
 if(redirect)location.replace(lobby+location.hash)
 if(location.protocol.startsWith('http')){
@@ -389,7 +389,11 @@ function launch(M){
    const dest=event.gift!=null?hit:i
    const out=M.getCard(event.removed??event.old)
    const played=M.getCard(event.placed)??c
-   if(event.trade){
+   if(event.stacked){
+    title=who(i)+' · Final play'
+    content=transfer(c,whose(i)+' stack','team')
+    result='Chef joins the stack ('+M.stackSize(event.placed)+' Chefs). Scoring only. No play power.'
+   }else if(event.trade){
     title=who(i)+' · DJ swap'
     content=transfer(out,whose(i)+' hand','take')+transfer(c,whose(hit)+' team','team')
     result=(out.height>1?'All '+out.height+' Chefs go into '+(i?whose(i):'your')+' hand. ':'')+'No play powers fire.'
@@ -588,6 +592,11 @@ function launch(M){
   }
   if(p?.type==='finalSwap'){
    if(!Number.isInteger(p.options[k]?.hand))return
+   if(p.options[k].stack){
+    const size=M.stackSize(p.options[k].row[p.options[k].slot])
+    open('Add Chef to your stack?', '<div class="transferCards">'+transfer(M.cards[13],'Your stack','team')+'</div><p class="transferHint">This is your final play. The stack becomes '+size+' Chefs. Scoring only.</p>'+button({label:'Add to stack'},k),'act')
+    return
+   }
    const {id,old}=p.options[k],out=M.getCard(old)
    const cards=transfer(out,'Discard pile','discard')+transfer(M.cards[id],'Your team','team')
    const detail=out.height>1?'Discard all '+out.height+' Chefs. ':''
@@ -682,10 +691,10 @@ function launch(M){
   if(p?.type==='recoverTo')return p.options.length===1?p.hint:'Add to hand or tap an empty spot. No play power or stacking.'
   if(p?.type==='trim')return 'Keep six. Discards go face up and use no power.'
   if(p?.type==='finalSwap'){
-   if(finalHand!=null)return 'Choose a teammate to discard for '+state.hand[finalHand].name+'. Scoring only.'
+   if(finalHand!=null)return state.question.options.some(o=>o.stack&&o.hand===finalHand)?'Tap a Chef stack to add to it, or a teammate to replace. Scoring only.':'Choose a teammate to discard for '+state.hand[finalHand].name+'. Scoring only.'
    if(finalPair)return mix[finalPair[1]].name+' and '+mix[finalPair[0]].name+' will trade places.'
    if(swapFrom!=null)return 'Choose a second Des to swap with '+mix[swapFrom].name+'.'
-   return p.options.some(o=>Number.isInteger(o.hand))?'Swap two teammates or replace one from hand. Scoring only.':'Swap two teammates or keep your team.'
+   return p.options.some(o=>Number.isInteger(o.hand))?(p.options.some(o=>o.stack)?'Swap two teammates, replace one from hand or stack a Chef. Scoring only.':'Swap two teammates or replace one from hand. Scoring only.'):'Swap two teammates or keep your team.'
   }
   if(state.closing)return 'Deck empty. Fill a spot. Only scoring powers apply.'
   if(p?.type==='block')return p.hint+' Place Defender to block now and guard his neighbors.'
@@ -1155,7 +1164,7 @@ function launch(M){
   speed='Normal'
   $('#reset').textContent='Table'
   const endpoint=location.origin+'/api/table'
-  import('./online/lobby.mjs?v=39').then(({connect})=>{
+  import('./online/lobby.mjs?v=40').then(({connect})=>{
    room=connect({endpoint,onState:roomState})
   }).catch(()=>{root.textContent='Could not load the table. Refresh to try again.'})
  }else start()

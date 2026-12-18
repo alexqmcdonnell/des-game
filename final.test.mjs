@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {finalTable,teamSources,teamOrigins,slideTeam} from './final.mjs'
-import {getCard,pancakeId,score} from './lineup-cards.mjs?v=32'
+import {getCard,pancakeId,score} from './lineup-cards.mjs?v=40'
 
 test('Remix matches a full team, moves a stack once, and leaves holes and fresh cards alone',()=>{
  const chef=pancakeId(3)

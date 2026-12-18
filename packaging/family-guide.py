@@ -172,7 +172,7 @@ card(99,93,8)
 for col in range(3):
     for row in range(2):
         box(126+10*col,82+12*row,8,10,blue)
-block('Swap two teammates, replace one from hand or keep your team.',
+block('Swap two teammates, replace one from hand, stack a Chef or keep your team.',
       'No draws, stacking or play powers. Defender stays in hand.',top=60,bottom=9)
 
 panel(5,'Scoring')

@@ -38,7 +38,7 @@ dialog h2:after{content:"Close ×";margin-left:auto;font:600 14px system-ui;colo
 <main></main><dialog aria-label="Inspect design"></dialog>
 <script type="module">
 const grid=document.querySelector('main'),reader=document.querySelector('dialog')
-import {options as designs} from './packaging/options.mjs?v=21'
+import {options as designs} from './packaging/options.mjs?v=40'
 for(const [i,{name,front,back,spine,color,wash}] of designs.entries()){
  const item=document.createElement('article')
  item.innerHTML=`<button aria-label="Inspect ${name}" class="show" style="--ink:${color};--wash:${wash}"><span class="wrap"><span class="spine">${spine}</span><span class="front">${front}</span></span><span class="reverse">${back}</span></button><h2><span>${String(i+1).padStart(2,'0')}</span>${name}</h2>`

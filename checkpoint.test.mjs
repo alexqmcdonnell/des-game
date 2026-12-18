@@ -322,7 +322,7 @@ test('old and updated Rally checkpoints keep their own choices through reload an
  const cases=[
   // A private Defender pass (index 6) already happened before this play.
   {seed:211,players:4,moves:[0,0,0,0,0,6,0,1,0,0,0,1,1],type:'play',
-   old:[570533480,[2],'place',[10,17,15,17]],live:[1998393217,[1],'place',[10,14,14,13]]},
+   old:[570533480,[2],'place',[10,17,17,17]],live:[1998393217,[1],'place',[10,14,14,13]]},
   // The old rival choice asks us to block. The new rival privately passes
   // (index 5), so the next visible decision must be the first throw.
   {seed:797,players:3,moves:[0,0,2,2,0,2,0,2,0,0,2,0,0,0,1,3],type:'rival',

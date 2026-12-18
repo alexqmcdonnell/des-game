@@ -1,5 +1,5 @@
 // Evaluate the fixed 3×2 team layout using the same geometry as the rules.
-import {cards,score,localScore,bonuses,blockSpots,isProtected,around,vertical,doubles,builds,names,places,put,pile,stackSize,getCard,pancakeId,unwrap} from './lineup-cards.mjs?v=32'
+import {cards,score,localScore,bonuses,blockSpots,isProtected,around,vertical,doubles,builds,names,places,put,pile,stackSize,getCard,pancakeId,unwrap} from './lineup-cards.mjs?v=40'
 const slots=[0,1,2,3,4,5]
 // Duel Rally preferences, measured in bot rating points only (RALLY.md).
 // A stronger tactical play can still win, and printed scores never change.
@@ -414,6 +414,7 @@ export function speech(g,q,index){
  const o=q.options[index],r=g.rows[q.i],id=o.id??q.c
  if(q.type==='finalSwap'){
   if(o.pass)return 'I’ll keep my team as it is.'
+  if(o.stack)return 'I’ll add my Chef to the stack for a stronger finish.'
   if(o.hand!=null)return 'I’ll replace '+role(o.old)+' with '+role(o.id)+' for a stronger finish.'
   const before=bonuses(r),after=bonuses(o.row)
   const gains=after.map((bonus,s)=>bonus-before[s===o.a?o.b:s===o.b?o.a:s])

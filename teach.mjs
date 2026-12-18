@@ -1,5 +1,5 @@
-import {dreamArt} from './dream-face.mjs?v=35'
-import {cards} from './lineup-cards.mjs?v=32'
+import {dreamArt} from './dream-face.mjs?v=40'
+import {cards} from './lineup-cards.mjs?v=40'
 
 const key='des.tour.v1'
 let seen=false,showing
@@ -21,7 +21,7 @@ const scenes=[
   ()=>`<div class="tourSetup"><div>${hand()}<span>Your hand</span></div><div>${team()}<span>Your team</span></div></div>`],
  ['Every Des has a power','Ref doubles Pickle’s points when they share an edge. Attacks start in round 2.',
   ()=>'<div class="tourDuo">'+card(4,0)+card(8,1)+'<span class="tourBoost">3 ★ → 6 ★</span></div>'],
- ['Final Optimization','When all teams are full, swap two teammates, replace one from your hand or pass. Then score!',
+ ['Final Optimization','When all teams are full, swap two teammates, replace one from your hand, stack a Chef or pass. Then score!',
   ()=>team([4,1,6,13,8,2])]
 ]
 export function teach({firstOnly=false}={}){

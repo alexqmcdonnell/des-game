@@ -1,6 +1,6 @@
-import {countSteps,countFrames,bonusReason,scoreFormula,scoreReason} from './score-count.mjs?v=32'
-import {dreamArt} from './dream-face.mjs?v=35'
-import {baseId} from './lineup-cards.mjs?v=32.2'
+import {countSteps,countFrames,bonusReason,scoreFormula,scoreReason} from './score-count.mjs?v=40'
+import {dreamArt} from './dream-face.mjs?v=40'
+import {baseId} from './lineup-cards.mjs?v=40'
 
 // Play only after all final swaps are committed. This viewer never advances the game.
 export function showCount(v,who,sound,onFinish){

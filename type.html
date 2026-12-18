@@ -2,8 +2,8 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Type gallery · Des of All Trades</title><link rel="icon" href="data:,">
-<link rel="stylesheet" href="lineup.css?v=39">
-<link rel="stylesheet" href="type-samples.css?v=32">
+<link rel="stylesheet" href="lineup.css?v=40">
+<link rel="stylesheet" href="type-samples.css?v=40">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f1f3ed;color:#122539;font:15px/1.45 system-ui,sans-serif}
 header,main,.tools{width:min(94%,1280px);margin:auto}
@@ -46,9 +46,9 @@ dialog::backdrop{background:#041321ed}
 <dialog aria-label="Compare lettering"><span id="pairName"></span><div id="large"></div>
 <div class="pager"><button id="prev" aria-label="Previous pair">←</button><button id="bookmark">Save</button><button id="close">Close</button><button id="next" aria-label="Next pair">→</button></div></dialog>
 <script type="module">
-import {pairs} from './type-samples.mjs?v=32'
-import {cards} from './lineup-cards.mjs?v=32'
-import {dreamFace} from './dream-face.mjs?v=32'
+import {pairs} from './type-samples.mjs?v=40'
+import {cards} from './lineup-cards.mjs?v=40'
+import {dreamFace} from './dream-face.mjs?v=40'
 const $=s=>document.querySelector(s),grid=$('main'),dlg=$('dialog'),role=$('#role')
 const storage='dream.type.v1'
 let saved=new Set(),filtered=false,current
