@@ -44,7 +44,7 @@ def build(output):
     kit = os.getenv('DES_KIT') == '1'
     local = {
         './': 'lineup.html', 'boxes.html': 'boxes.html', 'backs.html': 'backs.html',
-        'review.html': '../Start%20here.html', 'design/lineup/deck-72.pdf': '../03-Production/deck-72.pdf'
+        'review.html': '../Start%20here.html', 'design/lineup/deck-90.pdf': '../03-Production/deck-90.pdf'
     }
 
     def link(match):
@@ -54,7 +54,7 @@ def build(output):
         return f'href="{dest}"'
 
     html = re.sub(r'<a\b[^>]*>', lambda tag: re.sub(r'href="([^"]+)"', link, tag[0]), html)
-    faces = [f'dream/{i}.webp' for i in range(16)] + [f'sounds/{i}.mp3' for i in range(16)]
+    faces = [f'dream/{i}.webp' for i in range(20)] + [f'sounds/{i}.mp3' for i in range(16)]
     script = '<script type="module">\nconst art = ' + inline({p: uri(p) for p in faces}) + """
 window.artURL = path => art[path]
 const modules = """ + inline(sources()) + r"""
@@ -97,7 +97,7 @@ def sheet(html, output):
     errors = []
     with sync_playwright() as api:
         browser = api.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH') or shutil.which('chromium'))
-        page = browser.new_page(viewport={'width':1540, 'height':2169}, offline=True, reduced_motion='reduce')
+        page = browser.new_page(viewport={'width':1540, 'height':2682}, offline=True, reduced_motion='reduce')
         page.set_default_timeout(45000)
         page.on('pageerror', lambda e: errors.append(str(e)))
         url = 'http://localhost/Des-of-All-Trades-Gallery.html'
@@ -109,11 +109,11 @@ def sheet(html, output):
         page.evaluate("""async () => {
           const h = document.createElement('div')
           h.className='sheetTitle'
-          h.innerHTML='<i></i><span>16 Deses · 72 cards</span>'
+          h.innerHTML='<i></i><span>20 Deses · 90 cards</span>'
           h.prepend(document.querySelector('.wordmark').cloneNode(true))
           document.body.prepend(h)
           const images = [...document.querySelectorAll('#deck img')]
-          if (images.length !== 16) throw Error('Expected 16 illustrations')
+          if (images.length !== 20) throw Error('Expected 20 illustrations')
           await Promise.all(images.map(img => {
             img.loading='eager'
             img.decoding='sync'
@@ -123,7 +123,7 @@ def sheet(html, output):
           await Promise.all([...document.fonts].map(face => face.load()))
           await document.fonts.ready
           const tiles = [...document.querySelectorAll('#deck > button')]
-          if (tiles.length !== 16 || document.querySelector('#deck .back').offsetWidth) throw Error('Expected only 16 visible card faces')
+          if (tiles.length !== 20 || document.querySelector('#deck .back').offsetWidth) throw Error('Expected only 20 visible card faces')
           tiles.forEach((tile,k)=>{
             const r=tile.getBoundingClientRect()
             if (r.x !== 35+375*(k%4) || r.y !== 112+513*Math.floor(k/4) || r.width !== 345 || r.height !== 483)
@@ -141,7 +141,7 @@ def sheet(html, output):
             proof = page.screenshot(full_page=True)
             with Image.open(BytesIO(proof)) as rendered:
                 missing = []
-                for i in range(16):
+                for i in range(20):
                     x, y = 35+375*(i%4), 112+513*(i//4)
                     if rendered.crop((x+40,y+95,x+305,y+290)).getcolors(128) is not None:
                         missing.append(i)

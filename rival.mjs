@@ -1,6 +1,6 @@
-import {dreamFace,sword} from './dream-face.mjs?v=41'
-import {getCard,isProtected,slots} from './lineup-cards.mjs?v=41'
-import {icon} from './icons.mjs?v=41'
+import {dreamFace,sword} from './dream-face.mjs?v=42'
+import {getCard,isProtected,slots} from './lineup-cards.mjs?v=42'
+import {icon} from './icons.mjs?v=42'
 
 // The inspector takes only public rows. Neither a lock nor the possibility
 // of blocking tells us whether somebody has a Defender in their hand.

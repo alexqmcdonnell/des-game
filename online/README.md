@@ -2,6 +2,8 @@
 
 [Open the public lobby](https://des-of-all-trades-tables.hyperagent-b-3028.chatgpt.site/) or choose [Play with friends on GitHub Pages](https://alexqmcdonnell.github.io/des-game/online.html). Both links open the same lobby. Two to six people can play from different networks. Each person needs their own browser and an internet connection. No account or installation required.
 
+The public lobby currently uses the 72-card edition. The code here includes the 90-card expansion.
+
 ## Start a game
 
 1. **Host** — Choose **Host a table**, enter a nickname and tap **Create table**. Tap **Copy link** and send it privately to your friends, or choose **QR code** for players nearby.
@@ -66,6 +68,22 @@ npm run check:worker
 ```
 
 The build writes the self-contained module to `dist/worker/index.js` and database migrations to `dist/drizzle/`. It also reports the compressed size. Check the destination’s Worker size limit before publishing. The release excludes room data and print masters.
+
+### Run both modes on Cloudflare
+
+GitHub main holds the source. A single Worker serves the lobby, invitations, solo play and the table API. The D1 database holds temporary tables. The gallery and print library stay on GitHub Pages. No player account is required.
+
+After the build above, test with Cloudflare’s local runtime from the repository root.
+
+```sh
+npx wrangler@4 d1 migrations apply DB --local
+npx wrangler@4 deploy --dry-run
+npx wrangler@4 dev --local --port 8787
+```
+
+In another terminal, run `node qa/multiplayer.cjs http://127.0.0.1:8787/online.html 2 6`.
+
+For a future release, create one D1 database named `des-tables` in the target Cloudflare account. Add its ID as `database_id` in the existing DB entry in `wrangler.jsonc`. Apply the migrations with `npx wrangler@4 d1 migrations apply DB --remote` and deploy with `npx wrangler@4 deploy`. Reuse the same database for updates. Verify a fresh invitation, private hands, a reconnect and a rematch on the workers.dev address before changing the lobby link. Old seat keys stay on the old host.
 
 ### Publish through Sites
 

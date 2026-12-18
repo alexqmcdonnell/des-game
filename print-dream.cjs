@@ -1,5 +1,5 @@
 // Run node print-dream.cjs [filename] against the same server as the card gallery.
-// Eight centered Letter sheets match the cut lines in packaging/backs.cjs.
+// Ten centered Letter sheets match the cut lines in packaging/backs.cjs.
 const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
 const fs=require('node:fs')
@@ -49,12 +49,12 @@ async function sheets({faces,deck}) {
 
 async function main(){
  const {cards}=await import('./lineup-cards.mjs')
- assert.equal(cards.length,16)
+ assert.equal(cards.length,20)
  const deck=cards.flatMap(c=>{
   assert.ok(Number.isInteger(c.count)&&c.count>0,c.name)
   return Array(c.count).fill(c.id)
  })
- assert.equal(deck.length,72)
+ assert.equal(deck.length,90)
  const faces=capture(cards)
  const executablePath=process.env.CHROMIUM_PATH ||
    (!fs.existsSync(chromium.executablePath())&&fs.existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined)
@@ -62,7 +62,7 @@ async function main(){
  try{
   const p=await browser.newPage({viewport:{width:816,height:1056}})
   await p.emulateMedia({media:'print'})
-  await p.setContent(`<!doctype html><title>Des of All Trades • 72 cards • US Letter</title><style>
+  await p.setContent(`<!doctype html><title>Des of All Trades • 90 cards • US Letter</title><style>
    @page{size:letter portrait;margin:0}
    html,body{margin:0;padding:0;background:white}
    *{-webkit-print-color-adjust:exact;print-color-adjust:exact;box-sizing:border-box}
@@ -73,11 +73,11 @@ async function main(){
    .marks{position:absolute;inset:0;pointer-events:none;width:100%;height:100%}
   </style>`)
   const info=await p.evaluate(sheets,{faces,deck})
-  assert.equal(info.length,72)
+  assert.equal(info.length,90)
   for(const [i,bounds] of info.entries())assert.deepEqual(bounds,[48+i%3*240,24+Math.floor(i/3)*336+Math.floor(i/9)*48,240,336,750,1050])
   const file=process.argv[2]||'design/lineup/cards.pdf'
   await p.pdf({path:file,preferCSSPageSize:true,format:'Letter',scale:1,printBackground:true,displayHeaderFooter:false})
-  console.log('72 cards verified • 8 Letter sheets • '+file)
+  console.log('90 cards verified • 10 Letter sheets • '+file)
  }finally{await browser.close()}
 }
 main().catch(e=>{console.error(e);process.exitCode=1})

@@ -1,12 +1,12 @@
 // All card lettering, emblems and frames stay separate from the art.
-import {icon} from './icons.mjs?v=41'
-import {baseId} from './lineup-cards.mjs?v=41'
+import {icon} from './icons.mjs?v=42'
+import {baseId} from './lineup-cards.mjs?v=42'
 export function dreamArt(id,large=false){
  const art=baseId(id),path='dream/'+art+'.webp'
  if(typeof window!=='undefined'&&window.artURL)return window.artURL(path)
  // One cache key for all art. Bump it to force every browser to refetch,
  // e.g. after a broken or partial download was cached.
- const revision='41'
+ const revision='42'
  if(typeof document==='undefined'||!document.documentElement.hasAttribute('data-play'))return path+'?v='+revision
  return 'dream/web/'+(large?'large/':'')+art+'.webp?v='+revision
 }

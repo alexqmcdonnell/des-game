@@ -61,7 +61,7 @@ async function inspect(browser,touch){
  }
  await p.goto(url)
  await p.waitForSelector('#deck .playing')
- assert.equal(await p.locator('#deck > button.playing').count(),16)
+ assert.equal(await p.locator('#deck > button.playing').count(),cards.length)
  assert.equal(await p.locator('#deck > .back').count(),1)
  await press('[data-mode="hand"]')
  await press('[data-mode="public"]')
@@ -82,7 +82,7 @@ async function inspect(browser,touch){
   assert.equal(await p.locator('#detail .ability b').textContent(),c.power)
   if(c.name==='Diner Des')assert.equal(await p.locator('#detail .ability>span').textContent(),
    'Attack: Ask a specific rival for a specific Des. If it’s in their hand, you take it. If not, they choose a card to give you.')
-  assert.match(await p.locator('#proofPDF').getAttribute('href'),/(?:design\/lineup|03-Production)\/deck-72\.pdf/)
+  assert.match(await p.locator('#proofPDF').getAttribute('href'),/(?:design\/lineup|03-Production)\/deck-90\.pdf/)
   assert.equal(await p.locator('#proofPDF').evaluate(a=>a.hash),'#page='+firstPage)
   await fits()
   if(!touch){
@@ -92,7 +92,7 @@ async function inspect(browser,touch){
   await p.keyboard.press('ArrowRight')
   firstPage+=c.count*2
  }
- assert.equal(firstPage,145)
+ assert.equal(firstPage,181)
  assert.equal(await name(),cards[0].name)
  await press('#detail')
  assert.equal(await side(),'back')
@@ -170,7 +170,7 @@ async function inspect(browser,touch){
  }
  assert.deepEqual(errors,[])
  await p.close()
- console.log((touch?'Touch':'Desktop')+' gallery passed · 16 faces, 72 cards, '+attacks.length+' attacks')
+ console.log((touch?'Touch':'Desktop')+' gallery passed · 20 faces, 90 cards, '+attacks.length+' attacks')
 }
 ;(async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||

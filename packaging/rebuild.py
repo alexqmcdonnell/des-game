@@ -52,10 +52,14 @@ def build(stage, args):
                 server.shutdown()
         run(PY, 'packaging/print-deck.py', '--cards', stage/'Cards', '--letter-backs', PRINT/'home-backs.pdf')
         run(PY, 'packaging/swipe.py')
+        run(PY, "packaging/family-guide.py")
         run('node', 'print-dream.cjs', EXPORTED_CARDS=str(stage/'Cards'))
+        if args.cards:
+            run(PY, "build-gallery.py", stage)
+            shutil.copyfile(stage/"Des-of-All-Trades-Sheet.png", PRINT/"card-lineup.png")
+            return
         run(PY, 'packaging/cover-book.py', '--back', stage/'Cards/Card Back.png')
         run(PY, 'design/lineup/scorepad.py')
-        run(PY, 'packaging/family-guide.py')
         run(PY, 'packaging/book.py')
         run(PY, 'packaging/test-pair.py')
         run(PY, 'packaging/report.py')

@@ -8,13 +8,13 @@ DJ, diagnose, and defend your way to total Des optimization.
 
 **2–6 players · 90 cards · 20 Deses**
 
-[**Play vs friends**](https://alexqmcdonnell.github.io/des-game/online.html) · [**Play vs AI**](https://alexqmcdonnell.github.io/des-game/?ui=39) · [Review the family edition](https://alexqmcdonnell.github.io/des-game/review.html?ui=39) · [Browse the cards](https://alexqmcdonnell.github.io/des-game/cards.html) · [Rotate the box](https://alexqmcdonnell.github.io/des-game/boxes.html?box=headliner&ui=39)
+[**Play vs friends**](https://alexqmcdonnell.github.io/des-game/online.html) · [**Play vs AI**](https://alexqmcdonnell.github.io/des-game/?ui=42) · [Review the family edition](https://alexqmcdonnell.github.io/des-game/review.html?ui=42) · [Browse the cards](https://alexqmcdonnell.github.io/des-game/cards.html) · [Rotate the box](https://alexqmcdonnell.github.io/des-game/boxes.html?box=headliner&ui=42)
 
 Give Jockey three adjacent cards and he earns three stars. Make one of them Ref and he earns six. Find the best combination of six Deses before everyone fills their team.
 
 <br clear="right">
 
-## Current game · v39
+## Current game · v42
 
 Tap a card in your hand for a closer look. Tap **Play** and choose a spot, or drag the card straight onto your team from the close-up or your hand. Tap **×** to put it back. You can also hold a card to read it on a phone or hover with a mouse. When asked to choose a rival, tap anywhere on their team. When asked to pick a Des, tap a highlighted card.
 
@@ -26,13 +26,15 @@ Pick **Play vs AI** or **Play vs friends**. The first deal opens four illustrate
 
 **Everyone gets two safe turns.** Play any Des as usual, attack cards included. Their attacks and Spreadsheet’s Audit don’t trigger in rounds one and two, even on a FastPass. DJ can rearrange your team. Attacks start in round three.
 
-**Expansion · 90 cards.** Santa, Livie, Yoga and Lawn Care join the deck. The [deck-size pass](simulations/expansion/README.md) explains the counts. Their art is placeholder until it is redrawn ([ART-TODO.md](ART-TODO.md)). Saved solo games and online tables from the 72-card deck can't be resumed.
+**Expansion · 90 cards.** Santa, Livie, Yoga and Lawn Care join the deck. The [deck-size pass](simulations/expansion/README.md) explains the counts. [Artwork and audio notes](ART-TODO.md). Saved solo games and online tables from the 72-card deck can't be resumed.
 
-[Read the family guide](design/lineup/family-guide.pdf) · [Game rules](lineup.md) · [Deploy on Sites](online/README.md#deploy-the-worker) · [Run with Node or Docker](online/SELF-HOSTING.md) · [Performance checks](qa/README.md#loading-and-hosting)
+[Read the family guide](design/lineup/family-guide.pdf) · [Game rules](lineup.md) · [Multiplayer hosting](online/README.md#deploy-the-worker) · [Run with Node or Docker](online/SELF-HOSTING.md) · [Performance checks](qa/README.md#loading-and-hosting)
 
 Both game modes can run from a single host with local art, sounds and fonts. The repository includes the room service, database migrations, web artwork, print originals and release scripts. It excludes live tables, credentials and private seat keys. The v32 playtest reports and tagged offline archives below predate the new opening rule.
 
 ## Play with friends
+
+The current public lobby runs the older 72-card release. The 90-card game is available on GitHub Pages for solo play and in this repository for multiplayer hosting.
 
 Open the [public lobby](https://des-of-all-trades-tables.hyperagent-b-3028.chatgpt.site/) on your phone or computer. Each player just needs a browser and an internet connection. You can play from different networks without an account or download.
 
@@ -42,11 +44,11 @@ Open the [public lobby](https://des-of-all-trades-tables.hyperagent-b-3028.chatg
 
 Lost your connection? Reopen the invite in the same browser on the same device. [How to join, reconnect and play again](online/README.md)
 
-## Family edition · v32
+## Family edition
 
-[Swipe through the cards](https://alexqmcdonnell.github.io/des-game/swipe.html?v=39) · [Two-column mobile grid](https://alexqmcdonnell.github.io/des-game/swipe.html?v=39#grid) · [16 fronts PDF](design/lineup/review-16.pdf)
+[Swipe through the cards](https://alexqmcdonnell.github.io/des-game/swipe.html?v=42) · [Two-column mobile grid](https://alexqmcdonnell.github.io/des-game/swipe.html?v=42#grid) · [20 fronts PDF](design/lineup/review-20.pdf)
 
-[**Open the complete set**](https://alexqmcdonnell.github.io/des-game/review.html?ui=39) · [Flip the guide](https://alexqmcdonnell.github.io/des-game/guide.html?ui=39) · [Playtest report and puzzles](https://alexqmcdonnell.github.io/des-game/report.html?ui=32.1) · [Two-page report](design/lineup/playtest-report.pdf) · [Offline ZIP](https://github.com/alexqmcdonnell/des-game/archive/refs/tags/family-kit-v32.4.zip)
+[**Open the complete set**](https://alexqmcdonnell.github.io/des-game/review.html?ui=42) · [Flip the guide](https://alexqmcdonnell.github.io/des-game/guide.html?ui=42) · [Playtest report and puzzles](https://alexqmcdonnell.github.io/des-game/report.html?ui=32.1) · [Two-page report](design/lineup/playtest-report.pdf) · [Offline ZIP](https://github.com/alexqmcdonnell/des-game/archive/refs/tags/family-kit-v32.4.zip)
 
 Watch each rival’s cards fan out on their turn. Count the backs before they fold to plan a Spreadsheet steal.
 
@@ -64,7 +66,7 @@ To try a round on screen, choose a table size. Hover over a played card or tap i
 
 ## Print a family copy
 
-[**Full print book**](design/lineup/print-all.pdf) · [Compare card backs](https://alexqmcdonnell.github.io/des-game/backs.html) · [All seven box designs](design/lineup/cover-book.pdf)
+[**Original 72-card print book**](design/lineup/print-all.pdf) · [Compare card backs](https://alexqmcdonnell.github.io/des-game/backs.html) · [All seven box designs](design/lineup/cover-book.pdf)
 
 Headliner puts DJ Des up front with Chef, Pickle, Doctor, Contractor and Jockey. The deck uses the Lattice back. Turn the card back upside down and its sixteen role symbols line up again.
 
@@ -83,14 +85,14 @@ Use US Letter paper at **100% actual size**. Test one sheet before printing the 
 
 | File | What to print |
 | --- | --- |
-| [Card fronts](design/lineup/cards.pdf) | One set of eight sheets, nine cards per sheet. Trim each to 2½ × 3½ inches. |
+| [Card fronts](design/lineup/cards.pdf) | One set of ten sheets, nine cards per sheet. Trim each to 2½ × 3½ inches. |
 | [Matching backs](design/lineup/home-backs.pdf) | Use the same reversible Lattice design behind every sheet of fronts. For single-sided prints, use opaque sleeves. |
 | [Family guide](design/lineup/family-guide.pdf) | One sheet. Trim the outside edge and fold along the dotted lines to tuck it into the box. |
 | [Scorepad](design/lineup/scorepad.pdf) | One sheet for up to four players, two for five or six. Bring a pencil. |
 
 ### For a print shop
 
-The [72-card deck](design/lineup/deck-72.pdf) alternates each face with its back across 144 poker-size pages at trim, without added bleed. The [PrintVie box artwork](design/lineup/printvie-72.pdf) uses a 19 × 13-inch sheet for a 26.5 mm stack. Check the [box proof](design/lineup/printvie-proof.pdf) for cut, fold and bleed lines. Ask the printer to confirm the extra horizontal guide near the top of the front panel and their bleed requirements before ordering. Send the clean artwork and deck for production.
+The [90-card deck](design/lineup/deck-90.pdf) alternates faces and backs across 180 poker-size pages at trim, without added bleed. Ask for a box sized for 90 cards. The following box files fit the original 72-card edition only. The [PrintVie box artwork](design/lineup/printvie-72.pdf) uses a 19 × 13-inch sheet for a 26.5 mm stack. Check the [box proof](design/lineup/printvie-proof.pdf) for cut, fold and bleed lines. Ask the printer to confirm the extra horizontal guide near the top of the front panel and their bleed requirements before ordering.
 
 ## Design and playtesting
 

@@ -1,5 +1,5 @@
-import {getCard} from './lineup-cards.mjs?v=41'
-import {dreamArt,sword} from './dream-face.mjs?v=41'
+import {getCard} from './lineup-cards.mjs?v=42'
+import {dreamArt,sword} from './dream-face.mjs?v=42'
 // The game owns the choices. These controls send the same option indices as
 // the ordinary action buttons and the existing Audit form.
 const symbols = {

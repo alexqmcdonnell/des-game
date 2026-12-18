@@ -122,7 +122,7 @@ def steps(titles,y=172):
 
 panel(1,'Setup')
 block('<b>Highest score wins.</b> Build a team of six Deses in two rows of three.',bottom=156)
-steps(['Shuffle 72','Deal 3','Fill 6'],136)
+steps(['Shuffle 90','Deal 3','Fill 6'],136)
 for k in range(3):
     card(32+2*k,137+2*k)
     card(78+k*9,139-(k-1)**2*3)

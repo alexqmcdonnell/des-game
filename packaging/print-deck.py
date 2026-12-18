@@ -1,4 +1,4 @@
-"""Build a 72-card duplex PDF from the PNGs made by export-cards.cjs.
+"""Build a 90-card duplex PDF from the PNGs made by export-cards.cjs.
 
 Run python3 packaging/print-deck.py after node export-cards.cjs --png-only.
 Dependencies: Node, Python with Pillow, ReportLab and pypdf.
@@ -26,13 +26,13 @@ def sequence():
     cards = json.loads(subprocess.check_output(
         ['node', '--input-type=module', '-e', query], cwd=ROOT))
     faces = [c['name'] + '.png' for c in cards for _ in range(c['count'])]
-    if len(faces) != 72 or len(set(faces)) != 16:
-        raise ValueError('Expected 72 cards across 16 roles')
+    if len(faces) != 90 or len(set(faces)) != 20:
+        raise ValueError('Expected 90 cards across 20 roles')
     return [side for front in faces for side in (front, BACK)]
 
 
 def verify(pdf, folder, sides):
-    # Check all 144 placements, comparing each unique embedded RGB image and
+    # Check all 180 placements, comparing each unique embedded RGB image and
     # its transparency channel to the uncompressed pixels in the source PNG.
     reader = PdfReader(pdf)
     if len(reader.pages) != len(sides):
@@ -82,7 +82,7 @@ def letter_backs(output, png):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--cards', type=Path, default=ROOT.parent / 'Cards')
-    parser.add_argument('--output', type=Path, default=ROOT / 'design/lineup/deck-72.pdf')
+    parser.add_argument('--output', type=Path, default=ROOT / 'design/lineup/deck-90.pdf')
     parser.add_argument('--letter-backs', type=Path, help='Optional nine-up reverse sheet for US Letter')
     args = parser.parse_args()
     sides = sequence()
@@ -96,7 +96,7 @@ def main():
         pdf = Path(tmp) / 'deck.pdf'
         canvas = Canvas(str(pdf), pagesize=SIZE, invariant=True, pageCompression=1,
                         pdfVersion=(1, 4))
-        canvas.setTitle('Des of All Trades | 72 cards')
+        canvas.setTitle('Des of All Trades | 90 cards')
         canvas.setAuthor('Des of All Trades')
         for side in sides:
             canvas.drawImage(str(args.cards / side), 0, 0, *SIZE, mask='auto')

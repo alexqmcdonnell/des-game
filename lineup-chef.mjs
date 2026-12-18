@@ -1,6 +1,6 @@
 // Compare Chef frequencies under current rules. The remix memo uses a
 // deck-dependent radix. Run each copy count in a fresh Node process.
-import {cards,create,play,bot,score,stackSize,unwrap,localScore} from './lineup.mjs?v=41'
+import {cards,create,play,bot,score,stackSize,unwrap,localScore} from './lineup.mjs?v=42'
 import assert from 'node:assert/strict'
 const copies=Number(process.argv[2]??9),games=Number(process.argv[3]??1200)
 assert([5,8,9].includes(copies),'Run node lineup-chef.mjs <5|8|9> [games per player count]')

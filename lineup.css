@@ -3,7 +3,7 @@
 @font-face{font-family:Bungee;src:url(fonts/samples/title/bungee.woff2) format('woff2');font-weight:400}
 @font-face{font-family:Bitter;src:url(fonts/samples/body/bitter.woff2) format('woff2');font-weight:400}
 @font-face{font-family:Bitter;src:url(fonts/samples/body/bitter-bold.woff2) format('woff2');font-weight:700}
-/* At trim, 5 units = ⅛ inch. Type shares one baseline across all 16 roles.
+/* At trim, 5 units = ⅛ inch. Type shares one baseline across all 20 roles.
    Keep the action between the title and translucent rules panel. */
 .fullArt{position:absolute;inset:0;isolation:isolate;pointer-events:none;overflow:hidden;
  box-sizing:border-box;border-radius:5.4cqw;color:white;text-align:left;background:var(--tone);
@@ -231,3 +231,14 @@ body:has(.lineup) .spot strong{color:white}
 .fullArt.art6 .portrait{transform:translateY(-2.8cqw)}
 .fullArt:is(.art1,.art11) .ability{grid-template-rows:11.8cqw auto}
 .fullArt:is(.art1,.art11) .ability span{padding:1cqw 2.5cqw 2.6cqw}
+/* Expansion portraits share the same title and rules clearances at every size. */
+.fullArt:is(.art16,.art18,.art19) .portrait{
+ transform-origin:50% 0;transform:translateY(var(--offset)) scale(.925);
+ mask-image:linear-gradient(transparent,#000 7cqw)
+}
+.fullArt.art16{--offset:10cqw;background:#541b16}
+.fullArt.art18{--offset:12cqw;background:#36135a}
+.fullArt.art19 .portrait{mask-image:linear-gradient(#000 85%,transparent)}
+.fullArt.art19{--offset:-6cqw;background:#103e68}
+.fullArt.art17{background:#1a0a2a}
+.fullArt.art17 .portrait{transform-origin:50% 0;transform:translateY(-1cqw) scale(.924);mask-image:linear-gradient(#000 85%,transparent)}

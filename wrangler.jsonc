@@ -1,0 +1,14 @@
+{
+  "name": "des-game",
+  "main": "dist/worker/index.js",
+  "compatibility_date": "2025-09-01",
+  "workers_dev": true,
+  "no_bundle": true,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "des-tables",
+      "migrations_dir": "online/drizzle"
+    }
+  ]
+}

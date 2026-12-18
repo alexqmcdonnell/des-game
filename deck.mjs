@@ -1,6 +1,6 @@
-import {cardSounds} from './sound.mjs?v=41'
-import {cards} from './lineup-cards.mjs?v=41'
-import {dreamArt,dreamFace,sword} from './dream-face.mjs?v=41'
+import {cardSounds,soundFor} from './sound.mjs?v=42'
+import {cards} from './lineup-cards.mjs?v=42'
+import {dreamArt,dreamFace,sword} from './dream-face.mjs?v=42'
 
 const byId=id=>document.getElementById(id)
 const deck=byId('deck'),reader=byId('reader'),toggle=byId('attacks')
@@ -204,7 +204,7 @@ byId('listen').onclick=()=>{
   sounds=cardSounds(context,bus)
  }
  context.resume()
- sounds.play(current)
+ sounds.play(soundFor(current))
 }
 reader.onclick=e=>{if(e.target===reader)reader.close()}
 reader.onkeydown=e=>{
