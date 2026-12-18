@@ -30,7 +30,7 @@ async function device(browser,i,errors){
   if(new URL(r.url()).pathname!=='/api/table'||r.request().method()!=='POST')return
   try{
    const data=await r.json()
-   if(data.snapshot&&(!c.data||data.rev>=c.data.rev))c.data=data
+   if((data.snapshot||data.status==='lobby')&&(!c.data||data.rev>=c.data.rev))c.data=data
   }catch{ /* Reloading the page can interrupt an in-flight poll. */ }
  })
  return c
@@ -91,7 +91,7 @@ async function seatPlayers(clients){
 // and to check privacy. All game choices are made through normal controls.
 async function sync(clients,rev,errors){
  const deadline=Date.now()+16000
- while(!clients.every(c=>c.data?.rev>=rev)){
+ while(!clients.every(c=>c.data?.snapshot&&c.data.rev>=rev)){
   assert.deepEqual(errors,[])
   assert(Date.now()<deadline,'Devices did not sync to '+rev+' (revisions '+clients.map(c=>c.data?.rev)+')')
   await sleep(45)
@@ -118,7 +118,7 @@ async function sync(clients,rev,errors){
   if(process.env.SKIP_REVEALS==='1'&&await p.locator('.spotlight .spot').isVisible())await p.keyboard.press('Escape')
   // An observer can stay in the waiting phase across several revisions.
   // Let a pending reveal land before comparing that client's public board.
-  const expected=v.players.map(player=>player.slots.map(card=>card?.height?13:card?.growth?19:card?.still?18:card?.id??null))
+  const expected=v.players.map(player=>player.slots.map(card=>card?.height?13:card?.growth?19:card?.still?18:card?.meal||card?.spent?9:card?.id??null))
   await p.waitForFunction(({phase,expected})=>{
    const b=document.querySelector('#board')
    const shown=phase==='finished'&&b?.dataset.phase==='countReady'?'finished':b?.dataset.phase
@@ -134,7 +134,7 @@ async function sync(clients,rev,errors){
   },{phase,expected})
   assert.equal(await p.locator('.roundOne,.noAttacks').count(),0)
   if((phase==='target'||phase==='rival')&&p.viewportSize().width<=680){
-   const brief=p.locator('.targetBand .targetBrief')
+   const brief=p.locator(phase==='target'?'.targetBand .targetBrief':'.personal .cue')
    assert(await brief.isVisible(),'Mobile target instructions are hidden')
    assert((await brief.innerText()).trim().length>0,'No target instructions')
    const targets=p.locator(phase==='target'?'.rivals [data-pick] button':'.seat button[data-choose-rival]:enabled')
@@ -193,13 +193,13 @@ async function choose({p,hit,shown,data}){
    break
   case 'target':
    await hit('[data-pick] button')
-   if(data.snapshot.v.question.trade&&!data.snapshot.v.question.targetFirst)await hit('.swapAttack')
+   if(data.snapshot.v.question.trade&&!data.snapshot.v.question.targetFirst)return hit('.swapAttack')
    break
   case 'block':await hit(vacancy);break
   case 'remix':case 'finalSwap':await hit('#lockMix');break
   case 'tradeOut':
    await hit('.hand .selectable')
-   if(data.snapshot.v.question.targetFirst)await hit('.swapAttack')
+   if(data.snapshot.v.question.targetFirst)return hit('.swapAttack')
    break
   case 'gift':case 'trim':case 'offer':await hit('.hand .selectable');break
   case 'endTurn':return hit('#passTurn')
@@ -305,14 +305,32 @@ async function exercise(browser,n){
   }))
   for(const score of scores.slice(1))assert.deepEqual(score,scores[0])
   const {rev,game}=host.data
+  await host.hit('#tableMenu')
+  await host.hit('#reset')
+  const close=host.p.locator('#roomBack')
+  await close.waitFor()
+  assert.equal(await close.innerText(),'')
+  assert.equal(await close.getAttribute('aria-label'),'Back to game')
+  assert(await close.evaluate(el=>el.querySelector('svg')&&el.offsetWidth>=44&&el.offsetHeight>=44&&
+   getComputedStyle(el).backgroundColor==='rgba(0, 0, 0, 0)'))
+  await host.hit('#roomBack')
+  await host.p.waitForSelector('#roomMenu',{state:'hidden'})
+  assert.equal(host.data.game,game)
   await host.hit('#again')
-  await host.hit('#roomRematch')
-  const next=await sync(clients,rev+1,errors)
+  await host.p.waitForSelector('#roomStart:enabled')
+  assert.equal(await host.p.locator('#roomSeats li').count(),n)
+  assert.equal(host.data.status,'lobby')
+  assert.equal(host.data.game,game)
+  await guest.hit('#again')
+  await guest.p.waitForSelector('#roomInvite')
+  assert.equal(await guest.p.locator('#roomStart').count(),0)
+  await host.hit('#roomStart')
+  const next=await sync(clients,rev+2,errors)
   assert(next===guest&&next.data.game===game+1,'Rematch should rotate the opener')
   assert.deepEqual(errors,[])
   console.log('PASS reconnect, synchronized choices, all final swaps, scores and rematch',events)
  }catch(e){
-  console.error('Failure at',clients.map(c=>[c.name,c.data?.rev,c.data?.snapshot.v.question?.type]),errors)
+  console.error('Failure at',clients.map(c=>[c.name,c.data?.rev,c.data?.snapshot?.v.question?.type]),errors)
   for(const c of clients)console.error('DOM',c.name,await c.p.evaluate(()=>[document.querySelector('#board')?.dataset.phase,!!document.querySelector('.spotlight'),!!document.querySelector('.scoreShow'),document.querySelector('.cue h2')?.textContent]),c.data?.status)
   throw e
  }finally{await Promise.all(clients.map(c=>c.p.close()))}

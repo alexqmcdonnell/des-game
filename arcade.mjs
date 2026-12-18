@@ -53,7 +53,7 @@ function launch(M){
  let live=new URLSearchParams(location.search).get('scores')==='live'
  // While the final count is still to come, keep the table looking unfinished:
  // no results card and no revealed scores until the count dialog opens.
- let countPending=false,countDone=false
+ let countPending=false,countDone=false,finishCount
  // Ready votes use table order, while cards and avatars use viewer-relative seats.
  let readyInfo=null,readyTimer,remoteTie,tiebreak
  const readyGate=()=>countPending&&readyInfo&&readyInfo.ready.length<players
@@ -107,7 +107,7 @@ function launch(M){
   root.setAttribute('aria-busy','true')
   room.move(selection?[selection.index,idx]:idx)
  }
- function roomState(data){
+ function roomState(data,alreadyScored=false){
   if(cancelReveal){queued=data;return}
   const {v,names,trash,watch,frames,highlight}=data.snapshot
   const fresh=$('nav').hidden||dealNumber!==data.game
@@ -128,7 +128,9 @@ function launch(M){
    tiebreak?.close()
    tiebreak=null
    state=null
-   $('.scoreShow .countSkip')?.click()
+   // A host can deal while a slower device is still counting.
+   finishCount?.()
+   finishCount=null
    $('.playFilm[open]')?.close()
    modal.close()
    dealNumber=data.game
@@ -144,7 +146,7 @@ function launch(M){
    return data.faces?.[seat]??seat
   })
   myName=data.names[data.me]
-  if(fresh)countDone=remoteTie?.champion!=null
+  if(fresh)countDone=alreadyScored||remoteTie?.champion!=null
   readyInfo=Array.isArray(data.ready)?{ready:data.ready.slice(),me:data.me}:null
   selection=mix=swapFrom=finalHand=finalPair=null
   g={log:v.log,trash}
@@ -207,7 +209,7 @@ function launch(M){
    if(!resuming)dealOpening(root,sound,speed,dealt,state,who)
    else if($('#browseChoices'))showFan(state.question)
    schedule()
-  },M.cards,dreamFace,six,players,saved?.g.round,openFriends)
+  },M.cards,dreamFace,six,players,saved?.g.round,openFriends,!!state?.winners.length)
  }
  function losesGrowth(slot){
   const c=mix?.[slot]
@@ -369,7 +371,7 @@ function launch(M){
      tiebreak=lastRally({v,who,sound,avatar,
       remote:remoteTie,send:room?.rally,finish:settle})
     }
-    if(motion)showCount(v,who,sound,counted)
+    if(motion)finishCount=showCount(v,who,sound,counted)
     else counted()
    }else announce()
   }
@@ -1358,7 +1360,7 @@ function launch(M){
 
   $('#step')?.addEventListener('click',botStep)
   $('#jump')?.addEventListener('click',toMyMove)
-  $('#again')?.addEventListener('click',start)
+  $('#again')?.addEventListener('click',online?room.playAgain:start)
   $('#readyCount')?.addEventListener('click',e=>{
    e.currentTarget.disabled=true
    if(!online)return confirmReady(me)
@@ -1683,7 +1685,7 @@ function launch(M){
    cover.classList.add('roomSpread')
    panel.hidden=false
   }
-  room=connect({endpoint:location.origin+'/api/table',cover,onState(data){
+  room=connect({endpoint:location.origin+'/api/table',cover,onState(data,alreadyScored){
    if(!online){
     online=true
     showingIntro=false
@@ -1696,7 +1698,7 @@ function launch(M){
     state=null
     session=null
    }
-   roomState(data)
+   roomState(data,alreadyScored)
   }})
   return room
  }

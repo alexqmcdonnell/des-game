@@ -327,7 +327,7 @@ async function test(browser,scenario){
   await page.keyboard.press('Escape')
   await hit('#again')
   assert.deepEqual(errors,[])
-  await hit('.qsStart')
+  await loc('.aiDone').waitFor()
   assert.equal(await loc('.tableSize input:checked').inputValue(),n)
   await hit('.aiDone')
   await ready()

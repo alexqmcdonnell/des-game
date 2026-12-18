@@ -166,6 +166,7 @@ export function showCount(v,who,sound,onFinish){
  document.body.append(dialog)
  dialog.showModal()
  show()
+ return finish
 }
 
 

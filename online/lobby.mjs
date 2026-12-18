@@ -16,6 +16,8 @@ const clean=s=>s.trim().split('#').at(-1).replace(/[\s-]/g,'').toUpperCase()
 const valid=code=>/^[A-Z2-9]{10}$/.test(code)
 const seatKey=code=>'des.online.seat.'+code
 const lastKey='des.online.last'
+const lobbyKey='des.online.lobby'
+const finishedGame=data=>data?.status==='finished'&&(!data.ready||data.ready.length===data.names.length)&&(!data.tie||data.tie.champion!=null)
 const savedName='des.online.name'
 function get(key){
  try{return localStorage.getItem(key)}catch{return null}
@@ -159,7 +161,7 @@ export function connect({endpoint,onState,cover}){
     <div id="roomNote" role="status"></div>
     <button class="roomPrimary" id="roomSubmit"><span></span>${arrow}</button>
    </form>
-   ${resume&&!invited?'<button class="roomMinor" id="roomResume">Return to your game</button>':''}`)
+   ${resume&&!invited?`<button class="roomMinor" id="roomResume">Return to ${get(lobbyKey)===last?'lobby':'your game'}</button>`:''}`)
   const name=$('#roomName'),input=$('#roomCode'),submit=$('#roomSubmit span')
   const create=$('#roomCreateTab'),join=$('#roomJoinTab')
   name.value=get(savedName)||''
@@ -251,9 +253,14 @@ export function connect({endpoint,onState,cover}){
  function roomView(){
   const {code,names,me,status}=data
   const host=me===0,lobby=status==='lobby'
-  const finished=status==='finished'&&(!data.ready||data.ready.length===names.length)&&(!data.tie||data.tie.champion!=null)
+  const finished=finishedGame(data)
   const dealLabel=names.length<2?'Waiting for friends…':'Deal the cards'
-  const content=`<h2 id="roomHeading">${lobby?(host?'Your game':'You’re in!'):finished?'Play again?':'Game details'}</h2>
+  const heading=`<h2 id="roomHeading">${lobby?(host?'Your game':'You’re in!'):finished?'Play again?':'Game details'}</h2>`
+  const content=(lobby?heading:`<div class="roomTitleRow">${heading}
+    <button type="button" id="roomBack" aria-label="Back to game">
+     <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path d="M6 6l12 12M6 18 18 6"/></svg>
+    </button>
+   </div>`)+`
    ${lobby?`
     <div class="roomInviteBar">
      <div class="roomCodes">
@@ -279,11 +286,11 @@ export function connect({endpoint,onState,cover}){
    <div id="roomNote" role="status"></div>
    ${lobby?host?`<button class="roomPrimary" id="roomStart" data-command ${names.length<2?'disabled':''}><span>${dealLabel}</span>${arrow}</button>`:
     '<p class="roomWait">Waiting for the host to deal…</p>':
-    finished?host?'<button class="roomPrimary" id="roomRematch" data-command>Deal again'+arrow+'</button>':'<p class="roomWait">The host can deal another game.</p>':
+    finished?'<button class="roomPrimary" id="roomRematch" data-command>Play Again'+arrow+'</button>':
     '<p class="roomWait">Your seat stays yours. If you leave, reopen the same link in this browser to continue.</p>'}
    ${!storageOK?'<p class="roomWarn">This browser can’t save your seat. Keep this tab open.</p>':''}
    ${lobby?`<div class="roomLinks"><button class="roomFoot" id="roomRules" aria-haspopup="dialog">How to play</button><button class="roomFoot" id="roomLeave" data-command>${host?'Close game':'Leave game'}</button></div>`:
-    '<div class="roomTools"><button id="roomBack">Back to game</button><a class="roomFoot" href="index.html">Exit game</a></div>'}`
+    '<a class="roomFoot" href="index.html">Exit game</a>'}`
   // Keep the code visible and the share controls focused as people arrive.
   const updating=lobby&&!!$('#roomToggleQR')
   if(!lobby)menu.innerHTML=content
@@ -369,8 +376,11 @@ export function connect({endpoint,onState,cover}){
    }
   }else{
    $('#roomBack').onclick=()=>menu.close()
-   if(finished&&host)$('#roomRematch').onclick=()=>send('rematch')
+   if(finished)$('#roomRematch').onclick=playAgain
   }
+ }
+ function playAgain(){
+  if(finishedGame(data))send('reopen',{game:data.game})
  }
  function room(){
   if(!data||data.status==='lobby')return
@@ -391,22 +401,30 @@ export function connect({endpoint,onState,cover}){
   clearTimeout(timer)
   history.replaceState(history.state,'',invite(''))
  }
- function accept(next){
+ function accept(next,action){
   if(!next.unchanged){
    if(next.code!==auth.code||!Array.isArray(next.names))throw Error('Invalid room')
    if(!data){
     storageOK=save(seatKey(auth.code),auth.token)
-    save(lastKey,auth.code)
     save(savedName,next.names[next.me])
     history.replaceState(history.state,'',invite(auth.code))
    }
    if(data&&next.rev<data.rev)return
   }
+  // A friend may be back in the lobby while we're reading our results.
+  // Keep our own view until we tap Play Again or the host deals.
+  if(action==='poll'&&next.status==='lobby'&&finishedGame(data)&&next.game===data.game)return
   const changed=!next.unchanged&&next.rev!==data?.rev
   const previous=data
   if(changed){
    if(previous?.game!==next.game||next.status==='lobby')clearChat()
    data=next
+   if(finishedGame(data)){
+    if(get(lastKey)===auth.code)save(lastKey,null)
+   }else if(!previous||previous.status!==data.status||previous.game!==data.game){
+    save(lastKey,auth.code)
+    save(lobbyKey,data.status==='lobby'?auth.code:null)
+   }
    if(data.status!=='lobby')chat??=tableChat(postMessage)
   }
   chat?.update(data,next.chat,!previous||previous.game!==data.game)
@@ -416,6 +434,12 @@ export function connect({endpoint,onState,cover}){
   checkMove=false
   if(!changed&&!refresh)return
   if(data.status==='lobby'){
+   if(previous&&previous.status!=='lobby'){
+    if(menu.open)menu.close()
+    document.title='Des of All Trades'
+    board.removeAttribute('data-phase')
+    window.scrollTo({top:0,behavior:'instant'})
+   }
    // Acknowledging our own tap should not replace the button under a finger.
    const same=previous?.status==='lobby'&&previous.names.length===data.names.length&&
     previous.names.every((name,i)=>name===data.names[i]&&previous.bots?.includes(i)===data.bots?.includes(i))&&previous.me===data.me
@@ -438,7 +462,7 @@ export function connect({endpoint,onState,cover}){
    if(menu.open&&previous?.game!==data.game)menu.close()
    if(menu.open&&previous?.status!==data.status)roomView()
    cover=null
-   onState(data)
+   onState(data,!previous&&finishedGame(data))
    if(refresh)show('Your move didn’t arrive. Choose it again.')
   }
  }
@@ -509,7 +533,7 @@ export function connect({endpoint,onState,cover}){
     if(result?.left){
      clearSeat()
      form()
-    }else if(result)accept(result)
+    }else if(result)accept(result,action)
     if(action==='face'){
      // A queued Deal must wait for the final local expression, even if
      // several taps arrived while the first request was in flight.
@@ -552,5 +576,5 @@ export function connect({endpoint,onState,cover}){
   send('poll')
  }
  openSeat(clean(location.hash))
- return {dispose,mountChat(el,priority){chat?.mount(el,priority)},rally(point,index){send('rally',{game:data.game,point,index})},move(index){if(data?.status==='playing')send('move',{index})},ready(){if(data?.status==='finished')send('ready')},room}
+ return {dispose,playAgain,mountChat(el,priority){chat?.mount(el,priority)},rally(point,index){send('rally',{game:data.game,point,index})},move(index){if(data?.status==='playing')send('move',{index})},ready(){if(data?.status==='finished')send('ready')},room}
 }

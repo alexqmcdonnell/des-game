@@ -125,7 +125,15 @@ body.atLobby main#board{
 }
 #roomStart:disabled::before,.roomWait::before{content:"";display:block;flex:none;width:8px;height:8px;border-radius:50%;background:#28726f}
 #roomMenu{width:min(425px,94vw);max-height:92dvh;overflow:auto}
-#roomMenu .roomTools button{background:#112945}
+#roomMenu .roomTitleRow{margin-block:-8px 8px}
+#roomMenu #roomHeading{margin:0;padding-inline:36px}
+#roomMenu #roomBack{
+ position:absolute;right:-8px;display:grid;place-items:center;width:44px;height:44px;
+ padding:0;border:0;background:transparent;color:var(--ui-ink);-webkit-tap-highlight-color:transparent
+}
+#roomMenu #roomBack:hover{color:#436079}
+#roomMenu #roomBack:active svg{scale:.9}
+#roomMenu>.roomFoot{display:flex;width:fit-content;margin:10px auto -8px}
 #roomBanner{position:fixed;bottom:max(14px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
  z-index:90;width:max-content;max-width:94vw;display:flex;align-items:center;gap:10px;
  font:600 15px/1.35 system-ui;padding:10px 14px;border-radius:12px;background:#0a1a2f;color:#fff;box-shadow:0 4px 15px #0a1a2f4f}
@@ -148,6 +156,11 @@ body.atLobby main#board{
 }
 @media(max-height:730px),(max-width:360px){
  .roomPanel h2#roomHeading{font-size:23px;margin-bottom:12px}
+ dialog#roomMenu{padding:16px}
+ #roomMenu .roomTitleRow{margin-block:-4px 2px}
+ #roomMenu .roomTitleRow+p{margin:0 0 6px;text-align:center}
+ #roomMenu #roomRematch{min-height:48px;margin-top:12px}
+ #roomMenu>.roomFoot{margin-top:5px}
  .roomPanel label{margin-top:11px}
  .roomPanel .roomLinks{gap:10px;margin-top:6px}
  .roomPanel .roomFoot,.roomPanel button.roomFoot{font-size:14px}
@@ -164,6 +177,11 @@ body.atLobby main#board{
  .roomSpread{margin-block:3px;grid-template-columns:31% minmax(0,1fr)}
  .roomPanel{padding:10px 14px}
  .roomPanel h2#roomHeading{font-size:20px;margin-bottom:8px}
+ dialog#roomMenu{width:min(550px,94vw)}
+ #roomMenu #roomSeats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #roomMenu #roomSeats li{min-height:36px;gap:6px}
+ #roomMenu #roomSeats .seatPortrait{width:32px;height:32px}
+ #roomMenu #roomSeats .seatPortrait svg{width:30px;height:30px}
  #roomForm{display:grid;grid-template-columns:1fr;column-gap:10px}
  #roomForm:has(#roomCodeField:not([hidden])){grid-template-columns:1fr 1fr}
  #roomForm .roomTabs,#roomNote,#roomSubmit{grid-column:1/-1}

@@ -152,6 +152,10 @@ async function run(browser,players,width,height,first,reduce,tie=false){
   assert.equal(trace.leak,false)
   assert.equal(trace.shows,reduce?0:1)
   assert.deepEqual(trace.counts,Array.from({length:players},(_,i)=>i))
+  await again.tap()
+  await page.waitForSelector('.dreamWelcome.setup .aiDone')
+  assert.equal(await page.locator('.tableSize input:checked').inputValue(),String(players))
+  assert.equal(await page.locator('button.resumeTable').count(),0)
   assert.deepEqual(errors,[])
   console.log('PASS',players,'seats',width,height,first?'first':'last',reduce?'reduced':'animated',trace)
  }catch(error){

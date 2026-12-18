@@ -6,7 +6,7 @@ import {decisionTime} from '../pace.mjs'
 import {RULES,canCancel,bot,names as defaultNames} from '../lineup.mjs'
 
 const DAY=24*60*60*1000
-const actions=new Set(['create','join','addBot','face','start','move','poll','chat','rematch','leave','remove','ready','rally'])
+const actions=new Set(['create','join','addBot','face','start','move','poll','chat','resume','reopen','rematch','leave','remove','ready','rally'])
 class TableError extends Error{
  constructor(status,message){super(message);this.status=status}
 }
@@ -67,6 +67,14 @@ function advanceBot(room,engine){
  const {i,type}=engine.q
  choose()
  if(type==='play'&&engine.q?.type==='place'&&engine.q.i===i)choose()
+}
+
+function openLobby(room){
+ room.status='lobby'
+ for(const k of ['seed','first','moves','peaceful','rules','ready','tie','chat','botAt'])delete room[k]
+}
+function settled(room){
+ return room.status==='finished'&&(!room.ready||room.ready.length===room.names.length)&&!(room.tie?.queue.length>1)
 }
 
 function scheduleBots(room,engine,now){
@@ -154,8 +162,7 @@ async function serve(db,body){
   // A deal from the 72-card deck can't be replayed with the 90-card engine.
   // Send that table back to its lobby so the host can deal again.
   if(room.game&&(!Number.isInteger(room.rules)||room.rules<3||room.rules>RULES)&&room.status!=='lobby'&&me>=0){
-   room.status='lobby'
-   for(const k of ['seed','first','moves','peaceful','rules','ready','tie','chat','botAt'])delete room[k]
+   openLobby(room)
    const reset=await db.prepare('UPDATE des_rooms SET rev=rev+1,expires=?,payload=? WHERE room_key=? AND rev=? AND payload=?')
     .bind(expires,JSON.stringify(room),key,rev,payload).run()
    if(reset.meta.changes)return result(code,rev+1,room,me)
@@ -178,6 +185,11 @@ async function serve(db,body){
    room.faces.push(randomFace(room.faces))
   }else{
    if(me<0)fail(401,'This device no longer has a seat in this game.')
+   // The menu needs no cards or turns, and must never advance bots.
+   if(action==='resume')return {resume:!settled(room),lobby:room.status==='lobby'}
+   // Everyone may return after scoring. A second tap from another seat
+   // joins the same lobby without resetting it or dealing over a new game.
+   if(action==='reopen'&&(room.game!==body.game||room.status==='lobby'))return result(code,rev,room,me)
    // Every connected human can drive a due move. The revision + payload
    // check below lets only one poll commit, even with simultaneous requests.
    if(action==='poll'){
@@ -210,7 +222,10 @@ async function serve(db,body){
     continue
    }
    if(action!=='poll'&&action!=='face'&&action!=='leave'&&action!=='ready'&&action!=='rally'&&body.rev!==rev)stale()
-   if(action==='addBot'){
+   if(action==='reopen'){
+    if(!settled(room))fail(409,'Finish scoring before returning to the lobby.')
+    openLobby(room)
+   }else if(action==='addBot'){
     if(me!==0)fail(403,'Only the host can add AI players.')
     if(room.status!=='lobby')fail(409,'Seats are locked once play begins.')
     if(room.names.length>=6)fail(409,'All six seats are taken.')

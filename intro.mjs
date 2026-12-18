@@ -114,7 +114,7 @@ const friends=glyph('<circle cx="9" cy="8" r="4"/><path d="M2 20v-1a6 6 0 0 1 6-
 const cpu=glyph('<rect x="3" y="7" width="18" height="13" rx="4"/><path d="M12 3v4M8 12v2m8-2v2M9 17h6"/>')
 export const backArrow=glyph('<path d="M20 12H4m6-6-6 6 6 6"/>')
 export const arrow=glyph('<path d="M4 12h15m-6-6 6 6-6 6"/>')
-export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound=null,openFriends){
+export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound=null,openFriends,playAgain=false){
  const dlg=document.createElement('dialog')
  dlg.className='quickStart dreamWelcome'
  dlg.setAttribute('aria-labelledby','quickStartTitle')
@@ -124,9 +124,33 @@ export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound
   if(together)try{
    const code=localStorage.getItem('des.online.last')
    if(/^[A-Z2-9]{10}$/.test(code)&&localStorage.getItem('des.online.seat.'+code))
-    return '<a class="resumeTable onlineReturn" href="online.html#'+code+'">Return to game <small>Play vs friends</small></a>'
+    return '<a class="resumeTable onlineReturn" href="online.html#'+code+'">Return to ' + (localStorage.getItem('des.online.lobby')===code?'lobby':'game') + ' <small>Play vs friends</small></a>'
   }catch{}
   return ''
+ }
+ // Older builds kept completed tables in the menu. Verify the saved seat
+ // without downloading a deal or taking a bot turn on the home screen.
+ async function checkLastRoom(){
+  const link=dlg.querySelector('.onlineReturn')
+  if(!link||!openFriends)return
+  const code=link.hash.slice(1)
+  try{
+   const token=localStorage.getItem('des.online.seat.'+code)
+   if(!token)return
+   const response=await fetch('/api/table',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({action:'resume',code,token}),signal:routes.signal})
+   if(!response.ok&&![401,404].includes(response.status))return
+   const info=response.ok?await response.json():{resume:false}
+   if(!link.isConnected||roomPanel||localStorage.getItem('des.online.last')!==code)return
+   if(!info.resume){
+    localStorage.removeItem('des.online.last')
+    link.remove()
+   }else{
+    if(info.lobby)localStorage.setItem('des.online.lobby',code)
+    else localStorage.removeItem('des.online.lobby')
+    link.firstChild.textContent=info.lobby?'Return to lobby ':'Return to game '
+   }
+  }catch{} // Offline seats can still reconnect later.
  }
  const resumeOnline=onlineLink()
  dlg.innerHTML=`
@@ -192,6 +216,13 @@ export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound
  // A shared invite still opens online.html directly in a fresh browser.
  const routes=new AbortController()
  let connection,toAI=false,roomPanel
+ checkLastRoom()
+ window.addEventListener('pageshow',e=>{
+  if(!e.persisted||roomPanel)return
+  dlg.querySelector('.onlineReturn')?.remove()
+  dlg.querySelector('.purpose').insertAdjacentHTML('afterend',onlineLink())
+  checkLastRoom()
+ },{signal:routes.signal})
  function returnHome(){
   if(!roomPanel)return
   connection?.dispose()
@@ -325,7 +356,7 @@ export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound
  }
  dlg.showModal()
  dlg.scrollTop=0
- const fromLobby=options&&location.hash==='#ai'
+ const fromLobby=options&&(playAgain||location.hash==='#ai')
  if(fromLobby){
   history.replaceState(history.state,'',location.pathname+location.search)
   showSetup(true)
