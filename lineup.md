@@ -106,7 +106,7 @@ The highest score wins. Tied leaders play **One last rally**. Play Rock, Paper, 
 | Chef | 7 | 2 | Pancake Stack | +2★ for each extra Chef stacked in this spot. Stays together. |
 | Captain | 4 | 2 | All Aboard | Double ★ for the Des directly above or below.<br><small>(Apply multiplication last.)</small> |
 | Hiker | 4 | 1 | Summit | +2★ per adjacent card with 0★ or 1★. |
-| Concert | 5 | 2 | 🎵 Deja Vu | +2★ for each teammate directly to the left or right with 2★ on the card. (A stack counts once.) |
+| Concert | 5 | 2 | 🎵 Deja Vu | +2★ for each teammate directly to the left or right with 2★ on the card. |
 | Yoga | 4 | 1 | Hold the Pose | +3★ if you keep your team unchanged during Final Optimization. |
 | Diner | 5 | 0 | 🍽️ Buffet | Once per game, this card can consume all adjacent cards. Place consumed cards underneath. +2★ for every card consumed. |
 | Lawn Care | 4 | 1 | Careful Growth | Once per turn, you may place 1 card from your hand under this card. +1★ for each card. (cards are discarded if Lawn Care moves) |
