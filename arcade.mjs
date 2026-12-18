@@ -567,7 +567,9 @@ function launch(M){
    // Move only the top Chef from hand. The stack belongs to the slot.
    const outgoing=event.removed??event.old
    const moving=outgoing==null?[c]:[M.getCard(outgoing),c]
-   content=moving.map(face=>'<div class="zoom">'+cardHTML(face)+'</div>').join('')
+   // Fly the board portrait we already warmed. Fetching a close-up here
+   // can leave only the blurred placeholder visible for the entire flip.
+   content=moving.map(face=>'<div class="zoom">'+dreamFace(face)+'</div>').join('')
   }
   cancelReveal=reveal({event,content,title,result,source,departure,direct,kind:danger?'danger':'',fast:v.pace==='Fast',pause:v.pace==='Step',
    land(){

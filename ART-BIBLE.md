@@ -57,7 +57,7 @@ python3 packaging/rebuild.py --cards
 npm run build && npm run check:worker
 ```
 
-Inspect the 750 × 1050 export in `design/lineup/faces/`, [20-card proof](design/lineup/review-20.pdf) and [90-card deck](design/lineup/deck-90.pdf). Serve the repo with `python3 -m http.server 4180` and run `node qa/card-gallery.cjs` in another terminal. Compare the same card in a phone hand, on the team, in the reader and on paper at 2½ × 3½ inches. Check the deployed art after a fresh load and a cached return.
+Inspect the 750 × 1050 export in `design/lineup/faces/`, [20-card proof](design/lineup/review-20.pdf) and [90-card deck](design/lineup/deck-90.pdf). Serve the repo with `python3 -m http.server 4180` and run `node qa/card-gallery.cjs` in another terminal. Compare the same card in a phone hand, on the team, in the reader and on paper at 2½ × 3½ inches. Check the deployed art after a fresh load and a cached return. For direct plays, use the same warmed portrait from flip to landing. Reserve the larger asset for close-ups and full card reveals.
 
 ## Home Screen icon
 
