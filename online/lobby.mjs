@@ -1,4 +1,4 @@
-import {menuCover} from '../intro.mjs?v=43'
+import {artWall,menuCover} from '../intro.mjs?v=48'
 // Room URLs contain an invitation only. The random key proving ownership
 // of a seat stays in the player's browser and goes only to the table API.
 import {renderSVG} from '../invite-qr.mjs'
@@ -107,7 +107,9 @@ export function connect({endpoint,onState}){
  function shell(content){
   document.body.classList.add('atLobby')
   $('header nav').hidden=true
+  const wall=board.querySelector('.artWall')||artWall()
   board.innerHTML='<div class="roomSpread">'+artwork+'<section class="roomPanel">'+content+'</section></div>'
+  board.prepend(wall)
  }
  function form(code='',note=''){
   const last=get(lastKey)

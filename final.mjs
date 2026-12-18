@@ -1,6 +1,6 @@
 import {countSteps,scoreFormula,scoreReason} from './score-count.mjs?v=43'
-import {getCard} from './lineup-cards.mjs?v=43'
-import {dreamArt} from './dream-face.mjs?v=43'
+import {getCard} from './lineup-cards.mjs?v=47'
+import {dreamArt} from './dream-face.mjs?v=46'
 
 // An explicit swap can even exchange two copies of the same Des. For a
 // whole Remix only the final layout is public. Keep unchanged copies still
@@ -104,42 +104,56 @@ export function finalTable(v,who,scoreButton,total,cardButton=null){
   return {i,points:team,change:(delta>0?'+':'')+delta+' ★'}
  }).sort((a,b)=>b.points-a.points)
 
- // Each standings row is followed by the six cards that earned the score,
- // laid out as they sat on the table so adjacency is easy to check.
- function team(i){
-  const p=v.players[i]
-  const cells=p.slots.map((c,s)=>c?'<div class="finalSlot">'+cardButton(c,c.stars+(p.bonuses[s]||0),!!p.bonuses[s])+'</div>':'<div class="finalSlot empty"></div>').join('')
-  return `<tr class="finalTeamRow${v.winners.includes(i)?' victor':''}"><td colspan="3"><div class="finalTeam" aria-label="${escapeName(i?who(i)+'’s':'Your')} final team">${cells}</div></td></tr>`
- }
+ // Start on the strongest scoring spot among the winning teams.
+ const teams=rows.map(({i,points})=>{
+  const {slots,bonuses=slots.map(()=>0)}=v.players[i]
+  const best=slots.flatMap((card,s)=>card?[{i,s,card,bonus:bonuses[s],stars:card.stars+bonuses[s]}]:[])
+   .sort((a,b)=>b.stars-a.stars||b.bonus-a.bonus)[0]
+  return {i,points,slots,best}
+ })
+ const selected=teams.filter(t=>v.winners.includes(t.i)).sort((a,b)=>b.best.stars-a.best.stars)[0]?.i??rows[0].i
+ const hidden=i=>i===selected?'':' hidden'
+ const owner=i=>i?escapeName(who(i))+'’s':'Your'
  let rank=0
  const standings=rows.map(({i,points,change},index)=>{
   if(index===0||rows[index-1].points!==points)rank=index+1
-  const won=v.winners.includes(i)
-  // Resolve from the bottom up. Equal ranks arrive together, including shared wins.
-  const delay=(rows.length-rank)*55
-  return `<tr style="--rank-delay:${delay}ms"${won?' class="victor"':''}>
-   <td role="rowheader"><span class="finalRank">${rank}</span> ${escapeName(who(i))}${won?'<svg class="finalCup" role="img" aria-label="Winner" viewBox="0 0 20 20"><path d="M5 3h10v4c0 4-2 6-5 6s-5-2-5-6zm0 2H2c0 4 2 5 4 5m9-5h3c0 4-2 5-4 5m-4 3v4m-4 0h8"/></svg>':''}</td>
+  return `<tr data-standing="${i}" class="${v.winners.includes(i)?'victor':''}">
+   <td><button type="button" class="teamSelect" data-team="${i}" aria-pressed="${i===selected}" aria-controls="lineup-${i}">
+    <span class="finalRank">${rank}</span><span>${escapeName(who(i))}</span>${v.winners.includes(i)?'<svg class="finalCup" role="img" aria-label="Winner" viewBox="0 0 20 20"><path d="M5 3h10v4c0 4-2 6-5 6s-5-2-5-6zm0 2H2c0 4 2 5 4 5m9-5h3c0 4-2 5-4 5m-4 3v4m-4 0h8"/></svg>':''}
+   </button></td>
    <td class="swapDelta">${change}</td>
    <td>${scoreButton(i)}</td>
-  </tr>${cardButton?team(i):''}`
+  </tr>`
  }).join('')
-
- // On shared wins, feature the strongest individual card across the leaders.
- const best=v.winners.flatMap(i=>v.players[i].slots.flatMap((card,s)=>{
-  if(!card)return []
-  const bonus=v.players[i].bonuses[s]
-  return [{i,s,card,bonus,stars:card.stars+bonus}]
- })).sort((a,b)=>b.stars-a.stars||b.bonus-a.bonus)[0]
-
- return `<section class="matchFinal" aria-label="Final standings">
-  <table class="results" aria-label="Final scores">
-   <caption class="accessibleLabel">Choose a total for the card-by-card breakdown. Final move shows how much each last swap changed the score.</caption>
-   <thead><tr><th scope="col">Standings</th><th scope="col">Final move</th><th scope="col">Total</th></tr></thead>
-   <tbody>${standings}</tbody>
-  </table>
-  ${best?highlight(best,who,v.players[best.i].slots):''}
-  <button type="button" id="matchReplay">Match replay <span>Explore every turn →</span></button>
+ const lineups=teams.map(({i,points,slots,best})=>{
+  const cells=slots.map((c,s)=>{
+   if(!c||!cardButton)return ''
+   const bonus=v.players[i].bonuses[s]
+   return `<div class="finalSlot">${cardButton(c,c.stars+bonus,!!bonus)}</div>`
+  }).join('')
+  return `<section id="lineup-${i}" data-show-team="${i}"${hidden(i)}>
+    <div class="lineupTitle"><h3>${owner(i)} lineup</h3><strong>${points} ★</strong></div>
+    <div class="finalTeam" aria-label="${owner(i)} final team">${cells}</div>
+   </section>`
+ }).join('')
+ return `<section class="matchFinal results" aria-label="Final standings">
+  <div class="scoreColumn">
+   <div class="standingsHead"><h3>Standings</h3><span>${v.players.length} players</span></div>
+   <table aria-label="Final scores">
+    <thead><tr><th scope="col">Player</th><th scope="col">Final move</th><th scope="col">Total</th></tr></thead>
+    <tbody>${standings}</tbody>
+   </table>
+   <p class="scoreHelp">Select a player to see their lineup or a total for the breakdown.</p>
+   ${teams.map(({i,best,slots})=>best?`<div data-show-team="${i}"${hidden(i)}>${highlight(best,who,slots)}</div>`:'').join('')}
+   <button type="button" id="matchReplay">Match replay <span>Explore every turn →</span></button>
+  </div>
+  <div class="lineupColumn" aria-live="polite">${lineups}</div>
  </section>`
+}
+
+export function selectFinalTeam(root,index){
+ for(const button of root.querySelectorAll('[data-team]'))button.setAttribute('aria-pressed',String(button.dataset.team===index))
+ for(const panel of root.querySelectorAll('[data-show-team]'))panel.hidden=panel.dataset.showTeam!==index
 }
 
 function highlight({i,s,card,stars},who,slots){

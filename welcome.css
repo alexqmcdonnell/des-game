@@ -7,7 +7,7 @@ dialog.dreamWelcome[open],.roomSpread{
  --ink:#0b1d36;--paper:#fffaf1;--muted:#44576e;--peach:#ffb081;
  color:var(--ink);background:var(--paper);display:grid;grid-template-columns:44% minmax(0,1fr);
  width:min(912px,95vw);padding:0;border:0;border-radius:26px;overflow:hidden;
- box-shadow:0 24px 90px #020e2070,0 3px #d9d3c7;
+ box-shadow:0 20px 72px #020e2099;
  font:500 16px/1.35 system-ui,sans-serif;text-align:left
 }
 dialog.dreamWelcome[open]{max-width:none;margin:auto;max-height:97dvh;overflow:auto}
@@ -47,7 +47,7 @@ dialog.dreamWelcome::backdrop,body.atLobby:has(#board.lineup){
  transition:background .14s,translate .14s
 }
 .dreamWelcome .playModes .withFriends,.dreamWelcome .playModes .qsStart:only-child,.aiOptions .aiDone{
- background:var(--peach);color:var(--ink);box-shadow:0 3px 0 #be6036
+ background:var(--peach);color:var(--ink);box-shadow:none
 }
 .dreamWelcome .playModes .qsStart:hover{background:#19375a}
 .dreamWelcome .playModes .withFriends:hover,.dreamWelcome .playModes .qsStart:only-child:hover,.aiOptions .aiDone:hover{background:#ffc39f}
@@ -90,7 +90,7 @@ dialog.dreamWelcome::backdrop,body.atLobby:has(#board.lineup){
 @media(max-width:730px) and (orientation:portrait){
  dialog.dreamWelcome[open],.roomSpread{
   grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;
-  width:min(100%,480px);height:min(100dvh,945px);max-height:100dvh;border-radius:0;box-shadow:none
+  width:min(92vw,480px);height:min(90dvh,880px);max-height:94dvh;border-radius:20px
  }
  .lid{min-height:0}
  .lid .cast{width:min(100%,94cqh);top:max(-4cqh,calc(2cqh - 5cqw))}
@@ -124,4 +124,20 @@ dialog.dreamWelcome::backdrop,body.atLobby:has(#board.lineup){
  .lid #quickStartTitle{animation:stampIn .4s .08s ease-out both}
  @keyframes coverIn{from{transform:translate(-50%,5px) scale(1.04)}}
  @keyframes stampIn{from{opacity:0;transform:translateY(6px)}}
+}
+
+/* Painted portraits behind the title and table lobby, never the play area. */
+dialog.dreamWelcome::backdrop{background:transparent}
+.artWall{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:1000;background:#09182f;
+ display:grid;grid-template-rows:repeat(5,1fr);gap:10px;align-content:center}
+.artWall::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse,#061329ba,#08193185 75%,#030d2099)}
+.atLobby .artWall{z-index:0}
+.atLobby .roomSpread{position:relative;z-index:1}
+.artWall>div{display:flex;width:max-content;min-height:0;gap:10px;padding-right:10px}
+.artWall img{height:100%;width:max(10vw,16dvh);object-fit:cover;object-position:center 28%;border-radius:12px;opacity:.78}
+.artWall>div:nth-child(even){margin-left:-6vw}
+@media(prefers-reduced-motion:no-preference){
+ .artWall>div{animation:artDrift 260s linear infinite}
+ .artWall>div:nth-child(even){animation-direction:reverse;animation-duration:310s}
+ @keyframes artDrift{to{transform:translateX(-50%)}}
 }

@@ -69,7 +69,7 @@ body.atLobby main#board{
 .roomPanel #changeCode{font-size:14px;background:transparent;color:#1d5369;padding:6px;border:none}
 .roomPanel #roomSubmit,.roomPanel #roomStart,.roomPanel #roomRematch,.roomPanel #roomScan button{
  margin-top:22px;border:none;min-height:54px;width:100%;font:750 18px/1.25 system-ui,sans-serif;
- background:#ffb081;color:#0b1d36;box-shadow:0 3px 0 #be6036;transition:background .16s,translate .16s
+ background:#ffb081;color:#0b1d36;box-shadow:none;transition:background .16s,translate .16s
 }
 .roomPanel .roomPrimary:not([disabled]):hover{background:#ffc49f!important}
 .roomPanel .roomPrimary:active{translate:0 2px}

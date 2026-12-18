@@ -80,35 +80,7 @@ dialog.scoreShow{
 .finalRibbon:nth-child(3n+1){background:#28b8aa}
 .finalRibbon:nth-child(3n+2){background:#6297c8}
 
-/* Results stay readable after the animation ends, including shared wins. */
-.lineup .matchFinal{
- --final-ink:#0a1a2f;--final-blue:#183c52;
- border:1px solid #10213925;background:#fffdf8;box-shadow:0 4px 18px #0a1a2f08;
-}
-.lineup .matchFinal .results th{font:700 13px/1.2 Bitter,serif}
-.lineup .matchFinal .results .victor{background:#fce4d4}
-.lineup .matchFinal .results .victor td:first-child{box-shadow:inset 3px 0 #ec8a50}
-.lineup .matchFinal .finalRank{background:#e7ecee;color:var(--final-ink)}
-.lineup .matchFinal .victor .finalRank{background:var(--final-ink);color:#ffb388}
-.lineup .matchFinal .finalCup{fill:#ffb388;stroke:#55290e}
-.lineup .matchFinal .results td:first-child{overflow-wrap:anywhere}
-.lineup .matchFinal .results .swapDelta{font-variant-numeric:tabular-nums}
-.lineup .matchFinal .results .score{white-space:nowrap}
-.lineup .matchFinal .results .score:is(:hover,:focus-visible){background:#ddf6f1;box-shadow:0 0 0 1px #27776f}
-.matchFinal .finalHighlight{background:var(--final-ink);color:#fffaf1}
-.matchFinal .finalHighlight small{color:#72e0cf;overflow-wrap:anywhere}
-.matchFinal .finalHighlight strong{color:#ffb388}
-.matchFinal .finalHighlight span{font-variant-numeric:tabular-nums}
-.lineup .matchFinal #matchReplay{background:#122941;color:#fffaf1}
-.lineup .matchFinal #matchReplay span{color:#80e3d3}
-.lineup .matchFinal #matchReplay:hover{background:#1f405b}
-.lineup[data-phase=finished] #replayCount{background:#0a1a2f;color:#fffaf1;border-radius:9px}
-.lineup[data-phase=finished] #replayCount:hover{background:#1f405b}
-@container (max-width:390px){
- .lineup .matchFinal .results th{font-size:12px}
-}
 .scoreShow .countBooster span::before{inset:auto 5% 130% auto}
-.lineup .matchFinal .results .victor td{background-color:#fce4d4}
 /* The winner and next deal are the only decisions left in the turn strip. */
 .lineup[data-phase=finished] .personal .cue[data-signal]>span:not(.turnTag){display:none}
 .lineup[data-phase=finished] .personal .cue .turnTag{background:#fce4d4;color:#633516}

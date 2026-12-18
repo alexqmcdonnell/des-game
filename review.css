@@ -28,7 +28,7 @@ h1{display:inline-block;font-size:min(4.7vw,59px);margin:28px 0 24px;letter-spac
 .pitch+.pitch{margin-top:.7em}
 .pitch{font-family:Bitter,Georgia,serif;text-wrap:balance;max-width:415px;width:94%;font-size:clamp(16px,1.55vw,19px);line-height:1.5}
 .actions{gap:24px;margin-top:30px;flex-wrap:wrap}
-.play{justify-content:center;gap:15px;background:#ffbc99;color:#102139;border-radius:10px;padding:16px 20px;font:700 17px/1.3 Bitter,serif;box-shadow:0 4px #cc8660}
+.play{justify-content:center;gap:15px;background:#ffbc99;color:#102139;border-radius:10px;padding:16px 20px;font:700 17px/1.3 Bitter,serif;box-shadow:none}
 .play:hover{background:#ffd4bd}
 small{font:700 10px/1.2 system-ui,sans-serif;letter-spacing:.055em;padding:3px 5px;border-radius:4px;background:#153d6410;color:var(--sea)}
 .guide small,footer small{color:#c6e5fc;background:#b3d9ff1c;margin-left:4px}

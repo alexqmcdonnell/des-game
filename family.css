@@ -150,7 +150,3 @@ body:has(#board.lineup) .lineup .personal .cue[data-signal=turn] h2{max-width:10
  .lineup .personal .pitch{padding-block:5px}
  .lineup .personal .cue[data-signal=turn]{margin:0}
 }
-/* Round 1: attacks in hand are marked so nobody expects them to fire. */
-.lineup .hand .roundOne{position:absolute;z-index:2;bottom:0;left:50%;translate:-50% 40%;white-space:nowrap;background:#fff1d6;color:#7a3c00;border:1px solid #e3a54a;border-radius:999px;font:700 clamp(8px,7.5cqw,11px)/1 system-ui;padding:3px 7px;box-shadow:0 1px 3px #0003}
-.lineup .hand .playing:has(.roundOne){overflow:visible}
-.roundInfo .noAttacks{background:#fff1d6;color:#7a3c00;border-radius:999px;padding:3px 8px;font-weight:700}

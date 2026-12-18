@@ -91,7 +91,7 @@ async function sync(clients,rev,errors){
   const phase=v.question?.type||(data.status==='finished'?'finished':'waiting')
   if(v.round===1){
    assert.equal(v.peaceful,true,'New deals must use a peaceful opening')
-   if(v.question)assert(['play','remix'].includes(phase),'First-round challenge: '+phase)
+   if(v.question)assert(['play','remix','endTurn'].includes(phase),'First-round challenge: '+phase)
   }
   if(!v.question)assert.equal(v.played,null)
   assert(v.players.every(player=>!player.cards.length&&!player.hand))
@@ -114,7 +114,7 @@ async function sync(clients,rev,errors){
     })
    })
   },{phase,expected})
-  assert.equal(await p.locator('.roundInfo').locator('.noAttacks').isVisible(),v.round<=2,'No attacks badge disagrees with the round')
+  assert.equal(await p.locator('.roundOne,.noAttacks').count(),0)
   if((phase==='target'||phase==='rival')&&p.viewportSize().width<=680){
    const brief=p.locator('.targetBand .targetBrief')
    assert(await brief.isVisible(),'Mobile target instructions are hidden')

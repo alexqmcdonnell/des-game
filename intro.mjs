@@ -1,9 +1,26 @@
+import {cards as lineup} from './lineup-cards.mjs?v=47'
+import {dreamArt} from './dream-face.mjs?v=46'
 import {teach} from './teach.mjs?v=43'
 export const guides = {
   lineup: ['Des of All Trades', 6, 'Build the ultimate team of Deses. Highest score wins.',
     ['Deal 3 cards to each hand', 'Draw 1 at the start of your turn. Skip this draw only with a full team and 2+ cards in hand. Play one Des and use his power. Keep extras.'],
     ['Build two rows of three', 'Fill an empty spot or add one Chef to a stack. Once full, you can also replace or pass. Gifts and moves never trigger play powers.'],
     ['Final swap', 'When a turn ends with every team full, swap two teammates, replace one from hand, stack a Chef or keep your team. Only scoring abilities count.']],
+}
+
+// Two identical runs per row give the background a seamless loop.
+export function artWall(){
+ const wall=document.createElement('div')
+ wall.className='artWall'
+ wall.setAttribute('aria-hidden','true')
+ const run=lineup.map(c=>dreamArt(c.id))
+ for(let row=0;row<5;row++){
+  const strip=document.createElement('div')
+  const images=run.map((_,i)=>`<img src="${run[(i+row*7)%run.length]}" alt="" fetchpriority="low" decoding="async">`).join('')
+  strip.innerHTML=images+images
+  wall.append(strip)
+ }
+ return wall
 }
 
 export function menuCover(extra=''){
@@ -62,6 +79,7 @@ export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound
  if(window.artURL)dlg.querySelector('nav').remove()
  dlg.addEventListener('close',()=>{
   const count=Number(dlg.querySelector('[name=size]:checked')?.value)
+  wall.remove()
   dlg.remove()
   done(count,Boolean(resumeRound)&&dlg.returnValue!=='new',!!dlg.querySelector('[name=mixed]:checked'))
  },{once:true})
@@ -72,7 +90,8 @@ export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound
  }
  const back=dlg.querySelector('.resumeTable')
  if(back)back.onclick=()=>dlg.close('resume')
- document.body.append(dlg)
+ const wall=artWall()
+ document.body.append(wall,dlg)
  if(matchMedia('(max-height:700px)').matches){
   dlg.querySelector('[autofocus]')?.removeAttribute('autofocus')
   const heading=dlg.querySelector('h2')

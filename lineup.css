@@ -17,7 +17,7 @@
 .fullArt .topline{position:absolute;inset:6.8cqw 6.9cqw auto 7.1cqw;text-shadow:0 .65cqw .55cqw #051422de;height:12cqw;display:flex;align-items:center;justify-content:space-between}
 .fullArt .topline i{display:none}
 .fullArt .topline span{color:#fff;-webkit-text-stroke:1.12cqw #071524;paint-order:stroke fill;font:10.1cqw/1 Bungee,Impact,sans-serif;letter-spacing:-.13cqw;white-space:nowrap;transform-origin:left center;flex:none}
-.fullArt .topline small{color:#b7d3ea;text-shadow:inherit;font:inherit;letter-spacing:inherit}
+.fullArt .topline small{color:#b7d3ea;text-shadow:inherit;font:inherit;font-size:.8em;letter-spacing:inherit}
 .fullArt .topline b{-webkit-text-stroke:1cqw #071524;paint-order:stroke fill;font:10.1cqw/1 Bungee,Impact,sans-serif;font-variant-numeric:tabular-nums;
  display:flex;align-items:center;justify-content:center;gap:.8cqw;color:white;flex:none;margin-left:auto}
 .fullArt .topline b svg{filter:drop-shadow(0 .55cqw .45cqw #081523);width:8.2cqw;height:8.2cqw;flex:none}
@@ -42,7 +42,6 @@
 /* The shared suffix gives the longest role names a little extra room. */
 .fullArt .topline span{position:absolute;left:0}
 .fullArt:is(.art5,.art7,.art10,.art11,.art12,.art14,.art19) .topline span{font-size:9.4cqw}
-.fullArt:is(.art5,.art7,.art10,.art11,.art12,.art14,.art19) .topline small{font-size:.8em}
 .fullArt.art7 .topline span{transform:scaleX(.81)}
 .fullArt.art5 .topline span{transform:scaleX(.95)}
 .fullArt.art11 .topline span{transform:scaleX(.87)}
