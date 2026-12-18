@@ -84,6 +84,51 @@ const code='ABCDEFGHJK',key=i=>String(i+1).repeat(64)
   const roll=[[205,'translateY(0px)','translateY(-100%)'],[205,'translateY(100%)','translateY(0px)']]
   assert.deepEqual(await solo.evaluate(()=>window.exits),[roll,roll])
   assert.deepEqual(errors,[])
+  // Simulate multiple public calls during a single message, including
+  // a board redraw and a new decision. Neither should restart its timer.
+  await solo.emulateMedia({reducedMotion:'reduce'})
+  const result=await solo.evaluate(async()=>{
+   const {tableChat}=await import('./table-chat.mjs')
+   const {updateTicker}=await import('./turn.mjs?v=83')
+   const chat=tableChat(()=>{}),names=['You','Mia','Kai']
+   const board=document.querySelector('#board'),log=[]
+   function draw(event){
+    const old=board.querySelector('.ticker')
+    if(event)log.unshift(event)
+    board.innerHTML='<div class="shared"><div class="ticker"></div></div><div class="cue" data-signal="bot"></div>'
+    chat.mount(board.querySelector('.shared'),!!old)
+    updateTicker(board,old,event?[event]:[],i=>names[i],[0,1,2],{active:2,turn:2,log})
+   }
+   const read=()=>board.querySelector('.chatCall:not(.leaving)')?.innerText||
+    board.querySelector('.ticker').innerText
+   draw({i:1,count:1,placed:13})
+   const start=performance.now()
+   chat.update({names,me:0},[{seat:1,text:'Great play!',id:1}])
+   const first=read()
+   const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms))
+   await wait(700)
+   draw({i:2,count:1,placed:15})
+   await wait(600)
+   draw()
+   await wait(1450)
+   const final=read()
+   while(board.querySelector('.chatCall')&&performance.now()-start<4000)await wait(20)
+   const duration=performance.now()-start
+   const a=read()
+   await wait(930)
+   const b=read()
+   await wait(1200)
+   const live=read()
+   chat.dispose()
+   return {first,final,duration,a,b,live}
+  })
+  assert.match(result.first,/Great play!/)
+  assert.equal(result.final,result.first)
+  assert(result.duration>=2950&&result.duration<3400,JSON.stringify(result))
+  assert.match(result.a,/played Chef/)
+  assert.match(result.b,/played Hiker/)
+  assert.match(result.live,/thinking/)
+  console.log('PASS three-second priority and ordered catch-up',result.duration)
   await solo.close()
   console.log('PASS local AI ticker chat and turn restoration with no room request')
   await act(0,'create')

@@ -87,7 +87,7 @@ const capture=async(p,id)=>{
   await deal(db,table,6,5)
   for(const [w,h,reduce] of [[390,844,false],[320,568,true],[844,390,true]]){
    const p=await device(browser,0,w,h,reduce)
-   if(!reduce)await p.keyboard.press('Escape')
+   if(!reduce){await p.waitForSelector('.scoreShow[open]');await p.keyboard.press('Escape')}
    const button=p.locator('#playOfGame')
    await button.waitFor()
    assert.match(await button.innerText(),/9★ swing/)

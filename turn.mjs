@@ -67,9 +67,39 @@ export function rollTicker(from,to){
  return from.animate({transform:['translateY(0)','translateY(-100%)']},opts)
 }
 
-// A single window on the action. A fresh public play gets one beat, then
-// the live decision takes over. No queue to run behind a fast game.
-const activeCalls=new WeakMap()
+// The table keeps playing during chat. Only buffer public events, never
+// stale instructions, and always return to the most recent decision.
+const activeCalls=new WeakMap(),holds=new WeakMap()
+function displayRow(ticker,row,from){
+ ticker.replaceChildren(row)
+ if(!from||from===row||from.textContent===row.textContent||!row.animate||
+    matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ from.setAttribute('aria-hidden','true')
+ ticker.prepend(from)
+ rollTicker(from,row).onfinish=()=>from.remove()
+}
+export function holdTicker(ticker){
+ const hold=holds.get(ticker)||{ticker,queue:[],live:ticker.lastElementChild}
+ clearTimeout(hold.timer)
+ if(hold.playing)hold.queue.unshift(hold.playing)
+ else if(hold.live?.matches('small,:has(.revealPoint)'))hold.queue.push(hold.live.cloneNode(true))
+ hold.playing=null
+ holds.set(ticker,hold)
+ function next(){
+  const {ticker,live,playing}=hold
+  if(!ticker.isConnected||!live)return
+  const row=hold.queue.shift()
+  if(!row){
+   holds.delete(ticker)
+   displayRow(ticker,live,playing)
+   return
+  }
+  hold.playing=row
+  displayRow(ticker,row,playing)
+  hold.timer=setTimeout(next,hold.queue.length?850:1100)
+ }
+ return next
+}
 export function updateTicker(board,old,events,who,faces,state,onTurn,prompt){
  const calculating=prompt?.type==='guess'
  const ticker=board.querySelector('.ticker')
@@ -79,20 +109,26 @@ export function updateTicker(board,old,events,who,faces,state,onTurn,prompt){
  clearTimeout(running?.timer)
  running?.observer?.disconnect()
  if(!ticker||board.classList.contains('pickingTeam')||board.dataset.phase==='finished')return
+ const hold=holds.get(old)
+ if(hold){
+  holds.delete(old)
+  hold.ticker=ticker
+  holds.set(ticker,hold)
+ }
  const q=state.question
  const thinker=state.responder??state.active
  const thinking=!state.question&&thinker>0&&!state.winners?.length
  const title=cue.querySelector('.turnTag')?.textContent||cue.querySelector('h2')?.textContent||'Waiting'
- const reduce=matchMedia('(prefers-reduced-motion: reduce)')
  ticker.dataset.signal=cue.dataset.signal
 
  function show(row,from){
-  ticker.replaceChildren(row)
   if(row.classList.contains('yourTurn'))onTurn?.()
-  if(reduce.matches||!from||!row.animate||from.textContent===row.textContent)return
-  from.setAttribute('aria-hidden','true')
-  ticker.prepend(from)
-  rollTicker(from,row).onfinish=()=>from.remove()
+  const hold=holds.get(ticker)
+  if(hold){
+   hold.live=row
+   if(events.length&&row.matches('small,:has(.revealPoint)'))hold.queue.push(row.cloneNode(true))
+   ticker.replaceChildren(hold.playing||row)
+  }else displayRow(ticker,row,from)
  }
  function specialAttack(line){
   line.insertAdjacentHTML('afterbegin','<i role="img" aria-label="Due Diligence" class="specialCall">'+bolt+'</i>')

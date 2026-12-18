@@ -1,10 +1,10 @@
-import {rollTicker} from './turn.mjs?v=83'
+import {holdTicker,rollTicker} from './turn.mjs?v=83'
 import {playerIcon} from './faces.mjs'
 
 const svg=path=>'<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="'+path+'"/></svg>'
 
-// Keep a single composer across board redraws. The game ticker runs beneath
-// each message, so we always return to the current decision, never a saved one.
+// Keep a single composer across board redraws. The same message and
+// timer survive turn changes and local card selections.
 export function tableChat(post){
  const button=document.createElement('button')
  button.id='tableChat'
@@ -22,8 +22,13 @@ export function tableChat(post){
  bubble.setAttribute('role','status')
  bubble.setAttribute('aria-atomic','true')
  const queue=[]
- let last=0,shared,timer,exit,editing=false,sending=false,current
+ let last=0,shared,timer,exit,editing=false,sending=false,current,resume
+ function release(){
+  resume?.()
+  resume=null
+ }
  function dismiss(){
+  release()
   if(exit){
    exit.onfinish=null
    exit.cancel()
@@ -33,13 +38,14 @@ export function tableChat(post){
   bubble.classList.remove('leaving')
   current=null
   clearTimeout(timer)
-  if(queue.length)timer=setTimeout(show,700)
+  if(queue.length)timer=setTimeout(show,0)
  }
  function leave(){
   if(exit)return
   clearTimeout(timer)
   const ticker=shared?.querySelector('.ticker')
   if(!ticker?.animate||!bubble.isConnected||matchMedia('(prefers-reduced-motion: reduce)').matches)return dismiss()
+  release()
   bubble.classList.add('leaving')
   exit=rollTicker(bubble,ticker)
   exit.onfinish=dismiss
@@ -47,13 +53,13 @@ export function tableChat(post){
  function show(){
   if(!shared?.isConnected||editing||current||!queue.length)return
   clearTimeout(timer)
-  // Give public actions and private response windows priority.
-  if(document.hidden||!shared.offsetWidth||document.querySelector('dialog[open],.spotlight')||
-     shared.querySelector('.ticker small,.ticker[data-signal=move],.incomingAttack,.defenseReply')){
+  if(document.hidden||!shared.offsetWidth||document.querySelector('dialog[open],.spotlight')){
    timer=setTimeout(show,350)
    return
   }
+  resume=holdTicker(shared.querySelector('.ticker'))
   current=queue.shift()
+  bubble.style.animation=''
   bubble.innerHTML=playerIcon(current.face)+'<b></b><span dir="auto"></span>'
   bubble.querySelector('b').textContent=current.name
   const text=bubble.lastElementChild
@@ -61,15 +67,15 @@ export function tableChat(post){
   shared.append(bubble)
   const overflow=text.scrollWidth-text.clientWidth
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
-  const duration=overflow>0?Math.min(6500,2900+overflow*13):3300
+  const duration=3000
   if(overflow>0){
-   const pages=Math.ceil(text.scrollWidth/text.clientWidth)
+   const pages=Math.ceil(text.scrollWidth/Math.max(1,text.clientWidth-12))
    const start=performance.now()
    function pan(){
     if(bubble.lastElementChild!==text||!bubble.isConnected)return
     const t=performance.now()-start
     const offset=reduced?Math.floor(t*pages/duration)*(text.clientWidth-12):
-     Math.max(0,(t-900)/(duration-1650))*overflow
+     Math.max(0,(t-500)/(duration-900))*overflow
     text.scrollLeft=(text.matches(':dir(rtl)')?-1:1)*Math.min(overflow,offset)
     if(t<duration)requestAnimationFrame(pan)
    }
@@ -128,10 +134,19 @@ export function tableChat(post){
   },
   mount(el,priority){
    shared=el
-   if(current&&!exit)queue.unshift(current)
-   dismiss()
-   if(!shared){close();return}
+   if(!shared){
+    if(current&&!exit)queue.unshift(current)
+    dismiss()
+    close()
+    return
+   }
    shared.append(button)
+   if(exit)dismiss()
+   if(current){
+    bubble.style.animation='none'
+    shared.append(bubble)
+    return
+   }
    if(priority){
     editing=false
     form.remove()
@@ -141,7 +156,7 @@ export function tableChat(post){
     shared.append(form)
     queueMicrotask(()=>{if(editing&&form.isConnected)input.focus({preventScroll:true})})
    }
-   if(queue.length)timer=setTimeout(show,priority?1600:350)
+   if(queue.length)queueMicrotask(show)
   },
   dispose(){
    queue.length=0
