@@ -212,6 +212,25 @@ function highlight({i,s,card,stars},who,slots){
  </div>`
 }
 
+export function lawnLoss(count){
+ return count?'Lawn Care loses '+count+'★ and its tucked cards.':''
+}
+
+// Reuse the instruction line as destinations change, including after Undo.
+export function swapHint(cue,hint,warning){
+ const detail=cue.querySelector(':scope > span')
+ detail.textContent=warning||hint
+ detail.classList.toggle('lawnWarning',!!warning)
+ const button=cue.querySelector('#lockMix')
+ if(warning){
+  detail.id='lawnWarning'
+  button?.setAttribute('aria-describedby',detail.id)
+ }else{
+  detail.removeAttribute('id')
+  button?.removeAttribute('aria-describedby')
+ }
+}
+
 // A final play stays local until confirmed. Preserve the outgoing face and
 // the actual hand, so changing the destination or cancelling costs no move.
 export function previewFinalPlay(root,option,k,origin){
@@ -227,7 +246,6 @@ export function previewFinalPlay(root,option,k,origin){
  const incoming=getCard(id),outgoing=stack?null:getCard(old)
  const removed=outgoing?.height>1?outgoing.height+' Chefs':outgoing?.name
  cue.querySelector('h2').textContent=stack?'Stack '+getCard(row[slot]).height+' Chefs?':'Replace '+removed+'?'
- cue.querySelector(':scope > span').textContent=stack?'':outgoing?.growth?'Discard all tucked cards.':'Bring in '+incoming.name+'.'
  let confirm=actions.querySelector('#lockMix')
  if(!confirm){
   confirm=document.createElement('button')
@@ -236,6 +254,7 @@ export function previewFinalPlay(root,option,k,origin){
  }
  confirm.textContent=stack?'Add to stack':'Replace'
  confirm.dataset.action=k
+ swapHint(cue,stack?'':'Bring in '+incoming.name+'.',lawnLoss(outgoing?.growth))
 }
 
 // Keep the real slot button as the hit target. Render the proposed face over

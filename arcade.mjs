@@ -25,7 +25,7 @@ import {scoringExample} from './learn.mjs?v=43'
 import {specialDecision,bindGuess} from './decisions.mjs?v=84'
 import {feedLine} from './feed.mjs?v=43'
 import {installReading,readCard} from './longpress.mjs?v=83'
-import {announceOptimization,previewFinalPlay,previewPlacement,selectFinalTeam,finalTable,teamOrigins,slideTeam,teamSources} from './final.mjs?v=84'
+import {announceOptimization,lawnLoss,swapHint,previewFinalPlay,previewPlacement,selectFinalTeam,finalTable,teamOrigins,slideTeam,teamSources} from './final.mjs?v=84'
 import {tuckFlight,focusTransition,drawGroups,renderFans,animateTable,dealOpening,fanHand,handPositions} from './table-motion.mjs?v=63'
 import {installDrag} from './drag.mjs?v=57'
 import {dreamFace,dreamArt,ruleHTML,sword,bolt} from './dream-face.mjs?v=83'
@@ -208,9 +208,11 @@ function launch(M){
   const c=mix?.[slot]
   return state.rules>=6&&c?.growth&&(finalPair?.includes(slot)||state.players[0].slots[slot]?.id!==c.id)
  }
- function growthWarning(){
-  const count=mix?.reduce((n,c,s)=>n+(losesGrowth(s)?c.growth:0),0)
-  return count?'Lawn Care loses '+count+'★. '+count+' tucked card'+(count===1?' goes':'s go')+' to Discard.':''
+ function updateSwapHint(hint){
+  const loss=mix.reduce((n,c,s)=>n+(losesGrowth(s)?c.growth:0),0)
+  const selected=state.rules>=6&&swapFrom!=null&&mix[swapFrom]?.growth
+  const warning=loss?lawnLoss(loss):selected?'Moving Lawn Care costs '+selected+'★.':''
+  swapHint(root.querySelector('.personal .cue'),hint,warning)
  }
  function mixIndex(){
   return state.question.options.findIndex(o=>o.row.every((id,s)=>id===(mix[s]?.id??null)))
@@ -900,7 +902,7 @@ function launch(M){
   if(p?.type==='recoverTo')return p.options.length===1?p.hint:'Add to hand or tap an empty spot. No play power or stacking.'
   if(p?.type==='trim')return ''
   if(p?.type==='finalSwap'){
-   if(finalPair)return growthWarning()
+   if(finalPair)return ''
    if(swapFrom!=null)return 'Pick another teammate.'
    if(finalHand!=null)return p.options.some(o=>o.stack&&o.hand===finalHand)?'Stack or replace.':'Choose who leaves.'
    return 'Last chance to make a change.'
@@ -1010,9 +1012,9 @@ function launch(M){
   if(!placing&&p.c===11)return stageChoice(target,k,'Replace '+subject+'?','Next','Choose a card from your hand.')
   if(placing&&incoming.id===13&&outgoing.height)return stageChoice(target,k,'Stack '+(outgoing.height+1)+' Chefs?','Stack','','',origin)
   if(placing){
-   const warning=openingHint(incoming,state)
+   const warning=[openingHint(incoming,state),lawnLoss(outgoing.growth)].filter(Boolean).join(' ')
    return stageChoice(target,k,'Replace '+subject+' with '+incoming.name+'?','Play',
-    [warning,outgoing.growth?'Discard all tucked cards.':''].filter(Boolean).join(' '),warning?'openingChoice':'',origin)
+    warning,warning?'openingChoice':'',origin)
   }
   stageChoice(target,k,(steal?'Take ':'Discard ')+subject+'?',steal?'Take':'Discard',steal?'Into your hand.':'')
  }
@@ -1169,7 +1171,7 @@ function launch(M){
    p?.type==='play'&&!v.closing&&v.rules<2&&v.hand.every(c=>c.id===5)?'Defend only':
    six&&p?.type==='trim'?'Tap a card to discard':p?.type==='place'?'Tap to switch cards':''
   const showRule=p?.type==='place'&&!state.closing&&p.c!==13&&!my.slots.every(Boolean)
-  const hint=action?esc(p.type==='remix'?growthWarning()||action.hint:action.hint):showRule?placementHint(v.played,v):p?txt(cornerHint()):''
+  const hint=action?esc(action.hint):showRule?placementHint(v.played,v):p?txt(cornerHint()):''
   root.dataset.scoring=showScores()?'live':'end'
   root.classList.toggle('closingRound',!!v.closing&&!won&&!finale)
   root.classList.toggle('finalSwap',finale)
@@ -1314,6 +1316,7 @@ function launch(M){
      root.querySelector('.cue').append(bar)
     }
    }
+   if(p?.type==='remix'||p?.type==='finalSwap')updateSwapHint(action?.hint??cornerHint())
    updateTurn(state)
    const shared=won||target?null:root.querySelector('.shared')
    const promptChanged=!!p&&previous?.active!==v.active
@@ -1469,14 +1472,14 @@ function launch(M){
   }
   if(p.type==='finalSwap'){
    $('.cue h2').textContent=finalCommand()
-   $('.cue > span:last-of-type').textContent=cornerHint()
    $('.swapActions').outerHTML=finalControls(p)
+   updateSwapHint(cornerHint())
    if($('#undoMix'))$('#undoMix').onclick=()=>swapSpot(swapFrom)
    return
   }
   const prompt=actionPrompt(p,state,who,swapFrom==null?null:mix[swapFrom]||{})
   $('.cue h2').textContent=prompt.title
-  $('.cue > span:last-of-type').textContent=growthWarning()||prompt.hint
+  updateSwapHint(prompt.hint)
   $('#lockMix').dataset.action=mixIndex()
  }
  function swapSpot(s,startOnly=false,release){

@@ -60,7 +60,7 @@ Tap or press a key to settle immediately. A returning player with a saved game, 
 | Due Diligence | Each tap changes the guess by one. Confirm one guess per rival. | Immediately show the guess, actual count and hit or miss. On a hit, choose and take a teammate before the next guess. Skip empty teams. Only completed counts are public. Preserve the batch order for saves through rules 7. |
 | Defend | Pin “Miles attacks with Remix” or the matching attack to the defender’s ticker until they answer. Show the threatened card and what allowing the attack will cost. | Highlight empty spots. Preview Defender in the selected spot until Block or Cancel. Tapping another empty spot moves the preview. Once a block succeeds, lift the card with a shield and **DEFENDED** alone. Land it in the chosen spot. Keep names in the ticker and locks clear of stars. |
 | Remix | Lift and tilt the first teammate. Move the pair together. For the optional attack, first lift an exposed rival teammate, then select the hand card to give. | The second step is an attack. Show both identities before commitment. Allow changing either card. Preserve the original choice order when resuming games from rules 6 and earlier. |
-| Careful Growth | Tap **Mow?** on Lawn Care, then a hand card. Flip it face down under the mower. Show the count. | Once per turn, before or after play. Each tuck is +1★ regardless of face. Moving Lawn Care discards its tucks. Warn on preview. Cancel keeps the stack. |
+| Careful Growth | Tap **Mow?** on Lawn Care, then a hand card. Flip it face down under the mower. Show the count. | Once per turn, before or after play. Each tuck is +1★ regardless of face. Moving Lawn Care discards its tucks. Warn when selecting a grown Lawn Care. Show the exact lost bonus before confirming a swap, Remix or replacement, including in Final Optimization. Cancel keeps the stack. |
 | Rival choice | Expand equal-sized seats in the same order. Center an incomplete row. When choosing a team, the whole seat is one target. Enable individual cards only for a card choice. Dim and disable unrelated cards. Raise the selected target. | Keep teams recognizable. For Contractor, reveal only the authorized hand and remove those faces after selection. Keep private choices out of history and spectator views. |
 | Final Optimization | Preview the exchange, replacement or stack where it lands. Offer Keep and mark Yoga with “+3★ if no change”. | Keep a path back before committing. Preserve team order for the final totals, score explanation and replay. |
 
@@ -95,6 +95,7 @@ node qa/phone-reader.cjs
 node qa/compact-hand.cjs
 node qa/hand-reflow.cjs
 node qa/mowing.cjs
+node qa/lawn-warning.cjs
 node qa/optimization.cjs
 node qa/showdown.cjs
 node qa/remix-motion.cjs

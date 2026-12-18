@@ -24,3 +24,13 @@
   min-width:74px
  }
 }
+
+/* Keep the consequence next to the action, even on the narrow board. */
+#board.lineup .mat .personal .cue[data-signal] :is(.lawnWarning,#attackWarning){
+ color:var(--ui-warn-ink);font-weight:650
+}
+#board .cue :is(.lawnWarning,#attackWarning)::before{
+ content:"";display:inline-block;width:1.15em;height:1.15em;vertical-align:-.18em;margin-right:.3em;
+ background:currentColor;
+ mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='2'%3E%3Cpath d='M10.25 4a2 2 0 0 1 3.5 0l8 14a2 2 0 0 1-1.75 3H4a2 2 0 0 1-1.75-3zM12 9v4m0 4v.1'/%3E%3C/svg%3E") center/contain no-repeat
+}
