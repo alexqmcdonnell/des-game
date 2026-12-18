@@ -44,7 +44,7 @@ export function takeout({actor,target,local=false,sound,pace,land,finish}){
  const center=el=>{
   const b=el?.getBoundingClientRect()
   if(!b?.width||!b.height)return
-  return {x:b.left+b.width/2,y:b.top+b.height/2,w:Math.min(b.width,b.height*5/7)}
+  return {x:b.left+b.width/2,y:b.top+b.height/2,w:el.closest('.rivals .position')?b.width:Math.min(b.width,b.height*5/7)}
  }
  // The mobile targeting view replaces the entire home team with a thumbnail.
  const source=center(actor)?actor:document.querySelector('.targetBrief img')
@@ -58,19 +58,28 @@ export function takeout({actor,target,local=false,sound,pace,land,finish}){
  const aim=local?bound({...hit,y:hit.y-12},hit.w*1.12):bound(hit,Math.max(hit.w,width*.57))
  const launch=bound(start,width)
  const t=(pace==='Fast'?685:pace==='Learn'?1690:1280)*(local?1.45:1)
- const move=(p,angle)=>'translate3d('+(p.x-width/2)+'px,'+(p.y-width*.7)+'px,0) rotate('+angle+'deg) scale('+p.w/width+')'
  const piece=original=>{
   const shell=document.createElement('div')
   shell.className='icePiece public'
-  shell.style.width=width+'px'
+  const box=original.closest('.rivals .position')&&original.getBoundingClientRect()
+  if(box?.width){
+   shell.classList.add('rivalFlight')
+   shell.style.height=box.height+'px'
+  }
+  shell.style.width=(box?.width||width)+'px'
   for(const part of original.querySelectorAll(':scope > .chefLayer,:scope > .fullArt')){
    shell.append(part.cloneNode(true))
   }
   layer.append(shell)
   return shell
  }
- const fly=(shell,frames,duration)=>shell.animate(frames.map(([offset,pos,angle=0])=>
-  ({offset,transform:move(pos,angle),easing:'cubic-bezier(.2,.7,.4,1)'})),{duration,fill:'both'})
+ const fly=(shell,frames,duration)=>{
+  const w=parseFloat(shell.style.width),h=parseFloat(shell.style.height)||w*1.4
+  return shell.animate(frames.map(([offset,p,angle=0])=>({
+   offset,easing:'cubic-bezier(.2,.7,.4,1)',
+   transform:'translate3d('+(p.x-w/2)+'px,'+(p.y-h/2)+'px,0) rotate('+angle+'deg) scale('+p.w/w+')'
+  })),{duration,fill:'both'})
+ }
  const dx=aim.x-launch.x,dy=aim.y-launch.y,d=Math.hypot(dx,dy)||1
  const shift=(p,n,w)=>({x:p.x+dx/d*n,y:p.y+dy/d*n,w})
  const contact=shift(aim,-aim.w*.65,aim.w*1.1)

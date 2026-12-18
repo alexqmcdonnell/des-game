@@ -16,7 +16,7 @@ const data=[
  ['Jockey',0,'Photo Finish','+1★ per adjacent card.'],
  ['Contractor',1,'Home Inspection','Attack: See a rival’s full hand. Take any 1 card.'],
  ['Pickle',3,'Rally','Attack: Challenge a rival to rock paper scissors. Winner takes 1 card from loser’s team and adds to their hand.'],
- ['Diner',3,'Gluten-free Menu','Attack: Ask a specific rival for a specific Des. If it’s in their hand, you take it. If not, they choose a card to give you.'],
+ ['Diner',0,'Buffet','Once per game, this card can consume all adjacent cards. Place consumed cards underneath. +2★ for every card consumed.'],
  ['Skipper',2,'Takeout','Attack: Discard 1 Des from a rival’s team.'],
  ['Bartender',2,'On the House','Attack: Discard 1 rival card. Replace it with a card from your hand.'],
  ['Investor',1,'Due Diligence','Special Attack: Guess each rival’s hand size. For each correct guess, take 1 card from their team into your hand. (Cannot be blocked by Defender)'],
@@ -43,12 +43,12 @@ export function recoverySlots(row,rules){
  const open=row.flatMap((id,s)=>id==null?[s]:[])
  return rules>=10&&!open.length?row.map((_,s)=>s):open
 }
-const swordPowers=new Set([1,7,8,9,10,11])
+const swordPowers=new Set([1,7,8,10,11])
 const specialPowers=new Set([12])
 export const PEACE_ROUNDS=2
 export const cards=data.map(([name,stars,power,condition],id)=>({
  id,art:id>=13?id+2:id,name:name+' Des',stars,power,badge:'★'+stars,color:colors[id],
- timing:id===5?'guard':[4,6,13,14,15,17,18,19].includes(id)?'score':'play',
+ timing:id===5?'guard':[4,6,9,13,14,15,17,18,19].includes(id)?'score':'play',
  text:power,condition,attack:swordPowers.has(id)||specialPowers.has(id),blockable:swordPowers.has(id),count:copies[id]
 }))
 // Use alphabetical order for browsing only. Deck and move indices are stable.
@@ -76,7 +76,19 @@ export function lawnId(growth){
 // Materialize each stack size only when reached. Nothing else gets a
 // board-only id above Yoga, so the count is reversible without a cap.
 const lawns=new Map()
+// Negative board IDs keep meals separate from uncapped Lawn Care growth.
+// -1 is reserved for empty spots in the bot's arrangement cache.
+export const DINER=9,SPENT_DINER=-2
+// A stolen, discarded or recovered copy stays spent, even after a reshuffle.
+const spent={...cards[DINER],id:SPENT_DINER,count:0,spent:true,condition:'This Diner has already used Buffet.'}
+export const consumed=id=>Number.isSafeInteger(id)&&id<SPENT_DINER?SPENT_DINER-id:0
+const diners=new Map()
 export function getCard(id){
+ if(id===SPENT_DINER)return spent
+ if(consumed(id)){
+  if(!diners.has(id))diners.set(id,{...cards[DINER],id,meal:consumed(id),count:0})
+  return diners.get(id)
+ }
  if(id===stillId)return still
  if(id<=lawnOffset||!Number.isSafeInteger(id))return cards[id]??stacks[id-cards.length]??null
  if(!lawns.has(id))lawns.set(id,{...cards[LAWN],id,growth:id-lawnOffset-(id>stillId?1:0),count:0})
@@ -84,7 +96,7 @@ export function getCard(id){
 }
 export const stackSize=id=>getCard(id)?.height??0
 export const growth=id=>getCard(id)?.growth??0
-export const baseId=id=>stackSize(id)?pancake:growth(id)?LAWN:id===stillId?YOGA:id
+export const baseId=id=>id===SPENT_DINER||consumed(id)?DINER:stackSize(id)?pancake:growth(id)?LAWN:id===stillId?YOGA:id
 export const unwrap=id=>id==null?[]:stackSize(id)?Array(stackSize(id)).fill(pancake):[baseId(id)]
 // Only a play from hand can build a stack. A gift uses normal replacement.
 export function pile(row,slot,id){
@@ -115,6 +127,17 @@ export function places(row,id,closing=false){
  return cells.filter(({slot})=>row[slot]==null||stackSize(row[slot])||full)
 }
 export const around=(row,s)=>neighbors[s].filter(k=>row[k]!=null)
+// All adjacent cards move together, except the tucks shed by Lawn Care.
+export function buffet(row,eat){
+ if(row[eat]!==DINER)return null
+ const food=around(row,eat)
+ if(!food.length)return null
+ const meal=food.reduce((n,s)=>n+(stackSize(row[s])||1)+consumed(row[s]),0)
+ const discarded=food.reduce((n,s)=>n+growth(row[s]),0)
+ const next=put(row,eat,SPENT_DINER-meal)
+ for(const s of food)next[s]=null
+ return {eat,food,meal,discarded,row:next,label:'Eat '+meal+' for +'+2*meal+'★'}
+}
 // A Defender can always be targeted. Two Defenders cannot shield each other.
 export const isProtected=(row,s)=>row[s]!=null&&row[s]!==5&&neighbors[s].some(k=>row[k]===5)
 export const vertical=(row,s,t)=>Math.abs(s-t)===3
@@ -124,28 +147,31 @@ export function doubles(a,b,vertical){
 }
 // A saved match must keep its original card text, legal tiebreakers and
 // scores. Bind the rules once, without changing other games on this worker.
-function makeScoring(legacy){
- const deck=legacy?cards.slice():cards
+function makeScoring(rules){
+ const legacy=rules<11
+ const deck=rules<12?cards.slice():cards
  if(legacy)deck[CONCERT]={...cards[CONCERT],condition:'Double ★ if you have another Concert on your team'}
- const card=legacy?id=>id===CONCERT?deck[id]:getCard(id):getCard
+ if(rules<12)deck[DINER]={...cards[DINER],stars:3,badge:'★3',attack:true,blockable:true,timing:'play',
+  power:'Gluten-free Menu',text:'Gluten-free Menu',condition:'Attack: Ask a specific rival for a specific Des. If it’s in their hand, you take it. If not, they choose a card to give you.'}
+ const card=rules<12?id=>deck[id]??getCard(id):getCard
  const echoes=(row,s)=>legacy&&row[s]===CONCERT&&row.filter(id=>id===CONCERT).length>1
  // The same edge determines both the score and its on-screen pointer.
  function gain(a,b,isVertical){
   if(a==null||b==null)return 0
-  const side=!legacy&&a===CONCERT&&!isVertical&&getCard(b).stars===2
-  return (a===6?1:0)+(a===15&&getCard(b).stars<2?2:0)+(side?2:0)+(variants.yoga==='support'&&baseId(b)===YOGA?1:0)
+  const side=!legacy&&a===CONCERT&&!isVertical&&card(b).stars===2
+  return (a===6?1:0)+(a===15&&card(b).stars<2?2:0)+(side?2:0)+(variants.yoga==='support'&&baseId(b)===YOGA?1:0)
  }
  function builds(a,b,isVertical){return gain(a,b,isVertical)>0}
  function doubled(row,s){
   return echoes(row,s)||around(row,s).some(k=>doubles(row[k],row[s],vertical(row,s,k)))
  }
- const ownBonus=id=>stackSize(id)>1?2*(stackSize(id)-1):id===stillId?STILL:growth(id)
+ const ownBonus=id=>consumed(id)?2*consumed(id):stackSize(id)>1?2*(stackSize(id)-1):id===stillId?STILL:growth(id)
  function plus(row,s){
   return around(row,s).reduce((n,k)=>n+gain(row[s],row[k],vertical(row,s,k)),ownBonus(row[s]))
  }
  function tally(row){
-  const base=row.reduce((n,id)=>n+(getCard(id)?.stars||0),0)
-  const boost=row.reduce((n,id,s)=>n+(id!=null&&doubled(row,s)?getCard(id).stars+plus(row,s):0),0)
+  const base=row.reduce((n,id)=>n+(card(id)?.stars||0),0)
+  const boost=row.reduce((n,id,s)=>n+(id!=null&&doubled(row,s)?card(id).stars+plus(row,s):0),0)
   const addition=row.reduce((n,id,s)=>n+plus(row,s),0)
   return {base,boost,addition}
  }
@@ -161,9 +187,9 @@ function makeScoring(legacy){
    n+=gain(id,other,vertical(row,s,k))
    if(doubles(other,id,vertical(row,s,k)))boost=true
   }
-  return (getCard(id).stars+n)*(boost?2:1)
+  return (card(id).stars+n)*(boost?2:1)
  }
- const bonuses=row=>row.map((id,s)=>id==null?0:localScore(row,s)-getCard(id).stars)
+ const bonuses=row=>row.map((id,s)=>id==null?0:localScore(row,s)-card(id).stars)
  function score(row){
   let n=0
   for(let s=0;s<6;s++)n+=localScore(row,s)
@@ -171,6 +197,6 @@ function makeScoring(legacy){
  }
  return {cards:deck,getCard:card,gain,builds,echoes,doubled,plus,tally,localScore,bonuses,score}
 }
-const current=makeScoring(false),original=makeScoring(true)
-export const scoringFor=rules=>rules<11?original:current
+const current=makeScoring(12),concert=makeScoring(11),original=makeScoring(10)
+export const scoringFor=rules=>rules<11?original:rules<12?concert:current
 export const {gain,builds,echoes,doubled,plus,tally,localScore,bonuses,score}=current

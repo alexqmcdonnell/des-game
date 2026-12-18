@@ -1,12 +1,8 @@
-import {baseId,getCard,SANTA,YOGA} from './lineup-cards.mjs?v=55'
+import {baseId,cards,getCard,SANTA,YOGA} from './lineup-cards.mjs?v=55'
 // Public card plays have their own recordings. The quieter table sounds
 // are synthesized independently and never touch the game's RNG.
 const clipVersions={3:'64',13:'38.2',14:'54',17:'60',[YOGA]:'80'}
-// Lawn Care borrows Costco's clip, including when it has grown.
-export function soundFor(id){
- const role=baseId(id)
- return role===19?2:role
-}
+export const soundFor=baseId
 
 // Render once per context. Each shake scatters the clappers at slightly
 // different times. Three inharmonic partials give each bell a metal shell.
@@ -87,7 +83,7 @@ export function cardSounds(ctx,bus){
   if(count)node.stop(t+.62)
   return true
  }
- return {play,stop,stopCount(){if(counting)stop()},preload:()=>Array.from({length:19},(_,i)=>load(i))}
+ return {play,stop,stopCount(){if(counting)stop()},preload:()=>cards.map(card=>load(card.id))}
 }
 
 export function audioControls(nav){
@@ -117,7 +113,7 @@ export function audioControls(nav){
   bus.connect(ctx.destination)
   samples=cardSounds(ctx,bus)
   // Load only clips the table actually uses. A fast click during the
-  // lobby must not start eighteen downloads ahead of the player's hand.
+  // lobby must not start a full deck of downloads ahead of the player's hand.
   noise=ctx.createBuffer(1,Math.floor(ctx.sampleRate*.16),ctx.sampleRate)
   const data=noise.getChannelData(0)
   let seed=23

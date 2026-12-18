@@ -1,10 +1,12 @@
 import {startTie,throwTie,tieView} from '../tiebreak.mjs'
 import {faceCount,freeFace,randomFace} from '../faces.mjs'
 import {table} from './engine.mjs'
-import {RULES,canCancel} from '../lineup.mjs'
+import {botView} from '../checkpoint.mjs'
+import {decisionTime} from '../pace.mjs'
+import {RULES,canCancel,bot,names as defaultNames} from '../lineup.mjs'
 
 const DAY=24*60*60*1000
-const actions=new Set(['create','join','face','start','move','poll','chat','rematch','leave','remove','ready','rally'])
+const actions=new Set(['create','join','addBot','face','start','move','poll','chat','rematch','leave','remove','ready','rally'])
 class TableError extends Error{
  constructor(status,message){super(message);this.status=status}
 }
@@ -48,11 +50,51 @@ async function readBody(request){
  return body
 }
 
+// A null key reserves an AI seat without issuing a credential. Seat indices
+// always follow the current roster, including removals before the deal.
+const botSeats=room=>room.keys.flatMap((key,i)=>key===null?[i]:[])
+function advanceBot(room,engine){
+ // Never consume the shuffle RNG outside the replayed moves. Plan with the
+ // same public evidence as solo AI and record only the chosen indices.
+ function choose(){
+  const {g,q}=engine
+  const view=botView(g,q.i)
+  view.rand=Math.random
+  const index=bot(view,q,['balanced','rush','engine','attack'][q.i%4])
+  room.moves.push(index)
+  engine.advance(index)
+ }
+ const {i,type}=engine.q
+ choose()
+ if(type==='play'&&engine.q?.type==='place'&&engine.q.i===i)choose()
+}
+
+function scheduleBots(room,engine,now){
+ delete room.botAt
+ if(room.status==='playing'){
+  const q=engine.q
+  if(q){
+   if(room.keys[q.i]===null)room.botAt=now+decisionTime(q,'Normal')
+   return
+  }
+  room.status='finished'
+  room.ready=botSeats(room)
+  const {winners,countOrder}=engine.snapshot(0).v
+  room.tie=startTie(winners,countOrder)
+ }
+ const tie=room.tie
+ if(tie?.queue.length>1&&room.ready.length===room.names.length&&
+   tie.queue.slice(0,2).some((i,k)=>room.keys[i]===null&&tie.picks[k]==null))
+  room.botAt=now+(tie.point?2100:1150)
+}
+
 // The database stores salted seat-key digests and the inputs for deterministic
 // replay. This allowlist is the only path from the private game to a browser.
 function result(code,rev,room,me,engine){
  const {game,status,names}=room
  const out={code,rev,status,names,me,game,faces:room.faces}
+ const bots=botSeats(room)
+ if(bots.length)out.bots=bots
  if(room.chat)out.chat=room.chat
  if(game&&status!=='lobby')out.snapshot=(engine||table(room)).snapshot(me)
  // Seats that pressed Ready for the final count. Absent on older rooms.
@@ -67,7 +109,7 @@ function result(code,rev,room,me,engine){
 // The common poll needs a seat check, but not a copy of the private room.
 // Read revision, expiry and membership atomically. CASE skips the JSON scan
 // on changed revisions, so reconnects get a snapshot in the same round trip.
-const pollSQL=`SELECT rev,CASE WHEN rev=? THEN
+const pollSQL=`SELECT rev,CASE WHEN rev=? AND (json_extract(payload,'$.botAt') IS NULL OR json_extract(payload,'$.botAt')>?) THEN
  EXISTS (SELECT 1 FROM json_each(payload,'$.keys') WHERE value=?)
  ELSE payload END AS payload,
  CASE WHEN rev=? AND COALESCE(json_extract(payload,'$.chat[#-1].id'),0)<>?
@@ -94,11 +136,11 @@ async function serve(db,body){
  for(let attempt=0;attempt<6;attempt++){
   const checking=action==='poll'&&Number.isSafeInteger(body.rev)&&body.rev>0
   const row=checking
-   ?await db.prepare(pollSQL).bind(body.rev,credential,body.rev,Number.isSafeInteger(body.chatId)?body.chatId:0,key,now).first()
+   ?await db.prepare(pollSQL).bind(body.rev,now,credential,body.rev,Number.isSafeInteger(body.chatId)?body.chatId:0,key,now).first()
    :await db.prepare('SELECT rev,payload FROM des_rooms WHERE room_key=? AND expires>?').bind(key,now).first()
   if(!row)gone()
   const {rev,payload}=row
-  if(checking&&body.rev===rev){
+  if(checking&&body.rev===rev&&typeof payload==='number'){
    if(payload!==1)fail(401,'This device no longer has a seat in this game.')
    return row.messages?{unchanged:true,chat:JSON.parse(row.messages)}:{unchanged:true}
   }
@@ -113,7 +155,7 @@ async function serve(db,body){
   // Send that table back to its lobby so the host can deal again.
   if(room.game&&(!Number.isInteger(room.rules)||room.rules<3||room.rules>RULES)&&room.status!=='lobby'&&me>=0){
    room.status='lobby'
-   for(const k of ['seed','first','moves','peaceful','rules','ready','tie','chat'])delete room[k]
+   for(const k of ['seed','first','moves','peaceful','rules','ready','tie','chat','botAt'])delete room[k]
    const reset=await db.prepare('UPDATE des_rooms SET rev=rev+1,expires=?,payload=? WHERE room_key=? AND rev=? AND payload=?')
     .bind(expires,JSON.stringify(room),key,rev,payload).run()
    if(reset.meta.changes)return result(code,rev+1,room,me)
@@ -136,7 +178,20 @@ async function serve(db,body){
    room.faces.push(randomFace(room.faces))
   }else{
    if(me<0)fail(401,'This device no longer has a seat in this game.')
-   if(action==='poll')return result(code,rev,room,me)
+   // Every connected human can drive a due move. The revision + payload
+   // check below lets only one poll commit, even with simultaneous requests.
+   if(action==='poll'){
+    if(!(room.botAt<=now)||room.tie&&body.counting)return result(code,rev,room,me)
+    if(room.status==='playing'){
+     engine=table(room)
+     if(engine.q&&room.keys[engine.q.i]===null)advanceBot(room,engine)
+    }else if(room.tie){
+     const {queue,picks}=room.tie
+     for(const [k,i] of queue.slice(0,2).entries()){
+      if(room.keys[i]===null&&picks[k]==null)throwTie(room.tie,i,Math.floor(Math.random()*3))
+     }
+    }
+   }
    if(action==='chat'){
     if(!room.game||room.status==='lobby'||body.game!==room.game)stale()
     const text=typeof body.text==='string'?body.text.normalize('NFC')
@@ -154,8 +209,16 @@ async function serve(db,body){
     if(sent.meta.changes)return {game:room.game,chat}
     continue
    }
-   if(action!=='face'&&action!=='leave'&&action!=='ready'&&action!=='rally'&&body.rev!==rev)stale()
-   if(action==='face'){
+   if(action!=='poll'&&action!=='face'&&action!=='leave'&&action!=='ready'&&action!=='rally'&&body.rev!==rev)stale()
+   if(action==='addBot'){
+    if(me!==0)fail(403,'Only the host can add AI players.')
+    if(room.status!=='lobby')fail(409,'Seats are locked once play begins.')
+    if(room.names.length>=6)fail(409,'All six seats are taken.')
+    const name=[...defaultNames.slice(1),'Ivy'].find(n=>!room.names.some(other=>other.toLowerCase()===n.toLowerCase()))
+    room.keys.push(null)
+    room.names.push(name)
+    room.faces.push(randomFace(room.faces))
+   }else if(action==='face'){
     if(room.status!=='lobby')fail(409,'Faces are locked once play begins.')
     // Recheck the latest roster after every concurrent write. Clients never
     // choose a seat or reserve an expression on another player's behalf.
@@ -212,13 +275,6 @@ async function serve(db,body){
      if(cancel)room.moves.pop()
      else room.moves.push(choice)
     }
-    // Everyone presses Ready before the final count starts.
-    if(!engine.q){
-     room.status='finished'
-     room.ready=[]
-     const {winners,countOrder}=engine.snapshot(0).v
-     room.tie=startTie(winners,countOrder)
-    }
    }else if(action==='rally'){
     // Both throws can arrive on the same revision. The deal and point
     // identify the prompt even after the other player's write commits.
@@ -231,6 +287,7 @@ async function serve(db,body){
     room.ready.push(me)
    }
   }
+  if(engine||action==='ready'||action==='rally'||action==='poll')scheduleBots(room,engine,now)
   // Checking the previous payload too prevents an old request from updating
   // a replacement room that reused this code and revision.
   const changed=await db.prepare('UPDATE des_rooms SET rev=rev+1,expires=?,payload=? WHERE room_key=? AND rev=? AND payload=?')

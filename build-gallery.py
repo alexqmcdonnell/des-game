@@ -54,7 +54,7 @@ def build(output):
         return f'href="{dest}"'
 
     html = re.sub(r'<a\b[^>]*>', lambda tag: re.sub(r'href="([^"]+)"', link, tag[0]), html)
-    faces = [f'dream/{i}.webp' for i in range(20)] + [f'sounds/{i}.mp3' for i in [*range(16),17,18]]
+    faces = [f'dream/{i}.webp' for i in range(20)] + [f'sounds/{i}.mp3' for i in [*range(16),17,18,19]]
     script = '<script type="module">\nconst art = ' + inline({p: uri(p) for p in faces}) + """
 window.artURL = path => art[path]
 const modules = """ + inline(sources()) + r"""

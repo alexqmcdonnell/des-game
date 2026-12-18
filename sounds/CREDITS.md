@@ -22,6 +22,7 @@ Each number matches the card ID. Santa is synthesized in the browser. We trimmed
 | 16 | Santa | [Sleigh bells](../sound.mjs) synthesized from six bell voices and clapper noise | Original |
 | 17 | Concert | [AF Crowd Cheer Natural Ending](https://freesound.org/people/mglennsound/sounds/678541/) by mglennsound, opening cheer trimmed to 1.16 seconds and faded with [concert.py](concert.py) | [CC0 1.0][cc0] |
 | 18 | Yoga | [Om chant](om.py), synthesized voices closing from a rounded vowel into a sustained hum | Original |
+| 19 | Lawn Care | [Pull-start mower](mower.py), synthesized recoil starter, four-stroke engine and spinning blade | Original |
 | 15 | Hiker | [Footsteps on different surfaces](https://opengameart.org/content/footsteps-on-different-surfaces) by congusbongus, arranged gravel steps 4, 7 and 2 from [Gravel Footsteps](https://freesound.org/people/Ali_6868/packs/21608/) by Ali_6868 ([CC0 1.0][cc0]) | [CC BY 3.0][by] |
 
 [cc0]: https://creativecommons.org/publicdomain/zero/1.0/

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {exploreMove} from './explore.mjs'
-import {cards,LAWN,YOGA,pancakeId,lawnId,score,stillId} from './lineup-cards.mjs'
+import {cards,DINER,consumed,LAWN,YOGA,pancakeId,lawnId,score,stillId} from './lineup-cards.mjs'
 
 test('Explore combines whole Chef stacks, caps at deck count and scores Captain last',()=>{
  const start=[pancakeId(3),pancakeId(3),null,14,null,null]
@@ -41,4 +41,29 @@ test('Explore reserves enough physical cards to fill all six spots',()=>{
  assert.equal(exploreMove(row,'more',0),row)
  assert.equal(exploreMove(row,'tuck',0,0),row)
  assert.equal(exploreMove(row,'draw',1,0)[1],0)
+})
+
+test('Buffet eats every Chef and Lawn Care without its tucks, then moves intact',()=>{
+ const start=[pancakeId(3),DINER,lawnId(4),null,0,null]
+ const meal=exploreMove(start,'eat',1)
+ assert.deepEqual(meal.map(consumed),[0,5,0,0,0,0])
+ assert.equal(score(meal),10)
+ const moved=exploreMove(meal,'swap',1,4)
+ assert.equal(score(moved),10)
+ const full=exploreMove(moved,'draw',1,13)
+ assert.equal(exploreMove(full,'eat',4),full)
+ assert.equal(exploreMove(full,'eat',0),full)
+})
+
+test('Explore counts nested meals and reserves the copies under Diner',()=>{
+ const first=exploreMove([pancakeId(6),DINER,null,null,null,null],'eat',1)
+ const second=exploreMove(exploreMove(first,'draw',2,DINER),'eat',2)
+ assert.equal(consumed(second[2]),7)
+ const tucks=[[],[],[DINER,...Array(6).fill(13)],[],[],[]]
+ const last=exploreMove(second,'draw',0,13,tucks)
+ assert.equal(exploreMove(last,'more',0,null,tucks),last)
+ assert.equal(exploreMove(last,'draw',3,13,tucks),last)
+ const max=cards.reduce((sum,c)=>sum+c.count,0)-6
+ const limited=[DINER,13,null,null,null,lawnId(max)]
+ assert.equal(exploreMove(limited,'eat',0),limited)
 })

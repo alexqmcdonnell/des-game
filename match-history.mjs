@@ -1,11 +1,11 @@
-import {scoringFor,getCard,baseId,stillId,LAWN,YOGA} from './lineup-cards.mjs?v=55'
+import {scoringFor,DINER,baseId,stillId,LAWN,YOGA} from './lineup-cards.mjs?v=55'
 
 // One placement and the resolution of its power make one play. A FastPass
 // follow-up, mowing, and a rival winning a Rally start separate actions.
 // Keep only public card IDs and player indices, never a hand or an option.
 function highlightCandidate(before,rows,events,owner,round,final,rules){
- const {score,localScore}=scoringFor(rules)
- const play=events.find(e=>e.count===1||e.final||e.swap||e.mowed!=null)
+ const {getCard,score,localScore}=scoringFor(rules)
+ const play=events.find(e=>e.count===1||e.final||e.swap||e.eat!=null||e.mowed!=null)
  const hits=events.filter(e=>e.target!=null)
  const block=events.find(e=>e.blocked!=null)
  const actor=hits[0]?.i??owner
@@ -28,11 +28,12 @@ function highlightCandidate(before,rows,events,owner,round,final,rules){
   const [a,b]=swap
   const gain=k=>localScore(rows[actor],k)-localScore(before[actor],k)
   card=rows[actor][gain(a)>gain(b)?a:b]
- }else if(play?.mowed!=null)card=LAWN
+ }else if(play?.eat!=null)card=DINER
+ else if(play?.mowed!=null)card=LAWN
  else if(actor!==owner)card=8
  else if(final&&rows[owner].includes(stillId)&&card==null)card=YOGA
  if(card==null)return
- const kind=swap?'swap':play?.mowed!=null?'mow':actor!==owner?'counter':
+ const kind=swap?'swap':play?.eat!=null?'eat':play?.mowed!=null?'mow':actor!==owner?'counter':
   final&&card===YOGA&&!play?'pose':block?'blocked':hits.length?'attack':'play'
  // Hand attacks can involve a rival without changing their team. Count
  // the interaction, but keep the identity of the taken card private.
@@ -60,14 +61,14 @@ export function historyRecorder(){
    previous=g.rows.map(row=>row.slice())
    marker=g.log.length
   }
-  if(next?.type==='play'&&next.i===owner&&(next.mowed||answered==='mow'))return
+  if(next?.type==='play'&&next.i===owner&&(next.ate||next.mowed||answered==='mow'))return
   if(cancel||next&&!(next.type==='play'&&!next.extra||next.type==='mow'||next.type==='finalSwap'))return
   const events=g.log.slice(0,g.log.length-start).reverse().flatMap(e=>{
    if(e.msg==='let the attack through.')return []
    // Whitelist the visible outcome. Never store option indices, hidden
    // hand contents, private passes, throw choices or in-progress guesses.
    if(e.count===1||e.blocked!=null||e.target!=null||e.recovered||e.swap||e.final||
-      e.mowed!=null||/^(passed |kept the team|inspected |asked for |recovered |rearranged |won the Rally|skipped the mowing)/.test(e.msg))
+      e.eat!=null||e.mowed!=null||/^(passed |kept the team|inspected |asked for |recovered |rearranged |won the Rally|skipped the mowing)/.test(e.msg))
     return [{i:e.i,msg:e.msg.replace(/ [(][+−-]?\d+ ★[)]\.$/,'.')}]
    return []
   })

@@ -74,7 +74,7 @@ test('reload in private choices, Rally, trade cancellation, hand limits and fina
   if(q.type==='block'&&q.options[choice].block==='pass')passes.push(choice)
   return choice
  }}
- for(const [players,seed,six] of [[2,0,false],[2,1,false],[2,3,false],[4,23,true],[4,0,false],[6,0,false],[2,5,true],[4,3,true],[4,7,true],[6,3,true],[6,7,true]]){
+ for(const [players,seed,six] of [[2,0,false],[2,1,false],[2,3,false],[2,4,false],[4,23,true],[4,0,false],[6,0,false],[2,5,true],[4,3,true],[4,7,true],[6,3,true],[6,7,true]]){
   const first=seed%players
   let s=newGame(observed,{players,first,seed,six}),cancelled=false,turns=0
   const actions=[]
@@ -114,11 +114,30 @@ test('reload in private choices, Rally, trade cancellation, hand limits and fina
   assert.ok(s.g.winners.length)
   assert.equal(storage.raw,null)
  }
- for(const tag of ['private pass','change target','player inspect','player request','player offer',
+ for(const tag of ['private pass','change target','player inspect','player offer',
    'player trim','player guess','bot guess','player rps','bot rps','player remix',
    'player tradeOut','player gift','player recoverTo','player finalSwap','bot finalSwap']){
   assert.ok(seen.has(tag),'missing reload at '+tag)
  }
+})
+
+test('a saved rule 11 Diner still requests a card while a new game restores Buffet and its meal',t=>{
+ memory(t)
+ const old=newGame({...M,RULES:11},{seed:3,players:2})
+ while(old.q&&(old.q.i!==0||old.q.type!=='request'))old.advance(old.pending??0)
+ assert.equal(old.q.type,'request')
+ assert.deepEqual(snapshot(resumeGame(M)),snapshot(old))
+
+ const current=newGame(M,{seed:0,players:2})
+ while(current.q&&(current.q.i!==0||!current.q.options.some(o=>o.eat!=null)))current.advance(current.pending??0)
+ assert.equal(current.q.type,'endTurn')
+ const restored=resumeGame(M)
+ assert.deepEqual(snapshot(restored),snapshot(current))
+ const choice=restored.q.options.findIndex(o=>o.eat!=null)
+ const {eat,meal}=restored.q.options[choice]
+ restored.advance(choice)
+ assert.equal(restored.g.tucked[0][eat].length,meal)
+ assert.deepEqual(snapshot(resumeGame(M)),snapshot(restored))
 })
 
 test('expired, impossible, corrupt or different-engine saves safely disappear',t=>{
@@ -188,7 +207,7 @@ test('a pre-change save with three commentary lines resumes silently',t=>{
 test('private block passes are immediate and bot decisions never generate dialogue',t=>{
  memory(t)
  let combined=false
- for(const seed of [0,1,13]){
+ for(const seed of [0,1,13,22]){
   const s=newGame(M,{players:4,seed})
   while(s.q){
    const {q,pending,g}=s

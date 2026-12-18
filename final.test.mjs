@@ -109,7 +109,7 @@ test('seam markers point toward the recipient and keep every star total on the c
  const html=render([3,8,9,14,6,11])
  assert.deepEqual([...html.matchAll(/class="scoreMark (\w+)">([^<]+)/g)].map(m=>m.slice(1)),
   [['up','×2'],['down','+1'],['right','+1'],['left','+1']])
- assert.deepEqual([...html.matchAll(/id="result-0-\d"><b>(\d+) ★/g)].map(m=>Number(m[1])),[4,3,3,2,3,2])
+ assert.deepEqual([...html.matchAll(/id="result-0-\d"><b>(\d+) ★/g)].map(m=>Number(m[1])),[4,3,0,2,3,2])
  const concert=render([1,17,17,5,14,0])
  assert.match(concert,/scoreMark both">\+2/)
  assert.match(concert,/scoreMark right">\+2/)

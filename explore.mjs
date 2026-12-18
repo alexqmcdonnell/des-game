@@ -1,5 +1,5 @@
 import {scoringPreview} from './scoring-preview.mjs'
-import {cards,getCard,baseId,stackSize,pancakeId,pile,LAWN,lawnId,growth,YOGA,stillId,score} from './lineup-cards.mjs?v=83'
+import {cards,getCard,baseId,stackSize,pancakeId,pile,LAWN,lawnId,growth,YOGA,stillId,score,DINER,buffet,consumed,unwrap} from './lineup-cards.mjs?v=83'
 import {dreamArt} from './dream-face.mjs?v=83'
 import {countSteps,scoreFormula,scoreReason} from './score-count.mjs?v=55'
 import {scoreEdges} from './final.mjs?v=84'
@@ -14,16 +14,20 @@ const icon=path=>'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" st
 // Reserve one card per empty spot. The + shortcut tucks an unspecified card,
 // while a direct tuck reserves that particular copy until it leaves the team.
 function spare(row){
- return deckSize-row.reduce((sum,id)=>sum+Math.max(1,stackSize(id))+growth(id),0)
+ return deckSize-row.reduce((sum,id)=>sum+Math.max(1,stackSize(id))+growth(id)+consumed(id),0)
 }
 function remaining(row,id,tucks=[]){
  return cards[id].count-tucks.flat().filter(c=>c===id).length-row.reduce((n,c)=>n+(baseId(c)===id?stackSize(c)||1:0),0)
 }
-export function exploreMove(row,action,s,value){
+export function exploreMove(row,action,s,value,tucks=[]){
  const next=row.slice(),id=row[s]
+ if(action==='eat'){
+  const option=buffet(row,s)
+  return option&&spare(option.row)>=0?option.row:row
+ }
  if(action==='clear')return blank()
  if(action==='draw'){
-  if(!cards[value]||remaining(row,value)<=0)return row
+  if(!cards[value]||remaining(row,value,tucks)<=0)return row
   if(stackSize(id)&&value===chef&&!spare(row))return row
   next[s]=value===YOGA&&row.includes(stillId)?stillId:pile(row,s,value)
  }else if(action==='swap'){
@@ -41,13 +45,13 @@ export function exploreMove(row,action,s,value){
  else if(action==='hold'&&baseId(id)===YOGA){
   return row.map(c=>baseId(c)===YOGA?(id===stillId?YOGA:stillId):c)
  }else if(action==='tuck'&&baseId(id)===LAWN){
-  if(!spare(row)||!cards[value]||remaining(row,value)<=0)return row
+  if(!spare(row)||!cards[value]||remaining(row,value,tucks)<=0)return row
   next[s]=lawnId(growth(id)+1)
  }else if(action==='more'||action==='less'){
   const up=action==='more'
   if(up&&!spare(row))return row
   if(stackSize(id)){
-   if(up?!remaining(row,chef):stackSize(id)===1)return row
+   if(up?remaining(row,chef,tucks)<=0:stackSize(id)===1)return row
    next[s]=pancakeId(stackSize(id)+(up?1:-1))
   }else if(baseId(id)===LAWN){
    if(!up&&!growth(id))return row
@@ -111,7 +115,7 @@ export function openExplore(existing,back){
    el.classList.toggle('labEmpty',!c)
    el.setAttribute('aria-label',label(s)+(c?', '+c.name+', '+scoreFormula(step):', empty'))
    const depth=stackSize(row[s])
-   el.classList.toggle('labStack',depth>1||growth(row[s])>0)
+   el.classList.toggle('labStack',depth>1||growth(row[s])>0||consumed(row[s])>0)
    el.classList.toggle('stackTarget',pending===chef&&depth>0)
    const tag=depth>1?depth+'':step.echo?'×2':step.add&&!step.sources.length?'+'+step.add:''
    const key=row[s]+'/'+step.points+'/'+tag
@@ -145,6 +149,15 @@ export function openExplore(existing,back){
      detail=chefMode?'Pancake Stack · '+count+' of '+cards[chef].count:'Cards tucked · '+count
      buttons+=tool('less','−',chefMode?'Unstack Chef':'Remove tuck',count<=(chefMode?1:0))+
       tool('more','+',chefMode?'Stack Chef':'Tuck a card',!spare(row)||chefMode&&!leftOf(chef))
+    }else if(c.id===DINER){
+     const option=buffet(row,s)
+     detail='Place a teammate next to Diner.'
+     if(option){
+      const blocked=spare(option.row)<0
+      detail=blocked?'Return cards to the deck first.':
+       'Eat all neighbors for +'+2*option.meal+'★.'+(option.discarded?' Lose '+option.discarded+'★ of growth.':'')
+      buttons+=tool('eat','Eat!',option.label,blocked)
+     }
     }else if(baseId(c.id)===YOGA){
      detail='All Yogas · +3★ each if unchanged'
      buttons+=tool('hold','Hold','Hold all Yoga poses',false,c.id===stillId)
@@ -152,6 +165,7 @@ export function openExplore(existing,back){
     buttons+=tool('remove',icon('M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7'),'Remove '+c.name)
    }else if(stackSize(c.id))detail='Drop another Chef here to stack.'
    else if(baseId(c.id)===LAWN)detail='Drop a card here to tuck it for +1★.'
+   else if(c.id===DINER)detail='Tap Diner to try Buffet.'
    else if(baseId(c.id)===YOGA)detail='Tap Yoga to try holding the pose.'
    else if(detail==='Printed stars')detail='Tap a teammate to move or replace.'
   }else{
@@ -166,13 +180,21 @@ export function openExplore(existing,back){
  function reset(){selected=pending=recent=null}
  function change(cmd,s,value,from){
   const saved=cmd==='undo'?undo.pop():null
-  const next=saved?.row??exploreMove(row,cmd,s,value)
+  const next=saved?.row??exploreMove(row,cmd,s,value,tucks)
   if(!saved&&next.every((id,k)=>id===row[k])){reset();render();return}
   if(saved)tucks=saved.tucks
   else{
    undo.push({row,tucks})
    if(undo.length>100)undo.shift()
    tucks=next.map((id,i)=>{
+    if(consumed(id)){
+     // Keep every copy off the deck, even inside a second meal. Only
+     // Lawn Care's own card joins the meal. Its tucks return to the deck.
+     if(cmd==='eat'&&i===s)return buffet(row,s).food.flatMap(k=>
+      [...unwrap(row[k]),...(consumed(row[k])?tucks[k]:[])])
+     if(cmd==='swap'&&(s===i||value===i))return tucks[i===s?value:s]
+     return tucks[i]
+    }
     if(!growth(id))return []
     if(growth(id)>growth(row[i]))return [...tucks[i],cmd==='tuck'?value:null]
     return tucks[i].slice(0,growth(id))

@@ -23,9 +23,9 @@ async function bundle(){
  const ui=await build({...shared,entryPoints:['arcade.mjs'],write:false,plugins:[{
   name:'browser-files',
   setup(b){
-   // The release has one card catalogue and scorer. Browser cache versions
+   // The release shares the catalogue, scoring and rendering modules. Cache versions
    // on individual imports must not bundle extra copies of the same rules.
-   b.onResolve({filter:/^\.\/lineup-cards\.mjs\?v=\d+$/},args=>({path:resolve(args.resolveDir,'lineup-cards.mjs')}))
+   b.onResolve({filter:/^\.\/[a-z-]+\.mjs\?v=\d+$/},args=>({path:resolve(args.resolveDir,args.path.split('?')[0])}))
    b.onLoad({filter:/\.mjs(\?.*)?$/},args=>{
     const path=args.path.slice(root.length).replaceAll('\\','/')
     if(!assets.has(path))throw Error('Missing client file '+path)
@@ -57,6 +57,12 @@ async function bundle(){
      // Both entry URLs ship the same menu and board. Keep their existing URLs
      // without embedding a second copy of the stylesheet in the portable Worker.
      const copy={...manifest}
+     // Compress fonts before base64 encoding in the portable bundle only.
+     // Public assets and the bytes served to the browser stay identical.
+     for(const path of Object.keys(copy))if(path.endsWith('.ttf')){
+      const [type,body,tag]=copy[path]
+      if(type==='font/ttf')copy[path]=[type,gzipSync(Buffer.from(body,'base64')).toString('base64'),tag,true]
+     }
      if(copy['/index.css']&&copy['/index.css'][2]===copy['/online.css']?.[2]){
       delete copy['/online.css']
       return {contents:`const files=${JSON.stringify(copy)}

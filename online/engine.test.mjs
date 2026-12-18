@@ -177,7 +177,7 @@ test('rules 7 rooms keep all guesses before the first target',()=>{
 
 test('Each seat can finish and replay the same match from its own perspective',()=>{
  const phases=new Set()
- for(const rules of [0,11])for(const n of [2,3,4,5,6]){
+ for(const rules of [0,11,12])for(const n of [2,3,4,5,6]){
   const moves=[]
   const roster=['J','Des','Ana','Pat','Jo','Ji'].slice(0,n)
   const config={seed:187+n,names:roster,first:n-1,moves,peaceful:true,rules}
@@ -306,7 +306,7 @@ test('A fifth tuck survives multiplayer replay while a saved four-tuck deal keep
 
 test('Careful Growth offers only hand cards in a new online game',()=>{
  const t=table({seed:6,names:['A','B']})
- assert.equal(t.g.rules,11)
+ assert.equal(t.g.rules,12)
  play(t,19)
  pick(t,'endTurn',o=>o.pass)
  play(t,0)
@@ -329,5 +329,30 @@ test('A public block credits the right attacker and defender from every seat',()
   const e=v.log.find(e=>e.blocked===7)
   assert.equal(names[e.i],me===3?'You':'Des')
   assert.equal(names[e.attacker],me===0?'You':'Rose')
+ }
+})
+
+test('Only the owner gets Eat? and both seats see a replayed Buffet',()=>{
+ const deal={seed:17,names:['Rose','Kai'],rules:12,peaceful:true}
+ const t=table(deal),moves=[]
+ function choose(type,predicate){
+  const k=t.q.options.findIndex(predicate)
+  moves.push(k)
+  pick(t,type,predicate)
+ }
+ for(const id of [13,13,9]){
+  choose('play',o=>o.id===id)
+  choose('place',()=>true)
+ }
+ assert.equal(wire(t,1).v.question,null)
+ assert.equal(wire(t,0).v.question.options.find(o=>o.eat===1).meal,1)
+ choose('endTurn',o=>o.eat===1)
+ const restored=table({...deal,moves})
+ for(const i of [0,1]){
+  assert.deepEqual(wire(restored,i),wire(t,i))
+  const team=wire(restored,i).v.players[i]
+  assert.equal(team.slots[0],null)
+  assert.equal(team.slots[1].meal,1)
+  assert.equal(team.score,'2 ★')
  }
 })

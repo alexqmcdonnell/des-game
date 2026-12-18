@@ -9,7 +9,7 @@ const code='ABCDEF2345'
  const browser=await chromium.launch({executablePath:'/usr/bin/chromium'})
  try{
   for(const [width,height,touch] of [[320,568,true],[1280,720,false]]){
-   const g=table({seed:0,names})
+   const g=table({seed:0,names,rules:11})
    for(let i=0;i<300&&g.q&&g.q.type!=='request';i++)g.advance(g.q.type==='rps'&&g.q.i!==g.g.turn?1:0)
    assert.equal(g.q?.type,'request')
    const me=g.q.i,choices=g.q.options,moves=[]
@@ -38,7 +38,7 @@ const code='ABCDEF2345'
    await sent
    assert.equal(cards[choices[moves[0]].id].name,'Doctor Des')
    await p.close()
-   console.log('PASS Diner picker, jump list and request',width)
+   console.log('PASS legacy Diner picker, jump list and request',width)
   }
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

@@ -1,6 +1,6 @@
-import {cardSounds,soundFor} from './sound.mjs?v=80'
-import {cards as printOrder,byCardName} from './lineup-cards.mjs?v=85'
-import {dreamArt,dreamFace} from './dream-face.mjs?v=83'
+import {cardSounds,soundFor} from './sound.mjs?v=86'
+import {cards as printOrder,byCardName} from './lineup-cards.mjs?v=86'
+import {dreamArt,dreamFace} from './dream-face.mjs?v=86'
 
 const cards=printOrder.slice().sort(byCardName)
 const byId=id=>document.getElementById(id)

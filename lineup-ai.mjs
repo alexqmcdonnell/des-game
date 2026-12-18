@@ -1,5 +1,5 @@
 // Evaluate the fixed 3×2 team layout using the same geometry as the rules.
-import {recoverySlots,attackableTeam,cards,scoringFor,blockSpots,isProtected,places,put,pile,stackSize,pancakeId,unwrap,growth,lawnId,disturbed,PEACE_ROUNDS} from './lineup-cards.mjs?v=83'
+import {baseId,buffet,DINER,recoverySlots,attackableTeam,cards,scoringFor,blockSpots,isProtected,places,put,pile,stackSize,pancakeId,unwrap,growth,lawnId,disturbed,PEACE_ROUNDS} from './lineup-cards.mjs?v=83'
 const slots=[0,1,2,3,4,5]
 // Duel Rally preferences, measured in bot rating points only (RALLY.md).
 // A stronger tactical play can still win, and printed scores never change.
@@ -36,14 +36,14 @@ function maxIndex(options,rate,rand){
 // its bonus when moved, so the starting layout can change the best score.
 // Identical layouts can have different optima in saved games using the
 // original Concert rule. Keep their memoized results separate.
-const remixes=new Map(),legacyRemixes=new Map()
+const remixes=new Map(),legacyRemixes=new Map(),concertRemixes=new Map()
 function remixScore(row,rules,score){
  // Saved bot turns depend on the old fixed-width key. New games must
  // distinguish every stack from empty spaces, even above 31.
  const empty=rules>=5?-1:pancakeId(cards[13].count)+1
  const sorted=row.map(id=>id??empty).sort((a,b)=>a-b)
  const anchored=rules>=6&&row.some(growth)
- const cache=rules<11?legacyRemixes:remixes
+ const cache=rules<11?legacyRemixes:rules<12?concertRemixes:remixes
  const key=anchored?'v6:'+row.join(','):rules>=5?sorted.join(','):sorted.reduce((n,id)=>n*(empty+1)+id,0)
  if(cache.has(key))return cache.get(key)
  const order=Array(6)
@@ -105,7 +105,7 @@ function power(id){
 const raid=id=>id===10||id===11||id===12
 const steals=id=>id===8||id===12
 export function bot(g,q,style='balanced',policy=2){
- const {score,localScore}=scoringFor(g.rules)
+ const {cards,score,localScore}=scoringFor(g.rules)
  const cover=row=>protectedValue(row,localScore)
  const nextGain=(row,hand,closing=false)=>bestGain(row,hand,closing,score)
  const {i,options}=q
@@ -138,7 +138,7 @@ export function bot(g,q,style='balanced',policy=2){
   const weights=[1,1,0,4,1,4,0,2,1,0,2,1,2,0,1,0,1,2,2,1]
   const worth=options.map(({id})=>{
    const gain=nextGain(r,[id])
-   return gain+weights[id]-(id!==13&&hand.filter(c=>c===id).length>1?2:0)
+   return gain+weights[baseId(id)]-(id!==13&&hand.filter(c=>c===id).length>1?2:0)
   })
   return worth.indexOf(Math.min(...worth))
  }
@@ -324,8 +324,12 @@ export function bot(g,q,style='balanced',policy=2){
   rest.splice(rest.indexOf(id),1)
   if(g.closing)return score(row)+(row.includes(null)?nextGain(row,rest,true):0)
   let val=id===1?remixScore(row,g.rules,score):score(row)
+  if(id===DINER&&g.rules>=12){
+   const meal=buffet(row,slot)
+   if(meal)val=Math.max(val,score(meal.row)+meal.food.length)
+  }
   // Keep an attacker for round three when another opening scores similarly.
-  if(cards[id].attack&&(g.peaceful&&g.round<=PEACE_ROUNDS||!targets.length))
+  if(cards[baseId(id)].attack&&(g.peaceful&&g.round<=PEACE_ROUNDS||!targets.length))
    return val+ahead*nextGain(row,rest)-.85
   const finishes=close&&!row.includes(null)
   // Estimate DJ's disruption once per play decision. Re-evaluate the
@@ -386,12 +390,17 @@ export function bot(g,q,style='balanced',policy=2){
  }
  if(q.type==='place')return pick(o=>place(o.id??q.c,o))
  if(q.type==='play'||q.type==='endTurn'){
-  const start=options.findIndex(o=>o.mow!=null)
+  const start=options.findIndex(o=>o.mow!=null||o.eat!=null)
   if(start>=0){
    const before=score(r)+cover(r)
    const choices=options.slice(start)
    const best=maxIndex([...choices,{pass:true}],o=>{
     if(o.pass)return 0
+    if(o.eat!=null){
+     // Wait for a larger meal if there is room and time to build.
+     if(o.meal===1&&r.includes(null)&&remaining)return -1
+     return score(o.row)+cover(o.row)-before+o.food.length
+    }
     if(o.from==null&&hand.length<2&&q.type==='play')return -1
     const next=put(r,o.mow,lawnId(growth(r[o.mow])+1))
     if(o.from!=null)next[o.from]=o.left

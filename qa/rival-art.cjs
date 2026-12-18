@@ -24,11 +24,17 @@ const names=['Alex','Mia','Tom','Moe','Sam','Max'],code='ABCDEF2345',me=1
    await p.waitForFunction(()=>performance.getEntriesByType('resource').some(e=>e.name.includes('/dream/web/19.webp')))
    await p.evaluate(()=>{
     window.framesSeen=[]
+    window.crop=img=>{
+     const style=getComputedStyle(img),card=img.closest('.fullArt')
+     return [style.width,style.height,style.objectPosition,style.objectFit,style.maskImage,style.transform,
+      getComputedStyle(card.querySelector('.ability')).display,getComputedStyle(card.querySelector('.topline span')).display,
+      getComputedStyle(card.querySelector('.topline b')).fontSize,getComputedStyle(card,'::after').backgroundImage]
+    }
     const watch=()=>{
      const face=document.querySelector('.directPlay .art19 .portrait')
      if(face){
       const back=face.closest('.zoom').querySelector('.foldBack')
-      framesSeen.push({src:face.src,ready:face.naturalWidth>0,shown:!back||+getComputedStyle(back).opacity<.5})
+      framesSeen.push({src:face.src,crop:crop(face),ready:face.naturalWidth>0,shown:!back||+getComputedStyle(back).opacity<.5})
      }
      requestAnimationFrame(watch)
     }
@@ -46,7 +52,11 @@ const names=['Alex','Mia','Tom','Moe','Sam','Max'],code='ABCDEF2345',me=1
    console.log(width,reduce?'reduced':'animated',new Set(frames.map(f=>f.src)),shown.length,'face-up frames,',shown.filter(f=>!f.ready).length,'missing artwork')
    assert.match(src,/\/dream\/web\/19\.webp\?v=/)
    if(reduce)assert.equal(frames.length,0)
-   else assert(shown.length&&shown.every(f=>f.ready&&f.src===src))
+   else{
+    assert(shown.length&&shown.every(f=>f.ready&&f.src===src))
+    const resting=await landed.evaluate(img=>crop(img))
+    for(const frame of shown)assert.deepEqual(frame.crop,resting)
+   }
    assert.deepEqual(errors,[])
    await p.close()
   }

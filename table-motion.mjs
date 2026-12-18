@@ -552,7 +552,8 @@ export function focusTransition(root,question){
  const cue=root.querySelector('.personal .cue')
  const height=cue?.offsetHeight
  const paper=local&&cue&&getComputedStyle(cue.parentElement).backgroundColor
- const shade=local&&cue&&getComputedStyle(cue.parentElement.querySelector('.pitch')).filter
+ const pitch=local&&cue?.parentElement.querySelector('.pitch')
+ const shade=pitch&&getComputedStyle(pitch).filter
  const before=teamLayout(root,local)
  return ()=>{
   const timing={duration:local?185:320,easing:'cubic-bezier(.22,.68,.28,1)'}
@@ -606,17 +607,18 @@ export function focusTransition(root,question){
  }
 }
 
-// Flip the local card on preview, once. No other
-// browser needs to know which face was under the player's finger.
+// Lawn Care previews a private hand card. Buffet moves public teammates
+// only after confirmation, so all seats can watch them tuck.
 export function tuckFlight(root,event,origin=null){
- const card=root.querySelector(event.from!=null?'.yours [data-slot="'+event.from+'"] .playing':'.hand [data-hand="'+event.hand+'"]')
+ const team=event.i?'.p'+event.i:'.yours'
+ const card=root.querySelector(event.from!=null?team+' [data-slot="'+event.from+'"] .playing':'.hand [data-hand="'+event.hand+'"]')
  if(!card?.offsetWidth||card.classList.contains('inPreview'))return
  const start=origin||card.getBoundingClientRect(),face=card.querySelector('.fullArt').cloneNode(true)
  return ()=>{
-  const lawn=root.querySelector('.yours [data-slot="'+event.mowed+'"] .playing')
-  if(!lawn?.offsetWidth)return
-  const end=lawn.getBoundingClientRect(),flight=document.createElement('div')
-  flight.className='tuckFlight'
+  const host=root.querySelector(team+' [data-slot="'+(event.eat??event.mowed)+'"] .playing')
+  if(!host?.offsetWidth)return
+  const end=host.getBoundingClientRect(),flight=document.createElement('div')
+  flight.className=event.i?'tuckFlight public rivalFlight':'tuckFlight'
   flight.setAttribute('aria-hidden','true')
   Object.assign(flight.style,{left:start.left+'px',top:start.top+'px',width:start.width+'px',height:start.height+'px'})
   flight.append(face)
@@ -629,7 +631,7 @@ export function tuckFlight(root,event,origin=null){
    {transform:'translate('+x+'px,'+y+'px) scale('+end.width/start.width*.9+')',opacity:0}
   ],{duration:510,easing:'ease-in-out'})
   face.animate([{opacity:1},{opacity:1,offset:.23},{opacity:0,offset:.24},{opacity:0}],{duration:510,easing:'ease-in-out',fill:'forwards'})
-  lawn.querySelector('.growthCount')?.animate([{scale:.6,opacity:0},{scale:1.18},{scale:1}],{delay:370,duration:240,fill:'backwards'})
+  host.querySelector('.growthCount')?.animate([{scale:.6,opacity:0},{scale:1.18},{scale:1}],{delay:370,duration:240,fill:'backwards'})
   path.onfinish=path.oncancel=()=>flight.remove()
  }
 }

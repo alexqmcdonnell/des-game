@@ -12,7 +12,7 @@ async function checkpoint(players,tie){
   setItem:(key,value)=>storage.set(key,value),
   removeItem:key=>storage.delete(key)
  }})
- const table=newGame(game,{seed:tie?84:players===6?58:1,players})
+ const table=newGame(game,{seed:tie?150:players===6?41:1,players})
  while(table.q&&(table.q.i!==0||table.q.type!=='finalSwap'))table.advance(table.pending??0)
  assert.equal(table.q?.finalIndex,players-1)
  assert.equal(storage.size,1)
@@ -40,10 +40,17 @@ async function run(browser,players,width,height,first,reduce,tie=false){
   await page.tap('.resumeTable')
   await page.waitForSelector('#board[data-phase=finalSwap] #lockMix')
   await page.evaluate(()=>{
-   window.readyTrace={counts:[],shows:0,leak:false}
+   window.readyTrace={counts:[],shows:0,leak:false,tiles:[]}
    new MutationObserver(records=>{
     for(const record of records)for(const el of record.addedNodes)
      if(el.matches?.('.scoreShow'))readyTrace.shows++
+    // A slow device can reach the last card naturally while tapping.
+    // Record the actual order so a jump to it cannot go unnoticed.
+    const tile=document.querySelector('.scoreShow .countActive')
+    if(tile){
+     const slot=[...tile.parentElement.children].indexOf(tile)
+     if(readyTrace.tiles.at(-1)!==slot)readyTrace.tiles.push(slot)
+    }
     if(!document.querySelector('.readyGate')||document.querySelector('.scoreShow'))return
     const n=document.querySelectorAll('.seatStatus.isReady,.readyGate .isReady').length
     if(readyTrace.counts.at(-1)!==n)readyTrace.counts.push(n)
@@ -91,7 +98,9 @@ async function run(browser,players,width,height,first,reduce,tie=false){
    await page.locator('.countTeams > :last-child').tap()
    await page.locator('.countTile').last().tap()
    assert.equal(await page.locator('.countHead h2').innerText(),counting)
-   assert.equal(await page.locator('.countTile:last-child.countActive').count(),0)
+   const tiles=await page.evaluate(()=>readyTrace.tiles)
+   assert.ok(tiles.length)
+   assert.deepEqual(tiles,tiles.map((_,i)=>i%6))
    await page.keyboard.press('Escape')
   }
   if(tie){

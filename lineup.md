@@ -29,7 +29,7 @@ Leave space for a shared face-up discard pile. Give each player two rows of thre
 | Cards dealt | 6 | 9 | 12 | 15 | 18 |
 | Before the first draw | 84 | 81 | 78 | 75 | 72 |
 
-Keep hand sizes private. For a physical game, use a small screen or hold the cards together behind a larger card. Everyone can see the teams and discards. Announce how many cards you draw or give away so everyone can follow the clues for Investor. Only the chosen rival and Contractor’s player see the hand during Home Inspection. Keep private draws hidden. Announce the names of both the Des requested at Diner and the Des actually received. Contractor keeps his choice private.
+Keep hand sizes private. For a physical game, use a small screen or hold the cards together behind a larger card. Everyone can see the teams and discards. Announce how many cards you draw or give away so everyone can follow the clues for Investor. Only the chosen rival and Contractor’s player see the hand during Home Inspection. Keep private draws hidden. Contractor keeps his choice private.
 
 In the digital game, watch the backs of a rival’s cards during their turn. Count them just before they fold together, then track any cards that change hands. When Investor asks for guesses, every rival’s hand is closed.
 
@@ -43,8 +43,9 @@ Play clockwise. Each player takes one turn per round. There’s no round limit.
 
 1. **Check for a draw.** Draw one at the start of a regular turn. Skip this draw only if **all six spots are filled and you have at least two cards in hand**. With a full team and one card, draw one to reach two. With an empty hand, draw just one. The rule is the same for two through six players.
 2. **Careful Growth (optional).** Once during your turn, before or after a play (including the play that adds Lawn Care), you may place one card from your hand face down under one Lawn Care. Leave an edge showing for each tucked card. Each adds 1★ at final scoring, regardless of its printed stars or power. If Lawn Care changes spots or leaves your team, put all cards under it in Discard. Moving other teammates leaves its growth intact.
-3. **Play or pass.** Mowing leaves your normal play available. If you tucked your last hand card, you have no card left to play. Any Des can be played, including Defender. If you hold only Defenders after the draw check, you may pass to keep them for blocking. Otherwise, fill an empty spot. If your team is full, replace a teammate or pass and keep your hand and team intact. You may instead add one Chef to an existing stack, even with empty spots.
-4. **Use his power.** A play power triggers once, only when you play a Des from your hand onto your own team. Skip it if there’s no legal target. Disney’s extra play, DJ’s swap and DJ’s rearrangement are optional. Name the target of a sword Attack and pause for a possible Defender before moving any cards. Resolve the entire play before continuing.
+3. **Buffet (optional).** Each Diner may eat once per game, before or after your regular play, including the turn he joins. Put all adjacent cards under him for +2★ each. Count every Chef and any cards under another Diner. Discard cards under Lawn Care without counting them. A meal moves with Diner. If he leaves your team, discard his meal unless another Diner ate him. A Diner who returns after using Buffet cannot eat again.
+4. **Play or pass.** Mowing or eating leaves your normal play available. If you tucked your last hand card, you have no card left to play. Any Des can be played, including Defender. If you hold only Defenders after the draw check, you may pass to keep them for blocking. Otherwise, fill an empty spot. If your team is full, replace a teammate or pass and keep your hand and team intact. You may instead add one Chef to an existing stack, even with empty spots.
+5. **Use his power.** A play power triggers once, only when you play a Des from your hand onto your own team. Skip it if there’s no legal target. Disney’s extra play, DJ’s swap and DJ’s rearrangement are optional. Name the target of a sword Attack and pause for a possible Defender before moving any cards. Resolve the entire play before continuing.
 
 There’s no automatic draw at the end of a turn. Disney’s FastPass draw is part of his power. Keep any extra cards from powers. The standard game has no hand limit.
 
@@ -56,7 +57,7 @@ There’s no automatic draw at the end of a turn. Disney’s FastPass draw is pa
 
 **At turn end**, go straight to Final Optimization if all teams are full. Otherwise, if the deck is empty and you haven’t used the refill, shuffle the discards now and continue regular play.
 
-**If gaps remain and the deck is still empty** because there are no discards or you already used the refill, switch to scoring only. Go clockwise filling one empty spot per turn. Here you may use **any card, even Defender**. Skip full teams. No stacking or play powers. During this closing phase, draw only if your hand is empty. For these emergency draws, shuffle discards into a draw pile as needed. If both piles are empty, take a random card from the largest hand.
+**If gaps remain and the deck is still empty** because there are no discards or you already used the refill, switch to scoring only. Go clockwise filling one empty spot per turn. Here you may use **any card, even Defender**. Skip full teams. No stacking, mowing, eating or play powers. During this closing phase, draw only if your hand is empty. For these emergency draws, shuffle discards into a draw pile as needed. If both piles are empty, take a random card from the largest hand.
 
 ### Chef’s Pancake Stack
 
@@ -79,12 +80,12 @@ When a turn ends with every team full, even after the draw pile runs out, start 
 
 Choose **one** option for your own team.
 
-- **Swap** any two teammates. Move each Chef stack intact.
+- **Swap** any two teammates. Move each Chef stack and Diner meal intact.
 - **Replace** one teammate with one Des from your hand. Discard everything in the chosen spot, even a whole Chef stack. Put the new Des there by himself.
 - **Stack** one Chef from your hand onto one of your Chef stacks. This counts as your final play. Nothing is discarded.
 - **Keep** your team as it is. Every Yoga on a kept team holds the pose for +3★.
 
-No draws or play powers. For example, replacing a teammate with Costco gives you his printed star without drawing two cards. Scoring effects still count. Tally the teams after everyone decides.
+No draws, mowing, eating or play powers. For example, replacing a teammate with Costco gives you his printed star without drawing two cards. Scoring effects still count. Tally the teams after everyone decides.
 
 ## Scoring
 
@@ -93,7 +94,7 @@ The highest score wins. Tied leaders play **One last rally**. Play Rock, Paper, 
 **Score one spot at a time, in any order.** Look only at that card and the cards directly above, below, left and right. Ignore diagonals. Always check the stars printed on a card, even if you already scored it.
 
 1. Start with this Des’s **printed stars**.
-2. **Add this spot’s bonus.** Count qualifying adjacent cards for Jockey or Hiker. Concert adds 2★ per 2★ teammate immediately to the left or right. Count extra cards in a Chef stack, Lawn Care’s growth and Yoga’s pose.
+2. **Add this spot’s bonus.** Count qualifying adjacent cards for Jockey or Hiker. Concert adds 2★ per 2★ teammate immediately to the left or right. Count extra cards in a Chef stack, Diner’s meal, Lawn Care’s growth and Yoga’s pose.
 3. **Double last.** If Ref or Captain doubles this Des, multiply the whole subtotal by two. Do this only once, even if more than one applies.
 
 **Your team score is the sum of the six spot scores.** Only cards on your team count.
@@ -107,6 +108,7 @@ The highest score wins. Tied leaders play **One last rally**. Play Rock, Paper, 
 | Hiker | 4 | 1 | Summit | +2★ per adjacent card with 0★ or 1★. |
 | Concert | 5 | 2 | 🎵 Deja Vu | +2★ for each teammate directly to the left or right with 2★ printed. |
 | Yoga | 4 | 1 | Hold the Pose | +3★ if you keep your team unchanged during Final Optimization. |
+| Diner | 5 | 0 | 🍽️ Buffet | Once per game, this card can consume all adjacent cards. Place consumed cards underneath. +2★ for every card consumed. |
 | Lawn Care | 4 | 1 | Careful Growth | Once per turn, you may place 1 card from your hand under this card. +1★ for each card. (cards are discarded if Lawn Care moves) |
 
 ### Scorepad example
@@ -146,19 +148,16 @@ For example, start with four cards after your opening draw. Play Disney, Disney 
 
 ## Attacks, Special Attacks and defense
 
-**Attacks and Special Attacks start in round 3.** You can only attack a team with at least two occupied spots. Only a move labelled 🗡️ Attack can be blocked. DJ, Contractor, Pickle, Diner, Skipper and Bartender can be blocked. Investor’s ⚡ Special Attack ignores both kinds of defense.
+**Attacks and Special Attacks start in round 3.** You can only attack a team with at least two occupied spots. Only a move labelled 🗡️ Attack can be blocked. DJ, Contractor, Pickle, Skipper and Bartender can be blocked. Investor’s ⚡ Special Attack ignores both kinds of defense.
 
 | Des | Copies | Stars | Power | What happens |
 | --- | ---: | ---: | --- | --- |
 | Contractor | 6 | 1 | Home Inspection | 🗡️ **Attack** See a rival’s full hand. Take any 1 card. |
-| Diner | 5 | 3 | Gluten-free Menu | 🗡️ **Attack** Ask a specific rival for a specific Des. If it’s in their hand, you take it. If not, they choose a card to give you. |
 | Skipper | 5 | 2 | Takeout | 🗡️ **Attack** Discard 1 Des from a rival’s team. |
 | Bartender | 4 | 2 | On the House | 🗡️ **Attack** Discard 1 rival card. Replace it with a card from your hand. |
 | Pickle | 6 | 3 | Rally | 🗡️ **Attack** Challenge a rival to rock paper scissors. Winner takes 1 card from loser’s team and adds to their hand. |
 | Investor | 2 | 1 | Due Diligence | ⚡ **Special Attack** Guess each rival’s hand size. For each correct guess, take 1 card from their team into your hand. (Cannot be blocked by Defender) |
 | Defender | 7 | 0 | Maximum Security | Blocks attacks. Play when attacked or during normal turn. Adjacent teammates are protected from attacks. |
-
-**Diner.** Ask someone with at least one card in hand. Name the Des you want. Unless they block, you get one card even if you guessed wrong.
 
 **Rally.** The challenged rival may block before the first throw. If they accept, choose secretly and reveal together. Rock beats scissors, scissors beat paper and paper beats rock. Replay ties. The first player to win twice chooses the target. Neither player can block after the Rally starts. The two-spot minimum applies when issuing the challenge. If you start a Rally and lose, the winner can take your only teammate.
 
@@ -179,7 +178,6 @@ For example, place Defender between Jockey and another Defender. The middle Defe
 | Attack | When you can block |
 | --- | --- |
 | Contractor | Before showing your hand. |
-| Diner | After the request, before saying whether you have the card. A block means you give nothing. |
 | DJ | After seeing the swap card and target. Block the swap only. |
 | Pickle | When challenged, before the first throw. A block cancels the entire Rally. |
 | Skipper | After the attacker names your teammate. |
@@ -197,7 +195,7 @@ Otherwise discard the target and place the gift in the same spot. The rival take
 - **Defender** scores zero printed stars and protects adjacent non-Defenders as soon as he arrives. **Ref** still doubles eligible adjacent cards.
 - **Doctor** cannot recover the displaced card. **Disney** gives no extra play or draw. A second **Bartender** cannot send another gift.
 
-**Taking a Des into hand** through Doctor, DJ, Rally, Due Diligence, Diner or Contractor never activates him. If you later play him on your team during a regular turn, use his play power normally. DJ can move teammates without triggering their play powers.
+**Taking a Des into hand** through Doctor, DJ, Rally, Due Diligence or Contractor never activates him. If you later play him on your team during a regular turn, use his play power normally. DJ can move teammates without triggering their play powers.
 
 ## Trying the digital table
 

@@ -120,7 +120,7 @@
   --room:max(314px,calc(95dvh - 165px));grid-template-columns:1fr;justify-items:center;gap:10px
  }
  .rvChoosing .rvLayout{--room:max(314px,calc(95dvh - 222px))}
- .rvBoard{width:min(100%,max(156px,calc(var(--room)*.395)));margin-inline:auto}
+ .rvBoard{width:min(100%,max(166px,calc(var(--room)*.395)));margin-inline:auto}
  .rvDetail{width:min(86%,calc(var(--room)*.42))}
  .rvBoard .rvSlot[aria-pressed=true]::after{inset:-5px -5px auto auto}
  .rvBoard .rvSlot,.rvBoard .rvEmpty{border-radius:5px}
@@ -143,7 +143,7 @@
 /* Resting teams stay in their actual 3 × 2 layout. Use the seat's height
    for both rows, widening the crop when a portrait would leave gutters.
    The same score treatment follows a card into the target picker. */
-#board.lineup:not(.pickingTeam) .mat .rivals .seat .rivalMat .formation.public{
+#board.lineup[data-players] .mat .rivals .seat .rivalMat .formation.public{
  --gap:clamp(2px,1.6cqw,5px);
  --room:calc((100cqh - var(--gap) - 2px)/2);
  --w:min(calc((100cqw - 2 * var(--gap) - 1px)/3),calc(var(--room)*1.12));
@@ -152,36 +152,42 @@
 #board.lineup .mat .rivals .seat .formation .position>.playing{
  height:100%;aspect-ratio:auto
 }
-/* These crops have no title. Keep printed title offsets and masks off the art. */
-#board.lineup .mat .rivals .seat .position .fullArt .portrait{
+/* The two-pixel gutters separate touch targets. Keep outlines off neighbors. */
+#board.lineup[data-phase=target] .mat .rivals .seat .position.available:not(.lifted) .playing:not(.stagedCard,.previewSource,:focus-visible){
+ outline-offset:-1px
+}
+/* Moving miniatures leave the board DOM. Share the resting crop, framing
+   and stars so that the artwork never switches to the printed layout. */
+:is(#board.lineup .mat .rivals .seat,.rivalFlight) .fullArt .topline span{display:none}
+:is(#board.lineup .mat .rivals .seat,.rivalFlight) .fullArt .portrait{
  object-position:50% 24%;transform:none;mask-image:none
 }
-#board.lineup .mat .rivals .seat .position .fullArt:is(.art11,.art13,.art18) .portrait{object-position:50% 0}
-#board.lineup .mat .rivals .seat .fullArt:before{box-shadow:inset 0 0 0 1px #fff3}
-#board.lineup .mat .rivals .seat .fullArt:after{
+:is(#board.lineup .mat .rivals .seat,.rivalFlight) .fullArt:is(.art11,.art13,.art18) .portrait{object-position:50% 0}
+:is(#board.lineup .mat .rivals .seat,.rivalFlight) .fullArt:before{box-shadow:inset 0 0 0 1px #fff3}
+:is(#board.lineup .mat .rivals .seat,.rivalFlight) .fullArt:after{
  background:linear-gradient(transparent 45%,#071422c9 77%,#061323 100%)
 }
-#board.lineup .mat .rivals .seat .fullArt .topline{
+:is(#board.lineup .mat .rivals .seat,.rivalFlight) .fullArt .topline{
  inset:auto 0 2%;height:auto;text-shadow:0 1px 2px #061323
 }
-#board.lineup .mat .rivals .seat .fullArt .topline b{
- font-size:clamp(9px,32cqw,24px);gap:1.5cqw
+:is(#board.lineup .mat .rivals .seat,.rivalFlight) .fullArt .topline b{
+ height:auto;font-size:clamp(9px,32cqw,24px);gap:1.5cqw
 }
-#board.lineup .mat .rivals .seat .fullArt .topline b svg{
+:is(#board.lineup .mat .rivals .seat,.rivalFlight) .fullArt .topline b svg{
  width:.79em;height:.79em
 }
 #board.lineup .mat .rivals .position .protectedCard{
  inset:-2px auto auto -2px;width:clamp(9px,36%,22px);border:1px solid var(--ui-paper);
  background:var(--ui-ink);color:var(--ui-paper)
 }
-#board.lineup .mat .rivals .seat .fullArt .chefCount{
+:is(#board.lineup .mat .rivals .seat,.rivalFlight) .fullArt .chefCount{
  inset:0 0 auto auto;width:clamp(11px,35cqw,24px);font-size:clamp(8px,21cqw,14px)
 }
 @media(min-width:681px),(orientation:landscape){
- #board.lineup:not(.pickingTeam) .mat .rivals{grid-template-columns:repeat(var(--rivals),minmax(0,45dvh))}
+ #board.lineup[data-players] .mat .rivals{grid-template-columns:repeat(var(--rivals),minmax(0,45dvh))}
 }
 @media(max-width:680px) and (orientation:portrait){
- #board.lineup:is([data-players="2"],[data-players="3"]):not(.pickingTeam) .mat .rivals{
+ #board.lineup:is([data-players="2"],[data-players="3"]) .mat .rivals{
   grid-template-columns:repeat(var(--rivals),minmax(0,38dvh))
  }
 }

@@ -100,7 +100,7 @@ async function inspect(browser,touch){
    assert.equal(await p.locator('#detail .ability small').textContent(),'(Cannot be blocked by Defender)')
   }
   if(c.name==='Diner Des')assert.equal(await p.locator('#detail .ability>span').textContent(),
-   'Attack: Ask a specific rival for a specific Des. If it’s in their hand, you take it. If not, they choose a card to give you.')
+   'Once per game, this card can consume all adjacent cards. Place consumed cards underneath. +2★ for every card consumed.')
   assert.match(await p.locator('#proofPDF').getAttribute('href'),/(?:print|03-Production)\/Des-Minuteman-90-Cards\.pdf/)
   assert.equal(await p.locator('#proofPDF').evaluate(a=>a.hash),'#page='+pages[c.id])
   await fits()

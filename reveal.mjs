@@ -75,7 +75,7 @@ function originEdge(veil,box,speed,lifted){
 
 // Give the receiving slot a short-lived paper edge. Keep the actual button's
 // shadow free for score changes, focus and input, even during the landing.
-function markLanding(face,delay,fast){
+export function markLanding(face,delay,fast){
  if(!face?.matches('.playing'))return
  const edge=document.createElement('i')
  edge.className='landingEdge'
@@ -105,7 +105,7 @@ function pluck(frames,from,a,to){
   {transform:fit(from,arc)+' rotate('+tilt*8+'deg)',offset:.66,easing:'ease-out'})
 }
 
-function landCards(veil,destinations,starts,speed,slot,fromRival=false){
+function landCards(veil,destinations,starts,speed,slot,fromRival=false,miniatures=[]){
  const cards=[...veil.querySelectorAll('.focusCards .zoom')]
  const faces=landingFaces(destinations,cards.length)
  const brief=document.querySelector('.targetBrief img')
@@ -114,6 +114,14 @@ function landCards(veil,destinations,starts,speed,slot,fromRival=false){
  if(cards.length===1&&brief?.offsetWidth&&faces[0]?.closest('.position')&&!faces[0].offsetWidth&&
   brief.src.split('/').pop().split('?')[0]===portrait?.src.split('/').pop().split('?')[0])faces[0]=brief
  const rects=faces.map(face=>endpoint(face,slot))
+ // Measure and style all the moving miniatures together before capturing
+ // their origins. Otherwise resizing one would shift the other in a swap.
+ if(veil.classList.contains('directPlay'))cards.forEach((card,i)=>{
+  const box=faces[i]?.closest('.rivals .position')?rects[i]:miniatures[i]?starts[i]:null
+  if(!box?.width||!box.height)return
+  card.classList.add('public','rivalFlight')
+  Object.assign(card.style,{width:box.width+'px',height:box.height+'px'})
+ })
  const cross=rects[0]?.left>rects[1]?.left
  const transfer=veil.classList.contains('relocate')
  const loss=veil.classList.contains('localLoss')
@@ -143,7 +151,7 @@ function landCards(veil,destinations,starts,speed,slot,fromRival=false){
     // board, give the announced face a moment of scale before it settles.
     const a=starts[i],dx=to.left+to.width/2-a.left-a.width/2
     const w=Math.min(Math.max(to.width*1.25,72),innerWidth*.26,innerHeight*.22)
-    const h=w*1.4
+    const h=w*from.height/from.width
     const left=Math.max(6,Math.min(innerWidth-w-6,a.left+(a.width-w)/2+dx*.62))
     const top=Math.max(8,(a.top+to.top)/2+(a.height+to.height)/4-h/2-9)
     const edge={left:(a.left+left)/2,top:(a.top+top)/2,width:(a.width+w)/2,height:(a.height+h)/2}
@@ -214,7 +222,9 @@ export function reveal({event,content,title,result,source,departure,land,direct=
   const fromRival=source?.matches?.('.profile,.hiddenCards')
   const pair=event.old!=null||event.removed!=null
   const loss=event.i!==0&&(event.target===0||source?.matches?.('.hand [data-hand]'))
-  const starts=pair?[cardBounds(departure),cardBounds(source)]:[cardBounds(source)]
+  const origins=pair?[departure,source]:[source]
+  const starts=origins.map(cardBounds)
+  const miniatures=origins.map(el=>el?.matches?.('.rivals .position .playing'))
   const slot=oldSlot(event)
   queueMicrotask(()=>{
    if(cancelled)return
@@ -230,6 +240,7 @@ export function reveal({event,content,title,result,source,departure,land,direct=
     overlay.innerHTML='<div class="focusCards">'+content+'</div>'
     // Keep the same title and bottom stars as the departing teammate.
     if(loss&&event.target===0)for(const face of overlay.querySelectorAll('.zoom'))face.classList.add('public')
+    overlay.style.visibility='hidden'
     document.body.append(overlay)
    }
    const dest=land()
@@ -241,11 +252,19 @@ export function reveal({event,content,title,result,source,departure,land,direct=
     finish()
     return
    }
-   flights=landCards(overlay,dest,starts,speed,slot,fromRival)
-   Promise.allSettled(flights.map(a=>a.finished)).then(()=>{
+   // A suspended browser can leave a Web Animation pending indefinitely.
+   // Only expose the overlay once its faces have a flight path. Detach it
+   // exactly once even if the browser never delivers the finish callback.
+   const done=()=>{
+    if(!overlay.isConnected)return
+    clearTimeout(timeout)
     overlay.remove()
     if(!cancelled)finish()
-   })
+   }
+   const timeout=setTimeout(done,Number(overlay.dataset.travel)+350)
+   flights=landCards(overlay,dest,starts,speed,slot,fromRival,miniatures)
+   overlay.style.visibility=''
+   Promise.allSettled(flights.map(a=>a.finished)).then(done)
   })
   return ()=>{cancelled=true;flights.forEach(a=>a.cancel());overlay?.remove()}
  }

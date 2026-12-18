@@ -1,9 +1,9 @@
-import {slots as cells, around, scoringFor, CONCERT, doubles, getCard, vertical, growth, stillId, STILL} from './lineup-cards.mjs?v=55'
+import {slots as cells, around, scoringFor, CONCERT, doubles, vertical, growth, stillId, STILL} from './lineup-cards.mjs?v=55'
 
 // Keep one step per board spot, including empty spots. A stack’s extra layers
 // contribute to add, while sources identifies only neighboring cards.
 export function countSteps(slots,rules){
- const {plus,builds,echoes}=scoringFor(rules)
+ const {plus,builds,echoes,getCard}=scoringFor(rules)
  const row=cells.map((_,slot)=>slots[slot]?.id??null)
  return row.map((id,slot)=>{
   const base=getCard(id)?.stars??0
@@ -12,7 +12,7 @@ export function countSteps(slots,rules){
   const sources=near.filter(k=>builds(id,row[k],vertical(row,slot,k)))
   const boosters=near.filter(k=>doubles(row[k],id,vertical(row,slot,k)))
   const echo=echoes(row,slot)
-  const own=growth(id)?'+'+growth(id)+' from mowing':id===stillId?'+'+STILL+' for holding the pose':''
+  const own=getCard(id)?.meal?'+'+add+' from Buffet':growth(id)?'+'+growth(id)+' from mowing':id===stillId?'+'+STILL+' for holding the pose':''
   const double=boosters.length>0||echo
   return {slot,base,add,double,sources,boosters,...(echo?{echo}:{}),...(id===CONCERT&&add?{sideBonus:true}:{}),...(own?{own}:{}),points:(base+add)*(double?2:1)}
  })

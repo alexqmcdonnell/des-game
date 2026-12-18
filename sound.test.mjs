@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {cardSounds,soundFor} from './sound.mjs'
-import {lawnId,pancakeId,stillId,YOGA} from './lineup-cards.mjs'
+import {lawnId,pancakeId,stillId,LAWN,YOGA} from './lineup-cards.mjs'
 
-test('only Captain sounds the foghorn, including scored card variants',()=>{
- assert.deepEqual([14,18,stillId,lawnId(4),lawnId(5),pancakeId(8)].map(soundFor),[14,18,18,2,2,13])
+test('scored variants keep their own base card sounds',()=>{
+ assert.deepEqual([14,18,stillId,lawnId(4),lawnId(5),pancakeId(8)].map(soundFor),[14,18,18,19,19,13])
 })
 
 test('Concert has its own crowd cheer and DJ keeps the original clip',()=>{
@@ -12,7 +12,7 @@ test('Concert has its own crowd cheer and DJ keeps the original clip',()=>{
 })
 
 
-test('Concert and Yoga each load their revised sound once for plays and scoring',async t=>{
+test('Concert, Yoga and Lawn Care each load their revised sound once for plays and scoring',async t=>{
  const urls=[],starts=[]
  const decoded={}
  const ctx={
@@ -29,6 +29,8 @@ test('Concert and Yoga each load their revised sound once for plays and scoring'
  await samples.play(soundFor(17),true)
  await samples.play(soundFor(YOGA))
  await samples.play(soundFor(stillId),true)
- assert.deepEqual(urls,['sounds/17.mp3?v=60','sounds/18.mp3?v=80'])
- assert.deepEqual(starts,[decoded,decoded,decoded,decoded])
+ await samples.play(soundFor(LAWN))
+ await samples.play(soundFor(lawnId(3)),true)
+ assert.deepEqual(urls,['sounds/17.mp3?v=60','sounds/18.mp3?v=80','sounds/19.mp3'])
+ assert.deepEqual(starts,Array(6).fill(decoded))
 })

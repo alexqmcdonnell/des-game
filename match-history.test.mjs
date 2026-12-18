@@ -11,7 +11,7 @@ test('public match replay tracks every turn, including blocks, jumps and finales
   const actions=[]
   while(session.q){
    const {q,g}=session
-   const start=(q.type==='play'&&!q.extra&&!q.mowed&&upkeep!==q.i)||q.type==='mow'||q.type==='finalSwap'
+   const start=(q.type==='play'&&!q.extra&&!q.mowed&&!q.ate&&upkeep!==q.i)||q.type==='mow'||q.type==='finalSwap'
    upkeep=q.type==='mow'?q.i:null
    if(start){
     if(turns){
@@ -51,7 +51,7 @@ test('Play of the Game compares individual actions, favors conflict, then recenc
   }
   history.step(g,i,round,false,{type:'play',i:1-i},false,'place')
  }
- play(0,1,0,9)
+ play(0,1,0,8)
  play(1,1,0,2)
  play(0,2,1,10,0)
  assert.equal(history.highlight.swing,3)
@@ -64,6 +64,6 @@ test('Play of the Game compares individual actions, favors conflict, then recenc
  assert.equal(history.highlight.round,3)
  assert.doesNotMatch(JSON.stringify(history.highlight),/hand|picks|throws|log/)
  play(0,4,3,14)
- assert.equal(history.highlight.swing,5,'Captain doubles Diner')
+ assert.equal(history.highlight.swing,5,'Captain doubles Pickle')
  assert.equal(history.highlight.actor,0)
 })

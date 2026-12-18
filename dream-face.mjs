@@ -1,6 +1,6 @@
 // All card lettering, emblems and frames stay separate from the art.
-import {icon} from './icons.mjs?v=43'
-import {baseId} from './lineup-cards.mjs?v=83'
+import {icon} from './icons.mjs?v=86'
+import {baseId} from './lineup-cards.mjs?v=86'
 export function dreamArt(id,large=false){
  const art=baseId(id),path='dream/'+art+'.webp'
  if(typeof window!=='undefined'&&window.artURL)return window.artURL(path)
@@ -34,14 +34,16 @@ export function dreamFace(c,points=c.stars,large=false,hint=''){
  const title=esc(c.name.slice(0,-4))+'<small> Des</small>'
  // Keep the badge exact even on the smallest rival card. Fan up to three
  // paper edges within the existing hit area, leaving the board grid intact.
- const depth=Math.min(3,c.growth||((c.height||1)-1))
+ const tucked=c.meal||c.growth
+ const depth=Math.min(3,tucked||((c.height||1)-1))
  const layers=Array.from({length:depth},(_,k)=>
-  `<span class="chefLayer${c.growth?' tuckedBack':''}" aria-hidden="true" style="--rise:${k};--depth:${depth}"></span>`).join('')
+  `<span class="chefLayer${tucked?' tuckedBack':''}" aria-hidden="true" style="--rise:${k};--depth:${depth}"></span>`).join('')
  return `${layers}<div class="fullArt art${art}" style="--tone:${c.color}${depth?`;--rise:${depth};--depth:${depth}`:''}">
     <img class="portrait" src="${dreamArt(c.id,large)}" decoding="async" alt="" draggable="false">
     <div class="topline"><span>${title}</span><b>${points}${star}</b></div>
     ${c.height>1?`<span class="chefCount" aria-label="${c.height} Chefs">${c.height}</span>`:''}
     ${c.growth?`<span class="chefCount growthCount" aria-label="${c.growth} face-down cards, 1 star each at final scoring">+${c.growth}</span>`:''}
+    ${c.meal?`<span class="chefCount growthCount" aria-label="${c.meal} consumed, 2 stars each">+${2*c.meal}</span>`:''}
     ${c.still?`<span class="chefCount growthCount" aria-label="Holding the pose, 3 stars">+3</span>`:''}
     <div class="ability"><b>${icon(art)}${esc(c.power)}</b><span>${hint?'<small class="powerUnlock">'+esc(hint)+'</small>':''}${rule}</span></div>
    </div>`

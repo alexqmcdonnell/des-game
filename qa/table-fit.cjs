@@ -220,7 +220,13 @@ async function checkHover(page,phase){
        const b=badge.getBoundingClientRect()
        if(Math.min(b.right,r.right)-Math.max(b.left,r.left)>1&&Math.min(b.bottom,r.bottom)-Math.max(b.top,r.top)>1)issues.push('badge over rival stars')
       }
-      if(innerWidth<innerHeight&&cell.matches('[data-pick]')&&cell.offsetWidth<36)issues.push(['narrow rival target',cell.offsetWidth])
+      // Three teams share nine columns. Reserve the borders and gutters
+      // on small phones and require the enlarged picker below 36px.
+      if(innerWidth<innerHeight&&cell.matches('[data-pick]')){
+       const min=Math.min(36,Math.max(24,Math.floor((innerWidth-68)/9)))
+       if(cell.offsetWidth<min||cell.offsetHeight<32)issues.push(['narrow rival target',cell.offsetWidth,cell.offsetHeight])
+       if(cell.offsetWidth<36&&!cell.closest('.seat').querySelector('.rivalName[data-rival]:enabled'))issues.push('no larger picker')
+      }
      }
      const accent='rgb(32, 225, 210)',ink='rgb(11, 29, 54)',white='rgb(255, 255, 255)'
      const checkType=(el,heading)=>{

@@ -250,6 +250,7 @@ export function installDrag(root,{getState,canSelectHand,selectDes,placement,pre
   // A full team already uses a direct drop to replace a teammate.
   // In that case the player chooses Mow first to change the intent.
   const state=getState(),mowing=root.classList.contains('mowing')
+  if(root.classList.contains('eating'))return
   const tuckOnly=mowing||type==='endTurn'
   if(mowing&&!source.hasAttribute('data-tuck'))return
   const tuckSlots=tuckOnly||type==='play'&&state.players[0].slots.includes(null)?

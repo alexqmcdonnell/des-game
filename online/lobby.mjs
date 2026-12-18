@@ -271,7 +271,10 @@ export function connect({endpoint,onState,cover}){
       <form method="dialog"><button>Done</button></form>
      </dialog>
     </div>`:`<p>Game ${data.game} · Code: ${format(code)}</p>`}
-   <h3>Players <span id="roomCount" aria-live="polite">${names.length} / 6</span></h3>
+   <div class="roomRoster">
+    <h3>Players <span id="roomCount" aria-live="polite">${names.length} / 6</span></h3>
+    ${lobby&&host?'<button type="button" id="roomAddBot" data-command="addBot"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14M10 3v14"/></svg>Add AI</button>':''}
+   </div>
    <ol id="roomSeats" aria-live="polite" aria-label="Players in this game"></ol>
    <div id="roomNote" role="status"></div>
    ${lobby?host?`<button class="roomPrimary" id="roomStart" data-command ${names.length<2?'disabled':''}><span>${dealLabel}</span>${arrow}</button>`:
@@ -299,6 +302,7 @@ export function connect({endpoint,onState,cover}){
   list.replaceChildren()
   names.forEach((name,seat)=>{
    const li=document.createElement('li')
+   const bot=data.bots?.includes(seat)
    const editable=lobby&&seat===me
    const number=document.createElement(editable?'button':'span'),label=document.createElement('b'),detail=document.createElement('small')
    const id=editable&&desiredFace!=null?freeExpression(desiredFace):data.faces?.[seat]??seat
@@ -312,8 +316,9 @@ export function connect({endpoint,onState,cover}){
     number.onclick=()=>cycleFace(number)
    }
    if(seat===me)li.className='ownSeat'
+   if(bot)li.classList.add('botSeat')
    label.textContent=name
-   detail.textContent=seat===me?(host?'You · Host':'You'):seat===0?'Host':''
+   detail.textContent=bot?'AI':seat===me?(host?'You · Host':'You'):seat===0?'Host':''
    if(updating&&seat>=previousCount)li.classList.add('roomArrived')
    li.append(label,detail)
    if(lobby&&host&&seat!==me){
@@ -353,7 +358,12 @@ export function connect({endpoint,onState,cover}){
      show('Copy this link to invite a player.')
     }
    }
-   if(host)$('#roomStart').onclick=()=>send('start')
+   if(host){
+    const add=$('#roomAddBot')
+    add.hidden=names.length>=6
+    add.onclick=()=>send('addBot')
+    $('#roomStart').onclick=()=>send('start')
+   }
    $('#roomLeave').onclick=()=>{
     if(!host||names.length===1||confirm('Close this game for everyone?'))send('leave')
    }
@@ -408,7 +418,7 @@ export function connect({endpoint,onState,cover}){
   if(data.status==='lobby'){
    // Acknowledging our own tap should not replace the button under a finger.
    const same=previous?.status==='lobby'&&previous.names.length===data.names.length&&
-    previous.names.every((name,i)=>name===data.names[i])&&previous.me===data.me
+    previous.names.every((name,i)=>name===data.names[i]&&previous.bots?.includes(i)===data.bots?.includes(i))&&previous.me===data.me
    if(same){
     const seats=$('#roomSeats').children
     data.faces.forEach((value,i)=>{
@@ -443,7 +453,11 @@ export function connect({endpoint,onState,cover}){
   timer=setTimeout(sync,delay)
  }
  function sync(){
-  if(!request&&auth&&(data||offline))send('poll',chat?{chatId:chat.last}:{})
+  if(request||!auth||(!data&&!offline))return
+  const poll=chat?{chatId:chat.last}:{}
+  // Keep bot throws behind the score reveal, even when we're spectating.
+  if(data?.tie&&data.tie.champion==null&&!$('.lastRally[open]'))poll.counting=true
+  send('poll',poll)
  }
  async function send(action,extra={}){
   const poll=action==='poll',entry=action==='create'||action==='join'

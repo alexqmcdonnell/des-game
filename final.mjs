@@ -1,5 +1,5 @@
 import {countSteps,scoreFormula,scoreReason} from './score-count.mjs?v=55'
-import {gain,getCard,vertical} from './lineup-cards.mjs?v=60'
+import {gain,scoringFor,vertical} from './lineup-cards.mjs?v=60'
 import {dreamArt,dreamFace} from './dream-face.mjs?v=83'
 
 // An explicit swap can even exchange two copies of the same Des. For a
@@ -115,6 +115,7 @@ export function scoreEdges(steps,slots){
 // The results panel summarizes committed cards only. Bonuses include any
 // multiplier, so the featured card and the full score sheet always agree.
 export function finalTable(v,who,scoreButton,total,cardButton=null,avatar=()=>'',playButton=''){
+ const {getCard}=scoringFor(v.rules)
  const rows=v.players.map((player,i)=>{
   const team=total(player.slots)
   // Reconstruct the whole team so neighboring bonuses change with the move.
@@ -212,6 +213,10 @@ function highlight({i,s,card,stars},who,slots,rules){
  </div>`
 }
 
+export function removalLoss(card){
+ return card?.meal?'Diner loses '+2*card.meal+'★ when replaced.':lawnLoss(card?.growth)
+}
+
 export function lawnLoss(count){
  return count?'Lawn Care loses '+count+'★ if it moves.':''
 }
@@ -233,7 +238,8 @@ export function swapHint(cue,hint,warning){
 
 // A final play stays local until confirmed. Preserve the outgoing face and
 // the actual hand, so changing the destination or cancelling costs no move.
-export function previewFinalPlay(root,option,k,origin){
+export function previewFinalPlay(root,option,k,origin,rules){
+ const {getCard}=scoringFor(rules)
  const {slot,hand,id,old,stack,row}=option
  const source=root.querySelector('.hand [data-hand="'+hand+'"]')
  const dest=root.querySelector('.yours [data-slot="'+slot+'"]')
@@ -254,7 +260,7 @@ export function previewFinalPlay(root,option,k,origin){
  }
  confirm.textContent=stack?'Add to stack':'Replace'
  confirm.dataset.action=k
- swapHint(cue,stack?'':'Bring in '+incoming.name+'.',lawnLoss(outgoing?.growth))
+ swapHint(cue,stack?'':'Bring in '+incoming.name+'.',removalLoss(outgoing))
 }
 
 // Keep the real slot button as the hit target. Render the proposed face over

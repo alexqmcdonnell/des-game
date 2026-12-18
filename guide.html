@@ -45,6 +45,7 @@ body{background:#edf1f3;color:#11263d}
 .leaf .chapter{font:400 14px/1.2 Bungee,sans-serif;color:#925023}
 .leaf aside{border-left:4px solid #30658d;background:#e1f1fc;padding:.68em .82em;margin-top:1em}
 .leaf .strip,.teamExample{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#stacks .strip{grid-template-columns:repeat(4,minmax(0,1fr))}
 .strip img,.teamExample img{width:100%;aspect-ratio:1.4;object-fit:cover;object-position:50% 27%;border-radius:6px;display:block}
 .leaf .strip{margin-bottom:1.25em}
 .leaf .coverArt{display:block;width:100%;height:auto;aspect-ratio:1.24;object-fit:cover;object-position:50% 3%;border-radius:8px;margin:0 auto 20px}
@@ -75,7 +76,8 @@ body{background:#edf1f3;color:#11263d}
  header,.symbols,.kit{display:none}
  .book{padding:0;margin:0;max-width:none}
  .leaf{break-after:page;width:5.5in;height:8.5in;padding:34px 36px 62px;margin:0;font:12pt/1.4 Bitter,serif;border-radius:0;box-shadow:none}
- .leaf:last-child{break-after:auto;font:11pt/1.35 Bitter,serif}
+ .leaf:last-child{break-after:auto}
+ .leaf:last-child,#stacks{font:11pt/1.35 Bitter,serif}
  .leaf h2{font-size:23pt}
  .leaf .coverArt{height:342px}
  .leaf:after{bottom:23px}
@@ -97,7 +99,7 @@ body{background:#edf1f3;color:#11263d}
   <li><a href="#build">Build the optimal team <b>02</b></a></li>
   <li><a href="#fill">Fill six spots <b>03</b></a></li>
   <li><a href="#powers">Every Des has a power <b>04</b></a></li>
-  <li><a href="#stacks">Stacks, growth and Remix <b>05</b></a></li>
+  <li><a href="#stacks">Stacks, Buffet and Remix <b>05</b></a></li>
   <li><a href="#attacks">Watch out for attacks <b>06</b></a></li>
   <li><a href="#final">Final Optimization <b>07</b></a></li>
   <li><a href="#example">Score a team <b>08</b></a></li>
@@ -137,10 +139,12 @@ body{background:#edf1f3;color:#11263d}
  <aside><b>Scoring powers wait until the end.</b> Hiker gets +2★ per neighbor with 0★ or 1★ printed on it. Next to Defender, Hiker goes from 1★ to 3★. See page 8 for a full example.</aside>
 </section>
 <section class="leaf" id="stacks">
- <div class="chapter">03 · Card powers</div><h2>Stacks, growth and Remix</h2>
- <div class="strip"><img src="dream/web/large/13.webp" alt="Chef"><img src="dream/web/large/19.webp?v=1e2443df" alt="Lawn Care"><img src="dream/web/large/1.webp" alt="DJ"></div>
+ <div class="chapter">03 · Card powers</div><h2>Stacks, Buffet and Remix</h2>
+ <div class="strip"><img src="dream/web/large/13.webp" alt="Chef"><img src="dream/web/large/9.webp" alt="Diner"><img src="dream/web/large/19.webp?v=1e2443df" alt="Lawn Care"><img src="dream/web/large/1.webp" alt="DJ"></div>
  <h3>Chef · Build a pancake stack</h3>
  <p>Play one Chef per turn, even with Disney. Play him alone or onto another Chef. A stack fills one spot and moves together. Each Chef adds 2★. If stolen or discarded, send all its Chefs to the same destination as separate cards.</p>
+ <h3>Diner · Buffet</h3>
+ <p>Once per Diner, before or after your regular play, tuck all adjacent cards under him for +2★ each. He can eat the turn he joins. Count every Chef and any meal under another Diner. Discard Lawn Care’s tucks for no bonus. A meal moves with Diner. Discard it if he leaves your team unless another Diner eats him.</p>
  <h3>Lawn Care · Careful Growth</h3>
  <p>Once on your turn, you may put one card from your hand face down under Lawn Care. You can do this before or after your normal play. Each tucked card adds exactly 1★, regardless of its stars or power.</p>
  <p><b>If Lawn Care moves, discard all cards under him.</b> This includes moving to another spot on your own team or leaving your team.</p>
@@ -153,7 +157,6 @@ body{background:#edf1f3;color:#11263d}
  <p>Defender protects adjacent teammates from sword Attacks. Defender himself can still be targeted.</p>
  <h3>When to block</h3>
  <p><b>Contractor</b> privately looks through one rival’s hand and takes a card. Block before he looks.</p>
- <p><b>Diner</b> asks a rival for a specific Des. Block after he asks. Otherwise, give him one if you have it, or choose another hand card to give him.</p>
  <p><b>Skipper</b> discards a rival teammate. Block after he points to the target. <b>Bartender</b> discards a rival teammate and replaces him with a card from hand. Block Bartender or DJ once both cards are revealed. The attacker keeps their card.</p>
  <p><b>Pickle</b> challenges a rival to rock, paper, scissors. Block before playing. Replay ties. First to two wins takes an unprotected Des from the loser’s team into hand. No second block.</p>
  <aside><b>Investor · Due Diligence</b> is a lightning-bolt <b>Special Attack</b>. Guess one rival’s hand size at a time. Reveal their count immediately. On a hit, take one card from their team into your hand before the next guess. Skip empty teams. Defender cannot block or protect against it.</aside>
@@ -169,8 +172,8 @@ body{background:#edf1f3;color:#11263d}
   <li>Add one Chef from your hand to a Chef stack.</li>
   <li>Keep your team unchanged.</li>
  </ol>
- <p>No draws, attacks, Careful Growth or play powers. Only scoring powers count. If you keep your team unchanged, <b>each Yoga</b> earns +3★. Moving even two other teammates costs you this bonus.</p>
- <aside><b>Gap rule for an exhausted deck</b><br>Go clockwise, skipping full teams. Fill one empty spot per turn without regular draws, stacking or play powers. If you have no card to play, draw one, reshuffling discards if needed. If both piles are empty, take a random card from the largest hand. Once all teams are full, make the final choices above.</aside>
+ <p>No draws, attacks, Buffet, Careful Growth or play powers. Only scoring powers count. If you keep your team unchanged, <b>each Yoga</b> earns +3★. Moving even two other teammates costs you this bonus.</p>
+ <aside><b>Gap rule for an exhausted deck</b><br>Go clockwise, skipping full teams. Fill one empty spot per turn without regular draws, stacking, mowing, eating or play powers. If you have no card to play, draw one, reshuffling discards if needed. If both piles are empty, take a random card from the largest hand. Once all teams are full, make the final choices above.</aside>
 </section>
 <section class="leaf" id="example">
  <div class="chapter">05 · Final scoring</div><h2>Score a team</h2>

@@ -96,13 +96,26 @@ body.atLobby main#board{
 #roomScan b{display:block}
 #roomScan button{margin-top:12px;min-height:44px}
 #roomScan::backdrop,#roomMenu::backdrop{background:#06152dcc;backdrop-filter:blur(4px)}
-.roomPanel>h3{display:flex;align-items:baseline;justify-content:space-between;margin:18px 0 6px;font:650 16px/1.25 var(--ui-sans)}
+.roomRoster{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:30px;margin:8px 0 4px}
+.roomRoster h3{display:flex;align-items:baseline;gap:8px;margin:0;font:650 16px/1.25 var(--ui-sans)}
 #roomCount{color:#415466;font-size:14px}
+#roomAddBot{
+ display:inline-flex;align-items:center;justify-content:center;gap:5px;
+ padding:8px 12px;border:0;background:var(--ui-quiet);font:700 15px/1.2 var(--ui-sans)
+}
+#roomAddBot svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round}
+#roomAddBot:not(:disabled):hover{background:var(--ui-tint)}
+#roomAddBot:not(:disabled):active{scale:.97}
 #roomSeats{margin:0;padding:0;list-style:none;display:grid;gap:0 18px}
 #roomSeats li{min-width:0;display:flex;gap:10px;align-items:center;border-top:1px solid #1326431a;min-height:50px}
 #roomSeats b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:650}
 #roomSeats small{margin-left:auto;white-space:nowrap;font-size:13px;color:#506174;font-weight:600}
 #roomSeats .ownSeat small{color:#18645d}
+#roomSeats .botSeat small{
+ margin-left:0;padding:3px 6px;border-radius:6px;font:750 12px/1.15 var(--ui-sans);
+ color:var(--ui-ink);background:var(--ui-tint)
+}
+#roomSeats .botSeat [data-remove]{margin-left:auto}
 #roomSeats button{padding:0;min-width:42px;min-height:42px;background:none;color:#54667c;font:500 24px system-ui;border:0}
 #roomSeats button[data-remove]:hover{background:#fce2dc;color:#992214}
 .roomPanel #roomStart,.roomPanel p.roomWait{margin:14px 0 0}
@@ -129,7 +142,7 @@ body.atLobby main#board{
  .roomSpread:has(#roomSeats) .roomPanel{padding-top:16px;padding-bottom:max(6px,env(safe-area-inset-bottom))}
  .roomInviteBar{padding:12px}
  #roomSeats li{min-height:clamp(42px,5.85dvh,52px)}
- .roomPanel>h3{margin-top:12px}
+ .roomRoster{margin-top:6px}
  .roomTools button{font-size:14px;padding:5px;gap:4px}
  .roomSpread:has(.roomInviteBar) .lid{min-height:0}
 }
@@ -145,7 +158,7 @@ body.atLobby main#board{
  .roomInviteBar .roomTools{margin-top:7px}
  #roomSeats li{min-height:40px}
  #roomSeats button{min-height:38px}
- .roomPanel>h3{margin:9px 0 4px}
+ .roomRoster{margin:4px 0}
 }
 @media(max-height:540px) and (orientation:landscape){
  .roomSpread{margin-block:3px;grid-template-columns:31% minmax(0,1fr)}
@@ -163,7 +176,7 @@ body.atLobby main#board{
  .roomPanel:has(.roomInviteBar){display:grid;grid-template-columns:42% minmax(0,1fr);grid-template-rows:auto 1fr auto auto;gap:0 14px}
  .roomInviteBar{grid-column:1;grid-row:2;align-self:center}
  .roomPanel:has(.roomInviteBar) #roomHeading{align-self:center;margin:0}
- .roomPanel:has(.roomInviteBar)>h3{grid-column:2;grid-row:1}
+ .roomPanel:has(.roomInviteBar)>.roomRoster{grid-column:2;grid-row:1}
  .roomPanel:has(.roomInviteBar) #roomSeats{grid-row:2/5;grid-column:2}
  .roomPanel:has(.roomInviteBar) #roomNote{grid-column:1}
 }

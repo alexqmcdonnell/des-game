@@ -34,13 +34,13 @@ for name in ('index.html','online.html','arcade.mjs','online/local.mjs','online/
              'online/node.mjs','online/README.md','packaging/posters/headliner.webp','sounds/CREDITS.md','Anton-OFL.txt',
              'BarlowCondensed-OFL.txt','barlow.txt','fonts/samples/body/bitter-OFL.txt','fonts/samples/title/bungee-OFL.txt'):
     add(name)
-for i in range(16):
+for i in range(20):
     add(f'dream/{i}.webp')
-    add(f'sounds/{i}.mp3')
+    if i != 16: add(f'sounds/{i}.mp3')
 
 if (ROOT / 'dream/web/cover.webp').exists():
     add('dream/web/cover.webp')
-    for i in range(16):
+    for i in range(20):
         add(f'dream/web/{i}.webp')
         add(f'dream/web/large/{i}.webp')
 

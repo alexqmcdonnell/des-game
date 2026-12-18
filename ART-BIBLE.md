@@ -24,7 +24,7 @@ Use bold ink contours, finely hatched shadows, saturated colour and sharp rim li
 - Measure from the top of the **rendered card**. Reserve the first 16% for lettering. Keep the highest point of the head or hat at or below 18%. Leave at least 1% of card height between essential details and the rules panel, which grows with the copy.
 - Use the sword for a blockable Attack and the turquoise lightning bolt for a Special Attack. Keep the spreadsheet beside Due Diligence and the Defender exception on its own line below the rule.
 - On Defender, give only the first “attacks” the sword and accent color. Keep “attacked” and the last “attacks” in plain body text.
-- Extend scenery under both text areas. Check the team’s large bottom score, the hand’s exposed left edge and the unlettered menu crop. Check the miniature rival card separately in [rival.css](rival.css). Remove the printed title mask there and preserve the top of the head, especially on Yoga. Anchor Lawn Care and Chef titles to the top of the visible front card at every stack depth.
+- Extend scenery under both text areas. Check the team’s large bottom score, the hand’s exposed left edge and the unlettered menu crop. Check the miniature rival card separately in [rival.css](rival.css). Remove the printed title mask there and preserve the top of the head, especially on Yoga. Anchor Diner, Lawn Care and Chef titles to the top of the visible front card at every stack depth.
 
 ## Distinguish the roles
 
@@ -33,7 +33,7 @@ Use bold ink contours, finely hatched shadows, saturated colour and sharp rim li
 | Doctor · Contractor | Stethoscope toward camera against a cool clinic. Contractor looks at a leaking copper elbow, flashlight in one hand and wrench in the other. Keep the yellow hard hat, workshop tools and exposed joists. Omit the plant and ceiling light. |
 | DJ · Concert | DJ works the decks in teal and a backward red cap. Concert stands in the audience in a black shirt with **OLIVIA RODRIGO** readable across his chest. |
 | Yoga · Lawn Care | Yellow shirt, tree pose, clear blue lake and daylight mountains. Lawn Care strides right in profile, navy ball cap and green polo, pushing a complete red mower across parallel horizontal stripes. |
-| Diner · Chef | Understated dark suit, soft smile and **GF** on the menu back. Chef balances syrupy pancakes against a golden sunburst. |
+| Diner · Chef | Understated dark suit, soft smile and **GF** on the menu back. Use a fork, plate and knife for the Buffet emblem. Chef balances syrupy pancakes against a golden sunburst. |
 | Santa · Defender | Warm cabin, red hat and gift passed to children. Defender wears a navy cap and shines a flashlight beside a security camera at dusk. |
 | Pickle · Skipper | Blue paddle and lime ball on a bright outdoor court. Skipper crouches over the curling stone in red on blue ice. |
 | Jockey · Ref | Orange racing checks, goggles and a chestnut horse. Ref wears stripes with a whistle and yellow flag under stadium lights. |

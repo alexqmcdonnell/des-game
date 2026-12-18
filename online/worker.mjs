@@ -16,12 +16,13 @@ export default {
   if(!Object.hasOwn(files,path))return new Response('Not found',{status:404})
   if(req.method!=='GET'&&req.method!=='HEAD')return new Response(null,{status:405})
   if(files[path].parts)return printFile(req,env,files[path])
-  const [type,body,etag]=files[path]
+  const [type,body,etag,compressed]=files[path]
   const headers={'Content-Type':type,'Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff',
    'Cache-Control':path.endsWith('.html')?'no-store':path.endsWith('.css')||path.endsWith('.mjs')?
      'public, max-age=0, must-revalidate':'public, max-age=86400',ETag:etag}
   if(req.headers.get('If-None-Match')===etag)return new Response(null,{status:304,headers})
   const content=req.method==='HEAD'?null:type.startsWith('text/')?body:Uint8Array.from(atob(body),c=>c.charCodeAt(0))
+  if(compressed&&content)return new Response(new Blob([content]).stream().pipeThrough(new DecompressionStream('gzip')),{headers})
   return new Response(content,{headers})
  }
 }

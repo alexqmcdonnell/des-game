@@ -6,7 +6,10 @@ import {dreamFace,dreamArt} from './dream-face.mjs?v=83'
 export function browseCards({p,trash,cards,who,modal,open,sound,initial=0,remember}){
  if(!p)return
  const fromPile=p.type==='recover',ask=p.type==='request'
- const entries=fromPile?trash.slice().reverse().map(id=>({card:cards[id],action:p.options.findIndex(o=>o.id===id)}))
+ const entries=fromPile?trash.slice().reverse().map(id=>{
+  const action=p.options.findIndex(o=>o.id===id)
+  return {card:p.options[action]?.card??cards[id],action}
+ })
   :p.options.map(({card},action)=>({card,action}))
  // Diner names a role. Retain the action assigned before sorting.
  if(ask)entries.sort((a,b)=>byCardName(a.card,b.card))
