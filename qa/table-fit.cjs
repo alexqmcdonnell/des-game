@@ -132,6 +132,38 @@ async function checkHover(page,phase){
       if(b.left< -1||b.right>innerWidth+1||b.top< -1||b.bottom>bottom+1)
        issues.push([el.className,Math.round(b.top),Math.round(b.bottom)])
      }
+     // Exercise the cascade, including legacy per-phase styles and narrow viewports.
+     // Card lettering, icon-only steppers and the results headline have separate roles.
+     const visible=selector=>[...document.querySelectorAll(selector)].filter(el=>el.offsetWidth&&el.offsetHeight)
+     const ink='rgb(16, 36, 59)',white='rgb(255, 255, 255)'
+     const checkType=(el,heading)=>{
+      const style=getComputedStyle(el)
+      const size=parseFloat(style.fontSize)
+      const name=el.id||el.innerText.slice(0,32)
+      if(!style.fontFamily.startsWith('system-ui')||size<(heading?16:13)||
+         (heading?style.fontWeight!=='700':Number(style.fontWeight)<600))
+       issues.push([name,style.fontFamily,style.fontWeight,size])
+      if(el.scrollWidth>el.clientWidth+2||el.scrollHeight>el.clientHeight+2)
+       issues.push([name,'clipped text'])
+      if(heading){
+       if(style.color!==ink)issues.push([name,'heading color',style.color])
+       return
+      }
+      const primary=el.matches('.ui-primary,.action,#lockMix,#again,.swapAttack,.takeInspected')
+      const secondary=el.matches('.ui-secondary,#changeOffer,#undoMix,#replayCount,.defendChoice>button')
+      if((primary||secondary)&&!el.matches(':hover')&&
+         (style.color!==(primary?white:ink)||style.backgroundColor!==(primary?ink:white)))
+       issues.push([name,style.color,style.backgroundColor])
+      if(el.offsetHeight<(el.matches('.skipAction,.ui-quiet')?34:38))issues.push([name,'short button',el.offsetHeight])
+     }
+     if(!report){
+      const titles=visible('.cue h2,.targetBrief b,.moveChoice b')
+      if(!titles.length)issues.push('Missing decision title')
+      for(const title of titles)checkType(title,true)
+     }
+     for(const button of visible(':is(.cue,.targetBrief,.options) button:not(.playing)')){
+      if(button.innerText.trim())checkType(button,false)
+     }
      const size=s=>Math.floor(document.querySelector(s)?.getBoundingClientRect().width||0)
      return {issues,hand:size('.hand .playing'),spot:size('.yours .position')}
     })

@@ -1,0 +1,19 @@
+/* Leave the hand and team in place while confirming an optional action. */
+#board.lineup .mat .personal .cue[data-signal]:is(.openingChoice,.skipConfirm){
+ display:grid;grid-template-columns:minmax(0,auto) auto auto;
+ justify-content:center;gap:6px 9px;padding:5px 3px 8px
+}
+#board.lineup .mat .personal .cue:is(.openingChoice,.skipConfirm) small{
+ display:block;text-wrap:pretty;margin-top:2px
+}
+#board.lineup .mat .personal .cue.skipConfirm~.options{display:none}
+#board.lineup .mat .pitch .formation .available .vacant.stagedCard{
+ color:var(--ui-ink);background:var(--ui-warn);border-color:var(--ui-accent)
+}
+@media(max-width:440px){
+ #board.lineup .mat .personal .cue[data-signal].openingChoice{
+  grid-template-columns:1fr 1fr;padding:3px 0 6px;gap:5px 9px
+ }
+ #board.lineup .mat .personal .cue.openingChoice>div{grid-column:1/-1;text-align:center}
+ #board.lineup .mat .personal .cue.openingChoice small{font-size:12px}
+}

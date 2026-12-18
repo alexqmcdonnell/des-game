@@ -19,6 +19,7 @@ Each number matches the card ID and MP3 filename. We trimmed, faded, levelled an
 | 12 | Spreadsheet | [Keyboard Soundpack 1](https://opengameart.org/content/keyboard-soundpack-1-typing-and-single-keystrokes) by unicaegames, Human Typing sample 003 | [CC0 1.0][cc0] |
 | 13 | Chef | [Melting butter on hot pan](https://freesound.org/people/itinerantmonk108/sounds/552715/) by itinerantmonk108, pitched down and filtered, layered with [Browning butter](https://freesound.org/people/AlexMilsom/sounds/829551/) by AlexMilsom | [CC0 1.0][cc0] |
 | 14 | Captain | Original synthesized ship foghorn, generated with foghorn.cjs | Original |
+| 17 | Concert | Original stadium guitar chord, cheering and applause synthesized with concert.py | Original |
 | 18 | Yoga | [Beach Ocean Waves](https://opengameart.org/content/beach-ocean-waves) by jasinski, third wave | [CC0 1.0][cc0] |
 | 15 | Hiker | [Footsteps on different surfaces](https://opengameart.org/content/footsteps-on-different-surfaces) by congusbongus, arranged gravel steps 4, 7 and 2 from [Gravel Footsteps](https://freesound.org/people/Ali_6868/packs/21608/) by Ali_6868 ([CC0 1.0][cc0]) | [CC BY 3.0][by] |
 

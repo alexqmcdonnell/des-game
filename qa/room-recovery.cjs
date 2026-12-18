@@ -76,7 +76,7 @@ async function place(p){
  await p.locator('.hand .selectable').first().click()
  await p.locator('dialog[open][data-kind=read] [data-play-card]').click()
  await p.locator('[data-pick] button.vacant').first().click()
- const confirm=p.locator('#modal[open][data-kind=act] [data-action]').first()
+ const confirm=p.locator('.cue.openingChoice .commitMove')
  if(await confirm.isVisible())await confirm.click()
 }
 async function test(browser){

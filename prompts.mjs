@@ -50,9 +50,9 @@ export function prompt(q,state,who,swapping){
    hint=q.hint
    break
   case 'recoverTo':
-   title='Place '+getCard(q.id).name+' or keep him'
-   hint='Choose an empty spot or take him into your hand.'
-   if(q.options.length===1){title='Take '+getCard(q.id).name;hint='Your team is full. Add him to your hand.'}
+   title='Place '+getCard(q.id).name
+   hint=''
+   if(q.options.length===1){title='Take '+getCard(q.id).name;hint='Team full.'}
    break
   case 'recover':title='Choose a discard to recover';hint='';break
   case 'request':title='Ask '+who(q.j)+' for a Des';hint='';break

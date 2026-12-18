@@ -6,4 +6,4 @@ Santa, Concert, Yoga and Lawn Care have finished portraits in `dream/16.webp` th
 
 After editing a master, run `npm run media` for both web sizes and previews, then `python3 packaging/rebuild.py --cards` for the 90-card deck, individual faces, review sheet, guide and home prints. Check `npm run build && npm run check:worker` before release.
 
-Santa, Concert and Lawn Care reuse the Disney, DJ and Costco clips respectively. Yoga uses ocean waves and Captain uses a foghorn, via `soundFor` in `sound.mjs`.
+Concert uses an original guitar chord and crowd cheer. Santa and Lawn Care reuse the Disney and Costco clips respectively. Yoga uses ocean waves and Captain uses a foghorn, via `soundFor` in `sound.mjs`.

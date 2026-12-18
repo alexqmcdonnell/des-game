@@ -165,7 +165,7 @@ async function test(browser,scenario){
       // Skipping a power is a grey button that always asks first.
       if(await loc('.options .skipAction[data-skip]').count()){
        await hit('.options .skipAction[data-skip]')
-       await hit('#modal[open] .skipConfirm [data-action]')
+       await hit('.cue.skipConfirm .commitMove')
       }else await hit('.options [data-action]')
      }
      else{
@@ -202,14 +202,16 @@ async function test(browser,scenario){
     case 'mow':
      // Alternate between mowing with a hand card and the confirmed skip.
      if(events.mow%2){await hit('.hand .selectable')}
-     else{await hit('.options .skipAction');await hit('#modal[open] .skipConfirm [data-action]')}
+     else{await hit('.options .skipAction');await hit('.cue.skipConfirm .commitMove')}
      break
     case 'tradeOut':
      if(events.tradeOut===1){
       await hit('.skipAction[data-skip]')
-      assert.match(await loc('#modal[open]').getAttribute('aria-label'),/^Skip /)
+      assert.match(await loc('.cue.skipConfirm b').innerText(),/^Skip /)
+      assert.equal(await loc('#modal[open]').count(),0)
       if(process.env.SHOTS)await page.screenshot({path:path.join(out,tag+'-skip-confirm.png')})
-      await hit('#skipBack')
+      await hit('.cue.skipConfirm .cancelMove')
+      assert.equal(await loc('.skipAction[data-skip]:focus').count(),1)
       assert.equal(await loc('#modal[open]').count(),0)
       if(process.env.SHOTS)await page.screenshot({path:path.join(out,tag+'-skip-button.png')})
      }

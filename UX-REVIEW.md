@@ -30,7 +30,7 @@ Run the game locally on port 4180. Use the following checks with Chromium and Pl
 
 | Area | Checks |
 | --- | --- |
-| Menu and hand | `qa/cover.cjs`, `qa/hand-gestures.cjs` |
+| Menu and hand | `qa/cover.cjs`, `qa/compact-hand.cjs`, `qa/hand-gestures.cjs` |
 | Tuck, attack and swap | `qa/mowing.cjs`, `qa/remix-motion.cjs`, `qa/final-play.cjs` |
 | Four screen shapes and six seats | `qa/table-fit.cjs` |
 | Real match | `qa/family-e2e.cjs` |

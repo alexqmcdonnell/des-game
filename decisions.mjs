@@ -18,17 +18,17 @@ function audit(p,who,state){
   const target=escapeText(who(p.target))
   const step=Array.from({length:p.rivals+1},(_,i)=>i).filter(i=>i!==p.i).indexOf(p.target)+1
   const empty=state?.players[p.target].slots.every(c=>!c)
-  const outcome=empty?'Empty team. No Des to take.':'Each hit lets you take a Des.'
+  const outcome=empty?'Empty team.':''
   const progress=Array.from({length:p.rivals},(_,i)=>'<i class="'+(i<step-1?'done':i===step-1?'now':'')+'"></i>').join('')
   return `<form id="guessForm" class="auditChoice">
-    <div class="auditProgress"><b>Guess ${step} of ${p.rivals} <span aria-hidden="true">${progress}</span></b><small>${outcome}</small></div>
+    <div class="auditProgress"><b>Guess ${step} of ${p.rivals} <span aria-hidden="true">${progress}</span></b>${outcome?'<small>'+outcome+'</small>':''}</div>
     <div class="auditControls">
       <div class="auditNumber">
         <button type="button" data-adjust="-1" aria-label="One fewer card">${glyph('less')}</button>
         <input aria-label="Cards in ${target}’s hand" type="number" inputmode="numeric" required min="0" max="${p.options.length-1}" step="1" value="3">
         <button type="button" data-adjust="1" aria-label="One more card">${glyph('more')}</button>
       </div>
-      <button type="submit" class="action" aria-label="Lock guess for ${target}">Lock guess</button>
+      <button type="submit" class="action" aria-label="Lock guess for ${target}">Confirm</button>
     </div>
   </form>`
 }
@@ -59,9 +59,7 @@ function defend(p,who,state){
     result='Discard '+lost+' and leave the spot empty.'
   }
   return `<div class="defendChoice">
-    <div>${portrait(5)}<span><b>Play Defender</b><small>Tap an empty spot to block.</small></span></div>
-    <span>or</span>
-    <button type="button" data-action="${pass}"><b>${action}</b><small>${escapeText(result)}</small></button>
+    <button class="ui-secondary" type="button" data-action="${pass}" aria-label="${action}. ${escapeText(result)}" title="${escapeText(result)}">${action}</button>
   </div>`
 }
 

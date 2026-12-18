@@ -68,7 +68,7 @@
  background:#d1e8fb
 }
 .auditProgress,.auditControls,.auditNumber,
-.defendChoice,.defendChoice>div,.tradeChoice,.tradeChoice>div,.rivalChoice>div,.rivalChoice b{
+.defendChoice,.tradeChoice,.tradeChoice>div,.rivalChoice>div,.rivalChoice b{
  display:flex;align-items:center;justify-content:center;gap:8px
 }
 /* The same number control supports direct input and one-step taps. */
@@ -98,13 +98,8 @@
 .rivalChoice b{gap:5px}
 .rivalChoice small{margin-top:3px}
 /* Defense is chosen on the board. The alternate action spells out the cost. */
-.defendChoice>div,.tradeChoice>div{text-align:left;gap:10px}
-.lineup .defendChoice{display:grid;grid-template-columns:1fr auto 1.2fr;gap:12px}
-.lineup .defendChoice>div{padding:8px;align-self:stretch}
-.lineup .defendChoice>span{color:#53718c;font-weight:600}
+.tradeChoice>div{text-align:left;gap:10px}
 .lineup .defendChoice button{text-wrap:balance}
-.lineup .defendChoice button b{color:#832e1e}
-.lineup .defendChoice button:not(:disabled):hover{background:#fff3eb;box-shadow:none;border-color:#bc5433}
 .lineup :is(.defendChoice,.tradeChoice) small{margin-top:3px}
 .lineup .tradeChoice{gap:4%}
 .lineup .tradeChoice button{font-weight:650}
@@ -123,10 +118,7 @@
 }
 @media(max-width:560px){
  .lineup :is(.auditChoice,.defendChoice,.tradeChoice,.rivalChoice) b{font-size:14px}
- .lineup .defendChoice{gap:6px;grid-template-columns:1fr auto 1.2fr}
- .lineup .defendChoice>div{flex-direction:column;gap:3px;text-align:center;padding:6px}
  .lineup .defendChoice button{padding:7px}
- .lineup .defendChoice svg{width:23px;height:23px}
  .lineup .tradeChoice{gap:8px}
  .lineup .tradeChoice button{padding:8px}
  .lineup .tradeChoice>div{gap:6px}
@@ -139,8 +131,6 @@
  #guessForm.auditChoice input{width:35px}
  #guessForm.auditChoice .action{padding-inline:8px;font-size:13px}
  .lineup .tradeChoice svg{display:none}
- .lineup .defendChoice>div{padding:4px}
- .lineup .defendChoice{gap:4px}
 }
 
 /* Quick access by name in long hands, the discard pile and Diner's menu. */

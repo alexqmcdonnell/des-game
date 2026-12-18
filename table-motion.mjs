@@ -461,24 +461,52 @@ export function renderFans(root,v,old,events,who){
  spread(v.turn,v.openCount,false)
 }
 
-// Keep seats anchored to their old positions while the table changes focus.
-// Animate the newly rendered elements only. Hidden hand faces never persist.
+// The same team can be a tiny grid at the top, the main target, or
+// tucked alongside the hand. Remember physical slots, including gaps,
+// by owner. Duplicate roles in another seat never borrow their position.
+function teamLayout(root){
+ const teams=new Map()
+ for(const grid of root.querySelectorAll('.mat .formation[data-owner]')){
+  const panel=grid.closest('.seat,.personal')
+  if(!panel)continue
+  const label=panel.querySelector('.profile')
+  const slots=new Map()
+  for(const cell of grid.querySelectorAll('[data-slot]')){
+   slots.set(cell.dataset.slot,{cell,face:cell.querySelector('.fullArt')?.className,
+    rect:cell.getBoundingClientRect()})
+  }
+  teams.set(grid.dataset.owner,{panel,opacity:getComputedStyle(panel).opacity,
+   label,heading:label?.getBoundingClientRect(),slots})
+ }
+ return teams
+}
+
+const focusPhases=new Set(['target','rival','inspect','guess','block','recoverTo','tradeOut','gift'])
 export function focusTransition(root,question){
- const next=question?.type
- const focus=['target','rival','inspect'].includes(next)
- if(reduced()||root.dataset.phase===next||(!focus&&!root.classList.contains('pickingTeam')))return ()=>{}
- const pieces=()=>Array.from(root.querySelectorAll('.rivals .seat,.personal'))
- const before=pieces().map(el=>({rect:el.getBoundingClientRect(),opacity:getComputedStyle(el).opacity}))
+ const next=question?.type,previous=root.dataset.phase
+ if(reduced()||previous===next||(!focusPhases.has(next)&&!focusPhases.has(previous)))return ()=>{}
+ const before=teamLayout(root)
  return ()=>{
-  const timing={duration:360,easing:'cubic-bezier(.2,.78,.25,1)'}
-  pieces().forEach((el,k)=>{
-   const a=before[k]?.rect,b=el.getBoundingClientRect()
-   if(!b.width||!b.height)return
-   const transform=a?.width&&a.height?
-    'translate('+(a.left+a.width/2-b.left-b.width/2)+'px,'+(a.top+a.height/2-b.top-b.height/2)+'px) scale('+Math.min(a.width/b.width,a.height/b.height)+')':'translateY(10px)'
-   el.animate([{transformOrigin:'center',transform,opacity:a?.width?before[k].opacity:0},
-    {transformOrigin:'center',transform:'none',opacity:getComputedStyle(el).opacity}],timing)
-  })
+  const timing={duration:320,easing:'cubic-bezier(.2,.78,.25,1)'}
+  // Measure before starting any animation. Leave the panel itself fixed:
+  // fanHand already accounts for the hand's exact size and position.
+  for(const [owner,team] of teamLayout(root)){
+   const old=before.get(owner)
+   if(!old)continue
+   if(old.opacity!==team.opacity)team.panel.animate([{opacity:old.opacity},{opacity:team.opacity}],timing)
+   if(team.heading?.width&&old.heading?.width){
+    const a=old.heading,b=team.heading
+    const dx=a.left-b.left+(a.width-b.width)/2,dy=a.top-b.top+(a.height-b.height)/2
+    if(Math.hypot(dx,dy)>2)team.label.animate([{translate:dx+'px '+dy+'px'},{translate:'none'}],timing)
+   }
+   for(const [index,{cell,rect,face}] of team.slots){
+    const prior=old.slots.get(index)
+    // Changed faces arrive via the play or swap flight, never twice.
+    if(!prior||face!==prior.face)continue
+    const frames=handTravel(prior.rect,rect)
+    if(frames)cell.animate(frames,timing)
+   }
+  }
   // Fan only the authorized hand, without cloning private faces on exit.
   const source=root.querySelector('.seat.inspected')?.getBoundingClientRect()
   if(source){

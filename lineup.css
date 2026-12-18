@@ -43,6 +43,7 @@
 .fullArt .topline span{position:absolute;left:0}
 .fullArt:is(.art5,.art7,.art10,.art11,.art12,.art14,.art19) .topline span{font-size:9.4cqw}
 .fullArt.art7 .topline span{transform:scaleX(.81)}
+.fullArt.art17 .topline span:has(small){font-size:9.2cqw}
 .fullArt.art5 .topline span{transform:scaleX(.95)}
 .fullArt.art11 .topline span{transform:scaleX(.87)}
 .fullArt.art12 .topline span{transform:scaleX(.76)}

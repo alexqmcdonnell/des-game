@@ -1,6 +1,6 @@
 import {showHistory} from './logbook.mjs?v=43'
 import {tableMenu} from './table-menu.mjs?v=55'
-import {prompt as actionPrompt,showPrompt} from './prompts.mjs?v=57'
+import {prompt as actionPrompt,showPrompt} from './prompts.mjs?v=59'
 import {teach} from './teach.mjs?v=57'
 import {warmCards,warmDetail} from './warm.mjs?v=55'
 import {takeout,guardPulse} from './impact.mjs?v=43'
@@ -15,14 +15,14 @@ import {icon} from './icons.mjs?v=43'
 import {browseCards} from './fan.mjs?v=55'
 import {showCount} from './count-show.mjs?v=55'
 import {scoringExample} from './learn.mjs?v=43'
-import {specialDecision} from './decisions.mjs?v=55'
+import {specialDecision} from './decisions.mjs?v=59'
 import {feedLine} from './feed.mjs?v=43'
-import {installReading,readCard} from './longpress.mjs?v=57'
+import {installReading,readCard} from './longpress.mjs?v=59'
 import {previewFinalPlay,selectFinalTeam,finalTable,teamOrigins,slideTeam,teamSources} from './final.mjs?v=57'
-import {tuckFlight,focusTransition,drawGroups,renderFans,animateTable,dealOpening,fanHand,handPositions} from './table-motion.mjs?v=57'
+import {tuckFlight,focusTransition,drawGroups,renderFans,animateTable,dealOpening,fanHand,handPositions} from './table-motion.mjs?v=59'
 import {installDrag} from './drag.mjs?v=57'
 import {dreamFace,dreamArt,ruleHTML,sword} from './dream-face.mjs?v=55'
-import {audioControls} from './sound.mjs?v=55'
+import {audioControls} from './sound.mjs?v=59'
 import {updateTurn} from './turn.mjs?v=43'
 import {guide} from './guide.mjs?v=55'
 import {intro} from './intro.mjs?v=58'
@@ -281,7 +281,7 @@ function launch(M){
   const note=document.createElement('div')
   note.className='attackNotice'
   note.setAttribute('role','status')
-  note.innerHTML=sword+'<div><strong>Attacks are live!</strong><span>Turn '+(M.PEACE_ROUNDS+1)+' · Audit is available too.</span></div>'
+  note.innerHTML=sword+'<div><strong>Attacks are live!</strong><span>Turn '+(M.PEACE_ROUNDS+1)+'</span></div>'
   document.body.append(note)
   setTimeout(()=>note.remove(),3600)
  }
@@ -544,15 +544,15 @@ function launch(M){
  function skip(k,label){
   return k<0?'':'<button type="button" class="skipAction" data-skip="'+k+'">'+esc(label)+'</button>'
  }
- const skipCopy={
-  'Skip attack':['Skip the attack?','Keep your lineup and hand.'],
-  'Skip extra play':['Skip the extra play?','Disney’s FastPass ends. You won’t play another Des or draw 1.'],
-  'Skip mowing':['Skip mowing?','Lawn Care wilts 1★ this turn.']
- }
- function confirmSkip(k){
-  const label=state.question?.options[k]?.label??'Skip'
-  const [title,body]=skipCopy[label]??[label+'?','This power ends without its effect.']
-  open(title,'<p>'+esc(body)+'</p><div class="skipConfirm"><button type="button" class="gold" id="skipBack">Go back</button><button type="button" class="skipAction" data-action="'+k+'">Yes, '+esc(label.toLowerCase())+'</button></div>','act')
+ function confirmSkip(trigger){
+  const k=Number(trigger.dataset.skip)
+  const label=state.question?.options[k]?.label
+  const hint={
+   'Skip attack':'Keep your lineup and hand.',
+   'Skip extra play':'No extra card or draw.',
+   'Skip mowing':'Lawn Care loses 1★.'
+  }[label]
+  stageChoice(trigger,k,(label||'Skip this power')+'?','Skip',hint,'skipConfirm')
  }
 
  const ids=row=>Object.assign(row.map(x=>x?.id??null),{spots:M.layout(row)})
@@ -595,6 +595,7 @@ function launch(M){
   lawn.classList.add('mowDestination')
   lawn.querySelector('.mowTag').hidden=true
   const cue=root.querySelector('.personal .cue')
+  cue.classList.remove('moveChoice','skipConfirm')
   cue.innerHTML='<h2 role="status">Pick a card to tuck for +1★</h2><button id="cancelMow" class="ui-secondary">Cancel</button>'
   state.question.options.forEach((o,k)=>{
    if(o.mow!==slot)return
@@ -681,8 +682,8 @@ function launch(M){
   if(p?.type==='place'&&!state.players[0].slots[p.options[k].slot]){
    const hint=openingHint(state.played,state)
    if(hint){
-    open('Play '+state.played.name+'?', '<p>'+esc(hint)+'</p><div class="openingChoice"><button id="undoOpening">Go back</button>'+button({label:'Play card'},k)+'</div>','act')
-    $('#undoOpening').onclick=()=>{modal.close();advance(-1)}
+    const slot=root.querySelector('.yours [data-pick="'+k+'"] button')
+    stageChoice(slot,k,'Play '+state.played.name+'?','Play',hint,'openingChoice')
     return
    }
    dropOrigin=origin
@@ -738,9 +739,9 @@ function launch(M){
  function openingHint(c,v){
   if(!v.peaceful||v.closing||v.round>M.PEACE_ROUNDS||!c)return ''
   const turn=M.PEACE_ROUNDS+1
-  if(c.id===1)return 'You can play DJ and rearrange your team, but attacks start on turn '+turn+'.'
-  if(c.id===12)return 'You can play Spreadsheet, but Audit starts on turn '+turn+'.'
-  return c.attack?'You can play this card, but attacks start on turn '+turn+'.':''
+  if(c.id===1)return 'You can rearrange now. Attacks start on turn '+turn+'.'
+  if(c.id===12)return 'You can play now. Attacks start on turn '+turn+'.'
+  return c.attack?'You can play now. Attacks start on turn '+turn+'.':''
  }
  function placementHint(c,v){
   if(openingHint(c,v))return ''
@@ -810,23 +811,30 @@ function launch(M){
  }
  // Keep the chosen card in its slot. Re-selecting another card changes
  // the preview only. A single explicit confirmation commits the move.
- function stageChoice(el,k,title,label,hint=''){
+ function stageChoice(el,k,title,label,hint='',kind=''){
   if(!el||sent||cancelReveal)return
   if(modal.open)modal.close()
   clearPeek()
   const strip=root.querySelector('.targetBrief')||root.querySelector('.personal .cue')
   root.querySelectorAll('.stagedCard').forEach(c=>{c.classList.remove('stagedCard');c.removeAttribute('aria-pressed')})
-  el.classList.add('stagedCard')
-  el.setAttribute('aria-pressed','true')
+  const skip=kind==='skipConfirm'
+  if(!skip){
+   el.classList.add('stagedCard')
+   el.setAttribute('aria-pressed','true')
+  }
+  strip.classList.remove('skipConfirm','openingChoice')
+  if(kind)strip.classList.add(kind)
   strip.classList.add('moveChoice')
   strip.innerHTML='<div role="status"><b>'+esc(title)+'</b>'+(hint?'<small>'+esc(hint)+'</small>':'')+'</div>'+
-   '<button class="cancelMove ui-secondary">Cancel</button><button class="commitMove ui-primary" data-action="'+k+'">'+esc(label)+'</button>'
-  strip.querySelector('.cancelMove').onclick=()=>{
+   '<button class="cancelMove ui-secondary">Cancel</button><button class="commitMove '+(skip?'ui-quiet':'ui-primary')+'" data-action="'+k+'">'+esc(label)+'</button>'
+  const cancel=strip.querySelector('.cancelMove')
+  cancel.onclick=()=>{
    if(sent)return
-   const selector=el.closest('[data-pick]')?`[data-pick="${k}"] button`:`.hand [data-hand="${el.dataset.hand}"]`
+   const selector=skip?'[data-skip="'+k+'"]':el.closest('[data-pick]')?`[data-pick="${k}"] button`:`.hand [data-hand="${el.dataset.hand}"]`
    render()
    root.querySelector(selector)?.focus({preventScroll:true})
   }
+  if(kind)cancel.focus({preventScroll:true})
   sound?.play('pickup')
  }
  function reviewPick(k){
@@ -1197,8 +1205,7 @@ function launch(M){
    return
   }
   if(b.matches('.close'))modal.close()
-  if(b.id==='skipBack'){modal.close();return}
-  if(b.dataset.skip!=null){if(!cancelReveal&&!sent&&!showingIntro)confirmSkip(+b.dataset.skip);return}
+  if(b.dataset.skip!=null){if(!cancelReveal&&!sent&&!showingIntro)confirmSkip(b);return}
   const standing=b.closest('[data-standing]')
   if(standing)selectFinalTeam(root,standing.dataset.standing)
   if(b.dataset.points!=null){
@@ -1344,7 +1351,22 @@ function launch(M){
    if(addedBy||source)peek.insertAdjacentHTML('beforeend','<div class="peekMath"><b>'+math+' = '+n+' ★</b><br>'+esc([addedBy,source].filter(Boolean).join(' · '))+'</div>')
   }
   ;(el.closest('dialog')||document.body).append(peek)
-  const rect=el.getBoundingClientRect(),w=peek.offsetWidth
+  const rect=el.getBoundingClientRect()
+  // Keep the fan exposed while the pointer moves from one card to the next.
+  // On shallow screens the full-size preview fits best beside the card.
+  const fromHand=el.closest('.hand')
+  const above=fromHand&&rect.top>=310
+  if(above)peek.style.maxWidth=Math.floor((rect.top-18)/1.4)+'px'
+  const w=peek.offsetWidth
+  if(above){
+   peek.style.left=Math.max(6,Math.min(innerWidth-w-6,rect.left+(rect.width-w)/2))+'px'
+   peek.style.top=rect.top-w*1.4-10+'px'
+   if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    peek.animate([{opacity:0,transform:'translateY(14px) scale(.94)'},{opacity:1,transform:'none'}],
+     {duration:135,easing:'cubic-bezier(.2,.8,.2,1)'})
+   }
+   return
+  }
   peek.style.left=Math.max(6,rect.right+w+12<innerWidth?rect.right+8:rect.left-w-8)+'px'
   const topPad=6+(peek.querySelector('.peekProtection')?.offsetHeight||0)/2
   peek.style.top=Math.max(topPad,Math.min(innerHeight-w*1.4-(cell?78:8),rect.top+rect.height/2-w*.7))+'px'
