@@ -40,9 +40,9 @@ dialog.desTour::backdrop{background:#041020cb;backdrop-filter:blur(7px)}
 .tourSlot .tourCard b{font-size:calc(2.05 * var(--u))}
 .desTour[data-step="1"] .tourCard{animation:tourSettle .38s calc(.045s * var(--i)) ease-out backwards}
 @keyframes tourSettle{from{transform:translateY(10%) scale(.93)}}
-.desTour[data-step="4"] .tourCard{animation:tourFan .36s both}
-.desTour[data-step="4"] .tourSlot:is(:nth-child(2),:nth-child(5)) .tourCard{animation:tourSwap .86s .47s ease-in-out forwards;z-index:1;--x:67%;--y:109.52%}
-.desTour[data-step="4"] .tourSlot:nth-child(5) .tourCard{--x:-67%;--y:-109.52%}
+.desTour[data-step="5"] .tourCard{animation:tourFan .36s both}
+.desTour[data-step="5"] .tourSlot:is(:nth-child(2),:nth-child(5)) .tourCard{animation:tourSwap .86s .47s ease-in-out forwards;z-index:1;--x:67%;--y:109.52%}
+.desTour[data-step="5"] .tourSlot:nth-child(5) .tourCard{--x:-67%;--y:-109.52%}
 .desTour .tourCopy{padding:24px 25px 10px;text-align:center;min-height:160px}
 .desTour #tourTitle{color:var(--navy);font:750 clamp(21px,6vw,27px)/1.16 Bitter,serif;letter-spacing:-.035em;margin:0 0 10px;text-transform:none}
 .desTour #tourText{text-wrap:balance;color:#37475b;font:500 clamp(15px,4vw,17px)/1.45 system-ui;margin:0 auto;max-width:35ch}

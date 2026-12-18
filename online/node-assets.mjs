@@ -10,7 +10,7 @@ const types={'.css':'text/css','.mjs':'text/javascript','.html':'text/html',
  '.webp':'image/webp','.svg':'image/svg+xml','.woff2':'font/woff2',
  '.ttf':'font/ttf','.mp3':'audio/mpeg'}
 
-export function gameAssets(){
+export function gameAssets({localLibrary=false}={}){
  const assets=new Map()
  function add(file){
   if(assets.has('/'+file))return
@@ -21,7 +21,8 @@ export function gameAssets(){
   const asset={type,body:readFileSync(new URL(file,root))}
   assets.set('/'+file,asset)
   if(!['.css','.mjs','.html'].includes(ext))return
-  let text=asset.body.toString('utf8').replace(/href="(cards|guide|review|boxes)\.html"/g,
+  let text=asset.body.toString('utf8')
+  if(!localLibrary)text=text.replace(/href="(cards|guide|review|boxes)\.html"/g,
    (_,page)=>'href="'+links+page+'.html"')
   if(file==='index.html')text=text.replace('href="./"','href="index.html"')
   asset.body=Buffer.from(text)

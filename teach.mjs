@@ -1,4 +1,4 @@
-import {dreamArt} from './dream-face.mjs?v=43'
+import {dreamArt} from './dream-face.mjs?v=49'
 import {cards} from './lineup-cards.mjs?v=43'
 
 const key='des.tour.v1'
@@ -19,9 +19,11 @@ const scenes=[
   ()=>team([4,8,6,13,1,2])],
  ['Fill six spots','Start with 3 cards in your hand and an empty team. Each turn, draw 1 card, then play 1 Des.',
   ()=>`<div class="tourSetup"><div>${hand()}<span>Your hand</span></div><div>${team()}<span>Your team</span></div></div>`],
- ['Every Des has a power','Ref doubles Pickle’s points when they share an edge. You can play any card from the start, but attacks only trigger from round 3.',
-  ()=>'<div class="tourDuo">'+card(4,0)+card(8,1)+'<span class="tourBoost">3 ★ → 6 ★</span></div>'],
- ['Final Optimization','When all teams are full, swap two teammates, replace one from your hand, stack a Chef or pass. Then score!',
+ ['Every Des has a power','Hiker gets +2★ for each neighbor with 0★ or 1★. Place him next to Defender and he goes from 1★ to 3★.',
+  ()=>'<div class="tourDuo">'+card(5,0)+card(15,1)+'<span class="tourBoost">1 ★ → 3 ★</span></div>'],
+ ['Watch out for attacks','Starting on turn 3, Skipper can knock a Des off your team. Play Defender from your hand into an empty spot to block the attack.',
+  ()=>'<div class="tourDuo">'+card(10,0)+card(5,1)+'<span class="tourBoost">Blocked!</span></div>'],
+ ['Final Optimization','When all teams are full, make one last move to perfect your team. Then calculate final scores! May the best Des win.',
   ()=>team([4,1,6,13,8,2])]
 ]
 export function teach({firstOnly=false}={}){

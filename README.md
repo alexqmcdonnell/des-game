@@ -1,6 +1,6 @@
 # Des of All Trades
 
-<a href="https://alexqmcdonnell.github.io/des-game/boxes.html"><img align="right" width="155" src="design/boxes/headliner/front.jpg" alt="DJ Des and five teammates on the Headliner cover"></a>
+<a href="https://desgame.ca/boxes.html"><img align="right" width="155" src="design/boxes/headliner/front.jpg" alt="DJ Des and five teammates on the Headliner cover"></a>
 
 Des is a man of many talents. But what is the most optimal combination of his skills?
 
@@ -8,7 +8,7 @@ DJ, diagnose, and defend your way to total Des optimization.
 
 **2–6 players · 90 cards · 20 Deses**
 
-[**Play vs friends**](https://alexqmcdonnell.github.io/des-game/online.html) · [**Play vs AI**](https://alexqmcdonnell.github.io/des-game/?ui=42) · [Review the family edition](https://alexqmcdonnell.github.io/des-game/review.html?ui=42) · [Browse the cards](https://alexqmcdonnell.github.io/des-game/cards.html) · [Rotate the box](https://alexqmcdonnell.github.io/des-game/boxes.html?box=headliner&ui=42)
+[**Play vs friends**](https://desgame.ca/online.html) · [**Play vs AI**](https://desgame.ca/index.html) · [Review the family edition](https://desgame.ca/review.html?ui=42) · [Browse the cards](https://desgame.ca/cards.html) · [Rotate the box](https://desgame.ca/boxes.html?box=headliner&ui=42)
 
 Give Jockey three adjacent cards and he earns three stars. Make one of them Ref and he earns six. Find the best combination of six Deses before everyone fills their team.
 
@@ -36,7 +36,7 @@ Both game modes can run from a single host with local art, sounds and fonts. The
 
 The public lobby and solo game use the same 90-card deck. Pushes to main deploy the game to Cloudflare. Tables and saved seats from the previous host stay on that host.
 
-Open the [public lobby](https://des-game.alexqmcdonnell.workers.dev/) on your phone or computer. Each player just needs a browser and an internet connection. You can play from different networks without an account or download.
+Open the [public lobby](https://desgame.ca/) on your phone or computer. Each player just needs a browser and an internet connection. You can play from different networks without an account or download.
 
 1. Choose **Host a table**, enter a nickname and tap **Create table**.
 2. Share the invite link or show the QR code to 1–5 friends. Anyone with the link or ten-character code can join before the deal.
@@ -46,9 +46,9 @@ Lost your connection? Reopen the invite in the same browser on the same device. 
 
 ## Family edition
 
-[Swipe through the cards](https://alexqmcdonnell.github.io/des-game/swipe.html?v=42) · [Two-column mobile grid](https://alexqmcdonnell.github.io/des-game/swipe.html?v=42#grid) · [20 fronts PDF](design/lineup/review-20.pdf)
+[Swipe through the cards](https://desgame.ca/swipe.html?v=42) · [Two-column mobile grid](https://desgame.ca/swipe.html?v=42#grid) · [20 fronts PDF](design/lineup/review-20.pdf)
 
-[**Open the complete set**](https://alexqmcdonnell.github.io/des-game/review.html?ui=42) · [Flip the guide](https://alexqmcdonnell.github.io/des-game/guide.html?ui=42) · [Playtest report and puzzles](https://alexqmcdonnell.github.io/des-game/report.html?ui=32.1) · [Two-page report](design/lineup/playtest-report.pdf) · [Offline ZIP](https://github.com/alexqmcdonnell/des-game/archive/refs/tags/family-kit-v32.4.zip)
+[**Open the complete set**](https://desgame.ca/review.html?ui=42) · [Flip the guide](https://desgame.ca/guide.html?ui=42) · [Playtest report and puzzles](https://desgame.ca/report.html?ui=32.1) · [Two-page report](design/lineup/playtest-report.pdf) · [Offline ZIP](https://github.com/alexqmcdonnell/des-game/archive/refs/tags/family-kit-v32.4.zip)
 
 Watch each rival’s cards fan out on their turn. Count the backs before they fold to plan a Spreadsheet steal.
 
@@ -66,7 +66,7 @@ To try a round on screen, choose a table size. Hover over a played card or tap i
 
 ## Print a family copy
 
-[**Original 72-card print book**](design/lineup/print-all.pdf) · [Compare card backs](https://alexqmcdonnell.github.io/des-game/backs.html) · [All seven box designs](design/lineup/cover-book.pdf)
+[**Original 72-card print book**](design/lineup/print-all.pdf) · [Compare card backs](https://desgame.ca/backs.html) · [All seven box designs](design/lineup/cover-book.pdf)
 
 Headliner puts DJ Des up front with Chef, Pickle, Doctor, Contractor and Jockey. The deck uses the Lattice back. Turn the card back upside down and its sixteen role symbols line up again.
 
@@ -120,3 +120,5 @@ node simulations/attack-check.mjs 2304
 ```
 
 Run `node lineup-matrix.mjs` to regenerate the matchup guide. See the [browser playtests](qa/README.md) for drag, touch, keyboard, recovery and full-game checks.
+
+For future card art, start with the [Des portrait references](artwork/canon/README.md) and [artwork instructions](ART-TODO.md).

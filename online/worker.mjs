@@ -4,11 +4,17 @@ import table from './server.mjs'
 import files from 'des-assets'
 export default {
  fetch(req,env){
-  const {pathname}=new URL(req.url)
+  const url=new URL(req.url),{pathname}=url
+  if(url.hostname==='www.desgame.ca'){
+   url.hostname='desgame.ca'
+   return Response.redirect(url.href,308)
+  }
   if(pathname==='/api/table')return table.fetch(req,env)
-  const path=pathname==='/'?'/online.html':pathname
+  const home=url.hostname==='desgame.ca'?'/index.html':'/online.html'
+  const path=pathname==='/'?home:pathname
   if(!Object.hasOwn(files,path))return new Response('Not found',{status:404})
   if(req.method!=='GET'&&req.method!=='HEAD')return new Response(null,{status:405})
+  if(files[path].parts)return printFile(req,env,files[path])
   const [type,body,etag]=files[path]
   const headers={'Content-Type':type,'Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff',
    'Cache-Control':path.endsWith('.html')?'no-store':path.endsWith('.css')||path.endsWith('.mjs')?
@@ -17,4 +23,20 @@ export default {
   const content=req.method==='HEAD'?null:type.startsWith('text/')?body:Uint8Array.from(atob(body),c=>c.charCodeAt(0))
   return new Response(content,{headers})
  }
+}
+
+// Stream original print files over the 25 MiB per-asset limit without
+// buffering the deck in Worker memory. Part names come from the build only.
+async function printFile(req,env,{parts,hash}){
+ const headers={'Content-Type':'application/pdf','ETag':'"'+hash+'"','Cache-Control':'public, max-age=0, must-revalidate'}
+ if(req.headers.get('If-None-Match')===headers.ETag)return new Response(null,{status:304,headers})
+ if(req.method==='HEAD')return new Response(null,{headers})
+ const chunks=await Promise.all(parts.map(path=>env.ASSETS.fetch(new URL(path,req.url).href)))
+ if(chunks.some(r=>!r.ok))return new Response('Print file unavailable',{status:503})
+ const {readable,writable}=new TransformStream()
+ async function stream(){
+  for(const [i,r] of chunks.entries())await r.body.pipeTo(writable,{preventClose:i<chunks.length-1})
+ }
+ stream().catch(err=>writable.abort(err))
+ return new Response(readable,{headers})
 }

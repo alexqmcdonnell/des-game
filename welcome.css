@@ -141,3 +141,18 @@ dialog.dreamWelcome::backdrop{background:transparent}
  .artWall>div:nth-child(even){animation-direction:reverse;animation-duration:310s}
  @keyframes artDrift{to{transform:translateX(-50%)}}
 }
+.dreamWelcome .teach .purpose{font:400 clamp(16px,2.35dvh,21px)/1.28 Bitter,Georgia,serif;letter-spacing:-.015em;margin-bottom:clamp(10px,2.3dvh,22px)}
+.dreamWelcome .purpose p{margin:0;font:inherit;color:inherit;text-align:center}
+.dreamWelcome .purpose p+p{margin-top:.65em}
+@media(max-height:680px){.dreamWelcome .teach .purpose{font-size:14px}}
+.dreamWelcome .playModes:has(.withFriends){grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(8px,1.5vw,14px)}
+.dreamWelcome .playModes:has(.withFriends)>:is(.qsStart,.withFriends){
+ min-width:0;min-height:clamp(74px,11dvh,104px);flex-direction:column;justify-content:center;
+ text-align:center;padding:10px 3px;gap:7px;font-size:clamp(14px,3.8vw,18px)
+}
+.dreamWelcome .playModes:has(.withFriends) svg:first-child{width:30px;height:30px}
+.dreamWelcome .playModes:has(.withFriends) svg:last-child{display:none}
+@media(max-height:560px){
+ .dreamWelcome .playModes:has(.withFriends)>:is(.qsStart,.withFriends){min-height:56px;font-size:14px;padding:6px 2px;gap:3px}
+ .dreamWelcome .playModes:has(.withFriends) svg:first-child{width:22px;height:22px}
+}

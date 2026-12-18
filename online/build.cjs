@@ -9,7 +9,7 @@ async function bundle(){
  const dest=resolve(process.argv[2]||'dist')
  const shared={absWorkingDir:root,bundle:true,format:'esm',target:'es2022',charset:'utf8',minify:true}
  const {gameAssets}=await import('./node-assets.mjs')
- const assets=gameAssets()
+ const assets=gameAssets({localLibrary:!process.argv[2]})
  const files=Object.create(null)
  function add(path,type,body){
   const tag='"'+createHash('sha256').update(body).digest('hex').slice(0,24)+'"'
@@ -73,12 +73,13 @@ async function bundle(){
 /sounds/*
   Cache-Control: public, max-age=86400
 `)
+  await require("./library.cjs")(root,dir,allowed,pages)
   for(const entry of await readdir(dir,{recursive:true,withFileTypes:true})){
    if(entry.isDirectory())continue
    const name=relative(dir,resolve(entry.parentPath,entry.name)).replaceAll('\\','/')
    if(!entry.isFile()||!allowed.has(name))throw Error('Unexpected public file: '+name)
   }
-  const worker=resolve(dest,'cloudflare.js')
+  const worker=resolve(dest,'cloudflare/index.js')
   await render(worker,pages)
   console.log('Cloudflare Worker gzip bytes:',gzipSync(await readFile(worker)).length)
  }

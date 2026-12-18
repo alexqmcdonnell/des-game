@@ -61,7 +61,7 @@ body:has(.lineup) .spot strong{color:white}
  mask-image:linear-gradient(transparent,#000 6.5cqw)
 }
 .fullArt.art9{background:#120c11}
-.fullArt.art9 .portrait{transform:translateY(5cqw);mask-image:linear-gradient(transparent,#000 7cqw)}
+.fullArt.art9 .portrait{transform:translateY(3cqw);mask-image:linear-gradient(transparent,#000 5cqw)}
 /* Leave the chef’s hat below the lettering. Fade the sunburst into the header. */
 .fullArt.art13{background:#cc6310}
 .fullArt.art13 .portrait{transform:translateY(9cqw);mask-image:linear-gradient(transparent,#000 8cqw)}
@@ -252,3 +252,6 @@ body:has(.lineup) .spot strong{color:white}
 }
 #modal .closeMow{margin-top:16px}
 .chefLayer.tuckedBack{background:#071c32 url(dream/team-back.svg?v=32) center/cover;box-shadow:inset 0 0 0 1px #fff9df;transform:none}
+/* Keep the inspector's helmet, smile and illuminated leak between the overlays. */
+.fullArt.art7{background:#061328}
+.fullArt.art7 .portrait{transform:translateY(4.6cqw);mask-image:linear-gradient(transparent,#000 6cqw)}

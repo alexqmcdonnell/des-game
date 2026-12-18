@@ -407,3 +407,39 @@ body:has(#board.lineup .mat) header .bar .roundInfo{margin-inline:auto}
  #board.lineup.pickingTeam .mat .rivals.five{grid-template-columns:repeat(5,minmax(0,1fr))}
  #board.lineup.pickingTeam .mat .rivals:is(.four,.five) .seat:nth-child(n of .canChoose,.seat:has(.available)){grid-column:auto}
 }
+
+/* Retain the player's cards as context during a rival choice. */
+#board.lineup.pickingTeam .mat{grid-template-rows:auto minmax(0,1fr) 16%}
+#board.lineup.pickingTeam .mat .zones{display:contents}
+#board.lineup.pickingTeam .mat .zones :is(.shared,.cue,.options,.myrow,.handHeading,.rail){display:none}
+#board.lineup.pickingTeam .mat .zones .personal{
+ grid-template:100% / minmax(0,2fr) minmax(0,3fr);margin-top:8px;opacity:.36;padding:4px;pointer-events:none
+}
+#board.lineup.pickingTeam .mat .personal .pitch{grid-area:1/1}
+#board.lineup.pickingTeam .mat .personal .handarea{grid-area:1/2;grid-template-rows:100%}
+#board.lineup.pickingTeam .mat .pitch .formation.public{--gap:3px;--w:min(28cqw,calc((100cqh - 8px)/2.8))}
+#board.lineup.pickingTeam .mat .personal .handarea .stack.hand{grid-area:1/1}
+#board.lineup.takingOffer .mat .targetBrief img{outline:2px solid #b75619;box-shadow:0 4px 7px #11263f55}
+#board.lineup.takingOffer .mat .targetBrief span{font-weight:700;color:#893d10}
+#board.lineup[data-phase=inspect] .mat .rivals .seat:not(.inspected){display:none}
+#board.lineup[data-phase=inspect] .mat .rivals .seat.inspected{
+ grid-column:1/-1;grid-template-rows:minmax(0,1fr) auto;justify-items:center;gap:8px
+}
+.inspectHand{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;max-width:100%;width:100%;gap:12px;padding:16px 6px;overflow:auto;container-type:size}
+#board .inspectHand [data-inspect]{width:min(185px,39cqw,60cqh)}
+#board .inspectHand .playing{width:100%;height:auto;margin:0;outline:2px solid #a5c7e5}
+#board .inspected .takeInspected{background:#ffb583;color:#102139;padding:10px 22px;border-radius:10px;font-weight:750}
+#board .takeInspected:disabled{background:#dee7ef}
+#board.lineup .mat .personal .pitch .position.lifted,
+#board .inspectHand .playing[aria-pressed=true]{z-index:5;translate:0 -6%;rotate:-4deg;scale:1.035;filter:drop-shadow(0 6px 4px #071c3266)}
+#board .inspectHand .playing[aria-pressed=true],
+#board.lineup .mat .personal .pitch .position.lifted .playing{outline:3px solid #ffb16e;outline-offset:1px}
+@media(prefers-reduced-motion:no-preference){
+ #board .position.lifted,#board .inspectHand .playing[aria-pressed=true]{animation:pickUpDes .16s ease-out}
+ @keyframes pickUpDes{from{translate:0 0;rotate:0deg;scale:1}}
+}
+#board .yours .poseTag{
+ position:absolute;z-index:3;pointer-events:none;inset:auto 1% 22%;transform:none;white-space:normal;border-radius:6px;
+ background:#073f3df5;color:#fff;box-shadow:0 0 0 1px #aff9db;text-align:center;
+ font:750 clamp(9px,1.6vh,15px)/1.13 system-ui;padding:3px 0
+}

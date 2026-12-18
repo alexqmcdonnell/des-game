@@ -37,13 +37,16 @@ async function checkHover(page,phase){
   for(let rev=8;rev<290&&g.q;rev++){
    const {i,type}=g.q
    const snapshot=g.snapshot(i)
+   if(g.q.trade&&!fixtures.take)fixtures.take={code,game:1,rev,names,me:i,status:'playing',snapshot}
+   if(type==='finalSwap'&&snapshot.v.players[0].slots.some(c=>c?.id===18)&&!fixtures.yoga)
+    fixtures.yoga={code,game:1,rev,names,me:i,status:'playing',snapshot}
    const phase=type==='play'&&g.q.extra?'extra':type
    if(snapshot.v.round>3&&!fixtures[phase]&&(type!=='target'||new Set(g.q.options.map(o=>o.target)).size===5))
     fixtures[phase]={code,game:1,rev,names,me:i,status:'playing',snapshot}
    g.advance(type==='rps'&&snapshot.v.turn!==0?1:0)
   }
   if(!g.q&&!fixtures.finished)fixtures.finished={code,game:1,rev:301,names,me:0,status:'finished',snapshot:g.snapshot(0)}
-  if(fixtures.finished&&fixtures.target&&fixtures.tradeOut&&fixtures.gift&&fixtures.offer&&fixtures.block&&fixtures.guess&&fixtures.extra)break
+  if(fixtures.take&&fixtures.yoga&&fixtures.inspect&&fixtures.finished&&fixtures.target&&fixtures.tradeOut&&fixtures.gift&&fixtures.offer&&fixtures.block&&fixtures.guess&&fixtures.extra)break
  }
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium'})
  const failures=[]
@@ -54,13 +57,31 @@ async function checkHover(page,phase){
   let state
   await page.route('**/api/table*',r=>r.fulfill({json:state}))
   await page.addInitScript(code=>localStorage.setItem('des.online.seat.'+code,'1'.repeat(64)),code)
-  for(const phase of (process.argv.length>2?process.argv.slice(2):['play','rival','target','block','remix','tradeOut','gift','offer','extra','guess','recoverTo','finalSwap','finished'])){
+  for(const phase of (process.argv.length>2?process.argv.slice(2):['play','rival','target','block','remix','tradeOut','take','inspect','yoga','gift','offer','extra','guess','recoverTo','finalSwap','finished'])){
    state=fixtures[phase]
    assert(state,'No fixture '+phase)
    if(page.url()===base)await page.reload()
    else await page.goto(base)
    await page.waitForSelector('#board[data-phase='+(state.snapshot.v.question?.type||'finished')+']')
    await page.evaluate(()=>document.fonts.ready)
+   if(phase==='remix'){
+    const first=page.locator('[data-mix] .playing').first()
+    await first.click()
+    assert.equal(await first.getAttribute('aria-pressed'),'true')
+    assert.equal(await first.evaluate(b=>getComputedStyle(b.parentElement).rotate),'-4deg')
+    assert.match(await page.locator('.cue h2').innerText(),/^Move /)
+   }
+   if(phase==='take'){
+    assert.match(await page.locator('.targetBrief').innerText(),/Choose 1 card to take/)
+    assert.equal(await page.locator('.zones[inert]').count(),1)
+    assert.ok(await page.locator('#changeOffer').isVisible())
+   }
+   if(phase==='inspect'){
+    await page.locator('[data-inspect] button').last().click()
+    assert.equal(await page.locator('.takeInspected').getAttribute('data-action'),String(state.snapshot.v.question.options.length-1))
+    assert.equal(await page.locator('dialog[open]').count(),0)
+   }
+   if(phase==='yoga')assert.equal(await page.locator('.poseTag').count(),state.snapshot.v.players[0].slots.filter(c=>c?.id===18).length)
    const sizes=[]
    for(const [width,height] of [[320,568],[390,844],[844,390],[1280,720]]){
     await page.setViewportSize({width,height})

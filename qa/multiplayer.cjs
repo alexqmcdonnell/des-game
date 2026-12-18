@@ -197,7 +197,8 @@ async function choose({p,hit,shown,data}){
    await hit(selector)
    break
   }
-  case 'recover':case 'inspect':case 'request':
+  case 'inspect':await hit('[data-inspect] button');await hit('.takeInspected');break
+    case 'recover':case 'request':
    if(!await shown('#modal[open] .fanConfirm'))await hit('#browseChoices')
    await hit('#modal[open] .fanConfirm');break
   default:throw Error('Unknown phase '+phase)

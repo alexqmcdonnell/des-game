@@ -51,7 +51,7 @@ console.log({media,source,thumb,detail,tableJS:Buffer.byteLength(code),workerByt
 // Cloudflare serves static assets first, then falls through to the Worker.
 // Compare both distributions so a successful portable build cannot mask
 // missing browser files, wrong game modes, or an unreachable API.
-const {default:cloud}=await import('../dist/cloudflare.js')
+const {default:cloud}=await import('../dist/cloudflare/index.js')
 const cloudFetch=path=>cloud.fetch(new Request(new URL(path,base)),{})
 for(const route of ['/','/index.html','/online.html']){
  const response=await cloudFetch(route)
@@ -65,6 +65,23 @@ for(const route of staticPaths){
  assert.ok(file.equals(Buffer.from(await bundled.arrayBuffer())),route)
  assert.equal((await cloudFetch(route)).status,404,'Unexpected embedded asset '+route)
 }
-const cloudBytes=gzipSync(await readFile(new URL('../dist/cloudflare.js',import.meta.url))).length
+const cloudBytes=gzipSync(await readFile(new URL('../dist/cloudflare/index.js',import.meta.url))).length
 assert.ok(cloudBytes<128*1024,'Check Cloudflare Worker for embedded assets')
 console.log({cloudBytes})
+
+// Existing workers.dev invites use the lobby at /, the custom domain opens the menu.
+const site=path=>cloud.fetch(new Request('https://desgame.ca'+path),{})
+assert.equal(await (await site('/')).text(),await (await cloudFetch('/index.html')).text())
+assert.equal(await (await site('/online.html')).text(),await (await cloudFetch('/')).text())
+assert.ok(code.includes('href="boxes.html"')&&code.includes('href="cards.html"'))
+for(const name of ['cards','boxes','guide','review','report','swipe','backs']){
+ const html=await readFile(new URL('../dist/public/'+name+'.html',import.meta.url),'utf8')
+ assert.match(html,/<!doctype html>/i)
+}
+for(const name of ['cards','review-20','deck-90','print-all']){
+ const path='/design/lineup/'+name+'.pdf'
+ const ASSETS={fetch:async url=>new Response(await readFile(new URL('../dist/public'+new URL(url).pathname,import.meta.url)))}
+ const res=await cloud.fetch(new Request(base+path.slice(1)),{ASSETS})
+ const actual=Buffer.from(await res.arrayBuffer())
+ assert.ok(actual.equals(await readFile(new URL('..'+path,import.meta.url))),path)
+}

@@ -1,6 +1,6 @@
 import {cards as lineup} from './lineup-cards.mjs?v=47'
-import {dreamArt} from './dream-face.mjs?v=46'
-import {teach} from './teach.mjs?v=43'
+import {dreamArt} from './dream-face.mjs?v=49'
+import {teach} from './teach.mjs?v=49'
 export const guides = {
   lineup: ['Des of All Trades', 6, 'Build the ultimate team of Deses. Highest score wins.',
     ['Deal 3 cards to each hand', 'Draw 1 at the start of your turn. Skip this draw only with a full team and 2+ cards in hand. Play one Des and use his power. Keep extras.'],
@@ -45,7 +45,7 @@ export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound
  dlg.innerHTML=`
  ${menuCover()}
  <section class="teach">
-  <p class="purpose">Arrange six Des cards to score the most stars.</p>
+  <div class="purpose"><p>Des is a man of many talents. But what is the most optimal combination of his skills?</p><p>DJ, diagnose, and defend your way to total Des optimization.</p></div>
   ${resumeRound?'<button class="resumeTable" autofocus>Resume round '+resumeRound+'<small>'+players+' players</small></button>':''}
   <div class="playModes">
    ${together?'<a href="online.html" class="withFriends">'+friends+'Play vs friends'+arrow+'</a>':''}

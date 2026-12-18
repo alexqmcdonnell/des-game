@@ -6,7 +6,7 @@ export const meta={
  title:'Des of All Trades',inspiration:'Family card game',
  goal:'Fill every team, then make one optional swap each. Highest score wins.',
  rules:[
- 'For 2–6 players, use all 90 cards: seven Chefs and Defenders, six Pickles and Contractors, five each of Jockey, Diner, Skipper and Livie, four each of DJ, Disney, Ref, Bartender, Captain, Hiker, Santa, Yoga and Lawn Care, three each of Doctor and Costco, and two Spreadsheets. Shuffle all 72 together. Deal one at a time clockwise, starting with the first player, until everyone has three. Leave the rest face down as the draw pile.',
+ 'For 2–6 players, use all 90 cards: seven Chefs and Defenders, six Pickles and Contractors, five each of Jockey, Diner, Skipper and Livie, four each of DJ, Disney, Ref, Bartender, Captain, Hiker, Santa, Yoga and Lawn Care, three each of Doctor and Costco, and two Spreadsheets. Shuffle all 90 together. Deal one at a time clockwise, starting with the first player, until everyone has three. Leave the rest face down as the draw pile.',
  'Rounds 1 and 2 are for building. Any Des can be played, but his attack or Audit does not trigger, even on extra plays. DJ can rearrange his team. Attacks start in round 3.',
  'Take turns clockwise. Start your turn by drawing one card. Skip this draw only if your team is full and you already hold at least two cards. Play one Des if you can and resolve his power. Once on your turn, before or after a play, you may tuck one card from hand or another team spot face down under Lawn Care. Each adds exactly 1★ regardless of printed stars (max +4). Tucked powers do nothing. Move tucked cards with him. If he leaves the team, discard them. Keep all extras. There is no end draw.',
  'Your team has two rows of three. Fill an empty spot whenever you can, even on an extra play, unless adding to a Chef stack. With six Deses, replace a teammate or pass. To replace, discard the outgoing Des first. To pass, keep your team and end your turn. Bartender can replace a rival teammate even if that team has empty spots.',
@@ -150,13 +150,13 @@ export function* play(g,labels=names){
   const targets=rivalTargets(i,null,1)
   if(!targets.length||!hands[i].length)return
   const options=hands[i].map((id,hand)=>({...choice(id),hand}))
-  options.push({pass:true,label:'Skip swap'})
+  options.push({pass:true,label:'Skip trade'})
   // Keep the offer in hand until both the trade and the reaction are settled.
   let out,pick
   do{
-   out=yield* ask(i,'tradeOut','Remix · Attack','Choose a card from your hand to swap, or skip the swap.',options,{c:1})
+   out=yield* ask(i,'tradeOut','Remix · Attack','Choose 1 card from your hand to give, or skip the trade.',options,{c:1})
    if(out.pass)return
-   pick=yield* ask(i,'target','Swap '+name(out.id),'Take a rival teammate into your hand. Your card takes their spot.',targets,{c:1,gift:out.id,hand:out.hand,trade:true})
+   pick=yield* ask(i,'target','Give '+name(out.id),'Take a rival teammate into your hand. Your card takes their spot.',targets,{c:1,gift:out.id,hand:out.hand,trade:true})
   }while(!pick)
   const {id:gift,hand}=out
   const {target:j,slot,id}=pick
@@ -287,7 +287,7 @@ export function* play(g,labels=names){
   }
   const count=g.tucked[i][slot].push(id)
   rows[i][slot]=lawnId(count)
-  log(i,'tucked a card face down under Lawn Care (+'+count+'★).',undefined,from==null?-1:0,{hand:reserve,mowed:slot,from})
+  log(i,'tucked a card face down under Lawn Care ('+count+' tucked).',undefined,from==null?-1:0,{hand:reserve,mowed:slot,from})
  }
  // Replay deals started before the tuck rule with their original choices.
  function* legacyMow(i){
@@ -402,7 +402,8 @@ export function* play(g,labels=names){
   }
   if(c===1){
    const placed=rows[i]
-   const remix=yield* ask(i,'remix','Remix','Rearrange your team, then finish Remix.'+(opening?' No swap until round '+(PEACE_ROUNDS+1)+'.':' Next, you can swap a card with a rival.'),arrangements(placed),{c})
+   const canTrade=!opening&&hands[i].length>0&&rivalTargets(i,null,1).length>0
+   const remix=yield* ask(i,'remix','Rearrange your team','Move your teammates as often as you like.'+(canTrade?' Next, you can trade with a rival.':''),arrangements(placed),{c,canTrade})
    // Identical stacks move in their original left-to-right order.
    const used=new Set()
    g.tucked[i]=remix.row.map(id=>{

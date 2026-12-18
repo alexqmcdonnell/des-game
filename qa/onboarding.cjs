@@ -18,10 +18,13 @@ const base=process.argv[2]||'http://127.0.0.1:4180/'
    assert.match(await p.locator('.qsStart').innerText(),/Play vs AI/i)
    assert.match(await p.locator('.withFriends').innerText(),/Play vs friends/i)
    await p.locator('.qsStart').tap()
-   for(let i=1;i<=4;i++){
+   for(let i=1;i<=5;i++){
     const tour=p.locator('.desTour[data-step="'+i+'"]')
     await tour.waitFor({timeout:3000})
-    if(i===1||i===4)assert.equal(await tour.locator('.tourSlot .tourCard').count(),6)
+    if(i===1||i===5)assert.equal(await tour.locator('.tourSlot .tourCard').count(),6)
+    if(i===3)assert.match(await tour.innerText(),/Hiker gets/)
+    if(i===4)assert.match(await tour.innerText(),/Starting on turn 3/)
+    if(i===5)assert.match(await tour.innerText(),/May the best Des win/)
     if(i===2){
      assert.equal(await tour.locator('.tourFan .tourCard').count(),3)
      assert.equal(await tour.locator('.tourSlot:empty').count(),6)
@@ -33,7 +36,7 @@ const base=process.argv[2]||'http://127.0.0.1:4180/'
     assert(ok,'tour fit at '+width+' × '+height+', step '+i)
     if(width===320)assert.match(await tour.locator('img').first().evaluate(el=>getComputedStyle(el).backgroundImage),/^url\("data:image/)
     if(process.env.ARTIFACTS&&width===390){
-     await p.waitForTimeout(i===4?1500:1080)
+     await p.waitForTimeout(i===5?1500:1080)
      await p.screenshot({path:process.env.ARTIFACTS+'/tour'+i+'.png'})
     }
     await tour.locator('.tourNext').tap()

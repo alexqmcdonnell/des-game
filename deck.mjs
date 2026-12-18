@@ -1,6 +1,6 @@
 import {cardSounds,soundFor} from './sound.mjs?v=43'
 import {cards} from './lineup-cards.mjs?v=47'
-import {dreamArt,dreamFace,sword} from './dream-face.mjs?v=43'
+import {dreamArt,dreamFace,sword} from './dream-face.mjs?v=49'
 
 const byId=id=>document.getElementById(id)
 const deck=byId('deck'),reader=byId('reader'),toggle=byId('attacks')

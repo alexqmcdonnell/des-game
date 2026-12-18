@@ -1,4 +1,4 @@
 // Public URLs only. A self-hosted copy serves both modes from its own origin.
 // Optional links to print proofs/manuals stay on the public gallery.
 export const library='https://alexqmcdonnell.github.io/des-game/'
-export const lobby='https://des-game.alexqmcdonnell.workers.dev/'
+export const lobby='https://desgame.ca/online.html'

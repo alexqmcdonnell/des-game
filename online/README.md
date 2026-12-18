@@ -1,6 +1,6 @@
 # Des of All Trades · Play with friends
 
-[Open the public lobby](https://des-game.alexqmcdonnell.workers.dev/) or choose [Play with friends on GitHub Pages](https://alexqmcdonnell.github.io/des-game/online.html). Both links open the same lobby. Two to six people can play from different networks. Each person needs their own browser and an internet connection. No account or installation required.
+[Open the public lobby](https://desgame.ca/online.html) or choose [Play with friends on GitHub Pages](https://alexqmcdonnell.github.io/des-game/online.html). Both links open the same lobby. Two to six people can play from different networks. Each person needs their own browser and an internet connection. No account or installation required.
 
 The Cloudflare lobby runs the 90-card edition. GitHub main is the production branch.
 
@@ -54,7 +54,7 @@ The local browser recovery test passed three runs. A lost response after a succe
 
 ## Deploy the Worker
 
-The Worker serves multiplayer at `/` and `/online.html`, solo play at `/index.html` and room requests at `/api/table`. It bundles both pages, browser code, styles, fonts, sounds and web-sized artwork. Gameplay needs only the Worker and its D1 database. The print gallery stays separate.
+The Worker serves the main menu at `https://desgame.ca/` and `/index.html`, multiplayer at `/online.html` and the original workers.dev root and room requests at `/api/table`. It bundles both pages, browser code, styles, fonts, sounds and web-sized artwork. Gameplay needs only the Worker and its D1 database. The portable build links to the GitHub Pages gallery.
 
 ### Build and check
 
@@ -67,13 +67,13 @@ npm run build
 npm run check:worker
 ```
 
-Cloudflare deploys `dist/cloudflare.js` for HTML and the private table API. Static files in `dist/public/` are served directly by Cloudflare. Only allowlisted files belong there. The release check compares each static file against the portable version. Keep `html_handling` set to `none` so the solo and lobby URLs stay distinct.
+Cloudflare deploys `dist/cloudflare/index.js` for HTML and the private table API. Static files in `dist/public/` are served directly by Cloudflare. Only allowlisted files belong there. The release check compares each static file against the portable version. Keep `html_handling` set to `none` so the solo and lobby URLs stay distinct.
 
 The build also writes the self-contained module to `dist/worker/index.js` and database migrations to `dist/drizzle/`. It also reports the compressed size. Check the destination’s Worker size limit before publishing. The release excludes room data and print masters.
 
 ### Run both modes on Cloudflare
 
-GitHub main holds the source. A single Worker serves the lobby, invitations, solo play and the table API. The D1 database holds temporary tables. The gallery and print library stay on GitHub Pages. No player account is required.
+GitHub main holds the source. A single Worker serves the lobby, invitations, solo play and the table API. The D1 database holds temporary tables. Cloudflare serves the gallery and print library from the same address. Keep the ASSETS binding for streaming large PDFs. No player account is required.
 
 After the build above, test with Cloudflare’s local runtime from the repository root.
 
@@ -108,7 +108,7 @@ For a direct Cloudflare Workers deployment, use the same module as the entry poi
 
 ### Move the links
 
-[online-host.mjs](../online-host.mjs) contains the public gallery URL (`library`) and the multiplayer URL (`lobby`). The [GitHub Pages entry](https://alexqmcdonnell.github.io/des-game/online.html) forwards players to the lobby with their invite code intact. To point a fork at a different lobby, update those URLs, rebuild and publish the new entry page and Worker. Keep the gallery and Worker on distinct origins when using this redirect. A standalone Node or Worker deployment can use its own lobby directly.
+[online-host.mjs](../online-host.mjs) contains the public gallery URL (`library`) and the multiplayer URL (`lobby`). The [GitHub Pages entry](https://alexqmcdonnell.github.io/des-game/online.html) forwards players to the lobby with their invite code intact. To point a fork at a different lobby, update those URLs, rebuild and publish the new entry page and Worker. Keep the GitHub Pages mirror URL distinct from the Worker URL for this redirect. A standalone Node or Worker deployment can use its own lobby directly.
 
 Finish active games before moving to a different hostname or changing rules. A new database starts empty. Browser seat keys belong to the original origin and do not follow the invite to another domain.
 
