@@ -27,7 +27,7 @@ import {installReading,readCard} from './longpress.mjs?v=83'
 import {announceOptimization,lawnLoss,swapHint,previewFinalPlay,previewPlacement,selectFinalTeam,finalTable,teamOrigins,slideTeam,teamSources} from './final.mjs?v=84'
 import {tuckFlight,focusTransition,drawGroups,renderFans,animateTable,dealOpening,fanHand,handPositions} from './table-motion.mjs?v=63'
 import {installDrag} from './drag.mjs?v=57'
-import {dreamFace,dreamArt,ruleHTML,sword,bolt} from './dream-face.mjs?v=83'
+import {dreamFace,dreamArt,ruleHTML} from './dream-face.mjs?v=83'
 import {audioControls} from './sound.mjs?v=81'
 import {updateTurn,updateTicker} from './turn.mjs?v=83'
 import {guide} from './guide.mjs?v=83'
@@ -318,14 +318,6 @@ function launch(M){
    return r?.name===c.name&&r.badge===c.badge&&r.suit===c.suit
   })
  }
- function announceAttacks(){
-  const note=document.createElement('div')
-  note.className='attackNotice'
-  note.setAttribute('role','status')
-  note.innerHTML=sword+'<div><strong>Attacks are live!</strong><span>Round '+(M.PEACE_ROUNDS+1)+' · New plays only</span></div>'+bolt
-  document.body.append(note)
-  setTimeout(()=>note.remove(),3600)
- }
  // Both game modes rotate the local seat to zero. Arm once per actual
  // handoff, even when the same player answers several questions in a turn.
  let turnPending=false
@@ -404,7 +396,6 @@ function launch(M){
     if(guessConfirm)guessConfirm.disabled=true
    }
    if(tuck)tuck()
-   if(v.peaceful&&old?.round<=M.PEACE_ROUNDS&&v.round===M.PEACE_ROUNDS+1&&!v.closing)announceAttacks()
    if(origins)fanHand(root,v,origins,events)
    if(!showingIntro)animateTable(root,old,v,events,sound,live,who)
    for(const [i,{start,pair}] of teams)shifts.push(...slideTeam(root,start,v.players[i].slots,v.pace,pair))
@@ -491,7 +482,7 @@ function launch(M){
    const actor=shot&&spot(i,shot.slot)?.querySelector('.playing:has(.art10)')
    if(actor){
     cancelReveal=takeout({actor,target:targetCard,
-     name:c.name,sound,pace:v.pace,land:()=>{
+     sound,pace:v.pace,land:()=>{
       apply(true)
       return {actor:spot(i,shot.slot)?.querySelector('.playing')}
      },finish})
@@ -499,6 +490,8 @@ function launch(M){
    }
    sound?.action(events)
   }
+  // Even without both visible cards, narrate the knockout in the ticker.
+  if(event===impact)return apply()
   const selected=i===me&&event.hand!=null&&$('.hand [data-hand="'+event.hand+'"]')
   const departure=(event.gift!=null||event.old!=null)?spot(event.target??i,event.slot)?.querySelector('.playing'):null
   const donor=msg.startsWith('asked for ')&&events.find(e=>e.delta===-1)
@@ -1218,7 +1211,6 @@ function launch(M){
   const oldTicker=previous&&root.querySelector('.ticker')
   root.innerHTML=`
   <div class="mat">
-  ${v.closing&&!won&&!finale?'<div class="closingNote" role="status">Deck empty · Fill the gaps</div>':''}
   <h2 class="accessibleLabel">Teams</h2>${brief}<div class="rivals">${v.players.slice(1).map((_,k)=>player(k+1)).join('')}</div>
   <div class="zones" ${target?'inert':''}><section class="shared" aria-label="Game status">
    <div class="ticker" role="status" aria-atomic="true"></div>
@@ -1355,7 +1347,9 @@ function launch(M){
    const promptChanged=!!p&&previous?.active!==v.active
    if(online)room.mountChat(shared,promptChanged)
    else soloChat?.mount(shared,promptChanged)
-   updateTicker(root,oldTicker,events.slice().reverse(),who,playerFaces,v,announceTurn,q)
+   const milestone=v.closing&&!previous?.closing&&!finale&&!won?'Deck empty · Scoring only':
+    v.peaceful&&!v.closing&&previous?.round<=M.PEACE_ROUNDS&&v.round===M.PEACE_ROUNDS+1?'Attacks are live!':null
+   updateTicker(root,oldTicker,events.slice().reverse(),who,playerFaces,v,announceTurn,q,milestone)
    showPrompt(root,action)
    duel.sync(q,v,!online&&speed==='Step'?root.querySelector('.botMoves'):null)
    // Measure both landing spots before animating the surrounding seats.

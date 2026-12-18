@@ -33,12 +33,13 @@ export function guardPulse(slot,threat,pace){
 
 // Use a temporary layer outside the table. The receiving snapshot rebuilds
 // the board, so keeping either moving card inside it would cut off its path.
-export function takeout({actor,target,name,sound,pace,land,finish}){
+export function takeout({actor,target,sound,pace,land,finish}){
  const layer=document.createElement('div')
  layer.className='spotlight iceShot'
  const button=document.createElement('button')
  button.type='button'
- button.textContent='Skipper knocks '+name+' into Discard'
+ button.textContent='Continue'
+ button.hidden=pace!=='Step'
  layer.append(button)
  const center=el=>{
   const b=el?.getBoundingClientRect()
@@ -125,12 +126,11 @@ export function takeout({actor,target,name,sound,pace,land,finish}){
    uncover()
    victim.remove();skipper.remove()
    if(pace!=='Step')return next()
-   button.textContent+=' · Continue'
+   button.focus({preventScroll:true})
   }
  }
  fly(victim,[[0,hit],[.55,aim],[1,aim]],t*.44)
  fly(skipper,[[0,start],[.46,launch,-6],[.7,shift(launch,-12,width),-8],[1,contact,5]],t*.44).onfinish=collide
  layer.onclick=next
- button.focus({preventScroll:true})
  return cleanup
 }

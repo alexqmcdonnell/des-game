@@ -16,7 +16,8 @@ test('Remix, replacements and theft call out both roles or the stolen stack',()=
  assert.deepEqual(lastPlay([attack]),[1,' replaced ',0,' Lawn Care with Doctor'])
  const take={i:0,target:1,slot:1,card:getCard(pancakeId(3))}
  assert.deepEqual(lastPlay([{...take,delta:3}]),[0,' stole ',1,'’s 3 Chefs'])
- assert.deepEqual(lastPlay([{...take,delta:0}]),[0,' removed ',1,'’s 3 Chefs'])
+ assert.deepEqual(lastPlay([{...take,delta:0}]),[0,' knocked out ',1,'’s 3 Chefs'])
+ assert.deepEqual(lastPlay([{...take,delta:0}],true),[0,' removed ',1,'’s 3 Chefs'])
 })
 test('normal and final plays handle a zero id, replacement and stacking',()=>{
  for(const kind of [{count:1},{final:true}]){

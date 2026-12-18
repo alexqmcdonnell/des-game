@@ -62,6 +62,7 @@ const code='ABCDEF2345',names=['Alex','Jo','Ren','Dave','Mia','Zoe']
    }
    const notice=p.locator('.openingChoice #attackWarning')
    await notice.waitFor()
+   assert(await notice.evaluate(el=>getComputedStyle(el).fontFamily.includes('Bitter')&&getComputedStyle(el).fontWeight==='400'))
    await capture('confirm')
    assert.match(await notice.innerText(),/won’t (carry over|trigger)/)
    if(id===1)assert.match(await notice.innerText(),/rearrange/)

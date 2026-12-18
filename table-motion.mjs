@@ -400,7 +400,7 @@ export function fanHand(root,v,origins,events=[]){
   if(!origin)return
   const frames=handReflow(origin,poses[k])
   if(!frames)return
-  const flight=card.animate(frames,{id:'hand-reflow',composite:'add',duration:v.pace==='Fast'?120:275,
+  const flight=card.animate(frames,{id:'hand-reflow',composite:'add',duration:v.pace==='Fast'?120:handoffs.has(row)?185:275,
    fill:'backwards',easing:'cubic-bezier(.22,.64,.29,1)'})
   flight.startTime=start
   flights.push(flight)
@@ -516,9 +516,9 @@ export function renderFans(root,v,old,events,who){
 // The same team can be a tiny grid at the top, the main target, or
 // tucked alongside the hand. Remember physical slots, including gaps,
 // by owner. Duplicate roles in another seat never borrow their position.
-function teamLayout(root){
+function teamLayout(root,local=false){
  const teams=new Map()
- for(const grid of root.querySelectorAll('.mat .formation[data-owner]')){
+ for(const grid of root.querySelectorAll(local?'.personal .formation.yours':'.mat .formation[data-owner]')){
   const panel=grid.closest('.seat,.personal')
   if(!panel)continue
   const label=panel.querySelector('.profile')
@@ -533,16 +533,35 @@ function teamLayout(root){
  return teams
 }
 
+// The cue occupies a real row. Let the board adopt its final layout at
+// once, then move the existing pieces from their previous screen positions.
+const handoffs=new WeakSet()
 const focusPhases=new Set(['target','rival','inspect','guess','block','recoverTo','tradeOut','gift'])
 export function focusTransition(root,question){
- const next=question?.type,previous=root.dataset.phase
- if(reduced()||previous===next||(!focusPhases.has(next)&&!focusPhases.has(previous)))return ()=>{}
- const before=teamLayout(root)
+ const next=question?.type??'waiting',previous=root.dataset.phase
+ const local=!focusPhases.has(next)&&!focusPhases.has(previous)
+ if(reduced()||previous===next||local&&(!previous||previous!=='waiting'&&next!=='waiting'))return ()=>{}
+ const cue=root.querySelector('.personal .cue')
+ const height=cue?.offsetHeight
+ const paper=local&&cue&&getComputedStyle(cue.parentElement).backgroundColor
+ const shade=local&&cue&&getComputedStyle(cue.parentElement.querySelector('.pitch')).filter
+ const before=teamLayout(root,local)
  return ()=>{
-  const timing={duration:320,easing:'cubic-bezier(.2,.78,.25,1)'}
+  const timing={duration:local?185:320,easing:'cubic-bezier(.22,.68,.28,1)'}
+  if(local){
+   if(['countReady','finished'].includes(root.dataset.phase))return
+   const prompt=root.querySelector('.personal .cue')
+   if(!prompt||height===prompt.offsetHeight)return
+   const panel=prompt.parentElement
+   handoffs.add(panel.querySelector('.hand'))
+   if(paper)panel.animate([{backgroundColor:paper},{}],timing)
+   if(shade)for(const el of panel.querySelectorAll('.pitch,.hand'))el.animate([{filter:shade},{}],timing)
+   if(prompt.offsetHeight)prompt.animate([{opacity:0,translate:'0 -5px'},{opacity:1,translate:'none'}],
+    {duration:145,delay:30,easing:'ease-out',fill:'backwards'})
+  }
   // Measure before starting any animation. Leave the panel itself fixed:
   // fanHand already accounts for the hand's exact size and position.
-  for(const [owner,team] of teamLayout(root)){
+  for(const [owner,team] of teamLayout(root,local)){
    const old=before.get(owner)
    if(!old)continue
    if(old.opacity!==team.opacity)team.panel.animate([{opacity:old.opacity},{opacity:team.opacity}],timing)
@@ -556,9 +575,10 @@ export function focusTransition(root,question){
     // Changed faces arrive via the play or swap flight, never twice.
     if(!prior||face!==prior.face)continue
     const frames=handTravel(prior.rect,rect)
-    if(frames)cell.animate(frames,timing)
+    if(frames)cell.animate(frames,{...timing,id:local?'cue-shift':'team-focus'})
    }
   }
+  if(local)return
   // Fan only the authorized hand, without cloning private faces on exit.
   const source=root.querySelector('.seat.inspected')?.getBoundingClientRect()
   if(source){

@@ -110,6 +110,7 @@ export function audioControls(nav){
  label()
  function build(){
   ctx=new Audio()
+  ctx.onstatechange=()=>{if(ctx&&!stalled&&ctx.state!=='running')recover()}
   lastCue.clear()
   bus=ctx.createGain()
   bus.gain.value=.62
@@ -134,11 +135,7 @@ export function audioControls(nav){
  let reset
  test.onclick=()=>{
   if(!enabled){toggle.click();return}
-  if(ctx&&ctx.state!=='running'){
-   samples?.stop()
-   ctx.close().catch(()=>{})
-   ctx=null
-  }
+  if(ctx&&ctx.state!=='running')retire()
   unlock()
   play('preview')
   clearTimeout(reset)
@@ -146,30 +143,62 @@ export function audioControls(nav){
    test.textContent=ctx?.state==='running'?'Play again':'Retry sound'
   },450)
  }
- // Browsers suspend audio when the page is hidden, and iOS can leave it
- // "interrupted" for good. Resume on return and on any gesture, and rebuild
- // a context that a gesture cannot revive.
+ // WebKit can report "running" after a phone interruption while its
+ // audio clock is frozen. Test the clock once on return, not every frame.
+ let probe,stalled=false
+ function retire(){
+  clearTimeout(probe)
+  stalled=false
+  ctx.onstatechange=null
+  samples?.stop()
+  bus?.disconnect()
+  if(ctx.state!=='closed')ctx.close().catch(()=>{})
+  ctx=bus=samples=noise=null
+ }
  function wake(){
   if(!enabled||!ctx||document.hidden||ctx.state==='running'||ctx.state==='closed')return
   ctx.resume().catch(()=>{})
  }
- function unlock(){
-  if(!enabled)return
-  try{
-   if(ctx&&(ctx.state==='interrupted'||ctx.state==='closed')){
-    samples?.stop()
-    ctx.close?.().catch(()=>{})
-    ctx=null
+ function recover(){
+  if(!enabled||!ctx||document.hidden)return
+  wake()
+  const audio=ctx,time=ctx.currentTime
+  clearTimeout(probe)
+  probe=setTimeout(()=>{
+   if(!enabled||document.hidden||audio!==ctx)return
+   stalled=audio.state!=='running'||audio.currentTime===time
+   if(!stalled)return
+   // Cycle a stuck output without losing decoded card clips. Some phones
+   // require a real gesture before they allow a new output to start.
+   if(audio.state==='running'){
+    audio.suspend().then(()=>{if(audio===ctx)wake()}).catch(()=>{})
+    probe=setTimeout(()=>{
+     if(audio===ctx&&audio.state==='running'&&audio.currentTime>time)stalled=false
+    },260)
    }
+  },260)
+ }
+ function unlock(){
+  if(!enabled||document.hidden)return
+  try{
+   if(ctx&&(stalled||ctx.state==='interrupted'||ctx.state==='closed'))retire()
    if(!ctx)build()
-   if(ctx.state!=='running')ctx.resume().catch(()=>{})
-  }catch{enabled=false;label()}
+   wake()
+  }catch{
+   // An unavailable output is temporary. Keep the user's sound preference.
+   if(ctx)retire()
+  }
+ }
+ function background(){
+  clearTimeout(probe)
+  samples?.stop()
  }
  for(const type of ['click','pointerdown','touchend','keydown'])
   document.addEventListener(type,unlock,{capture:true,passive:true})
- document.addEventListener('visibilitychange',wake)
- window.addEventListener('pageshow',wake)
- window.addEventListener('focus',wake)
+ document.addEventListener('visibilitychange',()=>document.hidden?background():recover())
+ window.addEventListener('pagehide',background)
+ window.addEventListener('pageshow',recover)
+ window.addEventListener('focus',recover)
  function voice(source,t,volume,life){
   const envelope=ctx.createGain()
   envelope.gain.setValueAtTime(0,t)

@@ -100,7 +100,7 @@ export function holdTicker(ticker){
  }
  return next
 }
-export function updateTicker(board,old,events,who,faces,state,onTurn,prompt){
+export function updateTicker(board,old,events,who,faces,state,onTurn,prompt,milestone){
  const calculating=prompt?.type==='guess'
  const ticker=board.querySelector('.ticker')
  const cue=board.querySelector('.cue')
@@ -121,14 +121,14 @@ export function updateTicker(board,old,events,who,faces,state,onTurn,prompt){
  const title=cue.querySelector('.turnTag')?.textContent||cue.querySelector('h2')?.textContent||'Waiting'
  ticker.dataset.signal=cue.dataset.signal
 
- function show(row,from){
-  if(row.classList.contains('yourTurn'))onTurn?.()
+ function show(row,from,fresh=events.length){
   const hold=holds.get(ticker)
   if(hold){
    hold.live=row
-   if(events.length&&row.matches('small,:has(.revealPoint)'))hold.queue.push(row.cloneNode(true))
+   if(fresh&&row.matches('small,:has(.revealPoint)'))hold.queue.push(row.cloneNode(true))
    ticker.replaceChildren(hold.playing||row)
   }else displayRow(ticker,row,from)
+  if(row.classList.contains('yourTurn'))onTurn?.()
  }
  function specialAttack(line){
   line.insertAdjacentHTML('afterbegin','<i role="img" aria-label="Due Diligence" class="specialCall">'+bolt+'</i>')
@@ -222,10 +222,31 @@ export function updateTicker(board,old,events,who,faces,state,onTurn,prompt){
  const beat=state.pace==='Fast'?650:Math.min(1850,1050+length*19)+(state.pace==='Learn'?500:0)
  // A final steal may already have passed the turn to the next player.
  const special=calculating||events.some((e,i)=>e.audit||e.target!=null&&e.delta>0&&state.log[i+1]?.audit)
- const call=detail.length?{detail,events,key,special,until:now+beat}:
+ const call=detail.length||milestone?{detail,events,key,special,milestone,until:now+(milestone?900:beat)}:
   running?.key===key&&running.until>now?running:null
  if(!call)return show(decision(),prior)
 
+ // A round boundary follows the last move. Both calls respect chat priority.
+ function settle(from){
+  if(!ticker.isConnected)return
+  if(call.milestone){
+   const note=document.createElement('small')
+   note.className='milestone'
+   note.append(document.createElement('span'))
+   note.firstChild.textContent=call.milestone
+   show(note,from,!call.end)
+   call.detail=[]
+   call.end??=performance.now()+1700
+   call.until=call.end
+   call.timer=setTimeout(()=>finish(note),call.until-performance.now())
+  }else finish(from)
+ }
+ function finish(from){
+  activeCalls.delete(ticker)
+  if(ticker.isConnected)show(decision(),from)
+ }
+ activeCalls.set(ticker,call)
+ if(!call.detail.length)return settle(prior)
  const row=document.createElement('small'),line=document.createElement('span')
  function write(parts){
   line.replaceChildren()
@@ -259,8 +280,6 @@ export function updateTicker(board,old,events,who,faces,state,onTurn,prompt){
  }
  call.timer=setTimeout(()=>{
   call.observer?.disconnect()
-  activeCalls.delete(ticker)
-  if(ticker.isConnected)show(decision(),row)
+  settle(row)
  },call.until-now)
- activeCalls.set(ticker,call)
 }

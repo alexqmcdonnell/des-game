@@ -29,6 +29,9 @@
 #board.lineup .mat .personal .cue[data-signal] :is(.lawnWarning,#attackWarning){
  color:var(--ui-warn-ink);font-weight:650
 }
+#board.lineup .mat .personal .cue[data-signal] #attackWarning{
+ font-family:var(--ui-instruction);font-weight:400;line-height:1.3
+}
 #board .cue :is(.lawnWarning,#attackWarning)::before{
  content:"";display:inline-block;width:1.15em;height:1.15em;vertical-align:-.18em;margin-right:.3em;
  background:currentColor;
