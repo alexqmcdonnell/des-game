@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {DatabaseSync} from 'node:sqlite'
 import server from './server.mjs'
-import {faceCount,face,dealFaces} from '../faces.mjs'
+import {faceCount,face,dealFaces,freeFace} from '../faces.mjs'
 import {table} from './engine.mjs'
 
 const endpoint='https://game.example/api/table'
@@ -305,11 +305,43 @@ test('a table dealt from the 72-card deck returns to its lobby for a new deal',a
  assert.equal(fresh.snapshot.v.hand.length,fresh.snapshot.v.turn===0?4:3)
 })
 
+// Compare the actual drawings, independent of the ID or accessible name.
+function checkFaces(ids){
+ const drawings=ids.map(face)
+ for(const part of ['faceShape','faceEyes','faceMouth']){
+  const paths=drawings.map(svg=>svg.split('class="'+part+'"')[1].split(part==='faceShape'?'/>' : '</g>')[0])
+  assert.equal(new Set(paths).size,ids.length,part+' repeated in '+ids)
+ }
+}
+
+test('a full lobby can always shuffle without reusing another seat’s features',()=>{
+ const visit=(used,start)=>{
+  if(used.length===5){
+   const choices=new Set()
+   for(let k=0;k<faceCount;k++)choices.add(freeFace(used,k))
+   assert.ok(choices.size>=6)
+   return
+  }
+  for(let k=start;k<faceCount;k++)if(freeFace(used,k)===k)visit([...used,k],k+1)
+ }
+ visit([],0)
+})
+
+test('older rooms with overlapping features agree on stable replacements',async t=>{
+ const {db,act,start}=setup(t)
+ await start(6)
+ db.exec("UPDATE des_rooms SET payload=json_set(payload,'$.faces',json('[0,12,24,4,8,16]'))")
+ const room=await act(0,'poll')
+ checkFaces(room.faces)
+ assert.equal(room.faces[0],0)
+ assert.deepEqual((await act(3,'poll')).faces,room.faces)
+})
+
 test('AI seats get distinct, repeatable expressions from the lobby set',()=>{
  for(let seed=1;seed<=50;seed++){
   const ids=dealFaces(seed,6)
   assert.deepEqual(ids,dealFaces(seed,6))
-  assert.equal(new Set(ids).size,6)
+  checkFaces(ids)
   assert.ok(ids.every(i=>i>=0&&i<faceCount))
  }
 })
@@ -327,15 +359,21 @@ test('Lobby faces are unique, change only for their owner and follow seats',asyn
  assert.equal(room.faces[0],first)
  assert.equal(new Set([...seen].map(id=>face(id).replace(/aria-label="[^"]+"/,''))).size,faceCount)
  for(let i=1;i<6;i++)room=await act(i,'join')
+ checkFaces(room.faces)
  room=await act(0,'face',{expression:room.faces[1]})
- assert.equal(new Set(room.faces).size,6)
- const free=Array.from({length:faceCount},(_,i)=>i).find(i=>!room.faces.includes(i))
+ checkFaces(room.faces)
+ const free=freeFace(room.faces.slice(1),room.faces[0]+1,room.faces[0])
  room=await act(0,'face',{expression:free})
  assert.equal(room.faces[0],free)
+ const shared=freeFace(room.faces.slice(2),0)
+ await Promise.all([0,1].map(i=>act(i,'face',{expression:shared,rev:room.rev})))
+ room=await act(0,'poll')
+ checkFaces(room.faces)
+ assert.ok(room.faces.slice(0,2).includes(shared))
  const old=room.faces
  await Promise.all(old.map((_,i)=>act(i,'face',{rev:room.rev})))
  room=await act(0,'poll')
- assert.equal(new Set(room.faces).size,6)
+ checkFaces(room.faces)
  room.faces.forEach((v,i)=>assert.notEqual(v,old[i]))
  const next=await act(2,'face',{seat:0,rev:room.rev})
  assert.equal(next.faces[0],room.faces[0])

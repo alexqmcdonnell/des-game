@@ -2,7 +2,6 @@
 .spotlight:before{content:"";position:absolute;inset:0;background:repeating-conic-gradient(from 10deg,#e1f1fc10 0deg 4deg,transparent 5deg 16deg);mask-image:radial-gradient(#000,transparent 70%);pointer-events:none}
 .spotlight .spot{position:relative;display:grid;justify-items:center;gap:15px;background:none;border:none;padding:10px;max-width:98vw;outline:none;filter:none}
 .spot>b{font:clamp(27px,4vw,50px)/1 comic;letter-spacing:1px;color:#e1f1fc;text-shadow:3px 4px #070c21}
-.spot strong{font:clamp(19px,2.2vw,27px)/1.1 bar;color:#fff6dc;text-wrap:balance;max-width:600px}
 .spot>small{color:#cbdeed;text-transform:uppercase;font-size:13px;letter-spacing:1.6px}
 .focusCards{display:flex;justify-content:center;gap:10px;filter:drop-shadow(0 12px 14px #04081899)}
 .focusCards>img,.focusCards>.zoom{width:min(39vh,64vw);aspect-ratio:5/7;border-radius:5%;margin:0}
@@ -28,8 +27,7 @@
 .spotlight,.spotlight.good{background:#102626bc;backdrop-filter:blur(6px)}
 .spotlight:before{display:none}
 .spotlight .spot{box-shadow:none}
-.spot>b,.spot strong,.spot>small,.danger .spot>b{font:600 clamp(21px,3vw,32px)/1.2 system-ui;letter-spacing:-.02em;color:#fff;text-shadow:none;text-transform:none;transform:none}
-.spot strong{font-size:clamp(16px,2vw,21px);font-weight:450}
+.spot>b,.spot>small,.danger .spot>b{font:600 clamp(21px,3vw,32px)/1.2 system-ui;letter-spacing:-.02em;color:#fff;text-shadow:none;text-transform:none;transform:none}
 .spot>small{font-size:14px;font-weight:400;color:#dae8e6}
 #modal.danger{border:none;background:white}
 #modal.danger h2,.discarding .cue h2{color:#ad1c2b}
@@ -48,10 +46,6 @@
  background:none;padding:0;font:700 clamp(18px,2.7vw,28px)/1.16 system-ui;
  letter-spacing:-.025em;color:#c1ffed;text-wrap:balance
 }
-.teamReveal .spot>strong{
- max-width:min(51ch,90vw);font:500 clamp(15px,1.7vw,19px)/1.35 system-ui;
- letter-spacing:-.012em;text-wrap:balance
-}
 .teamReveal .spot>small{color:#c5d6d7;font-size:13px;letter-spacing:0}
 .teamReveal .focusCards{gap:clamp(10px,2vw,24px);filter:none}
 .teamReveal .focusCards .zoom{box-shadow:0 8px 22px #04152150}
@@ -65,7 +59,6 @@
 @media(max-height:540px){
  .teamReveal .spot{gap:6px;padding:4px}
  .teamReveal .spot>b,.teamReveal.danger .spot>b{font-size:16px}
- .teamReveal .spot>strong{max-width:88vw;font-size:14px;line-height:1.2}
  .teamReveal .spot>small{font-size:12px}
  .teamReveal .focusCards>.zoom{width:min(34dvh,52vw)}
  .teamReveal.spotlight .focusCards .transferCard{width:min(31vw,29dvh)}

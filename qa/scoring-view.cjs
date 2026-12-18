@@ -1,0 +1,66 @@
+// Run against a source checkout served at the supplied base URL.
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+;(async()=>{
+ const {table}=await import('../online/engine.mjs')
+ const game=table({seed:0,names:['Alex','Ruby','Ren','Dave','Mia','Zoe']})
+ for(let i=0;i<300&&game.q;i++)game.advance(game.q.type==='rps'&&game.q.i!==game.g.turn?1:0)
+ const {v,names}=game.snapshot(0)
+ assert(v.winners.length)
+ const browser=await chromium.launch({executablePath:'/usr/bin/chromium'})
+ try{
+  for(const [width,height] of [[320,568],[390,844],[568,320],[844,390],[1280,720]]){
+   const touch=width<900
+   const p=await browser.newPage({viewport:{width,height},isMobile:touch,hasTouch:touch,reducedMotion:width===320?'reduce':'no-preference'})
+   p.setDefaultTimeout(6000)
+   const hit=s=>touch?p.tap(s):p.click(s)
+   const errors=[]
+   p.on('pageerror',e=>errors.push(e.message))
+   await p.addInitScript(()=>{
+    localStorage.setItem('des.tour.v1','done')
+    localStorage.setItem('des.pace','Step')
+    localStorage.setItem('des.qa','1')
+    const orig=Math.random
+    Math.random=()=>{Math.random=orig;return 96/4294967296}
+   })
+   await p.goto(new URL('index.html?players=6',process.argv[2]||'http://127.0.0.1:4180/').href)
+   await hit('.qsStart')
+   await hit('.aiDone')
+   await hit('.hand .art13')
+   await hit('dialog[open][data-kind=read] [data-play-card]')
+   await hit('.yours [data-slot="0"] button')
+   const spot=p.locator('.spotlight .spot')
+   await spot.waitFor()
+   assert.equal(await spot.locator(':scope > strong').count(),0)
+   assert(await spot.locator('.focusCards .zoom').isVisible())
+   assert.match(await spot.getAttribute('aria-label'),/Continue/)
+   await p.waitForTimeout(500)
+   if(process.env.ARTIFACTS)await p.screenshot({path:process.env.ARTIFACTS+'/play'+width+'.png'})
+   await hit('.spotlight button')
+   await spot.waitFor({state:'detached'})
+   await p.evaluate(async({v,names})=>{
+    const {showCount}=await import('./count-show.mjs')
+    showCount(v,i=>names[i],null,()=>{})
+   },{v,names})
+   await p.evaluate(()=>document.fonts.ready)
+   const dialog=p.locator('.scoreShow')
+   await hit('.countTeams button:last-child')
+   await hit('.countTile:last-child')
+   await p.waitForTimeout(400)
+   if(process.env.ARTIFACTS)await p.screenshot({path:process.env.ARTIFACTS+'/count'+width+'.png'})
+   assert.equal(await dialog.locator('.countTeams button').count(),6)
+   assert.equal(await dialog.locator('.countTile').count(),6)
+   assert.match(await dialog.locator('.countRead div').innerText(),/★/)
+   assert.equal(await dialog.locator('#countHelp').isVisible(),false)
+   await p.waitForSelector('.scoreShow.teamTallied')
+   assert(await dialog.locator('.countRead div').evaluate(d=>d.offsetHeight<=parseFloat(getComputedStyle(d).lineHeight)+1))
+   assert(await dialog.evaluate(d=>d.scrollWidth<=d.clientWidth+1&&d.scrollHeight<=d.clientHeight+1),'overflow at '+width)
+   if(process.env.ARTIFACTS)await p.screenshot({path:process.env.ARTIFACTS+'/sum'+width+'.png'})
+   await hit('.countSkip')
+   await dialog.waitFor({state:'detached'})
+   assert.deepEqual(errors,[])
+   await p.close()
+   console.log('PASS card takeover and final scoring',width,height)
+  }
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

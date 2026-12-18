@@ -1,5 +1,5 @@
 import {tableChat} from '../table-chat.mjs'
-import {face,faceCount} from '../faces.mjs'
+import {face,faceCount,freeFace} from '../faces.mjs'
 import {artWall,menuCover,backArrow,arrow} from '../intro.mjs?v=69'
 // Room URLs contain an invitation only. The random key proving ownership
 // of a seat stays in the player's browser and goes only to the game API.
@@ -245,8 +245,7 @@ export function connect({endpoint,onState,cover}){
  // A later tap supersedes earlier choices, including a full wraparound.
  let desiredFace=null,afterFace=null
  function freeExpression(id){
-  while(data.faces.some((other,i)=>i!==data.me&&other===id))id=(id+1)%faceCount
-  return id
+  return freeFace(data.faces.filter((_,i)=>i!==data.me),id)
  }
  function paintFace(button,id,animate=true){
   button.parentElement.dataset.face=id

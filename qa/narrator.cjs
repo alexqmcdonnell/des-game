@@ -68,7 +68,7 @@ const players=['Alex','Gaspare','Mia','Dave'],faces=[7,3,0,8]
    await load(1,rev,rev===24?0:2)
    assert.equal((await title.textContent()).trim(),local)
    assert.equal(await title.locator('.thinking').count(),0)
-   if(rev===25)assert.equal(await title.locator('svg').getAttribute('aria-label'),'Sunny')
+   if(rev===25)assert.equal(await title.locator('svg').getAttribute('aria-label'),'Sunny Circle')
    await checkTickerType()
    const band=await title.evaluate(el=>{
     const style=getComputedStyle(el)
@@ -94,7 +94,7 @@ const players=['Alex','Gaspare','Mia','Dave'],faces=[7,3,0,8]
    assert(type[2],'The action should be larger than the status')
    await load(1,rev,1)
    assert.equal((await title.textContent()).trim(),rev===24?'Alex is thinking...':'Mia is thinking...')
-   assert.equal(await title.locator('.playerIcon svg').getAttribute('aria-label'),rev===24?'Delighted':'Sunny')
+   assert.equal(await title.locator('.playerIcon svg').getAttribute('aria-label'),rev===24?'Dizzy Tilt':'Sunny Circle')
    assert.equal(await title.locator('[aria-label="Considering defense"]').count(),rev===24?1:0)
    if(rev===24){
     assert.equal(await page.locator('.yourTurn,.seat.lit').count(),0)
@@ -157,7 +157,7 @@ const players=['Alex','Gaspare','Mia','Dave'],faces=[7,3,0,8]
    if(i===0){
     assert.equal((await title.textContent()).trim(),'Gaspare attacks with Contractor')
     assert.equal(await page.locator('.cue h2').innerText(),'Block with Defender?')
-    assert.equal(await title.locator('svg').getAttribute('aria-label'),'Wink')
+    assert.equal(await title.locator('svg').getAttribute('aria-label'),'Wink Hex')
    }
    await page.locator('.shared').tap()
    state=fixture(1,25,i)
@@ -184,7 +184,7 @@ const players=['Alex','Gaspare','Mia','Dave'],faces=[7,3,0,8]
    assert.equal(before.height,after.height)
    assert.ok(after.height<=46)
    assert.equal((await page.locator('.ticker small').textContent()).trim().replace(/\s+/g,' '),text)
-   assert.deepEqual(await page.locator('.ticker small svg').evaluateAll(icons=>icons.map(e=>e.getAttribute('aria-label'))),['Delighted','Wink'])
+   assert.deepEqual(await page.locator('.ticker small svg').evaluateAll(icons=>icons.map(e=>e.getAttribute('aria-label'))),['Dizzy Tilt','Wink Hex'])
    if(i===1&&process.env.ARTIFACTS)await page.screenshot({path:process.env.ARTIFACTS+'/block-event.jpg'})
    await title.waitFor()
    await page.locator('.ticker small').waitFor({state:'detached'})

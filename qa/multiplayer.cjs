@@ -70,12 +70,18 @@ async function seatPlayers(clients){
   assert(await c.p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Lobby overflows')
  }))
  const faces=()=>Array.from(document.querySelectorAll('#roomSeats [data-face]'),el=>el.dataset.face)
+ const uniqueFeatures=()=>host.p.evaluate(()=>['.faceShape','.faceEyes','.faceMouth'].every(selector=>{
+  const paths=[...document.querySelectorAll('#roomSeats '+selector)].map(el=>el.outerHTML)
+  return new Set(paths).size===document.querySelectorAll('#roomSeats [data-face]').length
+ }))
  const before=await host.p.evaluate(faces)
+ assert(await uniqueFeatures())
  assert.equal(new Set(before).size,clients.length)
  await Promise.all(clients.map(c=>c.hit('.ownSeat button.seatPortrait')))
  await Promise.all(clients.map(c=>c.p.waitForFunction(old=>
   Array.from(document.querySelectorAll('#roomSeats [data-face]')).every((el,i)=>el.dataset.face!==old[i]),before)))
  const after=await host.p.evaluate(faces)
+ assert(await uniqueFeatures())
  assert.equal(new Set(after).size,clients.length)
  for(const c of clients)assert.deepEqual(await c.p.evaluate(faces),after)
  await host.hit('#roomStart')

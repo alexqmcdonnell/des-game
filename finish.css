@@ -6,14 +6,10 @@ dialog.scoreShow{
  box-shadow:0 24px 78px #02091599;color:#fffaf1;text-align:center;
 }
 .scoreShow::backdrop{background:#040e1edb;backdrop-filter:blur(12px)}
-.scoreShow .countTools{border-color:#dceaf322}
-.scoreShow .countTools b{color:#fffaf1}
 .scoreShow .countTools button,.scoreShow .countTeams button{
  border:1px solid #c4e7f329;background:#ffffff08;color:#d3e1ed;border-radius:11px;
 }
 .scoreShow .countTools .countMute{width:44px;height:44px;display:grid;place-items:center}
-.scoreShow .countTitle{min-width:0}
-.scoreShow .countTitle small{font:700 12px/1.25 var(--ui-sans);letter-spacing:.01em}
 .scoreShow .countHead h2{
  font-weight:750;letter-spacing:-.025em;color:inherit;
  text-overflow:ellipsis;overflow:hidden;white-space:nowrap;
@@ -38,19 +34,11 @@ dialog.scoreShow{
 .countTrack i{flex:1;border-radius:4px;background:#ffffff22}
 .countTrack .current{background:var(--gold)}
 .countTrack .earned{background:var(--blue)}
-.scoreShow .countRead{
- background:transparent;box-shadow:none;color:#fffaf1;margin:5px auto;
- padding:5px 1px;min-height:88px;
-}
-.scoreShow .countRead b{color:#fffaf1}
-.scoreShow .countRead div{color:var(--blue)}
 .scoreShow:is([data-stage=double],.teamTallied) .countRead div{color:var(--gold)}
-.scoreShow .countRead small{color:#c1d2df;font-weight:500}
 .scoreShow .countTeams button{min-height:44px;display:grid;grid-template-columns:minmax(0,1fr);padding-inline:3px}
 .scoreShow .countTeams button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .scoreShow .countTeams .countNow{background:#72e0cf17;color:var(--blue);border-color:#72e0cf99}
 .scoreShow .countTeams .countDone{background:#fffaf112;color:#fffaf1}
-.scoreShow #countHelp{color:#aabdcf}
 @media(hover:hover){
  .scoreShow .countTools button:hover,.scoreShow .countTeams button:hover{
   background:#243e55;border-color:#ccf4ff70;color:#fffaf1;
@@ -59,13 +47,10 @@ dialog.scoreShow{
 }
 @media(max-height:700px){
  .scoreShow .countTrack{margin-top:11px}
- .scoreShow .countRead{min-height:72px;margin-block:2px}
 }
 @media(max-height:445px) and (min-width:480px){
- .scoreShow .countTools .countMute{width:40px;height:40px}
  .scoreShow .countTrack{display:none}
  .scoreShow .countTeams button{display:flex}
- .scoreShow .countTitle{max-width:100%}
 }
 @media(prefers-reduced-motion:no-preference){
  .countTrack i,.scoreShow .countTile{transition:background .18s ease,opacity .2s ease,transform .16s ease,box-shadow .16s ease}

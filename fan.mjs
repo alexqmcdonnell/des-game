@@ -1,3 +1,4 @@
+import {byCardName} from './lineup-cards.mjs?v=83'
 import {dreamFace,dreamArt} from './dream-face.mjs?v=83'
 
 // The fan holds physical copies. Recovery options identify a role, while
@@ -7,6 +8,8 @@ export function browseCards({p,trash,cards,who,modal,open,sound,initial=0,rememb
  const fromPile=p.type==='recover',ask=p.type==='request'
  const entries=fromPile?trash.slice().reverse().map(id=>({card:cards[id],action:p.options.findIndex(o=>o.id===id)}))
   :p.options.map(({card},action)=>({card,action}))
+ // Diner names a role. Retain the action assigned before sorting.
+ if(ask)entries.sort((a,b)=>byCardName(a.card,b.card))
  const n=entries.length
  if(!n)return open('Discard pile','<p>No discards yet.</p>')
  // Capture the ability source before showModal changes focus or scroll position.
@@ -20,7 +23,7 @@ export function browseCards({p,trash,cards,who,modal,open,sound,initial=0,rememb
  // Jump directly to a name without rearranging the physical pile. Duplicates
  // still point to separate positions, even when recovery uses the same action.
  const jump=n>5?'<select class="fanJump" aria-label="Find a card by name"><option value="">Find card</option>'+
-  entries.map(({card},index)=>({name:card.name,index})).sort((a,b)=>a.name.localeCompare(b.name)).map(({name,index})=>
+  entries.map(({card},index)=>({name:card.name,index})).sort(byCardName).map(({name,index})=>
    '<option value="'+index+'">'+name+(ask?'':' · '+(index+1))+'</option>').join('')+'</select>':''
  const arrow='<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>'
  open(title,`<div class="fanHint">${hint}</div>

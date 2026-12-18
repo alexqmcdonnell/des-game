@@ -1,9 +1,5 @@
 import {startTie,throwTie,tieView} from '../tiebreak.mjs'
-import {faceCount} from '../faces.mjs'
-function freeFace(used){
- const choices=Array.from({length:faceCount},(_,i)=>i).filter(i=>!used.includes(i))
- return choices[Math.floor(Math.random()*choices.length)]
-}
+import {faceCount,freeFace,randomFace} from '../faces.mjs'
 import {table} from './engine.mjs'
 import {RULES,canCancel} from '../lineup.mjs'
 
@@ -83,7 +79,7 @@ async function serve(db,body){
  const [key,credential]=await Promise.all([digest(code),digest(code+':'+token)])
  const now=Date.now(),expires=now+DAY
  if(action==='create'){
-  const room={status:'lobby',game:0,faces:[freeFace([])],names:[playerName(body.name)],keys:[credential]}
+  const room={status:'lobby',game:0,faces:[randomFace([])],names:[playerName(body.name)],keys:[credential]}
   // Each new table also clears a bounded number of abandoned ones. Expired
   // rows never grant access, even if physical cleanup hasn't reached them.
   const [,insert]=await db.batch([
@@ -107,7 +103,11 @@ async function serve(db,body){
    return row.messages?{unchanged:true,chat:JSON.parse(row.messages)}:{unchanged:true}
   }
   const room=JSON.parse(payload)
-  room.faces??=room.names.map((_,i)=>i)
+  // Older tables guaranteed only distinct IDs. Resolve any shared traits
+  // once in seat order so every viewer sees the same faces before a write.
+  const faces=[]
+  for(const [i] of room.names.entries())faces.push(freeFace(faces,room.faces?.[i]??i))
+  room.faces=faces
   let me=room.keys.indexOf(credential)
   // A deal from the 72-card deck can't be replayed with the 90-card engine.
   // Send that table back to its lobby so the host can deal again.
@@ -133,7 +133,7 @@ async function serve(db,body){
    me=room.names.length
    room.keys.push(credential)
    room.names.push(name)
-   room.faces.push(freeFace(room.faces))
+   room.faces.push(randomFace(room.faces))
   }else{
    if(me<0)fail(401,'This device no longer has a seat in this game.')
    if(action==='poll')return result(code,rev,room,me)
@@ -160,9 +160,8 @@ async function serve(db,body){
     // Recheck the latest roster after every concurrent write. Clients never
     // choose a seat or reserve an expression on another player's behalf.
     const wanted=body.expression
-    let next=Number.isInteger(wanted)&&wanted>=0&&wanted<faceCount?wanted:(room.faces[me]+1)%faceCount
-    while(room.faces.some((id,i)=>i!==me&&id===next))next=(next+1)%faceCount
-    room.faces[me]=next
+    const next=Number.isInteger(wanted)&&wanted>=0&&wanted<faceCount?wanted:(room.faces[me]+1)%faceCount
+    if(next!==room.faces[me])room.faces[me]=freeFace(room.faces.filter((_,i)=>i!==me),next,room.faces[me])
    }else if(action==='leave'||action==='remove'){
     if(room.status!=='lobby')fail(409,'Seats are locked once play begins.')
     if(action==='remove'){

@@ -2,7 +2,7 @@
 body:has(.scoreShow[open]){overflow:hidden}
 dialog.scoreShow{
  --gold:var(--ui-accent);--blue:var(--ui-paper);--navy:var(--ui-ink);--highlight:var(--ui-accent,#20e1d2);--gap:clamp(8px,1.45dvh,13px);
- --tile:min(130px,25.5vw,max(65px,calc((100dvh - 402px) / 2.8)));
+ --tile:min(130px,25.5vw,max(65px,calc((100dvh - 260px) / 2.8)));
  width:min(506px,96vw);max-width:96vw;max-height:97dvh;overflow:auto;overscroll-behavior:contain;
  padding:15px clamp(10px,3.5vw,24px) 14px;color:white;
  background:radial-gradient(ellipse at 50% 37%,#214471,#0f223d 72%);
@@ -12,21 +12,17 @@ dialog.scoreShow{
 .scoreShow::backdrop{background:#050f20e8;backdrop-filter:blur(9px)}
 .scoreShow button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .scoreShow button:focus-visible{outline:3px solid white;outline-offset:2px}
-.countTools,.countHead,.countTeams{display:flex;align-items:center;gap:7px}
-.countTools{border-bottom:1px solid #bfe2ff38;padding-bottom:10px;color:#dcebf9}
-.countTools b{font:12px/1.2 Bungee,sans-serif;letter-spacing:.04em;margin-right:auto}
+.countTools,.countTeams{display:flex;align-items:center;gap:7px}
+.countTools{margin-bottom:16px;text-align:left}
 .countTools button{
  display:flex;align-items:center;justify-content:center;gap:6px;
  border:1px solid #a4dbff54;color:#e1f2ff;font-size:13px;font-weight:650;background:#183556;
- padding:0 11px;min-height:41px;min-width:42px;white-space:nowrap;
+ padding:0 11px;min-height:44px;min-width:44px;white-space:nowrap;
 }
 .countTools .countMute{padding:0}
 .countTools .countMute svg{width:18px;height:18px}
-.countHead{justify-content:space-between;margin:13px auto 16px;width:min(100%,max(245px,calc(3 * var(--tile) + 2 * var(--gap))))}
-.countTitle{text-align:left}
-.countTitle small{display:block;font:11px/1.2 Bungee,sans-serif;letter-spacing:.05em;color:var(--blue);margin-bottom:4px}
 .countHead h2{font:700 clamp(20px,5.6vw,27px)/1.15 var(--ui-sans);color:#fff;margin:0}
-.countHead .countTotal{font:clamp(24px,7vw,34px)/1.1 Bungee,sans-serif;color:var(--gold);white-space:nowrap}
+.countHead .countTotal{margin-right:auto;font:clamp(24px,7vw,34px)/1.1 Bungee,sans-serif;color:var(--gold);white-space:nowrap}
 .countHead strong{display:inline-block;font-weight:400}
 .countMat{display:grid;grid-template-columns:repeat(3,var(--tile));gap:var(--gap);justify-content:center}
 button.countTile{
@@ -53,23 +49,14 @@ button.countLink{box-shadow:0 0 0 3px var(--blue),0 0 17px #aee1ff65}
 .countBooster{box-shadow:0 0 0 2px var(--gold)}
 .countActive:focus-visible{outline-color:var(--highlight)}
 .scoreShow .countFly{position:absolute;translate:-50% -50%;z-index:4;font-size:26px;padding:5px 8px;pointer-events:none;background:var(--gold);color:#121d33}
-.countRead{
- display:grid;align-content:center;min-height:94px;gap:4px;margin:16px auto 12px;
- background:#fffbef;color:#102139;border-radius:13px;
- box-shadow:inset 0 0 0 3px #fffbef,inset 0 0 0 4px #30658d,0 5px 10px #08183133;
- padding:8px;
-}
-.countRead b{color:#345071;font:700 clamp(14px,3.4vw,16px)/1.2 var(--ui-sans)}
+.countRead{display:grid;align-content:center;container-type:inline-size;height:46px;color:var(--blue)}
 .countRead div{font:clamp(16px,4.1vw,22px)/1.3 Bungee,sans-serif}
-.countRead small{color:#45576a;font:700 13px/1.3 var(--ui-sans);text-wrap:balance}
-.countRead small:empty{display:none}
-.teamTallied .countRead{background:#e1f1fc}
+.teamTallied .countRead div{font-size:min(4.5cqw,18px)}
 .countTeams{gap:5px}
 .countTeams button{flex:1;min-width:0;min-height:46px;padding:6px 1px;border:1px solid #91b9e24d;border-radius:9px;background:#081a33a6;display:grid;gap:3px;font-size:13px;color:#c3d4e8;font-weight:600}
 .countTeams b{font:17px/1.2 Bungee,sans-serif}
 .countTeams .countNow{color:var(--gold);border-color:var(--ui-accent,#20e1d2);background:#293b52}
 .countTeams .countDone{color:#f3f9ff}
-#countHelp{font-size:13px;color:#c6ddf3;margin-top:10px;text-wrap:balance}
 #replayCount{background:#173e66;border:0;color:white;font-size:13px;font-weight:650;padding:8px 12px}
 #replayCount:hover{background:#225884}
 @media(hover:hover){
@@ -85,42 +72,32 @@ button.countLink{box-shadow:0 0 0 3px var(--blue),0 0 17px #aee1ff65}
 @media(prefers-reduced-motion:reduce){button.countTile,.countTile.countActive{transition:none;transform:none}}
 @media(max-width:450px){
  .countTools{gap:5px}
- .countTools b{font-size:11px}
  .countTools button{padding:0 9px}
  .countTeams button{font-size:12px}
- #countHelp{font-size:12px}
 }
 @media(max-width:365px){
- .countTools button{min-width:37px;min-height:38px;padding:0 8px;font-size:12px}
+ .countTools button{padding:0 8px;font-size:12px}
  .countTeams button{font-size:11px}
  .countTeams b{font-size:15px}
- .countRead small{font-size:12px}
- .teamTallied .countRead div{font-size:14px}
 }
 @media(max-height:670px){
- dialog.scoreShow{padding-block:9px;--tile:min(100px,25vw,max(50px,calc((100dvh - 306px) / 2.8)))}
- .countTools{padding-bottom:6px}
- .countHead{margin:7px auto 11px}
+ dialog.scoreShow{padding-block:9px;--tile:min(100px,25vw,max(50px,calc((100dvh - 225px) / 2.8)))}
+ .countTools{margin-bottom:12px}
  .countHead h2{font-size:20px}
  .countHead .countTotal{font-size:23px}
- .countRead{min-height:76px;margin:11px auto 8px;padding:7px;gap:2px}
+ .countRead{height:38px}
  .countRead div{font-size:16px}
- .countRead small{font-size:12px}
  .countTeams button{min-height:40px;gap:1px;padding:3px 1px;font-size:11px}
  .countTeams b{font-size:14px}
- #countHelp{margin-top:7px;font-size:11px}
 }
 @media(max-height:445px) and (min-width:480px){
  dialog.scoreShow[open]{width:min(660px,97vw);display:grid;grid-template-columns:1.15fr 1fr;column-gap:16px;align-items:center;--tile:min(21dvh,13vw);padding:7px 12px}
- .countMat{grid-column:1;grid-row:2/4;margin-block:11px 9px}
- .countTools,.countTeams{grid-column:1/-1}
- .countTools button{min-height:34px}
- .countTeams button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:34px}
- .countHead{min-width:0;width:100%;margin:0;flex-direction:column;align-self:end;gap:2px}
- .countTitle{text-align:center}
- .countRead{align-self:start;width:100%;margin:8px 0}
+ .countMat{grid-column:1;grid-row:1/4;margin-block:6px}
+ .countTools{margin-bottom:0;align-self:end}
+ .countTeams{align-self:start;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .countTeams button{display:flex;align-items:center;justify-content:center;gap:6px}
  .countRead div{font-size:14px}
- #countHelp{display:none}
+ .countTeams:has(>:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
 .lineup #matchReplay{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#122f51;color:#fff;border:0;border-radius:0;padding:14px 16px;line-height:1.25;font:700 16px var(--ui-sans)}

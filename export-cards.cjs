@@ -144,6 +144,8 @@ async function render(cards, files) {
     await page.evaluate(async expected => {
       const deck = document.querySelector('#deck')
       const buttons = [...deck.querySelectorAll(':scope > button.playing:has(.fullArt)')]
+      // The gallery is alphabetical. Restore the print sequence before assigning portraits.
+      buttons.sort((a,b)=>Number(a.dataset.cardId)-Number(b.dataset.cardId))
       // Include the shared back only in the print layout.
       const back = document.createElement('div')
       back.className = 'back'

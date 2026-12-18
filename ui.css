@@ -48,7 +48,7 @@
 :is(.ui-primary,.ui-secondary,.ui-quiet,.ui-danger,
   #board.lineup :is(button.action,#lockMix,#browseChoices,.openRally,#again,#undoMix,#changeOffer,#changeDes,#passTurn,#replayCount,#newsHistory,.skipAction),
   #modal :is(button.action,.gold,.skipAction,#skipBack,.fanConfirm,.rvChoice),
-  dialog :is([data-play-card],[data-return-card],.tourNext,.tourSkip,.countSkip)){
+  dialog :is([data-play-card],[data-return-card],.tourNext,.tourSkip)){
  font:var(--ui-font)!important;
  border-radius:var(--ui-radius)!important;
  min-height:40px!important;
@@ -106,7 +106,7 @@
 :is(.ui-quiet,
   #board.lineup :is(#passTurn,.skipAction),
   #modal .skipAction,
-  dialog :is(.tourSkip,.countSkip)){
+  dialog .tourSkip){
  background:var(--ui-quiet)!important;
  color:var(--ui-muted)!important;
  border:1px solid var(--ui-quiet-line)!important;
@@ -117,7 +117,7 @@
 :is(.ui-quiet,
   #board.lineup :is(#passTurn,.skipAction),
   #modal .skipAction,
-  dialog :is(.tourSkip,.countSkip)):hover{
+  dialog .tourSkip):hover{
  background:var(--ui-quiet-hover)!important;
  color:#3d4650!important;
  border-color:#b9c0c8!important;
@@ -688,9 +688,10 @@ body:has(#board.lineup .mat) .bar .roundInfo span{font-size:11px;color:var(--ui-
  display:grid;place-items:center;align-self:stretch;width:44px;height:100%;min-height:0;
  margin:0;padding:0;box-shadow:none;color:var(--ui-paper);border:0;background:none;border-radius:12px
 }
-#board .shared #tableChat{grid-area:1/2}
+#board .shared button#tableChat{grid-area:1/2;color:white}
 #board .shared #tableChat[hidden]{display:none}
-#board .shared :is(#tableChat,#chatEntry button):is(:focus-visible,:hover){color:var(--ui-accent);background:#ffffff10}
+#board .shared :is(#tableChat,#chatEntry button):is(:focus-visible,:hover){background:#ffffff10}
+#board .shared #chatEntry button:is(:focus-visible,:hover){color:var(--ui-accent)}
 #board #chatEntry{
  grid-area:1/1/2/-1;display:grid;grid-template-columns:44px minmax(0,1fr) 44px;
  margin:0;padding:0;border:0;align-items:center;height:100%

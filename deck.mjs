@@ -1,7 +1,8 @@
 import {cardSounds,soundFor} from './sound.mjs?v=80'
-import {cards} from './lineup-cards.mjs?v=83'
+import {cards as printOrder,byCardName} from './lineup-cards.mjs?v=83'
 import {dreamArt,dreamFace} from './dream-face.mjs?v=83'
 
+const cards=printOrder.slice().sort(byCardName)
 const byId=id=>document.getElementById(id)
 const deck=byId('deck'),reader=byId('reader')
 const sheet=byId('sheet'),surface=byId('surface'),front=byId('detail'),back=byId('readerBack')
@@ -24,13 +25,14 @@ function linkCard(card){
 }
 
 // Each gallery tile represents one playable card design.
-for(const c of cards){
+for(const [i,c] of cards.entries()){
  const b=document.createElement('button')
  b.className='playing'
+ b.dataset.cardId=c.id
  b.setAttribute('aria-label',describe(c))
  b.setAttribute('aria-haspopup','dialog')
  b.innerHTML=dreamFace(c)
- b.onclick=()=>show(c.id)
+ b.onclick=()=>show(i)
  deck.append(b)
 
  const thumb=document.createElement('button'),image=new Image()
@@ -40,7 +42,7 @@ for(const c of cards){
  image.alt=''
  image.draggable=false
  thumb.append(image)
- thumb.onclick=()=>show(c.id,side==='both'?'both':'front')
+ thumb.onclick=()=>show(i,side==='both'?'both':'front')
  thumbs.append(thumb)
 }
 // Keep the hovered face visible as the larger preview appears beside it.
@@ -128,7 +130,7 @@ function display(next){
  front.inert=side==='back'
  back.inert=side==='front'
  // The print PDF repeats each role by copy count, alternating front and back.
- const first=1+2*cards.slice(0,current).reduce((n,c)=>n+c.count,0)
+ const first=1+2*printOrder.slice(0,cards[current].id).reduce((n,c)=>n+c.count,0)
  const page=side==='back'?first+1:first
  pdf.setAttribute('href',printDeck+'#page='+page)
  pdf.title='Minuteman print edition · '+cards[current].name+' · page '+page
@@ -179,7 +181,7 @@ byId('listen').onclick=()=>{
   sounds=cardSounds(context,bus)
  }
  context.resume()
- sounds.play(soundFor(current))
+ sounds.play(soundFor(cards[current].id))
 }
 reader.onclick=e=>{if(e.target===reader)reader.close()}
 reader.onkeydown=e=>{
@@ -259,5 +261,5 @@ reader.onclose=()=>{
 const params=new URLSearchParams(location.search)
 // Links shared before the Investor rename still open the same card.
 const requested=params.get('card')
-const selected=cards.find(c=>slug(c)===(requested==='spreadsheet'?'investor':requested))
-if(selected)show(selected.id,['back','both'].includes(params.get('side'))?params.get('side'):'front')
+const selected=cards.findIndex(c=>slug(c)===(requested==='spreadsheet'?'investor':requested))
+if(selected>=0)show(selected,['back','both'].includes(params.get('side'))?params.get('side'):'front')

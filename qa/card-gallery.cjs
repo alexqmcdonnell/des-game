@@ -8,7 +8,11 @@ const offline=fs.existsSync(source)
 const url=offline?'https://offline.invalid/cards.html':new URL('cards.html',source).href
 
 async function inspect(browser,touch){
- const {cards}=await import('../lineup-cards.mjs')
+ const {cards:deck}=await import('../lineup-cards.mjs')
+ const cards=deck.slice().sort((a,b)=>a.name.localeCompare(b.name,'en'))
+ let page=1
+ const pages=deck.map(c=>{const first=page;page+=2*c.count;return first})
+ assert.equal(page,181)
  const p=await browser.newPage({
   viewport:touch?{width:375,height:812}:{width:1240,height:780},hasTouch:touch,
   isMobile:touch,reducedMotion:touch?'reduce':'no-preference',offline
@@ -63,17 +67,18 @@ async function inspect(browser,touch){
  await p.waitForSelector('#deck .playing')
  assert.equal(await p.locator('#deck > button.playing').count(),cards.length)
  assert.equal(await p.locator('#deck > *').count(),cards.length)
+ assert.deepEqual(await p.locator('#deck .topline span').allTextContents(),cards.map(c=>c.name))
+ assert.deepEqual(await p.locator('#thumbs button').evaluateAll(els=>els.map(el=>el.title)),cards.map(c=>c.name))
  assert.equal(await p.locator('#inspect,#attacks,#explain,[data-mode]').count(),0)
  assert.equal(await p.locator('#deck > button.playing:visible').count(),cards.length)
  assert.equal(await p.locator('#total').textContent(),cards.length+' Deses · '+cards.reduce((n,c)=>n+c.count,0)+' cards')
  if(!touch){
   await p.locator('#deck .playing').first().hover()
-  await p.waitForSelector('#quickLook .art0')
+  await p.waitForSelector('#quickLook .art'+cards[0].id)
   const hover=await p.locator('#quickLook').boundingBox()
   assert.ok(Math.abs(hover.width*1.4-hover.height)<1&&hover.y+hover.height<=p.viewportSize().height)
  }
  await press('#deck > button.playing:first-child')
- let firstPage=1
  for(const [i,c] of cards.entries()){
   assert.equal(await name(),c.name)
   assert.equal(await side(),'front')
@@ -97,20 +102,18 @@ async function inspect(browser,touch){
   if(c.name==='Diner Des')assert.equal(await p.locator('#detail .ability>span').textContent(),
    'Attack: Ask a specific rival for a specific Des. If it’s in their hand, you take it. If not, they choose a card to give you.')
   assert.match(await p.locator('#proofPDF').getAttribute('href'),/(?:print|03-Production)\/Des-Minuteman-90-Cards\.pdf/)
-  assert.equal(await p.locator('#proofPDF').evaluate(a=>a.hash),'#page='+firstPage)
+  assert.equal(await p.locator('#proofPDF').evaluate(a=>a.hash),'#page='+pages[c.id])
   await fits()
   if(!touch){
    await press('#listen')
    await p.waitForFunction(n=>window.clips.length===n&&window.clips[n-1]>0,i+1)
   }
   await p.keyboard.press('ArrowRight')
-  firstPage+=c.count*2
  }
- assert.equal(firstPage,181)
  assert.equal(await name(),cards[0].name)
  await press('#detail')
  assert.equal(await side(),'back')
- assert.equal(await p.locator('#proofPDF').evaluate(a=>a.hash),'#page=2')
+ assert.equal(await p.locator('#proofPDF').evaluate(a=>a.hash),'#page='+(pages[cards[0].id]+1))
  await fits()
  await press('#readerBack')
  assert.equal(await side(),'front')
@@ -120,7 +123,7 @@ async function inspect(browser,touch){
  await press('#readerBack')
  assert.equal(await side(),'back')
  await press('#next')
- assert.equal(await name(),'DJ Des')
+ assert.equal(await name(),'Captain Des')
  if(touch){
   const session=await p.context().newCDPSession(p)
   const gesture=(type,...xs)=>session.send('Input.dispatchTouchEvent',{
@@ -129,7 +132,7 @@ async function inspect(browser,touch){
   await gesture('touchStart',260)
   await gesture('touchMove',150)
   await gesture('touchEnd')
-  assert.equal(await name(),'Costco Des')
+  assert.equal(await name(),'Chef Des')
   await gesture('touchStart',140,220)
   await gesture('touchMove',80,290)
   await gesture('touchEnd')
@@ -138,7 +141,7 @@ async function inspect(browser,touch){
   await gesture('touchStart',150)
   await gesture('touchMove',260)
   await gesture('touchEnd')
-  assert.equal(await name(),'Costco Des')
+  assert.equal(await name(),'Chef Des')
   assert.notEqual(await p.locator('#sheet').evaluate(el=>el.style.translate),old)
   await press('#zoom')
   await p.locator('#thumbs button').nth(12).tap()
@@ -148,7 +151,7 @@ async function inspect(browser,touch){
    await fits()
   }
  }else{
-  if(!offline)assert.equal(new URL(p.url()).searchParams.get('card'),'dj')
+  if(!offline)assert.equal(new URL(p.url()).searchParams.get('card'),'captain')
   await p.keyboard.press('f')
   await fits()
   assert.equal(await side(),'back')

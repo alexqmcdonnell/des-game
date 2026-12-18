@@ -20,22 +20,20 @@ export function showCount(v,who,sound,onFinish){
  dialog.setAttribute('aria-label','Final count')
  dialog.setAttribute('aria-describedby','countHelp')
  dialog.innerHTML=`
-  <div class="countTools"><b>Final count</b>
-   <button class="countSkip" aria-label="Skip to results">Results ›</button>
-  </div>
-  <div class="countHead">
-   <div class="countTitle"><small></small><h2></h2></div>
+  <div class="countHead countTools">
+   <h2></h2>
    <div class="countTotal"><strong>0</strong> ★</div>
+   <button class="countSkip" aria-label="Skip to results">Results ›</button>
   </div>
   <div class="countMat" role="group" aria-label="Inspect a card score">
    ${teams[0].slots.map(()=>'<button class="countTile"><img alt=""><span></span><b></b></button>').join('')}
   </div>
   <div class="countTrack" aria-hidden="true">${teams[0].slots.map(()=>'<i></i>').join('')}</div>
-  <div class="countRead" role="status" aria-atomic="true"><b></b><div></div><small></small></div>
+  <div class="countRead" role="status" aria-atomic="true"><span class="accessibleLabel"></span><div></div><span class="accessibleLabel"></span></div>
   <div class="countTeams" role="group" aria-label="Replay a team">
    ${teams.map(()=>'<button><span></span><b>–</b></button>').join('')}
   </div>
-  <div id="countHelp">Tap a card for the math or a team to replay.</div>`
+  <div id="countHelp" hidden>Tap a card for the math or a team to replay.</div>`
  const el=s=>dialog.querySelector(s),number=el('.countHead strong')
  const tiles=[...el('.countMat').children],seats=[...el('.countTeams').children]
  const marks=[...el('.countTrack').children]
@@ -109,9 +107,9 @@ export function showCount(v,who,sound,onFinish){
    {transform:'translate('+x+'px,'+y+'px) scale(.65)',opacity:0}],{duration:ms,delay,easing:'ease-in',fill:'backwards'}).onfinish=()=>chip.remove()
  }
  function say(label,math,why=''){
-  el('.countRead b').textContent=label
+  el('.countRead span').textContent=label+' '
   el('.countRead div').textContent=math
-  el('.countRead small').textContent=why
+  el('.countRead span:last-child').textContent=' '+why
  }
  function show(inspecting=false){
   const t=teams[team],{slots,steps,frames}=t
@@ -124,7 +122,7 @@ export function showCount(v,who,sound,onFinish){
   if(loaded!==team){
    clearPreview()
    loaded=team
-   el('.countHead h2').textContent=t.title
+   el('.countHead h2').textContent=t.name
    tiles.forEach((tile,k)=>{
     const c=slots[k]
     tile.querySelector('img').src=dreamArt(c.id)
@@ -136,7 +134,6 @@ export function showCount(v,who,sound,onFinish){
    })
   }
   dialog.classList.toggle('teamTallied',done)
-  el('.countTitle small').textContent='Team '+(team+1)+' of '+teams.length+(slot>=0?' · Card '+(slot+1)+'/6':'')
   number.textContent=total
   seats.forEach((seat,k)=>{
    seat.className=k===team?'countNow':k<team?'countDone':''
@@ -184,7 +181,7 @@ export function showCount(v,who,sound,onFinish){
    }
   }else{
    const leader=team?Math.max(...teams.slice(0,team).map(other=>other.total)):null
-   say('Six cards',leader===null?'Count the stars':(leader+1)+' ★ to lead','Add bonuses, then double once.')
+   say(t.title,leader===null?'':(leader+1)+' ★ to lead')
   }
   // Card taps jump to the card’s math and keep counting automatically.
   schedule(inspecting?1200:ms)

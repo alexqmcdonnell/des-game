@@ -41,6 +41,8 @@ export const cards=data.map(([name,stars,power,condition],id)=>({
  timing:id===5?'guard':[4,6,13,14,15,17,18,19].includes(id)?'score':'play',
  text:power,condition,attack:swordPowers.has(id)||specialPowers.has(id),blockable:swordPowers.has(id),count:copies[id]
 }))
+// Use alphabetical order for browsing only. Deck and move indices are stable.
+export const byCardName=(a,b)=>a.name.localeCompare(b.name,'en')
 // Board-only ids follow the roles: piles of two to eight Chefs, so a DJ
 // rearrangement or an attack always moves the whole pile, then Lawn Care
 // with tucked cards. Keep Yoga at 31 for old saves and replays.

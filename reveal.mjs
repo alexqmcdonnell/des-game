@@ -228,7 +228,7 @@ export function reveal({event,content,title,result,source,departure,land,direct=
  const defended=event?.blocked!=null
  if(defended)veil.classList.add('guarded')
  const prompt=pause?'Continue':''
- veil.innerHTML='<button class="spot" aria-label="'+(pause?'Continue':'Bot play')+'"><b>'+title+'</b><div class="focusCards">'+content+'</div>'+(result?'<strong>'+result+'</strong>':'')+(prompt?'<small>'+prompt+'</small>':'')+'</button>'
+ veil.innerHTML='<button class="spot" aria-label="'+(pause?'Continue':'Bot play')+'"><b>'+title+'</b><div class="focusCards">'+content+'</div>'+(prompt?'<small>'+prompt+'</small>':'')+'</button>'
  if(defended){
   // Keep the shield fixed while the actual card lifts out and lands.
   veil.querySelector('.spot').insertAdjacentHTML('afterbegin',
@@ -244,7 +244,10 @@ export function reveal({event,content,title,result,source,departure,land,direct=
    const destination=face.closest('.transferCard')?.querySelector(':scope>b')?.textContent
    if(name&&!label[0].includes(name))label.push(name+(destination?' '+destination:''))
   }
-  label.push(button.querySelector(':scope>strong')?.textContent||'',pause?'Continue':'')
+  // Keep the outcome in the accessible name without a second visible caption.
+  const outcome=document.createElement('template')
+  outcome.innerHTML=result
+  label.push(outcome.content.textContent,pause?'Continue':'')
   button.setAttribute('aria-label',label.filter(Boolean).map(s=>s.replace(/[.]$/,'')).join('. '))
   // This is a one-button modal. Keep keyboard input off the old table while
   // the public play is paused, especially in Step mode.
@@ -349,7 +352,7 @@ export function reveal({event,content,title,result,source,departure,land,direct=
   }
   wait=setTimeout(()=>{veil.remove();finish()},reduce?0:285*speed)
  }
- if(!pause)wait=setTimeout(exit,defended?(fast?540:1120):(result.length>50?2200:1620)*speed)
+ if(!pause)wait=setTimeout(exit,defended?(fast?540:1120):1200*speed)
  veil.onclick=()=>{if(pause)exit()}
  // A moving card can swallow the synthetic click during the zoom.
  veil.addEventListener('touchend',e=>{
