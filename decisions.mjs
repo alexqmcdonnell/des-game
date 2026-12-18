@@ -42,7 +42,7 @@ function defend(p,who,state){
   if(p.c===1||p.c===11){
     action=p.c===1?'Allow swap':'Allow gift'
     result=lost+' → '+(p.c===1?name+'’s hand':'discard pile')+'. '+gift.name+' → your team.'
-    if(gift.timing==='guard')result+=' Neighbors gain protection.'
+    if(gift.timing==='guard')result+=' Adjacent cards gain protection.'
     if(gift.timing==='play')result+=' No play power.'
   }else if(p.c===7){
     action='Allow inspection'

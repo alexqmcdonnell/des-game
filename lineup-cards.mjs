@@ -12,7 +12,7 @@ const data=[
  ['Disney',2,'FastPass','Play another Des, then draw 1 card.'],
  ['Ref',1,'Official Ruling','Double ★ for adjacent Pickle, Skipper, and Jockey. (Apply multiplication last.)'],
  ['Defender',0,'Maximum Security','Play anytime, or when attacked play into an empty slot to block. Adjacent teammates are safe from attacks.'],
- ['Jockey',0,'Photo Finish','+1★ per neighbour.'],
+ ['Jockey',0,'Photo Finish','+1★ per adjacent card.'],
  ['Contractor',1,'Home Inspection','Attack: See a rival’s full hand. Take any 1 card.'],
  ['Pickle',3,'Rally','Attack: Challenge a rival to rock paper scissors. Winner takes 1 card from loser’s team and adds to their hand.'],
  ['Diner',3,'Gluten-free Menu','Attack: Ask a specific rival for a specific Des. If it’s in their hand, you take it. If not, they choose a card to give you.'],
@@ -21,7 +21,7 @@ const data=[
  ['Spreadsheet',1,'Audit','Guess each rival’s hand size. For each hit, take 1 Des from their team into your hand. (Cannot be blocked.)'],
  ['Chef',2,'Pancake Stack','+2★ for each extra Chef stacked in this spot. Stack stays together.'],
  ['Captain',2,'All Aboard','Double ★ for the card directly above or below. (Apply multiplication last.)'],
- ['Hiker',1,'Summit','+2★ per neighbour with 0★ or 1★ on card.']
+ ['Hiker',1,'Summit','+2★ per adjacent card with 0★ or 1★.']
 ]
 export const cards=data.map(([name,stars,power,condition],id)=>({
  id,art:id>=13?id+2:id,name:name+' Des',stars,power,badge:'★'+stars,color:colors[id],

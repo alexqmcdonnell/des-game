@@ -10,7 +10,7 @@ DJ, diagnose, and defend your way to total Des optimization.
 
 ## Read aloud
 
-> We’re each building two rows of three Deses. On your first turn, skip attacks and Audit, even on extra plays. DJ can still rearrange your team. Draw one at the start of your turn unless your team is full and you hold at least two cards. Then fill an empty spot or add to a Chef stack and use your Des’s power. Play Defender like any Des, or keep him to block. He needs an empty spot to block. If you have only Defenders, you may pass. Once your team is full, replace someone, stack or pass. Neighbors share an edge. When a turn ends with every team full, each of us can swap two teammates, replace one from hand, stack a Chef or keep our team. Then score each spot in any order. Add its bonuses before doubling. Add those six spot scores. Highest score wins!
+> We’re each building two rows of three Deses. On your first turn, skip attacks and Audit, even on extra plays. DJ can still rearrange your team. Draw one at the start of your turn unless your team is full and you hold at least two cards. Then fill an empty spot or add to a Chef stack and use your Des’s power. Play Defender like any Des, or keep him to block. He needs an empty spot to block. If you have only Defenders, you may pass. Once your team is full, replace someone, stack or pass. Adjacent cards share an edge. When a turn ends with every team full, each of us can swap two teammates, replace one from hand, stack a Chef or keep our team. Then score each spot in any order. Add its bonuses before doubling. Add those six spot scores. Highest score wins!
 
 ## Set up the table
 
@@ -62,7 +62,7 @@ There’s no automatic draw at the end of a turn. Disney’s FastPass draw is pa
 - **Start a stack.** Play **one Chef** into an empty spot, or replace another Des on a full team. Even if you have several Chefs, play only one this turn.
 - **Build later.** On a later turn, you can use your play to add **one** Chef from hand to an existing stack, even if you have empty spots. Leave the edges visible so everyone can count the cards. During the scoring-only finish, play just one card into an empty spot.
 - **Move together.** The entire stack occupies one spot. DJ swaps or moves it as one. A theft takes the whole stack and a replacement or Takeout discards the whole stack. Separate the cards once in hand or in the discard pile. Doctor recovers only one. Bartender gives just one card, even when replacing a stack.
-- **Score once.** One Chef scores 2. Two score 4. Three score 6, or 12 across from Captain. A stack counts as one neighbor for Jockey. Its 2 printed stars give Hiker no bonus.
+- **Score once.** One Chef scores 2. Two score 4. Three score 6, or 12 across from Captain. A stack counts as an adjacent card for Jockey. Its 2 printed stars give Hiker no bonus.
 
 ### Six-card hand trial
 
@@ -92,18 +92,18 @@ The highest score wins. Tied leaders share the win. During play, leave gaps wher
 **Score one spot at a time, in any order.** Look only at that card and the cards directly above, below, left and right. Ignore diagonals. Always check the stars printed on a card, even if you already scored it.
 
 1. Start with this Des’s **printed stars**.
-2. **Add this spot’s bonus.** Count qualifying neighbors for Jockey or Hiker. Count extra cards in a Chef stack.
+2. **Add this spot’s bonus.** Count qualifying adjacent cards for Jockey or Hiker. Count extra cards in a Chef stack.
 3. **Double last.** If Ref or Captain doubles this Des, multiply the whole subtotal by two. Do this only once, even if both apply.
 
 **Your team score is the sum of the six spot scores.** Only cards on your team count.
 
 | Des | Copies | Stars | Power | How to score |
 | --- | ---: | ---: | --- | --- |
-| Jockey | 5 | 0 | Photo Finish | +1 for every occupied neighboring spot. |
+| Jockey | 5 | 0 | Photo Finish | +1 for every occupied adjacent spot. |
 | Ref | 4 | 1 | Official Ruling | Double ★ for adjacent Pickle, Skipper, and Jockey.<br><small>(Apply multiplication last.)</small> |
 | Chef | 8 | 2 | Pancake Stack | +2★ for each extra Chef stacked in this spot. Stays together. |
 | Captain | 4 | 2 | All Aboard | Double ★ for the Des directly above or below.<br><small>(Apply multiplication last.)</small> |
-| Hiker | 4 | 1 | Summit | +2★ per neighbour with 0★ or 1★ on card. |
+| Hiker | 4 | 1 | Summit | +2★ per adjacent card with 0★ or 1★. |
 
 ### Scorepad example
 
@@ -112,7 +112,7 @@ The highest score wins. Tied leaders share the win. During play, leave gaps wher
 | Ref **1** | Jockey **6** | Chef ×2 **4** |
 | Pickle **6** | Captain **2** | Hiker **1** |
 
-- **Jockey** has three neighbors. Ref and Captain both reach him, so he doubles once for **(0 + 3) × 2 = 6**.
+- **Jockey** has three adjacent cards. Ref and Captain both reach him, so he doubles once for **(0 + 3) × 2 = 6**.
 - **Chef** has one extra card in the stack and earns **2 + 2 = 4**.
 - **Pickle** sits below Ref and scores **3 × 2 = 6**.
 - **Hiker** keeps his **1** printed star. Chef and Captain each show 2, so neither qualifies.
@@ -180,16 +180,16 @@ For example, place Defender between Jockey and another Defender. The middle Defe
 | Skipper | After the attacker names your teammate. |
 | Bartender | After the attacker chooses your teammate and shows the replacement, before either card moves. |
 
-The attack on you stops. Defender stays with zero printed stars. He still counts as a neighbor for Jockey and Hiker. You get no extra play or draw for blocking. Teammates get protection immediately. Only a fresh Defender from hand can block a new attack.
+The attack on you stops. Defender stays with zero printed stars. He still counts as an adjacent card for Jockey and Hiker. You get no extra play or draw for blocking. Teammates get protection immediately. Only a fresh Defender from hand can block a new attack.
 
 ## Bartender’s gifts
 
 **Gifts score normally without using their play powers.** If you have no card left to give, skip the whole exchange. Choose a rival teammate to discard first. Then choose a replacement from your hand. Let the rival block before either card moves. If blocked, keep the gift in hand. The target stays put.
 
-Otherwise discard the target and place the gift in the same spot. The rival takes no action and draws no card. Score the gift and its neighbors in their final positions.
+Otherwise discard the target and place the gift in the same spot. The rival takes no action and draws no card. Score the gift and adjacent cards in their final positions.
 
 - **Costco** gives your rival one printed star and no extra cards. Check first for a nearby Hiker that would earn two stars.
-- **Defender** scores zero printed stars and protects adjacent non-Defenders as soon as he arrives. **Ref** still doubles eligible neighbors.
+- **Defender** scores zero printed stars and protects adjacent non-Defenders as soon as he arrives. **Ref** still doubles eligible adjacent cards.
 - **Doctor** cannot recover the displaced card. **Disney** gives no extra play or draw. A second **Bartender** cannot send another gift.
 
 **Taking a Des into hand** through Doctor, DJ, Rally, Audit, Diner or Contractor never activates him. If you later play him on your team during a regular turn, use his play power normally. DJ can move teammates without triggering their play powers.

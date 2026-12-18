@@ -146,3 +146,15 @@
   #modal :is(button.action,.gold,#skipBack,.fanConfirm,.rvChoice),
   dialog :is([data-play-card],.tourNext)){font-size:14px!important;min-height:38px!important;padding:8px 13px!important}
 }
+
+/* ---------- Final standings: each team under its score ---------- */
+#board.lineup .results .finalTeamRow td{padding:4px 12px 14px;border-bottom:2px solid var(--ui-line)}
+#board.lineup .results tbody tr:not(.finalTeamRow) td{border-bottom:0}
+#board.lineup .finalTeam{display:grid;grid-template-columns:repeat(3,minmax(0,64px));gap:6px;justify-content:start;container-type:inline-size}
+#board.lineup .finalTeam .finalSlot{aspect-ratio:5/7;min-width:0}
+#board.lineup .finalTeam .finalSlot.empty{border:1px dashed var(--ui-line);border-radius:6px}
+#board.lineup .finalTeam .playing{width:100%;height:100%;margin:0;position:relative;inset:auto;transform:none;rotate:none}
+@media (min-width:700px){#board.lineup .finalTeam{grid-template-columns:repeat(3,72px)}}
+/* The standings grow with the team cards; the page scrolls instead of clipping. */
+#board.lineup[data-phase=finished]{height:auto!important;min-height:100%}
+#board.lineup[data-phase=finished] :is(.mat,.zones,.personal,.handarea,.matchFinal){height:auto!important;max-height:none!important;overflow:visible!important}

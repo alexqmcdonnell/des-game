@@ -88,7 +88,7 @@ export function slideTeam(root,origins,row,pace,pair){
 const escapeName=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 // The results panel summarizes committed cards only. Bonuses include any
 // multiplier, so the featured card and the full score sheet always agree.
-export function finalTable(v,who,scoreButton,total){
+export function finalTable(v,who,scoreButton,total,cardButton=null){
  const rows=v.players.map((player,i)=>{
   const team=total(player.slots)
   // Reconstruct the whole team so neighboring bonuses change with the move.
@@ -104,6 +104,13 @@ export function finalTable(v,who,scoreButton,total){
   return {i,points:team,change:(delta>0?'+':'')+delta+' ★'}
  }).sort((a,b)=>b.points-a.points)
 
+ // Each standings row is followed by the six cards that earned the score,
+ // laid out as they sat on the table so adjacency is easy to check.
+ function team(i){
+  const p=v.players[i]
+  const cells=p.slots.map((c,s)=>c?'<div class="finalSlot">'+cardButton(c,c.stars+(p.bonuses[s]||0),!!p.bonuses[s])+'</div>':'<div class="finalSlot empty"></div>').join('')
+  return `<tr class="finalTeamRow${v.winners.includes(i)?' victor':''}"><td colspan="3"><div class="finalTeam" aria-label="${escapeName(i?who(i)+'’s':'Your')} final team">${cells}</div></td></tr>`
+ }
  let rank=0
  const standings=rows.map(({i,points,change},index)=>{
   if(index===0||rows[index-1].points!==points)rank=index+1
@@ -114,7 +121,7 @@ export function finalTable(v,who,scoreButton,total){
    <td role="rowheader"><span class="finalRank">${rank}</span> ${escapeName(who(i))}${won?'<svg class="finalCup" role="img" aria-label="Winner" viewBox="0 0 20 20"><path d="M5 3h10v4c0 4-2 6-5 6s-5-2-5-6zm0 2H2c0 4 2 5 4 5m9-5h3c0 4-2 5-4 5m-4 3v4m-4 0h8"/></svg>':''}</td>
    <td class="swapDelta">${change}</td>
    <td>${scoreButton(i)}</td>
-  </tr>`
+  </tr>${cardButton?team(i):''}`
  }).join('')
 
  // On shared wins, feature the strongest individual card across the leaders.

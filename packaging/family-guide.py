@@ -152,7 +152,7 @@ panel(3,'Key rules',red)
 sword(12,179,15)
 label(33,182,'Attack',11,ink,'Title',125,False)
 label(131,183,'Round 2+',8.5,red,'Strong',60)
-block('Play <b>Defender</b> anytime, or hold him until attacked and play him in any gap to block. He guards neighbours except other Defenders.',
+block('Play <b>Defender</b> anytime, or hold him until attacked and play him in any gap to block. He guards adjacent cards except other Defenders.',
       '<b>Rally.</b> Block before the first throw. First to two wins. Replay ties.',
       '<b>Audit</b> ignores Defender. Guess all counts before anyone reveals.',
       '<b>Doctor.</b> Take a discard into hand or a gap. No play power.',
@@ -176,7 +176,7 @@ block('Swap two teammates, replace one from hand, stack a Chef or keep your team
       'No draws or play powers. Stacking a Chef counts as your play.',top=60,bottom=9)
 
 panel(5,'Scoring')
-block('Score each spot. <b>Add bonuses first, then double at most once.</b> Neighbours share an edge.',bottom=149)
+block('Score each spot. <b>Add bonuses first, then double at most once.</b> Adjacent cards share an edge.',bottom=149)
 # A single local example. The labelled centre spot is the one being scored.
 for k in range(6):
     x,y=11+23*(k%3),113-28*(k//3)
@@ -186,7 +186,7 @@ for k in range(6):
         photo(f'dream/{[4,6,3,0,2,0][k]}.webp',x+1,y+1,19,24)
         if k==1:
             pdf.setStrokeColor(HexColor(red));pdf.setLineWidth(1.8);pdf.rect(x,y,21,26,fill=0,stroke=1)
-for k,word in enumerate(['Jockey gets','3 stars for his','3 neighbours.','Ref doubles it.']):
+for k,word in enumerate(['Jockey gets','3 stars for his','3 adjacent cards.','Ref doubles it.']):
     label(84,132-k*12,word,9.3,ink,'Strong',82,False)
 box(10,53,154,22,ink)
 label(87,60,'3 × 2 = 6 stars',11,white)
@@ -231,14 +231,14 @@ for i,c in enumerate(data):
     photo('dream/'+str(c['id'])+'.webp',20,91,134,105,[.32,.26,.48,.36,.22,.27][i])
     pdf.restoreState()
     label(87,75,c['name'],11.6,ink,limit=150)
-    text=['Doubled by Ref','Boosts both sides','Doubled by Ref','1 printed star','Three 1-star neighbours','1 printed star'][i]
+    text=['Doubled by Ref','Boosts both sides','Doubled by Ref','1 printed star','Three 1-star adjacent cards','1 printed star'][i]
     label(87,59,text,9.7,blue,'Strong',154)
     formula=['2 × 2 = 4','1','3 × 2 = 6','1','1 + 2 + 2 + 2 = 7','1'][i]
     label(87,34,formula,16,ink,limit=149)
     pdf.restoreState()
 
 # Edge labels show the bonuses shared across the folds.
-# Hiker has three bonus edges. His neighbours receive no added stars.
+# Hiker has three bonus edges. His adjacent cards receive no added stars.
 def connection(xx,yy,word):
     pdf.setFillColor(HexColor(ink))
     pdf.setStrokeColor(HexColor(white))

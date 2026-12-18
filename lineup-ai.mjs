@@ -396,7 +396,7 @@ function pairing(row,s){
    return 'Ref can double '+target+' from here.'
   }
  }
- if(id===6&&near.length>1)return 'That gives Jockey '+near.length+' neighbors.'
+ if(id===6&&near.length>1)return 'That gives Jockey '+near.length+' adjacent cards.'
  for(const k of near){
   const other=row[k]
   if(builds(id,other)||builds(other,id)){
@@ -441,7 +441,7 @@ export function speech(g,q,index){
    'I want two more options in hand.',
    q.extra?'Another Disney! I can keep the chain going.':'I can play another Des and draw a card afterward.',
    'Ref can double Jockey, Pickle and Skipper.',
-   'I’ll put Defender on the team to protect his neighbors.',
+   'I’ll put Defender on the team to protect adjacent cards.',
    'I’ll surround Jockey to earn extra stars.',
    'I want to see what a rival is saving.',
    'I’m going for a steal in the Rally.',
@@ -524,8 +524,8 @@ export function speech(g,q,index){
   const who=rivalName(q.j)
   if(broken!==-1)return 'I’ll give '+who+' '+role(id)+' to weaken '+possessive(q.j)+' '+role(team[broken])+'.'
   if(id===13)return 'I’ll give '+who+' one Chef without a stack.'
-  if([4,6,14,15].includes(id))return 'I’ll give away '+role(id)+' where the neighbors help least.'
-  if(id===5)return 'I’ll give '+who+' Defender. He can protect neighbors, but starts at zero stars.'
+  if([4,6,14,15].includes(id))return 'I’ll give away '+role(id)+' where adjacent cards help least.'
+  if(id===5)return 'I’ll give '+who+' Defender. He can protect adjacent cards, but starts at zero stars.'
   return 'I can give '+who+' '+role(id)+' without triggering '+cards[id].power+'.'
  }
  return 'I’ll look for a stronger lineup.'

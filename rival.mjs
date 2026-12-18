@@ -40,7 +40,7 @@ export function openRival({index,rows,who,approach,question,guards,modal,open,on
   if(!action){
    if(!c)return 'No Des in play yet.'
    if(locked(selected))return 'Protected by Defender. Audit can still take this Des.'
-   if(guards&&c.id===5)return 'Guards neighbours. Defender himself can be targeted.'
+   if(guards&&c.id===5)return 'Guards adjacent cards. Defender himself can be targeted.'
    return 'Tap a Des to inspect. Stars show base values.'
   }
   if(!allowed){

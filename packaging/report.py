@@ -124,7 +124,7 @@ for slot,(role,name,n) in enumerate([(14,'Captain',2),(6,'Jockey',6),(15,'Hiker'
 
 label(304,188,'Ruby 23    Miles 21',16,'Title',teal)
 label(304,211,'Final scores shown on the left',10,'Strong',muted)
-for i,(value,s) in enumerate([('−2','DJ leaves the team.'),('+6','Jockey earns three for his neighbours. Ref doubles him.'),('+2','The Hiker on the right gains two for his new zero-star neighbour.')]):
+for i,(value,s) in enumerate([('−2','DJ leaves the team.'),('+6','Jockey earns three for adjacent cards. Ref doubles him.'),('+2','The Hiker on the right gains two for his new zero-star adjacent card.')]):
     y=245+45*i
     label(304,y,value,15,'Strong',red if i==0 else teal)
     paragraph(338,y,s,236,3,10.5,14)

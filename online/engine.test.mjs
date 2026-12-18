@@ -210,3 +210,12 @@ test('Each seat can finish and replay the same match from its own perspective',(
  }
  for(const name of ['play','place','rival','target','finalSwap'])assert(phases.has(name))
 })
+
+test('every seat sees the final count in the same table order',()=>{
+ const t=table({seed:42,first:1,names:['Ann','Bo','Cy','Di']})
+ const orders=t.g.seats.map(i=>{
+  const {v,names}=t.snapshot(i)
+  return v.countOrder.map(k=>k===0?['Ann','Bo','Cy','Di'][i]:names[k])
+ })
+ for(const order of orders)assert.deepEqual(order,['Bo','Cy','Di','Ann'])
+})

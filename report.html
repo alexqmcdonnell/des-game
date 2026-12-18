@@ -46,7 +46,7 @@
   <div class="case">
    <p class="eyebrow">Your rival’s team</p>
    <div id="answer" role="status" aria-live="polite"><h3>Choose a card</h3><p>Take one teammate into your hand. You won’t score him this turn.</p></div>
-   <details><summary>Need a hint?</summary>Each Pickle scores 3. Ref doubles every Pickle sharing an edge with him. Which card has three neighbours?</details>
+   <details><summary>Need a hint?</summary>Each Pickle scores 3. Ref doubles every Pickle sharing an edge with him. Which card has three adjacent cards?</details>
    <button id="resetPuzzle" hidden>Try again</button>
   </div>
  </section>
@@ -85,7 +85,7 @@
    <p>I played these games against the bots, choosing moves through the same controls you’ll use. Two additional self-play duels are in the play notes. These were AI playtests. A family group hasn’t tried the print copy yet.</p>
    <div class="gameStories">
     <div><img src="dream/11.webp" alt=""><b>Duel · 12–12</b><p>I gave Ruby a zero-star Defender to spoil her score. He also fed her Hiker. That “bad” gift was worth checking twice.</p></div>
-    <div><img src="dream/4.webp" alt=""><b>Four · 20–18–14–12</b><p>I took Vera’s Ref instead of another Pickle. He doubled two sports cards and gave Hiker a third low-star neighbour. That team is on the back of the guide.</p></div>
+    <div><img src="dream/4.webp" alt=""><b>Four · 20–18–14–12</b><p>I took Vera’s Ref instead of another Pickle. He doubled two sports cards and gave Hiker a third low-star adjacent card. That team is on the back of the guide.</p></div>
     <div><img src="dream/15.webp" alt=""><b>Six · 15 against 19</b><p>Ruby’s Audit took my protected Hiker. I nearly missed it between turns. Felix won with a six-star Jockey. That’s why the game now highlights what happened to your team.</p></div>
    </div>
    <details class="bonusPuzzle" id="final-puzzle"><summary>Try my last game · Can you beat 21 with a zero-star Jockey?</summary>
@@ -100,9 +100,9 @@
       <button data-out="5"><img src="dream/15.webp" alt=""><span>Hiker · 1</span></button>
      </div>
      <div class="case">
-      <div class="substitute"><img id="subArt" src="dream/6.webp" alt=""><div><b>Jockey · 0</b><p>+1 per neighbour</p></div></div>
+      <div class="substitute"><img id="subArt" src="dream/6.webp" alt=""><div><b>Jockey · 0</b><p>+1 per adjacent card</p></div></div>
       <div id="subResult" role="status"><h3>Choose a teammate</h3><p>Numbers on cards are printed stars. Count shared edges. Each card can double once.</p></div>
-      <details><summary>Check the other powers</summary>Ref doubles adjacent Jockeys. Captain doubles the card below him. Each Hiker earns two extra stars per neighbour with zero or one printed star.</details>
+      <details><summary>Check the other powers</summary>Ref doubles adjacent Jockeys. Captain doubles the card below him. Each Hiker earns two extra stars per adjacent card with zero or one printed star.</details>
       <button id="undoSub" hidden>Put the team back</button>
      </div>
     </section>
@@ -139,7 +139,7 @@
    <h3>One Audit, four DJs</h3>
    <p>Moving a copy from Spreadsheet to DJ cut six-player reshuffles from <b>31.3% to 18.2%</b> and saved about three turns. The price was a 0.6 percentage point drop in turns dealing at least three stars of damage. That comparison used mixed strategies before the latest bot update. With the new Balanced bots, 16.9% of six-player games needed a reshuffle. Just 33 out of 24,000 needed the emergency finish.</p>
    <h3>One double per spot</h3>
-   <p>Apply bonuses first. A well-placed Ref can double multiple cards, but no card can double twice. At four seats <b>86.0% of wins</b> came from teams that scored a double. A doubled Pickle appeared in 42.7% of wins. Keep an eye on that pair. At four seats, a single hit also cost at least two stars on neighbouring cards in 95.4% of games.</p>
+   <p>Apply bonuses first. A well-placed Ref can double multiple cards, but no card can double twice. At four seats <b>86.0% of wins</b> came from teams that scored a double. A doubled Pickle appeared in 42.7% of wins. Keep an eye on that pair. At four seats, a single hit also cost at least two stars on adjacent cards in 95.4% of games.</p>
    <h3>A vulnerable finish</h3>
    <p>Keep the option to replace a Des or swap two teammates at the end. In 81.8% of four-player games someone gained three or more stars in the finale. Save a card that can rescue two different layouts.</p>
    <h3>One final chance</h3>
@@ -215,11 +215,11 @@
  const original=swaps.map(b=>({image:b.firstElementChild.src,label:b.lastElementChild.textContent}))
  const reasons=[
   'Jockey earns two. Without Captain, Bartender also drops from four to two.',
-  'Three neighbours give Jockey three stars. Ref doubles him to six. Hiker gains two for sitting beside Jockey. DJ cost two, so you gained six. That’s how Ruby won.',
-  'The top Hiker earned three. Jockey has only two neighbours there and Ref is diagonal.',
+  'Three adjacent cards give Jockey three stars. Ref doubles him to six. Hiker gains two for sitting beside Jockey. DJ cost two, so you gained six. That’s how Ruby won.',
+  'The top Hiker earned three. Jockey has only two adjacent cards there and Ref is diagonal.',
   'Captain and Ref can both double Jockey here. Only one double counts. Jockey earns the same four as Bartender.',
-  'Jockey gains three from neighbours but loses Ref’s double. Hiker on the right keeps his bonus.',
-  'Two neighbours give Jockey two and Ref doubles him to four. That Hiker was already worth five.'
+  'Jockey gains three from adjacent cards but loses Ref’s double. Hiker on the right keeps his bonus.',
+  'Two adjacent cards give Jockey two and Ref doubles him to four. That Hiker was already worth five.'
  ]
  function trySub(i){
   swaps.forEach((b,k)=>{

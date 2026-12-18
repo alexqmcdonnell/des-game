@@ -10,7 +10,7 @@ DJ, diagnose, and defend your way to total Des optimization.
 
 [**Play vs friends**](https://alexqmcdonnell.github.io/des-game/online.html) · [**Play vs AI**](https://alexqmcdonnell.github.io/des-game/?ui=39) · [Review the family edition](https://alexqmcdonnell.github.io/des-game/review.html?ui=39) · [Browse the cards](https://alexqmcdonnell.github.io/des-game/cards.html) · [Rotate the box](https://alexqmcdonnell.github.io/des-game/boxes.html?box=headliner&ui=39)
 
-Give Jockey three neighbors and he earns three stars. Make one of them Ref and he earns six. Find the best combination of six Deses before everyone fills their team.
+Give Jockey three adjacent cards and he earns three stars. Make one of them Ref and he earns six. Find the best combination of six Deses before everyone fills their team.
 
 <br clear="right">
 

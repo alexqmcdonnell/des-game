@@ -100,6 +100,9 @@ export function table({seed,first=0,names,moves,peaceful=moves===undefined,rules
   v.lines=names.map(()=>'')
   v.openCount=q?g.hands[g.turn].length:0
   v.closingCount=q?closingCount:null
+  // Every screen counts the teams in the same table order, from the first
+  // player clockwise, so everyone watches the same showdown.
+  v.countOrder=g.seats.map(k=>seat((g.first+k)%g.seats.length))
 
   // Only public progress for observers. A first Rally sign and provisional
   // Audit guesses live inside the generator until every choice is locked.

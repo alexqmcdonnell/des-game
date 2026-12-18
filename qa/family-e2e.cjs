@@ -224,6 +224,8 @@ async function test(browser,scenario){
      await hit('[data-mix="1"] button')
      await hit('#undoMix')
      await hit('#lockMix')
+     // The final swap is single-use. Wait for the table to move on.
+     await page.waitForFunction(()=>document.querySelector('.scoreShow')||document.querySelector('#board')?.dataset.phase!=='finalSwap')
      break
     default:throw Error('Unknown phase '+phase)
    }
@@ -238,6 +240,8 @@ async function test(browser,scenario){
    await loc('.scoreShow[open]').waitFor()
    await loc('.scoreShow').waitFor({state:'detached',timeout:players*25000})
   }
+  if(process.env.SHOTS)await page.screenshot({path:path.join(out,tag+'-results.png'),fullPage:true})
+  assert.equal(await page.locator('.results .finalTeam').count(),players,'each team shows its six cards')
   const scores=page.locator('.results [data-points]')
   assert.equal(await scores.count(),players)
   const totals=(await scores.allTextContents()).map(Number.parseFloat)

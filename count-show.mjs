@@ -6,8 +6,10 @@ import {baseId} from './lineup-cards.mjs?v=40'
 export function showCount(v,who,sound,onFinish){
  if(!v.winners?.length||document.querySelector('.scoreShow'))return
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
- const teams=v.players.map((_,k)=>{
-  const i=(k+1)%v.players.length,slots=v.players[i].slots
+ // Online tables share one order (countOrder). Solo play counts you last.
+ const order=v.countOrder??v.players.map((_,k)=>(k+1)%v.players.length)
+ const teams=order.map(i=>{
+  const slots=v.players[i].slots
   const steps=countSteps(slots),frames=countFrames(steps)
   return {i,slots,steps,frames,total:frames.at(-1).total,name:who(i),title:i?who(i)+'’s team':'Your team'}
  })

@@ -249,7 +249,16 @@ function launch(M){
   // still gets normal focus, announcement and controls.
   plan()
  }
+ // A tap that lands while a rival's cards are still sliding into place must
+ // not be lost. Finish the slide, then take the choice.
+ let settling=null
  function submit(idx){
+  if(settling&&cancelReveal&&!sent&&!showingIntro){
+   const pending=settling
+   pending.forEach(a=>{try{a.finish()}catch{}})
+   Promise.allSettled(pending.map(a=>a.finished)).then(()=>setTimeout(()=>submit(idx)))
+   return
+  }
   if(showingIntro||cancelReveal||sent||!state.question||!Number.isInteger(idx)||idx<0||idx>=state.question.options.length)return
   if(state.question.type==='rps')duel.lock(idx)
   sent=true;modal.close()
@@ -322,7 +331,8 @@ function launch(M){
    if(shifts.length){
     const pending=shifts.splice(0)
     cancelReveal=()=>pending.forEach(a=>a.cancel())
-    Promise.allSettled(pending.map(a=>a.finished)).then(finish)
+    settling=pending
+    Promise.allSettled(pending.map(a=>a.finished)).then(()=>{if(settling===pending)settling=null;finish()})
     return
    }
    cancelReveal=null
@@ -549,7 +559,7 @@ function launch(M){
   const sum=M.score(r)
   return '<div class="localScore"><p>Score in any order. Diagonals never count.</p><ol>'+tiles+'</ol>'+
    '<div class="mathTotal"><strong>Total '+sum+' ★</strong></div>'+
-   '<div class="mathKey"><p><b>Add first</b> Count every matching neighbor. Check printed stars only.</p>'+
+   '<div class="mathKey"><p><b>Add first</b> Count every matching adjacent card. Check printed stars only.</p>'+
    '<p><b>Double last</b> Double this Des’s subtotal once, even with both Ref and Captain.</p></div></div>'
  }
  function scoreButton(i){
@@ -697,7 +707,7 @@ function launch(M){
    return p.options.some(o=>Number.isInteger(o.hand))?(p.options.some(o=>o.stack)?'Swap two teammates, replace one from hand or stack a Chef. Scoring only.':'Swap two teammates or replace one from hand. Scoring only.'):'Swap two teammates or keep your team.'
   }
   if(state.closing)return 'Deck empty. Fill a spot. Only scoring powers apply.'
-  if(p?.type==='block')return p.hint+' Place Defender to block now and guard his neighbors.'
+  if(p?.type==='block')return p.hint+' Place Defender to block now and guard adjacent cards.'
   if(p?.type==='place'&&p.c===13)return p.hint
   if(p?.type==='place'&&state.players[0].slots.every(Boolean))return 'Choose a teammate to discard and replace.'
   if(p?.type==='remix')return swapFrom==null?'Swap any two spots. Finish to swap with a rival.':'Swap with '+(mix[swapFrom]?.name||'the empty spot')+'.'
@@ -854,7 +864,7 @@ function launch(M){
     !g.log[0]?.i&&g.log[0]?.msg==='drew 1 card.'?v.hand.at(-1):null):null
   const recapButton=recent?`<button type="button" id="recap"><span>${txt(recent.headline)}${recent.draw?' <b>'+txt(recent.draw)+'</b>':''}</span><em>Recap ›</em></button>`:''
   const action=actionPrompt(p,v,who,swapFrom!=null)
-  const title=won?v.winners.map(who).join(' & ')+(v.winners.length===1&&v.winners[0]!==me?' wins!':' win!'):action?esc(action.title):p?finale?'Final Optimization':txt(p.title):online&&a===0?'Waiting for a response':finale?who(a)+'’s final swap':who(a)+'’s turn'
+  const title=countPending&&v.winners?.length?'Final count':won?v.winners.map(who).join(' & ')+(v.winners.length===1&&v.winners[0]!==me?' wins!':' win!'):action?esc(action.title):p?finale?'Final Optimization':txt(p.title):online&&a===0?'Waiting for a response':finale?who(a)+'’s final swap':who(a)+'’s turn'
   const opts=p?.options||[], handOpts=!finalPair&&opts.some(o=>Number.isInteger(o.hand))
   if((p?.type==='remix'||p?.type==='finalSwap')&&!mix)mix=M.clone(my.slots)
   const pass=p?.type==='play'&&!p.extra?opts.findIndex(o=>o.pass):-1
@@ -945,7 +955,7 @@ function launch(M){
     el.style.setProperty('--arc',Math.round(pos**2*5)+'px')
    })
    if(finale&&(!p||!v.hand.length||finalPair))root.querySelector('.handarea').innerHTML=finalOrder(v)
-   if(won)root.querySelector('.handarea').innerHTML=finalTable(v,who,scoreButton,total)
+   if(won)root.querySelector('.handarea').innerHTML=finalTable(v,who,scoreButton,total,(c,points,boosted)=>card(c,boosted?'boosted':'',-1,points))
    for(const slot of root.querySelectorAll('.position .playing')){
     const cell=slot.parentElement
     const owner=Number(cell.parentElement.dataset.owner),index=Number(cell.dataset.slot)

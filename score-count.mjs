@@ -22,7 +22,7 @@ export function bonusReason(step){
  const n=step.sources.length
  if(!n)return (step.add/2)+' extra Chef'+(step.add===2?'':'s')
  const unit=step.add/n
- return '+'+unit+' per '+(unit===2?'0–1 star ':'')+'neighbor'
+ return '+'+unit+' per '+(unit===2?'0–1 star ':'')+'adjacent card'
 }
 
 export function doubleReason(step,slots){
@@ -43,7 +43,7 @@ export function scoreFormula({base,add,double,points}){
 export function scoreReason(step,steps,slots){
  const card=slots[step.slot]
  const why=[bonusReason(step),doubleReason(step,slots)].filter(Boolean)
- if(!step.add&&card?.id===15)why.unshift('No 0–1 star neighbors')
+ if(!step.add&&card?.id===15)why.unshift('No 0–1 star adjacent cards')
  if(card?.id===4||card?.id===14){
   const n=steps.filter(s=>s.boosters.includes(step.slot)).length
   if(n)why.push('Doubles '+n+' teammate'+(n===1?'':'s'))
