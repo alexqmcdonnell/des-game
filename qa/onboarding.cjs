@@ -25,9 +25,15 @@ const base=process.argv[2]||'http://127.0.0.1:4180/'
    for(let i=1;i<=5;i++){
     const tour=p.locator('.desTour[data-step="'+i+'"]')
     await tour.waitFor({timeout:3000})
+    if(i===1)assert.equal(await tour.locator('#tourTitle').innerText(),'Build the optimal team')
     if(i===1||i===5)assert.equal(await tour.locator('.tourSlot .tourCard').count(),6)
-    if(i===3)assert.match(await tour.innerText(),/Hiker gets/)
-    if(i===4)assert.match(await tour.innerText(),/Starting in round 3/)
+    if(i===3){
+     assert.match(await tour.innerText(),/Hiker gets/)
+     assert.deepEqual(await tour.locator('.tourStars').allTextContents(),['0','1'])
+     assert.equal(await tour.locator('.tourStars svg:visible').count(),2)
+     assert.equal(await tour.locator('.tourBoost').textContent(),'1 ★ → 3 ★')
+    }
+    if(i===4)assert.equal(await tour.locator('#tourText').textContent(),'Starting in round 3, some cards can attack. Some attacks can be blocked.')
     if(i===5)assert.match(await tour.innerText(),/May the best Des win/)
     if(i===2){
      assert.equal(await tour.locator('.tourFan .tourCard').count(),3)
@@ -49,7 +55,14 @@ const base=process.argv[2]||'http://127.0.0.1:4180/'
    assert.equal(await p.evaluate(()=>localStorage.getItem('des.tour.v1')),'done')
    await p.reload({waitUntil:'domcontentloaded'})
    await p.locator('.qsTeach').tap()
-   await p.locator('.tourSkip').tap()
+   await p.locator('.tourNext').tap()
+   assert.equal(await p.locator('.tourTop button').innerText(),'')
+   assert.ok(await p.locator('.tourClose svg').isVisible())
+   await p.locator('.tourBack').tap()
+   assert.equal(await p.locator('.desTour').getAttribute('data-step'),'1')
+   assert.ok(await p.locator('.tourBack').isHidden())
+   await p.getByRole('button',{name:'Close How to play'}).tap()
+   await p.waitForSelector('.desTour',{state:'detached'})
    await p.locator('.qsStart').tap()
    await p.locator('.aiDone').tap()
    await p.waitForSelector('.cue',{timeout:4500})

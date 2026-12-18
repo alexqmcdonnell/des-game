@@ -11,7 +11,7 @@ main#deck{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(1
 #deck>*{transition:transform .16s ease,box-shadow .16s ease}
 #deck>*:focus-visible{outline:3px solid var(--ui-teal,#00645f);outline-offset:4px}
 @media(hover:hover){#deck>*:hover{transform:translateY(-4px);box-shadow:0 9px 18px #14293233}}
-.back,#reader #readerBack,#quickLook.reverse{background:url(dream/team-back.svg?v=32) center/cover no-repeat;border-radius:5.4%;overflow:hidden}
+.back,#reader #readerBack{background:url(dream/team-back.svg?v=32) center/cover no-repeat;border-radius:5.4%;overflow:hidden}
 #quickLook{position:fixed;z-index:2;pointer-events:none;border-radius:5.4% / 3.86%;box-shadow:0 12px 50px #08192ca6,0 0 0 4px var(--paper)}
 #reader .controls button,#reader .browse>button,#close{display:flex;align-items:center;justify-content:center;gap:8px}
 #detail .portrait{background-position:center;background-size:cover}

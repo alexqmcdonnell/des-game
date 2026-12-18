@@ -144,8 +144,9 @@ async function render(cards, files) {
     await page.evaluate(async expected => {
       const deck = document.querySelector('#deck')
       const buttons = [...deck.querySelectorAll(':scope > button.playing:has(.fullArt)')]
-      const back = deck.querySelector(':scope > .back')
-      if (!back) throw Error('Missing card back')
+      // Include the shared back only in the print layout.
+      const back = document.createElement('div')
+      back.className = 'back'
       if (buttons.length !== expected.length) throw Error('Unexpected gallery size: '+buttons.length)
       document.body.replaceChildren(deck)
       deck.replaceChildren(...buttons, back)

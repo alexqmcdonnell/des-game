@@ -14,6 +14,7 @@ export function dreamArt(id,large=false){
 }
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 // A single vector mark survives printing and does not depend on emoji fonts.
+export const star='<svg viewBox="0 0 24 24" aria-label="stars"><path fill="currentColor" d="m12 1 3.4 7.2 7.8 1.1-5.6 5.5 1.3 7.8-6.9-3.7-6.9 3.7 1.3-7.8L.8 9.3l7.8-1.1z"/></svg>'
 export const sword='<svg class="attackSword" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M22.6 1.4 21.3 8 11 17.1 7 13 16 2.7Z"/><path d="M5 11.7 12.3 19M8 16l-5 5m-1.3-1.2 2.5 2.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>'
 export const bolt='<svg class="attackBolt" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M14 1 3 14h7l-1 9 12-14h-8l2-8Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>'
 export function ruleHTML(c){
@@ -38,7 +39,7 @@ export function dreamFace(c,points=c.stars,large=false,hint=''){
   `<span class="chefLayer${c.growth?' tuckedBack':''}" aria-hidden="true" style="--rise:${k};--depth:${depth}"></span>`).join('')
  return `${layers}<div class="fullArt art${art}" style="--tone:${c.color}${depth?`;--rise:${depth};--depth:${depth}`:''}">
     <img class="portrait" src="${dreamArt(c.id,large)}" decoding="async" alt="" draggable="false">
-    <div class="topline"><span>${title}</span><b>${points}<svg viewBox="0 0 24 24" aria-label="stars"><path fill="currentColor" d="m12 1 3.4 7.2 7.8 1.1-5.6 5.5 1.3 7.8-6.9-3.7-6.9 3.7 1.3-7.8L.8 9.3l7.8-1.1z"/></svg></b></div>
+    <div class="topline"><span>${title}</span><b>${points}${star}</b></div>
     ${c.height>1?`<span class="chefCount" aria-label="${c.height} Chefs">${c.height}</span>`:''}
     ${c.growth?`<span class="chefCount growthCount" aria-label="${c.growth} face-down cards, 1 star each at final scoring">+${c.growth}</span>`:''}
     ${c.still?`<span class="chefCount growthCount" aria-label="Holding the pose, 3 stars">+3</span>`:''}

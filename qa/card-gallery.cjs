@@ -62,7 +62,7 @@ async function inspect(browser,touch){
  await p.goto(url)
  await p.waitForSelector('#deck .playing')
  assert.equal(await p.locator('#deck > button.playing').count(),cards.length)
- assert.equal(await p.locator('#deck > .back').count(),1)
+ assert.equal(await p.locator('#deck > *').count(),cards.length)
  assert.equal(await p.locator('#inspect,#attacks,#explain,[data-mode]').count(),0)
  assert.equal(await p.locator('#deck > button.playing:visible').count(),cards.length)
  assert.equal(await p.locator('#total').textContent(),cards.length+' Deses · '+cards.reduce((n,c)=>n+c.count,0)+' cards')
@@ -168,9 +168,7 @@ async function inspect(browser,touch){
  await press('#prev')
  assert.equal(await name(),cards.at(-1).name)
  await p.keyboard.press('Escape')
- await press('#deck .back')
- assert.equal(await side(),'back')
- await fits()
+ assert.equal(await p.locator('#reader[open]').count(),0)
  if(!offline){
   for(const slug of ['investor','spreadsheet']){
    await p.goto(url+'?card='+slug)

@@ -85,7 +85,6 @@ body .sheetTitle{display:flex;align-items:center;gap:26px;margin:0 35px;height:1
 body main#deck{width:1470px!important;max-width:none!important;margin:0 auto!important;
  padding:0 0 35px!important;display:grid!important;grid-template-columns:repeat(4,345px)!important;
  grid-auto-rows:483px!important;gap:30px!important}
-body main#deck>.back{display:none!important}
 body main#deck>*{width:345px!important;height:483px!important;margin:0!important;max-width:none!important;
  max-height:none!important;pointer-events:none!important;transform:none!important}
 *{transition:none!important;animation:none!important}
@@ -104,7 +103,7 @@ def sheet(html, output):
         page.route(url, lambda route: route.fulfill(path=str(html), content_type='text/html; charset=utf-8'))
         page.on('request', lambda req: errors.append(req.url) if req.url != url and not req.url.startswith(('data:', 'blob:')) else None)
         page.goto(url)
-        page.wait_for_selector('#deck .back', state='attached')
+        page.wait_for_selector('#deck > button.playing', state='attached')
         page.add_style_tag(content=SHEET_STYLE)
         page.evaluate("""async () => {
           const h = document.createElement('div')
@@ -123,7 +122,7 @@ def sheet(html, output):
           await Promise.all([...document.fonts].map(face => face.load()))
           await document.fonts.ready
           const tiles = [...document.querySelectorAll('#deck > button')]
-          if (tiles.length !== 20 || document.querySelector('#deck .back').offsetWidth) throw Error('Expected only 20 visible card faces')
+          if (tiles.length !== 20 || document.querySelector('#deck').childElementCount !== tiles.length) throw Error('Expected only 20 visible card faces')
           tiles.forEach((tile,k)=>{
             const r=tile.getBoundingClientRect()
             if (r.x !== 35+375*(k%4) || r.y !== 112+513*Math.floor(k/4) || r.width !== 345 || r.height !== 483)

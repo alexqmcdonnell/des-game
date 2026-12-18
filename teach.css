@@ -11,7 +11,8 @@ dialog.desTour::backdrop{background:#041020cb;backdrop-filter:blur(7px)}
 .desTour .tourCount{display:flex;align-items:center;gap:12px;font:600 13px/1 system-ui;color:#b6c8dd}
 .desTour .tourCount span{color:#fffaf1;font:400 14px/1 Bungee,sans-serif}
 .desTour button{min-height:44px;padding:0 12px;background:none;font:650 15px/1 system-ui;border:0;box-shadow:none;color:inherit;cursor:pointer;border-radius:11px;transition:background .16s}
-.desTour .tourSkip:hover{background:#ffffff17}
+.desTour .tourClose{display:grid;place-items:center;width:44px;padding:0;color:var(--cream)}
+.desTour .tourSkip:hover,.desTour .tourClose:is(:hover,:active){background:#ffffff17}
 .desTour button:focus-visible{outline:3px solid #4994dd;outline-offset:1px}
 .desTour .tourStage{
  --u:var(--unit);height:calc(56 * var(--u));display:grid;place-items:center;overflow:hidden;
@@ -32,6 +33,17 @@ dialog.desTour::backdrop{background:#041020cb;backdrop-filter:blur(7px)}
 .tourSetup .tourTeam{--u:calc(var(--unit)*.71)}
 .tourDuo{gap:calc(3 * var(--u));padding-bottom:calc(11 * var(--u))}
 .tourDuo .tourCard{width:calc(26 * var(--u))}
+/* Keep printed values on the cards and the earned bonus below the pair. */
+.tourDuo .tourCard:has(.tourStars) b{
+ inset:0 0 auto;padding:7% 0 18%;background:linear-gradient(#061325ef,transparent);
+ text-shadow:0 1px 2px #061325
+}
+.tourDuo .tourStars{
+ position:absolute;inset:auto 0 0;display:flex;align-items:center;justify-content:center;gap:.12em;
+ padding:22% 0 7%;color:white;background:linear-gradient(transparent,#061325ef 60%);
+ font:400 calc(6 * var(--u))/1 Bungee,sans-serif
+}
+.tourDuo .tourStars svg{width:.82em;height:.82em}
 .tourDuo .tourCard:nth-child(2){animation:tourFan .45s both,tourDouble .6s .5s}
 .tourDuo .tourBoost{position:absolute;bottom:0;background:#e1f1fc;color:var(--navy);font:700 calc(var(--u)*4.7)/1.1 Bitter,serif;box-shadow:0 5px 15px #06132575;border-radius:30px;padding:calc(2 * var(--u)) calc(4 * var(--u));animation:tourScore .42s .59s cubic-bezier(.2,.9,.25,1.25) backwards}
 .tourTeam{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(2 * var(--u))}

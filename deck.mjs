@@ -23,7 +23,7 @@ function linkCard(card){
  if(url.href!==location.href)history.replaceState(null,'',url)
 }
 
-// The sheet exporter reads precisely these twenty unmodified buttons + one back.
+// Each gallery tile represents one playable card design.
 for(const c of cards){
  const b=document.createElement('button')
  b.className='playing'
@@ -43,13 +43,6 @@ for(const c of cards){
  thumb.onclick=()=>show(c.id,side==='both'?'both':'front')
  thumbs.append(thumb)
 }
-deck.insertAdjacentHTML('beforeend','<div class="back" tabindex="0" role="button" aria-haspopup="dialog" aria-label="Inspect Lattice card back"></div>')
-const reverse=deck.querySelector('.back')
-reverse.onclick=()=>show(current,'back')
-reverse.onkeydown=e=>{
- if(e.key==='Enter'||e.key===' '){e.preventDefault();reverse.click()}
-}
-
 // Keep the hovered face visible as the larger preview appears beside it.
 let waiting
 function hideLook(){
@@ -67,7 +60,6 @@ for(const tile of deck.children){
    const width=Math.min(325,(innerHeight-40)*5/7,room-32)
    const left=r.right+width+32<=innerWidth?r.right+16:r.left-width-16
    quick.innerHTML=tile.innerHTML
-   quick.classList.toggle('reverse',tile===reverse)
    Object.assign(quick.style,{width:width+'px',left:left+'px',top:
     Math.max(16,Math.min(innerHeight-16-width*1.4,r.top+r.height/2-width*.7))+'px'})
    quick.hidden=false
