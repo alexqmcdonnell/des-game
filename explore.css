@@ -59,9 +59,9 @@ dialog.explorer[open]{
 .labTools button:is([aria-pressed=true],[data-do=more]){background:var(--ui-accent)}
 .labDeck{display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(4,1fr);gap:clamp(5px,1.9vw,10px)}
 .labDeck .labCard:before,.labGhost:before{background:linear-gradient(145deg,#010e20a6,transparent 45%),linear-gradient(transparent 48%,#051323 96%)}
-.labDeck .labCard span,.labGhost span{bottom:5%;font:700 clamp(10px,17cqw,15px)/1.1 var(--ui-sans);letter-spacing:-.04em}
-.labDeck .labCard:has(span):is([data-draw="7"],[data-draw="11"],[data-draw="19"]) span{font-size:min(16.3cqw,15px)}
-.labDeck .labCard b,.labGhost b{top:4%;left:7%;font:800 clamp(12px,20cqw,17px)/1.1 var(--ui-sans)}
+.labDeck .labCard span,.labGhost span{bottom:5%;font:400 min(16.5cqw,15px)/1.1 Bungee,Impact,sans-serif;letter-spacing:-.025em}
+.labCard:is([data-draw="7"],[data-draw="11"],[data-art="7"],[data-art="11"]) span{font-size:13.4cqw}
+.labDeck .labCard b,.labGhost b{top:4%;left:7%;font:400 clamp(12px,20cqw,17px)/1 Bungee,Impact,sans-serif}
 .explorer .labGhost{position:fixed;z-index:8;width:76px;height:104px;transform:translate(-50%,-59%) rotate(-5deg);pointer-events:none;box-shadow:0 7px 16px #02132c99}
 @media(hover:hover){
  .explorer .labCard:enabled:hover{filter:brightness(1.13)}
@@ -88,3 +88,21 @@ dialog.explorer[open]{
 .labMat .labCard:is([data-art="18"],[data-art="19"]) img{object-position:50% 0;transform:translateY(10%)}
 .labMat .labCard[data-art="7"] span{font-size:10cqw}
 .labMat .scoreMark{width:clamp(18px,6cqw,24px);font-size:clamp(10px,3.1cqw,12px)}
+
+/* A drag changes the existing cue, never the height of the tray. */
+.labTray{position:relative}
+.dropCue{display:none}
+.dropCue:not(:empty){
+ display:grid;place-items:center;position:absolute;inset:0 0 auto;z-index:4;
+ height:clamp(64px,9dvh,84px);pointer-events:none;border-radius:inherit;
+ color:var(--ui-teal);background:var(--ui-paper);font:700 18px/1.1 var(--ui-instruction)
+}
+.labTray.returnHere{box-shadow:inset 0 0 0 3px var(--ui-accent)}
+.labTray.returnHere .dropCue{background:var(--ui-accent);color:var(--ui-ink)}
+.labTray.returnHere .labDeck{opacity:.45}
+.labMat .labCard.labStack{
+ box-shadow:0 -2px #07192e,0 -3px #d7dfde,0 -5px #07192e,0 -6px #8eabb9,0 4px 8px #020b15
+}
+.labMat .labCard.stackTarget{outline:2px solid var(--ui-accent);outline-offset:2px}
+.labMat .labCard .scoreOwn{font:400 clamp(11px,13cqw,16px)/1 Bungee,sans-serif}
+@media(max-height:445px) and (orientation:landscape){.dropCue:not(:empty){height:56px}}

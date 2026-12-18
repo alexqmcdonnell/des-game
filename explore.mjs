@@ -1,4 +1,5 @@
-import {cards,getCard,baseId,stackSize,pancakeId,LAWN,lawnId,growth,YOGA,stillId,score} from './lineup-cards.mjs?v=83'
+import {scoringPreview} from './scoring-preview.mjs'
+import {cards,getCard,baseId,stackSize,pancakeId,pile,LAWN,lawnId,growth,YOGA,stillId,score} from './lineup-cards.mjs?v=83'
 import {dreamArt} from './dream-face.mjs?v=83'
 import {countSteps,scoreFormula,scoreReason} from './score-count.mjs?v=55'
 import {scoreEdges} from './final.mjs?v=84'
@@ -10,26 +11,38 @@ const short=c=>c.name.replace(/ Des$/,'')
 const label=s=>['Top left','Top middle','Top right','Bottom left','Bottom middle','Bottom right'][s]
 const icon=path=>'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg>'
 
-// Tucks are anonymous in Explore. Leave enough physical cards to draw the
-// remaining team. A single Final Optimization choice applies to every Yoga.
+// Reserve one card per empty spot. The + shortcut tucks an unspecified card,
+// while a direct tuck reserves that particular copy until it leaves the team.
 function spare(row){
  return deckSize-row.reduce((sum,id)=>sum+Math.max(1,stackSize(id))+growth(id),0)
 }
-function remaining(row,id){
- return cards[id].count-row.reduce((n,c)=>n+(baseId(c)===id?stackSize(c)||1:0),0)
+function remaining(row,id,tucks=[]){
+ return cards[id].count-tucks.flat().filter(c=>c===id).length-row.reduce((n,c)=>n+(baseId(c)===id?stackSize(c)||1:0),0)
 }
 export function exploreMove(row,action,s,value){
  const next=row.slice(),id=row[s]
  if(action==='clear')return blank()
  if(action==='draw'){
-  if(!cards[value]||!remaining(row,value))return row
-  next[s]=value===YOGA&&row.includes(stillId)?stillId:value
+  if(!cards[value]||remaining(row,value)<=0)return row
+  if(stackSize(id)&&value===chef&&!spare(row))return row
+  next[s]=value===YOGA&&row.includes(stillId)?stillId:pile(row,s,value)
  }else if(action==='swap'){
-  next[s]=row[value]
-  next[value]=id
+  if(s===value)return row
+  if(stackSize(id)&&stackSize(row[value])){
+   if(!spare(row))return row
+   next[s]=pancakeId(stackSize(id)+stackSize(row[value]))
+   next[value]=null
+  }else{
+   // Moving Lawn Care sheds all its face-down cards.
+   next[s]=growth(row[value])?LAWN:row[value]
+   next[value]=growth(id)?LAWN:id
+  }
  }else if(action==='remove')next[s]=null
  else if(action==='hold'&&baseId(id)===YOGA){
   return row.map(c=>baseId(c)===YOGA?(id===stillId?YOGA:stillId):c)
+ }else if(action==='tuck'&&baseId(id)===LAWN){
+  if(!spare(row)||!cards[value]||remaining(row,value)<=0)return row
+  next[s]=lawnId(growth(id)+1)
  }else if(action==='more'||action==='less'){
   const up=action==='more'
   if(up&&!spare(row))return row
@@ -74,12 +87,16 @@ export function openExplore(existing,back){
  const team=find('.finalTeam'),total=find('output'),tools=find('.labTools')
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  const undo=[]
- let row=blank(),selected=null,pending=null,recent=null
+ let row=blank(),tucks=blank().map(()=>[]),selected=null,pending=null,recent=null
+ const clearPreview=scoringPreview(dlg,'.labCard:not(.labEmpty,.labGhost)',el=>
+  getCard(el.hasAttribute('data-draw')?Number(el.dataset.draw):row[el.dataset.spot]))
+ const leftOf=id=>remaining(row,id,tucks)
  function tool(cmd,text,description,disabled=false,active=null){
   return '<button data-do="'+cmd+'" aria-label="'+description+'"'+(disabled?' disabled':'')+
    (active==null?'':' aria-pressed="'+active+'"')+'>'+text+'</button>'
  }
  function render(){
+  clearPreview()
   const slots=row.map(getCard),steps=countSteps(slots)
   const points=score(row)+' ★'
   if(total.textContent!==points){
@@ -93,7 +110,10 @@ export function openExplore(existing,back){
    el.setAttribute('aria-pressed',s===selected)
    el.classList.toggle('labEmpty',!c)
    el.setAttribute('aria-label',label(s)+(c?', '+c.name+', '+scoreFormula(step):', empty'))
-   const tag=step.echo?'×2':step.add&&!step.sources.length?'+'+step.add:''
+   const depth=stackSize(row[s])
+   el.classList.toggle('labStack',depth>1||growth(row[s])>0)
+   el.classList.toggle('stackTarget',pending===chef&&depth>0)
+   const tag=depth>1?depth+'':step.echo?'×2':step.add&&!step.sources.length?'+'+step.add:''
    const key=row[s]+'/'+step.points+'/'+tag
    if(el.dataset.key!==key){
     el.dataset.key=key
@@ -104,7 +124,7 @@ export function openExplore(existing,back){
   team.querySelectorAll('.scoreEdge').forEach(el=>el.remove())
   team.insertAdjacentHTML('beforeend',scoreEdges(steps,slots))
   for(const el of choices){
-   const id=Number(el.dataset.draw),left=remaining(row,id),c=cards[id]
+   const id=Number(el.dataset.draw),left=leftOf(id),c=cards[id]
    el.disabled=!left
    el.setAttribute('aria-pressed',pending===id)
    el.setAttribute('aria-label',c.name+', '+c.stars+' stars, '+left+' left')
@@ -113,7 +133,7 @@ export function openExplore(existing,back){
   let title,detail='',buttons=''
   if(pending!=null){
    title='Where should '+short(cards[pending])+' go?'
-   detail='Tap a teammate to replace.'
+   detail=pending===chef&&row.some(stackSize)?'Tap a Chef to stack or another spot to place.':'Tap a teammate to replace.'
    buttons=tool('cancel','Cancel','Cancel replacement')
   }else if(c){
    title=short(c)+' · '+scoreFormula(step)
@@ -122,35 +142,43 @@ export function openExplore(existing,back){
     if(stackSize(c.id)||baseId(c.id)===LAWN){
      const chefMode=!!stackSize(c.id)
      const count=chefMode?stackSize(c.id):growth(c.id)
-     detail=chefMode?'Chef stack · '+count:'Cards tucked · '+count
+     detail=chefMode?'Pancake Stack · '+count+' of '+cards[chef].count:'Cards tucked · '+count
      buttons+=tool('less','−',chefMode?'Unstack Chef':'Remove tuck',count<=(chefMode?1:0))+
-      tool('more','+',chefMode?'Stack Chef':'Tuck a card',!spare(row)||chefMode&&!remaining(row,chef))
+      tool('more','+',chefMode?'Stack Chef':'Tuck a card',!spare(row)||chefMode&&!leftOf(chef))
     }else if(baseId(c.id)===YOGA){
      detail='All Yogas · +3★ each if unchanged'
      buttons+=tool('hold','Hold','Hold all Yoga poses',false,c.id===stillId)
     }else if(detail==='Printed stars')detail='Tap a spot to move or a card to replace.'
     buttons+=tool('remove',icon('M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7'),'Remove '+c.name)
-   }else if(cardNeedsSetup(c))detail='Tap '+short(c)+' on your team to adjust.'
+   }else if(stackSize(c.id))detail='Drop another Chef here to stack.'
+   else if(baseId(c.id)===LAWN)detail='Drop a card here to tuck it for +1★.'
+   else if(baseId(c.id)===YOGA)detail='Tap Yoga to try holding the pose.'
    else if(detail==='Printed stars')detail='Tap a teammate to move or replace.'
   }else{
    title=selected!==null?'Choose a card for this spot':row.includes(null)?'Tap a card to add it':'Try another combination'
-   detail=selected!==null?'Or tap a teammate to move here.':'Drag to place or swap. Only scoring powers count.'
+   detail=selected!==null?'Or tap a teammate to move here.':'Drag to place, swap or return to the deck.'
   }
   find('[role="status"]').innerHTML='<strong>'+title+'</strong><small>'+detail+'</small>'
   const focused=tools.contains(document.activeElement)&&document.activeElement.dataset.do
   tools.innerHTML=buttons
   if(focused)(tools.querySelector('[data-do="'+focused+'"]:enabled')||spots[s]||find('[data-do="back"]')).focus({preventScroll:true})
  }
- function cardNeedsSetup(c){return [chef,LAWN,YOGA].includes(baseId(c.id))}
  function reset(){selected=pending=recent=null}
  function change(cmd,s,value,from){
-  const next=cmd==='undo'?undo.pop():exploreMove(row,cmd,s,value)
-  if(!next||next.every((id,k)=>id===row[k])){reset();render();return}
-  if(cmd!=='undo'){
-   undo.push(row)
+  const saved=cmd==='undo'?undo.pop():null
+  const next=saved?.row??exploreMove(row,cmd,s,value)
+  if(!saved&&next.every((id,k)=>id===row[k])){reset();render();return}
+  if(saved)tucks=saved.tucks
+  else{
+   undo.push({row,tucks})
    if(undo.length>100)undo.shift()
+   tucks=next.map((id,i)=>{
+    if(!growth(id))return []
+    if(growth(id)>growth(row[i]))return [...tucks[i],cmd==='tuck'?value:null]
+    return tucks[i].slice(0,growth(id))
+   })
   }
-  const adjusting=['hold','more','less'].includes(cmd)
+  const adjusting=['hold','more','less','tuck'].includes(cmd)
   const swapped=cmd==='swap'?spots[value].getBoundingClientRect():null
   const to=spots[s]?.getBoundingClientRect()
   row=next
@@ -168,8 +196,11 @@ export function openExplore(existing,back){
   fly(spots[s],from,to)
   if(cmd==='swap')fly(spots[value],to,swapped)
  }
- function place(origin,s,from=origin.getBoundingClientRect()){
-  if(origin.hasAttribute('data-draw'))change('draw',s,Number(origin.dataset.draw),from)
+ function place(origin,s,from){
+  const drawn=origin.hasAttribute('data-draw')
+  const tuck=drawn&&from&&baseId(row[s])===LAWN
+  from??=origin.getBoundingClientRect()
+  if(drawn)change(tuck?'tuck':'draw',s,Number(origin.dataset.draw),from)
   else change('swap',s,Number(origin.dataset.spot),from)
  }
  dlg.onclick=e=>{
@@ -180,7 +211,7 @@ export function openExplore(existing,back){
   if(cmd==='cancel'){reset();render();return}
   if(cmd)return change(cmd,selected)
   if(draw!=null){
-   const to=selected??row.indexOf(null)
+   const to=selected??(Number(draw)===chef&&row.some(stackSize)?-1:row.indexOf(null))
    if(to!==-1)return place(el,to)
    pending=pending===Number(draw)?null:Number(draw)
    recent=null
@@ -200,14 +231,29 @@ export function openExplore(existing,back){
   if(selected!=null||pending!=null){e.preventDefault();reset();render()}
  }
  dlg.onclose=()=>{reset();render();back()}
- dragCards(dlg,place)
+ dragCards(dlg,place,s=>change('remove',s), (origin,s)=>{
+  if(s==null)return ''
+  const draw=origin.dataset.draw
+  if(stackSize(row[s])&&(draw!=null?Number(draw)===chef:stackSize(row[origin.dataset.spot])))return 'Stack'
+  if(draw!=null&&baseId(row[s])===LAWN)return 'Tuck +1★'
+  return ''
+ })
  render()
  dlg.showModal()
  return dlg
 }
 
-function dragCards(dlg,place){
+function dragCards(dlg,place,remove,hint){
+ const tray=dlg.querySelector('.labTray')
+ const cue=document.createElement('div')
+ cue.className='dropCue'
+ cue.setAttribute('role','status')
+ tray.append(cue)
  let drag
+ function dropTarget(origin,e){
+  const hit=document.elementFromPoint(e.clientX,e.clientY)
+  return origin.hasAttribute('data-spot')&&tray.contains(hit)?tray:hit?.closest('[data-spot]')
+ }
  function finish(e){
   if(!drag||drag.id!==e.pointerId)return
   const {origin,ghost,target}=drag
@@ -215,8 +261,13 @@ function dragCards(dlg,place){
   if(!ghost)return
   const from=ghost.getBoundingClientRect()
   ghost.remove()
+  tray.classList.remove('returnHere')
+  cue.textContent=''
   target?.classList.remove('dropHere')
-  if(e.type==='pointerup'&&target&&target!==origin)place(origin,Number(target.dataset.spot),from)
+  if(e.type!=='pointerup')return
+  const drop=dropTarget(origin,e)
+  if(drop===tray)return remove(Number(origin.dataset.spot))
+  if(drop&&drop!==origin)place(origin,Number(drop.dataset.spot),from)
  }
  dlg.onpointerdown=e=>{
   const origin=e.target.closest('.labCard:not(.labEmpty):enabled')
@@ -236,23 +287,29 @@ function dragCards(dlg,place){
    dlg.setPointerCapture(e.pointerId)
    const ghost=origin.cloneNode(true)
    ghost.removeAttribute('data-spot')
+   if(ghost.dataset.draw)ghost.dataset.art=ghost.dataset.draw
    ghost.removeAttribute('data-draw')
    ghost.classList.add('labGhost')
    ghost.setAttribute('aria-hidden','true')
    ghost.tabIndex=-1
    dlg.append(ghost)
    drag.ghost=ghost
+   if(origin.hasAttribute('data-spot'))cue.textContent='Return to deck'
   }
   drag.ghost.style.left=e.clientX+'px'
   drag.ghost.style.top=e.clientY+'px'
-  const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-spot]')
+  const target=dropTarget(origin,e)
   if(target!==drag.target){
    drag.target?.classList.remove('dropHere')
    drag.target=target
+   tray.classList.toggle('returnHere',target===tray)
+   cue.textContent=target&&target!==origin&&target!==tray?hint(origin,Number(target.dataset.spot)):''
+   if(!cue.textContent&&origin.hasAttribute('data-spot'))cue.textContent='Return to deck'
    target?.classList.add('dropHere')
   }
  }
  dlg.onpointerup=dlg.onpointercancel=finish
+ dlg.addEventListener('close',()=>{if(drag)finish({pointerId:drag.id})})
  // Touch implicitly captures the card first. Its release bubbles when the
  // dialog takes over, while the finger is still moving.
  dlg.onlostpointercapture=e=>{if(e.target===dlg)finish(e)}

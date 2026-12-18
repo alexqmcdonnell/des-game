@@ -67,6 +67,7 @@ async function run(browser,players,width,height,first,reduce,tie=false){
    assert(await ready.isEnabled())
    assert(!await list.first().evaluate(el=>el.classList.contains('isReady')))
   }
+  assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).backgroundColor),'rgb(11, 29, 54)')
   await capture(first?'waiting':'last')
   assert.equal(await page.locator('.matchFinal,.scoreShow,[data-points],.scoreStamp').count(),0)
   assert(await page.locator('.readyGate').evaluate(el=>{
@@ -77,6 +78,9 @@ async function run(browser,players,width,height,first,reduce,tie=false){
   if(!reduce){
    await page.waitForSelector('.scoreShow[open]')
    assert.equal(await page.locator('.countPause,.countSpeed').count(),0)
+   assert.match(await page.locator('.countTile span').first().evaluate(el=>getComputedStyle(el).fontFamily),/Bungee/)
+   await page.hover('.countTile')
+   await page.waitForSelector('.scoreShow .scoringPeek .ability')
    await page.locator('.countTile').last().tap()
    await page.waitForSelector('.scoreShow[data-stage=total]')
    await page.tap('.countSkip')
@@ -97,6 +101,9 @@ async function run(browser,players,width,height,first,reduce,tie=false){
   assert.equal(await page.locator('.matchFinal tbody tr').count(),players)
   assert(await page.evaluate(()=>getComputedStyle(document.body).position!=='fixed'&&
    getComputedStyle(document.documentElement).overflowY!=='hidden'),'Release the page for results')
+  for(const selector of ['.finalSlot .topline span','.scoreStamp b']){
+   assert.match(await page.locator(selector).first().evaluate(el=>getComputedStyle(el).fontFamily),/Bungee/)
+  }
   const again=page.locator('#again')
   await again.waitFor()
   for(const top of [0,9999]){

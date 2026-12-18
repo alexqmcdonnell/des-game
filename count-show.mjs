@@ -1,3 +1,4 @@
+import {scoringPreview} from './scoring-preview.mjs'
 import {countSteps,countFrames,bonusReason,scoreFormula,scoreReason} from './score-count.mjs?v=55'
 import {dreamArt} from './dream-face.mjs?v=55'
 import {baseId} from './lineup-cards.mjs?v=55'
@@ -43,6 +44,7 @@ export function showCount(v,who,sound,onFinish){
   seat.title=teams[k].title
  })
  let team=0,frame=0,loaded=-1,ended=false,timer
+ const clearPreview=scoringPreview(dialog,'.countTile',el=>teams[team].slots[tiles.indexOf(el)])
  const toggle=document.getElementById('sound')
  if(toggle){
   const mute=document.createElement('button')
@@ -120,6 +122,7 @@ export function showCount(v,who,sound,onFinish){
   dialog.dataset.stage=phase
   marks.forEach((mark,k)=>mark.className=done||k<slot||k===slot&&phase==='bank'?'earned':k===slot?'current':'')
   if(loaded!==team){
+   clearPreview()
    loaded=team
    el('.countHead h2').textContent=t.title
    tiles.forEach((tile,k)=>{

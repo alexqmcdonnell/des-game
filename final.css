@@ -38,7 +38,7 @@ button.countTile{
 .countTile::after{content:"";background:linear-gradient(#0a1c3040,transparent 35%,#08193222 60%,#03122dfc)}
 .countTile b,.countFly{font:18cqw/1 Bungee,sans-serif;border-radius:6px;padding:4cqw 5cqw;color:white;background:#0b1c34;box-shadow:0 1px 4px #06172a6b}
 .countTile b{position:absolute;top:4%;right:5%;font-weight:400}
-.countTile span{position:absolute;inset:auto 0 5%;font:700 12cqw/1.22 var(--ui-sans);letter-spacing:-.02em;text-shadow:0 1px 3px #081222}
+.countTile span{position:absolute;inset:auto 0 5%;font:400 12cqw/1.2 Bungee,Impact,sans-serif;white-space:nowrap;letter-spacing:-.02em;text-shadow:0 1px 3px #081222}
 .countTile:not(.countActive,.countLink,.counted){opacity:.74}
 .countTile.countActive{z-index:2;transform:translateY(-2%) scale(1.04);box-shadow:0 0 0 3px white,0 7px 24px #05131f}
 button.countLink{box-shadow:0 0 0 3px var(--blue),0 0 17px #aee1ff65}
@@ -157,9 +157,9 @@ button.countLink{box-shadow:0 0 0 3px var(--blue),0 0 17px #aee1ff65}
 .replayHead b{font:700 18px var(--ui-sans)}
 .replayHead button{font-size:14px}
 .replayTeam{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.replayTile{display:grid;position:relative;overflow:hidden;isolation:isolate;aspect-ratio:5/6;border-radius:10px;box-shadow:inset 0 0 0 1px #bccbda;background:#e8edf2;color:white;text-align:left}
+.replayTile{container-type:inline-size;display:grid;position:relative;overflow:hidden;isolation:isolate;aspect-ratio:5/6;border-radius:10px;box-shadow:inset 0 0 0 1px #bccbda;background:#e8edf2;color:white;text-align:left}
 .replayTile img{width:100%;height:100%;object-fit:cover;object-position:center 15%;position:absolute;z-index:-1}
-.replayTile span{align-self:end;padding:24% 7px 7px;background:linear-gradient(transparent,#03172df5 75%);font-size:14px;font-weight:750;line-height:1.1}
+.replayTile span{align-self:end;padding:24% 7px 7px;background:linear-gradient(transparent,#03172df5 75%);font:400 12cqw/1.1 Bungee,sans-serif}
 .replayTile>span:only-child{align-self:center;background:none;color:#425972;text-align:center;padding:0}
 .replayTile b{position:absolute;inset:3px 3px auto auto;background:#0c223df2;border-radius:7px;padding:3px 7px;font-size:14px}
 .replayTile::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none}
@@ -274,7 +274,7 @@ button.countLink{box-shadow:0 0 0 3px var(--blue),0 0 17px #aee1ff65}
 .finalTeam :is(.scoreMark,.scoreOwn){
  --disc:var(--ui-paper);position:relative;display:grid;place-items:center;box-sizing:border-box;
  width:clamp(22px,5.6vw,26px);aspect-ratio:1;border-radius:50%;background:var(--disc);color:var(--ui-ink);
- font:800 clamp(11px,2.9vw,13px)/1 var(--ui-sans);box-shadow:0 0 0 1.5px var(--ui-ink);
+ font:400 clamp(11px,2.9vw,13px)/1 Bungee,sans-serif;box-shadow:0 0 0 1.5px var(--ui-ink);
  font-variant-numeric:tabular-nums;letter-spacing:-.04em
 }
 .finalTeam .scoreMark::after,.finalTeam .scoreMark.both::before{
@@ -347,3 +347,5 @@ dialog.optimizationIntro{
  .optimizationIntro b{animation:stopAttack .28s ease-out .16s backwards}
  @keyframes finalFan{from{opacity:0;rotate:0deg;translate:0 25%;scale:.7}}
 }
+
+.replayTile:has(img) :is(span,b){font:400 min(12cqw,15px)/1.1 Bungee,sans-serif}

@@ -29,7 +29,8 @@ function bounds(elements,pad=7){
 
 export function positionPreview(peek,el,root){
  const source=el.getBoundingClientRect()
- let rooms=[{top:7,left:7,right:innerWidth-7,bottom:innerHeight-7}]
+ const viewport={top:7,left:7,right:innerWidth-7,bottom:innerHeight-7}
+ let rooms=[viewport]
  for(const team of root.querySelectorAll('.formation')){
   rooms=avoid(rooms,bounds(team.querySelectorAll('.position')))
  }
@@ -58,6 +59,17 @@ export function positionPreview(peek,el,root){
   const w=faceSize(r)
   place(r,w,w*1.4+padTop+padBottom,padTop)
   return true
+ }
+ // Scoring dialogs can use the outer margin on a wide screen. Leave the
+ // active team visible whenever there's room for a full card next to it.
+ if(peek.classList.contains('scoringPeek')){
+  if(full(best(avoid(clear,bounds([root])))))return
+  const beside=avoid(clear,bounds(root.querySelectorAll('.finalTeam,.countMat')))
+  if(full(best(avoid(beside,bounds(root.querySelectorAll('.labCue,.countRead')))))||full(best(beside)))return
+  // On short phones a centred long press may leave only two small strips.
+  // Keep the complete illustrated card even if it has to cover the thumbnail.
+  if(full(best(clear)))return
+  if(faceSize(viewport)>=180&&full(viewport))return
  }
  if(full(best(clear)))return
 
