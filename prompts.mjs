@@ -11,7 +11,7 @@ export function prompt(q,state,who,swapping){
   case 'play':
    if(!extra||q.options.every(o=>o.pass))return
    title='Play another Des'
-   hint='Play to draw 1.'
+   hint='Then draw 1.'
    hand='Choose your extra Des'
    break
   case 'remix':
@@ -20,7 +20,7 @@ export function prompt(q,state,who,swapping){
    break
   case 'tradeOut':
    title='Choose 1 card to give'
-   hint='From your hand.'
+   hint=''
    hand='Choose 1 card to give'
    break
   case 'target':
@@ -29,7 +29,7 @@ export function prompt(q,state,who,swapping){
    break
   case 'gift':
    title='Replace '+state.players[q.j].slots[q.slot].name
-   hint='From your hand to '+who(q.j)+'’s team.'
+   hint='Give a card to '+who(q.j)+'.'
    hand='Choose a card to give'
    break
   case 'offer':
@@ -46,7 +46,7 @@ export function prompt(q,state,who,swapping){
    hint=''
    break
   case 'block':
-   title='Block attack?'
+   title='Block with Defender?'
    hint=q.hint
    break
   case 'recoverTo':

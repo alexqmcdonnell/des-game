@@ -144,35 +144,35 @@
 
 /* Resting teams stay in their actual 3 × 2 layout. Use the seat's height
    for both rows, widening the crop when a portrait would leave gutters.
-   Picking and inspection keep the full-size portrait layout. */
+   The same score treatment follows a card into the target picker. */
 #board.lineup:not(.pickingTeam) .mat .rivals .seat .rivalMat .formation.public{
  --gap:clamp(2px,1.6cqw,5px);
  --room:calc((100cqh - var(--backs,0px) - var(--gap) - 2px)/2);
  --w:min(calc((100cqw - 2 * var(--gap) - 1px)/3),calc(var(--room)*1.12));
  grid-template-rows:repeat(2,min(var(--room),calc(1.4 * var(--w))))
 }
-#board.lineup:not(.pickingTeam) .mat .rivals .formation .position>.playing{
+#board.lineup .mat .rivals .seat .formation .position>.playing{
  height:100%;aspect-ratio:auto
 }
-#board.lineup:not(.pickingTeam) .rivals .fullArt .portrait{object-position:50% 33%}
-#board.lineup:not(.pickingTeam) .rivals .fullArt:before{box-shadow:inset 0 0 0 1px #fff3}
-#board.lineup:not(.pickingTeam) .rivals .fullArt:after{
+#board.lineup .mat .rivals .seat .fullArt .portrait{object-position:50% 33%}
+#board.lineup .mat .rivals .seat .fullArt:before{box-shadow:inset 0 0 0 1px #fff3}
+#board.lineup .mat .rivals .seat .fullArt:after{
  background:linear-gradient(transparent 45%,#071422c9 77%,#061323 100%)
 }
-#board.lineup:not(.pickingTeam) .rivals .fullArt .topline{
+#board.lineup .mat .rivals .seat .fullArt .topline{
  inset:auto 0 2%;height:auto;text-shadow:0 1px 2px #061323
 }
-#board.lineup:not(.pickingTeam) .rivals .fullArt .topline b{
+#board.lineup .mat .rivals .seat .fullArt .topline b{
  font-size:clamp(9px,32cqw,24px);gap:1.5cqw
 }
-#board.lineup:not(.pickingTeam) .rivals .fullArt .topline b svg{
+#board.lineup .mat .rivals .seat .fullArt .topline b svg{
  width:.79em;height:.79em
 }
-#board.lineup:not(.pickingTeam) .rivals .position .protectedCard{
- inset:-1px auto auto -1px;width:clamp(11px,36%,22px);border:1px solid var(--ui-paper);
+#board.lineup .mat .rivals .position .protectedCard{
+ inset:-2px auto auto -2px;width:clamp(9px,36%,22px);border:1px solid var(--ui-paper);
  background:var(--ui-ink);color:var(--ui-paper)
 }
-#board.lineup:not(.pickingTeam) .rivals .fullArt .chefCount{
+#board.lineup .mat .rivals .seat .fullArt .chefCount{
  inset:0 0 auto auto;width:clamp(11px,35cqw,24px);font-size:clamp(8px,21cqw,14px)
 }
 @media(min-width:681px),(orientation:landscape){
@@ -185,11 +185,6 @@
 }
 @media(max-height:690px) and (orientation:portrait){
  #board.lineup[data-players="6"]:not(.pickingTeam):not(.finalSwap) .mat{--rival-h:max(147px,24%)}
- #board.lineup[data-players="6"]:not(.pickingTeam):not(.finalSwap) .mat .rivals{
-  grid-template-columns:repeat(6,minmax(0,1fr))
- }
- #board.lineup[data-players="6"]:not(.pickingTeam):not(.finalSwap) .mat .rivals .seat:nth-child(n){grid-column:span 2}
- #board.lineup[data-players="6"]:not(.pickingTeam):not(.finalSwap) .mat .rivals .seat.p4:nth-child(4){grid-column:2/span 2}
 }
 /* Short portrait displays have room above a side-by-side hand. */
 @media (orientation:portrait) and (min-aspect-ratio:3/5) and (min-height:691px) and (max-width:680px){

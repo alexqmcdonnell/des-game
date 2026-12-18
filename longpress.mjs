@@ -56,9 +56,10 @@ function placeBesideTeam(layer,source,slots){
  const across=Math.min(405,side-(compact?116:0),(height-2*pad-(compact?0:74))/1.4)
  const high=Math.min(350,width-2*pad-116,above/1.4)
  const portrait=high>across
- const cardWidth=Math.floor(portrait?high:across)
+ const split=portrait&&width<560
+ const cardWidth=Math.floor(split?Math.min(above/1.4,width*.44):portrait?high:across)
  // The full reader and Play remain available on unusually cramped screens.
- if(cardWidth<138||cells.some(({box})=>box.width<32||box.left<0||box.right>width||box.bottom>height))return
+ if(cardWidth<(split?110:138)||cells.some(({box})=>box.width<32||box.left<0||box.right>width||box.bottom>height))return
  const stacked=!portrait&&!compact
  const rightHand=portrait&&center>width/2
  const span=cardWidth+(stacked?0:116)
@@ -73,6 +74,18 @@ function placeBesideTeam(layer,source,slots){
  focus.classList.toggle('controlsFirst',rightHand)
  Object.assign(focus.style,{left:x+'px',top:y+'px',width:span+'px'})
  focus.style.setProperty('--face-width',cardWidth+'px')
+ // On phones give the rules the other half of the lift. Use the actual
+ // printed text, so long abilities stay readable without covering the face.
+ if(split){
+  focus.classList.remove('sideControls','controlsFirst')
+  focus.classList.add('phoneLift')
+  const room=Math.min(above,Math.max(225,cardWidth*1.4))
+  Object.assign(focus.style,{left:pad+'px',top:pad+(above-room)/2+'px',width:width-2*pad+'px',height:room+'px'})
+  const rules=focus.querySelector('.ability')
+  rules.id='readingRules'
+  focus.append(rules)
+  focus.querySelector('[data-play-card]').setAttribute('aria-describedby','readingFace readingRules')
+ }
  // A native dialog makes the underlying board inert. Mirror only legal
  // areas, with a real button for each destination for keyboard users.
  for(const {cell,box} of cells){
@@ -87,9 +100,9 @@ function placeBesideTeam(layer,source,slots){
  }
 }
 
-export function readCard(modal,source,name,html,actions){
+export function readCard(modal,source,name,html,actions,reuse=false){
  // Reading a card from the rules should leave the original dialog intact.
- const nested=modal.open
+ const nested=modal.open&&!reuse
  const layer=nested?document.createElement('dialog'):modal
  if(nested)document.body.append(layer)
  layer.classList.remove('danger','lowering')
@@ -100,10 +113,26 @@ export function readCard(modal,source,name,html,actions){
   '<div class="focusActions"><button type="button" data-return-card aria-label="Put card back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.5" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>'+
   '<button type="button" data-play-card autofocus aria-describedby="readingFace">Play</button></div></div>':
   '<button type="button" class="close" aria-label="Put card back" aria-describedby="readingFace" autofocus><span class="zoom" id="readingFace">'+html+'</span></button>'
- layer.showModal()
+ if(!reuse)layer.showModal()
  if(actions?.slots?.length)placeBesideTeam(layer,source,actions.slots)
  const card=layer.querySelector('.zoom')
  const {restore,lower}=lift(layer,source)
+ // A modal makes the hand inert. Mirror the exposed card faces in their
+ // actual stacking order and leave clicks on the gaps free to dismiss.
+ const hand=source.closest('.hand')
+ if(actions?.switchCard&&hand&&layer.classList.contains('aboveTeam')){
+  for(const item of hand.querySelectorAll('.playing.selectable')){
+   if(item===source)continue
+   const r=item.getBoundingClientRect()
+   const hit=document.createElement('button')
+   hit.type='button'
+   hit.dataset.readHand=item.dataset.hand
+   hit.setAttribute('aria-label','Read '+item.querySelector('.topline span').textContent)
+   Object.assign(hit.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'})
+   layer.append(hit)
+  }
+ }
+ if(reuse)layer.querySelector('[data-play-card]').focus({preventScroll:true})
  const control=new AbortController()
  const on=(type,fn)=>layer.addEventListener(type,fn,{signal:control.signal})
  let start,dragged=false,closing=false
@@ -141,7 +170,26 @@ export function readCard(modal,source,name,html,actions){
  on('click',e=>{
   e.stopPropagation()
   if(e.detail&&dragged)return
-  if(actions&&card.contains(e.target))return
+  if(actions&&card.contains(e.target)||e.target.closest('#readingRules'))return
+  const pick=e.target.closest('[data-read-hand]')
+  if(pick&&!closing&&source.isConnected){
+   const next=hand.querySelector('[data-hand="'+pick.dataset.readHand+'"]')
+   if(!next)return
+   const from=card.getBoundingClientRect(),to=source.getBoundingClientRect()
+   control.abort()
+   restore()
+   layer.classList.remove('besideTeam','aboveTeam')
+   layer.style.removeProperty('--peek-edge')
+   for(const a of hand.getAnimations({subtree:true}))if(a.id==='hand-return')a.cancel()
+   actions.switchCard(next)
+   if(motion()&&to.width){
+    const dx=from.left-to.left+(from.width-to.width)/2
+    const dy=from.top-to.top+(from.height-to.height)/2
+    source.animate([{transform:'translate('+dx+'px,'+dy+'px) scale('+from.width/to.width+')',transformOrigin:'center',zIndex:9},
+     {transform:'none',transformOrigin:'center',zIndex:9}],{id:'hand-return',duration:185,easing:'ease-out'})
+   }
+   return
+  }
   const dest=e.target.closest('[data-destination]')
   if(dest)return dismiss(true,+dest.dataset.destination)
   dismiss(!!e.target.closest('[data-play-card]'))
@@ -149,7 +197,7 @@ export function readCard(modal,source,name,html,actions){
  on('pointerdown',e=>{
   if(!e.isPrimary||closing)return
   dragged=false
-  if(actions&&e.target.closest('button'))return
+  if(actions&&e.target.closest('button,#readingRules'))return
   start={id:e.pointerId,x:e.clientX,y:e.clientY,fromCard:actions&&card.contains(e.target)}
   layer.setPointerCapture(e.pointerId)
  })

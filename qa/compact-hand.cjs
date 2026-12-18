@@ -53,9 +53,34 @@ async function verify(browser,width,height,touch){
  const reader=page.locator('dialog[open][data-kind=read]')
  await reader.locator('.ability').first().waitFor()
  assert.equal(await reader.locator('.zoom .topline span').first().textContent(),geometry[2].name)
+ const play=reader.locator('[data-play-card]')
+ const palette=await play.evaluate(el=>{
+  const s=getComputedStyle(el)
+  return [s.backgroundColor,s.color]
+ })
+ assert.deepEqual(palette,['rgb(168, 220, 255)','rgb(16, 36, 59)'],'Reader Play must contrast with the dark backdrop')
+ if(touch){
+  for(const index of [0,3,1,2]){
+   const box=await hand.nth(index).boundingBox()
+   await page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2)
+   assert.equal(await reader.locator('.zoom .topline span').textContent(),geometry[index].name)
+   assert.equal(await reader.locator('[data-destination]').count(),6)
+   assert.equal(await page.locator('.yours .playing').count(),0)
+   assert.equal(await page.locator('.hand .readingSource').count(),1)
+  }
+ }
  await reader.locator('[data-return-card]').click()
  await reader.waitFor({state:'hidden'})
  assert.equal(await hand.count(),4)
+ if(touch){
+  await card.tap()
+  const other=await hand.first().boundingBox()
+  await page.touchscreen.tap(other.x+other.width/2,other.y+other.height/2)
+  await reader.locator('[data-destination="4"]').tap()
+  const placed=page.locator('.yours [data-slot="4"] .topline span')
+  await placed.waitFor({state:'attached'})
+  assert.equal(await placed.textContent(),geometry[0].name)
+ }
  assert.deepEqual(errors,[])
  console.log('PASS compact hand',width+'×'+height,geometry[0].width+'px',touch?'touch':'mouse and keyboard')
  await page.close()

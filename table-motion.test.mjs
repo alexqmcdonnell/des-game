@@ -1,7 +1,7 @@
 // node --test table-motion.test.mjs
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {drawGroups,handOrigins,backFlights,handTravel} from './table-motion.mjs'
+import {drawGroups,handOrigins,backFlights,handTravel,handReflow} from './table-motion.mjs'
 
 const draw=(i,delta)=>({i,delta,msg:'drew '+delta+' card'+(delta===1?'':'s')+'.'})
 
@@ -103,4 +103,16 @@ test('public stack theft, Doctor and gifts do not generate face-down flights',()
  ]
  assert.deepEqual(backFlights(events,5),[])
  assert.deepEqual(handOrigins(hand(6,1),hand(6,1,13,13,6),events),[0,1,null,null,null])
+})
+
+
+test('a changing hand preserves scale, angle and the physical rotation pivot',()=>{
+ const start={x:200,y:180,width:150,angle:-4}
+ const end={x:120,y:450,width:100,angle:2}
+ const path=handReflow(start,end)
+ assert.deepEqual(path[0],{translate:'80px -270px',scale:1.5,rotate:'-6deg'})
+ assert.deepEqual(path.at(-1),{translate:'0px 0px',scale:1,rotate:'0deg'})
+ assert.deepEqual(handReflow(start,{...start,angle:0}),[{rotate:'-4deg'},{rotate:'0deg'}])
+ assert.equal(handReflow(start,start),undefined)
+ assert.equal(handReflow(start,{width:0}),undefined)
 })

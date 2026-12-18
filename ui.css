@@ -19,10 +19,10 @@
  --ui-ink-hover:#1f3b5b;
  --ui-paper:#fffaf1;        /* cards, panels and dialogs */
  --ui-line:#c9d3de;
- --ui-muted:#56606b;
- --ui-quiet:#eceef1;
+ --ui-muted:#294d6e;
+ --ui-quiet:#e1effb;
  --ui-quiet-hover:#e1e4e8;
- --ui-quiet-line:#d2d7dd;
+ --ui-quiet-line:#bdd2e5;
  --ui-accent:#a8dcff;
  --attack:var(--ui-accent);
  --ui-accent-ink:#10243b;
@@ -34,7 +34,7 @@
  --ui-pill:999px;
  --ui-font:600 15px/1.15 system-ui,-apple-system,'Segoe UI',sans-serif;
  --ui-font-small:600 13px/1.15 system-ui,-apple-system,'Segoe UI',sans-serif;
- --ui-focus:0 0 0 3px #18998b;
+ --ui-focus:0 0 0 2px var(--ui-paper),0 0 0 5px #27669c;
 }
 
 /* ---------- Shared button shape ---------- */
@@ -57,7 +57,7 @@
 :is(.ui-primary,
   #board.lineup :is(button.action,#lockMix,#browseChoices,.openRally,#again),
   #modal :is(button.action,.gold,#skipBack,.fanConfirm,.rvChoice),
-  dialog :is([data-play-card],.tourNext)){
+  dialog .tourNext){
  background:var(--ui-ink)!important;
  color:#fff!important;
  border:1px solid var(--ui-ink)!important;
@@ -65,11 +65,17 @@
 :is(.ui-primary,
   #board.lineup :is(button.action,#lockMix,#browseChoices,.openRally,#again),
   #modal :is(button.action,.gold,#skipBack,.fanConfirm,.rvChoice),
-  dialog :is([data-play-card],.tourNext)):hover{
+  dialog .tourNext):hover{
  background:var(--ui-ink-hover)!important;
  border-color:var(--ui-ink-hover)!important;
  color:#fff!important;
 }
+/* The reader always floats over navy. Its primary uses the inverse palette. */
+#modal[data-kind=read] .focusActions [data-play-card]{
+ background:var(--ui-accent);color:var(--ui-ink);border:1px solid var(--ui-accent)
+}
+#modal[data-kind=read] .focusActions [data-play-card]:hover{background:var(--ui-quiet)}
+#modal[data-kind=read] .focusActions [data-play-card]:active{background:#85c9f8}
 /* Secondary text inside a primary choice button stays readable. */
 #board.lineup button.action small,#modal button.action small{color:#d7e2ee!important}
 
@@ -93,7 +99,7 @@
 :is(.ui-quiet,
   #board.lineup :is(#passTurn,.skipAction),
   #modal .skipAction,
-  dialog :is([data-return-card],.tourSkip,.countSkip)){
+  dialog :is(.tourSkip,.countSkip)){
  background:var(--ui-quiet)!important;
  color:var(--ui-muted)!important;
  border:1px solid var(--ui-quiet-line)!important;
@@ -104,7 +110,7 @@
 :is(.ui-quiet,
   #board.lineup :is(#passTurn,.skipAction),
   #modal .skipAction,
-  dialog :is([data-return-card],.tourSkip,.countSkip)):hover{
+  dialog :is(.tourSkip,.countSkip)):hover{
  background:var(--ui-quiet-hover)!important;
  color:#3d4650!important;
  border-color:#b9c0c8!important;
@@ -283,7 +289,7 @@ body header #tableSettings:has(#sound[aria-pressed=false]) #testSound{display:no
 
 /* Keep move prompts and actions stable from arranging through confirmation. */
 #board.lineup{
- --move-title:700 clamp(16px,2.2vw,20px)/1.18 system-ui,sans-serif;
+ --move-title:700 clamp(17px,4.9vw,22px)/1.16 Bitter,Georgia,serif;
  --move-detail:500 13px/1.25 system-ui,sans-serif;
  --lift-outline:3px solid var(--ui-accent)
 }
@@ -339,7 +345,7 @@ body header #tableSettings:has(#sound[aria-pressed=false]) #testSound{display:no
  #board.lineup[data-phase=finalSwap] .mat .personal .cue[data-signal] .swapActions:has(button+button){grid-area:3/1}
 }
 #board.lineup[data-phase=tradeOut] .mat .personal .cue[data-signal]{
- justify-content:space-between;flex-wrap:nowrap;text-align:left;gap:6px;padding:6px 5px 9px
+ justify-content:space-between;text-align:left;gap:6px;padding:6px 5px 9px
 }
 #board.lineup[data-phase=tradeOut] .mat .personal .cue[data-signal] h2{text-align:left}
 #board.lineup.takingOffer .mat .targetBrief>div{flex:1;min-width:0}
@@ -404,7 +410,7 @@ body header #tableSettings:has(#sound[aria-pressed=false]) #testSound{display:no
 #board.lineup .mat .cue[data-signal] .turnTag{font-family:system-ui,sans-serif!important}
 #board.lineup .mat .personal .cue[data-signal]>span:empty{display:none}
 #board.lineup .mat :is(.swapActions,.targetBrief,.moveChoice,.options,.cue) button:is(.skipAction,#passTurn,#changeOffer,#changeDes,.action,.ui-primary,.ui-secondary){
- min-height:40px!important;font-size:14px!important
+ min-height:44px!important;font-size:14px!important
 }
 @media(max-width:680px) and (orientation:portrait){
  #board.lineup .mat .personal .cue[data-signal] #changeDes{font-size:0!important}
@@ -415,3 +421,112 @@ body header #tableSettings:has(#sound[aria-pressed=false]) #testSound{display:no
  position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;padding:0
 }
 @media(max-width:370px){.roundInfo b{white-space:normal;text-wrap:balance}}
+
+/* Table hierarchy. The seat with initiative owns the blue edge.
+   Command type stays constant when the action passes to a different seat. */
+#board.lineup .mat .rivals .seat.lit{
+ border-color:var(--ui-accent);background:#254669;box-shadow:inset 0 2px var(--ui-accent)
+}
+#board.lineup .mat .rivals .seat.lit .rivalName span::before{
+ content:"";display:inline-block;width:.48em;height:.48em;border-radius:50%;
+ background:var(--ui-accent);margin:0 .35em .08em 0
+}
+#board.lineup .mat .personal .cue[data-signal] :is(h2,b){text-wrap:balance;overflow-wrap:anywhere}
+#board.lineup .mat .personal .cue[data-signal] .alternative{
+ display:flex;grid-area:1/2/3/3;align-self:center;min-width:0
+}
+#board.lineup .mat .personal .cue[data-signal]:has(.alternative){
+ display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;
+ gap:2px 8px;text-align:left;padding-inline:4px
+}
+#board.lineup .mat .personal .cue[data-signal]:has(.alternative) h2{grid-area:1/1;text-align:left}
+#board.lineup .mat .personal .cue[data-signal]:has(.alternative)>span{grid-area:2/1}
+#board.lineup .mat .personal .cue[data-signal]:has(.alternative) .abilitySource{display:none}
+#board.lineup .mat .personal .cue[data-signal] .alternative button{white-space:normal;max-width:35vw;padding:7px 11px!important}
+#board.lineup .mat .personal .cue[data-signal] .alternative .defendChoice{width:auto}
+#board.lineup .mat .personal .cue[data-signal]:not(:has(>span:not(:empty))) h2{align-self:center}
+#board.lineup .mat .personal .cue[data-signal]:has(.alternative):not(:has(>span:not(:empty))) h2{grid-row:1/3}
+#board.lineup .cue .alternative:empty{display:none}
+#board.lineup .mat .personal .pitch .formation .vacant{
+ background:#e4ebf1;border:1px dashed #91a6ba;box-shadow:inset 0 2px 4px #10243b0c
+}
+#board.lineup .mat .personal .pitch .formation .available .vacant{
+ background:#d8edfe;border:2px solid #47769d;color:#173d60
+}
+#board.lineup .mat .personal .pitch .formation .available:is(:hover,.dragTarget) .vacant{
+ background:var(--ui-ink);color:white;border-color:var(--ui-accent)
+}
+#board.lineup:not(.pickingTeam,[data-phase=finished]) .mat .personal{
+ background:var(--ui-paper);box-shadow:0 3px 12px #06132842
+}
+#board.lineup:not(.pickingTeam,[data-phase=finished]) .mat .personal:has(.cue[data-signal=bot]){
+ background:#e0e9f2
+}
+#board.lineup .mat .personal .pitch .position:not(.available,.selected,.underAttack) .playing{
+ box-shadow:0 1px 0 #fffdf3,0 2px 0 #071729,0 4px 6px #04152844
+}
+#board.lineup .mat .personal .cue[data-signal=bot] h2{color:#344f6a}
+@media (orientation:portrait) and (max-width:680px){
+ body:has(#board.lineup .mat) header .bar{display:grid;grid-template-columns:1fr auto 1fr;gap:2px}
+ body:has(#board.lineup .mat) header .bar nav{justify-self:end}
+ body:has(#board.lineup .mat) header .bar>a{justify-self:start}
+ body:has(#board.lineup .mat) #tableMenu{width:44px;height:44px}
+ body:has(#board.lineup .mat) .bar .roundInfo{font:700 16px/1.12 Bitter,Georgia,serif}
+ body:has(#board.finalSwap .mat) .bar .roundInfo{font-size:clamp(12px,3.7vw,16px)}
+ #board.lineup .mat .shared{padding-block:0;column-gap:clamp(5px,2.4vw,12px)}
+ #board.lineup .mat .shared :is(#deckView,#recap,#morelog){min-height:40px;padding-inline:3px}
+ #board.lineup .mat .shared .pile,#board.lineup .mat .shared :is(#deckView,#recap,#morelog){
+  font-size:clamp(12px,3.4vw,14px);font-variant-numeric:tabular-nums;gap:4px
+ }
+ #board.lineup .mat .personal .cue[data-signal]{
+  border-bottom:0;padding:0 4px 3px;min-height:44px;
+ }
+ #board.lineup .mat .personal .cue[data-signal]:has(>button):not(.moveChoice){
+  justify-content:space-between;text-align:left
+ }
+ #board.lineup .mat .personal .cue[data-signal]:has(>button):not(.moveChoice) h2{text-align:left}
+ #board.lineup:not(.pickingTeam,[data-phase=finished]) .mat .personal{
+  padding:8px;gap:6px;border-radius:16px
+ }
+ #board.lineup .mat .personal .cue[data-signal].moveChoice{padding:2px;gap:5px 8px}
+ #board.lineup .mat .personal .cue .alternative button{line-height:1.1!important}
+ #board.lineup .mat .rivals .seat{border-radius:10px}
+ #board.lineup .mat .personal .cue[data-signal] #changeDes{min-width:44px}
+ #board.lineup:not(.pickingTeam) .mat .shared .feed{display:none}
+ #board.lineup .mat .personal .cue[data-signal]:has(#changeDes){
+  display:grid;grid-template-columns:1fr auto;grid-auto-flow:row;gap:3px 8px
+ }
+ #board.lineup .mat .personal .cue[data-signal] #changeDes{grid-area:1/2/3/3}
+ #board.lineup .mat .personal .cue[data-signal]:has(#changeDes)>span{grid-area:2/1}
+ #board.lineup .mat .personal .cue[data-signal]:has(#changeDes) h2{grid-column:1}
+ #board.lineup .mat .personal .cue[data-signal]:has(#changeDes):not(:has(>span:not(:empty))) h2{grid-row:1/3}
+ #board.lineup .mat .personal .lineupHome:not(:has(.score)) .formation.public{--gap:clamp(5px,2.3cqh,9px)}
+ #board.lineup:not(.pickingTeam) .mat .personal .handarea:has(.hand .playing){
+  background:linear-gradient(#e2effb,#cbdff3);border-radius:11px;
+  box-shadow:inset 0 1px 2px #122d4c21
+ }
+ #board.lineup:not(.pickingTeam) .mat .personal:has(.cue[data-signal=bot]) .handarea{
+  background:#ccdae8;box-shadow:none
+ }
+ #board.lineup .mat .personal .handarea .stack.hand:not(:has(>:nth-child(2))){
+  --card:min(184px,calc(100cqw - 12px),calc((100cqh - 16px)/1.4))
+ }
+ #board.lineup .mat .personal .handarea .playing.selectable{outline-offset:1px}
+ #board.lineup:not(.pickingTeam) .mat .personal .handarea .stack.hand:has(>:nth-child(2)){
+  --clear:21px
+ }
+ #board.lineup:is([data-phase=gift],[data-phase=offer],[data-phase=tradeOut]):not(.pickingTeam,.fullHand) .mat .personal:has(.hand>.playing){
+  grid-template-columns:100%;grid-template-rows:auto minmax(0,1.12fr) auto minmax(0,1fr)
+ }
+ #board.lineup:is([data-phase=gift],[data-phase=offer],[data-phase=tradeOut]) .mat .personal:has(.hand>.playing) .pitch{grid-area:2/1}
+ #board.lineup:is([data-phase=gift],[data-phase=offer],[data-phase=tradeOut]) .mat .personal:has(.hand>.playing) .handarea{grid-area:4/1}
+ #board.lineup:is([data-phase=gift],[data-phase=offer],[data-phase=tradeOut]) .mat .personal:has(.hand>.playing) .cue[data-signal]{grid-area:1/1}
+ #board.lineup.pickingTeam .mat .targetBrief{gap:8px;padding:9px 10px}
+ #board.lineup.pickingTeam .mat .targetBrief>div{min-width:0}
+}
+@media(max-height:690px) and (orientation:portrait){
+ #board.lineup:not(.pickingTeam,[data-phase=finished]) .mat .personal{padding:6px;gap:4px}
+ #board.lineup .mat .personal .cue[data-signal]{min-height:36px}
+ #board.lineup .mat .shared :is(#deckView,#recap,#morelog){min-height:36px}
+ #board.lineup:not(.pickingTeam) .mat .personal .handarea .stack.hand:has(>:nth-child(2)){--clear:18px}
+}

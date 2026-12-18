@@ -109,7 +109,7 @@ async function checkHover(page,phase){
    }
    if(phase==='yoga')assert.equal(await page.locator('.poseTag').count(),state.snapshot.v.players[0].slots.filter(c=>c?.id===18).length)
    const sizes=[]
-   for(const [width,height] of [[320,568],[390,844],[844,390],[1280,720]]){
+   for(const [width,height] of [[320,568],[375,667],[390,844],[460,710],[844,390],[1280,720]]){
     await page.setViewportSize({width,height})
     await page.waitForTimeout(85)
     const result=await page.evaluate(()=>{
@@ -135,12 +135,21 @@ async function checkHover(page,phase){
      // Exercise the cascade, including legacy per-phase styles and narrow viewports.
      // Card lettering, icon-only steppers and the results headline have separate roles.
      const visible=selector=>[...document.querySelectorAll(selector)].filter(el=>el.offsetWidth&&el.offsetHeight)
+     for(const score of visible('.rivals .seat .position .topline b')){
+      const cell=score.closest('.position'),r=score.getBoundingClientRect()
+      if(parseFloat(getComputedStyle(score).fontSize)<9)issues.push('tiny rival number')
+      for(const badge of cell.querySelectorAll('.protectedCard,.chefCount')){
+       const b=badge.getBoundingClientRect()
+       if(Math.min(b.right,r.right)-Math.max(b.left,r.left)>1&&Math.min(b.bottom,r.bottom)-Math.max(b.top,r.top)>1)issues.push('badge over rival stars')
+      }
+      if(innerWidth<innerHeight&&cell.matches('[data-pick]')&&cell.offsetWidth<36)issues.push(['narrow rival target',cell.offsetWidth])
+     }
      const ink='rgb(16, 36, 59)',white='rgb(255, 255, 255)'
      const checkType=(el,heading)=>{
       const style=getComputedStyle(el)
       const size=parseFloat(style.fontSize)
       const name=el.id||el.innerText.slice(0,32)
-      if(!style.fontFamily.startsWith('system-ui')||size<(heading?16:13)||
+      if(!style.fontFamily.startsWith(heading?'Bitter':'system-ui')||size<(heading?16:13)||
          (heading?style.fontWeight!=='700':Number(style.fontWeight)<600))
        issues.push([name,style.fontFamily,style.fontWeight,size])
       if(el.scrollWidth>el.clientWidth+2||el.scrollHeight>el.clientHeight+2)

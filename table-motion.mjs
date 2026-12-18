@@ -298,10 +298,24 @@ function deal(root,deck,origin,target,delay,duration,from,fanIndex=-1){
  if(personal)turnUp(target,delay+duration,duration*.42,back)
 }
 
+// Measure the face, not just the bounding box. A fanned card rotates
+// around a point near its foot, so its bounding box grows as it tilts.
+const reflows=new WeakMap()
+function handPose(card){
+ const rect=card.getBoundingClientRect()
+ if(!rect.width||!rect.height)return {rect,width:0}
+ const style=getComputedStyle(card)
+ const angle=parseFloat(style.rotate)||0,scale=parseFloat(style.scale)||1
+ const rad=angle*Math.PI/180
+ const pivot=(parseFloat(style.transformOrigin.split(' ')[1])-parseFloat(style.height)/2)*scale
+ return {rect,angle,width:parseFloat(style.width)*scale,
+  x:rect.left+rect.width/2-pivot*Math.sin(rad),y:rect.top+rect.height/2+pivot*Math.cos(rad)}
+}
+
 export function handPositions(root,hand){
  const row=root.querySelector('.hand')
  const origins=[...root.querySelectorAll('.hand [data-hand]')].map((el,i)=>({
-  id:hand[i].id,rect:el.getBoundingClientRect()
+  id:hand[i].id,...handPose(el)
  }))
  origins.scroll=row?.scrollLeft||0
  // A change of prompt (e.g. selecting a card) also replaces the hand.
@@ -320,8 +334,11 @@ export function handTravel(from,to){
  if(!from.width||!to.width||!from.height||!to.height)return
  const dx=from.left-to.left+(from.width-to.width)/2
  const dy=from.top-to.top+(from.height-to.height)/2
+ return travel(dx,dy,from.width/to.width)
+}
+
+function travel(dx,dy,scale){
  const distance=Math.hypot(dx,dy)
- const scale=from.width/to.width
  if(distance<2&&Math.abs(scale-1)<.035)return
  const lift=Math.min(13,distance*.08)
  return [
@@ -331,7 +348,22 @@ export function handTravel(from,to){
  ]
 }
 
+// With additive transforms, aligning the two rotation pivots aligns all
+// four corners even during an interrupted change from one row to two.
+export function handReflow(from,to){
+ if(!from.width||!to.width)return
+ const angle=from.angle-to.angle
+ const path=travel(from.x-to.x,from.y-to.y,from.width/to.width)
+ if(!angle)return path
+ if(!path)return [{rotate:angle+'deg'},{rotate:'0deg'}]
+ path[0].rotate=angle+'deg'
+ path[2].rotate='0deg'
+ return path
+}
+
 export function fanHand(root,v,origins,events=[]){
+ // Capture the visible pose before cancelling the previous render's motion.
+ reflows.get(root)?.()
  origins.updated=true
  const row=root.querySelector('.hand')
  if(!row)return
@@ -354,13 +386,26 @@ export function fanHand(root,v,origins,events=[]){
  if(reduced())return
  const lost=origins.findIndex((_,i)=>!slots.includes(i))
  if(lost>=0)departures.set(events,origins[lost].rect)
- const poses=Array.from(cards,card=>card.getBoundingClientRect())
+ const poses=Array.from(cards,handPose),flights=[]
+ const start=performance.now()
  cards.forEach((card,k)=>{
   const origin=origins[slots[k]]
   if(!origin)return
-  const frames=handTravel(origin.rect,poses[k])
+  const frames=handReflow(origin,poses[k])
   if(!frames)return
-  card.animate(frames,{composite:'add',duration:v.pace==='Fast'?100:275,easing:'cubic-bezier(.22,.64,.29,1)'})
+  const flight=card.animate(frames,{id:'hand-reflow',composite:'add',duration:v.pace==='Fast'?120:275,
+   fill:'backwards',easing:'cubic-bezier(.22,.64,.29,1)'})
+  flight.startTime=start
+  flights.push(flight)
+ })
+ if(!flights.length)return
+ const media=matchMedia('(prefers-reduced-motion: reduce)')
+ const cancel=()=>flights.forEach(a=>a.cancel())
+ reflows.set(root,cancel)
+ media.addEventListener('change',cancel,{once:true})
+ Promise.allSettled(flights.map(a=>a.finished)).then(()=>{
+  media.removeEventListener('change',cancel)
+  if(reflows.get(root)===cancel)reflows.delete(root)
  })
 }
 

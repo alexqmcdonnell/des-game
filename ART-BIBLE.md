@@ -1,0 +1,58 @@
+# Des of All Trades · Illustration bible
+
+**One man, twenty roles.** Cover the lettering. Players should recognize Des by his face and his role by the action.
+
+[![Twenty finished card faces](design/lineup/card-lineup.png)](design/lineup/card-lineup.png)
+
+## Draw Des
+
+The [likeness guide](artwork/canon/des-illustrated.png) illustrates three family photos. Left shows the bare head, middle the quiet smile under a cap, right the bigger grin. Include the closest original photo when available.
+
+Keep the broad bald forehead, slim rectangular glasses, smile lines and close silver beard and moustache. Follow [Diner](artwork/tall/9.png) for a relaxed smile, [Contractor](artwork/tall/7.png) for concentration and [DJ](artwork/tall/1.png) for joy.
+
+Use bold ink contours, finely hatched shadows, saturated colour and sharp rim light. Keep skin warm. Focus contrast on the face and working hand. Soften distant detail. Trace fingers to grips and wrists to sleeves. Aim the gaze at the action.
+
+## Compose for the frame
+
+- Paint edge to edge at **1060 × 1484 pixels**. [dream-face.mjs](dream-face.mjs) and [lineup.css](lineup.css) add the frame, name, stars, icons and rules. Bungee sets the name with a smaller Des suffix. Bitter sets the power and rules.
+- Measure from the top of the **rendered card**. Reserve the first 16% for lettering. Keep the highest point of the head or hat at or below 18%. Leave at least 1% of card height between essential details and the rules panel, which grows with the copy.
+- Extend scenery under both text areas. Check the team’s large bottom score, the hand’s exposed left edge and the unlettered menu crop.
+
+## Distinguish the roles
+
+| Pair | Visual anchors to preserve |
+| --- | --- |
+| Doctor · Contractor | Stethoscope toward camera against a cool clinic. Contractor looks at a leaking copper elbow, flashlight in one hand and wrench in the other. Keep the yellow hard hat, workshop tools and exposed joists. Omit the plant and ceiling light. |
+| DJ · Concert | DJ works the decks in teal and a backward red cap. Concert stands in the audience in a black shirt with **OLIVIA RODRIGO** readable across his chest. |
+| Yoga · Lawn Care | Yellow shirt, tree pose, clear blue lake and daylight mountains. Lawn Care strides right in profile, navy ball cap and green polo, pushing a complete red mower across parallel horizontal stripes. |
+| Diner · Chef | Understated dark suit, soft smile and **GF** on the menu back. Chef balances syrupy pancakes against a golden sunburst. |
+| Santa · Defender | Warm cabin, red hat and gift passed to children. Defender wears a navy cap and shines a flashlight beside a security camera at dusk. |
+| Pickle · Skipper | Blue paddle and lime ball on a bright outdoor court. Skipper crouches over the curling stone in red on blue ice. |
+| Jockey · Ref | Orange racing checks, goggles and a chestnut horse. Ref wears stripes with a whistle and yellow flag under stadium lights. |
+| Hiker · Captain | Knit cap, pack and poles on a mountain ridge. White peaked cap and uniform against a bright ocean liner. |
+| Costco · Disney | A loaded cart in deep warehouse perspective. A running figure leads children toward the viewer under fireworks. |
+| Spreadsheet · Bartender | Green monitor light, visor and rising graph. Tropical sunset, flowered shirt and five colourful sodas. |
+
+## Generate and publish a portrait
+
+1. Look up the role ID in [lineup-cards.mjs](lineup-cards.mjs). Check `artwork/tall/<id>.png` against the shipped `dream/<id>.webp`, which takes precedence over older concepts. Santa and Concert currently have full-size WebPs only.
+2. Give ChatGPT Images the current composition, likeness guide and one style reference. Name each input’s job. Request illustration only. Specify what stays fixed, including camera, pose, crop and lighting. Compare the result with its closest role at thumbnail size.
+3. Save the accepted PNG in `artwork/tall/`. Recheck role-specific CSS crops after repainting. Contractor’s 112% zoom around 50% horizontal and 70% vertical preserves his hard hat.
+4. Record hat and key detail positions as fractions of **uncropped image height** in [export-cards.cjs](export-cards.cjs). Keep clearance thresholds intact. Bump the role revision in [dream-face.mjs](dream-face.mjs) and affected module and stylesheet URLs.
+5. Install [build dependencies](packaging/README.md). From the repository root, encode the portrait and regenerate the derived files. This example uses Contractor.
+
+```sh
+id=7
+convert "artwork/tall/$id.png" -strip -quality 95 -define webp:method=6 "dream/$id.webp"
+npm run media
+python3 packaging/rebuild.py --cards
+npm run build && npm run check:worker
+```
+
+Inspect the 750 × 1050 export in `design/lineup/faces/`, [20-card proof](design/lineup/review-20.pdf) and [90-card deck](design/lineup/deck-90.pdf). Serve the repo with `python3 -m http.server 4180` and run `node qa/card-gallery.cjs` in another terminal. Compare the same card in a phone hand, on the team, in the reader and on paper at 2½ × 3½ inches. Check the deployed art after a fresh load and a cached return.
+
+## Headliner and the box set
+
+[Headliner](artwork/posters/headliner.png) puts Pickle, Chef and Jockey above Contractor, DJ and Doctor. Preserve six distinct poses, the same face throughout and the dark area below the turntable for the title. Update `packaging/posters/headliner.webp` alongside the PNG. `npm run media` makes the menu cover and previews. The landscape link preview is `des-hero.jpg`. The older three-person `dream/cover.webp` belongs to the 72-card concept.
+
+Other box fronts and supporting portraits pull from the numbered WebPs. Recheck the eye and hat anchors in [packaging/edition.cjs](packaging/edition.cjs) on its 265 × 371 proof. After changing shared art, run `python3 packaging/rebuild.py --boxes` and `python3 qa/print-preflight.py`. Inspect all seven 90-card mockups. The printer wraps still fit the 72-card stack.

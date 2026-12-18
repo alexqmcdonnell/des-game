@@ -1,5 +1,7 @@
 # Des of All Trades play experience
 
+[Game design bible](GAME-DESIGN.md) · [Art bible](ART-BIBLE.md)
+
 ## The board is the reference point
 
 The two rows of three stay in the same order. A player should be able to follow a card from hand to team to final score. The hand, teams and piles give each movement a recognizable start and end.
@@ -16,7 +18,7 @@ The two rows of three stay in the same order. A player should be able to follow 
 
 ## Interface conventions
 
-Keep card lettering on the art. Use the system sans for prompts, player names, and controls. Use navy for the main action, white for alternatives, and light blue for the lifted card. Show the target, then name the consequence once. Tapping a selected rival card again releases it. Use the same strip to change or confirm a choice. Avoid repeating an ability below its card.
+Keep card lettering on the art. Use Bitter for the current action and system sans for player names and controls. On a dark reader, Play uses light blue with navy text. Use navy for the main action, white for alternatives, and light blue for the lifted card. Show the target, then name the consequence once. Tapping a selected rival card again releases it. Use the same strip to change or confirm a choice. Avoid repeating an ability below its card.
 
 Keep the player's rows visible during a gift, replacement or discard. Keep the inspected hand beside its Take control. Use direct movement for public swaps, replacements, stacks, recoveries and steals in Normal and Fast play. Preserve the teaching pace in Learn and Step.
 

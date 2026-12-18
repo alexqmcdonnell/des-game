@@ -1,6 +1,6 @@
 import {showHistory} from './logbook.mjs?v=43'
 import {tableMenu} from './table-menu.mjs?v=55'
-import {prompt as actionPrompt,showPrompt} from './prompts.mjs?v=59'
+import {prompt as actionPrompt,showPrompt} from './prompts.mjs?v=61'
 import {teach} from './teach.mjs?v=57'
 import {warmCards,warmDetail} from './warm.mjs?v=55'
 import {takeout,guardPulse} from './impact.mjs?v=43'
@@ -17,9 +17,9 @@ import {showCount} from './count-show.mjs?v=55'
 import {scoringExample} from './learn.mjs?v=43'
 import {specialDecision} from './decisions.mjs?v=59'
 import {feedLine} from './feed.mjs?v=43'
-import {installReading,readCard} from './longpress.mjs?v=59'
-import {previewFinalPlay,selectFinalTeam,finalTable,teamOrigins,slideTeam,teamSources} from './final.mjs?v=60'
-import {tuckFlight,focusTransition,drawGroups,renderFans,animateTable,dealOpening,fanHand,handPositions} from './table-motion.mjs?v=59'
+import {installReading,readCard} from './longpress.mjs?v=61'
+import {previewFinalPlay,selectFinalTeam,finalTable,teamOrigins,slideTeam,teamSources} from './final.mjs?v=61'
+import {tuckFlight,focusTransition,drawGroups,renderFans,animateTable,dealOpening,fanHand,handPositions} from './table-motion.mjs?v=61'
 import {installDrag} from './drag.mjs?v=57'
 import {dreamFace,dreamArt,ruleHTML,sword} from './dream-face.mjs?v=60'
 import {audioControls} from './sound.mjs?v=59'
@@ -596,6 +596,24 @@ function launch(M){
   const amount=state.players[i].score
   return '<button class="score" data-points="'+i+'" title="See each Des’s score">'+esc(amount)+'</button>'
  }
+ function openHandCard(b,reuse=false){
+  const k=+b.dataset.hand,c=state.hand[k],request=state.question
+  const options=M.placePrompt(ids(state.players[0].slots),c.id,state.closing,request.extra,k).options
+  readCard(modal,b,c.name,cardHTML(c),{
+   switchCard:next=>openHandCard(next,true),
+   slots:swapFrom==null?options.map(o=>o.slot):[],
+   play:(slot,rect)=>{
+    if(request!==state.question)return
+    selectDes(k)
+    if(slot==null)return
+    const p=state.question
+    if(p?.type!=='place')return
+    const pick=p.options.findIndex(o=>o.slot===slot)
+    if(pick>=0)placement(pick,rect?{getBoundingClientRect:()=>rect,matches:()=>false}:null)
+   },
+   drag:(event,rect)=>request===state.question&&isDragging.fromFocus(event,b,rect)
+  },reuse)
+ }
  function chooseMow(slot){
   if(sent||showingIntro||cancelReveal)return
   clearPeek()
@@ -767,6 +785,13 @@ function launch(M){
   }
   return ''
  }
+ // The header owns the phase name. The board names the next physical action.
+ function finalCommand(){
+  if(finalPair)return 'Swap these cards?'
+  if(finalHand!=null)return 'Place '+state.hand[finalHand].name
+  if(swapFrom!=null)return mix[swapFrom]?'Swap with '+mix[swapFrom].name:'Choose a teammate'
+  return state.question.options.some(o=>Number.isInteger(o.hand))?'Swap or replace':'Swap teammates'
+ }
  function cornerHint(){
   const p=state.question
   if(p?.type==='offer')return p.c===16?'Choose a card to give '+who(p.j)+'.':'No '+M.getCard(p.request).name+'. Choose a card to give '+who(p.j)+'.'
@@ -774,17 +799,17 @@ function launch(M){
   if(p?.type==='recoverTo')return p.options.length===1?p.hint:'Add to hand or tap an empty spot. No play power or stacking.'
   if(p?.type==='trim')return ''
   if(p?.type==='finalSwap'){
-   if(finalHand!=null)return state.question.options.some(o=>o.stack&&o.hand===finalHand)?'Tap a Chef stack to add to it, or a teammate to replace. Scoring only.':'Choose a teammate to discard for '+state.hand[finalHand].name+'. Scoring only.'
-   if(finalPair)return growthWarning()||(mix[finalPair[1]]?.name??'Empty spot')+' and '+(mix[finalPair[0]]?.name??'empty spot')+' switch places.'
-   if(swapFrom!=null)return 'Swap with '+(mix[swapFrom]?.name??'the empty spot')+'.'
-   return p.options.some(o=>Number.isInteger(o.hand))?(p.options.some(o=>o.stack)?'Swap, replace or stack a Chef.':'Swap teammates or replace one.'):'Swap two teammates.'
+   if(finalPair)return growthWarning()
+   if(swapFrom!=null)return 'Pick another teammate.'
+   if(finalHand!=null)return p.options.some(o=>o.stack&&o.hand===finalHand)?'Stack or replace.':'Choose who leaves.'
+   return p.options.some(o=>o.stack)?'You can also stack a Chef.':''
   }
   if(state.closing)return 'Deck empty. Scoring powers only.'
   if(p?.type==='block')return p.hint+' Place Defender to block now and guard adjacent cards.'
   if(p?.type==='place'&&p.c===13)return p.hint
   if(p?.type==='place'&&state.players[0].slots.every(Boolean))return 'Replace a teammate.'
   if(p?.type==='remix')return p.hint
-  if(p?.type==='endTurn')return p.hint
+  if(p?.type==='endTurn')return ''
   if(p?.type==='play'&&p.options.length===1&&p.options[0].pass)return p.hint
   if(p?.type==='play'&&p.extra)return 'Play a Des, resolve his power, then draw 1. Or skip both.'
   if(p?.type==='play'&&p.options.some(o=>o.pass)){
@@ -877,7 +902,7 @@ function launch(M){
    if(p.type==='trim'||p.type==='play'&&!p.extra)return ''
    if(p.type==='remix'){
     const k=mixIndex()
-    return '<button id="undoMix">Reset</button><button class="action" id="lockMix" data-action="'+k+'">'+(p.canTrade?'Next':'Done')+'</button>'
+    return '<button id="undoMix">Reset</button><button class="action" id="lockMix" data-action="'+k+'">'+(p.canTrade?'Attack…':'Done')+'</button>'
    }
    if(['request','inspect','recover'].includes(p.type)){
     return '<button id="browseChoices">'+(p.type==='request'?'Choose a Des':p.type==='recover'?'Browse discard pile':'View '+whose(p.j)+' hand')+'</button>'
@@ -894,7 +919,7 @@ function launch(M){
     return detail+button({label:'Let it through',desc:opts[k].desc},k)
    }
   }
-  return opts.map((o,i)=>o.mow!=null||Number.isInteger(o.hand)?'':o.pass&&p.type==='play'&&p.extra?skip(i,o.label):button(o,i)).join('')
+  return opts.map((o,i)=>o.mow!=null||Number.isInteger(o.hand)?'':o.pass&&p.type==='play'&&p.extra?skip(i,'Skip'):button(o,i)).join('')
  }
  function player(i){
   const p=state.players[i],active=state.active===i
@@ -964,10 +989,11 @@ function launch(M){
   const recent=p&&(p.type==='play'&&!p.extra&&!p.mowed||p.type==='finalSwap')?
    recap(g.log.slice(0,online?(lastPlay<0?g.log.length:lastPlay):g.log.length-session.lastStart),who,M.getCard,
     !g.log[0]?.i&&g.log[0]?.msg==='drew 1 card.'?v.hand.at(-1):null):null
-  const recapButton=recent?`<button type="button" id="recap"><span>${txt(recent.headline)}${recent.draw?' <b>'+txt(recent.draw)+'</b>':''}</span><em>History</em></button>`:''
+  const historyMark='<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 4v6h6M3.5 9a9 9 0 1 1 .5 8M12 7v5l3 2"/></svg>'
+  const recapButton=recent?`<button type="button" id="recap" aria-label="History">${historyMark}<span>${txt(recent.headline)}${recent.draw?' <b>'+txt(recent.draw)+'</b>':''}</span><em>History</em></button>`:''
   const action=actionPrompt(p,v,who,swapFrom==null?null:mix[swapFrom]||{})
   const pass=p?.type==='play'&&!p.extra?p.options.findIndex(o=>o.pass):-1
-  const title=countPending&&v.winners?.length?'Final count':won?v.winners.map(who).join(' & ')+(v.winners.length>1?' tie for first!':v.winners[0]!==me?' wins!':' win!'):action?esc(action.title):p?finale?'Final Optimization':p.type==='play'&&!v.closing&&p.options.length>1?(pass<0?'Play a card':'Replace a teammate'):txt(p.title):online&&a===0?'Waiting for a response':finale?who(a)+'’s Final Optimization':who(a)+'’s turn'
+  const title=countPending&&v.winners?.length?'Final count':won?v.winners.map(who).join(' & ')+(v.winners.length>1?' tie for first!':v.winners[0]!==me?' wins!':' win!'):action?esc(action.title):p?finale?esc(finalCommand()):p.type==='endTurn'?'Mow for +1★?':p.type==='play'&&!v.closing&&p.options.length>1?(pass<0?'Play a card':'Replace a teammate'):txt(p.title):online&&a===0?'Waiting for a response':who(a)+'’s turn'
   const opts=p?.options||[], handOpts=!finalPair&&opts.some(o=>Number.isInteger(o.hand))
   if((p?.type==='remix'||p?.type==='finalSwap')&&!mix)mix=M.clone(my.slots)
   const inspecting=p?.type==='inspect'
@@ -1019,12 +1045,12 @@ function launch(M){
    <div class="pile middleCards">${v.center.length?card(v.center[0]):'<div class="emptyPile"></div>'}<button id="deckView">Discard · ${g.trash.length}</button></div>
    <div class="feed" aria-live="polite">${update}</div>
    ${recapButton}
-   <button id="morelog" aria-label="Play log" title="Play log"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M3 4v6h6M3.5 9a9 9 0 1 1 .5 8M12 7v5l3 2"/></svg><span>History</span></button>
+   <button id="morelog" aria-label="Play log" title="Play log">${historyMark}<span>History</span></button>
   </section>
   <section class="personal" aria-label="Your play area"><div class="arena pitch" aria-label="Your team">
    <div class="lineupHome"><div class="myrow"><h3>Your team <small>${my.slots.filter(Boolean).length}/6</small> ${scoreButton(0)}</h3><span>${mix&&live&&!finale?'Score after Remix':''}</span></div>${team(0)}</div>
    </div>
-  <div class="cue ${p||won?'yours':''}">${watch||'<h2>'+title+'</h2>'}${won||hint?'<span>'+(won?'Every team has six full spots.':hint)+'</span>':''}
+  <div class="cue ${p||won?'yours':''}">${watch||'<h2>'+title+'</h2>'}${won||hint||finale||p?.type==='remix'?'<span>'+(won?'Every team has six full spots.':hint)+'</span>':''}
   ${p?.type==='tradeOut'?skip(opts.findIndex(o=>o.pass),'Skip attack'):''}
   ${finalControls(p)}
   ${p?.type==='endTurn'?'<button id="passTurn" data-action="0">End turn</button>':''}
@@ -1133,6 +1159,15 @@ function launch(M){
     actions.classList.add('swapActions')
     root.querySelector('.cue').append(actions)
    }
+   // Keep a single alternative alongside its command. The team and
+   // hand no longer move apart to make room for a button between them.
+   if(p?.type==='recoverTo'||p?.type==='play'&&p.extra||p?.type==='block'){
+    const bar=root.querySelector('.personal > .options')
+    if(bar?.querySelectorAll('button').length===1){
+     bar.classList.add('alternative')
+     root.querySelector('.cue').append(bar)
+    }
+   }
    updateTurn(state)
    showPrompt(root,action)
    duel.sync(q,v,!online&&speed==='Step'?root.querySelector('.botMoves'):null)
@@ -1237,21 +1272,7 @@ function launch(M){
    if(e.detail===0||state.question.type==='finalSwap'){selectDes(k);return}
    if(cancelReveal||sent||showingIntro||modal.open)return
    clearPeek()
-   const c=state.hand[k],request=state.question
-   const options=M.placePrompt(ids(state.players[0].slots),c.id,state.closing,request.extra,k).options
-   readCard(modal,b,c.name,cardHTML(c),{
-    slots:swapFrom==null?options.map(o=>o.slot):[],
-    play:(slot,rect)=>{
-     if(request!==state.question)return
-     selectDes(k)
-     if(slot==null)return
-     const p=state.question
-     if(p?.type!=='place')return
-     const pick=p.options.findIndex(o=>o.slot===slot)
-     if(pick>=0)placement(pick,rect?{getBoundingClientRect:()=>rect,matches:()=>false}:null)
-    },
-    drag:(event,rect)=>request===state.question&&isDragging.fromFocus(event,b,rect)
-   })
+   openHandCard(b)
    return
   }
   if(swap){
@@ -1290,6 +1311,7 @@ function launch(M){
    }
   }
   if(p.type==='finalSwap'){
+   $('.cue h2').textContent=finalCommand()
    $('.cue > span:last-of-type').textContent=cornerHint()
    $('.swapActions').outerHTML=finalControls(p)
    if($('#undoMix'))$('#undoMix').onclick=()=>swapSpot(swapFrom)

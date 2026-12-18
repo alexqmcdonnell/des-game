@@ -23,7 +23,7 @@ const data=[
  ['Chef',2,'Pancake Stack','+2★ for each extra Chef stacked in this spot. Stack stays together.'],
  ['Captain',2,'All Aboard','Double ★ for the card directly above or below. (Apply multiplication last.)'],
  ['Hiker',1,'Summit','+2★ per adjacent card with 0★ or 1★.'],
- // Expansion roles. Art for 16–19 is a placeholder until ChatGPT redraws it (see ART-TODO.md).
+ // Expansion roles. See ART-BIBLE.md for the approved portraits.
  ['Santa',2,'Christmas Spirit','A player of your choice gives you any card from their hand.'],
  ['Concert',2,'Deja Vu','Double ★ if you have another Concert on your team'],
  ['Yoga',1,'Hold the Pose','+3★ if you keep your team unchanged during Final Optimization.'],

@@ -205,7 +205,7 @@ export function previewFinalPlay(root,option,k,origin){
  const incoming=getCard(id),outgoing=stack?null:getCard(old)
  const removed=outgoing?.height>1?outgoing.height+' Chefs':outgoing?.name
  cue.querySelector('h2').textContent=stack?'Stack '+getCard(row[slot]).height+' Chefs?':'Replace '+removed+'?'
- cue.querySelector(':scope > span').textContent=stack?'Scoring only.':outgoing?.growth?'Discard all tucked cards.':incoming.name+' takes this spot. Scoring only.'
+ cue.querySelector(':scope > span').textContent=stack?'':outgoing?.growth?'Discard all tucked cards.':'Bring in '+incoming.name+'.'
  let confirm=actions.querySelector('#lockMix')
  if(!confirm){
   confirm=document.createElement('button')

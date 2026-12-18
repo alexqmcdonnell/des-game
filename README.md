@@ -2,25 +2,29 @@
 
 <a href="https://desgame.ca/boxes.html"><img align="right" width="155" src="design/boxes/headliner/front.jpg" alt="DJ Des and five teammates on the Headliner cover"></a>
 
-Des is a man of many talents. But what is the most optimal combination of his skills?
+Des is a man of many talents. But what is the optimal combination of his skills?
 
 DJ, diagnose, and defend your way to total Des optimization.
 
 **2–6 players · 90 cards · 20 Deses**
 
-[**Play vs friends**](https://desgame.ca/online.html) · [**Play vs AI**](https://desgame.ca/index.html) · [Review the family edition](https://desgame.ca/review.html?ui=42) · [Browse the cards](https://desgame.ca/cards.html) · [Rotate the box](https://desgame.ca/boxes.html?box=headliner&ui=42)
+[**Play vs friends**](https://desgame.ca/online.html) · [**Play vs AI**](https://desgame.ca/index.html) · [Review the family edition](https://desgame.ca/review.html) · [Browse the cards](https://desgame.ca/cards.html) · [Rotate the box](https://desgame.ca/boxes.html?box=headliner)
 
 Give Jockey three adjacent cards and he earns three stars. Make one of them Ref and he earns six. Find the best combination of six Deses before everyone fills their team.
 
 <br clear="right">
 
-## Current game · v42
+## Design references
 
-Tap a card in your hand for a closer look. Tap **Play** and choose a spot, or drag the card straight onto your team from the close-up or your hand. Tap **×** to put it back. You can also hold a card to read it on a phone or hover with a mouse. When asked to choose a rival, tap anywhere on their team. When asked to pick a Des, tap a highlighted card.
+[Game design bible](GAME-DESIGN.md) · [Art bible](ART-BIBLE.md) · [Rules](lineup.md)
 
-The table shows the current decision, with table talk as the bots play. Open **History** to catch up. The top-right menu keeps rules, sound and viewing options within reach.
+## Current game
 
-Pick **Play vs AI** or **Play vs friends**. The first deal opens four illustrated cards covering the goal, placement, abilities and Final Optimization. Swipe or tap Next. Choose **How to play** to replay them. During a choice, look for the ability portrait and the instruction next to **Your turn** or **Your move**.
+Tap a card in your hand for a closer look. On a phone, tap a different hand card to compare powers. Tap a highlighted spot directly, use **Play** first or drag the card straight onto your team from the close-up or your hand. Tap **×** to put it back. You can also hold a card to read it on a phone or hover with a mouse. When asked to choose a rival, tap anywhere on their team. When asked to pick a Des, tap a highlighted card.
+
+The heading above your team names the next action or the player taking a turn. Open **History** to catch up. The top-right menu keeps rules, sound and viewing options within reach.
+
+Pick **Play vs AI** or **Play vs friends**. The first deal opens five illustrated cards covering the goal, placement, powers, attacks and Final Optimization. Swipe or tap Next. Choose **How to play** to replay them. Follow the highlighted cards to make a choice.
 
 **Rally** keeps both players in one window. Pick a throw in secret. The first to win two points gets to steal a Des if there’s an eligible target.
 
@@ -46,13 +50,13 @@ Lost your connection? Reopen the invite in the same browser on the same device. 
 
 ## Family edition
 
-[Swipe through the cards](https://desgame.ca/swipe.html?v=42) · [Two-column mobile grid](https://desgame.ca/swipe.html?v=42#grid) · [20 fronts PDF](design/lineup/review-20.pdf)
+[Swipe through the cards](https://desgame.ca/swipe.html) · [Two-column mobile grid](https://desgame.ca/swipe.html#grid) · [20 fronts PDF](design/lineup/review-20.pdf)
 
-[**Open the complete set**](https://desgame.ca/review.html?ui=42) · [Read the booklet](https://desgame.ca/guide.html?ui=42) · [Playtest report and puzzles](https://desgame.ca/report.html?ui=32.1) · [Two-page report](design/lineup/playtest-report.pdf) · [Offline ZIP](https://github.com/alexqmcdonnell/des-game/archive/refs/tags/family-kit-v32.4.zip)
+[**Open the complete set**](https://desgame.ca/review.html) · [Read the booklet](https://desgame.ca/guide.html) · [Playtest report and puzzles](https://desgame.ca/report.html) · [Two-page report](design/lineup/playtest-report.pdf) · [Offline ZIP](https://github.com/alexqmcdonnell/des-game/archive/refs/tags/family-kit-v32.4.zip)
 
 Watch each rival’s cards fan out on their turn. Count the backs before they fold to plan a Spreadsheet steal.
 
-Choose Balanced bots or mix rival strategies. Every bot play runs in full so you can follow the table. Open **Recap** to see what happened while you waited. After the count, open **Match replay** and tap a card to see how it scored on any turn. A resumed game keeps its original bot behaviour.
+Open **History** to see what happened while you waited. After the count, open **Match replay** and tap a card to see how it scored on any turn. A resumed game keeps its original bot behaviour.
 
 ## Around the table
 
@@ -60,7 +64,7 @@ Start with the [instruction booklet](design/lineup/instruction-booklet.pdf). Kee
 
 1. **[Setup](lineup.md#set-up-the-table)** · Shuffle all 90 cards. Deal three each and leave room for two rows of three per player.
 2. **[Main gameplay](lineup.md#take-a-turn)** · Draw one unless your team is full and you hold at least two cards. Play a Des into a gap and use his power. Defender can be played anytime or kept to block attacks.
-3. **[Finale](lineup.md#final-swap)** · When a turn ends with all teams full, each player can swap two teammates, replace one, stack a Chef or keep their team, then [score the six spots](lineup.md#scoring).
+3. **[Final Optimization](lineup.md#final-optimization)** · When a turn ends with all teams full, each player can swap two teammates, replace one, stack a Chef or keep their team, then [score the six spots](lineup.md#scoring).
 
 To try a round on screen, choose a table size. Hover over a played card or tap it to read the power. Scores stay hidden until the end by default. Turn on live scoring to see how each placement changes your team.
 
@@ -103,7 +107,7 @@ The [90-card deck](design/lineup/deck-90.pdf) alternates faces and backs across 
 
 - [Deck comparison](NIGHT-DECK.md) covers 290,736 simulated games. Moving one copy from Spreadsheet to DJ cut the six-player reshuffle rate from 31.3% to 18.2% with mixed bots. Roughly 52% of turns still involved another player. See [seat order and repeated attacks](FAIR-START.md) and the [table diary](TABLE-DIARY.md).
 - [Play notes](PLAYNOTES.md) walk through decisions at the table. [Attack simulations](ATTACKS.md) report results for v30. Bot results describe the strategies tested and may differ from family play.
-- The [matchup guide](LINEUP-MATRIX.md) lists copy counts, scoring combinations, tradeoffs and worked examples. [All 16 faces](design/lineup/card-lineup.png) fit on one reference image.
+- The [matchup guide](LINEUP-MATRIX.md) lists copy counts, scoring combinations, tradeoffs and worked examples. [All 20 faces](design/lineup/card-lineup.png) fit on one reference image.
 - [Cards and scoring](lineup-cards.mjs), [turn rules](lineup.mjs) and [bot decisions](lineup-ai.mjs) drive the digital game. See [sound credits](sounds/CREDITS.md) for sources and licenses.
 
 ## Run and verify
