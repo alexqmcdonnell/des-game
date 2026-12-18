@@ -10,15 +10,15 @@ DJ, diagnose, and defend your way to total Des optimization.
 
 ## Read aloud
 
-> We’re each building two rows of three Deses. On your first turn, skip attacks and Audit, even on extra plays. DJ can still rearrange your team. Draw one at the start of your turn unless your team is full and you hold at least two cards. Then fill an empty spot or add to a Chef stack and use your Des’s power. Play Defender like any Des, or keep him to block. He needs an empty spot to block. If you have only Defenders, you may pass. Once your team is full, replace someone, stack or pass. Adjacent cards share an edge. When a turn ends with every team full, each of us can swap two teammates, replace one from hand, stack a Chef or keep our team. Then score each spot in any order. Add its bonuses before doubling. Add those six spot scores. Highest score wins!
+> We’re each building two rows of three Deses. In rounds 1 and 2 you can play any Des, but attacks and Audit don’t trigger, even on extra plays. DJ can still rearrange your team. Draw one at the start of your turn unless your team is full and you hold at least two cards. Then fill an empty spot or add to a Chef stack and use your Des’s power. Play Defender like any Des, or keep him to block. He needs an empty spot to block. If you have only Defenders, you may pass. Once your team is full, replace someone, stack or pass. Adjacent cards share an edge. When a turn ends with every team full, each of us can swap two teammates, replace one from hand, stack a Chef or keep our team. Then score each spot in any order. Add its bonuses before doubling. Add those six spot scores. Highest score wins!
 
 ## Set up the table
 
-Print the [full 72-card deck](design/lineup/cards.pdf) **once** on eight US Letter sheets at actual size. Each card trims to 2½ × 3½ inches. The 4 × 4 contact sheet shows one of each design for reference. It does not have enough copies to play.
+Print the [full deck](design/lineup/cards.pdf) **once** at actual size. The expansion adds Santa, Livie, Yoga and Lawn Care for 90 cards; their print art is still placeholder (see [ART-TODO.md](ART-TODO.md)). Each card trims to 2½ × 3½ inches. The 4 × 4 contact sheet shows one of each design for reference. It does not have enough copies to play.
 
 For single-sided printing, use opaque sleeves. For double-sided printing, print the same [Lattice back](design/lineup/home-backs.pdf) on the reverse of all eight sheets. Also bring a pencil and a [scorepad](design/lineup/scorepad.pdf).
 
-1. Choose the first player and **shuffle all 72 cards together once**.
+1. Choose the first player and **shuffle all 90 cards together once**.
 2. Starting with the first player, deal one card face down at a time clockwise until everyone has three. Duplicates are fine.
 3. Put the remaining deck face down in the middle as the shared draw pile. The first player draws one more card before choosing a play.
 
@@ -27,7 +27,7 @@ Leave space for a shared face-up discard pile. Give each player two rows of thre
 | Players | 2 | 3 | 4 | 5 | 6 |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Cards dealt | 6 | 9 | 12 | 15 | 18 |
-| Before the first draw | 66 | 63 | 60 | 57 | 54 |
+| Before the first draw | 84 | 81 | 78 | 75 | 72 |
 
 Keep hand sizes private. For a physical game, use a small screen or hold the cards together behind a larger card. Everyone can see the teams and discards. Announce how many cards you draw or give away so everyone can follow the clues for Spreadsheet. Only the chosen rival and Contractor’s player see the hand during Home Inspection. Keep private draws hidden. Announce the names of both the Des requested at Diner and the Des actually received. Contractor keeps his choice private.
 
@@ -37,10 +37,11 @@ In the digital game, watch the backs of a rival’s cards during their turn. Cou
 
 Play clockwise. Each player takes one turn per round. There’s no round limit.
 
-**Round 1.** Play any Des you could normally play. Skip every attack and Spreadsheet’s Audit, including on extra plays from Disney. DJ can still rearrange your team. The skipped powers never trigger later.
+**Rounds 1 and 2.** Play any Des you could normally play, including every attack card. His attack or Spreadsheet’s Audit simply doesn’t trigger, even on extra plays from Disney. He still scores his stars. DJ can still rearrange your team. The skipped powers never trigger later.
 
-**Round 2 starts when the first player takes their second turn.** Attacks and Audit are now available.
+**Round 3 starts when the first player takes their third turn.** Attacks and Audit are now available.
 
+1. **Mow the lawn (Lawn Care only).** After your draw check, if you have Lawn Care on your team, you may discard one card from your hand to grow one Lawn Care +2★ (max +4). If you don’t mow, every grown Lawn Care wilts 1★.
 1. **Check for a draw.** Draw one at the start of a regular turn. Skip this draw only if **all six spots are filled and you have at least two cards in hand**. With a full team and one card, draw one to reach two. With an empty hand, draw just one. The rule is the same for two through six players.
 2. **Play or pass.** Any Des can be played, including Defender. If you hold only Defenders after the draw check, you may pass to keep them for blocking. Otherwise, fill an empty spot. If your team is full, replace a teammate or pass and keep your hand and team intact. You may instead add one Chef to an existing stack, even with empty spots.
 3. **Use his power.** A play power triggers once, only when you play a Des from your hand onto your own team. Skip it if there’s no legal target. Disney’s extra play, DJ’s swap and DJ’s rearrangement are optional. Name the target of an attack and pause for a possible Defender before moving any cards. Resolve the entire play before continuing.
@@ -81,9 +82,9 @@ Choose **one** option for your own team.
 - **Swap** any two teammates. Move each Chef stack intact.
 - **Replace** one teammate with one Des from your hand. Discard everything in the chosen spot, even a whole Chef stack. Put the new Des there by himself.
 - **Stack** one Chef from your hand onto one of your Chef stacks. This counts as your final play. Nothing is discarded.
-- **Keep** your team as it is.
+- **Keep** your team as it is. Every Yoga on a kept team holds the pose for +3★.
 
-No draws, stacking or play powers. For example, replacing a teammate with Costco gives you his printed star without drawing two cards. Scoring effects still count. Tally the teams after everyone decides.
+No draws or play powers. For example, replacing a teammate with Costco gives you his printed star without drawing two cards. Scoring effects still count. Tally the teams after everyone decides.
 
 ## Scoring
 
@@ -92,8 +93,8 @@ The highest score wins. Tied leaders share the win. During play, leave gaps wher
 **Score one spot at a time, in any order.** Look only at that card and the cards directly above, below, left and right. Ignore diagonals. Always check the stars printed on a card, even if you already scored it.
 
 1. Start with this Des’s **printed stars**.
-2. **Add this spot’s bonus.** Count qualifying adjacent cards for Jockey or Hiker. Count extra cards in a Chef stack.
-3. **Double last.** If Ref or Captain doubles this Des, multiply the whole subtotal by two. Do this only once, even if both apply.
+2. **Add this spot’s bonus.** Count qualifying adjacent cards for Jockey or Hiker. Count extra cards in a Chef stack, Lawn Care’s growth and Yoga’s pose.
+3. **Double last.** If Ref, Captain or Deja Vu doubles this Des, multiply the whole subtotal by two. Do this only once, even if more than one applies.
 
 **Your team score is the sum of the six spot scores.** Only cards on your team count.
 
@@ -101,9 +102,12 @@ The highest score wins. Tied leaders share the win. During play, leave gaps wher
 | --- | ---: | ---: | --- | --- |
 | Jockey | 5 | 0 | Photo Finish | +1 for every occupied adjacent spot. |
 | Ref | 4 | 1 | Official Ruling | Double ★ for adjacent Pickle, Skipper, and Jockey.<br><small>(Apply multiplication last.)</small> |
-| Chef | 8 | 2 | Pancake Stack | +2★ for each extra Chef stacked in this spot. Stays together. |
+| Chef | 7 | 2 | Pancake Stack | +2★ for each extra Chef stacked in this spot. Stays together. |
 | Captain | 4 | 2 | All Aboard | Double ★ for the Des directly above or below.<br><small>(Apply multiplication last.)</small> |
 | Hiker | 4 | 1 | Summit | +2★ per adjacent card with 0★ or 1★. |
+| Livie | 5 | 2 | 🎵 Deja Vu | Worth double ★ if you have another Livie on your team.<br><small>(Apply multiplication last.)</small> |
+| Yoga | 4 | 1 | Hold the Pose | +3★ if you keep your team unchanged in the final swap. |
+| Lawn Care | 4 | 1 | Curb Appeal | Start of your turn: discard 1 card to grow him +2★ (max +4). Skip it and he wilts 1★. |
 
 ### Scorepad example
 
@@ -129,7 +133,8 @@ One Ref can double several eligible Deses. Two Captains in the same column can e
 | Doctor | 3 | 1 | Resuscitate | Add any card from the Discard pile to your hand or team. |
 | Costco | 3 | 1 | Buy in Bulk | Draw 2 cards. |
 | DJ | 4 | 2 | Remix | Rearrange your team however you wish. Then 🗡️ **Attack:** Swap 1 card in your hand for 1 on a rival's team. |
-| Disney | 5 | 2 | FastPass | Play another Des, then draw 1 card. |
+| Disney | 4 | 2 | FastPass | Play another Des, then draw 1 card. |
+| Santa | 4 | 2 | Christmas Spirit | A player of your choice gives you any card from their hand. They choose which. Not an attack, so it works from round 1 and can’t be blocked. |
 
 **Resuscitate.** Take one discard, even the teammate you just replaced. Choose your hand or an empty spot on your team. A direct placement scores normally without using the play power. A Chef placed this way starts alone. Defender protects adjacent teammates immediately. If there are no discards, Doctor gives you nothing.
 
@@ -137,20 +142,20 @@ One Ref can double several eligible Deses. Two Captains in the same column can e
 
 For example, start with four cards after your opening draw. Play Disney, Disney and Costco. You have one card left. Draw two for Costco, then one for the second Disney and one for the first. You finish with five.
 
-**Remix.** Rearrange your team first. Swap any two spots, including empty ones, as often as you like. From round 2 onward, you may then swap one card from your hand with one unprotected teammate on a rival’s team. Their Des goes into your hand. Take an entire Chef stack and separate the cards in hand. Put your swapped card in the vacated spot on the rival’s team. Neither transfer triggers a play power. A block cancels only the trade.
+**Remix.** Rearrange your team first. Swap any two spots, including empty ones, as often as you like. From round 3 onward, you may then swap one card from your hand with one unprotected teammate on a rival’s team. Their Des goes into your hand. Take an entire Chef stack and separate the cards in hand. Put your swapped card in the vacated spot on the rival’s team. Neither transfer triggers a play power. A block cancels only the trade.
 
 ## Attacks, Audit and defense
 
-**Attacks and Audit start in round 2.** Only a move labelled 🗡️ Attack can be blocked. DJ, Contractor, Pickle, Diner, Skipper and Bartender can be blocked. Spreadsheet’s Audit ignores both kinds of defense.
+**Attacks and Audit start in round 3.** Only a move labelled 🗡️ Attack can be blocked. DJ, Contractor, Pickle, Diner, Skipper and Bartender can be blocked. Spreadsheet’s Audit ignores both kinds of defense.
 
 | Des | Copies | Stars | Power | What happens |
 | --- | ---: | ---: | --- | --- |
-| Contractor | 5 | 1 | Home Inspection | 🗡️ **Attack** See a rival’s full hand. Take any 1 card. |
-| Diner | 4 | 3 | Gluten-free Menu | 🗡️ **Attack** Ask a specific rival for a specific Des. If it’s in their hand, you take it. If not, they choose a card to give you. |
+| Contractor | 6 | 1 | Home Inspection | 🗡️ **Attack** See a rival’s full hand. Take any 1 card. |
+| Diner | 5 | 3 | Gluten-free Menu | 🗡️ **Attack** Ask a specific rival for a specific Des. If it’s in their hand, you take it. If not, they choose a card to give you. |
 | Skipper | 5 | 2 | Takeout | 🗡️ **Attack** Discard 1 Des from a rival’s team. |
 | Bartender | 4 | 2 | On the House | 🗡️ **Attack** Send 1 rival card to Discard. Replace it with a card from your hand. |
 | Pickle | 6 | 3 | Rally | 🗡️ **Attack** Challenge a rival to rock paper scissors. Winner takes 1 card from loser’s team and adds to their hand. |
-| Spreadsheet | 1 | 1 | Audit | Guess each rival’s hand size. For each hit, take 1 Des from their team into your hand. (Cannot be blocked.) |
+| Spreadsheet | 2 | 1 | Audit | Guess each rival’s hand size. For each hit, take 1 Des from their team into your hand. (Cannot be blocked.) |
 | Defender | 7 | 0 | Maximum Security | Play anytime, or when attacked play into an empty slot to block. Adjacent teammates are safe from attacks. |
 
 **Diner.** Ask someone with at least one card in hand. Name the Des you want. Unless they block, you get one card even if you guessed wrong.

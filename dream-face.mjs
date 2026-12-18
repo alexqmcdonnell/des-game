@@ -1,12 +1,12 @@
 // All card lettering, emblems and frames stay separate from the art.
-import {icon} from './icons.mjs?v=40'
-import {baseId} from './lineup-cards.mjs?v=40'
+import {icon} from './icons.mjs?v=41'
+import {baseId} from './lineup-cards.mjs?v=41'
 export function dreamArt(id,large=false){
  const art=baseId(id),path='dream/'+art+'.webp'
  if(typeof window!=='undefined'&&window.artURL)return window.artURL(path)
  // One cache key for all art. Bump it to force every browser to refetch,
  // e.g. after a broken or partial download was cached.
- const revision='40'
+ const revision='41'
  if(typeof document==='undefined'||!document.documentElement.hasAttribute('data-play'))return path+'?v='+revision
  return 'dream/web/'+(large?'large/':'')+art+'.webp?v='+revision
 }
@@ -36,6 +36,8 @@ export function dreamFace(c,points=c.stars,large=false){
     <img class="portrait" src="${dreamArt(c.id,large)}" decoding="async" alt="" draggable="false">
     <div class="topline"><span>${title}</span><b>${points}<svg viewBox="0 0 24 24" aria-label="stars"><path fill="currentColor" d="m12 1 3.4 7.2 7.8 1.1-5.6 5.5 1.3 7.8-6.9-3.7-6.9 3.7 1.3-7.8L.8 9.3l7.8-1.1z"/></svg></b></div>
     ${c.height>1?`<span class="chefCount" aria-label="${c.height} Chefs">${c.height}</span>`:''}
+    ${c.growth?`<span class="chefCount growthCount" aria-label="Grown ${c.growth} stars">+${c.growth}</span>`:''}
+    ${c.still?`<span class="chefCount growthCount" aria-label="Holding the pose, 3 stars">+3</span>`:''}
     <div class="ability"><b>${icon(art)}${esc(c.power)}</b><span>${rule}</span></div>
    </div>`
 }

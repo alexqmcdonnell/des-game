@@ -52,7 +52,7 @@ async function readBody(request){
 function result(code,rev,room,me,engine){
  const {game,status,names}=room
  const out={code,rev,status,names,me,game}
- if(game)out.snapshot=(engine||table(room)).snapshot(me)
+ if(game&&status!=='lobby')out.snapshot=(engine||table(room)).snapshot(me)
  // Seats that pressed Ready for the final count. Absent on older rooms.
  if(Array.isArray(room.ready))out.ready=room.ready.slice()
  return out
@@ -96,6 +96,16 @@ async function serve(db,body){
   }
   const room=JSON.parse(payload)
   let me=room.keys.indexOf(credential)
+  // A deal from the 72-card deck can't be replayed with the 90-card engine.
+  // Send that table back to its lobby so the host can deal again.
+  if(room.game&&room.rules!==3&&room.status!=='lobby'&&me>=0){
+   room.status='lobby'
+   for(const k of ['seed','first','moves','peaceful','rules','ready'])delete room[k]
+   const reset=await db.prepare('UPDATE des_rooms SET rev=rev+1,expires=?,payload=? WHERE room_key=? AND rev=? AND payload=?')
+    .bind(expires,JSON.stringify(room),key,rev,payload).run()
+   if(reset.meta.changes)return result(code,rev+1,room,me)
+   continue
+  }
   let engine
   if(action==='create'){
    if(me!==0)fail(409,'That code is taken. Please create another table.')
@@ -139,7 +149,7 @@ async function serve(db,body){
     delete room.ready
     // Pin the rule at deal time so old move indices retain their meaning.
     room.peaceful=true
-    room.rules=2
+    room.rules=3
     engine=table(room)
    }else if(action==='move'){
     if(room.status!=='playing')fail(409,'There is no active turn.')

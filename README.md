@@ -6,7 +6,7 @@ Des is a man of many talents. But what is the most optimal combination of his sk
 
 DJ, diagnose, and defend your way to total Des optimization.
 
-**2–6 players · 72 cards · 16 Deses**
+**2–6 players · 90 cards · 20 Deses**
 
 [**Play vs friends**](https://alexqmcdonnell.github.io/des-game/online.html) · [**Play vs AI**](https://alexqmcdonnell.github.io/des-game/?ui=39) · [Review the family edition](https://alexqmcdonnell.github.io/des-game/review.html?ui=39) · [Browse the cards](https://alexqmcdonnell.github.io/des-game/cards.html) · [Rotate the box](https://alexqmcdonnell.github.io/des-game/boxes.html?box=headliner&ui=39)
 
@@ -24,7 +24,9 @@ Pick **Play vs AI** or **Play vs friends**. The first deal opens four illustrate
 
 **Rally** keeps both players in one window. Pick a throw in secret. The first to win two points gets to steal a Des if there’s an eligible target.
 
-**Everyone gets one safe turn.** Play a Des as usual. Skip attacks and Spreadsheet’s Audit throughout round one, even on a FastPass. DJ can rearrange your team. Attacks start in round two. Existing saves and tables already in play finish with their original rules. New games and rematches use this rule.
+**Everyone gets two safe turns.** Play any Des as usual, attack cards included. Their attacks and Spreadsheet’s Audit don’t trigger in rounds one and two, even on a FastPass. DJ can rearrange your team. Attacks start in round three.
+
+**Expansion · 90 cards.** Santa, Livie, Yoga and Lawn Care join the deck. The [deck-size pass](simulations/expansion/README.md) explains the counts. Their art is placeholder until it is redrawn ([ART-TODO.md](ART-TODO.md)). Saved solo games and online tables from the 72-card deck can't be resumed.
 
 [Read the family guide](design/lineup/family-guide.pdf) · [Game rules](lineup.md) · [Deploy on Sites](online/README.md#deploy-the-worker) · [Run with Node or Docker](online/SELF-HOSTING.md) · [Performance checks](qa/README.md#loading-and-hosting)
 
@@ -54,7 +56,7 @@ Choose Balanced bots or mix rival strategies. Every bot play runs in full so you
 
 Start with the [two-sided family guide](design/lineup/family-guide.pdf). Keep the [full rules](lineup.md) handy for card powers and attack timing.
 
-1. **[Setup](lineup.md#set-up-the-table)** · Shuffle all 72 cards. Deal three each and leave room for two rows of three per player.
+1. **[Setup](lineup.md#set-up-the-table)** · Shuffle all 90 cards. Deal three each and leave room for two rows of three per player.
 2. **[Main gameplay](lineup.md#take-a-turn)** · Draw one unless your team is full and you hold at least two cards. Play a Des into a gap and use his power. Defender can be played anytime or kept to block attacks.
 3. **[Finale](lineup.md#final-swap)** · When a turn ends with all teams full, each player can swap two teammates, replace one, stack a Chef or keep their team, then [score the six spots](lineup.md#scoring).
 

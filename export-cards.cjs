@@ -167,7 +167,7 @@ The ZIP includes the Cards folder plus these files from --dir:
   }
   const {cards} = await import('./lineup-cards.mjs')
   const files = cards.map(c => path.join('Cards', c.name+'.png'))
-  assert.equal(new Set(files).size,16,'Expected 16 distinct card names')
+  assert.equal(new Set(files).size,20,'Expected 20 distinct card names')
   files.push(path.join('Cards','Card Back.png'))
   if (!args['check-only']) fs.mkdirSync(path.join(dir,'Cards'),{recursive:true})
   await render(cards,files)

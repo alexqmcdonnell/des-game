@@ -1,4 +1,4 @@
-import {dreamArt} from './dream-face.mjs?v=40'
+import {dreamArt} from './dream-face.mjs?v=41'
 
 // Keep decoded thumbnails alive for the game. Only retain the four most
 // recent closeups (about 6 MB at 520 × 728), never an entire extra deck.

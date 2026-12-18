@@ -1,6 +1,6 @@
 // Score alternative guesses on exactly the same Audits, without influencing play.
 import assert from 'node:assert/strict'
-import {create,play,bot,cards} from './lineup.mjs?v=40'
+import {create,play,bot,cards} from './lineup.mjs?v=41'
 
 // Optional arguments are game count followed by player count.
 const players=Number(process.argv[3]??4)

@@ -1,37 +1,37 @@
-import {showHistory} from './logbook.mjs?v=40'
-import {tableMenu} from './table-menu.mjs?v=40'
-import {prompt as actionPrompt,showPrompt} from './prompts.mjs?v=40'
-import {teach} from './teach.mjs?v=40'
-import {warmCards,warmDetail} from './warm.mjs?v=40'
-import {takeout,guardPulse} from './impact.mjs?v=40'
-import {rallyTable} from './rally.mjs?v=40'
-import {showReplay} from './match-replay.mjs?v=40'
-import {spectator} from './spectator.mjs?v=40'
-import {recap} from './recap.mjs?v=40'
-import {openRival} from './rival.mjs?v=40'
-import {setupNavigation} from './navigation.mjs?v=40'
-import {newGame,resumeGame,clearGame} from './checkpoint.mjs?v=40'
-import {icon} from './icons.mjs?v=40'
-import {browseCards} from './fan.mjs?v=40'
-import {showCount} from './count-show.mjs?v=40'
-import {scoringExample} from './learn.mjs?v=40'
-import {specialDecision} from './decisions.mjs?v=40'
-import {feedLine} from './feed.mjs?v=40'
-import {installReading,readCard} from './longpress.mjs?v=40'
-import {finalTable,teamOrigins,slideTeam} from './final.mjs?v=40'
-import {drawGroups,renderFans,animateTable,dealOpening,fanHand,handPositions} from './table-motion.mjs?v=40'
-import {installDrag} from './drag.mjs?v=40'
-import {dreamFace,dreamArt,ruleHTML} from './dream-face.mjs?v=40'
-import {audioControls} from './sound.mjs?v=40'
-import {updateTurn} from './turn.mjs?v=40'
-import {guide} from './guide.mjs?v=40'
-import {intro} from './intro.mjs?v=40'
-import {reveal} from './reveal.mjs?v=40'
-import * as game from './lineup.mjs?v=40'
+import {showHistory} from './logbook.mjs?v=41'
+import {tableMenu} from './table-menu.mjs?v=41'
+import {prompt as actionPrompt,showPrompt} from './prompts.mjs?v=41'
+import {teach} from './teach.mjs?v=41'
+import {warmCards,warmDetail} from './warm.mjs?v=41'
+import {takeout,guardPulse} from './impact.mjs?v=41'
+import {rallyTable} from './rally.mjs?v=41'
+import {showReplay} from './match-replay.mjs?v=41'
+import {spectator} from './spectator.mjs?v=41'
+import {recap} from './recap.mjs?v=41'
+import {openRival} from './rival.mjs?v=41'
+import {setupNavigation} from './navigation.mjs?v=41'
+import {newGame,resumeGame,clearGame} from './checkpoint.mjs?v=41'
+import {icon} from './icons.mjs?v=41'
+import {browseCards} from './fan.mjs?v=41'
+import {showCount} from './count-show.mjs?v=41'
+import {scoringExample} from './learn.mjs?v=41'
+import {specialDecision} from './decisions.mjs?v=41'
+import {feedLine} from './feed.mjs?v=41'
+import {installReading,readCard} from './longpress.mjs?v=41'
+import {finalTable,teamOrigins,slideTeam} from './final.mjs?v=41'
+import {drawGroups,renderFans,animateTable,dealOpening,fanHand,handPositions} from './table-motion.mjs?v=41'
+import {installDrag} from './drag.mjs?v=41'
+import {dreamFace,dreamArt,ruleHTML} from './dream-face.mjs?v=41'
+import {audioControls} from './sound.mjs?v=41'
+import {updateTurn} from './turn.mjs?v=41'
+import {guide} from './guide.mjs?v=41'
+import {intro} from './intro.mjs?v=41'
+import {reveal} from './reveal.mjs?v=41'
+import * as game from './lineup.mjs?v=41'
 const $=s=>document.querySelector(s),root=$('#board'),modal=$('#modal')
 const key='lineup'
 // Keep seat keys on one origin even if the invite starts on GitHub Pages.
-import {library,lobby} from './online-host.mjs?v=40'
+import {library,lobby} from './online-host.mjs?v=41'
 const redirect=document.documentElement.hasAttribute('data-online')&&location.origin===new URL(library).origin
 if(redirect)location.replace(lobby+location.hash)
 if(location.protocol.startsWith('http')){
@@ -535,7 +535,8 @@ function launch(M){
  }
  const skipCopy={
   'Skip swap':['Skip DJ’s swap?','Your Remix stays. You won’t swap a card with a rival this turn.'],
-  'Skip extra play':['Skip the extra play?','Disney’s FastPass ends. You won’t play another Des or draw 1.']
+  'Skip extra play':['Skip the extra play?','Disney’s FastPass ends. You won’t play another Des or draw 1.'],
+  'Skip mowing':['Skip mowing?','Lawn Care wilts 1★ this turn.']
  }
  function confirmSkip(k){
   const label=state.question?.options[k]?.label??'Skip'
@@ -682,9 +683,9 @@ function launch(M){
  // Explain an unavailable action without disclosing hands or forecasting stars.
  function openingHint(c,v){
   if(!v.peaceful||v.round!==1||!c)return ''
-  if(c.id===1)return 'Rearrange your team. No swap in round 1.'
-  if(c.id===12)return 'No Audit in round 1. Spreadsheet still scores.'
-  return c.attack?'No attacks in round 1. '+c.name+' still scores.':''
+  if(c.id===1)return 'You can play DJ and rearrange your team. His swap won’t trigger until round '+(M.PEACE_ROUNDS+1)+'.'
+  if(c.id===12)return 'You can play Spreadsheet for his stars. Audit won’t trigger until round '+(M.PEACE_ROUNDS+1)+'.'
+  return c.attack?'You can play '+c.name+' for his stars. His attack won’t trigger until round '+(M.PEACE_ROUNDS+1)+'.':''
  }
  function placementHint(c,v){
   if(openingHint(c,v))return openingHint(c,v)
@@ -703,7 +704,7 @@ function launch(M){
  }
  function cornerHint(){
   const p=state.question
-  if(p?.type==='offer')return 'No '+M.getCard(p.request).name+'. Choose a card to give '+who(p.j)+'.'
+  if(p?.type==='offer')return p.c===16?'Choose a card to give '+who(p.j)+'.':'No '+M.getCard(p.request).name+'. Choose a card to give '+who(p.j)+'.'
   if(p?.type==='tradeOut')return 'Pick a card from your hand to swap with a rival teammate, or skip the swap.'
   if(p?.type==='recoverTo')return p.options.length===1?p.hint:'Add to hand or tap an empty spot. No play power or stacking.'
   if(p?.type==='trim')return 'Keep six. Discards go face up and use no power.'
@@ -724,7 +725,7 @@ function launch(M){
    const stackable=p.options.some(o=>o.id===13)&&state.players[0].slots.some(c=>c?.height)
    return stackable?'Replace, stack a Chef or pass.':p.hint
   }
-  if(p?.type==='play')return p.hint||(state.peaceful&&state.round===1?'Round 1 is for building. Attacks and Audit don’t trigger until round 2.':'')
+  if(p?.type==='play')return p.hint||(state.peaceful&&state.round<=M.PEACE_ROUNDS?'Rounds 1–'+M.PEACE_ROUNDS+' are for building. Any card can be played, but attacks and Audit don’t trigger until round '+(M.PEACE_ROUNDS+1)+'.':'')
   if(p?.type==='target'){
    if(p.c===12)return 'Correct guess! Take any teammate from '+whose(p.j)+' team. Defender can’t stop Audit.'
    const hint=p.trade?'Swap '+M.getCard(p.gift).name+' with a highlighted rival teammate.':p.hint
@@ -789,6 +790,7 @@ function launch(M){
    if(p.type==='tradeOut')return skip(opts.findIndex(o=>o.pass),'Skip swap')
    if(p.type==='recoverTo')return button({label:'Take into hand'},opts.findIndex(o=>o.hand===true))
    if(p.type==='offer'||p.type==='rival')return ''
+   if(p.type==='mow')return skip(opts.findIndex(o=>o.pass),'Skip mowing')
    if(p.type==='trim'||p.type==='play'&&!p.extra)return ''
    if(p.type==='remix'){
     const k=mixIndex()
@@ -815,7 +817,7 @@ function launch(M){
   const p=state.players[i],active=state.active===i
   const choosing=state.question?.type==='rival'
   const k=choosing?state.question.options.findIndex(o=>o.target===i):-1
-  const label=choosing?(state.question.c===8?'Challenge ':state.question.c===7?'Inspect ':'Ask ')+who(i):'View '+who(i)+'’s team'
+  const label=choosing?(state.question.c===8?'Challenge ':state.question.c===7?'Inspect ':state.question.c===16?'Ask a gift from ':'Ask ')+who(i):'View '+who(i)+'’s team'
   const pick=k<0?'data-rival="'+i+'"':'data-choose-rival="'+k+'"'
   const auditing=state.question?.type==='guess'&&state.question.target===i
   return `<article class="seat p${i} ${k>=0?'canChoose':choosing?'unavailable':''} ${active?'lit':''} ${auditing?'counting':''}">
@@ -887,9 +889,9 @@ function launch(M){
   const next=finale||p?.type==='tradeOut'||p?.type==='target'?'':decision(p)
   const target=['target','rival'].includes(p?.type)&&M.cards[p.c]
   const targetCopy=target&&(p.type==='rival'?
-   ({7:'Choose a team to inspect',8:'Choose a team to challenge',9:'Choose a team to ask'})[p.c]:
+   ({7:'Choose a team to inspect',8:'Choose a team to challenge',9:'Choose a team to ask',16:'Choose who gives you a gift'})[p.c]:
    ({1:'Pick a Des to swap with '+M.getCard(p.gift)?.name,8:'Choose your Rally prize',10:'Choose a Des to discard',11:'Choose a Des to replace',12:'Choose a Des to steal'})[p.c])
-  const brief=target?'<div class="targetBand"><div class="targetBrief" role="status"><img alt="" src="'+dreamArt(p.c)+'"><div><b>'+esc(targetCopy)+'</b><span>'+esc(p.type==='rival'?({7:'See their hand and take one card.',8:'Win the Rally to steal a Des.',9:'Name a Des after you choose.'})[p.c]:p.trade?'Your offer joins their team.':action.hint)+'</span></div>'+(p.trade?'<button id="changeOffer">Change card</button>':'')+'</div></div>':''
+  const brief=target?'<div class="targetBand"><div class="targetBrief" role="status"><img alt="" src="'+dreamArt(p.c)+'"><div><b>'+esc(targetCopy)+'</b><span>'+esc(p.type==='rival'?({7:'See their hand and take one card.',8:'Win the Rally to steal a Des.',9:'Name a Des after you choose.',16:'They pick a card from their hand for you.'})[p.c]:p.trade?'Your offer joins their team.':action.hint)+'</span></div>'+(p.trade?'<button id="changeOffer">Change card</button>':'')+'</div></div>':''
   document.title=(won?'Results · ':p?(v.turn===me?'Your turn · ':'Your move · '):'')+meta.title
   const step=!online&&!won&&!p&&speed==='Step'?`<div class="botMoves">
    <button id="step" title="Advance one move">Next move</button>
@@ -903,12 +905,12 @@ function launch(M){
   root.dataset.scoring=showScores()?'live':'end'
   root.classList.toggle('closingRound',!!v.closing&&!won&&!finale)
   root.classList.toggle('finalSwap',finale)
-  root.classList.toggle('opening',!!v.peaceful&&v.round===1)
+  root.classList.toggle('opening',!!v.peaceful&&v.round<=M.PEACE_ROUNDS)
   root.dataset.phase=p?.type||(won?'finished':readyGate()?'countReady':'waiting')
   root.classList.toggle('pickingTeam',!!target)
   root.classList.toggle('fullHand',v.hand.length>5)
   roundInfo.innerHTML=won?'Results':finale?'Final swap · '+(v.finalIndex+1)+'/'+players:
-   '<b>Round '+v.round+'</b>'+(v.peaceful&&v.round===1?'<span class="noAttacks">No attacks until round 2</span>':'')
+   '<b>Round '+v.round+'</b>'+(v.peaceful&&v.round<=M.PEACE_ROUNDS?'<span class="noAttacks">Attacks start in round '+(M.PEACE_ROUNDS+1)+'</span>':'')
   if(online)$('#reset').title='Your seat · '+myName
   const event=v.log.find(e=>e.audit||e.quote||(!e.msg.startsWith('drew ')&&!e.msg.startsWith('gave up ')))
   const update=event?logLine(event):''
@@ -1024,13 +1026,13 @@ function launch(M){
    duel.sync(q,v,!online&&speed==='Step'?root.querySelector('.botMoves'):null)
    focusChoice(v,focusId)
    // Make a reserve card identifiable without covering the illustration.
-   // Round 1: mark every attack (and Audit) in hand so nobody expects it to fire.
-   if(v.peaceful&&v.round===1&&['play','place'].includes(p?.type)){
+   // Peaceful rounds: mark every attack (and Audit) in hand as playable, power off.
+   if(v.peaceful&&v.round<=M.PEACE_ROUNDS&&['play','place'].includes(p?.type)){
     root.querySelectorAll('.hand .playing').forEach((el,k)=>{
      const c=v.hand[k]
      if(!c||!(c.attack||c.id===12)||c.id===1)return
-     el.insertAdjacentHTML('beforeend','<span class="roundOne" aria-hidden="true">'+(c.id===1?'No swap':c.id===12?'No Audit':'No attack')+' in round 1</span>')
-     el.setAttribute('aria-label','No attack in round 1. '+el.getAttribute('aria-label'))
+     el.insertAdjacentHTML('beforeend','<span class="roundOne" aria-hidden="true">Playable · '+(c.id===1?'swap':c.id===12?'Audit':'attack')+' off</span>')
+     el.setAttribute('aria-label','Playable now. Its '+(c.id===1?'swap':c.id===12?'Audit':'attack')+' starts in round '+(M.PEACE_ROUNDS+1)+'. '+el.getAttribute('aria-label'))
     })
    }
    if(v.rules<2&&(p?.type==='finalSwap'||(!v.closing&&['play','place'].includes(p?.type)))){
@@ -1200,7 +1202,7 @@ function launch(M){
   speed='Normal'
   $('#reset').textContent='Table'
   const endpoint=location.origin+'/api/table'
-  import('./online/lobby.mjs?v=40').then(({connect})=>{
+  import('./online/lobby.mjs?v=41').then(({connect})=>{
    room=connect({endpoint,onState:roomState})
   }).catch(()=>{root.textContent='Could not load the table. Refresh to try again.'})
  }else start()

@@ -1,18 +1,20 @@
-import {score} from './lineup-cards.mjs?v=40'
+import {score} from './lineup-cards.mjs?v=41'
 
 // Public, completed turns only. Reactions and FastPass stay with the turn
 // that triggered them. Checkpoint replay rebuilds the same history in memory.
 export function historyRecorder(){
  const frames=[]
  let start=0
- function step(g,owner,round,wasFinal,next,cancel){
-  if(cancel||next&&!(next.type==='play'&&!next.extra||next.type==='finalSwap'))return
+ // A turn starts at its first prompt: Lawn Care upkeep, else the play.
+ function step(g,owner,round,wasFinal,next,cancel,answered){
+  if(answered==='mow'&&next?.type==='play'&&next.i===owner)return
+  if(cancel||next&&!(next.type==='play'&&!next.extra||next.type==='mow'||next.type==='finalSwap'))return
   const events=g.log.slice(0,g.log.length-start).reverse().flatMap(e=>{
    if(e.quote||e.msg==='let the attack through.')return []
    // Whitelist the visible outcome. Never store option indices, hidden
    // hand contents, private passes, throw choices or in-progress guesses.
    if(e.count===1||e.blocked!=null||e.target!=null||e.recovered||e.swap||e.final||
-      /^(passed |kept the team|inspected |asked for |recovered |rearranged |won the Rally)/.test(e.msg))
+      e.mowed!=null||/^(passed |kept the team|inspected |asked for |recovered |rearranged |won the Rally|skipped the mowing)/.test(e.msg))
     return [{i:e.i,msg:e.msg.replace(/ [(][+−-]?\d+ ★[)]\.$/,'.')}]
    return []
   })

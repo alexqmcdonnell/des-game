@@ -17,7 +17,7 @@ function deal(n,plans,discard=[]){
  const order=g.seats.map(k=>(g.first+k)%n)
  for(const [k,seat] of order.entries())g.hands[seat]=plans[k].map(take)
  for(const hand of g.hands)while(hand.length<3)hand.push(g.deck.pop())
- assert.equal(g.deck.length+g.trash.length+g.hands.flat().length,72)
+ assert.equal(g.deck.length+g.trash.length+g.hands.flat().length,cards.reduce((a,c)=>a+c.count,0))
  const stream=play(g)
  let q=stream.next().value
  function choose(type,predicate=()=>true){
@@ -40,7 +40,7 @@ test('the opening cases cover every sword',()=>{
 })
 for(const n of [2,3,4,5,6]){
  for(const [id,prompt] of prompts){
-  test(n+' seats · '+cards[id].power+' waits until round two, even with FastPass',()=>{
+  test(n+' seats · '+cards[id].power+' waits until round three, even with FastPass',()=>{
    for(const extra of [false,true]){
     const plans=Array.from({length:n},()=>[13])
     plans[0].push(5) // A defender and legal targets are already available.
@@ -70,16 +70,28 @@ for(const n of [2,3,4,5,6]){
     assert.equal(view(g,actor).peaceful,true)
    }
 
-   // A separate deal lets the one copy of Spreadsheet stay in hand.
-   const plans=Array.from({length:n},()=>[13])
-   plans[0].push(id)
+   // Attacks stay off through round 2 and fire from round 3.
+   // Plain scorers to fill two laps, so no other power interrupts.
+   const fill=[13,13,13,6,6,15]
+   const plans=Array.from({length:n},(_,k)=>[fill[k],fill[k]])
+   plans[0]=[13,id,id]
    const t=deal(n,plans)
-   for(const seat of t.order){
+   for(const [k,seat] of t.order.entries()){
     assert.equal(t.q.i,seat)
-    t.place(13)
+    t.place(fill[k])
    }
    assert.equal(t.g.round,2)
    t.place(id,1)
+   if(id===1)t.choose('remix')
+   assert.equal(t.q.type,'play','no attack in round 2')
+   assert.equal(t.q.i,t.order[1])
+   for(const [k,seat] of t.order.entries()){
+    if(!k)continue
+    assert.equal(t.q.i,seat)
+    t.place(fill[k],1)
+   }
+   assert.equal(t.g.round,3)
+   t.place(id,2)
    if(id===1)t.choose('remix')
    assert.equal(t.q.type,prompt)
    assert.equal(t.q.i,t.g.first)
@@ -94,7 +106,7 @@ for(const n of [2,3,4,5,6]){
      t.choose('target',o=>o.target===seat)
      assert.equal(t.g.rows[seat][0],null)
     }
-    assert.deepEqual(hand,before.concat(Array(n-1).fill(13)))
+    assert.deepEqual(hand,before.concat(t.order.slice(1).map((_,k)=>fill[k+1])))
    }
   })
  }
@@ -134,6 +146,7 @@ for(const n of [2,3,4,5,6]){
    t.place(13)
   }
   assert.equal(g.round,2)
+  g.peaceful=false // Jump to when attacks are live (round 3 in a peaceful opening).
   t.place(10,2)
   t.choose('target',o=>o.target===rival&&o.slot===1)
   assert.equal(t.q.i,rival)

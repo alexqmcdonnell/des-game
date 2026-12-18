@@ -3,8 +3,9 @@ export const seats=[0,1,2,3], names=['You','Ruby','Miles','Vera','Nina','Felix']
 export const slots=['A1','A2','A3','B1','B2','B3']
 export const edges=[[0,1],[1,2],[3,4],[4,5],[0,3],[1,4],[2,5]]
 export const neighbors=slots.map((_,s)=>edges.flatMap(([a,b])=>s===a?[b]:s===b?[a]:[]))
-const colors=['#ad1633','#7822a9','#9b3921','#3d51af','#282b34','#006b62','#aa4700','#61447c','#507100','#731836','#0c5486','#b12b71','#08703f','#864016','#00717f','#465f27']
-const copies=[3,4,3,5,4,7,5,5,6,4,5,4,1,8,4,4]
+const colors=['#ad1633','#7822a9','#9b3921','#3d51af','#282b34','#006b62','#aa4700','#61447c','#507100','#731836','#0c5486','#b12b71','#08703f','#864016','#00717f','#465f27','#a3122a','#6b2fb3','#2f7d6b','#3f7f1a']
+// Copies per role, in role order: 90 cards. See simulations/expansion/README.md.
+const copies=[3,4,3,4,4,7,5,6,6,5,5,4,2,7,4,4,4,5,4,4]
 const data=[
  ['Doctor',1,'Resuscitate','Add any card from the Discard pile to your hand or team.'],
  ['DJ',2,'Remix',"Rearrange your team however you wish. Then Attack: Swap 1 card in your hand for 1 on a rival's team."],
@@ -21,28 +22,48 @@ const data=[
  ['Spreadsheet',1,'Audit','Guess each rival’s hand size. For each hit, take 1 Des from their team into your hand. (Cannot be blocked.)'],
  ['Chef',2,'Pancake Stack','+2★ for each extra Chef stacked in this spot. Stack stays together.'],
  ['Captain',2,'All Aboard','Double ★ for the card directly above or below. (Apply multiplication last.)'],
- ['Hiker',1,'Summit','+2★ per adjacent card with 0★ or 1★.']
+ ['Hiker',1,'Summit','+2★ per adjacent card with 0★ or 1★.'],
+ // Expansion roles. Art for 16–19 is a placeholder until ChatGPT redraws it (see ART-TODO.md).
+ ['Santa',2,'Christmas Spirit','A player of your choice gives you any card from their hand.'],
+ ['Livie',2,'Deja Vu','Worth double ★ if you have another Livie on your team. (Apply multiplication last.)'],
+ ['Yoga',1,'Hold the Pose','+3★ if you keep your team unchanged in the final swap.'],
+ ['Lawn Care',1,'Curb Appeal','Start of your turn: discard 1 card to grow him +2★ (max +4). Skip it and he wilts 1★.']
 ]
+export const SANTA=16,LIVIE=17,YOGA=18,LAWN=19,LAWN_MAX=4,STILL=3
+// Rule variants kept for the simulations. The defaults are the chosen rules.
+export const variants={yoga:'still',lawnStep:2,lawnMax:4,lawnWilt:true,santa:'giver'}
+// Attacks and Audit stay off for the first rounds of a peaceful opening.
+export const PEACE_ROUNDS=2
 export const cards=data.map(([name,stars,power,condition],id)=>({
  id,art:id>=13?id+2:id,name:name+' Des',stars,power,badge:'★'+stars,color:colors[id],
- timing:id===5?'guard':[4,6,13,14,15].includes(id)?'score':'play',
+ timing:id===5?'guard':[4,6,13,14,15,17,18,19].includes(id)?'score':'play',
  text:power,condition,attack:condition.includes('Attack:'),count:copies[id]
 }))
-// The deck has 16 roles. Board-only ids 16–22 encode piles of two to eight
-// Chefs so a DJ rearrangement or an attack always moves the whole pile.
-const pancake=13
+// Board-only ids follow the roles: piles of two to eight Chefs, so a DJ
+// rearrangement or an attack always moves the whole pile, then Lawn Care
+// with one to three growth.
+const pancake=13,MAX_STACK=8
 export function pancakeId(n){
- if(!Number.isInteger(n)||n<1||n>cards[pancake].count)throw new RangeError('Invalid Pancake stack size')
+ if(!Number.isInteger(n)||n<1||n>MAX_STACK)throw new RangeError('Invalid Pancake stack size')
  return n===1?pancake:cards.length+n-2
 }
-const stacks=Array.from({length:cards[pancake].count-1},(_,k)=>({
+const stacks=Array.from({length:MAX_STACK-1},(_,k)=>({
  ...cards[pancake],id:pancakeId(k+2),height:k+2,count:0
 }))
 cards[pancake].height=1
-export const getCard=id=>cards[id]??stacks[id-cards.length]??null
+export function lawnId(growth){
+ if(!Number.isInteger(growth)||growth<0||growth>LAWN_MAX)throw new RangeError('Invalid Lawn Care growth')
+ return growth?cards.length+MAX_STACK-1+growth-1:LAWN
+}
+const lawns=Array.from({length:LAWN_MAX},(_,k)=>({...cards[LAWN],id:lawnId(k+1),growth:k+1,count:0}))
+// Yoga holding the pose: a team kept unchanged in the final swap.
+export const stillId=cards.length+MAX_STACK-1+LAWN_MAX
+const still={...cards[YOGA],id:stillId,still:true,count:0}
+export const getCard=id=>id===stillId?still:cards[id]??stacks[id-cards.length]??lawns[id-cards.length-MAX_STACK+1]??null
 export const stackSize=id=>getCard(id)?.height??0
-export const baseId=id=>stackSize(id)?pancake:id
-export const unwrap=id=>id==null?[]:stackSize(id)?Array(stackSize(id)).fill(pancake):[id]
+export const growth=id=>getCard(id)?.growth??0
+export const baseId=id=>stackSize(id)?pancake:growth(id)?LAWN:id===stillId?YOGA:id
+export const unwrap=id=>id==null?[]:stackSize(id)?Array(stackSize(id)).fill(pancake):[baseId(id)]
 // Only a play from hand can build a stack. A gift uses normal replacement.
 export function pile(row,slot,id){
  return id===pancake?pancakeId(stackSize(row[slot])+1):id
@@ -72,15 +93,21 @@ export const blockSpots=(row,s)=>s!=null&&row[s]==null?[]:cells.filter(c=>row[c.
 export function doubles(a,b,vertical){
  return (a===4&&(b===6||b===8||b===10))||(a===14&&vertical&&b!=null)
 }
-export function builds(a,b){
- return b!=null&&(a===6||(a===15&&getCard(b).stars<2))
+// Stars a card gains from one adjacent card: Jockey from anyone, Hiker from
+// 0–1 printed stars, and anyone from an adjacent Yoga.
+export function gain(a,b){
+ if(a==null||b==null)return 0
+ return (a===6?1:0)+(a===15&&getCard(b).stars<2?2:0)+(variants.yoga==='support'&&baseId(b)===YOGA?1:0)
 }
+export function builds(a,b){return gain(a,b)>0}
+// Deja Vu: each Livie doubles itself when the team has two or more.
+export const echoes=(row,s)=>baseId(row[s])===LIVIE&&row.filter(id=>baseId(id)===LIVIE).length>1
 export function doubled(row,s){
- return around(row,s).some(k=>doubles(row[k],row[s],vertical(row,s,k)))
+ return echoes(row,s)||around(row,s).some(k=>doubles(row[k],row[s],vertical(row,s,k)))
 }
-const stackBonus=id=>id>=cards.length?2*(stackSize(id)-1):0
+const ownBonus=id=>stackSize(id)>1?2*(stackSize(id)-1):id===stillId?STILL:growth(id)
 export function plus(row,s){
- return around(row,s).reduce((n,k)=>n+(builds(row[s],row[k])?(row[s]===6?1:2):0),stackBonus(row[s]))
+ return around(row,s).reduce((n,k)=>n+gain(row[s],row[k]),ownBonus(row[s]))
 }
 export function tally(row){
  const base=row.reduce((n,id)=>n+(getCard(id)?.stars||0),0)
@@ -93,11 +120,11 @@ export function tally(row){
 export function localScore(row,s){
  const id=row[s]
  if(id==null)return 0
- let n=stackBonus(id),boost=false
+ let n=ownBonus(id),boost=echoes(row,s)
  for(const k of neighbors[s]){
   const other=row[k]
   if(other==null)continue
-  if(builds(id,other))n+=id===6?1:2
+  n+=gain(id,other)
   if(doubles(other,id,vertical(row,s,k)))boost=true
  }
  return (getCard(id).stars+n)*(boost?2:1)

@@ -131,7 +131,7 @@ for col in range(3):
         box(126+10*col,128+12*row,8,10,blue)
 block('<b>Deal 3 each.</b> Hide hands and counts. Pick a starter. Play clockwise. Draw face down and discard face up.',top=106,bottom=70)
 box(10,9,154,56,ice)
-block('<b>Round 1.</b> Each player takes one turn. Play as usual, but skip attacks and Audit, even on extra plays. DJ can still rearrange.',top=60,bottom=14,inset=15)
+block('<b>Rounds 1–2.</b> Play any card. Attacks and Audit don’t trigger yet, even on extra plays. DJ can still rearrange.',top=60,bottom=14,inset=15)
 
 panel(2,'On your turn')
 steps(['Draw','Play','Power'])
@@ -151,7 +151,7 @@ block('<b>Draw 1.</b> Skip if your team is full and you hold 2+ cards.',
 panel(3,'Key rules',red)
 sword(12,179,15)
 label(33,182,'Attack',11,ink,'Title',125,False)
-label(131,183,'Round 2+',8.5,red,'Strong',60)
+label(131,183,'Round 3+',8.5,red,'Strong',60)
 block('Play <b>Defender</b> anytime, or hold him until attacked and play him in any gap to block. He guards adjacent cards except other Defenders.',
       '<b>Rally.</b> Block before the first throw. First to two wins. Replay ties.',
       '<b>Audit</b> ignores Defender. Guess all counts before anyone reveals.',

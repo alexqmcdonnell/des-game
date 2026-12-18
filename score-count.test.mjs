@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {countSteps,bonusReason,doubleReason,countFrames,scoreFormula,scoreReason} from './score-count.mjs'
-import {create,view} from './lineup.mjs?v=40'
-import {getCard,localScore,pancakeId,score,tally,isProtected} from './lineup-cards.mjs?v=40'
+import {create,view} from './lineup.mjs?v=41'
+import {getCard,localScore,pancakeId,score,tally,isProtected} from './lineup-cards.mjs?v=41'
 
 const disney=3,ref=4,defender=5,jockey=6,pickle=8,skipper=10,captain=14,hiker=15
 const steps=row=>countSteps(row.map(getCard))
@@ -54,8 +54,8 @@ test('view snapshots match per-card, team and phase totals across 4096 boards',(
  for(let n=0;n<4096;n++){
   const row=Array.from({length:6},()=>{
    seed=(Math.imul(1664525,seed)+1013904223)>>>0
-   const id=Math.floor((seed/4294967296)*24)
-   return id===23?null:id
+   const id=Math.floor((seed/4294967296)*32)
+   return id===31?null:id
   })
   g.rows[0]=row
   const player=view(g,0).players[0]
@@ -155,7 +155,7 @@ test('zero can double and an eight-layer stack reaches 32 without changing its n
 })
 
 test('the final count never opens while a player can still act',async()=>{
- const {showCount}=await import('./count-show.mjs?v=40')
+ const {showCount}=await import('./count-show.mjs?v=41')
  const fail=()=>assert.fail('A live game cannot enter the score presentation')
  showCount({winners:[],phase:'finalSwap'},fail,{},fail)
  showCount({phase:'play'},fail,{},fail)

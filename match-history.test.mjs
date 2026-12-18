@@ -7,11 +7,13 @@ import {analyze} from './match-history.mjs'
 test('public match replay tracks every turn, including blocks, jumps and finales',()=>{
  for(const players of [2,3,4,5,6])for(let seed=0;seed<28;seed++){
   const session=newGame(M,{seed,players,mixed:seed%2===0,first:seed%players})
-  let turns=0
+  let turns=0,upkeep=null
   const actions=[]
   while(session.q){
    const {q,g}=session
-   if(q.type==='play'&&!q.extra||q.type==='finalSwap'){
+   const start=(q.type==='play'&&!q.extra&&upkeep!==q.i)||q.type==='mow'||q.type==='finalSwap'
+   upkeep=q.type==='mow'?q.i:null
+   if(start){
     if(turns){
      assert.equal(session.frames.length,turns)
      assert.deepEqual(session.frames.at(-1).rows,g.rows.map(row=>row.slice()))

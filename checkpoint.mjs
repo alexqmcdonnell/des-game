@@ -1,7 +1,8 @@
-import {historyRecorder} from './match-history.mjs?v=40'
+import {historyRecorder} from './match-history.mjs?v=41'
 // One local table. Bump VERSION if a rule, bot, option ordering or RNG change
 // would give an old sequence of choices a different meaning.
-const VERSION=1, KEY='des.lineup.resume.v'+VERSION
+// v2: the 90-card deck with 20 roles. v1 saves (72 cards) stay behind unread.
+const VERSION=2, KEY='des.lineup.resume.v'+VERSION
 const WEEK=7*24*60*60*1000, MAX_MOVES=4096
 
 // Mulberry32. The deck, bots and Rally share this stream. Never use it for UI.
@@ -123,7 +124,7 @@ function table(M,config,saved=null){
    session.lastStart=before
   const {turn,round}=g
   const next=stream.next(index)
-  history.step(g,turn,round,q.type==='finalSwap',next.value,cancel)
+  history.step(g,turn,round,q.type==='finalSwap',next.value,cancel,q.type)
   const events=g.log.length-before
   session.q=next.done?null:next.value
   session.pending=plan(M,g,session.q,policy)
@@ -163,7 +164,7 @@ function table(M,config,saved=null){
 // Creating a welcome-screen deal leaves the old save alone. The caller
 // clears it on a deliberate new deal, or continues the existing session.
 export function newGame(M,{players=4,first=0,six=false,mixed=false,seed=Math.floor(Math.random()*4294967296)}={}){
- return table(M,{players,first,six,seed,mixed,policy:2,peaceful:true,rules:2})
+ return table(M,{players,first,six,seed,mixed,policy:2,peaceful:true,rules:3})
 }
 
 export function resumeGame(M,{players,six=false}={}){
@@ -178,7 +179,7 @@ export function resumeGame(M,{players,six=false}={}){
   if(data.v!==VERSION||!integer(age,0,WEEK)||!Number.isSafeInteger(data.time)||
      !integer(data.seed,0,0xffffffff)||!integer(data.players,2,6)||
      !integer(data.first,0,data.players-1)||typeof data.six!=='boolean'||(data.mixed!=null&&data.mixed!==true)||
-     (data.policy!==undefined&&data.policy!==2)||(data.peaceful!==undefined&&data.peaceful!==true)||(data.rules!==undefined&&data.rules!==2)||
+     (data.policy!==undefined&&data.policy!==2)||(data.peaceful!==undefined&&data.peaceful!==true)||(data.rules!==undefined&&data.rules!==3)||
      !integer(data.check,0,0xffffffff)||!Array.isArray(data.moves)||
      !integer(data.moves.length,1,MAX_MOVES))throw new Error('Invalid save')
   // An explicit URL for a different mode should not erase a valid save.

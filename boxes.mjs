@@ -1,4 +1,4 @@
-import {cards} from './lineup-cards.mjs?v=40'
+import {cards} from './lineup-cards.mjs?v=41'
 const byId=id=>document.getElementById(id)
 const scene=byId('scene'),box=byId('box'),shadow=byId('shadow'),status=byId('status')
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')

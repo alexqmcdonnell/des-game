@@ -1,8 +1,8 @@
-import {menuCover} from '../intro.mjs?v=40'
+import {menuCover} from '../intro.mjs?v=41'
 // Room URLs contain an invitation only. The random key proving ownership
 // of a seat stays in the player's browser and goes only to the table API.
 import {renderSVG} from '../invite-qr.mjs'
-import {teach} from '../teach.mjs?v=40'
+import {teach} from '../teach.mjs?v=41'
 
 const $=selector=>document.querySelector(selector)
 const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
@@ -273,7 +273,7 @@ export function connect({endpoint,onState}){
    const [role,x,y,scale]=[[1,54,34,1.9],[8,34,30,2.7],[13,32,30,1.8],[7,59,41,1.95],[0,54,34,1.9],[4,41,37,1.75]][seat]
    number.className='seatPortrait'
    number.setAttribute('aria-hidden','true')
-   number.innerHTML=`<img alt="" src="dream/web/${role}.webp?v=40" style="width:${scale*100}%;transform:translate(-${x}%,-${y}%)">`
+   number.innerHTML=`<img alt="" src="dream/web/${role}.webp?v=41" style="width:${scale*100}%;transform:translate(-${x}%,-${y}%)">`
    if(seat===me)li.className='ownSeat'
    label.textContent=name
    detail.textContent=seat===me?(host?'You · Host':'You'):seat===0?'Host':''

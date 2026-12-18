@@ -1,5 +1,5 @@
 // Evaluate the fixed 3×2 team layout using the same geometry as the rules.
-import {cards,score,localScore,bonuses,blockSpots,isProtected,around,vertical,doubles,builds,names,places,put,pile,stackSize,getCard,pancakeId,unwrap} from './lineup-cards.mjs?v=40'
+import {cards,score,localScore,bonuses,blockSpots,isProtected,around,vertical,doubles,builds,names,places,put,pile,stackSize,getCard,pancakeId,unwrap,growth,PEACE_ROUNDS} from './lineup-cards.mjs?v=41'
 const slots=[0,1,2,3,4,5]
 // Duel Rally preferences, measured in bot rating points only (RALLY.md).
 // A stronger tactical play can still win, and printed scores never change.
@@ -91,7 +91,8 @@ function knownCard(g,j){
 }
 function power(id){
  if([3,6].includes(id))return 4
- if([5,10,12,13,15].includes(id))return 2
+ if([5,10,12,13,15,17,18,19].includes(id))return 2
+ if(id===16)return 1
  return 0
 }
 const raid=id=>id===10||id===11||id===12
@@ -124,7 +125,7 @@ export function bot(g,q,style='balanced',policy=2){
  }
  if(q.type==='trim'){
   // Prefer immediate scoring fits, useful powers and one copy of each role.
-  const weights=[1,1,0,4,1,4,0,2,1,0,2,1,2,0,1,0]
+  const weights=[1,1,0,4,1,4,0,2,1,0,2,1,2,0,1,0,1,2,2,1]
   const worth=options.map(({id})=>{
    const gain=nextGain(r,[id])
    return gain+weights[id]-(id!==13&&hand.filter(c=>c===id).length>1?2:0)
@@ -250,6 +251,12 @@ export function bot(g,q,style='balanced',policy=2){
   return estimate(g,j)+total(j)*.15+(known!=null?want(known):0)
  })
  if(q.type==='inspect')return pick(o=>want(o.id))
+ // Curb Appeal: mowing earns a star now and saves existing growth from
+ // wilting. Spend the least useful card, and keep at least one card.
+ if(q.type==='mow'){
+  const grown=r.some(id=>growth(id))
+  return pick(o=>o.pass?0:1+(grown?1:0)+(remaining?.6:0)-.55*want(o.id)-(hand.length<2?3:0))
+ }
  // Doctor can fill an empty spot without spending another turn.
  // Scoring is immediate, but a recovered action needs a future hand play.
  function recovery(row,id,s){
@@ -301,7 +308,7 @@ export function bot(g,q,style='balanced',policy=2){
   if(g.closing)return score(row)+(row.includes(null)?nextGain(row,rest,true):0)
   let val=id===1?remixScore(row):score(row)
   // Keep an attacker for round two when another opening scores similarly.
-  if(g.peaceful&&g.round===1&&(cards[id].attack||id===12))
+  if(g.peaceful&&g.round<=PEACE_ROUNDS&&(cards[id].attack||id===12))
    return val+ahead*nextGain(row,rest)-.85
   const finishes=close&&!row.includes(null)
   // Estimate DJ's disruption once per play decision. Re-evaluate the
@@ -425,7 +432,7 @@ export function speech(g,q,index){
  if(q.type==='guess')return 'I count '+o.n+(o.n===1?' card':' cards')+' in '+possessive(q.target)+' hand.'
  if(q.type==='play'){
   if(o.pass)return q.extra?'I’ll skip the extra play.':r.includes(null)?'I’ll keep my Defender to block. I’ll pass.':'I’ll pass and keep my lineup.'
-  if(g.peaceful&&g.round===1&&(cards[id].attack||id===12))
+  if(g.peaceful&&g.round<=PEACE_ROUNDS&&(cards[id].attack||id===12))
    return id===1?'I can remix now. Trading starts next round.':'I’ll play '+role(id)+' for the stars. No attacks yet.'
   if(g.closing)return 'I’ll fill a gap with '+role(id)+' for the stars.'
   if(id===3&&g.hands[q.i].length<2)return 'No extra play this time. Disney still scores.'

@@ -195,6 +195,11 @@ async function test(browser,scenario){
      break
     case 'block':await hit('[data-pick] button.vacant');break
     case 'remix':await hit('#lockMix');break
+    case 'mow':
+     // Alternate between mowing with a hand card and the confirmed skip.
+     if(events.mow%2){await hit('.hand .selectable')}
+     else{await hit('.options .skipAction');await hit('#modal[open] .skipConfirm [data-action]')}
+     break
     case 'tradeOut':
      if(events.tradeOut===1){
       await hit('.skipAction[data-skip]')

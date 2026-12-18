@@ -41,12 +41,13 @@
 .fullArt .ability .attackTerm{font:700 1em/1.21 Bitter,serif}
 /* The shared suffix gives the longest role names a little extra room. */
 .fullArt .topline span{position:absolute;left:0}
-.fullArt:is(.art5,.art7,.art10,.art11,.art12,.art14) .topline span{font-size:9.4cqw}
-.fullArt:is(.art5,.art7,.art10,.art11,.art12,.art14) .topline small{font-size:.8em}
+.fullArt:is(.art5,.art7,.art10,.art11,.art12,.art14,.art19) .topline span{font-size:9.4cqw}
+.fullArt:is(.art5,.art7,.art10,.art11,.art12,.art14,.art19) .topline small{font-size:.8em}
 .fullArt.art7 .topline span{transform:scaleX(.81)}
 .fullArt.art5 .topline span{transform:scaleX(.95)}
 .fullArt.art11 .topline span{transform:scaleX(.87)}
 .fullArt.art12 .topline span{transform:scaleX(.76)}
+.fullArt.art19 .topline span{transform:scaleX(.8)}
 body:has(.lineup) .spot>b{color:#b1f8de}
 body:has(.lineup) .spot strong{color:white}
 /* Keep the cart wheels clear of the short Buy in Bulk panel. */
@@ -101,6 +102,7 @@ body:has(.lineup) .spot strong{color:white}
 .lineup .pitch .public .fullArt .topline small{display:none}
 .lineup .pitch .public :is(.art7,.art11) .topline span{font-size:12cqw}
 .lineup .pitch .public .art12 .topline span{font-size:11cqw}
+.lineup .pitch .public .art19 .topline span{font-size:11cqw}
 #modal .cardPoints{margin:12px auto 2px;color:#07574c;font-size:18px;font-weight:700}
 #modal .cardReason{font-weight:500;margin:2px auto 8px;color:#3b5754}
 

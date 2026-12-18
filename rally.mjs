@@ -1,5 +1,5 @@
-import {throwGlyph} from './decisions.mjs?v=40'
-import {dreamArt} from './dream-face.mjs?v=40'
+import {throwGlyph} from './decisions.mjs?v=41'
+import {dreamArt} from './dream-face.mjs?v=41'
 
 const signs=['Rock','Paper','Scissors']
 // This dialog lives outside the board. Room snapshots and bot turns replace

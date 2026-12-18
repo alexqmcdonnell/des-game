@@ -1,5 +1,13 @@
 // Public card plays have their own recordings. The quieter table sounds
 // are synthesized independently and never touch the game's RNG.
+// Board ids 20–26 are Chef stacks. The expansion roles borrow a clip until
+// they get their own: Santa→Disney, Livie→DJ, Yoga→Captain, Lawn Care→Costco.
+const borrowed={16:3,17:1,18:14,19:2}
+export function soundFor(id){
+ if(id>=20&&id<=26)return 13
+ if(id>26)return id===30?14:2
+ return borrowed[id]??id
+}
 export function cardSounds(ctx,bus){
  const clips=new Map()
  let active,serial=0,counting=false
@@ -206,17 +214,17 @@ export function audioControls(nav){
   if(enabled)play('turn')
  }
  function countCard(id){
-  if(!enabled||!samples||document.hidden||!Number.isInteger(id)||id<0||id>23)return
+  if(!enabled||!samples||document.hidden||!Number.isInteger(id)||id<0||id>30)return
   wake()
   // Board IDs 16–23 are Chef stacks and share Chef’s recording.
-  return samples.play(id>=16?13:id,true)
+  return samples.play(soundFor(id),true)
  }
  return {play,countCard,stopCount:()=>samples?.stopCount(),action(events){
   // A gift or stolen card never triggers the sound of its play power.
   const played=events.find(e=>e.card&&(e.msg.startsWith('played ')||e.blocked!=null))
   if(played&&enabled&&samples&&!document.hidden){
    wake()
-   samples.play(played.card.id)
+   samples.play(soundFor(played.card.id))
    return
   }
   const messages=events.map(e=>e.msg)

@@ -1,16 +1,17 @@
 // Run with node --test lineup-scenarios.mjs. No bots or UI needed.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {create,play,view} from './lineup.mjs?v=40'
-import {cards,pancakeId,unwrap,score,localScore,bonuses,blockSpots,positions,legalSpots,around,layout,isProtected} from './lineup-cards.mjs?v=40'
+import {create,play,view} from './lineup.mjs?v=41'
+import {cards,pancakeId,unwrap,score,localScore,bonuses,blockSpots,positions,legalSpots,around,layout,isProtected} from './lineup-cards.mjs?v=41'
 
 const [doctor,dj,costco,disney,ref,defender,jockey,contractor,pickle,diner,skipper,bartender,sheet,chef,captain,hiker]=cards.map(c=>c.id)
 const blank=()=>Array(6).fill(null)
 const counts=ids=>cards.map(({id})=>ids.filter(c=>c===id).length)
-const copies=[3,4,3,5,4,7,5,5,6,4,5,4,1,8,4,4]
+const copies=cards.map(c=>c.count)
+const DECK=copies.reduce((a,b)=>a+b,0)
 const pack=()=>cards.flatMap(c=>Array(copies[c.id]).fill(c.id))
 const all=g=>[...g.deck,...g.trash,...g.tray,...g.hands.flat(),...g.rows.flat().flatMap(unwrap)].filter(c=>c!==null)
-const intact=g=>assert.deepEqual(counts(all(g)),copies,'all 72 cards accounted for')
+const intact=g=>assert.deepEqual(counts(all(g)),copies,'all '+DECK+' cards accounted for')
 const pad=a=>Object.assign(blank(),a)
 
 // Set up a reachable decision, with the first element of draws on top.
@@ -59,7 +60,7 @@ test('one whole-deck shuffle deals three clockwise laps from every possible star
   // A Fisher–Yates draw of the last index each time leaves the pack in order.
   let calls=0
   const g=create(()=>{calls++;return .999999},first,n)
-  assert.equal(calls,71)
+  assert.equal(calls,DECK-1)
   const topFirst=pack().reverse()
   for(const seat of g.seats){
    const offset=(seat-first+n)%n
@@ -81,7 +82,7 @@ test('any role can be dealt first, including attacks and duplicates',()=>{
    return (ordered.indexOf(id)+.5)/ordered.length
   },1,2)
   assert.equal(g.hands[1][0],id)
-  assert.deepEqual(g.hands[0].slice(0,2),[hiker,hiker])
+  assert.deepEqual(g.hands[0].slice(0,2),[cards.at(-1).id,cards.at(-1).id])
   intact(g)
  }
 })
@@ -98,7 +99,7 @@ test('three cards are dealt, then only the starting seat draws a fourth before c
   before[first].push(top)
   assert.deepEqual(g.hands,before)
   assert.deepEqual(q.options.map(o=>o.id),before[first].filter(id=>id!==defender))
-  assert.equal(g.deck.length,72-3*n-1)
+  assert.equal(g.deck.length,DECK-3*n-1)
   assert.equal(it.next(q.options.length-1).value.type,'place')
   assert.equal(it.next(-1).value.type,'play')
   assert.deepEqual(g.hands,before,'cancelling a placement cannot draw again')
@@ -831,7 +832,8 @@ for(const c of [skipper,bartender]){
  }
 }
 
-for(const {id:gift,name} of cards){
+// Lawn Care asks its new owner for upkeep; its own tests cover that.
+for(const {id:gift,name} of cards.filter(c=>c.id!==19)){
  test('Bartender transfers '+name+' without firing a play power',()=>{
   const s=setup([bartender,gift,doctor],{rival:[jockey],other:[ref,hiker]})
   s.place()
@@ -1291,7 +1293,7 @@ test('each table size deals three cards each and Audits exactly its rivals',()=>
   const g=create(()=>.25,n-1,n)
   g.peaceful=false
   assert.deepEqual(g.seats,Array.from({length:n},(_,i)=>i))
-  assert.equal(g.deck.length,72-3*n)
+  assert.equal(g.deck.length,DECK-3*n)
   assert(g.hands.every(h=>h.length===3))
   const sheetIndex=g.deck.indexOf(sheet)
   assert.notEqual(sheetIndex,-1)
@@ -1329,7 +1331,7 @@ test('starting a Chef stack consumes only the selected copy and ends the turn',(
  assert.equal(played.delta,-1)
 })
 
-test('a Chef stack can reach eight only one layer per play across successive turns',()=>{
+test('a Chef stack can reach the whole supply only one layer per play across successive turns',()=>{
  const g=create(()=>.36,0,2)
  g.deck=pack()
  function take(id){
@@ -1339,14 +1341,14 @@ test('a Chef stack can reach eight only one layer per play across successive tur
  }
  g.hands=[[take(chef),take(doctor),take(captain)],[take(ref),take(defender),take(hiker)]]
  const draws=[],rivalDraws=[jockey,jockey,jockey,jockey,ref,ref]
- for(let n=1;n<=8;n++){
+ for(let n=1;n<=cards[chef].count;n++){
   draws.push(take(n===1?jockey:chef))
   if(n<=6)draws.push(take(rivalDraws[n-1]))
  }
  g.deck.push(...draws.reverse())
  const it=play(g)
  let q=it.next().value
- for(let n=1;n<=8;n++){
+ for(let n=1;n<=cards[chef].count;n++){
   assert.equal(q.type,'play')
   assert.equal(q.i,0)
   assert.equal(g.round,n)
@@ -1360,7 +1362,7 @@ test('a Chef stack can reach eight only one layer per play across successive tur
   assert.equal(g.hands[0].length,3)
   assert.equal(g.trash.length,0)
   intact(g)
-  if(n===8)break
+  if(n===cards[chef].count)break
   // A full opponent may pass, allowing the stack to keep growing.
   if(n>6)q=it.next(q.options.findIndex(o=>o.pass)).value
   else{
@@ -1731,12 +1733,12 @@ test('a second Defender from hand may block an attack on the Defender in play',(
  assert.equal(isProtected(s.g.rows[1],1),true)
 })
 
-test('the entire Chef supply stacks to 16 stars, or 32 under Captain',()=>{
- assert.equal(cards[chef].count,8)
- const team=pad([pancakeId(8)])
- assert.equal(localScore(team,0),16)
+test('the entire Chef supply stacks to 14 stars, or 28 under Captain',()=>{
+ assert.equal(cards[chef].count,7)
+ const team=pad([pancakeId(7)])
+ assert.equal(localScore(team,0),14)
  team[3]=captain
- assert.equal(localScore(team,0),32)
+ assert.equal(localScore(team,0),28)
  assert.throws(()=>pancakeId(9),RangeError)
 })
 
@@ -2018,4 +2020,75 @@ test('FastPass can spend Defender as the extra play and still draws',()=>{
  assert.equal(s.g.rows[0][1],defender)
  assert.equal(s.g.hands[0].length,2,'one Defender left plus the FastPass draw')
  intact(s.g)
+})
+
+// Expansion roles
+const [santa,livie,yoga,lawn]=[16,17,18,19]
+import {lawnId,stillId,growth} from './lineup-cards.mjs'
+
+test('Deja Vu doubles every Livie once a second Livie joins the team',()=>{
+ assert.equal(score(pad([livie])),2)
+ assert.equal(score(pad([livie,null,null,null,null,livie])),8)
+ // Ref cannot double Livie twice.
+ assert.equal(localScore(pad([livie,ref,livie]),0),4)
+})
+
+test('Santa works in round 1: the chosen player picks the card to give',()=>{
+ const s=setup([santa],{other:[doctor,dj,contractor]})
+ s.g.peaceful=true
+ s.place()
+ assert.equal(s.q.type,'rival')
+ assert.equal(s.q.c,santa)
+ s.pick('rival',o=>o.target===1)
+ assert.equal(s.q.type,'offer')
+ assert.equal(s.q.i,1)
+ s.pick('offer',o=>o.id===dj)
+ assert(s.g.hands[0].includes(dj))
+ assert.deepEqual(s.g.hands[1].slice(0,2),[doctor,contractor])
+ assert(!s.g.log.some(e=>e.blocked!=null))
+ intact(s.g)
+})
+
+test('Lawn Care grows two stars per mow, up to four, and wilts when skipped',()=>{
+ const s=setup([jockey,hiker],{team:[lawn]})
+ assert.equal(s.q.type,'mow')
+ assert(s.q.options.at(-1).pass)
+ s.pick('mow',o=>o.id===jockey)
+ assert.equal(s.g.rows[0][0],lawnId(2))
+ assert.equal(localScore(s.g.rows[0],0),3)
+ assert(s.g.trash.includes(jockey))
+ assert.equal(s.q.type,'play')
+ intact(s.g)
+ const t=setup([jockey],{team:[lawnId(2)]})
+ t.pick('mow',o=>o.pass)
+ assert.equal(t.g.rows[0][0],lawnId(1))
+ assert(t.g.log.some(e=>e.msg==='skipped the mowing. Lawn Care wilts 1★.'))
+ const u=setup([jockey,hiker],{team:[lawnId(4)]})
+ assert.equal(u.q.type,'play','a fully grown lawn needs no mowing')
+})
+
+test('Yoga holds the pose for +3 only when the team is kept in the final swap',()=>{
+ const g=create(()=>.42,0,2)
+ g.rows=[pad([yoga,pickle,skipper,diner,pickle]),[defender,dj,disney,captain,doctor,ref]]
+ g.hands=[[chef],[jockey]]
+ g.deck=pack()
+ for(const id of [...g.rows.flat().flatMap(unwrap),...g.hands.flat()]){
+  const k=g.deck.indexOf(id)
+  g.deck.splice(k,1)
+ }
+ const it=play(g)
+ assert.equal(it.next().value.type,'play')
+ assert.equal(it.next(0).value.type,'place')
+ let q=it.next(0).value
+ assert.equal(q.type,'finalSwap')
+ q=it.next(q.options.findIndex(o=>o.pass)).value
+ assert.equal(q.i,0)
+ const kept=q.options.find(o=>o.pass)
+ assert.equal(kept.row[0],stillId)
+ assert.equal(score(kept.row),score(g.rows[0])+3)
+ assert(q.options.filter(o=>!o.pass).every(o=>!o.row.includes(stillId)))
+ assert(it.next(q.options.indexOf(kept)).done)
+ assert.equal(g.rows[0][0],stillId)
+ assert(g.log.some(e=>/holds the pose/.test(e.msg)))
+ intact(g)
 })

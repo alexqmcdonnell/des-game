@@ -100,7 +100,7 @@ async function sync(clients,rev,errors){
   if(process.env.SKIP_REVEALS==='1'&&await p.locator('.spotlight .spot').isVisible())await p.keyboard.press('Escape')
   // An observer can stay in the waiting phase across several revisions.
   // Let a pending reveal land before comparing that client's public board.
-  const expected=v.players.map(player=>player.slots.map(card=>card?.height?13:card?.id??null))
+  const expected=v.players.map(player=>player.slots.map(card=>card?.height?13:card?.growth?19:card?.still?18:card?.id??null))
   await p.waitForFunction(({phase,expected})=>{
    const b=document.querySelector('#board')
    const shown=phase==='finished'&&b?.dataset.phase==='countReady'?'finished':b?.dataset.phase
@@ -114,7 +114,7 @@ async function sync(clients,rev,errors){
     })
    })
   },{phase,expected})
-  assert.equal(await p.locator('.roundInfo').locator('.noAttacks').isVisible(),v.round===1,'No attacks badge disagrees with the round')
+  assert.equal(await p.locator('.roundInfo').locator('.noAttacks').isVisible(),v.round<=2,'No attacks badge disagrees with the round')
   if((phase==='target'||phase==='rival')&&p.viewportSize().width<=680){
    const brief=p.locator('.targetBand .targetBrief')
    assert(await brief.isVisible(),'Mobile target instructions are hidden')
@@ -177,6 +177,7 @@ async function choose({p,hit,shown,data}){
   case 'block':await hit(vacancy);break
   case 'remix':case 'finalSwap':await hit('#lockMix');break
   case 'tradeOut':case 'gift':case 'trim':case 'offer':await hit('.hand .selectable');break
+  case 'mow':await hit('.hand .selectable');await hit('#modal[open] [data-action]');break
   // Use opposing throws even when the two seats are three positions apart.
   case 'rps':await hit('.rallyThrows button',data.snapshot.v.turn===0?0:1);break
   case 'guess':

@@ -1,0 +1,698 @@
+[
+ {
+  "name": "E 90",
+  "total": 90,
+  "yoga": "still",
+  "lawn": [
+   2,
+   4,
+   true
+  ],
+  "rows": [
+   {
+    "n": 2,
+    "turns": "13.3",
+    "contact": "39.8",
+    "late": "20.6",
+    "finale": "9.2",
+    "closing": "0.0",
+    "margin": "3.16",
+    "seatSpread": "0.2",
+    "roles": [
+     {
+      "r": "Doctor",
+      "avg": 1,
+      "lift": 0.74
+     },
+     {
+      "r": "DJ",
+      "avg": 2.13,
+      "lift": 1.07
+     },
+     {
+      "r": "Costco",
+      "avg": 1.01,
+      "lift": 0.81
+     },
+     {
+      "r": "Disney",
+      "avg": 2.07,
+      "lift": 0.79
+     },
+     {
+      "r": "Ref",
+      "avg": 1.01,
+      "lift": 1.18
+     },
+     {
+      "r": "Defender",
+      "avg": 0,
+      "lift": 0.8
+     },
+     {
+      "r": "Jockey",
+      "avg": 3.79,
+      "lift": 1.08
+     },
+     {
+      "r": "Contractor",
+      "avg": 1.01,
+      "lift": 0.87
+     },
+     {
+      "r": "Pickle",
+      "avg": 4.15,
+      "lift": 1.13
+     },
+     {
+      "r": "Diner",
+      "avg": 3.46,
+      "lift": 1.15
+     },
+     {
+      "r": "Skipper",
+      "avg": 2.55,
+      "lift": 0.83
+     },
+     {
+      "r": "Bartender",
+      "avg": 2.05,
+      "lift": 0.85
+     },
+     {
+      "r": "Spreadsheet",
+      "avg": 1.02,
+      "lift": 0.81
+     },
+     {
+      "r": "Chef",
+      "avg": 2.66,
+      "lift": 0.91
+     },
+     {
+      "r": "Captain",
+      "avg": 2.05,
+      "lift": 1.26
+     },
+     {
+      "r": "Hiker",
+      "avg": 5.31,
+      "lift": 1.29
+     },
+     {
+      "r": "Santa",
+      "avg": 2.12,
+      "lift": 0.94
+     },
+     {
+      "r": "Livie",
+      "avg": 2.84,
+      "lift": 0.84
+     },
+     {
+      "r": "Yoga",
+      "avg": 3.74,
+      "lift": 0.92
+     },
+     {
+      "r": "Lawn Care",
+      "avg": 2.5,
+      "lift": 0.8
+     }
+    ]
+   },
+   {
+    "n": 4,
+    "turns": "30.2",
+    "contact": "42.0",
+    "late": "43.4",
+    "finale": "15.8",
+    "closing": "0.0",
+    "margin": "2.10",
+    "seatSpread": "5.7",
+    "roles": [
+     {
+      "r": "Doctor",
+      "avg": 1.01,
+      "lift": 0.85
+     },
+     {
+      "r": "DJ",
+      "avg": 2.14,
+      "lift": 0.89
+     },
+     {
+      "r": "Costco",
+      "avg": 1.01,
+      "lift": 0.8
+     },
+     {
+      "r": "Disney",
+      "avg": 2.09,
+      "lift": 0.76
+     },
+     {
+      "r": "Ref",
+      "avg": 1.01,
+      "lift": 1.44
+     },
+     {
+      "r": "Defender",
+      "avg": 0,
+      "lift": 0.91
+     },
+     {
+      "r": "Jockey",
+      "avg": 3.7,
+      "lift": 1.19
+     },
+     {
+      "r": "Contractor",
+      "avg": 1.02,
+      "lift": 0.7
+     },
+     {
+      "r": "Pickle",
+      "avg": 3.94,
+      "lift": 1.23
+     },
+     {
+      "r": "Diner",
+      "avg": 3.44,
+      "lift": 1.16
+     },
+     {
+      "r": "Skipper",
+      "avg": 2.53,
+      "lift": 0.84
+     },
+     {
+      "r": "Bartender",
+      "avg": 2.1,
+      "lift": 0.6
+     },
+     {
+      "r": "Spreadsheet",
+      "avg": 1.01,
+      "lift": 0.99
+     },
+     {
+      "r": "Chef",
+      "avg": 2.84,
+      "lift": 0.71
+     },
+     {
+      "r": "Captain",
+      "avg": 2.08,
+      "lift": 1.48
+     },
+     {
+      "r": "Hiker",
+      "avg": 5.33,
+      "lift": 1.44
+     },
+     {
+      "r": "Santa",
+      "avg": 2.11,
+      "lift": 0.64
+     },
+     {
+      "r": "Livie",
+      "avg": 2.75,
+      "lift": 0.86
+     },
+     {
+      "r": "Yoga",
+      "avg": 3.54,
+      "lift": 0.86
+     },
+     {
+      "r": "Lawn Care",
+      "avg": 2.79,
+      "lift": 0.91
+     }
+    ]
+   },
+   {
+    "n": 6,
+    "turns": "50.4",
+    "contact": "41.7",
+    "late": "54.6",
+    "finale": "22.2",
+    "closing": "0.0",
+    "margin": "1.87",
+    "seatSpread": "7.0",
+    "roles": [
+     {
+      "r": "Doctor",
+      "avg": 1.01,
+      "lift": 0.65
+     },
+     {
+      "r": "DJ",
+      "avg": 2.12,
+      "lift": 0.8
+     },
+     {
+      "r": "Costco",
+      "avg": 1.02,
+      "lift": 0.77
+     },
+     {
+      "r": "Disney",
+      "avg": 2.09,
+      "lift": 0.68
+     },
+     {
+      "r": "Ref",
+      "avg": 1.01,
+      "lift": 1.63
+     },
+     {
+      "r": "Defender",
+      "avg": 0,
+      "lift": 0.85
+     },
+     {
+      "r": "Jockey",
+      "avg": 3.7,
+      "lift": 1.18
+     },
+     {
+      "r": "Contractor",
+      "avg": 1.01,
+      "lift": 0.64
+     },
+     {
+      "r": "Pickle",
+      "avg": 4,
+      "lift": 1.43
+     },
+     {
+      "r": "Diner",
+      "avg": 3.45,
+      "lift": 0.99
+     },
+     {
+      "r": "Skipper",
+      "avg": 2.58,
+      "lift": 0.8
+     },
+     {
+      "r": "Bartender",
+      "avg": 2.1,
+      "lift": 0.51
+     },
+     {
+      "r": "Spreadsheet",
+      "avg": 1.01,
+      "lift": 1.01
+     },
+     {
+      "r": "Chef",
+      "avg": 2.77,
+      "lift": 0.68
+     },
+     {
+      "r": "Captain",
+      "avg": 2.09,
+      "lift": 1.52
+     },
+     {
+      "r": "Hiker",
+      "avg": 5.26,
+      "lift": 1.43
+     },
+     {
+      "r": "Santa",
+      "avg": 2.1,
+      "lift": 0.46
+     },
+     {
+      "r": "Livie",
+      "avg": 2.82,
+      "lift": 0.88
+     },
+     {
+      "r": "Yoga",
+      "avg": 3.45,
+      "lift": 1.04
+     },
+     {
+      "r": "Lawn Care",
+      "avg": 2.71,
+      "lift": 0.83
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "E 90",
+  "total": 90,
+  "yoga": "still",
+  "lawn": [
+   2,
+   4,
+   true
+  ],
+  "rows": [
+   {
+    "n": 2,
+    "turns": "13.3",
+    "contact": "39.9",
+    "late": "18.6",
+    "finale": "8.4",
+    "closing": "0.0",
+    "margin": "3.13",
+    "seatSpread": "3.2",
+    "roles": [
+     {
+      "r": "Doctor",
+      "avg": 1,
+      "lift": 0.78
+     },
+     {
+      "r": "DJ",
+      "avg": 2.13,
+      "lift": 1.07
+     },
+     {
+      "r": "Costco",
+      "avg": 1,
+      "lift": 0.78
+     },
+     {
+      "r": "Disney",
+      "avg": 2.07,
+      "lift": 0.79
+     },
+     {
+      "r": "Ref",
+      "avg": 1.01,
+      "lift": 1.18
+     },
+     {
+      "r": "Defender",
+      "avg": 0,
+      "lift": 0.78
+     },
+     {
+      "r": "Jockey",
+      "avg": 3.79,
+      "lift": 1.12
+     },
+     {
+      "r": "Contractor",
+      "avg": 1.02,
+      "lift": 0.8
+     },
+     {
+      "r": "Pickle",
+      "avg": 4.14,
+      "lift": 1.1
+     },
+     {
+      "r": "Diner",
+      "avg": 3.5,
+      "lift": 1.14
+     },
+     {
+      "r": "Skipper",
+      "avg": 2.5,
+      "lift": 0.87
+     },
+     {
+      "r": "Bartender",
+      "avg": 2.07,
+      "lift": 0.91
+     },
+     {
+      "r": "Spreadsheet",
+      "avg": 1.01,
+      "lift": 0.8
+     },
+     {
+      "r": "Chef",
+      "avg": 2.69,
+      "lift": 0.94
+     },
+     {
+      "r": "Captain",
+      "avg": 2.04,
+      "lift": 1.22
+     },
+     {
+      "r": "Hiker",
+      "avg": 5.28,
+      "lift": 1.22
+     },
+     {
+      "r": "Santa",
+      "avg": 2.09,
+      "lift": 0.92
+     },
+     {
+      "r": "Livie",
+      "avg": 2.85,
+      "lift": 0.86
+     },
+     {
+      "r": "Yoga",
+      "avg": 3.66,
+      "lift": 0.94
+     },
+     {
+      "r": "Lawn Care",
+      "avg": 2.7,
+      "lift": 0.86
+     }
+    ]
+   },
+   {
+    "n": 4,
+    "turns": "30.2",
+    "contact": "42.3",
+    "late": "41.4",
+    "finale": "17.2",
+    "closing": "0.0",
+    "margin": "2.09",
+    "seatSpread": "5.7",
+    "roles": [
+     {
+      "r": "Doctor",
+      "avg": 1.02,
+      "lift": 0.86
+     },
+     {
+      "r": "DJ",
+      "avg": 2.13,
+      "lift": 0.88
+     },
+     {
+      "r": "Costco",
+      "avg": 1.01,
+      "lift": 0.91
+     },
+     {
+      "r": "Disney",
+      "avg": 2.08,
+      "lift": 0.78
+     },
+     {
+      "r": "Ref",
+      "avg": 1.02,
+      "lift": 1.52
+     },
+     {
+      "r": "Defender",
+      "avg": 0,
+      "lift": 0.91
+     },
+     {
+      "r": "Jockey",
+      "avg": 3.68,
+      "lift": 1.1
+     },
+     {
+      "r": "Contractor",
+      "avg": 1.01,
+      "lift": 0.6
+     },
+     {
+      "r": "Pickle",
+      "avg": 3.98,
+      "lift": 1.27
+     },
+     {
+      "r": "Diner",
+      "avg": 3.49,
+      "lift": 1.14
+     },
+     {
+      "r": "Skipper",
+      "avg": 2.54,
+      "lift": 0.86
+     },
+     {
+      "r": "Bartender",
+      "avg": 2.13,
+      "lift": 0.63
+     },
+     {
+      "r": "Spreadsheet",
+      "avg": 1.01,
+      "lift": 0.96
+     },
+     {
+      "r": "Chef",
+      "avg": 2.88,
+      "lift": 0.73
+     },
+     {
+      "r": "Captain",
+      "avg": 2.1,
+      "lift": 1.43
+     },
+     {
+      "r": "Hiker",
+      "avg": 5.27,
+      "lift": 1.3
+     },
+     {
+      "r": "Santa",
+      "avg": 2.12,
+      "lift": 0.59
+     },
+     {
+      "r": "Livie",
+      "avg": 2.81,
+      "lift": 0.85
+     },
+     {
+      "r": "Yoga",
+      "avg": 3.52,
+      "lift": 1.03
+     },
+     {
+      "r": "Lawn Care",
+      "avg": 2.7,
+      "lift": 0.91
+     }
+    ]
+   },
+   {
+    "n": 6,
+    "turns": "51.0",
+    "contact": "41.6",
+    "late": "52.2",
+    "finale": "20.8",
+    "closing": "0.0",
+    "margin": "1.72",
+    "seatSpread": "2.9",
+    "roles": [
+     {
+      "r": "Doctor",
+      "avg": 1.01,
+      "lift": 0.67
+     },
+     {
+      "r": "DJ",
+      "avg": 2.12,
+      "lift": 0.77
+     },
+     {
+      "r": "Costco",
+      "avg": 1,
+      "lift": 0.75
+     },
+     {
+      "r": "Disney",
+      "avg": 2.08,
+      "lift": 0.62
+     },
+     {
+      "r": "Ref",
+      "avg": 1.02,
+      "lift": 1.56
+     },
+     {
+      "r": "Defender",
+      "avg": 0,
+      "lift": 0.83
+     },
+     {
+      "r": "Jockey",
+      "avg": 3.77,
+      "lift": 1.13
+     },
+     {
+      "r": "Contractor",
+      "avg": 1.01,
+      "lift": 0.76
+     },
+     {
+      "r": "Pickle",
+      "avg": 4.01,
+      "lift": 1.35
+     },
+     {
+      "r": "Diner",
+      "avg": 3.47,
+      "lift": 1.04
+     },
+     {
+      "r": "Skipper",
+      "avg": 2.53,
+      "lift": 0.81
+     },
+     {
+      "r": "Bartender",
+      "avg": 2.11,
+      "lift": 0.58
+     },
+     {
+      "r": "Spreadsheet",
+      "avg": 1.01,
+      "lift": 1.15
+     },
+     {
+      "r": "Chef",
+      "avg": 2.9,
+      "lift": 0.73
+     },
+     {
+      "r": "Captain",
+      "avg": 2.08,
+      "lift": 1.66
+     },
+     {
+      "r": "Hiker",
+      "avg": 5.16,
+      "lift": 1.4
+     },
+     {
+      "r": "Santa",
+      "avg": 2.12,
+      "lift": 0.55
+     },
+     {
+      "r": "Livie",
+      "avg": 2.77,
+      "lift": 0.73
+     },
+     {
+      "r": "Yoga",
+      "avg": 3.55,
+      "lift": 1.01
+     },
+     {
+      "r": "Lawn Care",
+      "avg": 2.98,
+      "lift": 1.1
+     }
+    ]
+   }
+  ]
+ }
+]

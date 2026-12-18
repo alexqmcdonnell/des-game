@@ -35,13 +35,13 @@ export function gameAssets(){
  add('online.html')
  add('online-host.mjs')
  add('packaging/posters/headliner.webp')
- for(let i=0;i<16;i++){
+ for(let i=0;i<20;i++){
   add('dream/'+i+'.webp')
-  add('sounds/'+i+'.mp3')
+  if(i<16)add('sounds/'+i+'.mp3')
  }
  if(existsSync(new URL('dream/web/cover.webp',root))){
   add('dream/web/cover.webp')
-  for(let i=0;i<16;i++){
+  for(let i=0;i<20;i++){
    add('dream/web/'+i+'.webp')
    add('dream/web/large/'+i+'.webp')
   }

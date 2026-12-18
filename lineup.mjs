@@ -1,13 +1,13 @@
-import {cards,getCard,baseId,stackSize,pancakeId,unwrap,places,pile,score,localScore,bonuses,seats,names,slots,edges,neighbors,isProtected,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical} from './lineup-cards.mjs?v=40'
-import {bot,speech} from './lineup-ai.mjs?v=40'
-export {cards,getCard,baseId,stackSize,pancakeId,unwrap,places,pile,score,localScore,bonuses,seats,names,slots,edges,neighbors,isProtected,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical,bot,speech}
+import {YOGA,STILL,stillId,variants,SANTA,LAWN,LAWN_MAX,PEACE_ROUNDS,lawnId,growth,gain,echoes,cards,getCard,baseId,stackSize,pancakeId,unwrap,places,pile,score,localScore,bonuses,seats,names,slots,edges,neighbors,isProtected,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical} from './lineup-cards.mjs?v=41'
+import {bot,speech} from './lineup-ai.mjs?v=41'
+export {YOGA,STILL,stillId,variants,SANTA,LAWN,LAWN_MAX,PEACE_ROUNDS,lawnId,growth,gain,echoes,cards,getCard,baseId,stackSize,pancakeId,unwrap,places,pile,score,localScore,bonuses,seats,names,slots,edges,neighbors,isProtected,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical,bot,speech}
 
 export const meta={
  title:'Des of All Trades',inspiration:'Family card game',
  goal:'Fill every team, then make one optional swap each. Highest score wins.',
  rules:[
- 'For 2–6 players, use 72 cards. Use eight Chefs, seven Defenders, six Pickles, five each of Disney, Jockey, Contractor and Skipper, three each of Doctor and Costco, one Spreadsheet and four of every other Des. Shuffle all 72 together. Deal one at a time clockwise, starting with the first player, until everyone has three. Leave the rest face down as the draw pile.',
- 'Round 1 is for building. Play Deses normally, but skip attacks and Audit, even on extra plays. DJ can rearrange his team. Attacks start in round 2.',
+ 'For 2–6 players, use all 90 cards: seven Chefs and Defenders, six Pickles and Contractors, five each of Jockey, Diner, Skipper and Livie, four each of DJ, Disney, Ref, Bartender, Captain, Hiker, Santa, Yoga and Lawn Care, three each of Doctor and Costco, and two Spreadsheets. Shuffle all 72 together. Deal one at a time clockwise, starting with the first player, until everyone has three. Leave the rest face down as the draw pile.',
+ 'Rounds 1 and 2 are for building. Any Des can be played, but his attack or Audit does not trigger, even on extra plays. DJ can rearrange his team. Attacks start in round 3.',
  'Take turns clockwise. Start your turn by drawing one card. Skip this draw only if your team is full and you already hold at least two cards. Then play one Des and resolve his power. Keep all extras. There is no end draw.',
  'Your team has two rows of three. Fill an empty spot whenever you can, even on an extra play, unless adding to a Chef stack. With six Deses, replace a teammate or pass. To replace, discard the outgoing Des first. To pass, keep your team and end your turn. Bartender can replace a rival teammate even if that team has empty spots.',
  'During a regular turn a play power fires once when you play a Des from your hand onto your own team, including a FastPass play. Moving or receiving a Des never fires his play power. After all powers and blocks resolve, check the teams. If all teams are full, move to the final swap.',
@@ -31,21 +31,21 @@ function shuffle(a,rand){
  }
  return a
 }
-export function create(rand=Math.random,first=0,playerCount=4){
+export function create(rand=Math.random,first=0,playerCount=4,copies=cards.map(c=>c.count)){
  if(!Number.isInteger(playerCount)||playerCount<2||playerCount>6)throw new RangeError('Choose 2 to 6 players.')
  if(!Number.isInteger(first)||first<0||first>=playerCount)throw new RangeError('Choose a first player at this table.')
  const seats=Array.from({length:playerCount},(_,i)=>i)
- const deck=shuffle(cards.flatMap(c=>Array(c.count).fill(c.id)),rand)
+ const deck=shuffle(cards.flatMap(c=>Array(copies[c.id]).fill(c.id)),rand)
  const hands=seats.map(()=>[])
  for(let round=0;round<3;round++){
   for(const offset of seats)hands[(first+offset)%playerCount].push(deck.pop())
  }
- return {peaceful:true,rules:2,rand,first,seats,deck,hands,trash:[],tray:[],
+ return {peaceful:true,rules:3,rand,first,seats,deck,hands,trash:[],tray:[],
   rows:seats.map(()=>Object.assign(Array(6).fill(null),{spots:[0,1,2,100,101,102]})),log:[],winners:[],round:1,turn:first,played:null,closing:false}
 }
 const sign=x=>(x>0?'+':'')+x+' ★'
 const card=getCard
-const name=id=>stackSize(id)>1?'stack of '+stackSize(id)+' Chefs':getCard(id).name
+const name=id=>stackSize(id)>1?'stack of '+stackSize(id)+' Chefs':getCard(id).name+(growth(id)?' (+'+growth(id)+'★)':'')
 const choice=id=>({id,card:card(id),label:name(id),desc:getCard(id).condition})
 const total=(g,i)=>score(g.rows[i])
 
@@ -237,6 +237,49 @@ export function* play(g,labels=names){
   log(j,'gave up one hand card.',undefined,-1)
   log(i,'asked for '+name(id)+' and took it from '+whom(j)+' into '+owner(i)+' hand.',id,1)
  }
+ // Christmas Spirit: not an attack, so it can't be blocked and works from round 1.
+ function* christmas(i){
+  const options=seats.filter(j=>j!==i&&hands[j].length).map(target=>({target,label:labels[target]}))
+  if(!options.length){log(i,'found no player with a card to give.');return}
+  const {target:j}=yield* ask(i,'rival','Christmas Spirit','Choose a player. They pick a card from their hand to give you.',options,{c:SANTA})
+  if(variants.santa==='blind'){
+   const k=Math.floor(g.rand()*hands[j].length),id=hands[j][k]
+   hands[i].push(hands[j].splice(k,1)[0])
+   log(j,'gave a card to '+whom(i)+'.',undefined,-1)
+   log(i,'drew a Christmas gift from '+owner(j)+' hand.',undefined,1)
+   return
+  }
+  const gifts=hands[j].map((id,hand)=>({...choice(id),hand,label:'Give '+name(id)}))
+  const offer=yield* ask(j,'offer','Christmas Spirit',labels[i]+(i===local?' get':' gets')+' a gift. Choose one card from your hand to give.',gifts,{c:SANTA,j:i})
+  hands[i].push(hands[j].splice(offer.hand,1)[0])
+  log(j,'gave a card to '+whom(i)+'.',undefined,-1,{offer:true,hand:offer.hand})
+  log(i,'received '+name(offer.id)+' from '+whom(j)+' as a Christmas gift.',offer.id,1,{offer:true})
+ }
+ // Curb Appeal: at the start of a regular turn, discard one card to grow a
+ // Lawn Care by two stars (max +4). Skipping (or having nothing to discard) wilts them all.
+ function* tend(i){
+  const lawns=rows[i].flatMap((id,slot)=>baseId(id)===LAWN?[slot]:[])
+  if(!lawns.length)return
+  const growable=lawns.filter(s=>growth(rows[i][s])<variants.lawnMax)
+  let mowed=false
+  if(hands[i].length&&growable.length){
+   const options=[]
+   hands[i].forEach((id,hand)=>growable.forEach(slot=>options.push({...choice(id),hand,slot,label:'Discard '+name(id)+' to mow'})))
+   options.push({pass:true,label:'Skip mowing'})
+   const pick=yield* ask(i,'mow','Curb Appeal','Discard a card to grow Lawn Care +'+variants.lawnStep+'★, or skip and he wilts 1★.',options,{c:LAWN})
+   if(!pick.pass){
+    const {hand,slot,id}=pick
+    hands[i].splice(hand,1)
+    trash.push(id)
+    rows[i][slot]=lawnId(Math.min(variants.lawnMax,growth(rows[i][slot])+variants.lawnStep))
+    log(i,'discarded '+name(id)+' to mow. Lawn Care grows to +'+growth(rows[i][slot])+'★.',id,-1,{hand,mowed:slot})
+    mowed=true
+   }
+  }
+  if(mowed||!variants.lawnWilt||lawns.every(s=>!growth(rows[i][s])))return
+  for(const s of lawns)if(growth(rows[i][s]))rows[i][s]=lawnId(growth(rows[i][s])-1)
+  log(i,'skipped the mowing. Lawn Care wilts 1★.')
+ }
  function* audit(i){
   // In a shared room count clockwise from the auditor's seat. Solo games
   // preserve their original option order for saved games and bot replays.
@@ -299,8 +342,8 @@ export function* play(g,labels=names){
   if(extra)draw(i,1)
  }
  function* resolve(i,c){
-  const opening=g.peaceful&&g.round===1
-  if(opening&&c!==1&&(cards[c].attack||c===12))return
+  const opening=g.peaceful&&g.round<=PEACE_ROUNDS
+  if(opening&&c!==1&&(cards[c].attack||c===12)){log(i,'played '+name(c)+' for the stars. Attacks start in round '+(PEACE_ROUNDS+1)+'.');return}
   if(c===0){
    if(!trash.length){log(i,'found the discard pile empty.');return}
    const pool=[...new Set(trash.slice().reverse())]
@@ -321,7 +364,7 @@ export function* play(g,labels=names){
   }
   if(c===1){
    const placed=rows[i]
-   const remix=yield* ask(i,'remix','Remix','Rearrange your team, then finish Remix.'+(opening?' No swap in round 1.':' Next, you can swap a card with a rival.'),arrangements(placed),{c})
+   const remix=yield* ask(i,'remix','Remix','Rearrange your team, then finish Remix.'+(opening?' No swap until round '+(PEACE_ROUNDS+1)+'.':' Next, you can swap a card with a rival.'),arrangements(placed),{c})
    rows[i]=clone(remix.row)
    log(i,remix.pass?'kept the lineup.':'rearranged the team ('+sign(score(rows[i])-score(placed))+').')
    if(!opening)yield* trade(i)
@@ -330,6 +373,7 @@ export function* play(g,labels=names){
   if(c===7||c===8||c===9)yield* handPower(i,c)
   if(c===10||c===11)yield* raid(i,c)
   if(c===12)yield* audit(i)
+  if(c===SANTA)yield* christmas(i)
   if(c===3)yield* playOne(i,true)
  }
  // Finish the active turn when the draw pile runs out. Each subsequent
@@ -355,6 +399,7 @@ export function* play(g,labels=names){
   let skippedDraw=false
   if(!hands[i].length||(!g.closing&&(rows[i].includes(null)||hands[i].length<2)))draw(i,1)
   else skippedDraw=!g.closing
+  if(!g.closing)yield* tend(i)
   yield* playOne(i,false,skippedDraw)
   if(rows.every(team=>!team.includes(null)))break
   // The optional limit applies after every effect, including an off-turn Rally win.
@@ -379,7 +424,10 @@ export function* play(g,labels=names){
  const last=g.turn
  for(const offset of seats){
   const i=g.turn=(last+1+offset)%seats.length
-  const team=rows[i],options=[{pass:true,row:clone(team),label:'Keep my team'}]
+  // Stillness: keeping the team unchanged lets every Yoga hold the pose.
+  const team=rows[i],kept=clone(team)
+  if(variants.yoga==='still')kept.forEach((id,s)=>{if(id===YOGA)kept[s]=stillId})
+  const options=[{pass:true,row:kept,label:'Keep my team'}]
   for(let a=0;a<team.length;a++)for(let b=a+1;b<team.length;b++){
    const row=clone(team)
    row[a]=team[b]
@@ -400,7 +448,11 @@ export function* play(g,labels=names){
    options.push({hand,id,slot,old,row,label:'Replace '+name(old)+' with '+name(id)})
   }))
   const pick=yield* ask(i,'finalSwap','Final swap','Swap two teammates, replace one from hand, stack a Chef or keep your team.',options,{finalIndex:offset})
-  if(pick.pass)log(i,'kept the team in place.')
+  if(pick.pass){
+   const poses=pick.row.filter(id=>id===stillId).length
+   rows[i]=clone(pick.row)
+   log(i,'kept the team in place.'+(poses?' Yoga holds the pose.':''))
+  }
   else if(pick.stack){
    const {prior,slot,hand,id}=pick
    hands[i].splice(hand,1)

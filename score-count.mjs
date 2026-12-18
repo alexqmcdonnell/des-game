@@ -1,4 +1,4 @@
-import {slots as cells, around, builds, doubles, getCard, plus, vertical} from './lineup-cards.mjs?v=40'
+import {slots as cells, around, builds, doubles, echoes, getCard, plus, vertical, growth, stillId, STILL} from './lineup-cards.mjs?v=41'
 
 // Keep one step per board spot, including empty spots. A stack's extra layers
 // contribute to add, while sources only identifies neighboring cards.
@@ -10,8 +10,10 @@ export function countSteps(slots){
   const near=around(row,slot).sort((a,b)=>a-b)
   const sources=near.filter(k=>builds(id,row[k]))
   const boosters=near.filter(k=>doubles(row[k],id,vertical(row,slot,k)))
-  const double=boosters.length>0
-  return {slot,base,add,double,sources,boosters,points:(base+add)*(double?2:1)}
+  const echo=echoes(row,slot)
+  const own=growth(id)?'+'+growth(id)+' from mowing':id===stillId?'+'+STILL+' for holding the pose':''
+  const double=boosters.length>0||echo
+  return {slot,base,add,double,sources,boosters,...(echo?{echo}:{}),...(own?{own}:{}),points:(base+add)*(double?2:1)}
  })
 }
 
@@ -20,6 +22,7 @@ export function countSteps(slots){
 export function bonusReason(step){
  if(!step.add)return ''
  const n=step.sources.length
+ if(!n&&step.own)return step.own
  if(!n)return (step.add/2)+' extra Chef'+(step.add===2?'':'s')
  const unit=step.add/n
  return '+'+unit+' per '+(unit===2?'0–1 star ':'')+'adjacent card'
@@ -27,7 +30,8 @@ export function bonusReason(step){
 
 export function doubleReason(step,slots){
  if(!step.double)return ''
- if(step.boosters.length>1)return 'Doubles only once'
+ if(step.echo&&!step.boosters.length)return 'Deja Vu doubles it'
+ if(step.boosters.length+(step.echo?1:0)>1)return 'Doubles only once'
  return slots[step.boosters[0]].name.replace(/ Des$/,'')+' doubles it'
 }
 

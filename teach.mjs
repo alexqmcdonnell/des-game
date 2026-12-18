@@ -1,5 +1,5 @@
-import {dreamArt} from './dream-face.mjs?v=40'
-import {cards} from './lineup-cards.mjs?v=40'
+import {dreamArt} from './dream-face.mjs?v=41'
+import {cards} from './lineup-cards.mjs?v=41'
 
 const key='des.tour.v1'
 let seen=false,showing
@@ -19,7 +19,7 @@ const scenes=[
   ()=>team([4,8,6,13,1,2])],
  ['Fill six spots','Start with 3 cards in your hand and an empty team. Each turn, draw 1 card, then play 1 Des.',
   ()=>`<div class="tourSetup"><div>${hand()}<span>Your hand</span></div><div>${team()}<span>Your team</span></div></div>`],
- ['Every Des has a power','Ref doubles Pickle’s points when they share an edge. Attacks start in round 2.',
+ ['Every Des has a power','Ref doubles Pickle’s points when they share an edge. You can play any card from the start, but attacks only trigger from round 3.',
   ()=>'<div class="tourDuo">'+card(4,0)+card(8,1)+'<span class="tourBoost">3 ★ → 6 ★</span></div>'],
  ['Final Optimization','When all teams are full, swap two teammates, replace one from your hand, stack a Chef or pass. Then score!',
   ()=>team([4,1,6,13,8,2])]

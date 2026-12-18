@@ -147,7 +147,7 @@ test('an idle table expires even before a later create cleans it up',async t=>{
 
 test('reject stale, invalid and unauthorized choices and commit paired moves atomically',async t=>{
  const {act,start,send}=setup(t)
- const {rev,snapshot}=await start()
+ const {rev,snapshot}=await start(2,3)
  assert.equal(snapshot.v.hand.length,4)
  const guest=await act(1,'poll')
  assert.equal(guest.snapshot.v.hand.length,3)
@@ -181,7 +181,7 @@ test('reject stale, invalid and unauthorized choices and commit paired moves ato
 
 test('a new room and an old room interpret the same opening move under their own rules',async t=>{
  const {db,act,start}=setup(t)
- const {rev}=await start(4,0)
+ const {rev}=await start(4,29)
  const played=await act(0,'move',{rev,index:[1,0],peaceful:false})
  assert.equal(played.snapshot.v.players[0].slots[0].id,7)
  assert.equal(played.snapshot.v.peaceful,true)
@@ -224,7 +224,7 @@ test('a finished legacy replay keeps its scores and receives the new rule only o
 for(const n of [2,4,6])test(n+' devices can play all the way to a fresh rematch',async t=>{
  const {act,start}=setup(t)
  // Keep a post-opening Audit, Rally, block and inspection at every size.
- let current=await start(n,n===6?189:187)
+ let current=await start(n,n===6?189:n===4?0:35)
  const phases=new Set()
  for(let count=0;current.status==='playing';count++){
   assert(count<350)
@@ -290,4 +290,16 @@ test('a finished table waits until every player presses Ready for the final coun
  const rematch=await act(0,'rematch',{rev:state.rev})
  assert.equal(rematch.status,'playing')
  assert.equal(Object.hasOwn(rematch,'ready'),false)
+})
+
+test('a table dealt from the 72-card deck returns to its lobby for a new deal',async t=>{
+ const {db,act,start}=setup(t)
+ await start(2)
+ db.exec("UPDATE des_rooms SET payload=json_set(payload,'$.rules',2)")
+ const back=await act(1,'poll')
+ assert.equal(back.status,'lobby')
+ assert.equal(back.snapshot,undefined)
+ const fresh=await act(0,'start',{rev:back.rev})
+ assert.equal(fresh.status,'playing')
+ assert.equal(fresh.snapshot.v.hand.length,fresh.snapshot.v.turn===0?4:3)
 })

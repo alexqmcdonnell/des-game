@@ -1,5 +1,5 @@
-import {getCard} from './lineup-cards.mjs?v=40'
-import {dreamArt} from './dream-face.mjs?v=40'
+import {getCard} from './lineup-cards.mjs?v=41'
+import {dreamArt} from './dream-face.mjs?v=41'
 
 // Commands describe the current legal choice. The game still owns all actions.
 export function prompt(q,state,who,swapping){
@@ -34,12 +34,12 @@ export function prompt(q,state,who,swapping){
    break
   case 'offer':
    title='Give '+who(q.j)+' a card'
-   hint='You don’t have '+getCard(q.request).name+'. Choose what to give instead.'
+   hint=c===16?'Christmas Spirit · Choose any card from your hand to give.':'You don’t have '+getCard(q.request).name+'. Choose what to give instead.'
    hand='Choose a card to give'
    break
   case 'rival':
-   title=c===8?'Challenge a rival':c===7?'Choose whose hand to inspect':'Choose a rival to ask'
-   hint=''
+   title=c===8?'Challenge a rival':c===7?'Choose whose hand to inspect':c===16?'Choose who gives you a gift':'Choose a rival to ask'
+   hint=c===16?'They pick the card. Santa can’t be blocked.':''
    break
   case 'guess':
    title='Guess '+who(q.target)+'’s hand size'
@@ -57,6 +57,11 @@ export function prompt(q,state,who,swapping){
   case 'recover':title='Choose a discard to recover';hint='';break
   case 'request':title='Ask '+who(q.j)+' for a Des';hint='';break
   case 'inspect':title='Take a card from '+who(q.j);hint='';break
+  case 'mow':
+   title='Mow the lawn?'
+   hint='Discard a card to grow Lawn Care +2★ (max +4). Skip and he wilts 1★.'
+   hand='Tap a card to discard it'
+   break
   default:return
  }
  return {title,hint,hand,ability}

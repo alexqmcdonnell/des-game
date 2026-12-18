@@ -14,7 +14,7 @@ test('an Audit hit stays ahead of later plays, silent passes and draws',()=>{
  assert.equal(got.rows.length,3)
 })
 test('a gift with role zero and a multi-Chef trade retain their directions',()=>{
- const trade={i:2,slot:0,target:0,trade:true,gift:0,removed:16}
+ const trade={i:2,slot:0,target:0,trade:true,gift:0,removed:M.pancakeId(2)}
  assert.equal(make([trade]).headline,'Miles swapped Doctor for your 2 Chefs.')
  assert.equal(make([{...trade,trade:false}]).headline,'Miles replaced your 2 Chefs with Doctor.')
 })

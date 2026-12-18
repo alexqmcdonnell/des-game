@@ -166,3 +166,6 @@
 #board.lineup .readyList li{border:1px solid var(--ui-line);border-radius:var(--ui-pill);padding:5px 11px;font:var(--ui-font-small);color:var(--ui-muted);background:#fff}
 #board.lineup .readyList li.isReady{background:#e4f5ec;border-color:#7cc3a0;color:#145c3a}
 #board.lineup .cue .readyGate{flex-basis:100%;order:5}
+
+/* Lawn Care growth and Yoga's pose sit where a Chef stack shows its count. */
+.chefCount.growthCount{background:#2f8a3a;color:#fff;font-size:.8em}

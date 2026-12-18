@@ -4,7 +4,7 @@
 // Older allocations use current rules, including stacks.
 // Counts and printed stars are in card id order. All changes live in this process.
 // Run one allocation per process to keep the DJ arrangement cache independent.
-import {create,play,score,localScore,bot,cards,baseId} from './lineup.mjs?v=40'
+import {create,play,score,localScore,bot,cards,baseId} from './lineup.mjs?v=41'
 import assert from 'node:assert/strict'
 const baseline=[[5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5],[1,1,0,1,0,0,2,1,3,2,3,1,0,1,2,2]]
 const mix=[5,6,4,5,6,5,5,5,5,5,5,6,3,4,5,6]

@@ -18,7 +18,7 @@ const play=(t,id)=>{
 }
 
 test('new deals give every seat a peaceful opening round and preserve DJ’s rearrangement',()=>{
- const t=table({seed:7,names})
+ const t=table({seed:73,names})
  for(const i of t.g.seats)assert.equal(wire(t,i).v.peaceful,true)
  play(t,7) // Contractor cannot inspect a hand.
  assert.equal(t.q.i,1)
@@ -28,14 +28,14 @@ test('new deals give every seat a peaceful opening round and preserve DJ’s rea
  assert.equal(t.q.i,2)
  assert.equal(t.g.round,1)
  assert.equal(t.g.rows[0][0],7)
- const audit=table({seed:26,names,first:2})
+ const audit=table({seed:1,names,first:2})
  play(audit,12)
  assert.equal(audit.q.type,'play')
  assert.equal(audit.q.i,3)
 })
 
 test('unversioned saves keep their original first-round attack, including before the first move',()=>{
- const config={seed:0,names,moves:[]}
+ const config={seed:18,names,moves:[]}
  const legacy=table(config)
  assert.equal(wire(legacy,0).v.peaceful,false)
  play(legacy,7)
@@ -78,7 +78,7 @@ test('A private selection never appears in another player’s wire snapshot',()=
 })
 
 test('Contractor sees only the chosen hand, with no public acquisition identity',()=>{
- const t=open(0)
+ const t=open(1)
  play(t,7)
  const choice=wire(t,2).v.question.options.find(o=>o.target===2)
  assert.equal(choice.label,'Rose')
@@ -92,16 +92,17 @@ test('Contractor sees only the chosen hand, with no public acquisition identity'
  t.g.hands[0].reverse()
  assert.deepEqual(wire(t,3),bystander)
  t.g.hands[0].reverse()
+ const taken=t.g.hands[0][1]
  pick(t,'inspect',o=>o.k===1)
  const outcome=wire(t,0).v.log.find(e=>e.msg.startsWith('inspected '))
  assert.equal(outcome.msg,'inspected your hand and took a card into Kai’s hand.')
  assert.deepEqual(Object.keys(outcome).sort(),['delta','i','msg'])
- assert.equal(wire(t,2).v.hand.at(-1).id,8)
+ assert.equal(wire(t,2).v.hand.at(-1).id,taken)
  assert.equal(wire(t,3).v.closingCount,4)
 })
 
 test('Defender reaction is private before committing and passes stay private',()=>{
- const t=open(13,0)
+ const t=open(29,0)
  play(t,7)
  pick(t,'rival',o=>o.target===3)
  const q=wire(t,3).v.question
@@ -121,7 +122,7 @@ test('Defender reaction is private before committing and passes stay private',()
 
 test('Rally first throws stay secret even to the other thrower',()=>{
  const rounds=[0,1,2].map(index=>{
-  const t=open(4)
+  const t=open(8)
   play(t,8)
   pick(t,'rival',o=>o.target===0)
   t.advance(index)
@@ -139,7 +140,7 @@ test('Rally first throws stay secret even to the other thrower',()=>{
 })
 
 test('Audits go clockwise, hide provisional guesses, then publish all results',()=>{
- const a=open(26),b=open(26)
+ const a=open(1),b=open(1)
  for(const t of [a,b])play(t,12)
  for(let n=1;n<=3;n++){
   const q=wire(a,2).v.question
@@ -166,7 +167,7 @@ test('Each seat can finish and replay the same match from its own perspective',(
    const {q,g}=t,me=q.i
    const {v,names,frames}=wire(t,me)
    assert.equal(v.peaceful,true)
-   if(g.round===1)assert(!['rival','target','guess','tradeOut','rps','block','inspect'].includes(q.type))
+   if(g.round<=2)assert(!['target','guess','tradeOut','rps','block','inspect'].includes(q.type)&&(q.type!=='rival'||q.c===16))
    assert.equal(v.question.i,0)
    assert.equal(v.active,0)
    assert.equal(v.question.options.length,q.options.length)

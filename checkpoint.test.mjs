@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import * as M from './lineup.mjs'
 import {newGame,resumeGame,clearGame} from './checkpoint.mjs'
 
-const key='des.lineup.resume.v1'
+const key='des.lineup.resume.v2'
 function memory(t){
  const prior=Object.getOwnPropertyDescriptor(globalThis,'localStorage')
  const storage={
@@ -47,20 +47,14 @@ test('only a committed human play saves, and a new welcome deal leaves it alone'
  assert.equal(resumeGame(M),null)
 })
 
-test('a pre-update opening block reloads, while a new deal of the same seed opens peacefully',t=>{
+test('a 72-card save is not resumed, and a new deal opens peacefully',t=>{
  const storage=memory(t),time=1700000000000
  t.mock.method(Date,'now',()=>time)
- // Captured at 53fb4f4. Pickle challenged seat 0 before their first turn.
  const deal={seed:13,players:2,first:1}
+ // A version 1 save from the 72-card deck. Its moves mean something else now.
  storage.raw=JSON.stringify({v:1,time,...deal,six:false,moves:[0,2,0,0],policy:2,check:2147337285})
- const old=resumeGame(M)
- assert.equal(old.g.peaceful,false)
- assert.equal(old.g.rows[0][0],5)
- old.advance(old.pending??0)
- assert.equal(Object.hasOwn(JSON.parse(storage.raw),'peaceful'),false)
- assert.deepEqual(snapshot(resumeGame(M)),snapshot(old))
-
- clearGame()
+ assert.equal(resumeGame(M),null)
+ assert.equal(storage.raw,null)
  const fresh=newGame(M,deal)
  assert.equal(fresh.g.peaceful,true)
  while(fresh.q.i!==0)fresh.advance(fresh.pending)
@@ -80,7 +74,7 @@ test('reload in private choices, Rally, trade cancellation, hand limits and fina
   if(q.type==='block'&&q.options[choice].block==='pass')passes.push(choice)
   return choice
  }}
- for(const [players,seed,six] of [[2,0,false],[2,1,false],[4,0,false],[6,0,false],[2,5,true],[4,3,true],[4,7,true],[6,3,true]]){
+ for(const [players,seed,six] of [[2,0,false],[2,1,false],[2,3,false],[4,23,true],[4,0,false],[6,0,false],[2,5,true],[4,3,true],[4,7,true],[6,3,true]]){
   const first=seed%players
   let s=newGame(observed,{players,first,seed,six}),cancelled=false,turns=0
   const actions=[]
@@ -133,7 +127,7 @@ test('expired, impossible, corrupt or different-engine saves safely disappear',t
  s.advance(0)
  s.advance(0)
  const raw=storage.raw
- for(const data of ['','{', 'x'.repeat(32769),...[{v:2},{moves:[-1]},{moves:[0,400]},
+ for(const data of ['','{', 'x'.repeat(32769),...[{v:1},{v:3},{moves:[-1]},{moves:[0,400]},
    {moves:[0,1]},{moves:[0,1.1]},{peaceful:false},{peaceful:1},{peaceful:null},{peaceful:undefined},{seed:-1},{players:1},{first:4},{six:1},
    {moves:Array(4097).fill(0)}].map(over=>JSON.stringify({...JSON.parse(raw),...over}))]){
   storage.raw=data
@@ -187,7 +181,7 @@ test('private block passes are immediate, generic lines are quiet and useful spe
   assert.ok(q.type!=='rival'||q.c!==9,'do not reveal a pending Diner target')
   return M.speech(g,q,index)
  }}
- for(const seed of [0,1,24]){
+ for(const seed of [0,1,13]){
   const s=newGame(observed,{players:4,seed})
   while(s.q){
    const {q,pending,g}=s
@@ -313,44 +307,3 @@ test('mixed tables keep priorities across refreshes and re-deals without changin
  }
 })
 
-test('old and updated Rally checkpoints keep their own choices through reload and finale',t=>{
- const storage=memory(t),time=1700000000000
- t.mock.method(Date,'now',()=>time)
- // Captured with newGame at 45c0aab (untagged) and 4617145 (policy 2).
- // Seat 0 starts and always picks index 0. Freeze just before the first
- // different bot choice, preserving the original checksums and move indices.
- const cases=[
-  // A private Defender pass (index 6) already happened before this play.
-  {seed:211,players:4,moves:[0,0,0,0,0,6,0,1,0,0,0,1,1],type:'play',
-   old:[570533480,[2],'place',[10,17,15,17]],live:[1998393217,[1],'place',[10,14,14,13]]},
-  // The old rival choice asks us to block. The new rival privately passes
-  // (index 5), so the next visible decision must be the first throw.
-  {seed:797,players:3,moves:[0,0,2,2,0,2,0,2,0,0,2,0,0,0,1,3],type:'rival',
-   old:[2954881046,[0],'block',[10,13,18]],live:[3085257439,[1,5],'rps',[8,18,16]]}
- ]
- for(const {seed,players,moves,type,old,live} of cases){
-  for(const [tag,[check,added,next,scores]] of [[{},old],[{policy:2},live]]){
-   const data={v:1,time,seed,players,first:0,six:false,moves,...tag,check}
-   storage.raw=JSON.stringify(data)
-   const s=resumeGame(M)
-   assert.ok(s,'failed to restore seed '+seed+' checksum '+check)
-   assert.deepEqual([s.q.type,s.q.i,s.pending],[type,1,added[0]])
-   s.advance(s.pending)
-   assert.equal(s.q.type,next)
-   const updated=JSON.parse(storage.raw)
-   assert.equal(updated.policy,tag.policy)
-   assert.equal(s.g.peaceful,false)
-   assert.equal(Object.hasOwn(updated,'peaceful'),false)
-   assert.deepEqual(updated.moves,[...moves,...added])
-   const resumed=resumeGame(M)
-   assert.deepEqual(snapshot(resumed),snapshot(s))
-   assert.deepEqual(resumed.frames,s.frames)
-   for(let i=0;resumed.q;i++){
-    assert.ok(i<1000)
-    resumed.advance(resumed.pending??0)
-   }
-   assert.deepEqual(resumed.g.rows.map(row=>M.score(row)),scores)
-   assert.equal(storage.raw,null)
-  }
- }
-})
