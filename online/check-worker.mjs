@@ -31,6 +31,11 @@ for(const name of ['online','index']){
  for(const [,src] of css.matchAll(/url\(["']?([^"')]+)/g))
   if(!src.startsWith('data:'))await verify(src,'')
 }
+const apple=Buffer.from(await (await verify('/apple-touch-icon.png','image/png')).arrayBuffer())
+assert.deepEqual([apple.readUInt32BE(16),apple.readUInt32BE(20)],[180,180])
+const manifest=await (await verify('/des.webmanifest','application/manifest+json')).json()
+assert.deepEqual(manifest.icons.map(i=>i.sizes),['192x192','512x512'])
+for(const icon of manifest.icons)await verify('/'+icon.src,icon.type)
 const code=await (await verify('/table.mjs','text/javascript')).text()
 assert.ok(code.includes('dream/web/'))
 assert.ok(!code.includes('data:image/webp;base64,'))
@@ -68,6 +73,8 @@ for(const route of ['/','/index.html','/online.html']){
  const html=await response.text()
  assert.equal(html,await (await req(route)).text())
  assert.ok(html.includes('<title>Play Des of All Trades</title>'))
+ assert.ok(html.includes('rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png"'))
+ assert.ok(html.includes('rel="manifest" href="des.webmanifest"'))
  assert.ok(html.includes('property="og:image" content="https://desgame.ca/des-hero.jpg"'))
  assert.ok(html.includes('property="og:title" content="Play Des of All Trades"'))
 }

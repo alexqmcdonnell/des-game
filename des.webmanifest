@@ -1,0 +1,12 @@
+{
+  "name": "Des of All Trades",
+  "short_name": "Des",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b1d36",
+  "theme_color": "#0b1d36",
+  "icons": [
+    { "src": "des-icon-192.webp", "sizes": "192x192", "type": "image/webp" },
+    { "src": "des-icon-512.webp", "sizes": "512x512", "type": "image/webp" }
+  ]
+}

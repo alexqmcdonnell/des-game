@@ -7,6 +7,7 @@ import {extname,posix} from 'node:path'
 
 const root=new URL('../',import.meta.url)
 const types={'.css':'text/css','.mjs':'text/javascript','.html':'text/html',
+ '.png':'image/png','.webmanifest':'application/manifest+json',
  '.webp':'image/webp','.svg':'image/svg+xml','.woff2':'font/woff2',
  '.ttf':'font/ttf','.mp3':'audio/mpeg'}
 
@@ -35,6 +36,9 @@ export function gameAssets({localLibrary=false}={}){
  }
  add('index.html')
  add('online.html')
+ add('apple-touch-icon.png')
+ add('des.webmanifest')
+ for(const icon of JSON.parse(assets.get('/des.webmanifest').body).icons)add(icon.src)
  add('packaging/posters/headliner.webp')
  for(const {id:i} of cards){
   add('dream/'+i+'.webp')

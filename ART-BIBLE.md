@@ -59,6 +59,10 @@ npm run build && npm run check:worker
 
 Inspect the 750 × 1050 export in `design/lineup/faces/`, [20-card proof](design/lineup/review-20.pdf) and [90-card deck](design/lineup/deck-90.pdf). Serve the repo with `python3 -m http.server 4180` and run `node qa/card-gallery.cjs` in another terminal. Compare the same card in a phone hand, on the team, in the reader and on paper at 2½ × 3½ inches. Check the deployed art after a fresh load and a cached return.
 
+## Home Screen icon
+
+Use the square DJ portrait adapted from Headliner. Keep the entire cap, headphones and beard inside the phone’s corner mask. Export an opaque 180 px Apple touch icon and 192 and 512 px WebP icons for the manifest. Leave rounding to the device.
+
 ## Headliner and the box set
 
 [Headliner](artwork/posters/headliner.png) puts Pickle, Chef and Jockey above Contractor, DJ and Doctor. Draw the cast as overlapping, solid figures. On the vertical cover Pickle shoots left, with just a sliver of his arm behind Chef. Keep the ball inside the frame. Layer his shorts behind Contractor, Chef’s apron behind the headphones and the horse’s chest behind Doctor. Keep the original inward shot on the 16∶9 link preview. Keep the costume edges crisp to the point of overlap. Never dissolve the figures into haze. Keep Contractor upright, framing his tools above the waist. Chef stands confidently with one hand on his hip. Leave open sky around DJ’s raised fist. Use the current card faces for any future redraw. Preserve six distinct poses, the same face throughout and the dark area below the turntable for the title. Update `packaging/posters/headliner.webp` alongside the PNG. `npm run media` makes the menu cover and previews. Carry the approved composition through the menu, lobby, guide, box proofs and 3D models. Adapt it to `des-hero.jpg` for the 16∶9 link preview with three characters on each side and the title in the middle. The older three-person `dream/cover.webp` belongs to the 72-card concept.
