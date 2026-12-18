@@ -264,6 +264,15 @@ body:not(.atLobby) main#board.lineup:has(.mat){
 #board.lineup.pickingTeam .mat .rivals .seat{grid-column:span 2;padding:5px 7px 9px;border-radius:15px;min-height:0}
 #board.lineup.pickingTeam .mat .rivals .seat.unavailable,
 #board.lineup[data-phase=target] .mat .rivals .seat:not(:has(.available)){opacity:.35}
+/* Dim only the team, leaving the reason legible over its empty spots. */
+#board.lineup.pickingTeam .mat .rivals .seat.belowMinimum{opacity:1}
+#board.lineup.pickingTeam .belowMinimum .rivalMat{opacity:.2}
+#board.lineup.pickingTeam .belowMinimum .profile{opacity:.58}
+#board.lineup.pickingTeam .attackMinimum{
+ grid-area:2/1;align-self:center;justify-self:center;position:relative;
+ max-width:19ch;text-align:center;text-wrap:balance;color:var(--ui-paper);
+ font:500 clamp(12px,3.2vw,15px)/1.25 var(--ui-sans);pointer-events:none
+}
 #board.lineup.pickingTeam .mat .rivals .seat.oddLast{grid-column:2/span 2}
 #board.lineup.pickingTeam .mat .rivals .seat.onlyTeam{grid-column:1/-1}
 #board.lineup.pickingTeam .mat .rivals .seat .profile .rivalName{font:700 16px/1.2 system-ui,sans-serif;min-height:28px}
@@ -447,11 +456,26 @@ body:has(#board.lineup .mat) header .bar .roundInfo{margin-inline:auto}
  justify-items:center;padding:8px 0;
  background:radial-gradient(ellipse,#07182ccc,transparent 74%)
 }
-.inspectHand{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;max-width:100%;width:100%;gap:12px;padding:16px 6px;overflow:auto;container-type:size}
-#board .inspectHand [data-inspect]{width:min(185px,39cqw,60cqh)}
-#board .inspectHand .playing{width:100%;height:auto;margin:0;outline:2px solid #a5c7e5}
-#board.lineup .mat .personal .pitch .position.lifted,
-#board .inspectHand .playing[aria-pressed=true]{z-index:5;translate:0 -6%;rotate:-4deg;scale:1.035;filter:drop-shadow(0 6px 4px #071c3266)}
+.inspectHand{
+ display:flex;align-items:center;justify-content:safe center;box-sizing:border-box;width:100%;min-width:0;
+ padding-inline:18px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;
+ container-type:size;scroll-padding-inline:18px;scrollbar-width:thin
+}
+#board .inspectHand [data-inspect]{
+ --size:min(204px,48cqw,51cqh,max(122px,calc(100cqw / (1 + .69 * (var(--cards) - 1)))));
+ flex:none;width:var(--size);position:relative;rotate:var(--tilt);translate:0 var(--arc);transform-origin:50% 85%
+}
+#board .inspectHand [data-inspect]+[data-inspect]{margin-left:calc(-.31 * var(--size))}
+#board .inspectHand [data-inspect]:has(:focus-visible,[aria-pressed=true]){z-index:5}
+@media(hover:hover) and (pointer:fine){
+ #board .inspectHand [data-inspect]:hover{z-index:6}
+}
+#board .inspectHand .playing{
+ display:block;width:100%;height:auto;padding:0;margin:0;outline:1px solid #fffaf17a;
+ box-shadow:0 5px 12px #030d20a6;touch-action:pan-x pinch-zoom
+}
+#board .inspectHand .playing[aria-pressed=true]{translate:0 -8%;rotate:calc(-1 * var(--tilt));scale:1.035}
+#board.lineup .mat .personal .pitch .position.lifted{z-index:5;translate:0 -6%;rotate:-4deg;scale:1.035;filter:drop-shadow(0 6px 4px #071c3266)}
 #board .inspectHand .playing[aria-pressed=true],
 #board.lineup .mat .personal .pitch .position.lifted .playing{outline:3px solid var(--ui-accent,#20e1d2);outline-offset:1px}
 @media(prefers-reduced-motion:no-preference){

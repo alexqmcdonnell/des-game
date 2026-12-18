@@ -146,7 +146,7 @@ For example, start with four cards after your opening draw. Play Disney, Disney 
 
 ## Attacks, Special Attacks and defense
 
-**Attacks and Special Attacks start in round 3.** Only a move labelled 🗡️ Attack can be blocked. DJ, Contractor, Pickle, Diner, Skipper and Bartender can be blocked. Investor’s ⚡ Special Attack ignores both kinds of defense.
+**Attacks and Special Attacks start in round 3.** You can only attack a team with at least two occupied spots. Only a move labelled 🗡️ Attack can be blocked. DJ, Contractor, Pickle, Diner, Skipper and Bartender can be blocked. Investor’s ⚡ Special Attack ignores both kinds of defense.
 
 | Des | Copies | Stars | Power | What happens |
 | --- | ---: | ---: | --- | --- |
@@ -160,9 +160,9 @@ For example, start with four cards after your opening draw. Play Disney, Disney 
 
 **Diner.** Ask someone with at least one card in hand. Name the Des you want. Unless they block, you get one card even if you guessed wrong.
 
-**Rally.** The challenged rival may block before the first throw. If they accept, choose secretly and reveal together. Rock beats scissors, scissors beat paper and paper beats rock. Replay ties. The first player to win twice chooses the target. Neither player can block after the Rally starts. If the loser has no teammates, nobody takes a card.
+**Rally.** The challenged rival may block before the first throw. If they accept, choose secretly and reveal together. Rock beats scissors, scissors beat paper and paper beats rock. Replay ties. The first player to win twice chooses the target. Neither player can block after the Rally starts. The two-spot minimum applies when issuing the challenge. If you start a Rally and lose, the winner can take your only teammate.
 
-**Due Diligence.** Guess one rival’s hand size at a time. They immediately reveal the count, keeping the cards themselves hidden. On a hit, take one Des from their team into your hand before guessing again. Skip empty teams and incorrect guesses. You may take even a protected teammate. Nobody can block Due Diligence. Guesses earn no stars.
+**Due Diligence.** Guess one rival’s hand size at a time. They immediately reveal the count, keeping the cards themselves hidden. On a hit, take one Des from their team into your hand before guessing again. Skip teams with fewer than two teammates and incorrect guesses. You may take even a protected teammate. Nobody can block Due Diligence. Guesses earn no stars.
 
 For example, you guess three for Ruby. She has three, so you take her Jockey. You guess four for Miles. He has five and keeps his team. You guess two for Vera. She has two, so you can take her Captain even beside a Defender.
 
@@ -170,7 +170,7 @@ For example, you guess three for Ruby. She has three, so you take her Jockey. Yo
 
 **Play or hold.** Play Defender as your regular Des, with FastPass or as a final replacement, like any other Des. Or keep him in hand to block an attack. Bartender can still give him away and DJ can send him to a rival’s team. Doctor can place him directly from the discard pile into a gap.
 
-**On your team.** He protects teammates directly above, below, left and right. Rivals cannot choose those teammates for DJ’s swap, Skipper, Bartender or a Rally theft. Defenders themselves are always legal targets, even beside each other. Protection follows the layout whenever cards move.
+**On your team.** He protects teammates directly above, below, left and right. Rivals cannot choose those teammates for DJ’s swap, Skipper, Bartender or a Rally theft. Defenders themselves are legal targets on eligible teams, even beside each other. Protection follows the layout whenever cards move.
 
 For example, place Defender between Jockey and another Defender. The middle Defender protects Jockey and the teammate immediately below him, but not the other Defender or either diagonal. If a rival removes the middle Defender, Jockey loses that protection.
 

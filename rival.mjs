@@ -1,10 +1,10 @@
 import {dreamFace,sword} from './dream-face.mjs?v=83'
-import {getCard,isProtected,slots} from './lineup-cards.mjs?v=83'
+import {attackableTeam,getCard,isProtected,slots} from './lineup-cards.mjs?v=83'
 import {icon} from './icons.mjs?v=43'
 
 // The inspector takes only public rows. Neither a lock nor the possibility
 // of blocking tells us whether somebody has a Defender in their hand.
-export function openRival({index,rows,who,question,guards,modal,open,onPick}){
+export function openRival({index,rows,who,question,guards,smallTeamNotice,rules,modal,open,onPick}){
  if(!Number.isInteger(index)||index<1||index>=rows.length)return
  const target=question?.type==='target',rival=question?.type==='rival'
  const action=target||rival?getCard(question.c):null
@@ -44,6 +44,7 @@ export function openRival({index,rows,who,question,guards,modal,open,onPick}){
    return 'Tap a Des to inspect. Stars show base values.'
   }
   if(!allowed){
+   if(action.attack&&(rival||question.j==null)&&!attackableTeam(rows[index],rules))return smallTeamNotice
    if(target&&c&&locked(selected)&&question.options.some(o=>o.target===index))
     return 'Protected. Choose an outlined Des.'
    return 'Choose a different rival.'

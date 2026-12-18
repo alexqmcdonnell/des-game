@@ -189,7 +189,7 @@ test('a new room and an old room interpret the same opening move under their own
  assert.equal(played.snapshot.v.question,null)
  assert.equal((await act(1,'poll')).snapshot.v.question.type,'play')
  // An already-started game saved before the rule change has no flag.
- db.exec("UPDATE des_rooms SET payload=json_remove(payload,'$.peaceful')")
+ db.exec("UPDATE des_rooms SET payload=json_set(json_remove(payload,'$.peaceful'),'$.rules',8)")
  const legacy=await act(0,'poll',{peaceful:true})
  assert.equal(legacy.snapshot.v.peaceful,false)
  assert.equal(legacy.snapshot.v.question.type,'rival')
@@ -400,7 +400,7 @@ test('DJ keeps the provisional pick private, cancels only step two and replays b
   if(status===200)state=result
  }
  const prompt=()=>state.snapshot.v.question
- assert.equal(state.snapshot.v.rules,8)
+ assert.equal(state.snapshot.v.rules,9)
  assert.equal(prompt().type,'target')
  assert.equal(prompt().options.at(-1).pass,true)
  await move(-1,400)

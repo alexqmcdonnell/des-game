@@ -875,12 +875,14 @@ function launch(M){
   if(!c.blockable)return c.power+' won’t trigger now or later if you play this card.'
   return c.name+' can’t attack if played now. The attack won’t carry over.'
  }
+ const smallTeamNotice='No attacks on teams of less than 2.'
  function placementHint(c,v){
   if(openingHint(c,v))return ''
   if(c.id===0&&!v.center.length)return 'The discard pile is empty. Doctor will just join your team.'
   if(c.id===3&&!v.hand.some((h,k)=>k!==v.question.hand&&(v.rules>=2||h.id!==5)))
    return 'No other Des to play. You won’t draw for FastPass.'
   if(c.id===11&&v.hand.length===1)return 'No card left to give. Bartender will just join your team.'
+  if(c.attack&&v.players.slice(1).every(r=>!M.attackableTeam(r.slots,v.rules)))return smallTeamNotice
   const targets=v.players.slice(1).some(r=>r.slots.some(Boolean))
   if(!targets){
    if(c.id===12)return 'You can still guess hand sizes. There are no teammates to steal yet.'
@@ -1050,15 +1052,18 @@ function launch(M){
  }
  function player(i){
   const p=state.players[i],active=state.active===i
-  const choosing=state.question?.type==='rival'
+  const question=state.question
+  const choosing=question?.type==='rival'
+  const attacking=choosing?M.cards[question.c].attack:question?.type==='target'&&question.j==null
+  const tooSmall=attacking&&!M.attackableTeam(p.slots,state.rules)
   const k=choosing?state.question.options.findIndex(o=>o.target===i):-1
   const label=choosing?(state.question.c===8?'Challenge ':state.question.c===7?'Inspect ':state.question.c===16?'Ask a gift from ':'Ask ')+who(i):'View '+who(i)+'’s team'
-  const pick=!choosing?'data-rival="'+i+'"':k<0?'disabled':'data-choose-rival="'+k+'"'
+  const pick=tooSmall?'disabled':!choosing?'data-rival="'+i+'"':k<0?'disabled':'data-choose-rival="'+k+'"'
   const auditing=state.question?.type==='guess'&&state.question.target===i
-  return `<article class="seat p${i} ${k>=0?'canChoose':choosing?'unavailable':''} ${active?'lit':''} ${auditing?'counting':''}">
+  return `<article class="seat p${i} ${tooSmall?'belowMinimum':''} ${k>=0?'canChoose':choosing?'unavailable':''} ${active?'lit':''} ${auditing?'counting':''}">
    <div class="profile"><h3><button type="button" class="rivalName" ${pick} aria-label="${esc(label)}" title="${esc(label)}">${playerIcon(playerFaces[i])}<span class="playerName">${who(i)}</span></button></h3>
    <span class="teamCount" aria-label="${p.slots.filter(Boolean).length} of 6 played">${p.slots.filter(Boolean).length}/6</span>
-   ${choosing?'':scoreButton(i)}</div><div class="rivalMat" ${choosing?'inert':''}>${team(i)}<div class="hiddenCards" aria-hidden="true"></div></div></article>`
+   ${choosing?'':scoreButton(i)}</div><div class="rivalMat" ${choosing||tooSmall?'inert':''}>${team(i)}<div class="hiddenCards" aria-hidden="true"></div></div>${tooSmall?'<span class="attackMinimum">'+smallTeamNotice+'</span>':''}</article>`
  }
  function logLine(e){
   if(e.audit){
@@ -1232,7 +1237,12 @@ function launch(M){
     seat.classList.add('inspected')
     const rivals=seat.parentElement
     for(const other of rivals.querySelectorAll('.seat'))other.inert=true
-    rivals.insertAdjacentHTML('beforeend','<div class="inspectSpread"><div class="inspectHand">'+p.options.map(({card:c},k)=>'<div data-inspect="'+k+'">'+card(c)+'</div>').join('')+'</div></div>')
+    const count=p.options.length
+    const fan=p.options.map(({card:c},k)=>{
+     const offset=(2*k-count+1)/Math.max(2,count-1)
+     return '<div data-inspect="'+k+'" style="--tilt:'+offset*6+'deg;--arc:'+offset**2*8+'%">'+card(c)+'</div>'
+    })
+    rivals.insertAdjacentHTML('beforeend','<div class="inspectSpread"><div class="inspectHand" style="--cards:'+count+'">'+fan.join('')+'</div></div>')
    }else renderFans(root,v,previous,events,who)
    const strip=$('.personal .hand')
    strip.dataset.order=v.hand.map(c=>c.id).join(',')
@@ -1386,6 +1396,7 @@ function launch(M){
     take.disabled=true
     return
    }
+   inspected.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'})
    take.dataset.action=k
    take.textContent='Take '+state.question.options[k].card.name.replace(/ Des$/,'')
    take.disabled=false
@@ -1399,7 +1410,7 @@ function launch(M){
    const before=state.question
    openRival({
     index:+b.dataset.rival,rows:state.players.map(p=>p.slots.map(c=>c?.id??null)),
-    who,modal,open,question:['target','rival'].includes(before?.type)?before:null,
+    who,modal,open,smallTeamNotice,rules:state.rules,question:['target','rival'].includes(before?.type)?before:null,
     guards:!state.winners.length&&!state.closing&&state.phase!=='finalSwap',
     onPick:k=>{
      if(before!==state.question||cancelReveal||sent)return

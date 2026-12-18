@@ -1,5 +1,5 @@
 // Evaluate the fixed 3×2 team layout using the same geometry as the rules.
-import {cards,score,localScore,blockSpots,isProtected,places,put,pile,stackSize,pancakeId,unwrap,growth,lawnId,disturbed,PEACE_ROUNDS} from './lineup-cards.mjs?v=83'
+import {attackableTeam,cards,score,localScore,blockSpots,isProtected,places,put,pile,stackSize,pancakeId,unwrap,growth,lawnId,disturbed,PEACE_ROUNDS} from './lineup-cards.mjs?v=83'
 const slots=[0,1,2,3,4,5]
 // Duel Rally preferences, measured in bot rating points only (RALLY.md).
 // A stronger tactical play can still win, and printed scores never change.
@@ -289,7 +289,8 @@ export function bot(g,q,style='balanced',policy=2){
   return score(row)+(remaining?cover(row):0)+(o.pass?.05:0)
  })
  const attacks=raid(q.c)||options.some(o=>raid(o.id))
- const exposure=c=>Math.max(0,...rivals.flatMap(j=>exposedSlots(g.rows[j]).map(s=>threat(j,s,null,c))))
+ const targets=rivals.filter(j=>attackableTeam(g.rows[j],g.rules))
+ const exposure=c=>Math.max(0,...targets.flatMap(j=>exposedSlots(g.rows[j]).map(s=>threat(j,s,null,c))))
  const exposed=attacks?exposure(10):0
  // Each correct count earns its own attempt. An Audit reveals rivals’
  // counts but never the auditor’s own, so confidence can differ by rival.
@@ -298,13 +299,13 @@ export function bot(g,q,style='balanced',policy=2){
   // Allow for the public play event that precedes our first guess.
   const memory=(recall[style]??recall.balanced)-1
   const recent=g.log.slice(0,memory)
-  for(const j of rivals){
-   const targets=slots.filter(s=>g.rows[j][s]!=null)
-   if(!targets.length)continue
+  for(const j of targets){
+   const occupied=slots.filter(s=>g.rows[j][s]!=null)
+   if(!occupied.length)continue
    const fresh=g.log.length<=memory||recent.some(e=>e.audit?.rivals.includes(j))
    const hit=fresh?1:.42
    // Accurate counts bypass both the shield and the reaction.
-   const values=targets.map(s=>threat(j,s,null,12))
+   const values=occupied.map(s=>threat(j,s,null,12))
    const best=Math.max(...values)
    prize+=hit*Math.max(0,best)
    noSteal*=1-hit
@@ -318,7 +319,7 @@ export function bot(g,q,style='balanced',policy=2){
   if(g.closing)return score(row)+(row.includes(null)?nextGain(row,rest,true):0)
   let val=id===1?remixScore(row,g.rules):score(row)
   // Keep an attacker for round three when another opening scores similarly.
-  if(g.peaceful&&g.round<=PEACE_ROUNDS&&cards[id].attack)
+  if(cards[id].attack&&(g.peaceful&&g.round<=PEACE_ROUNDS||!targets.length))
    return val+ahead*nextGain(row,rest)-.85
   const finishes=close&&!row.includes(null)
   // Estimate DJ's disruption once per play decision. Re-evaluate the
@@ -327,7 +328,7 @@ export function bot(g,q,style='balanced',policy=2){
    if(djValue==null){
     djValue=0
     const gifts=new Set(rest)
-    for(const j of rivals)for(const s of exposedSlots(g.rows[j])){
+    for(const j of targets)for(const s of exposedSlots(g.rows[j])){
      const chance=1-blockChance(j,blockSpots(g.rows[j],s))
      for(const gift of gifts)djValue=Math.max(djValue,damage(j,s,gift)*chance)
     }
@@ -341,11 +342,11 @@ export function bot(g,q,style='balanced',policy=2){
    if(id===3&&rest.length)return val+nextGain(row,rest)
    return val-30
   }
-  if(id===11&&rest.length&&rivals.some(j=>g.rows[j].some(x=>x!=null))){
+  if(id===11&&rest.length&&targets.some(j=>g.rows[j].some(x=>x!=null))){
    if(!trade){
     const ratings=rest.map(id=>{
      let best=-Infinity
-     for(const j of rivals)for(const s of exposedSlots(g.rows[j]))
+     for(const j of targets)for(const s of exposedSlots(g.rows[j]))
       best=Math.max(best,giftRating(id,j,s))
      return best
     })

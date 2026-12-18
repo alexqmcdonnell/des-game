@@ -5,7 +5,7 @@ import {table} from './online/engine.mjs'
 import {spectator} from './spectator.mjs'
 
 function open(seed,id){
- const game=table({seed,names:['Rose','DJ','Kai','Des'],first:2,peaceful:false})
+ const game=table({seed,names:['Rose','DJ','Kai','Des'],first:2,peaceful:false,rules:8})
  game.advance(game.q.options.findIndex(o=>o.id===id))
  game.advance(0)
  return game

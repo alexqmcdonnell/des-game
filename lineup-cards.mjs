@@ -33,6 +33,11 @@ export const SANTA=16,CONCERT=17,YOGA=18,LAWN=19,STILL=3
 // Rule variants kept for the simulations. The defaults are the chosen rules.
 export const variants={yoga:'still',lawnStep:2,lawnMax:4,lawnWilt:true,santa:'giver'}
 // Attack timing and Defender eligibility are independent of printed copy.
+// A stack is one teammate. Accept both engine IDs (including Doctor, 0)
+// and the public card objects shown in the picker.
+export function attackableTeam(row,rules){
+ return !(rules>=9)||row.filter(c=>c!=null).length>=2
+}
 const swordPowers=new Set([1,7,8,9,10,11])
 const specialPowers=new Set([12])
 export const PEACE_ROUNDS=2

@@ -356,7 +356,7 @@ body header #tableSettings:has(#sound[aria-pressed=false]) #testSound{display:no
  display:flex;flex-flow:row nowrap;gap:7px;justify-content:center;align-items:center;
  margin:0;padding:0;border:0;background:none
 }
-#board.lineup .mat :is(.swapActions,.targetBrief,.moveChoice,.inspectSpread) button,
+#board.lineup .mat :is(.swapActions,.targetBrief,.moveChoice) button,
 #board.lineup[data-phase=tradeOut] .mat .cue .skipAction{
  font:var(--ui-font)!important;min-height:42px!important;
  padding:8px 14px!important;white-space:nowrap;flex:none
@@ -382,7 +382,7 @@ body header #tableSettings:has(#sound[aria-pressed=false]) #testSound{display:no
 #board.lineup:is([data-phase=remix],[data-phase=finalSwap]) .mat .personal .cue[data-signal]>span{grid-area:2/1}
 #board.lineup:is([data-phase=remix],[data-phase=finalSwap]) .mat .personal .cue[data-signal] h2{grid-area:1/1;text-align:left}
 @media(max-width:600px),(max-height:510px){
- #board.lineup .mat :is(.swapActions,.targetBrief,.moveChoice,.inspectSpread) button,
+ #board.lineup .mat :is(.swapActions,.targetBrief,.moveChoice) button,
  #board.lineup[data-phase=tradeOut] .mat .cue .skipAction{
   font-size:14px!important;padding:7px 10px!important;min-height:40px!important
  }

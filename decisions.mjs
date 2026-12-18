@@ -21,12 +21,13 @@ const portrait = id => '<img class="movePortrait" alt="" draggable="false" src="
 
 function audit(p,who,state){
   const target=escapeText(who(p.target))
-  const step=Array.from({length:p.rivals+1},(_,i)=>i).filter(i=>i!==p.i).indexOf(p.target)+1
+  const total=p.guessCount??p.rivals
+  const step=p.guessNumber??(Array.from({length:p.rivals+1},(_,i)=>i).filter(i=>i!==p.i).indexOf(p.target)+1)
   const empty=state?.players[p.target].slots.every(c=>!c)
   const outcome=empty?'Empty team.':''
-  const progress=Array.from({length:p.rivals},(_,i)=>'<i class="'+(i<step-1?'done':i===step-1?'now':'')+'"></i>').join('')
+  const progress=Array.from({length:total},(_,i)=>'<i class="'+(i<step-1?'done':i===step-1?'now':'')+'"></i>').join('')
   return `<form id="guessForm" class="auditChoice">
-    <div class="auditProgress"><b>Guess ${step} of ${p.rivals} <span aria-hidden="true">${progress}</span></b>${outcome?'<small>'+outcome+'</small>':''}</div>
+    <div class="auditProgress"><b>Guess ${step} of ${total} <span aria-hidden="true">${progress}</span></b>${outcome?'<small>'+outcome+'</small>':''}</div>
     <div class="auditControls">
       <div class="auditNumber">
         <button type="button" data-adjust="-1" aria-label="One fewer card">${glyph('less')}</button>

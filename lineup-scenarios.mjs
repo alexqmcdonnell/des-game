@@ -587,6 +587,7 @@ test('six-player Due Diligence skips misses and ignores Defenders in hand',()=>{
  targets.forEach((id,i)=>{g.rows[i][2]=take(id)})
  for(const i of [0,2])g.hands[i].push(take(defender))
  g.hands[5].push(take(sheet))
+ for(const i of targets.keys())g.rows[i][4]=g.deck.shift()
  const hand=g.hands[5].slice(0,3),draw=g.deck.at(-1)
  const it=play(g)
  assert.equal(it.next().value.i,5)
@@ -604,7 +605,7 @@ test('six-player Due Diligence skips misses and ignores Defenders in hand',()=>{
   assert.equal(e.eligible,Number(count===n))
   if(count===n){
    assert.equal(q.type,'target')
-   assert.deepEqual(q.options.map(o=>o.target),[i])
+   assert.deepEqual(q.options.map(o=>o.target),[i,i])
    q=it.next(0).value
    assert.equal(g.hands[5].at(-1),targets[i])
   }
@@ -1301,7 +1302,7 @@ test('each table size deals three cards each and checks exactly its rivals',()=>
   const sheetIndex=g.deck.indexOf(sheet)
   assert.notEqual(sheetIndex,-1)
   g.hands[n-1].push(g.deck.splice(sheetIndex,1)[0])
-  for(const i of g.seats.slice(0,-1))g.rows[i][0]=g.hands[i].shift()
+  for(const i of g.seats.slice(0,-1)){g.rows[i][0]=g.hands[i].shift();g.rows[i][1]=g.deck.shift()}
   const it=play(g)
   assert.equal(it.next().value.i,n-1)
   assert.equal(it.next(3).value.type,'place')
@@ -2183,7 +2184,7 @@ test('Saved rule 4 games retain the original four-card mowing limit',()=>{
 
 test('When all loose cards are tucked, final swaps still finish with no phantom draw',()=>{
  const g=create(()=>.5,0,2)
- assert.equal(g.rules,8)
+ assert.equal(g.rules,9)
  const loose=pack()
  loose.splice(loose.indexOf(lawn),1)
  g.rows[0][0]=lawnId(loose.length)
@@ -2241,4 +2242,52 @@ test('Rule 7 DJ bots evaluate both halves of the swap and can decline',()=>{
  skip.place()
  skip.pick('remix',o=>o.pass)
  assert(skip.q.options[bot(skip.g,skip.q)].pass)
+})
+
+test('Only teams with at least two occupied spots can be attacked',()=>{
+ for(const id of [dj,contractor,pickle,diner,skipper,bartender,sheet]){
+  for(const rival of [[],[doctor],[pancakeId(2)]]){
+   const s=setup([id],{rules:9,rival})
+   s.place()
+   if(id===dj){
+    assert.equal(s.q.canTrade,false)
+    s.pick('remix')
+   }
+   s.next()
+   assert(!s.g.log.some(e=>e.audit||e.attacker!=null))
+  }
+  const s=setup([id],{rules:9,rival:[hiker]})
+  s.g.rows[2][0]=s.g.hands[2].pop()
+  s.g.rows[2][3]=s.g.hands[2].pop()
+  s.place()
+  if(id===dj){
+   assert(s.q.canTrade)
+   s.pick('remix')
+  }
+  if(id===sheet){
+   assert.deepEqual([s.q.target,s.q.guessNumber,s.q.guessCount],[2,1,1])
+   s.pick('guess',o=>o.n===1)
+  }
+  assert(['rival','target'].includes(s.q.type))
+  assert.deepEqual([...new Set(s.q.options.filter(o=>!o.pass).map(o=>o.target))],[2])
+  intact(s.g)
+ }
+ const gift=setup([santa],{rules:9})
+ gift.place()
+ assert.deepEqual(gift.q.options.map(o=>o.target),[1,2,3])
+})
+
+test('The winner can take a lone Pickle from the player who initiated the Rally',()=>{
+ const s=setup([pickle],{rival:[doctor,hiker],rules:9})
+ s.place()
+ s.pick('rival',o=>o.target===1)
+ for(let k=0;k<2;k++){
+  s.pick('rps',o=>o.throw==='Rock')
+  s.pick('rps',o=>o.throw==='Paper')
+ }
+ assert.equal(s.q.i,1)
+ s.pick('target',o=>o.target===0&&o.id===pickle)
+ assert(s.g.rows[0].every(id=>id==null))
+ assert(s.g.hands[1].includes(pickle))
+ s.next()
 })

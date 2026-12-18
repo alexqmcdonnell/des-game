@@ -4,7 +4,7 @@ import {table} from './engine.mjs'
 import {placePrompt,score} from '../lineup.mjs'
 
 const names=['Rose','DJ','Kai','Des']
-const open=(seed,first=2)=>table({seed,first,names,peaceful:false})
+const open=(seed,first=2)=>table({seed,first,names,peaceful:false,rules:8})
 const wire=(t,me)=>JSON.parse(JSON.stringify(t.snapshot(me)))
 const pick=(t,type,pred=()=>true)=>{
  assert.equal(t.q.type,type)
@@ -306,7 +306,7 @@ test('A fifth tuck survives multiplayer replay while a saved four-tuck deal keep
 
 test('Careful Growth offers only hand cards in a new online game',()=>{
  const t=table({seed:6,names:['A','B']})
- assert.equal(t.g.rules,8)
+ assert.equal(t.g.rules,9)
  play(t,19)
  pick(t,'endTurn',o=>o.pass)
  play(t,0)
