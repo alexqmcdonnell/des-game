@@ -156,7 +156,7 @@ For example, start with four cards after your opening draw. Play Disney, Disney 
 | Bartender | 4 | 2 | On the House | 🗡️ **Attack** Send 1 rival card to Discard. Replace it with a card from your hand. |
 | Pickle | 6 | 3 | Rally | 🗡️ **Attack** Challenge a rival to rock paper scissors. Winner takes 1 card from loser’s team and adds to their hand. |
 | Spreadsheet | 2 | 1 | Audit | Guess each rival’s hand size. For each hit, take 1 Des from their team into your hand. (Cannot be blocked.) |
-| Defender | 7 | 0 | Maximum Security | Play anytime, or when attacked play into an empty slot to block. Adjacent teammates are safe from attacks. |
+| Defender | 7 | 0 | Maximum Security | Blocks attacks. Play when attacked or during normal turn. Adjacent teammates are protected from attacks. |
 
 **Diner.** Ask someone with at least one card in hand. Name the Des you want. Unless they block, you get one card even if you guessed wrong.
 

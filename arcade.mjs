@@ -1,6 +1,6 @@
 import {showHistory} from './logbook.mjs?v=43'
 import {tableMenu} from './table-menu.mjs?v=43'
-import {prompt as actionPrompt,showPrompt} from './prompts.mjs?v=46'
+import {prompt as actionPrompt,showPrompt} from './prompts.mjs?v=47'
 import {teach} from './teach.mjs?v=43'
 import {warmCards,warmDetail} from './warm.mjs?v=45'
 import {takeout,guardPulse} from './impact.mjs?v=43'
@@ -27,7 +27,7 @@ import {updateTurn} from './turn.mjs?v=43'
 import {guide} from './guide.mjs?v=43'
 import {intro} from './intro.mjs?v=43'
 import {reveal} from './reveal.mjs?v=46'
-import * as game from './lineup.mjs?v=46'
+import * as game from './lineup.mjs?v=47'
 const $=s=>document.querySelector(s),root=$('#board'),modal=$('#modal')
 const key='lineup'
 // Keep seat keys on one origin even if the invite starts on GitHub Pages.

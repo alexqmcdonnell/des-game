@@ -1,4 +1,4 @@
-import {getCard} from './lineup-cards.mjs?v=46'
+import {getCard} from './lineup-cards.mjs?v=47'
 import {dreamArt} from './dream-face.mjs?v=43'
 
 // Commands describe the current legal choice. The game still owns all actions.
