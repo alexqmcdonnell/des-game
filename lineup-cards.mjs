@@ -27,7 +27,7 @@ const data=[
  ['Santa',2,'Christmas Spirit','A player of your choice gives you any card from their hand.'],
  ['Livie',2,'Deja Vu','Double ★ if you have another Livie on your team'],
  ['Yoga',1,'Hold the Pose','+3★ if you keep your team unchanged in the final swap.'],
- ['Lawn Care',1,'Curb Appeal','Once per turn, you may tuck 1 hand or team card face down here. +1★ per card (max +4).']
+ ['Lawn Care',1,'Mow the Lawn','Once per turn, you may put 1 card from your hand or team face down under this card. +1★ for each card.']
 ]
 export const SANTA=16,LIVIE=17,YOGA=18,LAWN=19,LAWN_MAX=4,STILL=3
 // Rule variants kept for the simulations. The defaults are the chosen rules.

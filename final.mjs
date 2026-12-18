@@ -1,6 +1,6 @@
 import {countSteps,scoreFormula,scoreReason} from './score-count.mjs?v=43'
-import {getCard} from './lineup-cards.mjs?v=50'
-import {dreamArt} from './dream-face.mjs?v=49'
+import {getCard} from './lineup-cards.mjs?v=51'
+import {dreamArt} from './dream-face.mjs?v=51'
 
 // An explicit swap can even exchange two copies of the same Des. For a
 // whole Remix only the final layout is public. Keep unchanged copies still

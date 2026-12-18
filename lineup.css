@@ -228,8 +228,8 @@ body:has(.lineup) .spot strong{color:white}
 .fullArt.art1 {background:#091436}
 .fullArt.art1 .portrait{transform:translateY(-1.5cqw) scale(.923);transform-origin:50% 0;mask-image:linear-gradient(#000 90%,transparent)}
 .fullArt.art6 .portrait{transform:translateY(-2.8cqw)}
-.fullArt:is(.art1,.art11) .ability{grid-template-rows:11.8cqw auto}
-.fullArt:is(.art1,.art11) .ability span{padding:1cqw 2.5cqw 2.6cqw}
+.fullArt:is(.art1,.art11,.art19) .ability{grid-template-rows:11.8cqw auto}
+.fullArt:is(.art1,.art11,.art19) .ability span{padding:1cqw 2.5cqw 2.6cqw}
 /* Expansion portraits share the same title and rules clearances at every size. */
 .fullArt:is(.art16,.art18,.art19) .portrait{
  transform-origin:50% 0;transform:translateY(var(--offset)) scale(.925);
@@ -238,7 +238,7 @@ body:has(.lineup) .spot strong{color:white}
 .fullArt.art16{--offset:-6cqw;background:#541b16}
 .fullArt.art18{--offset:21cqw;background:#36135a}
 .fullArt:is(.art16,.art19) .portrait{mask-image:linear-gradient(#000 85%,transparent)}
-.fullArt.art19{--offset:-2cqw;background:#103e68}
+.fullArt.art19{--offset:-3cqw;background:#103e68}
 .fullArt.art17{background:#1a0a2a}
 .fullArt.art17 .portrait{transform-origin:50% 0;transform:translateY(0) scale(.924);mask-image:linear-gradient(#000 85%,transparent)}
 

@@ -1,4 +1,4 @@
-import {dreamFace,sword} from './dream-face.mjs?v=43'
+import {dreamFace,sword} from './dream-face.mjs?v=51'
 import {getCard,isProtected,slots} from './lineup-cards.mjs?v=43'
 import {icon} from './icons.mjs?v=43'
 

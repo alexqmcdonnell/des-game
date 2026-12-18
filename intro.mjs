@@ -1,5 +1,5 @@
-import {cards as lineup} from './lineup-cards.mjs?v=50'
-import {dreamArt} from './dream-face.mjs?v=49'
+import {cards as lineup} from './lineup-cards.mjs?v=51'
+import {dreamArt} from './dream-face.mjs?v=51'
 import {teach} from './teach.mjs?v=49'
 export const guides = {
   lineup: ['Des of All Trades', 6, 'Build the ultimate team of Deses. Highest score wins.',

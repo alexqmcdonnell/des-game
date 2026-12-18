@@ -107,7 +107,7 @@ The highest score wins. Tied leaders share the win. During play, leave gaps wher
 | Hiker | 4 | 1 | Summit | +2★ per adjacent card with 0★ or 1★. |
 | Livie | 5 | 2 | 🎵 Deja Vu | Double ★ if you have another Livie on your team |
 | Yoga | 4 | 1 | Hold the Pose | +3★ if you keep your team unchanged in the final swap. |
-| Lawn Care | 4 | 1 | Curb Appeal | Once per turn, you may tuck 1 hand or team card face down here. +1★ per card (max +4). |
+| Lawn Care | 4 | 1 | Mow the Lawn | Once per turn, you may put 1 card from your hand or team face down under this card. +1★ for each card. |
 
 ### Scorepad example
 

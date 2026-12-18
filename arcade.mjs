@@ -21,13 +21,13 @@ import {installReading,readCard} from './longpress.mjs?v=43'
 import {selectFinalTeam,finalTable,teamOrigins,slideTeam} from './final.mjs?v=49'
 import {focusTransition,drawGroups,renderFans,animateTable,dealOpening,fanHand,handPositions} from './table-motion.mjs?v=50'
 import {installDrag} from './drag.mjs?v=43'
-import {dreamFace,dreamArt,ruleHTML,sword} from './dream-face.mjs?v=49'
+import {dreamFace,dreamArt,ruleHTML,sword} from './dream-face.mjs?v=51'
 import {audioControls} from './sound.mjs?v=43'
 import {updateTurn} from './turn.mjs?v=43'
 import {guide} from './guide.mjs?v=43'
 import {intro} from './intro.mjs?v=51'
 import {reveal} from './reveal.mjs?v=46'
-import * as game from './lineup.mjs?v=50'
+import * as game from './lineup.mjs?v=51'
 const $=s=>document.querySelector(s),root=$('#board'),modal=$('#modal')
 const key='lineup'
 // Keep seat keys on one origin even if the invite starts on GitHub Pages.
@@ -596,7 +596,7 @@ function launch(M){
    }).join('')
    return actions?'<h3>'+title+'</h3>'+actions:''
   }
-  open('Mow for +1★?', '<p>Tuck one card face down under Lawn Care. <strong>Each card adds exactly 1★ at final scoring.</strong> Ignore its printed stars and power.</p>'+
+  open('Mow the Lawn for +1★?', '<p>Tuck one card face down under Lawn Care. <strong>Each card adds exactly 1★ at final scoring.</strong> Ignore its printed stars and power.</p>'+
    group('From your hand',false)+group('From your team',true)+'<button class="closeMow" id="skipBack">Cancel</button>','act')
  }
  function team(i){

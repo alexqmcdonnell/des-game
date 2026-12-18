@@ -1,4 +1,4 @@
-import {dreamArt} from './dream-face.mjs?v=49'
+import {dreamArt} from './dream-face.mjs?v=51'
 import {cards} from './lineup-cards.mjs?v=43'
 
 const key='des.tour.v1'
