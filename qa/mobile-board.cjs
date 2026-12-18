@@ -102,10 +102,13 @@ function measure({active,teamCount,handCount}){
   if(!inside(box(e),screen))bad('slot or seat clipped')
  }
  for(const fan of all('.rivals .hiddenCards.spread:not(:empty)')){
-  const rects=()=>[...fan.parentNode.querySelectorAll('.position')].map(c=>box(c).toJSON())
+  const rects=()=>[...fan.closest('.seat').querySelectorAll('.position')].map(c=>box(c).toJSON())
   const before=rects()
-  const line=box(fan)
-  if(line.height&&(!inside(line,box(fan.closest('.seat')))||line.top>=before[5].bottom))bad('fan outside team')
+  const header=box(fan.closest('.profile')),name=box(fan.closest('.profile').querySelector('h3'))
+  for(const back of fan.children){
+   const r=box(back)
+   if(!r.width||!inside(r,header)||r.left<name.right||r.bottom>before[0].top)bad('fan outside name row')
+  }
   fan.classList.remove('spread')
   if(JSON.stringify(before)!==JSON.stringify(rects()))bad('fan shifted the grid')
   fan.classList.add('spread')

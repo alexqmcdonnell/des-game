@@ -335,12 +335,4 @@ body:has(#board.lineup) .transferCard>b {font-family:var(--ui-sans);font-weight:
  .lineup .personal .cue[data-signal=bot] .botMoves button{font-size:12px;padding:6px 8px}
 }
 
-.lineup .hiddenCards{pointer-events:none;width:var(--width);height:calc(var(--width)*1.4);isolation:isolate}
-.lineup .hiddenCards i{
- position:absolute;inset:0;background:#071c32 url(dream/team-back.svg?v=32) center/cover;
- border-radius:10%;box-shadow:0 0 0 1px #faf6ea,0 1px 3px #14243962;
- transform-origin:50% 82%;
- --step:min(var(--pitch),calc((var(--span) - var(--width)) / var(--gaps)));
- transform:translate(calc(var(--offset)*var(--step)),calc(var(--rise)*var(--width))) rotate(var(--tilt))
-}
 .lineup[data-phase=waiting] .personal .hand:not(:has(:nth-child(8))){gap:3px}

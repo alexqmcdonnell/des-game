@@ -72,8 +72,8 @@ body:not(.atLobby) main#board.lineup:has(.mat){
  padding:2px 4px 4px;margin:0;min-height:0;width:auto;grid-column:auto;justify-self:stretch
 }
 #board.lineup .mat .rivals .seat.lit{background:#c4e4ff12}
-#board.lineup .mat .rivals .seat .profile{margin:0;padding:0;justify-content:center;gap:5px;min-height:0}
-#board.lineup .mat .rivals .profile :is(.teamCount,i),#board.lineup .mat .rivals .rivalName:after{display:none}
+#board.lineup .mat .rivals .seat .profile{margin:0;padding:0;justify-content:center;gap:5px;min-height:0;flex-wrap:nowrap;container-type:inline-size}
+#board.lineup .mat .rivals .profile .teamCount,#board.lineup .mat .rivals .rivalName:after{display:none}
 #board.lineup .mat .rivals .profile h3{margin:0;min-width:0;max-width:100%;padding:0}
 #board.lineup .mat .rivals .profile .rivalName{
  padding:2px 0;min-height:22px;max-width:100%;display:flex;justify-content:center;font:650 13px/1.15 system-ui;
@@ -89,20 +89,34 @@ body:not(.atLobby) main#board.lineup:has(.mat){
  grid-area:1/1;--gap:clamp(2px,1.8cqw,6px);margin:0;min-height:0;padding:0;
  --w:min(calc((100cqw - 2 * var(--gap) - 2px)/3),calc((100cqh - var(--gap) - 3px)/2.8))
 }
-/* Hand backs sit over the upper half of row two, clear of both star
-   lines. Their arrival and departure never participate in grid sizing. */
-#board.lineup .mat .rivals .seat .rivalMat .hiddenCards{
- position:absolute;inset:66% auto auto 50%;translate:-50% -50%;z-index:6;
- grid-area:auto;margin:0;display:none;pointer-events:none;
- --width:clamp(10px,min(12cqw,15cqh),22px);--pitch:calc(var(--width)*.76);--span:86cqw
+/* The fan shares the name line and cannot add height to the seat. */
+#board.lineup .mat .rivals .profile .hiddenCards{
+ --width:11px;--pitch:calc(var(--width)*.72);
+ position:relative;display:none;flex:none;container-type:inline-size;
+ width:calc(var(--width) * 1.4 + var(--pitch) * var(--gaps));max-width:42%;
+ height:calc(var(--width)*1.4);pointer-events:none;isolation:isolate;
+ filter:drop-shadow(0 1px 2px #03112a80)
 }
-@container (max-height:63px){
- #board.lineup .mat .rivals .seat .rivalMat .hiddenCards{
-  top:63%;--width:clamp(7.4px,min(12cqw,16cqh),10px)
- }
+#board.lineup:not(.pickingTeam) .mat .rivals .profile .hiddenCards.spread:not(:empty){display:block}
+#board.lineup .mat .rivals .profile .hiddenCards:has(>:only-child){width:calc(var(--width)*1.4)}
+#board.lineup .mat .rivals .profile .hiddenCards i{
+ display:block;position:absolute;inset:0 auto auto 50%;margin-left:calc(-.5 * var(--width));
+ width:var(--width);height:100%;background:#071c32 url(dream/team-back.svg?v=32) center/cover;
+ border-radius:10%;box-shadow:0 0 0 1px #faf6ea,0 1px 3px #14243962;
+ transform-origin:50% 82%;
+ --step:min(var(--pitch),calc((100cqw - 1.4 * var(--width)) / var(--gaps)));
+ transform:translate(calc(var(--offset)*var(--step)),calc(var(--rise)*var(--width))) rotate(var(--tilt))
 }
-#board.lineup:not(.pickingTeam) .mat .rivals .seat .rivalMat .hiddenCards.spread:not(:empty){
- display:block;filter:drop-shadow(0 2px 3px #03112a80)
+@container (max-width:130px){
+ /* The highlighted seat already marks the turn. Give the name the dot's space. */
+ #board.lineup .mat .rivals .seat.lit .profile:has(.hiddenCards.spread:not(:empty)) .rivalName .playerName::before{display:none}
+ #board.lineup .mat .rivals .profile .hiddenCards{max-width:40%}
+}
+@media(min-width:681px) and (min-height:691px){
+ #board.lineup .mat .rivals .profile .hiddenCards{--width:14px}
+}
+@media(max-height:690px),(max-width:360px){
+ #board.lineup .mat .rivals .profile .hiddenCards{--width:9px}
 }
 #board.lineup .mat .rivals .seat .rivalMat .vacant{border:1px solid #ffffff14;border-radius:10%;background:#03112645;box-shadow:none}
 @media(max-width:680px) and (orientation:portrait){
@@ -290,7 +304,6 @@ body:not(.atLobby) main#board.lineup:has(.mat){
 }
 #board.lineup .mat .targetBrief button{font:600 13px/1.2 system-ui;background:#e5edf6;color:#14263c;border:none;padding:8px}
 #board.lineup.pickingTeam .mat .rivals .seat .rivalMat .formation.public{--gap:clamp(4px,2.5cqw,10px);--w:min(148px,calc((100cqw - 2 * var(--gap) - 6px)/3),calc((100cqh - var(--gap) - 8px)/2.8))}
-#board.lineup.pickingTeam .mat .rivals .seat .rivalMat .hiddenCards{display:none}
 @media(orientation:portrait){
  #board.lineup.pickingTeam .mat .rivals.pair .seat{grid-column:1/-1}
 }

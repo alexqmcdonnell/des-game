@@ -30,11 +30,14 @@ async function play(browser,width,players,reduce){
   if(reduce)assert.equal(await ruby.evaluate(el=>el.getAnimations({subtree:true}).length),0)
   await p.waitForFunction(n=>{
    const fan=document.querySelector('.p1 .hiddenCards')
-   const seat=fan.closest('.seat').getBoundingClientRect()
-   const team=fan.parentElement.querySelector('.formation').getBoundingClientRect()
+   const header=fan.closest('.profile')
+   const row=header.getBoundingClientRect()
+   const name=header.querySelector('h3').getBoundingClientRect()
+   if(!fan.firstElementChild||!getComputedStyle(fan.firstElementChild).backgroundImage.includes('team-back.svg'))return false
+   const team=fan.closest('.seat').querySelector('.formation').getBoundingClientRect()
    const backs=[...fan.children].map(b=>b.getBoundingClientRect())
-   return backs.length===n&&backs.every((b,k)=>b.width>0&&b.left>=seat.left&&b.right<=seat.right&&
-    (b.top<team.bottom&&b.bottom>team.top&&b.bottom<=seat.bottom)&&(!k||b.left-backs[k-1].left>5))
+   return backs.length===n&&backs.every((b,k)=>b.width>0&&b.left>=name.right&&b.right<=row.right&&
+    b.top>=row.top&&b.bottom<=Math.min(row.bottom,team.top)&&(!k||b.left-backs[k-1].left>5))
   },n)
  }
  try{

@@ -1100,7 +1100,8 @@ function launch(M){
   return `<article class="seat p${i} ${tooSmall?'belowMinimum':''} ${k>=0?'canChoose':choosing?'unavailable':''} ${active?'lit':''} ${auditing?'counting':''}">
    <div class="profile"><h3><button type="button" class="rivalName" ${pick} aria-label="${esc(label)}" title="${esc(label)}">${playerIcon(playerFaces[i])}<span class="playerName">${who(i)}</span></button></h3>
    <span class="teamCount" aria-label="${p.slots.filter(Boolean).length} of 6 played">${p.slots.filter(Boolean).length}/6</span>
-   ${readyGate()?readyStatus(i):choosing?'':scoreButton(i)}</div><div class="rivalMat" ${choosing||tooSmall?'inert':''}>${team(i)}<div class="hiddenCards" aria-hidden="true"></div></div>${tooSmall?'<span class="attackMinimum">'+smallTeamNotice+'</span>':''}</article>`
+   <div class="hiddenCards" aria-hidden="true"></div>
+   ${readyGate()?readyStatus(i):choosing?'':scoreButton(i)}</div><div class="rivalMat" ${choosing||tooSmall?'inert':''}>${team(i)}</div>${tooSmall?'<span class="attackMinimum">'+smallTeamNotice+'</span>':''}</article>`
  }
  function logLine(e){
   if(e.audit){
