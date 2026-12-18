@@ -1,12 +1,64 @@
-import {score} from './lineup-cards.mjs?v=55'
+import {score,getCard,baseId,localScore,stillId,LAWN,YOGA} from './lineup-cards.mjs?v=55'
+
+// One placement and the resolution of its power make one play. A FastPass
+// follow-up, mowing, and a rival winning a Rally start separate actions.
+// Keep only public card IDs and player indices, never a hand or an option.
+function highlightCandidate(before,rows,events,owner,round,final){
+ const play=events.find(e=>e.count===1||e.final||e.swap||e.mowed!=null)
+ const hits=events.filter(e=>e.target!=null)
+ const block=events.find(e=>e.blocked!=null)
+ const actor=hits[0]?.i??owner
+ const affected=[actor,...hits.map(e=>e.target)]
+ if(block)affected.push(block.i)
+ const stages=[]
+ for(const i of new Set(affected)){
+  const old=before[i],row=rows[i]
+  if(row.every((id,k)=>id===old[k]))continue
+  stages.push({i,old,row:row.slice(),from:score(old),to:score(row)})
+ }
+ if(!stages.length)return
+ // A removal can break adjacent bonuses. Compare whole lineups rather
+ // than treating the printed value on the removed card as the loss.
+ const swing=stages.reduce((sum,s)=>sum+(s.i===actor?1:-1)*(s.to-s.from),0)
+ if(swing<=0)return
+ const swap=play?.swap
+ let card=play?.card?.id
+ if(swap){
+  const [a,b]=swap
+  const gain=k=>localScore(rows[actor],k)-localScore(before[actor],k)
+  card=rows[actor][gain(a)>gain(b)?a:b]
+ }else if(play?.mowed!=null)card=LAWN
+ else if(actor!==owner)card=8
+ else if(final&&rows[owner].includes(stillId)&&card==null)card=YOGA
+ if(card==null)return
+ const kind=swap?'swap':play?.mowed!=null?'mow':actor!==owner?'counter':
+  final&&card===YOGA&&!play?'pose':block?'blocked':hits.length?'attack':'play'
+ // Hand attacks can involve a rival without changing their team. Count
+ // the interaction, but keep the identity of the taken card private.
+ const involved=events.some(e=>e.i!==owner&&e.delta<0)
+ const contested=hits.length||block||events.some(e=>e.point)||involved&&getCard(card)?.attack
+ const priority=contested?2+Math.max(0,new Set(affected).size-2):involved?1:0
+ return {actor,round,final,card:baseId(card),kind,swing,stages,priority}
+}
 
 // Public, completed turns only. Reactions and FastPass stay with the turn
 // that triggered them. Checkpoint replay rebuilds the same history in memory.
 export function historyRecorder(){
  const frames=[]
- let start=0
+ let start=0,marker=0,previous,highlight
  // A turn starts at its first prompt: Lawn Care upkeep, else the play.
  function step(g,owner,round,wasFinal,next,cancel,answered){
+  if(!cancel&&(!next||['play','endTurn','trim','mow','finalSwap'].includes(next.type)||
+    next.type==='target'&&next.c===8&&next.i!==owner)){
+   const events=g.log.slice(0,g.log.length-marker).reverse()
+   previous??=g.rows.map(()=>Array(6).fill(null))
+   const play=highlightCandidate(previous,g.rows,events,owner,round,wasFinal)
+   // Biggest swing first. Prefer contested plays on ties, then the latest.
+   if(play&&(!highlight||play.swing>highlight.swing||
+     play.swing===highlight.swing&&play.priority>=highlight.priority))highlight=play
+   previous=g.rows.map(row=>row.slice())
+   marker=g.log.length
+  }
   if(next?.type==='play'&&next.i===owner&&(next.mowed||answered==='mow'))return
   if(cancel||next&&!(next.type==='play'&&!next.extra||next.type==='mow'||next.type==='finalSwap'))return
   const events=g.log.slice(0,g.log.length-start).reverse().flatMap(e=>{
@@ -21,7 +73,7 @@ export function historyRecorder(){
   frames.push({owner,round,final:wasFinal,events,rows:g.rows.map(row=>row.slice())})
   start=g.log.length
  }
- return {frames,step}
+ return {frames,step,get highlight(){return highlight}}
 }
 
 export function analyze(frames){

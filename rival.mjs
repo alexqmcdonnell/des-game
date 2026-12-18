@@ -1,5 +1,5 @@
-import {dreamFace,sword} from './dream-face.mjs?v=55'
-import {getCard,isProtected,slots} from './lineup-cards.mjs?v=55'
+import {dreamFace,sword} from './dream-face.mjs?v=83'
+import {getCard,isProtected,slots} from './lineup-cards.mjs?v=83'
 import {icon} from './icons.mjs?v=43'
 
 // The inspector takes only public rows. Neither a lock nor the possibility
@@ -10,7 +10,7 @@ export function openRival({index,rows,who,question,guards,modal,open,onPick}){
  const action=target||rival?getCard(question.c):null
  const legal=s=>target||rival
   ?question.options.findIndex(o=>o.target===index&&(rival||o.slot===s)):-1
- const locked=s=>guards&&(!target||action?.attack)&&isProtected(rows[index],s)
+ const locked=s=>guards&&(!target||action?.blockable)&&isProtected(rows[index],s)
  const arrows=rows.length>2
  const nav=(n,label)=>arrows?`<button type="button" data-rv-step="${n}" aria-label="${label} rival">
   <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="${n>0?'M9 5l7 7-7 7':'M15 5l-7 7 7 7'}"/></svg></button>`:''
@@ -22,7 +22,7 @@ export function openRival({index,rows,who,question,guards,modal,open,onPick}){
   </div>
   <div class="rvReader">
    <div class="rvSummary">
-    ${action?`<b class="rvPower">${action.attack?sword:icon(action.id)}${action.power}</b>`:''}
+    ${action?`<b class="rvPower">${action.blockable?sword:icon(action.id)}${action.power}</b>`:''}
     <span class="rvHint" id="rvHint" role="status"></span>
    </div>
    <button type="button" class="rvChoice" aria-describedby="rvHint" hidden></button>
@@ -39,7 +39,7 @@ export function openRival({index,rows,who,question,guards,modal,open,onPick}){
  function explain(c,allowed){
   if(!action){
    if(!c)return 'No Des in play yet.'
-   if(locked(selected))return 'Protected by Defender. Audit can still take this Des.'
+   if(locked(selected))return 'Protected by Defender. Due Diligence can still take this Des.'
    if(guards&&c.id===5)return 'Guards adjacent cards. Defender himself can be targeted.'
    return 'Tap a Des to inspect. Stars show base values.'
   }

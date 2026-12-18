@@ -196,6 +196,14 @@ async function checkHover(page,phase){
      // Exercise the cascade, including legacy per-phase styles and narrow viewports.
      // Card lettering, icon-only steppers and the results headline have separate roles.
      const visible=selector=>[...document.querySelectorAll(selector)].filter(el=>el.offsetWidth&&el.offsetHeight)
+     for(const tag of visible('.poseTag')){
+      const cell=tag.closest('.position'),card=cell.getBoundingClientRect()
+      const box=tag.getBoundingClientRect(),stars=cell.querySelector('.topline b').getBoundingClientRect()
+      if(tag.textContent!=='+3★ if no change'||tag.scrollWidth>tag.clientWidth+1||
+         box.left<card.left-1||box.right>card.right+1||box.bottom>stars.top+1)
+       issues.push(['Yoga label',tag.textContent,box.left,box.bottom,stars.top])
+      if(getComputedStyle(cell,'::after').animationName!=='none')issues.push('Yoga moving with reduced motion')
+     }
      for(const score of visible('.rivals .seat .position .topline b')){
       const cell=score.closest('.position'),r=score.getBoundingClientRect()
       if(parseFloat(getComputedStyle(score).fontSize)<9)issues.push('tiny rival number')
@@ -245,6 +253,16 @@ async function checkHover(page,phase){
      return {issues,hand:size('.hand .playing'),spot:size('.yours .position')}
     })
     if(phase==='finished'){
+     const again=page.locator('#again')
+     const pinned=await again.boundingBox()
+     assert.equal((await again.innerText()).trim(),'Play Again')
+     assert(pinned.height>=48&&pinned.y+pinned.height<=height&&height-pinned.y-pinned.height<32)
+     await page.evaluate(()=>window.scrollTo({top:document.scrollingElement.scrollHeight,behavior:'instant'}))
+     const controls=await page.locator('.resultActions').boundingBox()
+     assert(controls.y+controls.height<=pinned.y,'Play Again covers replay controls at '+width)
+     assert.deepEqual(await again.boundingBox(),pinned)
+     await again.click({trial:true})
+     if(process.env.ARTIFACTS)await page.screenshot({path:path.join(process.env.ARTIFACTS,'pinned'+width+'.jpg')})
      const replay=page.locator('#matchReplay')
      await replay.scrollIntoViewIfNeeded()
      await replay.click({trial:true})
@@ -253,6 +271,17 @@ async function checkHover(page,phase){
     if(result.issues.length)failures.push({phase,width,...result})
     sizes.push(result.hand+'/'+result.spot)
     if(process.env.ARTIFACTS)await page.screenshot({path:path.join(process.env.ARTIFACTS,phase+width+'.jpg')})
+   }
+   if(phase==='yoga'){
+    await page.setViewportSize({width:390,height:844})
+    await page.emulateMedia({reducedMotion:'no-preference'})
+    const yoga=page.locator('.position:has(>.poseTag:visible)').first()
+    assert.equal(await yoga.evaluate(cell=>getComputedStyle(cell,'::after').animationName),'bonusOrbit')
+    await yoga.locator('button').tap()
+    assert.equal(await page.locator('.poseTag:visible').count(),0)
+    await page.tap('#undoMix')
+    await yoga.waitFor()
+    await page.emulateMedia({reducedMotion:'reduce'})
    }
    if(['play','target'].includes(phase))await checkHover(page,phase)
    if(phase==='take'||phase==='tradeOut'){

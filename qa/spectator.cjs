@@ -1,5 +1,5 @@
 // node qa/spectator.cjs [base URL] [viewport width]
-// Step through a real Audit and a bot Rally, including the winning point.
+// Step through a real Due Diligence and a bot Rally, including the winning point.
 const assert=require('node:assert/strict')
 const {chromium}=require('playwright')
 const {existsSync}=require('node:fs')
@@ -83,7 +83,7 @@ async function play(browser,stage){
   await hit('#step')
  }
  if(stage==='guess'){
-  assert.deepEqual(audits,['Audit Checking your hand 1 of 3','Audit Checking Ruby’s hand 2 of 3','Audit Checking Miles’s hand 3 of 3'])
+  assert.deepEqual(audits,['Due Diligence Checking your hand 1 of 3','Due Diligence Checking Ruby’s hand 2 of 3','Due Diligence Checking Miles’s hand 3 of 3'])
   await p.close()
   return
  }
@@ -96,7 +96,7 @@ async function play(browser,stage){
  await hit('#jump')
  assert.equal(await p.locator('.spectator').count(),0)
  assert.deepEqual(errors,[])
- console.log('PASS',width,'Audit, stable sides, secret throws, final point and handoff')
+ console.log('PASS',width,'Due Diligence, stable sides, secret throws, final point and handoff')
 }
 ;(async()=>{
  await checkPrivacy()

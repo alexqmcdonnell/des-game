@@ -1,6 +1,6 @@
 // Only public round results belong here. In particular the second thrower
 // must see exactly the same score and signs as the first thrower.
-import {throwGlyph} from './decisions.mjs?v=59'
+import {throwGlyph} from './decisions.mjs?v=84'
 const beats={Rock:'Scissors',Paper:'Rock',Scissors:'Paper'}
 const safe=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 
@@ -9,11 +9,11 @@ export function spectator(q,who){
  const name=i=>safe(who(i))
  if(q.type==='guess'){
   const total=q.players-1
-  // Guesses proceed in seat order, excluding the player running the Audit.
+  // Guesses proceed in seat order, excluding the player running Due Diligence.
   const number=q.online?(q.target-q.i+q.players)%q.players:q.target+(q.target<q.i?1:0)
   if(!Number.isInteger(total)||total<1||total>5||q.target===q.i||!(number>=1&&number<=total))return ''
   return `<div class="spectator auditWatch">
-   <b>Audit</b>
+   <b>Due Diligence</b>
    <div class="watchTarget">Checking ${q.target?name(q.target)+'’s':'your'} hand</div>
    <strong>${number} of ${total}</strong>
    <div class="watchTrack" aria-hidden="true">${Array.from({length:total},(_,i)=>'<i class="'+(i<number?'lit':'')+'"></i>').join('')}</div>

@@ -1,5 +1,5 @@
-import {dreamArt} from './dream-face.mjs?v=55'
-import {cards} from './lineup-cards.mjs?v=55'
+import {dreamArt} from './dream-face.mjs?v=83'
+import {cards} from './lineup-cards.mjs?v=83'
 
 const key='des.tour.v1'
 let seen=false,showing
@@ -21,7 +21,7 @@ const scenes=[
   ()=>`<div class="tourSetup"><div>${hand()}<span>Your hand</span></div><div>${team()}<span>Your team</span></div></div>`],
  ['Every Des has a power','Hiker gets +2★ for each neighbor with 0★ or 1★. Place him next to Defender and he goes from 1★ to 3★.',
   ()=>'<div class="tourDuo">'+card(5,0)+card(15,1)+'<span class="tourBoost">1 ★ → 3 ★</span></div>'],
- ['Watch out for attacks','Starting in round 3, some cards can attack. Others can defend.',
+ ['Watch out for attacks','Starting in round 3, play a card to attack. Defender can block sword Attacks. Special Attacks marked with a lightning bolt can’t be blocked.',
   ()=>'<div class="tourDuo">'+card(10,0)+card(5,1)+'<span class="tourBoost">Blocked!</span></div>'],
  ['Final Optimization','When all teams are full, make one last move to perfect your team. Then calculate final scores! May the best Des win.',
   ()=>team([4,1,6,13,8,2])]

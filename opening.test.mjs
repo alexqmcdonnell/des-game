@@ -33,10 +33,10 @@ function deal(n,plans,discard=[]){
  return {g,order,choose,place,get q(){return q}}
 }
 
-// All six sword cards plus Audit. DJ can still move his own teammates.
+// All six sword cards plus Due Diligence. DJ can still move his own teammates.
 const prompts=new Map([[1,'target'],[7,'rival'],[8,'rival'],[9,'rival'],[10,'target'],[11,'target'],[12,'guess']])
-test('the opening cases cover every sword',()=>{
- assert.deepEqual([...prompts.keys()].filter(id=>id!==12),cards.filter(c=>c.attack).map(c=>c.id))
+test('the opening covers both Attacks and Special Attacks',()=>{
+ assert.deepEqual([...prompts.keys()],cards.filter(c=>c.attack).map(c=>c.id))
 })
 for(const n of [2,3,4,5,6]){
  for(const [id,prompt] of prompts){

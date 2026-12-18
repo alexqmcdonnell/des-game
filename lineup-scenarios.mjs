@@ -536,7 +536,7 @@ test('Contractor skips empty hands, and an empty seat draws one before playing',
  assert.deepEqual(s.g.hands[1],[doctor])
 })
 
-test('Audit hides counts until all guesses are in, then steals only from correct occupied teams',()=>{
+test('Due Diligence hides counts until all guesses are in, then steals only from correct occupied teams',()=>{
  const s=setup([sheet],{rival:[doctor],draws:[hiker,chef]})
  s.g.rows[2][2]=s.g.deck.splice(s.g.deck.indexOf(disney),1)[0]
  const before=view(s.g,0).players
@@ -563,7 +563,7 @@ test('Audit hides counts until all guesses are in, then steals only from correct
  assert.equal(parseInt(me.score),1)
 })
 
-test('a complete Audit miss reveals counts without targeting anyone or spending a Defender',()=>{
+test('a complete Due Diligence miss reveals counts without targeting anyone or spending a Defender',()=>{
  const s=setup([sheet],{rival:[jockey],other:[defender]})
  s.place()
  for(const n of [0,2,4])s.pick('guess',o=>o.n===n)
@@ -575,7 +575,7 @@ test('a complete Audit miss reveals counts without targeting anyone or spending 
  assert.deepEqual(s.g.rows[1],pad([jockey]))
 })
 
-test('six-player Audit skips misses and ignores Defenders in hand',()=>{
+test('six-player Due Diligence skips misses and ignores Defenders in hand',()=>{
  const g=create(()=>.25,5,6)
  g.peaceful=false
  const take=id=>{
@@ -616,7 +616,7 @@ test('six-player Audit skips misses and ignores Defenders in hand',()=>{
  intact(g)
 })
 
-test('perfect Audit steals once per occupied rival team without activating their powers',()=>{
+test('perfect Due Diligence steals once per occupied rival team without activating their powers',()=>{
  const s=setup([sheet],{rival:[jockey],other:[]})
  s.g.handLimit=6
  s.g.rows[3][4]=s.g.deck.splice(s.g.deck.indexOf(costco),1)[0]
@@ -637,7 +637,7 @@ test('perfect Audit steals once per occupied rival team without activating their
  assert.equal(s.g.rows[1][0],null)
 })
 
-test('perfect Audit on an empty table has no target',()=>{
+test('perfect Due Diligence on an empty table has no target',()=>{
  const s=setup([sheet])
  s.place()
  for(let j=0;j<3;j++)s.pick('guess',o=>o.n===3)
@@ -697,7 +697,7 @@ for(const c of [contractor,diner,pickle])for(const full of [false,true]){
  })
 }
 
-test('Audit bypasses both Defender in hand and passive protection on a whole stack',()=>{
+test('Due Diligence bypasses both Defender in hand and passive protection on a whole stack',()=>{
  const s=setup([sheet],{rival:[defender,pancakeId(3)],other:[defender,doctor]})
  s.place()
  for(const n of [2,3,3])s.pick('guess',o=>o.n===n)
@@ -711,8 +711,9 @@ test('Audit bypasses both Defender in hand and passive protection on a whole sta
  assert(!s.g.log.some(e=>e.blocked===sheet))
 })
 
-test('only the six blockable powers are marked as attacks',()=>{
- assert.deepEqual(cards.filter(c=>c.attack).map(c=>c.id),[dj,contractor,pickle,diner,skipper,bartender])
+test('Defender stops sword Attacks but never a Special Attack',()=>{
+ assert.deepEqual(cards.filter(c=>c.blockable).map(c=>c.id),[dj,contractor,pickle,diner,skipper,bartender])
+ assert.deepEqual(cards.filter(c=>c.attack&&!c.blockable).map(c=>c.id),[sheet])
 })
 
 function rally(s,winner){
@@ -1082,7 +1083,7 @@ test('fixed clockwise play continues past nine rounds if attacks keep opening ga
  assert(g.rows.every(r=>!r.includes(null)))
 })
 
-test('closing skips full teams, recycles only for an empty hand and skips Audit',()=>{
+test('closing skips full teams, recycles only for an empty hand and skips Due Diligence',()=>{
  const s=setup([hiker],{team:[doctor,dj,defender,diner,ref],other:[],trash:[sheet],draws:[chef]})
  s.g.refilled=1 // The regular refill has already been used.
  fillRivals(s.g)
@@ -1288,7 +1289,7 @@ test('last draw resolves the hand limit before scoring-only play begins',()=>{
  assert.equal(s.g.deck.length,0)
 })
 
-test('each table size deals three cards each and Audits exactly its rivals',()=>{
+test('each table size deals three cards each and checks exactly its rivals',()=>{
  for(const n of [2,3,4,5,6]){
   const g=create(()=>.25,n-1,n)
   g.peaceful=false

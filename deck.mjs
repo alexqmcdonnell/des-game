@@ -1,6 +1,6 @@
-import {cardSounds,soundFor} from './sound.mjs?v=65'
-import {cards} from './lineup-cards.mjs?v=68'
-import {dreamArt,dreamFace} from './dream-face.mjs?v=70'
+import {cardSounds,soundFor} from './sound.mjs?v=80'
+import {cards} from './lineup-cards.mjs?v=83'
+import {dreamArt,dreamFace} from './dream-face.mjs?v=83'
 
 const byId=id=>document.getElementById(id)
 const deck=byId('deck'),reader=byId('reader')

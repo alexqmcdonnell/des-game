@@ -20,7 +20,6 @@ export function showCount(v,who,sound,onFinish){
  dialog.setAttribute('aria-describedby','countHelp')
  dialog.innerHTML=`
   <div class="countTools"><b>Final count</b>
-   <button class="countPause"></button><button class="countSpeed"></button>
    <button class="countSkip" aria-label="Skip to results">Results ›</button>
   </div>
   <div class="countHead">
@@ -43,9 +42,7 @@ export function showCount(v,who,sound,onFinish){
   seat.querySelector('span').textContent=teams[k].name
   seat.title=teams[k].title
  })
- const pause=el('.countPause'),speed=el('.countSpeed')
- let team=0,frame=0,loaded=-1,fast=v.pace==='Fast',paused=false,ended=false
- let timer,remaining=0,started=0
+ let team=0,frame=0,loaded=-1,ended=false,timer
  const toggle=document.getElementById('sound')
  if(toggle){
   const mute=document.createElement('button')
@@ -57,16 +54,7 @@ export function showCount(v,who,sound,onFinish){
   }
   mute.onclick=()=>{toggle.click();sync()}
   sync()
-  speed.before(mute)
- }
- function controls(){
-  speed.textContent=fast?'2×':'1×'
-  speed.title=fast?'Return to normal speed':'Double counting speed'
-  speed.setAttribute('aria-label',speed.title)
-  pause.title=paused?'Resume count':'Pause count'
-  pause.setAttribute('aria-label',pause.title)
-  pause.innerHTML='<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="'+(paused?'M3 1L15 8 3 15Z':'M3 2H7V14H3ZM9 2H13V14H9Z')+'"/></svg>'+(paused?'Resume':'Pause')
-  dialog.classList.toggle('countPaused',paused)
+  el('.countSkip').before(mute)
  }
  function finish(celebrate=false){
   if(ended)return
@@ -78,43 +66,25 @@ export function showCount(v,who,sound,onFinish){
   onFinish()
   if(celebrate&&!reduce)celebrateResults()
  }
- function schedule(){
-  if(paused||ended)return
-  started=performance.now()
+ function schedule(delay){
+  if(ended)return
   timer=setTimeout(()=>{
    if(++frame===teams[team].frames.length){
     if(++team===teams.length){finish(true);return}
     frame=0
    }
    show()
-  },remaining/(fast?2:1))
- }
- function hold(){
-  clearTimeout(timer)
-  if(!paused)remaining=Math.max(0,remaining-(performance.now()-started)*(fast?2:1))
- }
- speed.onclick=()=>{
-  hold()
-  fast=!fast
-  controls()
-  schedule()
- }
- pause.onclick=()=>{
-  hold()
-  paused=!paused
-  if(paused)sound?.stopCount()
-  controls()
-  schedule()
+  },delay)
  }
  el('.countSkip').onclick=()=>finish()
  dialog.oncancel=e=>{e.preventDefault();finish()}
 
  function pulse(node,scale=1.15){
-  if(!reduce)node.animate([{transform:'scale(1)'},{transform:'scale('+scale+')',offset:.35},{transform:'scale(1)'}],{duration:fast?155:270,easing:'ease-out'})
+  if(!reduce)node.animate([{transform:'scale(1)'},{transform:'scale('+scale+')',offset:.35},{transform:'scale(1)'}],{duration:270,easing:'ease-out'})
  }
  // Walk through each bonus before sending the finished card's stars to the total.
  function gather(indices,target,label){
-  if(reduce||paused)return
+  if(reduce)return
   indices.forEach((source,k)=>fly(tiles[source],target,label,390,k*65))
  }
  function bank(tile,points){
@@ -134,20 +104,19 @@ export function showCount(v,who,sound,onFinish){
   dialog.append(chip)
   const x=b.x+b.width/2-a.x-a.width/2,y=b.y+b.height/2-a.y-a.height/2
   chip.animate([{transform:'scale(.7)',opacity:0},{transform:'translateY(-12px) scale(1)',opacity:1,offset:.27},
-   {transform:'translate('+x+'px,'+y+'px) scale(.65)',opacity:0}],{duration:ms/(fast?2:1),delay:delay/(fast?2:1),easing:'ease-in',fill:'backwards'}).onfinish=()=>chip.remove()
+   {transform:'translate('+x+'px,'+y+'px) scale(.65)',opacity:0}],{duration:ms,delay,easing:'ease-in',fill:'backwards'}).onfinish=()=>chip.remove()
  }
  function say(label,math,why=''){
   el('.countRead b').textContent=label
   el('.countRead div').textContent=math
   el('.countRead small').textContent=why
  }
- function show(){
+ function show(inspecting=false){
   const t=teams[team],{slots,steps,frames}=t
   const {phase,slot,ms,total}=frames[frame]
   const step=steps[slot],done=phase==='total'
   const doubled=step?.double&&(phase==='double'||phase==='bank')
   const added=step?.add&&phase!=='base'
-  remaining=ms
   dialog.dataset.stage=phase
   marks.forEach((mark,k)=>mark.className=done||k<slot||k===slot&&phase==='bank'?'earned':k===slot?'current':'')
   if(loaded!==team){
@@ -156,10 +125,9 @@ export function showCount(v,who,sound,onFinish){
    tiles.forEach((tile,k)=>{
     const c=slots[k]
     tile.querySelector('img').src=dreamArt(c.id)
-    if(!reduce&&!paused){
-     const rate=fast?2:1
+    if(!reduce&&!inspecting){
      tile.animate([{translate:'0 12px',opacity:0,rotate:'-3deg'},{translate:'0 0',opacity:1,rotate:'0deg'}],
-      {duration:270/rate,delay:k*39/rate,fill:'backwards',easing:'ease-out'})
+      {duration:270,delay:k*39,fill:'backwards',easing:'ease-out'})
     }
     tile.querySelector('span').textContent=c.height>1?c.height+' Chefs':c.name.slice(0,-4)
    })
@@ -178,7 +146,7 @@ export function showCount(v,who,sound,onFinish){
    const counted=done||k<slot
    // A second eligible multiplier never doubles the score again.
    const boost=doubled&&step.boosters[0]===k
-   const source=added&&(!doubled||paused)&&step.sources.includes(k)
+   const source=added&&(!doubled||inspecting)&&step.sources.includes(k)
    tile.className='countTile'+(active?' countActive':'')+(counted?' counted':'')+(source||boost?' countLink':'')+(active&&doubled?' countX':'')
    if(source)tile.dataset.plus='+'+step.add/step.sources.length
    else delete tile.dataset.plus
@@ -199,9 +167,9 @@ export function showCount(v,who,sound,onFinish){
    const math=doubled||phase==='bank'?scoreFormula(step):added?step.base+' + '+step.add+' = '+(step.base+step.add)+' ★':step.base+' ★'
    const explain=phase==='bank'||doubled||(!step.add&&!step.double)
    say(label,math,explain?scoreReason(step,steps,slots):added?bonusReason(step):'Printed stars')
-   if(!paused){
+   if(!inspecting){
     if(phase==='base'){
-     if(!fast)sound?.countCard(baseId(card.id))
+     sound?.countCard(baseId(card.id))
      sound?.play('count'+slot)
     }else if(phase==='bank')bank(tiles[slot],step.points)
     else{
@@ -215,18 +183,18 @@ export function showCount(v,who,sound,onFinish){
    const leader=team?Math.max(...teams.slice(0,team).map(other=>other.total)):null
    say('Six cards',leader===null?'Count the stars':(leader+1)+' ★ to lead','Add bonuses, then double once.')
   }
-  schedule()
+  // Card taps jump to the card’s math and keep counting automatically.
+  schedule(inspecting?1200:ms)
  }
  function seek(k,slot){
   clearTimeout(timer)
   sound?.stopCount()
   dialog.querySelectorAll('.countFly').forEach(chip=>chip.remove())
   team=k
-  paused=slot!=null
-  frame=paused?teams[k].frames.findIndex(f=>f.slot===slot&&f.phase==='bank'):0
-  controls()
-  show()
-  sound?.play(paused?'count'+slot:'pickup')
+  const inspecting=slot!=null
+  frame=inspecting?teams[k].frames.findIndex(f=>f.slot===slot&&f.phase==='bank'):0
+  show(inspecting)
+  sound?.play(inspecting?'count'+slot:'pickup')
  }
  tiles.forEach((tile,k)=>tile.onclick=()=>seek(team,k))
  seats.forEach((seat,k)=>seat.onclick=()=>seek(k))
@@ -242,7 +210,6 @@ export function showCount(v,who,sound,onFinish){
  }
  document.body.append(dialog)
  dialog.showModal()
- controls()
  show()
 }
 

@@ -44,7 +44,7 @@ async function test(browser,seed,device){
  const defender=card(5)
  const phase=async name=>{
   await p.waitForFunction(name=>document.querySelector('#board')?.dataset.phase===name&&
-    !document.querySelector('.quickStart,.spotlight'),name)
+    !document.querySelector('.quickStart,.spotlight,.optimizationIntro'),name)
   assert.deepEqual(errors,[])
  }
  const close=()=>hit('#modal[open] .close')

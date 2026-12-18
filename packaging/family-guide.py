@@ -131,7 +131,7 @@ for col in range(3):
         box(126+10*col,128+12*row,8,10,blue)
 block('<b>Deal 3 each.</b> Hide hands and counts. Pick a starter. Play clockwise. Draw face down and discard face up.',top=106,bottom=70)
 box(10,9,154,56,ice)
-block('<b>Rounds 1–2.</b> Play any card. Attacks and Audit don’t trigger yet, even on extra plays. DJ can still rearrange.',top=60,bottom=14,inset=15)
+block('<b>Rounds 1–2.</b> Play any card. Skip Attacks and Special Attacks until round 3. DJ can still rearrange.',top=60,bottom=14,inset=15)
 
 panel(2,'On your turn')
 steps(['Draw','Play','Power'])
@@ -155,7 +155,7 @@ label(33,182,'Attack',11,ink,'Title',125,False)
 label(131,183,'Round 3+',8.5,red,'Strong',60)
 block('Play <b>Defender</b> anytime, or hold him until attacked and play him in any gap to block. He guards adjacent cards except other Defenders.',
       '<b>Rally.</b> Block before the first throw. First to two wins. Replay ties.',
-      '<b>Audit</b> ignores Defender. Guess all counts before anyone reveals.',
+      '<b>Due Diligence.</b> Investor’s Special Attack ignores Defender. Guess all counts first.',
       '<b>Doctor.</b> Take a discard into hand or a gap. No play power.',
       '<b>Chef.</b> Add one per turn. Stacks move together.',top=168,bottom=10)
 
@@ -191,7 +191,7 @@ for k,word in enumerate(['Jockey gets','3 stars for his','3 adjacent cards.','Re
     label(84,132-k*12,word,9.3,ink,'Strong',82,False)
 box(10,53,154,22,ink)
 label(87,60,'3 × 2 = 6 stars',11,white)
-block('<b>Add all six scores.</b> Highest total wins. Tied leaders share the win.',top=43,bottom=8,sz=10.1)
+block('<b>Highest total wins.</b> Tied leaders play Rally, first to two wins.',top=43,bottom=8,sz=10.1)
 pdf.restoreState()
 pdf.setLineWidth(.4)
 pdf.setStrokeColor(HexColor('#8094A6'))

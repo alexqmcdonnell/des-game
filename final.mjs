@@ -1,6 +1,6 @@
 import {countSteps,scoreFormula,scoreReason} from './score-count.mjs?v=55'
 import {gain,getCard} from './lineup-cards.mjs?v=60'
-import {dreamArt} from './dream-face.mjs?v=55'
+import {dreamArt,dreamFace} from './dream-face.mjs?v=83'
 
 // An explicit swap can even exchange two copies of the same Des. For a
 // whole Remix only the final layout is public. Keep unchanged copies still
@@ -88,7 +88,7 @@ export function slideTeam(root,origins,row,pace,pair){
 const escapeName=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 // Each shared edge has one anchor, including when both neighbors earn
 // points. The pointer faces the receiving card, never the source.
-function scoreEdges(steps,slots){
+export function scoreEdges(steps,slots){
  const edges=new Map()
  function mark(from,to,value){
   const start=Math.min(from,to),vertical=Math.abs(from-to)===3
@@ -114,7 +114,7 @@ function scoreEdges(steps,slots){
 
 // The results panel summarizes committed cards only. Bonuses include any
 // multiplier, so the featured card and the full score sheet always agree.
-export function finalTable(v,who,scoreButton,total,cardButton=null,avatar=()=>''){
+export function finalTable(v,who,scoreButton,total,cardButton=null,avatar=()=>'',playButton=''){
  const rows=v.players.map((player,i)=>{
   const team=total(player.slots)
   // Reconstruct the whole team so neighboring bonuses change with the move.
@@ -128,7 +128,7 @@ export function finalTable(v,who,scoreButton,total,cardButton=null,avatar=()=>''
   }
   const delta=team-total(before)
   return {i,points:team,change:(delta>0?'+':'')+delta+' ★'}
- }).sort((a,b)=>b.points-a.points)
+ }).sort((a,b)=>b.points-a.points||Number(v.winners.includes(b.i))-Number(v.winners.includes(a.i)))
 
  // Start on the strongest scoring spot among the winning teams.
  const teams=rows.map(({i,points})=>{
@@ -142,7 +142,7 @@ export function finalTable(v,who,scoreButton,total,cardButton=null,avatar=()=>''
  const owner=i=>i?escapeName(who(i))+'’s':'Your'
  let rank=0
  const standings=rows.map(({i,points,change},index)=>{
-  if(index===0||rows[index-1].points!==points)rank=index+1
+  if(index===0||rows[index-1].points!==points||v.winners.includes(i)!==v.winners.includes(rows[index-1].i))rank=index+1
   return `<tr data-standing="${i}" class="${v.winners.includes(i)?'victor':''}">
    <td><button type="button" class="teamSelect" data-team="${i}" aria-pressed="${i===selected}" aria-controls="lineup-${i}">
     <span class="finalRank">${rank}</span><span>${avatar(i)}${escapeName(who(i))}</span>${v.winners.includes(i)?'<svg class="finalCup" role="img" aria-label="Winner" viewBox="0 0 20 20"><path d="M5 3h10v4c0 4-2 6-5 6s-5-2-5-6zm0 2H2c0 4 2 5 4 5m9-5h3c0 4-2 5-4 5m-4 3v4m-4 0h8"/></svg>':''}
@@ -180,11 +180,11 @@ export function finalTable(v,who,scoreButton,total,cardButton=null,avatar=()=>''
     <thead><tr><th scope="col">Player</th><th scope="col">Final move</th><th scope="col">Total</th></tr></thead>
     <tbody>${standings}</tbody>
    </table>
+   ${playButton}
    ${teams.map(({i,best,slots})=>best?`<div data-show-team="${i}"${hidden(i)}>${highlight(best,who,slots)}</div>`:'').join('')}
    <div class="resultActions">
     <button type="button" id="matchReplay" class="ui-secondary">Match replay</button>
     <button type="button" id="replayCount" class="ui-secondary">Replay count</button>
-    <button type="button" id="again" class="ui-primary">Play again</button>
    </div>
   </div>
   <div class="lineupColumn" aria-live="polite">${lineups}</div>
@@ -220,9 +220,7 @@ export function previewFinalPlay(root,option,k,origin){
  const dest=root.querySelector('.yours [data-slot="'+slot+'"]')
  const cue=root.querySelector('.personal .cue')
  const actions=cue.querySelector('.swapActions')
- const prior=root.querySelector('.finalPreview')
- const start=(origin||prior||source).getBoundingClientRect()
- prior?.remove()
+ previewPlacement(root,dest,source,stack?getCard(row[slot]):getCard(id),origin)
  for(const cell of root.querySelectorAll('.yours [data-pick]')){
   cell.querySelector('button').setAttribute('aria-pressed',String(cell===dest))
  }
@@ -238,10 +236,20 @@ export function previewFinalPlay(root,option,k,origin){
  }
  confirm.textContent=stack?'Add to stack':'Replace'
  confirm.dataset.action=k
- const preview=document.createElement('img')
- preview.className='finalPreview'
- preview.src=dreamArt(id)
- preview.alt=''
+}
+
+// Keep the real slot button as the hit target. Render the proposed face over
+// it and hide the hand copy until the next state is drawn.
+export function previewPlacement(root,dest,source,card,origin){
+ if(!source)return
+ const prior=root.querySelector('.finalPreview')
+ const start=(origin||prior||source).getBoundingClientRect()
+ prior?.remove()
+ source.classList.add('inPreview')
+ const preview=document.createElement('span')
+ preview.className='playing finalPreview'
+ preview.setAttribute('aria-hidden','true')
+ preview.innerHTML=dreamFace(card)
  dest.append(preview)
  const end=preview.getBoundingClientRect()
  if(start.width&&end.width&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
@@ -250,4 +258,40 @@ export function previewFinalPlay(root,option,k,origin){
   preview.animate([{transform:'translate('+dx+'px,'+dy+'px) scale('+start.width/end.width+') rotate(-5deg)'},{transform:'none'}],
    {duration:240,easing:'cubic-bezier(.2,.76,.24,1)'})
  }
+}
+
+// The last regular play lands first. Keep taps off the team until the
+// announcement finishes, or let a tap dismiss it without choosing a card.
+export function announceOptimization(sound,pace,finish){
+ const intro=document.createElement('dialog')
+ intro.className='optimizationIntro'
+ intro.setAttribute('aria-label','Final Optimization')
+ intro.innerHTML=`<button type="button" aria-label="Final Optimization. Continue">
+  <span aria-hidden="true"><i></i><i></i><i></i></span>
+  <b>Final<br>Optimization</b>
+ </button>`
+ let timer
+ function present(){
+  if(document.hidden)return
+  document.removeEventListener('visibilitychange',present)
+  document.body.append(intro)
+  intro.showModal()
+  sound?.play('optimization')
+  timer=setTimeout(dismiss,pace==='Fast'?1500:2200)
+ }
+ if(document.hidden)document.addEventListener('visibilitychange',present)
+ else present()
+ function remove(){
+  document.removeEventListener('visibilitychange',present)
+  clearTimeout(timer)
+  intro.close()
+  intro.remove()
+ }
+ function dismiss(){
+  remove()
+  finish()
+ }
+ intro.onclick=dismiss
+ intro.oncancel=e=>{e.preventDefault();dismiss()}
+ return remove
 }

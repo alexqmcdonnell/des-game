@@ -46,21 +46,12 @@
  }
  #board .hand .fullArt .topline b svg{width:16cqw;height:16cqw}
 
-/* A short hand fits alongside the team on a squat phone. Keep the same
-   geometry while a card is lifted. Empty hands reserve no extra row. */
+/* In portrait the hand stays below the team through draws, plays and turn handoffs. */
 @media (orientation:portrait) and (max-width:970px){
  #board.lineup:not(.pickingTeam,.fullHand,[data-phase=finished]) .mat .personal{
   grid-template-rows:auto minmax(0,1.9fr) auto minmax(0,1fr)
  }
  #board.lineup:not(.pickingTeam,[data-phase=finished]) .mat .personal:has(.hand:empty){
   grid-template-rows:auto minmax(0,1fr) auto 0
- }
-}
-@media (orientation:portrait) and (min-aspect-ratio:11/20) and (max-width:970px){
- #board.lineup:not(.pickingTeam):is([data-phase=play],[data-phase=place],[data-phase=endTurn],[data-phase=waiting]) .mat .personal:has(.hand>.playing):not(:has(.hand>:nth-child(3),.swapOrder)){
-  grid-template-columns:minmax(0,3fr) minmax(0,2fr);grid-template-rows:auto minmax(0,1fr);
-  & .cue[data-signal]{grid-area:1/1/2/3}
-  & .pitch{grid-area:2/1}
-  & .handarea{grid-area:2/2}
  }
 }

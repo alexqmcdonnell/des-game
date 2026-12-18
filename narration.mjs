@@ -1,4 +1,4 @@
-import {getCard} from './lineup-cards.mjs?v=60'
+import {getCard} from './lineup-cards.mjs?v=83'
 
 // Numbers are viewer-relative seats. Keep names out of the prose so a
 // player named “Chef” can never be mistaken for a card or another seat.
@@ -15,7 +15,7 @@ function call(e,previous,brief){
  if(e.trade)return [i,' swapped '+role(e.gift)+' for ',...owned(target,role(e.removed))]
  if(audit){
   const hits=audit.guess.filter((n,k)=>n===audit.actual[k]).length
-  return [i,' got '+hits+'/'+audit.rivals.length+' right in Audit']
+  return [i,' got '+hits+'/'+audit.rivals.length+(brief?' guesses right':' right with Due Diligence')]
  }
  if(e.rally)return [i,' won the Rally!']
  if(point){

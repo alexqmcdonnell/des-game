@@ -11,8 +11,6 @@ dialog.scoreShow{
 .scoreShow .countTools button,.scoreShow .countTeams button{
  border:1px solid #c4e7f329;background:#ffffff08;color:#d3e1ed;border-radius:11px;
 }
-.scoreShow .countTools .countPause{color:var(--navy);background:#fffaf1}
-.scoreShow.countPaused .countTools .countPause{background:var(--blue)}
 .scoreShow .countTitle{min-width:0}
 .scoreShow .countTitle small{font:700 12px/1.25 var(--ui-sans);letter-spacing:.01em}
 .scoreShow .countHead h2{
@@ -69,8 +67,8 @@ dialog.scoreShow{
 }
 @media(prefers-reduced-motion:no-preference){
  .countTrack i,.scoreShow .countTile{transition:background .18s ease,opacity .2s ease,transform .16s ease,box-shadow .16s ease}
- .scoreShow:not(.countPaused)[data-stage=base] .countRead,
- .scoreShow:not(.countPaused)[data-stage=total] .countRead{animation:resultRise .2s ease-out}
+ .scoreShow[data-stage=base] .countRead,
+ .scoreShow[data-stage=total] .countRead{animation:resultRise .2s ease-out}
  @keyframes resultRise{from{opacity:.35;transform:translateY(5px)}}
 }
 .finalRibbon{
@@ -81,11 +79,7 @@ dialog.scoreShow{
 .finalRibbon:nth-child(3n+2){background:#6297c8}
 
 .scoreShow .countBooster span::before{inset:auto 5% 130% auto}
-/* The winner and next deal are the only decisions left in the turn strip. */
+/* Keep the winner alone in the turn strip. */
 .lineup[data-phase=finished] .personal .cue[data-signal]>span:not(.turnTag){display:none}
 .lineup[data-phase=finished] .personal .cue .turnTag{background:#e1f1fc;color:#633516}
 .lineup[data-phase=finished] .personal .cue .turnTag::before{color:#633516}
-.lineup[data-phase=finished] .personal .cue[data-signal] #again{
- background:#0a1a2f;color:#fffaf1;border-radius:9px;min-height:39px;
-}
-.lineup[data-phase=finished] .personal .cue[data-signal] #again:hover{background:#183c52;filter:none}

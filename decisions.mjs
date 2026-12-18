@@ -1,7 +1,7 @@
 import {getCard} from './lineup-cards.mjs?v=55'
 import {dreamArt,sword} from './dream-face.mjs?v=55'
 // The game owns the choices. These controls send the same option indices as
-// the ordinary action buttons and the existing Audit form.
+// the ordinary action buttons and the Investor form.
 const symbols = {
   Rock: 'M4 7.5 10 3l7 1 5 9-4 7-11 1-5-6Z M4 7.5l5 5 8-1 5 1.5M9 12.5 7 21m10-9.5 1 8.5M10 3l7 8.5',
   Paper: 'M5 4a2 2 0 0 1 2-2h7l6 6v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2Zm9-2v6h6M9 12h7m-7 4h5',
@@ -76,23 +76,23 @@ function trade(p){
 
 // Forms are replaced after each guess. Read bounds from the current field,
 // including the six-card trial. Typed values retain native validation.
-if(typeof document!=='undefined'){
+export function bindGuess(form,submit){
+  const input=form.querySelector('input')
   function bounds(input){
     const buttons=input.parentElement.querySelectorAll('button[data-adjust]')
     buttons[0].disabled=input.valueAsNumber<=+input.min
     buttons[1].disabled=input.valueAsNumber>=+input.max
   }
-  document.addEventListener('click',e=>{
-    const adjust=e.target.closest('#guessForm.auditChoice button[data-adjust]')
+  form.onclick=e=>{
+    const adjust=e.target.closest('button[data-adjust]')
     if(!adjust)return
-    const input=adjust.form.querySelector('input')
     if(adjust.dataset.adjust==='1')input.stepUp()
     else input.stepDown()
     bounds(input)
-  })
-  document.addEventListener('input',e=>{
-    if(e.target.matches('#guessForm.auditChoice input'))bounds(e.target)
-  })
+  }
+  input.oninput=()=>bounds(input)
+  form.onsubmit=e=>{e.preventDefault();submit(input.valueAsNumber)}
+  bounds(input)
 }
 
 export function specialDecision(p,who,state){

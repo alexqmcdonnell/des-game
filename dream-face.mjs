@@ -1,6 +1,6 @@
 // All card lettering, emblems and frames stay separate from the art.
 import {icon} from './icons.mjs?v=43'
-import {baseId} from './lineup-cards.mjs?v=55'
+import {baseId} from './lineup-cards.mjs?v=83'
 export function dreamArt(id,large=false){
  const art=baseId(id),path='dream/'+art+'.webp'
  if(typeof window!=='undefined'&&window.artURL)return window.artURL(path)
@@ -15,17 +15,19 @@ export function dreamArt(id,large=false){
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 // A single vector mark survives printing and does not depend on emoji fonts.
 export const sword='<svg class="attackSword" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M22.6 1.4 21.3 8 11 17.1 7 13 16 2.7Z"/><path d="M5 11.7 12.3 19M8 16l-5 5m-1.3-1.2 2.5 2.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>'
+export const bolt='<svg class="attackBolt" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M14 1 3 14h7l-1 9 12-14h-8l2-8Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>'
 export function ruleHTML(c){
  const text=esc(c.condition).replace(/ (\([^()]+\))$/, ' <small>$1</small>')
  if(c.attack){
-  const [normal,attack]=text.split('Attack: ')
+  const label=c.blockable?'Attack:':'Special Attack:'
+  const [normal,attack]=text.split(label+' ')
   const lead=normal.endsWith('Then ')?normal.slice(0,-5).trimEnd()+'<br>Then ':normal
-  return lead+'<strong class="attackTerm">'+sword+'Attack:</strong> '+attack
+  return lead+'<strong class="attackTerm">'+(c.blockable?sword:bolt)+label+'</strong> '+attack
  }
- if(c.timing==='guard')return text.replace(/\b(attacked|attacks)\b/g,'<em class="attackRef">'+sword+'$1</em>')
+ if(c.timing==='guard')return text.replace(/\battacks\b/,'<em class="attackRef">'+sword+'$&</em>')
  return text
 }
-export function dreamFace(c,points=c.stars,large=false){
+export function dreamFace(c,points=c.stars,large=false,hint=''){
  const art=baseId(c.id)
  const rule=ruleHTML(c)
  const title=esc(c.name.slice(0,-4))+'<small> Des</small>'
@@ -40,6 +42,6 @@ export function dreamFace(c,points=c.stars,large=false){
     ${c.height>1?`<span class="chefCount" aria-label="${c.height} Chefs">${c.height}</span>`:''}
     ${c.growth?`<span class="chefCount growthCount" aria-label="${c.growth} face-down cards, 1 star each at final scoring">+${c.growth}</span>`:''}
     ${c.still?`<span class="chefCount growthCount" aria-label="Holding the pose, 3 stars">+3</span>`:''}
-    <div class="ability"><b>${icon(art)}${esc(c.power)}</b><span>${rule}</span></div>
+    <div class="ability"><b>${icon(art)}${esc(c.power)}</b><span>${hint?'<small class="powerUnlock">'+esc(hint)+'</small>':''}${rule}</span></div>
    </div>`
 }

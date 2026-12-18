@@ -19,7 +19,7 @@ export function recap(entries,who,getCard,drawn){
    const priority=mine?5:e.i?1:2
    if(e.trade)say(actor+' swapped '+name(getCard(e.gift))+' for '+from+'.',priority)
    else if(e.gift!=null)say(actor+' replaced '+from+' with '+name(getCard(e.gift))+'.',priority)
-   else if(e.delta>0)say(actor+' took '+from+(power===12?' with Audit':' in a Rally')+'.',priority)
+   else if(e.delta>0)say(actor+' took '+from+(power===12?' with Due Diligence':' in a Rally')+'.',priority)
    else say(actor+' sent '+from+' to discard.',priority)
   }else if(e.blocked!=null){
    say(actor+' blocked '+name(getCard(e.blocked))+'.',e.i?1:3)

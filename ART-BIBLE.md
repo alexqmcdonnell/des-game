@@ -4,7 +4,7 @@
 
 [![Twenty finished card faces](design/lineup/card-lineup.png)](design/lineup/card-lineup.png)
 
-The 24 monochrome [player icons](faces.mjs) use just eyes and a mouth. Pair bold, rounded shapes into distinctive expressions. Use the same drawing in the lobby, at each seat, in the ticker and in results. Check each at 16 px on the board and 40 px in the lobby. Keep the ink dark against a light surface through taps, hover and shimmer. Reserve the colourful illustrated portraits for Des cards and packaging.
+The 36 monochrome [player icons](faces.mjs) pair simple eyes and a mouth with nine rounded, geometric and blob silhouettes. Keep a fixed silhouette for each expression. Animate the active face with small tilts and glances in the ticker. Use the same drawing in the lobby, at each seat, in the ticker and in results. Check each at 16 px on the board and 40 px in the lobby. Keep the ink dark against a light surface through taps, hover and shimmer. Reserve the colourful illustrated portraits for Des cards and packaging.
 
 ## Interface colour
 
@@ -22,6 +22,8 @@ Use bold ink contours, finely hatched shadows, saturated colour and sharp rim li
 
 - Paint edge to edge at **1060 × 1484 pixels**. [dream-face.mjs](dream-face.mjs) and [lineup.css](lineup.css) add the frame, name, stars, icons and rules. Bungee sets the name with a smaller Des suffix. Bitter sets the power and rules.
 - Measure from the top of the **rendered card**. Reserve the first 16% for lettering. Keep the highest point of the head or hat at or below 18%. Leave at least 1% of card height between essential details and the rules panel, which grows with the copy.
+- Use the sword for a blockable Attack and the turquoise lightning bolt for a Special Attack. Keep the spreadsheet beside Due Diligence and the Defender exception on its own line below the rule.
+- On Defender, give only the first “attacks” the sword and accent color. Keep “attacked” and the last “attacks” in plain body text.
 - Extend scenery under both text areas. Check the team’s large bottom score, the hand’s exposed left edge and the unlettered menu crop. Check the miniature rival card separately in [rival.css](rival.css). Remove the printed title mask there and preserve the top of the head, especially on Yoga. Anchor Lawn Care and Chef titles to the top of the visible front card at every stack depth.
 
 ## Distinguish the roles

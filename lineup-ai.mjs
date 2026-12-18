@@ -1,5 +1,5 @@
 // Evaluate the fixed 3×2 team layout using the same geometry as the rules.
-import {cards,score,localScore,blockSpots,isProtected,places,put,pile,stackSize,pancakeId,unwrap,growth,lawnId,disturbed,PEACE_ROUNDS} from './lineup-cards.mjs?v=60'
+import {cards,score,localScore,blockSpots,isProtected,places,put,pile,stackSize,pancakeId,unwrap,growth,lawnId,disturbed,PEACE_ROUNDS} from './lineup-cards.mjs?v=83'
 const slots=[0,1,2,3,4,5]
 // Duel Rally preferences, measured in bot rating points only (RALLY.md).
 // A stronger tactical play can still win, and printed scores never change.
@@ -151,7 +151,7 @@ export function bot(g,q,style='balanced',policy=2){
  }
  function threat(j,s,gift,c=q.c){
   const victim=g.rows[j]
-  if(c!==12&&isProtected(victim,s))return -Infinity
+  if(cards[c]?.blockable&&isProtected(victim,s))return -Infinity
   const cost=damage(j,s,gift)
   // Only public geometry and a previously revealed card affect our
   // estimate of a block. A Defender already on the team cannot react.
@@ -317,8 +317,8 @@ export function bot(g,q,style='balanced',policy=2){
   rest.splice(rest.indexOf(id),1)
   if(g.closing)return score(row)+(row.includes(null)?nextGain(row,rest,true):0)
   let val=id===1?remixScore(row,g.rules):score(row)
-  // Keep an attacker for round two when another opening scores similarly.
-  if(g.peaceful&&g.round<=PEACE_ROUNDS&&(cards[id].attack||id===12))
+  // Keep an attacker for round three when another opening scores similarly.
+  if(g.peaceful&&g.round<=PEACE_ROUNDS&&cards[id].attack)
    return val+ahead*nextGain(row,rest)-.85
   const finishes=close&&!row.includes(null)
   // Estimate DJ's disruption once per play decision. Re-evaluate the

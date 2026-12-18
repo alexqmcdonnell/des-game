@@ -161,7 +161,30 @@
 }
 
 /* The standings grow with the team cards; the page scrolls instead of clipping. */
-#board.lineup[data-phase=finished]{height:auto!important;min-height:100%}
+#board.lineup[data-phase=finished]{
+ height:auto!important;min-height:100%;
+ --again-height:clamp(56px,7.6dvh,66px);
+ --again-bottom:calc(16px + env(safe-area-inset-bottom,0px));
+ --again-space:calc(var(--again-height) + var(--again-bottom) + 12px)
+}
+#board.lineup[data-phase=finished] .mat{padding-bottom:calc(var(--again-space) - var(--g))}
+#board.lineup[data-phase=finished] .matchFinal button{scroll-margin-bottom:var(--again-space)}
+@media(max-width:790px),(max-height:650px){
+ #board.lineup[data-phase=finished]::after{
+  content:"";position:fixed;inset:auto 0 0;z-index:15;
+  height:calc(var(--again-space) + 10px);background:linear-gradient(transparent,var(--ui-ink) 14px)
+ }
+}
+#board.lineup[data-phase=finished] #again{
+ position:fixed;z-index:16;inset:auto 0 var(--again-bottom);margin:auto;
+ width:min(84vw,336px);height:var(--again-height);display:flex;align-items:center;justify-content:center;gap:10px;
+ border-radius:var(--ui-pill)!important;font:800 clamp(18px,5vw,21px)/1 var(--ui-sans)!important;
+ box-shadow:0 4px 0 var(--ui-teal),0 8px 18px #03142d52!important;
+ touch-action:manipulation
+}
+#board.lineup[data-phase=finished] #again:active{
+ translate:0 3px;box-shadow:0 1px 0 var(--ui-teal),0 4px 9px #03142d44!important
+}
 #board.lineup[data-phase=finished] :is(.mat,.zones,.personal,.handarea,.matchFinal){height:auto!important;max-height:none!important;overflow:visible!important}
 
 /* One shared handoff to the final count. Keep every seat in place. */
@@ -249,7 +272,6 @@
 #board .matchFinal .resultActions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:auto}
 #board.lineup .matchFinal .resultActions button{display:block;min-height:44px;text-align:center;padding:6px;border-radius:10px;font:650 14px system-ui}
 #board.lineup .matchFinal .resultActions #matchReplay{grid-column:auto;background:var(--ui-paper);color:var(--ui-ink);border:1px solid #b9ccdb}
-#board .matchFinal .resultActions #again{grid-column:1/-1}
 #board .matchFinal .lineupColumn{min-width:0;display:grid;align-content:center;background:radial-gradient(ellipse at top,#254767,#0c2039);padding:22px;border-radius:0 0 20px 0;color:white}
 .matchFinal .lineupTitle{margin:0 auto 16px}
 .matchFinal .lineupTitle strong{font:22px Bungee;color:var(--ui-accent);white-space:nowrap}
@@ -264,28 +286,31 @@
  #board.lineup[data-phase=finished] .mat .personal .cue h2{flex-basis:70%;font-size:20px}
  #board .matchFinal.results{grid-template-columns:100%}
  #board .matchFinal .scoreColumn{display:contents}
- #board .matchFinal .standingsHead{padding:15px 14px 10px}
- #board .matchFinal table{width:calc(100% - 16px);margin:0 8px}
+ #board .matchFinal .standingsHead{display:none}
+ #board .matchFinal table{width:calc(100% - 16px);margin:12px 8px}
  #board .matchFinal .teamSelect{min-height:44px;gap:6px;font-size:14px}
  #board .matchFinal :is(th,td){padding-inline:4px}
  #board .matchFinal :is(th,td):nth-child(2){width:75px}
  #board .matchFinal :is(th,td):last-child{width:72px}
  #board .matchFinal .score{font-size:15px}
- #board .matchFinal table{margin-bottom:12px}
  #board .matchFinal .lineupColumn{order:1;border-radius:0;padding:14px}
  #board .matchFinal .lineupTitle{margin-bottom:10px}
  #board .matchFinal .lineupTitle h3,.matchFinal .standingsHead h3{font-size:18px}
  #board .matchFinal .scoreColumn>[data-show-team]{order:2;margin:12px}
  #board .matchFinal .resultActions{order:3;margin:0 12px 12px}
- #board .finalTeam{max-width:360px}
+ /* Allow a 45px row per player. Short phones keep readable cards and scroll. */
+ #board .matchFinal .lineupColumn{
+  --lineup-fit:clamp(261px,100dvh - var(--head) - var(--again-space) - 150px - (var(--rivals) + 1)*45px,360px)
+ }
+ #board .matchFinal :is(.finalTeam,.lineupTitle){max-width:var(--lineup-fit)}
 }
 .openingChoice{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
 #modal #undoOpening{min-height:44px;padding:8px 14px;border-radius:10px;background:#e6edf3;color:#112842}
 .attackNotice{position:fixed;z-index:140;top:calc(env(safe-area-inset-top) + 56px);left:50%;translate:-50% 0;
- display:flex;align-items:center;gap:14px;pointer-events:none;width:max-content;max-width:94vw;
+ display:flex;align-items:center;gap:10px;text-align:center;pointer-events:none;width:max-content;max-width:94vw;
  padding:14px 20px;border-radius:14px;background:var(--ui-accent);color:#11263f;box-shadow:0 9px 28px #04132a50;
  font:600 14px/1.4 system-ui}
-.attackNotice svg{width:34px;height:34px;flex:none}
+.attackNotice svg{width:28px;height:28px;flex:none}
 .attackNotice strong{display:block;font:700 21px/1.35 system-ui,sans-serif}
 @media(prefers-reduced-motion:no-preference){
  .attackNotice{animation:attacksLive 3.6s ease both}
@@ -546,3 +571,93 @@ body header #tableSettings:has(#sound[aria-pressed=false]) #testSound{display:no
 }
 #board.lineup[data-phase=tradeOut] .mat .personal .cue.moveChoice[data-signal]>div{flex:1}
 #board.lineup[data-phase=tradeOut] .mat .cue.moveChoice button{padding-inline:10px}
+
+.lastRally .rallyHeading{justify-content:center;text-align:center;padding:16px}
+.lastRally .duelSide b{display:flex;align-items:center;gap:5px}
+.lastRally .duelSide b svg{width:1.35em;height:1.35em}
+.lastRally .rallyThrows[hidden]{display:none}
+.lastRally .duelRow strong{color:var(--ui-accent)}
+@media(prefers-reduced-motion:no-preference){
+ .lastRally[data-stage=result] .duelSign svg{animation:lastThrow .32s cubic-bezier(.1,.8,.3,1.4)}
+ @keyframes lastThrow{from{transform:rotate(-20deg) scale(.45)}}
+}
+
+/* The featured play sits immediately beneath the score table. */
+#board .matchFinal #playOfGame{
+ display:flex;align-items:center;gap:10px;position:relative;isolation:isolate;overflow:hidden;
+ padding:10px 12px 10px clamp(70px,20vw,92px);border:0;border-radius:14px;
+ background:var(--ui-ink);color:var(--ui-paper);min-height:68px;text-align:left;cursor:pointer
+}
+#playOfGame>img{position:absolute;inset:0 auto 0 0;height:100%;width:32%;object-fit:cover;object-position:center 24%;mask-image:linear-gradient(90deg,#000 43%,transparent);z-index:-1}
+#playOfGame>span{min-width:0}
+#playOfGame b{font:400 clamp(14px,4.3vw,17px)/1.2 Bungee,sans-serif}
+#playOfGame small{display:flex;align-items:center;gap:4px;white-space:nowrap;font:var(--ui-font-small);margin-top:3px;color:var(--ui-accent)}
+#playOfGame small>span:last-child{overflow:hidden;text-overflow:ellipsis}
+#playOfGame>svg{margin-left:auto;flex:0 0 32px;width:32px;color:var(--ui-accent)}
+#playOfGame:active>svg{transform:scale(.9)}
+@media(max-width:790px){
+ #board .matchFinal #playOfGame{margin:0 10px 12px}
+}
+@media(min-width:791px) and (max-height:820px){
+ #board .matchFinal .standingsHead{display:none}
+}
+body dialog.playFilm[open]{
+ width:min(94vw,428px);margin:auto;max-height:96dvh;padding:16px;box-sizing:border-box;
+ border:1px solid #ffffff40;border-radius:20px;color:var(--ui-paper);font:var(--ui-font);
+ background:radial-gradient(ellipse at 50% 46%,#245672,var(--ui-ink) 72%)
+}
+.playFilm::backdrop{background:#031024c9}
+.playFilm :is(.filmHead,.filmAction,.filmScore,footer,.filmScore span,.filmMarks){display:flex;align-items:center;gap:6px}
+.playFilm :is(.filmHead,.filmScore,footer){justify-content:space-between}
+.playFilm :is(.filmHead small,.filmScore strong){color:var(--ui-accent);font:var(--ui-font)}
+.playFilm #filmTitle{margin:4px 0 0;color:var(--ui-paper);font:400 clamp(19px,5.8vw,25px)/1.2 Bungee,sans-serif}
+.playFilm .filmHead button{width:44px;height:44px;display:grid;place-items:center;box-shadow:none;padding:0;background:none;color:inherit;border:1px solid #fff6;border-radius:50%}
+.playFilm .filmHead button svg{width:24px}
+.playFilm .filmAction{justify-content:center;margin:16px 0;font:var(--ui-font)}
+.playFilm .filmStage{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(100%,max(210px,64dvh - 158px));margin:auto}
+.filmStage>div{position:relative;aspect-ratio:5/7;background:#03102459;border-radius:6px;box-shadow:inset 0 0 0 1px #fff2}
+.filmCard{position:absolute;inset:0;border:2px solid #06172a;box-shadow:0 2px 0 #020b18,0 4px 8px #0006;border-radius:6px;overflow:hidden}
+.filmCard img{width:100%;height:100%;object-fit:cover}
+.filmCard b{position:absolute;inset:auto 0 0;text-align:center;padding:20% 0 4%;color:white;background:linear-gradient(transparent,#05142ada 60%);font:400 clamp(16px,5vw,24px)/1 Bungee,sans-serif}
+.filmCard.arriving{z-index:2}
+.filmCard.changed{border-color:var(--ui-accent)}
+.filmCard.changed b{color:var(--ui-accent)}
+.filmScore{margin:14px 0;border-bottom:1px solid #ffffff32;padding-bottom:14px}
+.playFilm .filmScore b{margin-left:auto;font:400 clamp(16px,5vw,22px)/1 Bungee,sans-serif}
+.playFilm footer button{min-height:44px;padding:8px 22px}
+.filmMarks i{width:18px;height:4px;border-radius:3px;background:#fff4}
+.filmMarks .current{background:var(--ui-accent)}
+@media(max-height:480px) and (min-width:560px){
+ body dialog.playFilm[open]{width:min(94vw,680px);display:grid;grid-template-columns:1fr 1fr;column-gap:16px;align-items:center}
+ .playFilm .filmStage{grid-column:1;grid-row:1/5;width:min(100%,85dvh)}
+ .playFilm .filmAction{margin:8px 0}
+ .playFilm .filmScore{margin:6px 0}
+}
+@media(min-width:791px) and (max-height:760px){
+ #board.lineup[data-phase=finished] .mat .personal .cue[data-signal]{padding-block:10px}
+ #board .matchFinal .scoreColumn{padding-block:8px}
+ #board .matchFinal #playOfGame{min-height:60px;padding-block:6px}
+}
+.playFilm .filmHead{text-align:left}
+.playFilm .playerIcon svg{display:block;width:20px;height:20px}
+.playFilm .filmScore strong{font:400 17px/1 Bungee,sans-serif}
+body dialog.playFilm footer .ui-primary{min-height:44px;min-width:104px}
+.playFilm .filmStage{position:relative;isolation:isolate}
+.filmStage>.filmFeature{
+ position:absolute;inset:0;margin:auto;height:87%;z-index:4;overflow:hidden;pointer-events:none;
+ border:3px solid var(--ui-ink);border-radius:10px;box-shadow:0 0 0 1px #fffa,0 8px 44px 100vmax #061629ad
+}
+.filmFeature img{width:100%;height:100%;object-fit:cover}
+.filmFeature b{
+ position:absolute;inset:auto 0 0;text-align:center;padding:24% 0 7%;
+ font:400 clamp(16px,6vw,22px)/1 Bungee,sans-serif;background:linear-gradient(transparent,var(--ui-ink))
+}
+
+#board :is(.teamSelect,.readyList) .playerIcon{--face-edge:currentColor}
+#board.lineup[data-phase=play] .mat .personal .cue[data-signal]:has(> #passTurn):has(> span){
+ display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;
+ gap:2px 8px;text-align:left;align-items:center;
+ & h2{grid-area:1/1}
+ & >span{grid-area:2/1}
+ & #passTurn{grid-area:1/2/3/3}
+}

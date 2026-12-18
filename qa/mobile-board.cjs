@@ -17,13 +17,13 @@ function fixtures(table){
     const snapshot=game.snapshot(me),v=snapshot.v
     const n=v.hand.length,team=v.players[0].slots.filter(Boolean).length
     const mine=me===i
-    const key=mine&&team===6&&n>=3?'full':!mine&&team===6&&n>=2?'wait':
+    const key=!mine&&n===2&&team>=2?'handoff':mine&&team===6&&n>=3?'full':!mine&&team===6&&n>=2?'wait':
      mine&&team>=3&&n===2?'short':!mine&&n===0&&team>=2?'empty':mine&&team>=2&&n===1?'single':null
     if(key&&!found[key]){
      console.log(key,seed,rev,me,team,n)
      found[key]={code,game:1,rev,names,me,status:'playing',snapshot}
     }
-    if(Object.keys(found).length===5)return found
+    if(Object.keys(found).length===6)return found
    }
   }
   game.advance(0)
@@ -98,6 +98,11 @@ function measure({active,teamCount,handCount}){
   if(Math.min(x.right,y.right)-Math.max(x.left,y.left)>1&&Math.min(x.bottom,y.bottom)-Math.max(x.top,y.top)>1)bad('team slots overlap')
  }
  const zone=box(one('.handarea'))
+ if(handCount&&innerWidth<=970&&innerWidth<=innerHeight){
+  const pitch=box(one('.personal .pitch'))
+  if(zone.top<pitch.bottom-1||Math.abs(zone.width-pitch.width)>2)bad('hand moved beside team')
+  if(Math.abs(zone.bottom-box(one('.personal')).bottom)>24)bad('hand left bottom row')
+ }
  return {issues,slot:width('.yours .position'),hand:handCount?width('.hand .playing'):0,handHeight:Math.round(zone.height),
   top:Math.round(box(header).height),menu:width('#tableMenu'),minRival:Math.round(Math.min(...all('.seat .position').map(e=>box(e).width)))}
 }
@@ -105,7 +110,7 @@ function measure({active,teamCount,handCount}){
 ;(async()=>{
  const {table}=await import('../online/engine.mjs')
  const states=fixtures(table)
- assert.deepEqual(Object.keys(states).sort(),['empty','full','short','single','wait'])
+ assert.deepEqual(Object.keys(states).sort(),['empty','full','handoff','short','single','wait'])
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium'})
  const failures=[]
  try{
@@ -123,7 +128,7 @@ function measure({active,teamCount,handCount}){
    else await page.goto(base.href)
    await page.locator('#board[data-phase="'+v.phase+'"] .personal').waitFor()
    await page.evaluate(()=>document.fonts.ready)
-   for(const [width,height] of [[390,844],[320,568],[375,600],[430,932],[844,390]]){
+   for(const [width,height] of [[390,844],[390,680],[390,780],[320,568],[375,600],[430,932],[844,390]]){
     await page.setViewportSize({width,height})
     await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))))
     const metrics=await page.evaluate(measure,{active:v.active,teamCount:v.players[0].slots.filter(Boolean).length,handCount:v.hand.length})

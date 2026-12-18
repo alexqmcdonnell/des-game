@@ -139,13 +139,13 @@ test('Rally first throws stay secret even to the other thrower',()=>{
  assert.match(wire(t,1).v.log[0].msg,/against Rose’s Scissors.*Kai won the point. 1–0\./)
 })
 
-test('Audits go clockwise, hide provisional guesses, then publish all results',()=>{
+test('Due Diligence goes clockwise, hides provisional guesses, then publishes all results',()=>{
  const a=open(1),b=open(1)
  for(const t of [a,b])play(t,12)
  for(let n=1;n<=3;n++){
   const q=wire(a,2).v.question
   assert.equal(q.target,n)
-  assert.equal(q.title,'Audit · '+names[(2+n)%4])
+  assert.equal(q.title,'Due Diligence · '+names[(2+n)%4])
   a.advance(3)
   b.advance(4)
   if(n<3)for(const seat of [0,1,2,3])assert.deepEqual(wire(a,seat),wire(b,seat))

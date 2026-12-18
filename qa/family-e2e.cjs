@@ -65,8 +65,8 @@ async function test(browser,scenario){
  }
  const ready=async()=>page.waitForFunction(()=>{
   const d=document.querySelector('#board')
-  if(document.querySelector('.scoreShow'))return true
-  return d?.dataset.phase&&d.dataset.phase!=='waiting'&&!document.querySelector('.quickStart,.spotlight,.rallyChoice[data-stage=result]')
+  if(document.querySelector('.scoreShow,.lastRally'))return true
+  return d?.dataset.phase&&d.dataset.phase!=='waiting'&&!document.querySelector('.quickStart,.spotlight,.optimizationIntro,.rallyChoice[data-stage=result]')
  },null,{timeout:{Fast:90000,Normal:240000,Learn:420000}[pace]})
  try{
   const url=new URL(base)
@@ -100,7 +100,7 @@ async function test(browser,scenario){
    const state=await page.evaluate(()=>{
     const b=document.querySelector('#board')
     return {
-     phase:document.querySelector('.scoreShow')?'finished':b.dataset.phase,
+     phase:document.querySelector('.scoreShow,.lastRally')?'finished':b.dataset.phase,
      overflow:document.documentElement.scrollWidth-innerWidth,
      scores:b.querySelectorAll('[data-points],.feedPoints,.peekMath,.cardPoints').length,
      // Only a turn owner and the hand currently folding can be countable.
@@ -123,7 +123,7 @@ async function test(browser,scenario){
     assert.equal(await page.locator('.readyList li').count(),players)
     assert.equal(await page.locator('.scoreShow,.results').count(),0)
     await hit('#readyCount')
-    await page.waitForSelector(reduce?'.results':'.scoreShow[open]')
+    await page.waitForSelector(reduce?'.results,.lastRally':'.scoreShow[open]')
     continue
    }
    if(checkRecap&&['play','finalSwap'].includes(phase)){
@@ -267,6 +267,11 @@ async function test(browser,scenario){
    await loc('.scoreShow[open]').waitFor()
    await loc('.scoreShow').waitFor({state:'detached',timeout:players*25000})
   }
+  for(let k=0;k<30&&!await loc('.results').isVisible();k++){
+   await page.waitForSelector('.lastRally button:enabled,.results',{timeout:90000})
+   if(await loc('.results').isVisible())break
+   await hit('.lastRally button:enabled',k%3)
+  }
   if(process.env.SHOTS)await page.screenshot({path:path.join(out,tag+'-results.png'),fullPage:true})
   assert.equal(await page.locator('.results .finalTeam').count(),players,'each team shows its six cards')
   const scores=page.locator('.results [data-points]')
@@ -312,8 +317,7 @@ async function test(browser,scenario){
   if(process.env.ARTIFACTS)await page.screenshot({path:path.join(out,'replay-'+tag+'.png')})
   await hit('#modal .close')
   await hit('#replayCount')
-  await hit('.countPause')
-  assert.equal(await loc('.countPause').getAttribute('aria-label'),'Resume count')
+  assert.equal(await page.locator('.countPause,.countSpeed').count(),0)
   await hit('.countTile',5)
   const first=await loc('.countTotal strong').innerText()
   await page.keyboard.press('ArrowLeft')

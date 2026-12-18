@@ -23,7 +23,7 @@ const {chromium}=require('playwright')
      const issues=[]
      for(let i=0;i<20;i++){
       const role=getCard(i)
-      readCard(layer,source,role.name,dreamFace(role),{slots:[0,1,2,3,4,5]})
+      readCard(layer,source,role.name,dreamFace(role,role.stars,true,i===12?'Unlocks in round 3':''),{slots:[0,1,2,3,4,5]})
       const rules=layer.querySelector('#readingRules')
       if(!rules)issues.push([role.name,'no rules panel'])
       else{

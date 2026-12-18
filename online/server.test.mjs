@@ -273,8 +273,8 @@ test('a finished table waits until every player presses Ready for the final coun
   const turn=polls.findIndex(p=>p.snapshot.v.question)
   assert.notEqual(turn,-1)
   const q=polls[turn].snapshot.v.question
-  // Vary Rally throws so ties cannot repeat forever.
-  const index=q.type==='rps'?Math.floor(Math.random()*q.options.length):0
+  // Use opposite throws to keep this ready-gate fixture deterministic.
+  const index=q.type==='rps'&&polls[turn].snapshot.v.turn!==0?1:0
   await act(turn,'move',{rev:polls[turn].rev,index})
  }
  let state=await act(2,'poll')
@@ -393,4 +393,42 @@ test('DJ keeps the provisional pick private, cancels only step two and replays b
  await move(1)
  await move(0)
  assert.deepEqual((await act(0,'poll')).snapshot.v.question,defense)
+})
+
+test('One last rally keeps picks private across reconnects and awards a single trophy after a tied count',async t=>{
+ const {start,act}=setup(t)
+ let state=await start(3,12)
+ for(let k=0;k<300&&state.status==='playing';k++){
+  assert.equal(state.snapshot.highlight,null)
+  const seats=await Promise.all([0,1,2].map(i=>act(i,'poll')))
+  const {snapshot:{v},me,rev}=seats.find(d=>d.snapshot.v.question)
+  state=await act(me,'move',{rev,index:v.question.type==='rps'&&v.turn!==0?1:0})
+ }
+ const host=await act(0,'poll')
+ assert.deepEqual(host.snapshot.v.winners,[0,1])
+ const totals=host.snapshot.v.players.map(p=>p.score)
+ for(const i of [0,1,2]){
+  const {highlight:h}= (await act(i,'poll')).snapshot
+  assert.deepEqual({...h,actor:(h.actor+i)%3,stages:h.stages.map(s=>({...s,i:(s.i+i)%3}))},host.snapshot.highlight)
+ }
+ const play=(i,point,index,status=200)=>act(i,'rally',{point,index,game:1},status)
+ await play(0,0,2,409)
+ for(const i of [1,2,0])state=await act(i,'ready')
+ assert.deepEqual(state.tie.pair,[0,1])
+ await act(0,'rematch',{rev:state.rev},409)
+ await play(2,0,0,409)
+ await play(0,0,2)
+ await play(0,0,0,409)
+ const other=await act(1,'poll')
+ assert.deepEqual(other.tie,{pair:[2,0],remaining:2,point:0,wins:[0,0],locked:[true,false],last:null,champion:null})
+ assert.equal((await play(1,0,2)).tie.last.winner,null)
+ await play(0,0,2,409)
+ await Promise.all([play(0,1,0),play(1,1,1)])
+ await Promise.all([play(1,2,0),play(0,2,2)])
+ state=await act(0,'poll')
+ assert.equal(state.tie.champion,1)
+ assert.deepEqual(state.snapshot.v.players.map(p=>p.score),totals)
+ for(const i of [0,1,2])assert.deepEqual((await act(i,'poll')).snapshot.v.winners,[(4-i)%3])
+ await play(1,3,0,409)
+ assert.equal((await act(0,'rematch',{rev:state.rev})).tie,undefined)
 })

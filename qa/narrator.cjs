@@ -68,7 +68,7 @@ const players=['Alex','Gaspare','Mia','Dave'],faces=[7,3,0,8]
     for(const motion of ['no-preference','reduce']){
      await page.emulateMedia({reducedMotion:motion})
      const effects=await title.evaluate(el=>el.getAnimations({subtree:true}).map(a=>a.animationName))
-     assert.deepEqual(effects,motion==='reduce'?[]:['desThinkingSweep'])
+     assert.deepEqual(effects,motion==='reduce'?[]:['desThinkingSweep','ponderTilt','ponderLook','ponderPout'])
     }
     if(process.env.ARTIFACTS)await page.screenshot({path:process.env.ARTIFACTS+'/turn.png'})
    }
@@ -122,7 +122,7 @@ const players=['Alex','Gaspare','Mia','Dave'],faces=[7,3,0,8]
     if(width===320)assert(result.ellipsis,'Long actor must truncate '+label)
     assert(result.fit,'Clipped status '+label)
     assert(!result.throbber,'Unexpected throbber '+label)
-    assert.deepEqual(result.effects,reducedMotion==='reduce'?[]:['desThinkingSweep'],label)
+    assert.deepEqual(result.effects,reducedMotion==='reduce'?[]:['desThinkingSweep','ponderLook','ponderPout','ponderTilt'],label)
     baseline??=result.initial
     assert.deepEqual(result.initial,baseline,'Motion preference shifted layout '+label)
     assert.deepEqual(result.after,baseline,'Animation shifted layout '+label)

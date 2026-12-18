@@ -245,7 +245,8 @@ export function connect({endpoint,onState,cover}){
  }
  function roomView(){
   const {code,names,me,status}=data
-  const host=me===0,lobby=status==='lobby',finished=status==='finished'
+  const host=me===0,lobby=status==='lobby'
+  const finished=status==='finished'&&(!data.ready||data.ready.length===names.length)&&(!data.tie||data.tie.champion!=null)
   const dealLabel=names.length<2?'Waiting for friends…':'Deal the cards'
   const content=`<h2 id="roomHeading">${lobby?(host?'Your game':'You’re in!'):finished?'Play again?':'Game details'}</h2>
    ${lobby?`
@@ -427,7 +428,7 @@ export function connect({endpoint,onState,cover}){
   // fast interval through the last Ready vote. User actions always send now.
   const settled=data?.status==='finished'&&(!data.ready||data.ready.length===data.names.length)
   const alone=data?.status==='lobby'&&data.names.length===1
-  const delay=offline?3000:settled?5000:alone?2500:data?.status==='lobby'?700:1250
+  const delay=offline?3000:data?.tie&&data.tie.champion==null?650:settled?5000:alone?2500:data?.status==='lobby'?700:1250
   timer=setTimeout(sync,delay)
  }
  function sync(){
@@ -466,11 +467,11 @@ export function connect({endpoint,onState,cover}){
     if(entry)show('Couldn’t reach the game. Check your connection and try again.')
     else{
      offline=true
-     if(action==='move')checkMove=true
+     if(action==='move'||action==='rally')checkMove=true
      show('Connection interrupted. Reconnecting…',true)
     }
    }else{
-    if(action==='move')checkMove=true
+    if(action==='move'||action==='rally')checkMove=true
     show(e.message)
     if(entry&&e.status===409)draft=null
    }
@@ -525,5 +526,5 @@ export function connect({endpoint,onState,cover}){
   send('poll')
  }
  openSeat(clean(location.hash))
- return {dispose,move(index){if(data?.status==='playing')send('move',{index})},ready(){if(data?.status==='finished')send('ready')},room}
+ return {dispose,rally(point,index){send('rally',{game:data.game,point,index})},move(index){if(data?.status==='playing')send('move',{index})},ready(){if(data?.status==='finished')send('ready')},room}
 }

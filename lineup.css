@@ -36,7 +36,7 @@
 :root{--attack:#ffbc99;--attack-ink:#102139}
 .fullArt .ability :is(.attackTerm,.attackRef){color:var(--attack);font-weight:700}
 :is(.tableGuide,.cue) :is(.attackTerm,.attackRef){background:var(--attack-ink);color:var(--attack);font-weight:700;padding:.06em .3em;border-radius:.25em}
-.attackTerm .attackSword,.attackRef .attackSword{display:inline-block;width:1.08em;height:1.08em;vertical-align:-.15em;margin-right:.12em}
+.attackTerm svg,.attackRef .attackSword{display:inline-block;width:1.08em;height:1.08em;vertical-align:-.15em;margin-right:.12em}
 .fullArt .ability .attackTerm,.fullArt .ability .attackRef{position:static;display:inline;letter-spacing:inherit;text-shadow:inherit;background:none;padding:0}
 .fullArt .ability .attackTerm{font:700 1em/1.21 Bitter,serif}
 /* The shared suffix gives the longest role names a little extra room. */
@@ -52,6 +52,10 @@ body:has(.lineup) .spot strong{color:white}
 /* Keep the cart wheels clear of the short Buy in Bulk panel. */
 .fullArt.art2{background:#162539}
 .fullArt.art2 .portrait{transform:translateY(-6cqw)}
+.fullArt.art12 .ability{grid-template-rows:11.4cqw auto}
+.fullArt.art12 .ability span{font-size:5.15cqw;line-height:1.16;padding:.75cqw 2.1cqw 2.2cqw}
+.fullArt.art12 .ability span>small{font-size:4.55cqw;line-height:1.15;margin-top:1.1cqw}
+.fullArt .ability .attackTerm:has(.attackBolt){color:#46f5df}
 .fullArt.art2 .ability{grid-template-rows:12cqw auto}
 /* Tighten Contractor around the inspection while leaving the hard hat clear of the title. */
 .fullArt.art7 .portrait{transform-origin:50% 70%;transform:scale(1.12)}
@@ -249,13 +253,5 @@ body:has(.lineup) .spot strong{color:white}
 .fullArt.art17{background:#1a0a2a}
 .fullArt.art17 .portrait{transform-origin:50% 0;transform:translateY(0) scale(.924);mask-image:linear-gradient(#000 85%,transparent)}
 
-/* Optional mowing lives on the eligible teammate, outside the hand. */
-#board .yours [data-mow] .playing{outline:3px solid #248047;outline-offset:2px;box-shadow:0 0 0 6px #baf58080}
-#board .mowTag{position:absolute;z-index:4;left:31%;bottom:27%;transform:translateX(-50%);pointer-events:none;
- white-space:nowrap;border-radius:1em;padding:.25em .6em;color:white;background:#115434;border:1px solid #d9ff97;font:700 clamp(10px,1.1vw,14px)/1.2 system-ui}
-@media(prefers-reduced-motion:no-preference){
- #board .mowTag{animation:mowGlow 1.6s ease-in-out infinite alternate}
- @keyframes mowGlow{to{box-shadow:0 0 0 3px #baf580a8,0 0 10px #90e652}}
-}
 #modal .closeMow{margin-top:16px}
 .chefLayer.tuckedBack{background:#071c32 url(dream/team-back.svg?v=32) center/cover;box-shadow:inset 0 0 0 1px #fff9df;transform:none}

@@ -1,6 +1,7 @@
-import {baseId,getCard,SANTA} from './lineup-cards.mjs?v=55'
+import {baseId,getCard,SANTA,YOGA} from './lineup-cards.mjs?v=55'
 // Public card plays have their own recordings. The quieter table sounds
 // are synthesized independently and never touch the game's RNG.
+const clipVersions={3:'64',13:'38.2',14:'54',17:'60',[YOGA]:'80'}
 // Lawn Care borrows Costco's clip, including when it has grown.
 export function soundFor(id){
  const role=baseId(id)
@@ -45,7 +46,7 @@ export function cardSounds(ctx,bus){
     return clip
    }
    const path='sounds/'+id+'.mp3'
-   const version=id===17?'?v=60':id===14?'?v=54':id===13?'?v=38.2':id===3?'?v=64':''
+   const version=clipVersions[id]?'?v='+clipVersions[id]:''
    const embedded=window.artURL?.(path)
    // Self-contained HTML builds prohibit fetch, including data URLs.
    const bytes=embedded?Promise.resolve(Uint8Array.from(atob(embedded.split(',')[1]),c=>c.charCodeAt(0)).buffer)
@@ -216,6 +217,15 @@ export function audioControls(nav){
     note(2349.32,.195,.13,.035)
     break
    case 'respond':bell(740,0);bell(587.33,.1);break
+   case 'optimization':
+    // A quick fan of cards and a bright major chord on the title hit.
+    for(const t of [0,.06,.12])brush(1200,5900,.13,.14,t)
+    note(196,.16,.36,.24,74)
+    note(392,.16,.68,.16)
+    note(493.88,.19,.64,.13)
+    note(783.99,.23,.77,.15)
+    note(1567.98,.23,.42,.043)
+    break
    case 'shuffle':
     for(const t of [0,.065,.128,.194,.255,.32])brush(1950,5400,.07,.08,t)
     break
@@ -261,6 +271,8 @@ export function audioControls(nav){
    case 'block':note(170,0,.14,.18,84);bell(987.77,.018);note(1490,.02,.15,.048);break
    case 'tick':note(770,0,.055,.064);break
    case 'time':bell(659,0);bell(440,.1);break
+   case 'guessHit':note(180,0,.16,.14,85);bell(659.25,.025);bell(987.77,.115);break
+   case 'guessMiss':note(270,0,.21,.12,175,'triangle');note(175,.115,.23,.13,95);break
    case 'rally':note(395,0,.105,.12,222);break
    case 'win':[440,587.33,740,880,1174.66].forEach((f,i)=>bell(f,i*.096));break
    case 'finish':bell(440,0);bell(369.99,.16);bell(293.66,.32);break

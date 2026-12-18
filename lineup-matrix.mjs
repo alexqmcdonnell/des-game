@@ -60,7 +60,7 @@ return ranges
 }
 const ranges=removalRanges(false),auditRanges=removalRanges(true)
 const exposure=(role,target)=>(role===12?auditRanges:ranges)[target].max
-const attacks=ids.filter(i=>cards[i].attack)
+const attacks=ids.filter(i=>cards[i].blockable)
 assert.deepEqual(attacks,[1,7,8,9,10,11])
 const verbs={1:'trade',8:'duel',10:'cut',11:'swap',12:'audit'}
 const boardActions=Object.keys(verbs).map(Number)
@@ -354,7 +354,7 @@ The words describe timing and options. A sequence can take several turns.
 
 ## 2 · Rivals
 
-**Only DJ, Contractor, Pickle, Diner, Skipper and Bartender have Attacks.** Investor’s Audit bypasses all protection.
+**Only DJ, Contractor, Pickle, Diner, Skipper and Bartender have Attacks.** Investor’s Special Attack, Due Diligence, bypasses all protection.
 
 Read the **row as your Des** and the **column as a rival’s Des**. A move may need the rival card in hand, on the team or already discarded. A dot means neither direction has a specific interaction modeled here. Passive scoring still affects the race.
 

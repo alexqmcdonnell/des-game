@@ -19,7 +19,7 @@ const data=[
  ['Diner',3,'Gluten-free Menu','Attack: Ask a specific rival for a specific Des. If it’s in their hand, you take it. If not, they choose a card to give you.'],
  ['Skipper',2,'Takeout','Attack: Discard 1 Des from a rival’s team.'],
  ['Bartender',2,'On the House','Attack: Discard 1 rival card. Replace it with a card from your hand.'],
- ['Investor',1,'Audit','Guess each rival’s hand size. For each hit, take 1 Des from their team into your hand. (Cannot be blocked.)'],
+ ['Investor',1,'Due Diligence','Special Attack: Guess each rival’s hand size. For each correct guess, take 1 card from their team into your hand. (Cannot be blocked by Defender)'],
  ['Chef',2,'Pancake Stack','+2★ for each extra Chef stacked in this spot. Stack stays together.'],
  ['Captain',2,'All Aboard','Double ★ for the card directly above or below. (Apply multiplication last.)'],
  ['Hiker',1,'Summit','+2★ per adjacent card with 0★ or 1★.'],
@@ -32,12 +32,14 @@ const data=[
 export const SANTA=16,CONCERT=17,YOGA=18,LAWN=19,STILL=3
 // Rule variants kept for the simulations. The defaults are the chosen rules.
 export const variants={yoga:'still',lawnStep:2,lawnMax:4,lawnWilt:true,santa:'giver'}
-// Attacks and Audit stay off for the first rounds of a peaceful opening.
+// Attack timing and Defender eligibility are independent of printed copy.
+const swordPowers=new Set([1,7,8,9,10,11])
+const specialPowers=new Set([12])
 export const PEACE_ROUNDS=2
 export const cards=data.map(([name,stars,power,condition],id)=>({
  id,art:id>=13?id+2:id,name:name+' Des',stars,power,badge:'★'+stars,color:colors[id],
  timing:id===5?'guard':[4,6,13,14,15,17,18,19].includes(id)?'score':'play',
- text:power,condition,attack:condition.includes('Attack:'),count:copies[id]
+ text:power,condition,attack:swordPowers.has(id)||specialPowers.has(id),blockable:swordPowers.has(id),count:copies[id]
 }))
 // Board-only ids follow the roles: piles of two to eight Chefs, so a DJ
 // rearrangement or an attack always moves the whole pile, then Lawn Care

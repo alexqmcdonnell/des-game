@@ -1,5 +1,5 @@
-import {getCard} from './lineup-cards.mjs?v=55'
-import {dreamArt} from './dream-face.mjs?v=55'
+import {getCard} from './lineup-cards.mjs?v=83'
+import {dreamArt} from './dream-face.mjs?v=83'
 
 // Commands describe the current legal choice. The game still owns all actions.
 export function prompt(q,state,who,swapping){
@@ -25,7 +25,7 @@ export function prompt(q,state,who,swapping){
    break
   case 'target':
    title=q.trade?'Choose 1 card to take':c===11?'Pick a rival Des to replace':c===10?'Pick a rival Des to discard':'Steal a rival Des'
-   hint=q.targetFirst?'':q.trade?'Giving '+getCard(q.gift).name:c===11?'Next, choose a replacement from your hand.':c===10?'Their spot will be empty.':c===12?'Take a Des into your hand. Audit ignores protection.':'Take a Des into your hand.'
+   hint=q.targetFirst?'':q.trade?'Giving '+getCard(q.gift).name:c===11?'Next, choose a replacement from your hand.':c===10?'Their spot will be empty.':c===12?'Take any Des, even a protected one.':'Take a Des into your hand.'
    break
   case 'gift':
    title='Replace '+state.players[q.j].slots[q.slot].name

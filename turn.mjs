@@ -1,6 +1,6 @@
-import {lastPlay} from './narration.mjs?v=76'
+import {lastPlay} from './narration.mjs?v=83'
 import {playerIcon} from './faces.mjs'
-import {getCard,SANTA} from './lineup-cards.mjs?v=60'
+import {getCard,SANTA} from './lineup-cards.mjs?v=83'
 
 // Called after the Dream Team board renders. A prompt can belong to someone
 // other than the current turn owner (a rally, its prize, or a defense).
@@ -116,7 +116,11 @@ export function updateTicker(board,old,events,who,faces,state,onTurn){
    line.append(title)
   }
   // Keep the sweep in phase through card selection and room refreshes.
-  if(thinking||row.classList.contains('yourTurn'))line.style.setProperty('--clock',-(performance.now()%1600)+'ms')
+  if(thinking||row.classList.contains('yourTurn')){
+   const now=performance.now()
+   line.style.setProperty('--clock',-(now%1600)+'ms')
+   line.style.setProperty('--ponder-delay',-(now%4800)+'ms')
+  }
   row.append(line)
   return row
  }

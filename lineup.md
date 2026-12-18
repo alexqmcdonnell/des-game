@@ -10,7 +10,7 @@ DJ, diagnose, and defend your way to total Des optimization.
 
 ## Read aloud
 
-> We’re each building two rows of three Deses. In rounds 1 and 2 you can play any Des, but attacks and Audit don’t trigger, even on extra plays. DJ can still rearrange your team. Draw one at the start of your turn unless your team is full and you hold at least two cards. Then fill an empty spot or add to a Chef stack and use your Des’s power. Play Defender like any Des, or keep him to block. He needs an empty spot to block. If you have only Defenders, you may pass. Once your team is full, replace someone, stack or pass. Adjacent cards share an edge. When a turn ends with every team full, each of us can swap two teammates, replace one from hand, stack a Chef or keep our team. Then score each spot in any order. Add its bonuses before doubling. Add those six spot scores. Highest score wins!
+> We’re each building two rows of three Deses. In rounds 1 and 2 you can play any Des, but Attacks and Special Attacks don’t trigger, even on extra plays. DJ can still rearrange your team. Draw one at the start of your turn unless your team is full and you hold at least two cards. Then fill an empty spot or add to a Chef stack and use your Des’s power. Play Defender like any Des, or keep him to block. He needs an empty spot to block. If you have only Defenders, you may pass. Once your team is full, replace someone, stack or pass. Adjacent cards share an edge. When a turn ends with every team full, each of us can swap two teammates, replace one from hand, stack a Chef or keep our team. Then score each spot in any order. Add its bonuses before doubling. Add those six spot scores. Highest score wins!
 
 ## Set up the table
 
@@ -37,14 +37,14 @@ In the digital game, watch the backs of a rival’s cards during their turn. Cou
 
 Play clockwise. Each player takes one turn per round. There’s no round limit.
 
-**Rounds 1 and 2.** Play any Des you could normally play, including every attack card. His attack or Investor’s Audit simply doesn’t trigger, even on extra plays from Disney. Count his stars at the end if he’s still on the team. DJ can still rearrange your team. The skipped powers never trigger later.
+**Rounds 1 and 2.** Play any Des you could normally play, including every attack card. Skip Attacks and Special Attacks, even on extra plays from Disney. Count his stars at the end if he’s still on the team. DJ can still rearrange your team. The skipped powers never trigger later.
 
-**Round 3 starts when the first player takes their third turn.** Attacks and Audit are now available.
+**Round 3 starts when the first player takes their third turn.** Attacks and Special Attacks are now available.
 
 1. **Check for a draw.** Draw one at the start of a regular turn. Skip this draw only if **all six spots are filled and you have at least two cards in hand**. With a full team and one card, draw one to reach two. With an empty hand, draw just one. The rule is the same for two through six players.
 2. **Careful Growth (optional).** Once during your turn, before or after a play (including the play that adds Lawn Care), you may place one card from your hand face down under one Lawn Care. Leave an edge showing for each tucked card. Each adds 1★ at final scoring, regardless of its printed stars or power. If Lawn Care changes spots or leaves your team, put all cards under it in Discard. Moving other teammates leaves its growth intact.
 3. **Play or pass.** Mowing leaves your normal play available. If you tucked your last hand card, you have no card left to play. Any Des can be played, including Defender. If you hold only Defenders after the draw check, you may pass to keep them for blocking. Otherwise, fill an empty spot. If your team is full, replace a teammate or pass and keep your hand and team intact. You may instead add one Chef to an existing stack, even with empty spots.
-4. **Use his power.** A play power triggers once, only when you play a Des from your hand onto your own team. Skip it if there’s no legal target. Disney’s extra play, DJ’s swap and DJ’s rearrangement are optional. Name the target of an attack and pause for a possible Defender before moving any cards. Resolve the entire play before continuing.
+4. **Use his power.** A play power triggers once, only when you play a Des from your hand onto your own team. Skip it if there’s no legal target. Disney’s extra play, DJ’s swap and DJ’s rearrangement are optional. Name the target of a sword Attack and pause for a possible Defender before moving any cards. Resolve the entire play before continuing.
 
 There’s no automatic draw at the end of a turn. Disney’s FastPass draw is part of his power. Keep any extra cards from powers. The standard game has no hand limit.
 
@@ -88,7 +88,7 @@ No draws or play powers. For example, replacing a teammate with Costco gives you
 
 ## Scoring
 
-The highest score wins. Tied leaders share the win. During play, leave gaps where teammates were taken. Keep other cards in place until Final Optimization unless you use DJ.
+The highest score wins. Tied leaders play **One last rally**. Play Rock, Paper, Scissors until one player wins two throws. Draws replay. With three or more tied leaders, start with the first two in turn order. The winner goes to the back of the line and the loser is out. Repeat until one player remains. During play, leave gaps where teammates were taken. Keep other cards in place until Final Optimization unless you use DJ.
 
 **Score one spot at a time, in any order.** Look only at that card and the cards directly above, below, left and right. Ignore diagonals. Always check the stars printed on a card, even if you already scored it.
 
@@ -144,9 +144,9 @@ For example, start with four cards after your opening draw. Play Disney, Disney 
 
 **Remix.** Rearrange your team first. Swap any two spots, including empty ones, as often as you like. From round 3 onward, you may then attack. Choose one unprotected teammate on a rival’s team, then choose one card from your hand to swap for it. Their Des goes into your hand. Take an entire Chef stack and separate the cards in hand. Put your swapped card in the vacated spot on the rival’s team. Neither transfer triggers a play power. A block cancels only the swap.
 
-## Attacks, Audit and defense
+## Attacks, Special Attacks and defense
 
-**Attacks and Audit start in round 3.** Only a move labelled 🗡️ Attack can be blocked. DJ, Contractor, Pickle, Diner, Skipper and Bartender can be blocked. Investor’s Audit ignores both kinds of defense.
+**Attacks and Special Attacks start in round 3.** Only a move labelled 🗡️ Attack can be blocked. DJ, Contractor, Pickle, Diner, Skipper and Bartender can be blocked. Investor’s ⚡ Special Attack ignores both kinds of defense.
 
 | Des | Copies | Stars | Power | What happens |
 | --- | ---: | ---: | --- | --- |
@@ -155,14 +155,14 @@ For example, start with four cards after your opening draw. Play Disney, Disney 
 | Skipper | 5 | 2 | Takeout | 🗡️ **Attack** Discard 1 Des from a rival’s team. |
 | Bartender | 4 | 2 | On the House | 🗡️ **Attack** Discard 1 rival card. Replace it with a card from your hand. |
 | Pickle | 6 | 3 | Rally | 🗡️ **Attack** Challenge a rival to rock paper scissors. Winner takes 1 card from loser’s team and adds to their hand. |
-| Investor | 2 | 1 | Audit | Guess each rival’s hand size. For each hit, take 1 Des from their team into your hand. (Cannot be blocked.) |
+| Investor | 2 | 1 | Due Diligence | ⚡ **Special Attack** Guess each rival’s hand size. For each correct guess, take 1 card from their team into your hand. (Cannot be blocked by Defender) |
 | Defender | 7 | 0 | Maximum Security | Blocks attacks. Play when attacked or during normal turn. Adjacent teammates are protected from attacks. |
 
 **Diner.** Ask someone with at least one card in hand. Name the Des you want. Unless they block, you get one card even if you guessed wrong.
 
 **Rally.** The challenged rival may block before the first throw. If they accept, choose secretly and reveal together. Rock beats scissors, scissors beat paper and paper beats rock. Replay ties. The first player to win twice chooses the target. Neither player can block after the Rally starts. If the loser has no teammates, nobody takes a card.
 
-**Audit.** Guess each rival’s hand size before anyone reveals a count. Reveal all counts together, keeping the cards themselves hidden. Check each guess against those counts, in order. For each correct guess, choose one Des from that rival’s team to take into your hand. Skip empty teams and incorrect guesses. You may take even a protected teammate. Nobody can block Audit. Guesses earn no stars.
+**Due Diligence.** Guess each rival’s hand size before anyone reveals a count. Reveal all counts together, keeping the cards themselves hidden. Check each guess against those counts, in order. For each correct guess, choose one Des from that rival’s team to take into your hand. Skip empty teams and incorrect guesses. You may take even a protected teammate. Nobody can block Due Diligence. Guesses earn no stars.
 
 For example, guess Ruby has three cards, Miles four and Vera two. They reveal **3, 5 and 2**. You can take Ruby’s Jockey and Vera’s Captain even if both sit beside Defenders. Miles keeps his whole team.
 
@@ -174,7 +174,7 @@ For example, guess Ruby has three cards, Miles four and Vera two. They reveal **
 
 For example, place Defender between Jockey and another Defender. The middle Defender protects Jockey and the teammate immediately below him, but not the other Defender or either diagonal. If a rival removes the middle Defender, Jockey loses that protection.
 
-**From your hand.** To stop an attack on your hand or team, place one Defender in **any empty spot**, even far from the target. If your team is full, you cannot block. Decide at the moment shown below.
+**From your hand.** To stop a sword Attack on your hand or team, place one Defender in **any empty spot**, even far from the target. If your team is full, you cannot block. Decide at the moment shown below.
 
 | Attack | When you can block |
 | --- | --- |
@@ -197,7 +197,7 @@ Otherwise discard the target and place the gift in the same spot. The rival take
 - **Defender** scores zero printed stars and protects adjacent non-Defenders as soon as he arrives. **Ref** still doubles eligible adjacent cards.
 - **Doctor** cannot recover the displaced card. **Disney** gives no extra play or draw. A second **Bartender** cannot send another gift.
 
-**Taking a Des into hand** through Doctor, DJ, Rally, Audit, Diner or Contractor never activates him. If you later play him on your team during a regular turn, use his play power normally. DJ can move teammates without triggering their play powers.
+**Taking a Des into hand** through Doctor, DJ, Rally, Due Diligence, Diner or Contractor never activates him. If you later play him on your team during a regular turn, use his play power normally. DJ can move teammates without triggering their play powers.
 
 ## Trying the digital table
 

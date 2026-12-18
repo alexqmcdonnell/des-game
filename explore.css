@@ -1,0 +1,90 @@
+/* A solo team above a face-up deck. The cue stays the same height on every pick. */
+dialog.explorer[open]{
+ --space:clamp(8px,2.8vw,18px);--bar:clamp(48px,7dvh,62px);
+ display:grid;grid-template-rows:var(--bar) minmax(172px,1fr) minmax(264px,1.29fr);
+ width:min(100vw,580px);height:min(100dvh,1060px);max-width:none;max-height:none;
+ margin:auto;border:0;border-radius:0;overflow:auto;overscroll-behavior:contain;
+ padding:env(safe-area-inset-top) 0 0;background:var(--ui-ink);color:var(--ui-paper);
+ font:500 15px/1.25 var(--ui-sans);user-select:none;-webkit-user-select:none
+}
+.explorer::backdrop{background:#031125cc}
+.explorer button{
+ display:grid;place-items:center;min-width:0;min-height:0;color:inherit;background:none;
+ padding:0;border:0;box-shadow:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent
+}
+.labBar{display:grid;grid-template-columns:44px 1fr auto 1fr auto;align-items:center;padding:0 10px 0 2px}
+.labBar button{height:44px;min-width:44px;font:var(--ui-font)}
+.labBar button[data-do=undo]{justify-self:end}
+.labBar h2{margin:0;text-align:left;font:700 clamp(19px,5vw,23px)/1.15 var(--ui-instruction)}
+.labBar output{color:var(--ui-accent);font:400 clamp(23px,6vw,32px)/1 Bungee,sans-serif;white-space:nowrap}
+.labMat{display:grid;place-items:center;container-type:size;margin:4px var(--space) clamp(11px,2dvh,18px)}
+.labMat .finalTeam{
+ --col-gap:clamp(7px,2.4cqw,14px);--row-gap:clamp(13px,4.7cqw,20px);
+ position:relative;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);
+ width:min(100cqw,110cqh);height:min(100cqh,92cqw);gap:var(--row-gap) var(--col-gap)
+}
+.explorer .labCard{
+ position:relative;container-type:inline-size;isolation:isolate;overflow:hidden;touch-action:none;
+ color:white;background:var(--ui-ink);border-radius:7%;box-shadow:0 1px 0 1px #061222,0 4px 7px #04132644
+}
+.labCard img,.labCard:before{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 26%;pointer-events:none}
+.labCard:before{content:"";z-index:1;border-radius:inherit;box-shadow:inset 0 0 0 1px #fff6;
+ background:linear-gradient(#041022cb,transparent 26%,transparent 58%,#031124f5 96%)}
+.labCard.labEmpty:before{display:none}
+.labCard :is(span,b){position:absolute;z-index:1;white-space:nowrap;letter-spacing:-.025em;text-shadow:0 1px 3px #000,0 0 4px #011227}
+.labMat .labCard span{top:6%;font:400 11.6cqw/1 Bungee,sans-serif}
+.labMat .labCard b{bottom:6%;font:400 20cqw/1 Bungee,sans-serif}
+.labMat .labCard.labEmpty{background:#ffffff09;color:#b0c1d5;box-shadow:none;border:1.5px dashed #97adc383}
+.labMat .scoreOwn{z-index:2;font-style:normal}
+.explorer .labCard:is([aria-pressed=true],.dropHere){
+ outline:3px solid var(--ui-accent);outline-offset:1px;box-shadow:0 0 0 2px var(--ui-ink),0 3px 15px #20e1d262;z-index:2
+}
+.explorer .labEmpty:is(.dropHere,[aria-pressed=true]){background:#20e1d224;color:var(--ui-accent)}
+.labTray{
+ min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr);
+ padding:0 var(--space) max(var(--space),env(safe-area-inset-bottom));border-radius:20px 20px 0 0;
+ background:var(--ui-paper);color:var(--ui-ink)
+}
+.labCue{display:flex;gap:4px;align-items:center;justify-content:center;height:clamp(64px,9dvh,84px)}
+.labCue:has(button){justify-content:space-between;text-align:left}
+.labCue strong{display:block;font:700 clamp(15px,4.35vw,19px)/1.14 var(--ui-instruction);letter-spacing:-.025em}
+.labCue small{display:block;margin-top:3px;font:500 clamp(12px,3vw,14px)/1.2 var(--ui-sans);color:var(--ui-muted);text-wrap:balance}
+.labTools{display:flex;flex:none;gap:4px}
+.labTools:empty{display:none}
+.labTools button{
+ min-width:44px;height:44px;border-radius:11px;background:var(--ui-quiet);
+ font:var(--ui-font);padding-inline:7px
+}
+.labTools button:is([data-do=more],[data-do=less]){font-size:22px}
+.labTools button:is([aria-pressed=true],[data-do=more]){background:var(--ui-accent)}
+.labDeck{display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(4,1fr);gap:clamp(5px,1.9vw,10px)}
+.labDeck .labCard:before,.labGhost:before{background:linear-gradient(145deg,#010e20a6,transparent 45%),linear-gradient(transparent 48%,#051323 96%)}
+.labDeck .labCard span,.labGhost span{bottom:5%;font:700 clamp(10px,17cqw,15px)/1.1 var(--ui-sans);letter-spacing:-.04em}
+.labDeck .labCard:has(span):is([data-draw="7"],[data-draw="11"],[data-draw="19"]) span{font-size:min(16.3cqw,15px)}
+.labDeck .labCard b,.labGhost b{top:4%;left:7%;font:800 clamp(12px,20cqw,17px)/1.1 var(--ui-sans)}
+.explorer .labGhost{position:fixed;z-index:8;width:76px;height:104px;transform:translate(-50%,-59%) rotate(-5deg);pointer-events:none;box-shadow:0 7px 16px #02132c99}
+@media(hover:hover){
+ .explorer .labCard:enabled:hover{filter:brightness(1.13)}
+ .labBar button:enabled:hover{color:var(--ui-accent)}
+}
+@media(min-width:600px) and (min-height:650px){dialog.explorer[open]{border-radius:20px;height:min(96dvh,1020px)}}
+@media(min-width:750px) and (min-aspect-ratio:1/1),(min-width:560px) and (max-height:535px){
+ dialog.explorer[open]{
+  width:min(100vw,1060px);height:min(100dvh,710px);grid-template-columns:48% 52%;
+  grid-template-rows:var(--bar) minmax(240px,1fr)
+ }
+ .labBar{grid-column:1/-1;padding-inline:12px}
+ .labTray{border-radius:20px 0 0 0;grid-column:2;grid-row:2}
+ .labMat{margin-top:var(--space)}
+}
+@media(max-height:445px) and (orientation:landscape){
+ dialog.explorer[open]{--space:8px;--bar:44px}
+ .labCue{height:56px}
+ .labCue small{font-size:12px}
+ .labCue strong{font-size:15px}
+ .labDeck{gap:5px}
+}
+.labDeck :is([data-draw="18"],[data-draw="19"]) img{object-position:50% 5%}
+.labMat .labCard:is([data-art="18"],[data-art="19"]) img{object-position:50% 0;transform:translateY(10%)}
+.labMat .labCard[data-art="7"] span{font-size:10cqw}
+.labMat .scoreMark{width:clamp(18px,6cqw,24px);font-size:clamp(10px,3.1cqw,12px)}

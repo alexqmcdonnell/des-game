@@ -80,6 +80,20 @@ async function inspect(browser,touch){
   assert.match(await p.locator('#copies').textContent(),new RegExp(c.count+' cop'))
   assert.equal(await p.locator('#detail .topline span').textContent(),c.name)
   assert.equal(await p.locator('#detail .ability b').textContent(),c.power)
+  if(c.id===5){
+   const rule=p.locator('#detail .ability>span')
+   assert.equal(await rule.textContent(),c.condition)
+   assert.equal(await rule.locator('.attackSword').count(),1)
+   assert.deepEqual(await rule.locator('.attackRef').allTextContents(),['attacks'])
+   assert.equal(await rule.locator('.attackRef').evaluate(el=>el.previousSibling.textContent),'Blocks ')
+  }
+  if(c.id===12){
+   assert.equal(c.power,'Due Diligence')
+   assert.equal(await p.locator('#detail .ability>span').textContent(),c.condition)
+   assert.equal(await p.locator('#detail .attackBolt').count(),1)
+   assert.equal(await p.locator('#detail .attackSword').count(),0)
+   assert.equal(await p.locator('#detail .ability small').textContent(),'(Cannot be blocked by Defender)')
+  }
   if(c.name==='Diner Des')assert.equal(await p.locator('#detail .ability>span').textContent(),
    'Attack: Ask a specific rival for a specific Des. If it’s in their hand, you take it. If not, they choose a card to give you.')
   assert.match(await p.locator('#proofPDF').getAttribute('href'),/(?:design\/lineup|03-Production)\/deck-90\.pdf/)

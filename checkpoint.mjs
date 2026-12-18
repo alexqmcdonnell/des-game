@@ -1,4 +1,4 @@
-import {historyRecorder} from './match-history.mjs?v=55'
+import {historyRecorder} from './match-history.mjs?v=82'
 // One local table. Bump VERSION if a rule, bot, option ordering or RNG change
 // would give an old sequence of choices a different meaning.
 // v2: the 90-card deck with 20 roles. v1 saves (72 cards) stay behind unread.
@@ -92,7 +92,7 @@ function table(M,config,saved=null){
  const stream=M.play(g),moves=[]
  let saveEnabled=!!saved
  const history=historyRecorder()
- const session={g,seed,frames:history.frames,lastStart:0,dealt:g.hands[0].length,q:stream.next().value,advance,saveDeal}
+ const session={g,seed,frames:history.frames,get highlight(){return history.highlight},lastStart:0,dealt:g.hands[0].length,q:stream.next().value,advance,saveDeal}
  session.pending=plan(M,g,session.q,policy)
 
  function step(index){

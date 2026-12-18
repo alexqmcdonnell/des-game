@@ -37,3 +37,33 @@ test('public match replay tracks every turn, including blocks, jumps and finales
   assert.doesNotMatch(JSON.stringify(moves),/let the attack through|"hand":|I’ll|>"|undefined/)
  }
 })
+
+test('Play of the Game compares individual actions, favors conflict, then recency on ties',async()=>{
+ const {historyRecorder}=await import('./match-history.mjs')
+ const history=historyRecorder()
+ const g={rows:[Array(6).fill(null),Array(6).fill(null)],log:[]}
+ function play(i,round,slot,id,hit){
+  g.rows[i][slot]=id
+  g.log.unshift({i,card:{id},count:1,msg:'played',hand:2})
+  if(hit!=null){
+   g.rows[1-i][hit]=null
+   g.log.unshift({i,target:1-i,msg:'removed'})
+  }
+  history.step(g,i,round,false,{type:'play',i:1-i},false,'place')
+ }
+ play(0,1,0,9)
+ play(1,1,0,2)
+ play(0,2,1,10,0)
+ assert.equal(history.highlight.swing,3)
+ assert.deepEqual(history.highlight.stages.map(s=>[s.from,s.to]),[[3,5],[1,0]])
+ play(1,2,0,8)
+ assert.equal(history.highlight.actor,0)
+ play(0,3,2,2)
+ play(1,3,1,10,2)
+ assert.equal(history.highlight.actor,1)
+ assert.equal(history.highlight.round,3)
+ assert.doesNotMatch(JSON.stringify(history.highlight),/hand|picks|throws|log/)
+ play(0,4,3,14)
+ assert.equal(history.highlight.swing,5,'Captain doubles Diner')
+ assert.equal(history.highlight.actor,0)
+})

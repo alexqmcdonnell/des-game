@@ -3,7 +3,7 @@
 const assert=require('node:assert/strict')
 const {chromium}=require('playwright')
 
-async function checkpoint(players){
+async function checkpoint(players,tie){
  const game=await import('../lineup.mjs')
  const {newGame}=await import('../checkpoint.mjs')
  const storage=new Map()
@@ -12,19 +12,20 @@ async function checkpoint(players){
   setItem:(key,value)=>storage.set(key,value),
   removeItem:key=>storage.delete(key)
  }})
- const table=newGame(game,{seed:players===6?41:1,players})
+ const table=newGame(game,{seed:tie?51:players===6?41:1,players})
  while(table.q&&(table.q.i!==0||table.q.type!=='finalSwap'))table.advance(table.pending??0)
  assert.equal(table.q?.finalIndex,players-1)
  assert.equal(storage.size,1)
  return [...storage]
 }
 
-async function run(browser,players,width,height,first,reduce){
+async function run(browser,players,width,height,first,reduce,tie=false){
  const page=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:true,
   reducedMotion:reduce?'reduce':'no-preference'})
  const errors=[]
  page.on('pageerror',e=>errors.push(e.message))
  const capture=async step=>{
+  if(process.env.ARTIFACTS&&step==='results')await page.waitForTimeout(900)
   if(process.env.ARTIFACTS)await page.screenshot({path:process.env.ARTIFACTS+'/ready-'+players+'-'+width+'-'+step+'.png'})
  }
  page.setDefaultTimeout(15000)
@@ -33,7 +34,7 @@ async function run(browser,players,width,height,first,reduce){
    for(const [key,value] of data)localStorage.setItem(key,value)
    localStorage.setItem('des.tour.v1','done')
    localStorage.setItem('des.pace','Normal')
-  },await checkpoint(players))
+  },await checkpoint(players,tie))
   const url=new URL('index.html?players='+players,process.argv[2]||'http://127.0.0.1:4180/')
   await page.goto(url.href,{waitUntil:'domcontentloaded'})
   await page.tap('.resumeTable')
@@ -75,11 +76,35 @@ async function run(browser,players,width,height,first,reduce){
   if(!first)await ready.tap()
   if(!reduce){
    await page.waitForSelector('.scoreShow[open]')
+   assert.equal(await page.locator('.countPause,.countSpeed').count(),0)
+   await page.locator('.countTile').last().tap()
+   await page.waitForSelector('.scoreShow[data-stage=total]')
    await page.tap('.countSkip')
+  }
+  if(tie){
+   await page.waitForSelector('.lastRally')
+   for(let i=0;i<25;i++){
+    const target=page.locator('.lastRally button:enabled,.matchFinal').first()
+    await target.waitFor()
+    if(await page.locator('.matchFinal').count())break
+    await target.tap()
+    await page.waitForSelector('.lastRally[data-stage=result]')
+   }
+   assert.equal(await page.locator('.victor').count(),1)
   }
   await page.waitForSelector('#board[data-phase=finished] .matchFinal')
   assert.equal(await page.locator('.scoreShow,.readyGate').count(),0)
   assert.equal(await page.locator('.matchFinal tbody tr').count(),players)
+  const again=page.locator('#again')
+  await again.waitFor()
+  for(const top of [0,9999]){
+   await page.evaluate(y=>window.scrollTo({top:y,behavior:'instant'}),top)
+   const box=await again.boundingBox()
+   assert(box.height>=56&&box.width>=Math.min(260,width*.8),JSON.stringify(box))
+   assert(Math.abs(box.y+box.height-height+16)<2,JSON.stringify(box))
+   assert(await again.evaluate(el=>{const r=el.getBoundingClientRect();return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))}))
+  }
+  await capture('results')
   const trace=await page.evaluate(()=>readyTrace)
   assert.equal(trace.leak,false)
   assert.equal(trace.shows,reduce?0:1)
@@ -95,7 +120,7 @@ async function run(browser,players,width,height,first,reduce){
 ;(async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium'})
  try{
-  for(const scenario of [[6,390,844,true,false],[6,320,568,false,true],[6,844,390,false,false],[2,390,844,true,true]])
+  for(const scenario of [[6,390,844,true,false],[6,320,568,false,true],[6,844,390,false,false],[2,390,844,true,true],[2,375,667,true,true,true]])
    await run(browser,...scenario)
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

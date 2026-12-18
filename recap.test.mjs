@@ -4,12 +4,12 @@ import * as M from './lineup.mjs'
 import {newGame} from './checkpoint.mjs'
 import {recap} from './recap.mjs'
 const make=(entries,drawn)=>recap(entries,i=>M.names[i],M.getCard,drawn)
-test('an Audit hit stays ahead of later plays, silent passes and draws',()=>{
+test('a Due Diligence hit stays ahead of later plays, silent passes and draws',()=>{
  const later={i:5,count:1,placed:3,card:M.getCard(3)}
  const hit={i:1,slot:1,target:0,delta:1,card:M.getCard(15)}
  const audit={i:1,count:1,placed:12,card:M.getCard(12)}
  const got=make([later,hit,{i:1,msg:'let the attack through.'},audit],M.getCard(13))
- assert.equal(got.headline,'Ruby took your Hiker with Audit.')
+ assert.equal(got.headline,'Ruby took your Hiker with Due Diligence.')
  assert.equal(got.draw,'You drew Chef.')
  assert.equal(got.rows.length,3)
 })

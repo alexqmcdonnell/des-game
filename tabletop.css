@@ -152,7 +152,7 @@ body:not(.atLobby) main#board.lineup:has(.mat){
 
 #board .playerIcon{
  display:inline-block;flex:none;width:21px;height:21px;vertical-align:middle;margin:-2px 4px 0 0;
- color:var(--ui-ink);background:var(--ui-paper);border-radius:50%;line-height:0
+ color:var(--ui-ink);line-height:0
 }
 #board .playerIcon svg{display:block;width:100%;height:100%}
 #board.lineup .mat .rivals .profile .rivalName{gap:4px}
@@ -371,7 +371,7 @@ body:has(#board.lineup .mat) header .bar .roundInfo{margin-inline:auto}
  #board.lineup.finalSwap[data-phase=finalSwap]:not(.pickingTeam) .mat{--rival-h:clamp(116px,20%,160px)}
  #board.lineup.finalSwap .mat .personal .cue[data-signal]>span{order:1}
  #board.lineup.finalSwap .mat .personal .cue .swapActions{order:2}
- #board.lineup.finalSwap[data-phase=finalSwap][data-players="6"]:not(.pickingTeam) .mat{--rival-h:clamp(146px,26%,248px)}
+ #board.lineup.finalSwap[data-players="6"]:not(.pickingTeam) .mat{--rival-h:clamp(146px,26%,248px)}
  #board.lineup .mat .personal .cue[data-signal] .abilitySource+ h2{flex-shrink:1}
 }
 @media(max-height:690px) and (orientation:portrait){
@@ -445,12 +445,34 @@ body:has(#board.lineup .mat) header .bar .roundInfo{margin-inline:auto}
  #board .position.lifted,#board .inspectHand .playing[aria-pressed=true]{animation:pickUpDes .16s ease-out}
  @keyframes pickUpDes{from{translate:0 0;rotate:0deg;scale:1}}
 }
-#board .yours .poseTag{
- position:absolute;z-index:3;pointer-events:none;inset:auto 1% 22%;transform:none;white-space:normal;border-radius:6px;
- background:#073f3df5;color:#fff;box-shadow:0 0 0 1px #aff9db;text-align:center;
- font:750 clamp(9px,1.6vh,15px)/1.13 system-ui;padding:3px 0
+/* One edge cue for an optional bonus. Leave the card as the tap target. */
+#board .yours :is(.poseTag,.mowTag){
+ position:absolute;z-index:4;pointer-events:none;text-align:center;background:var(--ui-ink);
+ color:var(--ui-paper);box-shadow:0 0 0 1px var(--ui-accent)
 }
-
+#board .yours .poseTag{
+ inset:auto 1% 30%;transform:none;border-radius:6px;padding:2px 0;white-space:normal;text-wrap:balance;
+ font:650 clamp(9px,1.55vh,14px)/1.12 var(--ui-sans);letter-spacing:-.025em
+}
+#board .yours .mowTag{
+ left:31%;bottom:27%;transform:translateX(-50%);white-space:nowrap;
+ border-radius:1em;padding:.25em .5em;font:700 clamp(10px,1.1vw,14px)/1.2 var(--ui-sans)
+}
+#board:not(.mowing,.draggingCard) .yours .position:has(>.poseTag:not([hidden]),>.mowTag)::before{
+ content:"";position:absolute;inset:-2px;z-index:3;pointer-events:none;border-radius:7%;
+ border:2px solid var(--ui-accent);box-shadow:0 0 7px #20e1d299
+}
+@media(prefers-reduced-motion:no-preference){
+ @supports(offset-path:inset(-1px round 6%)){
+  #board:not(.mowing,.draggingCard) .yours .position:has(>.poseTag:not([hidden]),>.mowTag)::after{
+   content:"";position:absolute;left:0;top:0;z-index:4;pointer-events:none;
+   width:6px;height:4px;border-radius:50%;background:white;
+   box-shadow:0 0 4px 1px white,0 0 8px 3px var(--ui-accent),-6px 0 4px var(--ui-accent);
+   offset-path:inset(-1px round 6%);animation:bonusOrbit 2.8s linear infinite
+  }
+ }
+ @keyframes bonusOrbit{to{offset-distance:100%}}
+}
 /* Each card gives half the shared overlap to each neighbour. Reserve the
    outer halves and room for tilted corners so both ends stay tappable. */
 #board.lineup:not(.pickingTeam) .mat .personal .handarea .stack.hand:has(>:nth-child(2)){
@@ -595,4 +617,34 @@ body:has(#board.lineup .mat) header .bar .roundInfo{margin-inline:auto}
 }
 @media(min-width:971px),(orientation:landscape){
  #board.lineup[data-phase=countReady] .mat .personal .cue[data-signal]{grid-area:1/2/4/3}
+}
+
+/* Only the actor in a live decision moves. Keep the silhouette and name still
+   in event reports, including when two people appear on the same line. */
+@media(prefers-reduced-motion:no-preference){
+ #board .ticker :is(.thinking,.yourTurn) .playerIcon svg{
+  animation:ponderTilt 4.8s ease-in-out var(--ponder-delay) infinite
+ }
+ #board .ticker :is(.thinking,.yourTurn) .faceEyes{
+  transform-origin:20px 16px;animation:ponderLook 4.8s ease-in-out var(--ponder-delay) infinite
+ }
+ #board .ticker :is(.thinking,.yourTurn) .faceMouth{
+  transform-origin:20px 27px;animation:ponderPout 4.8s ease-in-out var(--ponder-delay) infinite
+ }
+}
+@keyframes ponderTilt{
+ 0%,40%,85%,100%{transform:none}
+ 14%,29%{transform:rotate(-9deg) scale(.96)}
+ 62%,73%{transform:rotate(7deg) scale(.98)}
+}
+@keyframes ponderLook{
+ 0%,7%,40%,48%,53%,83%,92%,97%,100%{transform:none}
+ 12%,30%{transform:translate(1.8px,-2.5px)}
+ 50%,94%{transform:scaleY(.1)}
+ 60%,72%{transform:translate(-2px,-1.5px)}
+}
+@keyframes ponderPout{
+ 0%,9%,41%,56%,84%,100%{transform:none}
+ 17%,29%{transform:translate(2px,-1px) scale(.62,.8)}
+ 66%,74%{transform:translate(-1px,0) scale(.87,1)}
 }

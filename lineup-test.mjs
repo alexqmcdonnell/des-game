@@ -320,7 +320,7 @@ function tournament(styles){
      assert(rally.players.includes(o.target))
     }
     const victims=q.c===8?rally.players.filter(j=>j!==i):q.c===12?[q.j]:seats.filter(j=>j!==i)
-    const legal=victims.flatMap(j=>g.rows[j].flatMap((id,s)=>id==null||(cards[q.c].attack&&shielded(g.rows[j],s))?[]:[j*6+s]))
+    const legal=victims.flatMap(j=>g.rows[j].flatMap((id,s)=>id==null||(cards[q.c].blockable&&shielded(g.rows[j],s))?[]:[j*6+s]))
     assert.deepEqual(q.options.map(a=>a.target*6+a.slot).sort(),legal.sort())
     for(const a of q.options)assert.equal(g.rows[a.target][a.slot],a.id)
     assert.notEqual(o.target,i)
@@ -341,7 +341,7 @@ function tournament(styles){
     }
     const row=g.rows[o.target],hasDefender=g.hands[o.target].includes(5)
     raid.legal=defenses(row,o.slot)
-    raid.canBlock=cards[q.c].attack&&q.c!==8&&hasDefender&&raid.legal.length>0
+    raid.canBlock=cards[q.c].blockable&&q.c!==8&&hasDefender&&raid.legal.length>0
     if(hasDefender&&!raid.legal.length)denied.noSpace++
    }
    const early=q.type==='block'&&[7,8,9].includes(q.c)

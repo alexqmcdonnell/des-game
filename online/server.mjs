@@ -1,3 +1,4 @@
+import {startTie,throwTie,tieView} from '../tiebreak.mjs'
 import {faceCount} from '../faces.mjs'
 function freeFace(used){
  const choices=Array.from({length:faceCount},(_,i)=>i).filter(i=>!used.includes(i))
@@ -7,7 +8,7 @@ import {table} from './engine.mjs'
 import {RULES,canCancel} from '../lineup.mjs'
 
 const DAY=24*60*60*1000
-const actions=new Set(['create','join','face','start','move','poll','rematch','leave','remove','ready'])
+const actions=new Set(['create','join','face','start','move','poll','rematch','leave','remove','ready','rally'])
 class TableError extends Error{
  constructor(status,message){super(message);this.status=status}
 }
@@ -59,6 +60,10 @@ function result(code,rev,room,me,engine){
  if(game&&status!=='lobby')out.snapshot=(engine||table(room)).snapshot(me)
  // Seats that pressed Ready for the final count. Absent on older rooms.
  if(Array.isArray(room.ready))out.ready=room.ready.slice()
+ if(room.tie&&room.ready.length===names.length){
+  out.tie=tieView(room.tie,me,names.length)
+  if(out.tie.champion!=null)out.snapshot.v.winners=[out.tie.champion]
+ }
  return out
 }
 
@@ -105,7 +110,7 @@ async function serve(db,body){
   // Send that table back to its lobby so the host can deal again.
   if(room.game&&![3,4,5,6,7].includes(room.rules)&&room.status!=='lobby'&&me>=0){
    room.status='lobby'
-   for(const k of ['seed','first','moves','peaceful','rules','ready'])delete room[k]
+   for(const k of ['seed','first','moves','peaceful','rules','ready','tie'])delete room[k]
    const reset=await db.prepare('UPDATE des_rooms SET rev=rev+1,expires=?,payload=? WHERE room_key=? AND rev=? AND payload=?')
     .bind(expires,JSON.stringify(room),key,rev,payload).run()
    if(reset.meta.changes)return result(code,rev+1,room,me)
@@ -129,7 +134,7 @@ async function serve(db,body){
   }else{
    if(me<0)fail(401,'This device no longer has a seat in this game.')
    if(action==='poll')return result(code,rev,room,me)
-   if(action!=='face'&&action!=='leave'&&action!=='ready'&&body.rev!==rev)stale()
+   if(action!=='face'&&action!=='leave'&&action!=='ready'&&action!=='rally'&&body.rev!==rev)stale()
    if(action==='face'){
     if(room.status!=='lobby')fail(409,'Faces are locked once play begins.')
     // Recheck the latest roster after every concurrent write. Clients never
@@ -156,6 +161,8 @@ async function serve(db,body){
     if(me!==0)fail(403,'Only the host can deal.')
     if(room.status!==(action==='start'?'lobby':'finished'))fail(409,'The game isn’t ready for a new deal.')
     if(room.names.length<2)fail(409,'Invite at least one other player first.')
+    if(room.tie?.queue.length>1)fail(409,'Finish the tiebreaker first.')
+    delete room.tie
     room.status='playing'
     room.seed=crypto.getRandomValues(new Uint32Array(1))[0]
     room.first=room.game%room.names.length
@@ -186,7 +193,18 @@ async function serve(db,body){
      else room.moves.push(choice)
     }
     // Everyone presses Ready before the final count starts.
-    if(!engine.q){room.status='finished';room.ready=[]}
+    if(!engine.q){
+     room.status='finished'
+     room.ready=[]
+     const {winners,countOrder}=engine.snapshot(0).v
+     room.tie=startTie(winners,countOrder)
+    }
+   }else if(action==='rally'){
+    // Both throws can arrive on the same revision. The deal and point
+    // identify the prompt even after the other player's write commits.
+    if(!room.tie||room.ready.length!==room.names.length||
+       body.game!==room.game||body.point!==room.tie.point)stale()
+    if(!throwTie(room.tie,me,index))fail(409,'Wait for the next throw.')
    }else if(action==='ready'){
     if(room.status!=='finished'||!Array.isArray(room.ready))fail(409,'The final count isn’t waiting.')
     if(room.ready.includes(me))return result(code,rev,room,me)
@@ -198,7 +216,7 @@ async function serve(db,body){
   const changed=await db.prepare('UPDATE des_rooms SET rev=rev+1,expires=?,payload=? WHERE room_key=? AND rev=? AND payload=?')
    .bind(expires,JSON.stringify(room),key,rev,payload).run()
   if(changed.meta.changes)return action==='leave'?{left:true}:result(code,rev+1,room,me,engine)
-  if(action!=='face'&&action!=='join'&&action!=='leave'&&action!=='ready')stale()
+  if(action!=='face'&&action!=='join'&&action!=='leave'&&action!=='ready'&&action!=='rally')stale()
  }
  stale()
 }

@@ -82,6 +82,10 @@ function placeBesideTeam(layer,source,slots){
   const room=Math.min(above,Math.max(225,cardWidth*1.4))
   Object.assign(focus.style,{left:pad+'px',top:pad+(above-room)/2+'px',width:width-2*pad+'px',height:room+'px'})
   const rules=focus.querySelector('.ability')
+  // The portrait has its own space in the split reader. Put timing there
+  // so the full rule and its exception stay visible beside it.
+  const unlock=rules.querySelector('.powerUnlock')
+  if(unlock)focus.querySelector('.fullArt').append(unlock)
   rules.id='readingRules'
   focus.append(rules)
   focus.querySelector('[data-play-card]').setAttribute('aria-describedby','readingFace readingRules')

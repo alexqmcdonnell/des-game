@@ -25,9 +25,10 @@ test('normal and final plays handle a zero id, replacement and stacking',()=>{
   assert.deepEqual(lastPlay([{i:0,...kind,placed:pancakeId(2)}]),[0,' stacked 2 Chefs'])
  }
 })
-test('Audit counts correct answers, even when there is nothing to steal',()=>{
+test('Due Diligence counts correct answers, even when there is nothing to steal',()=>{
  const audit={rivals:[0,1,3],actual:[0,2,3],guess:[0,1,3]}
- assert.deepEqual(lastPlay([{i:2,audit,eligible:1}]),[2,' got 2/3 right in Audit'])
+ assert.deepEqual(lastPlay([{i:2,audit,eligible:1}],true),[2,' got 2/3 guesses right'])
+ assert.deepEqual(lastPlay([{i:2,audit,eligible:1}]),[2,' got 2/3 right with Due Diligence'])
 })
 test('Rally reports the point winner first without mutating the log',()=>{
  const point={opponent:0,throws:[0,1],wins:Object.freeze([0,1])}

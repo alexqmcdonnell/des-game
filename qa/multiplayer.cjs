@@ -116,7 +116,7 @@ async function sync(clients,rev,errors){
   await p.waitForFunction(({phase,expected})=>{
    const b=document.querySelector('#board')
    const shown=phase==='finished'&&b?.dataset.phase==='countReady'?'finished':b?.dataset.phase
-   if(shown!==phase||document.querySelector('.spotlight,dialog.rallyChoice[data-stage="result"],.quickStart'))return false
+   if(shown!==phase||document.querySelector('.spotlight,.optimizationIntro,dialog.rallyChoice[data-stage="result"],.quickStart'))return false
    if(phase==='rps'&&document.querySelectorAll('dialog.rallyChoice[open] .rallyThrows button:enabled').length!==3)return false
    return expected.every((row,i)=>{
     const grid=b.querySelector('.formation[data-owner="'+i+'"]')
@@ -276,10 +276,16 @@ async function exercise(browser,n){
     await c.hit('#readyCount')
     if(k<clients.length-1)await c.p.waitForSelector('.readyWait')
    }
-   await Promise.all(clients.map(c=>c.p.waitForSelector(process.env.MOTION?'.scoreShow[open]':'.results',{timeout:15000})))
+   await Promise.all(clients.map(c=>c.p.waitForSelector(process.env.MOTION?'.scoreShow[open]':'.results,.lastRally',{timeout:15000})))
   }
   const scores=await Promise.all(clients.map(async c=>{
    if(await c.shown('.scoreShow .countSkip'))await c.hit('.scoreShow .countSkip')
+   for(let i=0;i<n*3;i++){
+    await c.p.waitForSelector('.results,.lastRally button:enabled',{timeout:45000})
+    if(await c.shown('.results'))break
+    // First seat in each pairing throws Rock, second throws Paper.
+    await c.hit('.lastRally button',c.data.tie.pair.indexOf(0))
+   }
    const {v}=c.data.snapshot
    const rows=await c.p.locator('.results [data-points]').evaluateAll(els=>els.map(el=>({
     seat:+el.dataset.points,score:el.textContent,winner:el.closest('tr').classList.contains('victor')

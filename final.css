@@ -22,9 +22,6 @@ dialog.scoreShow{
 }
 .countTools .countMute{padding:0}
 .countTools .countMute svg{width:18px;height:18px}
-.countPause svg{width:15px;height:15px}
-.countTools .countPause{background:var(--blue);color:var(--navy);min-width:92px}
-.countPaused .countPause{background:var(--highlight)}
 .countHead{justify-content:space-between;margin:13px auto 16px;width:min(100%,max(245px,calc(3 * var(--tile) + 2 * var(--gap))))}
 .countTitle{text-align:left}
 .countTitle small{display:block;font:11px/1.2 Bungee,sans-serif;letter-spacing:.05em;color:var(--blue);margin-bottom:4px}
@@ -93,13 +90,8 @@ button.countLink{box-shadow:0 0 0 3px var(--blue),0 0 17px #aee1ff65}
  .countTeams button{font-size:12px}
  #countHelp{font-size:12px}
 }
-@media(max-width:410px){
- .countTools b{display:none}
- .countTools .countSkip{margin-left:auto}
-}
 @media(max-width:365px){
  .countTools button{min-width:37px;min-height:38px;padding:0 8px;font-size:12px}
- .countTools .countPause{min-width:86px}
  .countTeams button{font-size:11px}
  .countTeams b{font-size:15px}
  .countRead small{font-size:12px}
@@ -246,13 +238,14 @@ button.countLink{box-shadow:0 0 0 3px var(--blue),0 0 17px #aee1ff65}
 }
 
 /* Hover the proposed replacement over its destination until confirmed. */
-#board.lineup.finalSwap .position:has(.finalPreview){z-index:8;overflow:visible}
-#board.lineup.finalSwap .position .finalPreview{
- position:absolute;inset:19% 4% auto auto;width:76%;height:76%;object-fit:cover;
- border:2px solid var(--ui-accent,#20e1d2);box-shadow:0 5px 12px #07162caa;border-radius:8%;
- pointer-events:none;z-index:6
+#board.lineup .personal .position:has(.finalPreview){z-index:8;overflow:visible}
+#board.lineup .personal .position:has(.finalPreview)>:not(.finalPreview){opacity:0!important}
+#board.lineup .personal .position .playing.finalPreview{
+ position:absolute;inset:0;width:100%;height:100%;container-type:inline-size;
+ pointer-events:none;z-index:6;outline:3px solid var(--ui-accent)!important;outline-offset:1px!important;
+ box-shadow:0 5px 10px #03152c66;transform:none;translate:none;rotate:none
 }
-#board.lineup.finalSwap .position:has(.finalPreview) .poseTag{display:none}
+#board.lineup .hand .playing.inPreview{position:absolute;visibility:hidden}
 
 /* Scored teams. One value per card, with its contributors immediately above it.
    Keep the same 3 × 2 grid and the same hit targets even on the smallest phone. */
@@ -319,4 +312,38 @@ button.countLink{box-shadow:0 0 0 3px var(--blue),0 0 17px #aee1ff65}
  #board.lineup .matchFinal .lineupColumn{padding:14px 10px}
  #board.lineup .matchFinal .finalTeam{--row-gap:20px;--col-gap:10px}
  #board.lineup .matchFinal .score{font-size:14px}
+}
+
+/* Three card backs fan out behind the same bold impact lettering as DEFENDED. */
+dialog.optimizationIntro{
+ padding:0;width:100vw;height:100dvh;max-width:none;max-height:none;border:0;
+ background:transparent;overflow:hidden;box-shadow:none
+}
+.optimizationIntro::backdrop{
+ background:radial-gradient(ellipse closest-side,#074b56cf,#051529dc);backdrop-filter:none
+}
+.optimizationIntro button{
+ --card:min(30vw,29dvh,150px);width:100%;height:100%;display:grid;
+ place-items:center;align-content:center;padding:0;border:none;background:none;box-shadow:none
+}
+.optimizationIntro span{
+ position:relative;width:var(--card);aspect-ratio:5/7;display:block
+}
+.optimizationIntro i{
+ --tilt:0deg;position:absolute;inset:0;transform-origin:50% 105%;rotate:var(--tilt);
+ background:var(--ui-ink) url(dream/team-back.svg?v=32) center/cover;
+ border-radius:6%;box-shadow:0 0 0 2px var(--ui-accent),0 6px 18px #03152d99,0 0 24px #20e1d25e
+}
+.optimizationIntro i:first-child{--tilt:-28deg}
+.optimizationIntro i:nth-child(2){--tilt:28deg}
+.optimizationIntro b{
+ position:relative;margin-top:calc(var(--card)*-.34);
+ font:400 min(10.3vw,11dvh,57px)/1.06 Bungee,sans-serif;
+ color:var(--ui-paper);paint-order:stroke fill;-webkit-text-stroke:.16em var(--ui-ink);
+ text-shadow:0 .12em 0 var(--ui-ink)
+}
+@media(prefers-reduced-motion:no-preference){
+ .optimizationIntro i{animation:finalFan .36s cubic-bezier(.2,.85,.28,1.18) backwards}
+ .optimizationIntro b{animation:stopAttack .28s ease-out .16s backwards}
+ @keyframes finalFan{from{opacity:0;rotate:0deg;translate:0 25%;scale:.7}}
 }

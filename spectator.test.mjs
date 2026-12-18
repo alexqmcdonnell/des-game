@@ -33,7 +33,7 @@ test('online Rally keeps the same sides and reveals completed throws together',(
  }
 })
 
-test('online Audit tracks clockwise progress without exposing provisional guesses',()=>{
+test('online Due Diligence tracks clockwise progress without exposing provisional guesses',()=>{
  const a=open(1,12),b=open(1,12)
  for(const [i,who] of ['Des’s','your','DJ’s'].entries()){
   const html=watch(a,0)

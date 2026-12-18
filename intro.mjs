@@ -1,6 +1,7 @@
-import {cards as lineup} from './lineup-cards.mjs?v=55'
-import {dreamArt} from './dream-face.mjs?v=55'
-import {teach} from './teach.mjs?v=76'
+import {openExplore} from './explore.mjs'
+import {cards as lineup} from './lineup-cards.mjs?v=83'
+import {dreamArt} from './dream-face.mjs?v=83'
+import {teach} from './teach.mjs?v=83'
 export const guides = {
   lineup: ['Des of All Trades', 6, 'Build the ultimate team of Deses. Highest score wins.',
     ['Deal 3 cards to each hand', 'Draw 1 at the start of your turn. Skip this draw only with a full team and 2+ cards in hand. Play one Des and use his power. Keep extras.'],
@@ -132,6 +133,7 @@ export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound
  <details class="coverMenu">
   <summary aria-label="Explore the game">${glyph('<path d="M4 6h16M4 12h16M4 18h16"/>')}</summary>
   <nav aria-label="Explore the game">
+   <button type="button" class="tryTeam" aria-haspopup="dialog">Explore</button>
    <a href="cards.html">Cards</a>
    <a href="boxes.html">3D boxes</a>
    <a href="guide.html">Instruction booklet</a>
@@ -238,7 +240,25 @@ export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound
   },{signal:routes.signal})
  }
  const more=dlg.querySelector('.coverMenu')
- if(window.artURL)more.remove()
+ const explore=more.querySelector('.tryTeam')
+ let lab
+ function showExplore(){
+  if(lab?.open)return
+  more.open=false
+  more.querySelector('summary').focus({preventScroll:true})
+  lab=openExplore(lab,()=>{
+   if(history.state?.explore)history.back()
+  })
+ }
+ explore.onclick=()=>{
+  if(!history.state?.explore)history.pushState({explore:true},'')
+  showExplore()
+ }
+ window.addEventListener('popstate',e=>{
+  if(e.state?.explore)showExplore()
+  else lab?.close()
+ },{signal:routes.signal})
+ if(window.artURL)more.querySelectorAll('a').forEach(a=>a.remove())
  dlg.addEventListener('click',e=>{if(!more.contains(e.target))more.open=false})
  // A mobile browser may focus the dialog between touchstart and click.
  // Only dismiss on keyboard focus leaving the menu or a real outside click.
@@ -249,7 +269,7 @@ export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound
  // and mouse/keyboard navigation to the browser.
  let tap
  more.addEventListener('touchstart',e=>{
-  const link=e.target.closest('a[href]')
+  const link=e.target.closest('a[href],.tryTeam')
   tap=link&&e.touches.length===1?{link,start:e.touches[0],time:e.timeStamp}:null
  },{passive:true})
  function moved(t){
@@ -268,7 +288,8 @@ export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound
   tap=null
   if(!activate||!e.cancelable||e.defaultPrevented)return
   e.preventDefault()
-  location.assign(link.href)
+  if(link===explore)explore.click()
+  else location.assign(link.href)
  },{passive:false})
  dlg.addEventListener('cancel',e=>{
   if(!more.open){
@@ -284,6 +305,7 @@ export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound
  dlg.addEventListener('close',()=>{
   const count=Number(dlg.querySelector('[name=size]:checked')?.value)
   routes.abort()
+  lab?.remove()
   wall.remove()
   dlg.remove()
   if(dlg.returnValue==='online')return
@@ -307,5 +329,6 @@ export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound
   history.replaceState(history.state,'',location.pathname+location.search)
   showSetup(true)
  }else if(!landed&&together&&!resumeRound&&!resumeOnline)openCover(wall,dlg)
+ if(history.state?.explore)showExplore()
  landed=true
 }
