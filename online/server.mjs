@@ -3,7 +3,7 @@ import {table} from './engine.mjs'
 const DAY=24*60*60*1000
 import {library} from '../online-host.mjs'
 const allowedSite=new URL(library).origin
-const actions=new Set(['create','join','start','move','poll','rematch','leave','remove'])
+const actions=new Set(['create','join','start','move','poll','rematch','leave','remove','ready'])
 class TableError extends Error{
  constructor(status,message){super(message);this.status=status}
 }
@@ -53,6 +53,8 @@ function result(code,rev,room,me,engine){
  const {game,status,names}=room
  const out={code,rev,status,names,me,game}
  if(game)out.snapshot=(engine||table(room)).snapshot(me)
+ // Seats that pressed Ready for the final count. Absent on older rooms.
+ if(Array.isArray(room.ready))out.ready=room.ready.slice()
  return out
 }
 
@@ -111,7 +113,7 @@ async function serve(db,body){
   }else{
    if(me<0)fail(401,'This device no longer has a seat at this table.')
    if(action==='poll')return result(code,rev,room,me)
-   if(action!=='leave'&&body.rev!==rev)stale()
+   if(action!=='leave'&&action!=='ready'&&body.rev!==rev)stale()
    if(action==='leave'||action==='remove'){
     if(room.status!=='lobby')fail(409,'Seats are locked once play begins.')
     if(action==='remove'){
@@ -134,6 +136,7 @@ async function serve(db,body){
     room.first=room.game%room.names.length
     room.game++
     room.moves=[]
+    delete room.ready
     // Pin the rule at deal time so old move indices retain their meaning.
     room.peaceful=true
     room.rules=2
@@ -157,7 +160,12 @@ async function serve(db,body){
      if(cancel)room.moves.pop()
      else room.moves.push(choice)
     }
-    if(!engine.q)room.status='finished'
+    // Everyone presses Ready before the final count starts.
+    if(!engine.q){room.status='finished';room.ready=[]}
+   }else if(action==='ready'){
+    if(room.status!=='finished'||!Array.isArray(room.ready))fail(409,'The final count isn’t waiting.')
+    if(room.ready.includes(me))return result(code,rev,room,me)
+    room.ready.push(me)
    }
   }
   // Checking the previous payload too prevents an old request from updating
@@ -165,7 +173,7 @@ async function serve(db,body){
   const changed=await db.prepare('UPDATE des_rooms SET rev=rev+1,expires=?,payload=? WHERE room_key=? AND rev=? AND payload=?')
    .bind(expires,JSON.stringify(room),key,rev,payload).run()
   if(changed.meta.changes)return action==='leave'?{left:true}:result(code,rev+1,room,me,engine)
-  if(action!=='join'&&action!=='leave')stale()
+  if(action!=='join'&&action!=='leave'&&action!=='ready')stale()
  }
  stale()
 }

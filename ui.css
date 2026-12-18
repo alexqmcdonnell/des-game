@@ -158,3 +158,11 @@
 /* The standings grow with the team cards; the page scrolls instead of clipping. */
 #board.lineup[data-phase=finished]{height:auto!important;min-height:100%}
 #board.lineup[data-phase=finished] :is(.mat,.zones,.personal,.handarea,.matchFinal){height:auto!important;max-height:none!important;overflow:visible!important}
+
+/* ---------- Online: ready for the final count ---------- */
+#board.lineup .readyGate{display:grid;gap:10px;justify-items:center;text-align:center;margin-top:6px}
+#board.lineup .readyGate p{margin:0;color:var(--ui-muted)}
+#board.lineup .readyList{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;list-style:none;margin:0;padding:0}
+#board.lineup .readyList li{border:1px solid var(--ui-line);border-radius:var(--ui-pill);padding:5px 11px;font:var(--ui-font-small);color:var(--ui-muted);background:#fff}
+#board.lineup .readyList li.isReady{background:#e4f5ec;border-color:#7cc3a0;color:#145c3a}
+#board.lineup .cue .readyGate{flex-basis:100%;order:5}

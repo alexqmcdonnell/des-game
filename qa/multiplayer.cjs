@@ -103,7 +103,8 @@ async function sync(clients,rev,errors){
   const expected=v.players.map(player=>player.slots.map(card=>card?.height?13:card?.id??null))
   await p.waitForFunction(({phase,expected})=>{
    const b=document.querySelector('#board')
-   if(b?.dataset.phase!==phase||document.querySelector('.spotlight,dialog.rallyChoice[data-stage="result"],.quickStart'))return false
+   const shown=phase==='finished'&&b?.dataset.phase==='countReady'?'finished':b?.dataset.phase
+   if(shown!==phase||document.querySelector('.spotlight,dialog.rallyChoice[data-stage="result"],.quickStart'))return false
    if(phase==='rps'&&document.querySelectorAll('dialog.rallyChoice[open] .rallyThrows button:enabled').length!==3)return false
    return expected.every((row,i)=>{
     const grid=b.querySelector('.formation[data-owner="'+i+'"]')
@@ -113,7 +114,7 @@ async function sync(clients,rev,errors){
     })
    })
   },{phase,expected})
-  assert.equal(await p.locator('.roundInfo').getByText('No attacks',{exact:true}).isVisible(),v.round===1,'No attacks badge disagrees with the round')
+  assert.equal(await p.locator('.roundInfo').locator('.noAttacks').isVisible(),v.round===1,'No attacks badge disagrees with the round')
   if((phase==='target'||phase==='rival')&&p.viewportSize().width<=680){
    const brief=p.locator('.targetBand .targetBrief')
    assert(await brief.isVisible(),'Mobile target instructions are hidden')
@@ -241,6 +242,17 @@ async function exercise(browser,n){
   }
   assert(!active&&resumed,'Game did not finish after reconnect')
   assert.equal(events.finalSwap,n)
+  if(process.env.MOTION){
+   // Online showdown: nobody sees the count until every seat presses Ready.
+   for(const [k,c] of clients.entries()){
+    await c.p.waitForSelector('#readyCount')
+    for(const other of clients)assert.equal(await other.p.locator('.scoreShow').count(),0,'Count started before everyone was ready')
+    if(process.env.ARTIFACTS&&k===0)await c.p.screenshot({path:process.env.ARTIFACTS+'/ready-'+n+'.png'})
+    await c.hit('#readyCount')
+    if(k<clients.length-1)await c.p.waitForSelector('.readyWait')
+   }
+   await Promise.all(clients.map(c=>c.p.waitForSelector('.scoreShow[open]',{timeout:15000})))
+  }
   const scores=await Promise.all(clients.map(async c=>{
    if(await c.shown('.scoreShow .countSkip'))await c.hit('.scoreShow .countSkip')
    const {v}=c.data.snapshot
@@ -264,6 +276,7 @@ async function exercise(browser,n){
   console.log('PASS reconnect, synchronized choices, all final swaps, scores and rematch',events)
  }catch(e){
   console.error('Failure at',clients.map(c=>[c.name,c.data?.rev,c.data?.snapshot.v.question?.type]),errors)
+  for(const c of clients)console.error('DOM',c.name,await c.p.evaluate(()=>[document.querySelector('#board')?.dataset.phase,!!document.querySelector('.spotlight'),!!document.querySelector('.scoreShow'),document.querySelector('.cue h2')?.textContent]),c.data?.status)
   throw e
  }finally{await Promise.all(clients.map(c=>c.p.close()))}
 }

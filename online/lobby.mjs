@@ -453,5 +453,5 @@ export function connect({endpoint,onState}){
   shell('<h2 id="roomHeading">Returning to your table</h2><p id="roomNote" role="status">Checking your seat…</p><a class="roomFoot" href="index.html">Play vs AI</a>')
   send('poll')
  }else form(code,code&&!valid(code)?'Check the code in your invite.':'')
- return {move(index){if(data?.status==='playing')send('move',{index})},room}
+ return {move(index){if(data?.status==='playing')send('move',{index})},ready(){if(data?.status==='finished')send('ready')},room}
 }

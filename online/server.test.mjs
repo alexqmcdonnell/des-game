@@ -260,3 +260,34 @@ for(const n of [2,4,6])test(n+' devices can play all the way to a fresh rematch'
  assert.equal(next.snapshot.v.turn,1)
  assert.equal((await act(1,'poll')).snapshot.v.question.type,'play')
 })
+
+test('a finished table waits until every player presses Ready for the final count',async t=>{
+ const {db,act,start}=setup(t)
+ await start(3)
+ await act(1,'ready',{},409)
+ // Finish the deal by playing it out with the engine's own choices.
+ for(let k=0;k<600;k++){
+  const polls=await Promise.all([0,1,2].map(i=>act(i,'poll')))
+  if(polls[0].status==='finished')break
+  const turn=polls.findIndex(p=>p.snapshot.v.question)
+  assert.notEqual(turn,-1)
+  const q=polls[turn].snapshot.v.question
+  // Vary Rally throws so ties cannot repeat forever.
+  const index=q.type==='rps'?Math.floor(Math.random()*q.options.length):0
+  await act(turn,'move',{rev:polls[turn].rev,index})
+ }
+ let state=await act(2,'poll')
+ assert.equal(state.status,'finished')
+ assert.deepEqual(state.ready,[])
+ state=await act(2,'ready')
+ assert.deepEqual(state.ready,[2])
+ state=await act(2,'ready')
+ assert.deepEqual(state.ready,[2],'pressing twice counts once')
+ // Ready ignores the revision, so two players can press at the same moment.
+ state=await act(0,'ready',{rev:1})
+ state=await act(1,'ready')
+ assert.deepEqual(state.ready.slice().sort(),[0,1,2])
+ const rematch=await act(0,'rematch',{rev:state.rev})
+ assert.equal(rematch.status,'playing')
+ assert.equal(Object.hasOwn(rematch,'ready'),false)
+})

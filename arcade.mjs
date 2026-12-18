@@ -50,7 +50,10 @@ function launch(M){
  let live=new URLSearchParams(location.search).get('scores')==='live'
  // While the final count is still to come, keep the table looking unfinished:
  // no results card and no revealed scores until the count dialog opens.
- let countPending=false
+ let countPending=false,countDone=false
+ // Online: seats ready for the final count (absolute), plus my seat and names.
+ let readyInfo=null
+ const readyGate=()=>online&&countPending&&readyInfo&&Array.isArray(readyInfo.ready)&&readyInfo.ready.length<readyInfo.names.length
  const showScores=(v=state)=>live||!!v?.winners.length&&!countPending
  const sound=audioControls($('nav'))
  const roundInfo=tableMenu($('header nav'),online)
@@ -118,6 +121,8 @@ function launch(M){
   root.removeAttribute('aria-busy')
   roomNames=names
   myName=data.names[data.me]
+  if(fresh)countDone=false
+  readyInfo=Array.isArray(data.ready)?{ready:data.ready,me:data.me,names:data.names}:null
   selection=mix=swapFrom=finalHand=finalPair=null
   g={log:v.log,trash,deck:{length:deckCount},refilled}
   session={frames}
@@ -132,6 +137,7 @@ function launch(M){
  }
  function start(){
   countPending=false
+  countDone=false
   if(online)return room.room()
   duel.close()
   clearTimeout(timer)
@@ -290,14 +296,15 @@ function launch(M){
   }
   const shifts=[]
   function conclude(){
-   if(v.winners.length&&motion){
-    showCount(v,who,sound,()=>{countPending=false;render();announce();$('.cue').scrollIntoView({block:'nearest'})})
+   if(v.winners.length&&motion&&countPending&&readyGate())return
+   if(v.winners.length&&motion&&countPending){
+    showCount(v,who,sound,()=>{countPending=false;countDone=true;render();announce();$('.cue').scrollIntoView({block:'nearest'})})
     if(countPending&&!document.querySelector('.scoreShow')){countPending=false;render();announce()}
    }else announce()
   }
   const apply=(wait=false)=>{
    const old=state
-   countPending=!!(v.winners.length&&motion&&!old?.winners?.length)
+   countPending=!!(v.winners.length&&motion&&!countDone&&(!old?.winners?.length||online))
    const origins=old?handPositions(root,old.hand):null
    // A local preview is already in the new order. If confirmed quickly,
    // continue any unfinished movement instead of playing it all over again.
@@ -826,6 +833,15 @@ function launch(M){
   }
   return feedLine(live?e:{...e,msg:e.msg.replace(/ [(][+−-]?\d+ ★[)]\.$/,'.')},who,txt,card)
  }
+ // Online showdown: every player confirms before the final count starts.
+ function readyPanel(){
+  const {ready,me:seat,names}=readyInfo
+  const mine=ready.includes(seat)
+  const chips=names.map((n,i)=>'<li class="'+(ready.includes(i)?'isReady':'')+'">'+(ready.includes(i)?'✓ ':'')+esc(i===seat?'You':n)+'</li>').join('')
+  const waiting=names.filter((n,i)=>!ready.includes(i)&&i!==seat)
+  return '<div class="readyGate"><p>Every final swap is done. The count starts when everyone is ready.</p><ul class="readyList">'+chips+'</ul>'+
+   (mine?'<p class="readyWait" role="status">Waiting for '+esc(waiting.join(', ').replace(/, ([^,]*)$/,' and $1'))+'…</p>':'<button type="button" id="readyCount" class="ui-primary">I’m ready · Reveal the scores</button>')+'</div>'
+ }
  function finalControls(p){
   if(p?.type!=='finalSwap')return ''
   const k=finalPair?p.options.findIndex(o=>o.a===finalPair[0]&&o.b===finalPair[1]):0
@@ -888,7 +904,7 @@ function launch(M){
   root.classList.toggle('closingRound',!!v.closing&&!won&&!finale)
   root.classList.toggle('finalSwap',finale)
   root.classList.toggle('opening',!!v.peaceful&&v.round===1)
-  root.dataset.phase=p?.type||(won?'finished':'waiting')
+  root.dataset.phase=p?.type||(won?'finished':readyGate()?'countReady':'waiting')
   root.classList.toggle('pickingTeam',!!target)
   root.classList.toggle('fullHand',v.hand.length>5)
   roundInfo.innerHTML=won?'Results':finale?'Final swap · '+(v.finalIndex+1)+'/'+players:
@@ -915,7 +931,7 @@ function launch(M){
   ${finalControls(p)}
   ${pass>=0?'<button id="passTurn" data-action="'+pass+'">Pass</button>':''}
   ${p?.type==='place'?'<button title="Change card" aria-label="Change card" id="changeDes">Change card</button>':''}
-  ${won?'<button id="again">Play again</button>':step}</div>
+  ${won?'<button id="again">Play again</button>':readyGate()?readyPanel():step}</div>
   ${next?'<div class="options">'+next+'</div>':''}
   <div class="handarea"><div class="handHeading"><h2>Your hand <small>${v.hand.length}</small></h2><span>${tip}</span><span class="touchHint">${'Hold to read'}</span></div><div class="rail"><h2>Your hand</h2><p>${discarding()?'Pick a card to discard, then confirm.':p?.type==='place'?'Tap another card to switch.':handOpts?'Choose a highlighted card.':'Tap a card to read it.'}</p></div>
   <div class="stack hand">${v.hand.map((c,k)=>card(c,finalHand===k?'held':p?.type==='block'?(c.id===5?'selectable':'dim'):['play','place','finalSwap'].includes(p?.type)&&!canSelectHand(k)?'dim':(p?.type==='place'||p?.type==='target'&&p.trade)&&p.hand===k?'held':opts.some(o=>o.hand===k)?'selectable':handOpts?'dim':'',k)).join('')||'<span>No cards in hand</span>'}</div></div>
@@ -991,6 +1007,7 @@ function launch(M){
   $('#jump')?.addEventListener('click',toMyMove)
   if(online&&$('#again'))$('#again').textContent='Table menu'
   $('#again')?.addEventListener('click',start)
+  $('#readyCount')?.addEventListener('click',e=>{e.currentTarget.disabled=true;e.currentTarget.textContent='Ready ✓';room.ready()})
   $('#matchReplay')?.addEventListener('click',()=>{
    if(state.winners.length)showReplay({frames:session.frames,modal,open,who})
   })
