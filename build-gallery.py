@@ -44,7 +44,7 @@ def build(output):
     kit = os.getenv('DES_KIT') == '1'
     local = {
         './': 'lineup.html', 'boxes.html': 'boxes.html', 'backs.html': 'backs.html',
-        'review.html': '../Start%20here.html', 'design/lineup/deck-90.pdf': '../03-Production/deck-90.pdf'
+        'review.html': '../Start%20here.html', 'print/Des-Minuteman-90-Cards.pdf': '../03-Production/Des-Minuteman-90-Cards.pdf'
     }
 
     def link(match):

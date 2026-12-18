@@ -228,11 +228,7 @@ async function show(i){
  notice=setTimeout(()=>{status.hidden=false;status.textContent='Loading '+b.name+'…'},250)
  byId('name').textContent=b.name
  byId('number').textContent='Box '+String(i+1).padStart(2,'0')+' / '+boxes.length+(b.id===featured[0]?'  ·  Lead cover':'')
- byId('printWrap').href='design/lineup/'+(b.id===featured[0]?'printvie-90.pdf?v=73':'wraps/'+b.id+'.pdf?v=72')
- const wrap=byId('printWrap')
- const printSize=wrap.href.includes('printvie-90.pdf')?'90-card':'72-card'
- wrap.firstChild.textContent=printSize+' box '
- wrap.setAttribute('aria-label','Print '+b.name+' '+printSize+' box (PDF)')
+ byId('printWrap').hidden=b.id!==featured[0]
  byId('download').href=asset(b.glb)
  byId('download').download=b.id+'.glb'
  byId('download').setAttribute('aria-label','Download '+b.name+' 3D model (GLB)')

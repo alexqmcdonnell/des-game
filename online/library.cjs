@@ -10,7 +10,8 @@ module.exports=async function library(root,dir,allowed,pages){
   'lineup-cards.mjs','sound.mjs','dream-face.mjs','icons.mjs','packaging/posters/headliner.webp',
   // Preserve direct links to the original two-sided insert.
   'design/lineup/family-guide.pdf','design/lineup/guide-front.png','design/lineup/guide-back.png',
-  'design/boxes/manifest.json'
+  'design/boxes/manifest.json',
+  'print/Des-Minuteman-90-Cards.pdf','print/Des-Minuteman-Tuck-Box.pdf'
  ])
  const {cards}=await import('../lineup-cards.mjs')
  for(const {id} of cards)files.add('dream/'+id+'.webp')
@@ -18,7 +19,6 @@ module.exports=async function library(root,dir,allowed,pages){
  for(const box of boxes){
   for(const key of ['glb','front','back','left','right','top','bottom','thumb'])
    files.add('design/boxes/'+box[key])
-  if(box.id!=='headliner')files.add('design/lineup/wraps/'+box.id+'.pdf')
  }
  for(const face of await readdir(join(root,'design/lineup/faces')))
   if(face.endsWith(' Des.png'))files.add('design/lineup/faces/'+face)

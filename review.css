@@ -176,6 +176,10 @@ header{background:#102139;border:0}
 #explore .feature p:not(.eyebrow){font-size:15px}
 #explore .feature .eyebrow{font-size:11px;letter-spacing:.08em}
 #explore .feature>div:first-child{width:60%}
+#print{padding-bottom:44px}
+#print>p{margin-top:16px}
+#print .allPrint small{background:#20e1d2}
+#print .allPrint b{color:#20e1d2}
 .allPrint{display:flex;gap:20px;align-items:center;margin-top:24px;padding:18px 22px;border-radius:14px;background:var(--ink);color:white;font-size:15px}
 .allPrint b{color:#8be6e9;font-size:19px}
 .allPrint:hover b{text-decoration:underline}

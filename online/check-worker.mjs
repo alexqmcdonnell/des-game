@@ -91,8 +91,7 @@ for(const name of ['cards','boxes','guide','review','report','swipe','backs']){
  const html=await readFile(new URL('../dist/public/'+name+'.html',import.meta.url),'utf8')
  assert.match(html,/<!doctype html>/i)
 }
-for(const name of ['cards','review-20','deck-90','print-all']){
- const path='/design/lineup/'+name+'.pdf'
+for(const path of ['/design/lineup/review-20.pdf','/print/Des-Minuteman-90-Cards.pdf']){
  const ASSETS={fetch:async url=>new Response(await readFile(new URL('../dist/public'+new URL(url).pathname,import.meta.url)))}
  const res=await cloud.fetch(new Request(base+path.slice(1)),{ASSETS})
  const actual=Buffer.from(await res.arrayBuffer())
@@ -102,8 +101,9 @@ for(const name of ['cards','review-20','deck-90','print-all']){
 assert.deepEqual(await readFile(new URL('../dist/public/des-hero.jpg',import.meta.url)),
  await readFile(new URL('../des-hero.jpg',import.meta.url)))
 
-for(const name of ['printvie-90','printvie-90-proof']){
- const path='design/lineup/'+name+'.pdf'
- assert.deepEqual(await readFile(new URL('../dist/public/'+path,import.meta.url)),
-                  await readFile(new URL('../'+path,import.meta.url)))
-}
+const box='print/Des-Minuteman-Tuck-Box.pdf'
+assert.deepEqual(await readFile(new URL('../dist/public/'+box,import.meta.url)),
+                 await readFile(new URL('../'+box,import.meta.url)))
+const review=await readFile(new URL('../dist/public/review.html',import.meta.url),'utf8')
+assert.deepEqual([...review.matchAll(/href="([^"]+?\.pdf)[^"]*"/g)].map(m=>m[1]),
+ ['print/Des-Minuteman-90-Cards.pdf',box])

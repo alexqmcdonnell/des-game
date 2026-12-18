@@ -291,8 +291,11 @@ def main():
                         painted = [b for op, b in proof[0].get_bboxlog() if op=='fill-image']
                         for panel, rect in FOLDS90.items():
                             check(any(same(b,rect) for b in painted), 'Proof placement '+panel)
-                check(urlsplit(page.locator('#printWrap').get_attribute('href')).path=='design/lineup/'+linked,
-                      slug+' viewer linked to wrong wrap')
+                link = page.locator('#printWrap')
+                check(link.is_visible() == (slug == 'headliner'), slug+' print link visibility')
+                if slug == 'headliner':
+                    check(urlsplit(link.get_attribute('href')).path == 'print/Des-Minuteman-Tuck-Box.pdf',
+                          'Headliner must link to the Minuteman box')
                 with fitz.open(PRINT/path) as doc:
                     check(len(doc)==1,slug+' wrap length')
                     wrap(box,doc[0])

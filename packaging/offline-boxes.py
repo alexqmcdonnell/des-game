@@ -60,8 +60,7 @@ def boxes_page():
     js = replace_one(js, r'^function updateLink\(\)\{[\s\S]*?^\}', '')
     js = js.replace(" history.replaceState(null,'',path)", '').replace(' updateLink()', '')
     js = replace_one(js, r"^byId\('share'\)\.onclick=[\s\S]*?^\}", '')
-    js = replace_one(js, r"^ byId\('printWrap'\)\.href=.*$",
-                     " byId('printWrap').href='../03-Production/'+(b.id===featured[0]?'printvie-72':'Other-boxes/'+b.id)+'.pdf'")
+    source = source.replace('href="print/Des-Minuteman-Tuck-Box.pdf"', 'href="../03-Production/Des-Minuteman-Tuck-Box.pdf"')
 
     models = json.loads((BOXES / 'manifest.json').read_text(encoding='utf-8'))
     for model in models:

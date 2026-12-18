@@ -139,7 +139,7 @@ function display(next){
  const first=1+2*cards.slice(0,current).reduce((n,c)=>n+c.count,0)
  const page=side==='back'?first+1:first
  pdf.setAttribute('href',printDeck+'#page='+page)
- pdf.title='Print deck · '+cards[current].name+' · page '+page
+ pdf.title='Minuteman print edition · '+cards[current].name+' · page '+page
  magnify(1)
  linkCard(cards[current])
  if(focused)(front.inert?back:front).focus({preventScroll:true})

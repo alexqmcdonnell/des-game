@@ -1,5 +1,7 @@
 # Rebuild Des of All Trades
 
+**For printing, use the [two submitted Minuteman PDFs](../print/README.md).** The tools below create development proofs, models and historical archives. Their output stays separate from the Minuteman files.
+
 Run these commands from the repository root. Use Python 3.11 or newer, Node.js 22 or newer, npm, Chromium or Google Chrome, and `unzip` for the offline check.
 
 ```sh

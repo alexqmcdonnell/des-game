@@ -43,12 +43,18 @@ PDFS = {
     'playtest-report.pdf': (NOTES, 2, LETTER),
     'test-pair.pdf': (NOTES, 1, LETTER),
     'scorepad.pdf': (HOME, 1, LETTER),
+    'Des-Minuteman-90-Cards.pdf': (PRESS, 180, (234, 306)),
+    'Des-Minuteman-Tuck-Box.pdf': (PRESS, 3, (792, 612)),
     'deck-72.pdf': (PRESS, 144, (180, 252)),
     'printvie-72.pdf': (PRESS, 1, WRAP),
     'printvie-proof.pdf': (PRESS, 1, WRAP),
 }
 README = """DES OF ALL TRADES
-2–6 players  /  72 cards
+2–6 players  /  90 cards
+
+For Minuteman use only the two Des-Minuteman PDFs in 03-Production.
+Print page 1 of the box only. Page 2 is for finishing and page 3 is a reference.
+The remaining print documents describe the historical 72-card archive.
 
 Extract this folder and open Start here.html for the table, the art and the print files.
 
@@ -135,7 +141,7 @@ def collect(stage):
             continue
         if name == 'backs.pdf':
             folder = f'{ART}/Backs'
-        files[f'{folder}/{name}'] = staged(PRINT / name)
+        files[f'{folder}/{name}'] = ROOT/'print'/name if name.startswith('Des-Minuteman-') else staged(PRINT / name)
     files[f'{ART}/card-lineup.png'] = staged(PRINT / 'card-lineup.png')
     for name in ('lineup.md', 'NIGHT-DECK.md', 'PLAYNOTES.md', 'FAMILY-MIX.md', 'LINEUP-MATRIX.md', 'TABLE-DIARY.md', 'FAIR-START.md', 'ATTACKS.md', 'RALLY.md'):
         files[f'{NOTES}/{name}'] = staged(ROOT / name)
@@ -183,8 +189,9 @@ def validate(path):
         _, count, size = PDFS[path.name]
         reader = PdfReader(path)
         require(len(reader.pages) == count, f'{path} requires {count} pages')
-        for page in reader.pages:
-            require(tuple(page.mediabox) == (0, 0, *size) and not page.rotation,
+        for i, page in enumerate(reader.pages):
+            sheet = WRAP if path.name == 'Des-Minuteman-Tuck-Box.pdf' and i == 2 else size
+            require(tuple(page.mediabox) == (0, 0, *sheet) and not page.rotation,
                     f'Unexpected page dimensions in {path}')
     elif path.suffix == '.png':
         with Image.open(path) as image:

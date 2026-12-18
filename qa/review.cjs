@@ -22,6 +22,8 @@ const base=process.argv[2]||'http://localhost:4180/', out=process.env.ARTIFACTS
    assert(dims[0]<=w+1,s+' overflow '+w)
   }
   await visit('review.html?ui=32.2','.allPrint')
+  assert.deepEqual(await p.locator('#print a').evaluateAll(els=>els.map(a=>a.getAttribute('href'))),
+   ['print/Des-Minuteman-90-Cards.pdf','print/Des-Minuteman-Tuck-Box.pdf'])
   const pitch=await p.locator('.pitch').evaluateAll(lines=>lines.map(el=>[el.innerText,getComputedStyle(el).font]))
   assert.equal(pitch.map(row=>row[0]).join(' '),'Des is a man of many talents. But what is the most optimal combination of his skills? DJ, diagnose, and defend your way to total Des optimization.')
   assert.match(pitch[0][1],/Bitter/)
@@ -30,7 +32,7 @@ const base=process.argv[2]||'http://localhost:4180/', out=process.env.ARTIFACTS
   await shot('home',true)
   await visit('guide.html','.book .leaf')
   assert.equal(await p.locator('.leaf').count(),8)
-  assert.equal(await p.locator('.kit a[href$=".pdf"]').count(),3)
+  assert.equal(await p.locator('.kit a[href*=".pdf"]').count(),3)
   await click('.toc a[href="#attacks"]')
   assert.match(await p.locator('#attacks').innerText(),/Watch out for attacks/)
   await shot('rules',true)

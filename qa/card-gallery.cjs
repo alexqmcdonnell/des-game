@@ -96,7 +96,7 @@ async function inspect(browser,touch){
   }
   if(c.name==='Diner Des')assert.equal(await p.locator('#detail .ability>span').textContent(),
    'Attack: Ask a specific rival for a specific Des. If it’s in their hand, you take it. If not, they choose a card to give you.')
-  assert.match(await p.locator('#proofPDF').getAttribute('href'),/(?:design\/lineup|03-Production)\/deck-90\.pdf/)
+  assert.match(await p.locator('#proofPDF').getAttribute('href'),/(?:print|03-Production)\/Des-Minuteman-90-Cards\.pdf/)
   assert.equal(await p.locator('#proofPDF').evaluate(a=>a.hash),'#page='+firstPage)
   await fits()
   if(!touch){
