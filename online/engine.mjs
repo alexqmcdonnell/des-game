@@ -44,6 +44,7 @@ function perspective(names,me){
    if(e[k]!==undefined)entry[k]=e[k]
   }
   if(e.target!=null)entry.target=seat(e.target)
+  if(e.attacker!=null)entry.attacker=seat(e.attacker)
   // Only the owner needs a departure slot for animating their face-up cards.
   if(e.i===me){
    if(e.hand!=null)entry.hand=e.hand
@@ -103,7 +104,6 @@ export function table({seed,first=0,names,moves,peaceful=moves===undefined,rules
   v.phase=!q?'finished':mine||q.type==='finalSwap'?q.type:'waiting'
   v.winners=g.winners.map(seat)
   v.log=g.log.filter(e=>e.msg!=='let the attack through.').map(event)
-  v.lines=names.map(()=>'')
   v.openCount=q?g.hands[g.turn].length:0
   v.closingCount=q?closingCount:null
   // Every screen counts the teams in the same table order, from the first
@@ -123,7 +123,7 @@ export function table({seed,first=0,names,moves,peaceful=moves===undefined,rules
   }))
   const labels=rotate(names)
   labels[0]='You'
-  return {v,names:labels,trash:g.trash.slice(),deckCount:g.deck.length,refilled:!!g.refilled,watch,frames}
+  return {v,names:labels,trash:mine&&q.type==='recover'?g.trash.slice():[],watch,frames}
  }
  return {g,get q(){return q},advance,snapshot}
 }

@@ -17,9 +17,9 @@ function random(seed){
 
 // Catch damaged saves and replay drift, including a different pending bot
 // choice. Only the checksum is stored, never the reconstructed table.
-function checksum(data,{g,q,pending}){
+function checksum(data,{g,q,pending},legacyLines=0){
  const s=JSON.stringify([data,g.round,g.turn,g.deck,g.trash,g.rows,g.hands,
-  g.log.length,q.type,q.i,q.options.length,pending])
+  g.log.length+legacyLines,q.type,q.i,q.options.length,pending])
  let h=2166136261
  for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619)
  return h>>>0
@@ -46,7 +46,6 @@ function botView(g,i){
  const {rand,round,first,turn,closing,peaceful,rules,handLimit,seats,rows,trash}=g
  const log=[]
  for(const e of g.log){
-  if(e.quote)continue
   const event={}
   if(e.delta||e.obtained!=null){
    event.i=e.i
@@ -71,21 +70,8 @@ function botView(g,i){
 
 function plan(M,g,q,policy){
  if(!q||q.i===0)return
- // Planning a bot consumes randomness even if the app closes before its
- // move. Rebuild the same pending choice and public quote exactly once.
- const view=botView(g,q.i)
- const pending=M.bot(view,q,g.styles?.[q.i]||'balanced',policy)
- // Passing with a Defender is private. Do not ask for dialogue, append a
- // quote, or expose a waiting bot turn that would give its hand away.
- if(hiddenPass(q,pending))return pending
- const silent=(q.type==='rival'&&q.c===9)||
-  (q.type==='guess'&&q.target!==g.seats.find(i=>i!==q.i))||
-  (q.type==='rps'&&(q.i!==g.turn||g.log[0]?.msg.includes('threw ')))
- const line=silent?'':M.speech?.(view,q,pending)||q.title
- const generic=q.type==='place'&&/^I[’']ll (?:use .+[’']s power here[.]|fill this gap with )/.test(line)
- g.lines[q.i]=generic?'':line
- if(g.lines[q.i])g.log.unshift({i:q.i,msg:g.lines[q.i],quote:true})
- return pending
+ // Replaying a pending choice must consume the same randomness exactly once.
+ return M.bot(botView(g,q.i),q,g.styles?.[q.i]||'balanced',policy)
 }
 
 function table(M,config,saved=null){
@@ -102,12 +88,11 @@ function table(M,config,saved=null){
  // Assign styles without drawing from the game RNG. Rebuilding the same
  // mixed table restores both the seats and their exact decision sequence.
  if(mixed)g.styles=g.seats.map(i=>i?['rush','engine','attack'][(seed+i-1)%3]:null)
- g.lines=Array(players).fill('')
  if(six)g.handLimit=6
  const stream=M.play(g),moves=[]
  let saveEnabled=!!saved
  const history=historyRecorder()
- const session={g,frames:history.frames,lastStart:0,dealt:g.hands[0].length,q:stream.next().value,advance,saveDeal}
+ const session={g,seed,frames:history.frames,lastStart:0,dealt:g.hands[0].length,q:stream.next().value,advance,saveDeal}
  session.pending=plan(M,g,session.q,policy)
 
  function step(index){
@@ -167,7 +152,13 @@ function table(M,config,saved=null){
  if(saved){
   const {check,...data}=config
   for(const index of data.moves)step(index)
-  if(!session.q||hiddenPass(session.q,session.pending)||checksum(data,session)!==check)return null
+  if(!session.q||hiddenPass(session.q,session.pending))return null
+  // Early v2 saves counted up to one commentary line per bot decision in
+  // the checksum. Only the length can differ. Verify all moves, cards,
+  // pending choice and saved fields using each possible old length.
+  for(let extra=0;checksum(data,session,extra)!==check;extra++){
+   if(extra>=moves.length+1)return null
+  }
  }
  return session
 }

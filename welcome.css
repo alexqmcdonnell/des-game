@@ -93,7 +93,7 @@ dialog.dreamWelcome::backdrop,body.atLobby:has(#board.lineup){
  .lid #quickStartTitle{bottom:5%}
  .lid .wordmark{height:min(27cqw,23cqh)}
  .lid::after{background:linear-gradient(transparent 48%,#0c103320 57%,#0a1030e3 83%,#0b102d)}
- .dreamWelcome .teach,.roomSpread .roomPanel{
+ .roomSpread .roomPanel{
   padding:clamp(16px,2.6dvh,28px) clamp(18px,6vw,32px) max(10px,env(safe-area-inset-bottom))
  }
  .dreamWelcome .purpose{font-size:clamp(17px,2.45dvh,22px);margin:0 0 clamp(13px,2.4dvh,24px)}
@@ -115,9 +115,6 @@ dialog.dreamWelcome::backdrop,body.atLobby:has(#board.lineup){
  .dreamWelcome .resumeTable{padding-block:7px;min-height:38px;margin-bottom:9px}
 }
 @media(prefers-reduced-motion:no-preference){
- .lid .cast{animation:coverIn .6s cubic-bezier(.15,.77,.32,1) both}
- .lid #quickStartTitle{animation:stampIn .4s .08s ease-out both}
- @keyframes coverIn{from{transform:translate(-50%,5px) scale(1.04)}}
  @keyframes stampIn{from{opacity:0;transform:translateY(6px)}}
 }
 
@@ -168,7 +165,7 @@ dialog.dreamWelcome::backdrop{background:transparent}
 @media(max-height:730px){.roomTitleRow{margin-bottom:6px}}
 .dreamWelcome .aiOptions .aiBack{background:#e7eeee;color:#14314a;border:0;margin:0 0 12px}
 @media(prefers-reduced-motion:no-preference){
- .dreamWelcome .teach,.roomSpread .roomPanel{animation:stampIn .22s ease-out both}
+ .roomSpread .roomPanel{animation:stampIn .22s ease-out both}
 }
 @media(max-width:730px) and (orientation:portrait){
  @container (aspect-ratio > 1/1){
@@ -185,7 +182,6 @@ dialog.dreamWelcome::backdrop{background:transparent}
 
 /* Preserve the moving wall under the actual menu. Give the cover, title
    and choices one clock when they arrive together on a fresh visit. */
-.firstCover.dreamWelcome :is(.cast,#quickStartTitle,.teach){animation:none}
 .dreamWelcome.waitingArt{opacity:0}
 .artWall.openingWall::after{opacity:.08}
 .artWall:not(.openingWall)::after{transition:opacity .45s .4s}

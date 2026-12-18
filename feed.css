@@ -8,7 +8,6 @@
 
 .lineup aside{padding:0;overflow:hidden}
 .lineup aside .section{padding:14px 16px;border-bottom:1px solid #dce3ea}
-.lineup #morelog{font-size:13px;font-weight:650;padding:5px 9px;color:var(--green);background:#ecf4fb;border-radius:6px}
 .lineup .feed{
  margin:0;min-width:0;padding:0 15px 12px;line-height:1.45;
  color:#435975;scrollbar-color:#c8d6e6 transparent;overscroll-behavior:contain
@@ -40,13 +39,6 @@
 .feedNote.line{color:#53667b;font-size:13px}
 .feedEntry.line .playing{width:35px;align-self:center;box-shadow:none}
 .feedEntry.line .playing:hover{outline:2px solid var(--seat);outline-offset:2px}
-.feedQuote .feedText{
- display:block;padding:8px 10px;border-radius:3px 11px 11px 11px;
- background:color-mix(in srgb,var(--seat) 6%,white);
- color:#1a3250;line-height:1.45
-}
-.feedQuote .feedBy{display:block;margin:2px 0 5px}
-
 /* Consecutive actions share a heading. Preserve the name for screen readers. */
 :is(.seatFeed0+.seatFeed0,.seatFeed1+.seatFeed1,.seatFeed2+.seatFeed2,.seatFeed3+.seatFeed3,.seatFeed4+.seatFeed4,.seatFeed5+.seatFeed5){
  border-top:0;margin-top:0;padding-top:7px
@@ -71,22 +63,14 @@
  .lineup .feed .feedEntry{--initial:22px;align-items:center;min-height:42px;font-size:13px;padding:7px 10px;gap:8px}
  .lineup .feed :is(.feedEntry,.auditSlip):not(:first-child){display:none}
  .lineup .feed .feedEntry .playing{width:25px}
- .lineup .feed .feedQuote{background:color-mix(in srgb,var(--seat) 6%,white)}
- .lineup .feed .feedQuote .feedBy,.lineup .feed .feedQuote .feedText{display:inline;background:none;margin:0;padding:0}
 }
 
 /* One useful headline at handoff. The full history stays in chronological
    groups behind the recap and remains available through the main log. */
-.lineup #recap{display:flex;width:100%;align-items:center;gap:8px;justify-content:space-between;text-align:left;background:#e1f1ff;color:#102e49;border:0;border-radius:10px;margin:12px 0 0;padding:12px 13px;font:600 14px/1.38 system-ui;white-space:normal;box-shadow:none}
-.lineup #recap:hover{background:#cbe6ff}
-.lineup #recap b{font-weight:450}
-.lineup #recap em{font-style:normal;font-weight:730;color:#155483;white-space:nowrap}
 #modal .newsList{margin:8px 0;padding:0;list-style:none;font:15px/1.45 system-ui;text-align:left}
 #modal .newsList li{padding:9px 12px;border-bottom:1px solid #dde5ed}
 #modal .newsList .yourNews,#modal .latestDraw{text-align:left;color:#102e49;background:#e1f1ff;border-radius:8px;font-weight:700}
 #modal .latestDraw{padding:12px;font-size:16px}
 #modal #newsHistory{background:#164b72;color:white;padding:12px 15px;border-radius:8px}
 @media(max-width:970px){
- .lineup #recap{margin:0;padding:7px 10px;min-height:42px;font-size:13px}
- .lineup .feed #recap~.line{display:none}
 }

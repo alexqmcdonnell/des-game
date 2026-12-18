@@ -48,7 +48,6 @@ dialog .action{margin:4px}
 .zoom.preview{position:fixed;margin:0}
 .lineup .myrow{gap:4px 9px}
 .lineup .pitch .offer{width:min(17.5%,10.5vh)}
-.lineup #deckView{font-size:13px;color:var(--green);padding:3px 8px;background:#fff9}
 @media(max-width:970px){
  .lineup .pitch .offer{width:29%}
  .lineup .myrow{flex-direction:column}
@@ -97,7 +96,6 @@ dialog .action{margin:4px}
  .lineup .pitch .formation{--w:min(15vw,62px);--gap:10px}
  .lineup .myrow{flex-direction:row;flex-wrap:wrap;gap:4px;max-width:54vw}
  .pile{font-size:11px}.pile .backcard,.lineup .pile .playing,.emptyPile{width:12vw}
- .lineup .pile #deckView{font-size:10px;padding:3px}
  .lineup .hand .playing{width:30%}
 }
 .swapShow>div>.zoom{width:100%;margin:6px 0 14px}

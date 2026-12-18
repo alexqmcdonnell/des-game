@@ -33,7 +33,7 @@ export function guardPulse(slot,threat,pace){
 
 // Use a temporary layer outside the table. The receiving snapshot rebuilds
 // the board, so keeping either moving card inside it would cut off its path.
-export function takeout({actor,target,discard,name,sound,pace,land,finish}){
+export function takeout({actor,target,name,sound,pace,land,finish}){
  const layer=document.createElement('div')
  layer.className='spotlight iceShot'
  const button=document.createElement('button')
@@ -50,7 +50,7 @@ export function takeout({actor,target,discard,name,sound,pace,land,finish}){
  const width=Math.min(innerWidth*.26,innerHeight*.21,158)
  const start=center(source)||{x:innerWidth/2,y:innerHeight,w:width*.52}
  const hit=center(target)||{x:innerWidth/2,y:innerHeight*.26,w:width*.7}
- const pile=center(discard)||{x:innerWidth*.89,y:innerHeight*.45,w:24}
+ const end={x:innerWidth+30,y:innerHeight*.4,w:42}
  const bound=(p,w)=>({x:Math.max(w*.52,Math.min(innerWidth-w*.52,p.x)),
   y:Math.max(w*.72,Math.min(innerHeight-w*.72,p.y)),w})
  const aim=bound(hit,Math.max(hit.w,width*.57))
@@ -101,14 +101,14 @@ export function takeout({actor,target,discard,name,sound,pace,land,finish}){
   if(closed)return
   commit();cleanup();finish()
  }
- // Contact commits the play. Read *new* slot and pile positions only then:
- // the expanded targeting board collapses and the first discard now exists.
+ // Contact commits the play. Measure the returning card after
+ // the expanded targeting board collapses.
  function collide(){
   if(closed||landed)return
   sound?.countCard(10)
   const nextTable=commit()
-  const end=center(nextTable?.discard)||pile,home=center(nextTable?.actor)||start
-  cover(nextTable?.discard);cover(nextTable?.actor)
+  const home=center(nextTable?.actor)||start
+  cover(nextTable?.actor)
   for(let i=0;i<14;i++){
    const ray=document.createElement('i'),a=i*360/14
    ray.style.left=aim.x+'px'

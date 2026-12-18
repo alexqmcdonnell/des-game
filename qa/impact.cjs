@@ -36,7 +36,7 @@ async function run(b,shot,width){
    assert.equal(await p.locator('.iceShot .art14').count(),1)
    await p.waitForTimeout(520)
    await proof('takeout')
-   await p.waitForSelector('.middleCards .art14',{state:'attached'})
+   await p.waitForSelector('.iceShot',{state:'detached'})
    assert.equal(await p.locator('.yours .art14').count(),0)
    assert.equal(await p.locator('.seat .art10').count(),1)
   }else{

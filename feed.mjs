@@ -3,10 +3,9 @@
 export function feedLine(e,who,txt,card){
  const player=who(e.i)
  const name=txt(player)
- const spoken=!!e.quote
- const quiet=!spoken&&!e.card&&/^(drew |gave up |lost a hand card|could not draw)/.test(e.msg)
- const style=spoken?'feedQuote':quiet?'feedNote':'feedAction'
- const action=spoken?'“'+txt(e.msg)+'”':actionText(e,txt)
+ const quiet=!e.card&&/^(drew |gave up |lost a hand card|could not draw)/.test(e.msg)
+ const style=quiet?'feedNote':'feedAction'
+ const action=actionText(e,txt)
  return `<div class="line feedEntry seatFeed${e.i} ${style}">
   <span class="feedMark" aria-hidden="true">${txt(player[0])}</span>
   <div class="feedCopy"><b class="feedBy">${name}</b> <span class="feedText">${action}</span></div>

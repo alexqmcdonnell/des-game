@@ -4,7 +4,7 @@ import {icon} from './icons.mjs?v=43'
 
 // The inspector takes only public rows. Neither a lock nor the possibility
 // of blocking tells us whether somebody has a Defender in their hand.
-export function openRival({index,rows,who,approach,question,guards,modal,open,onPick}){
+export function openRival({index,rows,who,question,guards,modal,open,onPick}){
  if(!Number.isInteger(index)||index<1||index>=rows.length)return
  const target=question?.type==='target',rival=question?.type==='rival'
  const action=target||rival?getCard(question.c):null
@@ -88,13 +88,6 @@ export function openRival({index,rows,who,approach,question,guards,modal,open,on
  function render(){
   title.textContent=who(index)+'’s team'
   modal.setAttribute('aria-label',title.textContent)
-  const strategy=approach?.(index)
-  if(strategy&&!action){
-   const note=document.createElement('small')
-   note.className='rvApproach'
-   note.textContent=strategy
-   title.append(note)
-  }
   const row=rows[index]
   board.innerHTML=row.map((id,s)=>{
    const c=getCard(id)

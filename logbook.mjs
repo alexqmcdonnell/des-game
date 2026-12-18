@@ -1,4 +1,4 @@
-// The feed already arrives newest first. Measure the actual cards, dialogue
+// The feed already arrives newest first. Measure the actual cards, actions
 // and Audit slips instead of guessing how many entries fit on a phone.
 export function showHistory({log,logLine,open,modal}){
  const content=log.length?log.map(logLine):['<p>No plays yet.</p>']
@@ -55,7 +55,7 @@ export function showHistory({log,logLine,open,modal}){
   }
   entries.forEach((entry,k)=>{
    if(heights[k]<=cap||!entry.querySelector('.feedText'))return add(entry,heights[k])
-   // A very long quote at large text sizes can need its own continuation.
+   // A very long action at large text sizes can need its own continuation.
    // Keep the original intact for rotation and repeat the speaker each time.
    const copy=entry.cloneNode(true)
    entry.replaceWith(copy)

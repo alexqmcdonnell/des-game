@@ -53,7 +53,6 @@ body:has(#board.lineup) #modal .transferCard>b{
  #modal .fanFoot:not(:has(.fanJump)) .fanConfirm{min-width:0}
 }
 @media(max-height:610px) and (max-width:540px){
- #modal .rvBar .rvApproach{display:none}
  #modal:has(>.zoom)>.zoom{width:min(64vw,46dvh)}
  #modal:has(>.transferCards)>h2{margin-bottom:9px}
  #modal .transferCard{width:min(47%,25dvh)}

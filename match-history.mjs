@@ -10,7 +10,7 @@ export function historyRecorder(){
   if(next?.type==='play'&&next.i===owner&&(next.mowed||answered==='mow'))return
   if(cancel||next&&!(next.type==='play'&&!next.extra||next.type==='mow'||next.type==='finalSwap'))return
   const events=g.log.slice(0,g.log.length-start).reverse().flatMap(e=>{
-   if(e.quote||e.msg==='let the attack through.')return []
+   if(e.msg==='let the attack through.')return []
    // Whitelist the visible outcome. Never store option indices, hidden
    // hand contents, private passes, throw choices or in-progress guesses.
    if(e.count===1||e.blocked!=null||e.target!=null||e.recovered||e.swap||e.final||

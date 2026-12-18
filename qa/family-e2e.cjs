@@ -87,7 +87,8 @@ async function test(browser,scenario){
   {
    assert.equal(new URL(page.url()).searchParams.has('rivals'),false)
    await hit('.rivalName')
-   assert.match(await loc('.rvApproach').innerText(),/Rush|Engine|Attack/)
+   assert.match(await loc('.rvBar h2').innerText(),/’s team$/)
+   assert.doesNotMatch(await loc('.rvBar').innerText(),/Rush|Engine|Attack/)
    await hit('#modal .close')
   }
   let reviews=0
@@ -118,23 +119,29 @@ async function test(browser,scenario){
    assert(state.overflow<=1,'Horizontal page overflow '+state.overflow)
    assert.deepEqual(errors,[])
    if(phase==='finished')break
-   if(checkRecap&&await loc('#recap').isVisible()){
-    reviews++
-    const headline=await loc('#recap span').innerText()
-    assert.doesNotMatch(headline,/undefined|null|★|let the attack through/)
-    await hit('#recap')
-    assert.match(await loc('#modal').innerText(),/Since your last play/)
-    assert.doesNotMatch(await loc('#modal').innerText(),/undefined|null|★|let the attack through/)
-    await hit('#newsHistory')
-    assert.match(await loc('#modal').innerText(),/Play log/)
-    await hit('#modal .close')
-    if(reviews===2&&await page.evaluate(()=>localStorage.getItem('des.lineup.resume.v1')!==null)){
-     await page.reload()
-     await hit('.resumeTable')
-     await ready()
-     assert.equal(await loc('#recap span').innerText(),headline,'Recap changed after resume')
-     if(live)await settings()
-    }
+   if(checkRecap&&['play','finalSwap'].includes(phase)){
+    await hit('#tableMenu')
+    await hit('#history')
+    if(await loc('#newsHistory').isVisible()){
+     reviews++
+     const headline=await loc('.newsList').innerText()
+     assert.doesNotMatch(headline,/undefined|null|★|let the attack through/)
+     assert.match(await loc('#modal').innerText(),/Since your last play/)
+     assert.doesNotMatch(await loc('#modal').innerText(),/undefined|null|★|let the attack through/)
+     await hit('#newsHistory')
+     assert.match(await loc('#modal').innerText(),/Play log/)
+     await hit('#modal .close')
+     if(reviews===2&&await page.evaluate(()=>localStorage.getItem('des.lineup.resume.v2')!==null)){
+      await page.reload()
+      await hit('.resumeTable')
+      await ready()
+      await hit('#tableMenu')
+      await hit('#history')
+      assert.equal(await loc('.newsList').innerText(),headline,'Recap changed after resume')
+      await hit('#modal .close')
+      if(live)await settings()
+     }
+    }else await hit('#modal .close')
    }
    if(!live)assert.equal(state.scores,0,'Hidden score revealed')
    if(device==='mouse'&&!hovered&&phase==='play'&&await loc('.yours .playing').isVisible()&&await loc('.rivals .playing').isVisible()){

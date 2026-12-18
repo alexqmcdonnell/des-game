@@ -6,7 +6,6 @@ export function recap(entries,who,getCard,drawn){
  const rows=[]
  let power=null
  for(const e of [...entries].reverse()){
-  if(e.quote)continue
   const actor=who(e.i)
   const say=(text,priority=0)=>rows.push({text,priority})
   if(e.count===1&&e.placed!=null){

@@ -34,7 +34,7 @@ async function play(browser,width,players,reduce){
    const team=fan.parentElement.querySelector('.formation').getBoundingClientRect()
    const backs=[...fan.children].map(b=>b.getBoundingClientRect())
    return backs.length===n&&backs.every((b,k)=>b.width>0&&b.left>=seat.left&&b.right<=seat.right&&
-    (b.right<=team.left||b.top>=team.bottom)&&(!k||b.left-backs[k-1].left>5))
+    (b.top<team.bottom&&b.bottom>team.top&&b.bottom<=seat.bottom)&&(!k||b.left-backs[k-1].left>5))
   },n)
  }
  try{
@@ -43,7 +43,7 @@ async function play(browser,width,players,reduce){
    Math.random=()=>{Math.random=orig;return seed/4294967296}
    localStorage.setItem('des.tour.v1','done')
    localStorage.setItem('des.pace','Step');localStorage.setItem('des.qa','1')
-  },players===2?187:1607)
+  },players===2?5371:96)
   const url=new URL(base)
   url.searchParams.set('players',players)
   await p.goto(url.href)
@@ -52,7 +52,7 @@ async function play(browser,width,players,reduce){
   // seats before asserting that the first deal keeps rival hands closed.
   await ruby.waitFor({state:'attached'})
   await assertShut()
-  await hit(players===2?'.hand .art13':'.hand .art6')
+  await hit('.hand .art13')
   await hit('dialog[open][data-kind=read] [data-play-card]')
   await hit('.yours [data-slot="0"] button')
   await reveal()
@@ -71,9 +71,19 @@ async function play(browser,width,players,reduce){
   }else{
    await p.waitForSelector('.p1 .hiddenCards.spread',{state:'detached',timeout:3400})
    await assertShut()
-   await hit('.hand .art12')
+   // Hiker on the second peaceful turn. Spreadsheet goes live in round 3.
+   await hit('.hand .art15')
    await hit('dialog[open][data-kind=read] [data-play-card]')
    await hit('.yours [data-slot="1"] button')
+   await reveal()
+   await count(6)
+   await hit('#step')
+   await hit('#step')
+   await reveal()
+   await count(5)
+   await hit('.hand .art12')
+   await hit('dialog[open][data-kind=read] [data-play-card]')
+   await hit('.yours [data-slot="2"] button')
    await reveal()
    await p.waitForSelector('#guessForm')
    await assertShut()

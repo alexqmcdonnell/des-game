@@ -294,3 +294,16 @@ test('Careful Growth offers only hand cards in a new online game',()=>{
  assert.equal(t.g.rows[0][1],10)
  assert.equal(t.g.tucked[0][0].length,1)
 })
+
+test('A public block credits the right attacker and defender from every seat',()=>{
+ const t=open(29,0)
+ play(t,7)
+ pick(t,'rival',o=>o.target===3)
+ pick(t,'block',o=>o.block==='place')
+ for(const me of t.g.seats){
+  const {v,names}=wire(t,me)
+  const e=v.log.find(e=>e.blocked===7)
+  assert.equal(names[e.i],me===3?'You':'Des')
+  assert.equal(names[e.attacker],me===0?'You':'Rose')
+ }
+})

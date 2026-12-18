@@ -64,6 +64,12 @@ const base=process.argv[2]||'http://127.0.0.1:4180/'
   console.log(width,menuSize,errors)
   assert(menuSize[0]<=menuSize[1]+1)
   assert.deepEqual(errors,[])
+  if(width!==375){
+   await page.reload()
+   await page.waitForSelector('.qsStart')
+   assert.equal(await page.locator('.waitingArt').count(),0)
+   assert.equal(await page.evaluate(()=>opening.length),0)
+  }
   await page.close()
  }
  }finally{await browser.close()}

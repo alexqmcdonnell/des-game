@@ -23,13 +23,18 @@ export function artWall(){
  return wall
 }
 
-// One entrance per landing. A return to the game, saved deal or invite
+// One entrance per browser. A return to the game, saved deal or invite
 // should always be immediate. Keep the real HTML controls in their final slots.
 let landed=false
 function openCover(wall,menu){
  const reduce=matchMedia('(prefers-reduced-motion: reduce)')
  if(reduce.matches||!menu.animate||performance.getEntriesByType('navigation')[0]?.type==='back_forward'||
   document.referrer.startsWith(location.origin+'/'))return
+ try{
+  const key='des.opening.v1'
+  if(localStorage.getItem(key))return
+  localStorage.setItem(key,'seen')
+ }catch{} // The page-level guard still works with storage disabled.
  const events=new AbortController(),opts={signal:events.signal}
  const flights=[]
  const move=(node,frames,duration,delay=0,easing='cubic-bezier(.18,.8,.22,1)')=>{
@@ -41,7 +46,7 @@ function openCover(wall,menu){
   menu.classList.remove('waitingArt')
   wall.classList.remove('openingWall')
  }
- menu.classList.add('waitingArt','firstCover')
+ menu.classList.add('waitingArt')
  wall.classList.add('openingWall')
  menu.addEventListener('close',finish,opts)
  window.addEventListener('pointerdown',finish,opts)
@@ -96,7 +101,7 @@ function openCover(wall,menu){
 }
 
 export function menuCover(extra=''){
- const url=window.artURL?.('packaging/posters/headliner.webp')??'dream/web/cover.webp?v=57'
+ const url=window.artURL?.('packaging/posters/headliner.webp')??'dream/web/cover.webp?v=63'
  return `<div class="lid ${extra}">
   <img class="ambience" alt="" src="${url}">
   <img class="cast" fetchpriority="high" alt="" src="${url}">

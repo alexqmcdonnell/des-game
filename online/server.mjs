@@ -54,8 +54,7 @@ async function readBody(request){
 // replay. This allowlist is the only path from the private game to a browser.
 function result(code,rev,room,me,engine){
  const {game,status,names}=room
- const out={code,rev,status,names,me,game}
- if(status==='lobby')out.faces=room.faces
+ const out={code,rev,status,names,me,game,faces:room.faces}
  if(game&&status!=='lobby')out.snapshot=(engine||table(room)).snapshot(me)
  // Seats that pressed Ready for the final count. Absent on older rooms.
  if(Array.isArray(room.ready))out.ready=room.ready.slice()

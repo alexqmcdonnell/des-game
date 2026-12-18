@@ -1,5 +1,5 @@
 import {face,faceCount} from '../faces.mjs'
-import {artWall,menuCover} from '../intro.mjs?v=55'
+import {artWall,menuCover} from '../intro.mjs?v=63'
 // Room URLs contain an invitation only. The random key proving ownership
 // of a seat stays in the player's browser and goes only to the game API.
 import {renderSVG} from '../invite-qr.mjs'

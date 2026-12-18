@@ -48,6 +48,15 @@ const {chromium}=require('playwright')
    assert.equal(await page.locator('.yours .playing').count(),i+1)
    if(!i)assert.equal(await page.locator('.hand .art6').count(),0,'Jockey must leave the hand')
    assert.equal(await page.locator('.yours .tuckedBack').count(),i+1)
+   const lawn=page.locator('.yours .fullArt.art19')
+   assert(await lawn.evaluate(face=>{
+    const bounds=face.getBoundingClientRect()
+    return [...face.querySelectorAll('.topline span,.topline b,.growthCount')].every(label=>{
+     const r=label.getBoundingClientRect()
+     return r.top>=bounds.top-.5&&r.bottom<=bounds.bottom+.5&&r.left>=bounds.left-.5&&r.right<=bounds.right+.5
+    })
+   }),'A stacked title or score left the visible face')
+   if(process.env.ARTIFACTS)await page.screenshot({path:process.env.ARTIFACTS+'/stack'+(i+1)+'.jpg'})
    assert.equal(await page.locator('[data-tuck]').count(),0)
   }
   assert.deepEqual(errors,[])

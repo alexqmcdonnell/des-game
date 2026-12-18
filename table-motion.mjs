@@ -75,11 +75,11 @@ export function animateTable(root,oldState,v,events,sound,live,who){
  const reduce=reduced()
  const speed=v.pace==='Fast'?.32:1
  const delay=landingTime(root,speed)
- const deck=root.querySelector('.shared .backcard')
+ const mat=root.querySelector('.mat')
  const cue=(name,offset=0)=>{
   if(!sound||v.winners?.length)return
   const wait=reduce?0:delay+offset*speed
-  if(wait)setTimeout(()=>{if(deck?.isConnected)sound.play(name)},wait)
+  if(wait)setTimeout(()=>{if(mat?.isConnected)sound.play(name)},wait)
   else sound.play(name)
  }
  let gain=false
@@ -108,7 +108,7 @@ export function animateTable(root,oldState,v,events,sound,live,who){
  if(gain)cue('score')
  if(!reduce&&delay)spreadStack(root,oldState.hand.length,events,delay,speed)
  const flights=backFlights(events,v.hand.length)
- if(!flights.length||!deck)return
+ if(!flights.length||!mat)return
  const start=delay+(gain?100:0)*speed
  if(flights.some(f=>f.from==null))cue('draw',gain?100:0)
  // Stagger the next turn's draw behind a transfer or a multi-card power.
@@ -125,13 +125,13 @@ export function animateTable(root,oldState,v,events,sound,live,who){
   note.count++
   notes.set(i,note)
   if(reduce||!target)continue
-  const source=transfer?recipient(root,from,null):deck
+  const source=transfer?recipient(root,from,null)?.getBoundingClientRect():dealOrigin(mat)
   const origin=from===0?departures.get(events):null
   const visible=origin&&origin.right>0&&origin.left<innerWidth
   // Deal into distinct slots at the end of a visible fan, including a
   // transfer followed by a draw. Closed packets never disclose a count.
   const tail=flights.slice(k).filter(next=>next.i===i).length
-  deal(root,deck,visible?origin:source?.getBoundingClientRect(),target,wait,duration,from,-tail)
+  deal(root,visible?origin:source,target,wait,duration,from,-tail)
  }
  for(const [i,{count,anchor,when,from}] of notes){
   const label=from==null?who(i)+' drew '+count:
@@ -254,7 +254,14 @@ function finishOnInput(card,animation,finish){
  animation.oncancel=animation.onfinish=()=>controller.abort()
 }
 
-function deal(root,deck,origin,target,delay,duration,from,fanIndex=-1){
+// Draws enter from outside the play surface. No resting pile or tap target.
+function dealOrigin(mat){
+ const bar=mat.querySelector('.shared')
+ const y=bar?.offsetHeight?bar.getBoundingClientRect().top:innerHeight*.4
+ return {left:-36,top:y,width:30,height:42}
+}
+
+function deal(root,origin,target,delay,duration,from,fanIndex=-1){
  if(!origin?.width||!target?.offsetWidth)return
  const personal=target.matches('.hand [data-hand]')
  const slot=target.matches('.hiddenCards.spread')&&Array.from(target.children).at(fanIndex)
@@ -276,15 +283,15 @@ function deal(root,deck,origin,target,delay,duration,from,fanIndex=-1){
  const scale=width/fromWidth
  const lift=Math.min(29,Math.hypot(dx,dy)*.12)
  const turn=dx<0?-1:1
- // Clone just the public back. Neither hidden role nor hand count is used.
- const back=deck.cloneNode(false)
- back.classList.add('tableDeal')
+ // Create just the public back. Neither hidden role nor hand count is used.
+ const back=document.createElement('div')
+ back.className='backcard dreamBack tableDeal'
  if(from!=null)back.classList.add('tableTransfer')
  back.setAttribute('aria-hidden','true')
  Object.assign(back.style,{width:fromWidth+'px',height:fromHeight+'px',
   left:x-fromWidth/2+'px',top:y-fromHeight/2+'px'})
  root.append(back)
- // Leave the deck, lift over the table and settle at the actual card
+ // Enter from the left, lift over the table and settle at the actual card
  // width. Only the owner sees the second half of the turn around its edge.
  const land='translate('+dx+'px,'+dy+'px) rotate('+tilt+') scale('+scale+')'
  const flight=back.animate([
@@ -411,20 +418,20 @@ export function fanHand(root,v,origins,events=[]){
 
 export function dealOpening(root,sound,pace,dealt,v,who){
  sound?.play('shuffle')
- const deck=root.querySelector('.shared .backcard')
- if(!deck||document.hidden)return
+ const mat=root.querySelector('.mat')
+ if(!mat||document.hidden)return
  const fast=pace==='Fast'
  const speed=fast?.45:1
  const n=Number(root.dataset.players)
  const interval=Math.min(74,240/n)*speed
- const origin=deck.getBoundingClientRect()
+ const origin=dealOrigin(mat)
  const reduce=reduced()
  if(!reduce){
   for(let round=0;round<dealt;round++){
    for(let k=0;k<n;k++){
     const seat=(v.turn+k)%n
     const target=recipient(root,seat,round)
-    deal(root,deck,origin,target,(round*n+k)*interval,266*speed,null,round)
+    deal(root,origin,target,(round*n+k)*interval,266*speed,null,round)
    }
   }
  }
@@ -433,10 +440,10 @@ export function dealOpening(root,sound,pace,dealt,v,who){
  const delay=(dealt*n-1)*interval+252*speed
  const flights=backFlights(opening,v.hand.length)
  for(const {i,index} of flights){
-  if(!reduce)deal(root,deck,origin,recipient(root,i,index),delay,285*speed)
+  if(!reduce)deal(root,origin,recipient(root,i,index),delay,285*speed)
   arrivalCount(root.querySelector(i?'.p'+i:'.handHeading h2'),1,who(i)+' drew 1',fast,delay+180*speed)
  }
- if(flights.length)setTimeout(()=>{if(deck.isConnected)sound?.play('draw')},reduce?0:delay)
+ if(flights.length)setTimeout(()=>{if(mat.isConnected)sound?.play('draw')},reduce?0:delay)
 }
 
 // Only the player taking a turn opens a hand. A response (e.g. blocking an

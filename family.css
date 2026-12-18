@@ -24,7 +24,6 @@ body:has(#board.lineup) .cue[data-signal=turn] .turnTag{background:#102139;color
 .lineup .personal .hand:has(:nth-child(7)){gap:7px}
 .lineup .personal .hand:has(:nth-child(8)){overflow-x:auto;justify-content:safe center;padding:9px}
 .lineup .personal .hand:has(:nth-child(8)) .playing{min-width:min(108px,21vw)}
-.lineup .seat.lit{box-shadow:inset 0 3px 0 var(--accent),0 2px 6px #112d4c15}
 .lineup .personal .pitch .available .vacant{box-shadow:inset 0 0 0 1px #94cefb;border:1px solid #b9e1ff}
 .lineup .personal .pitch .available:hover .vacant{color:#102139;background:#e6f5ff}
 .lineup .zones .personal .cue[data-signal] .attackTerm{font-size:inherit;letter-spacing:normal}
@@ -32,7 +31,6 @@ body:has(#board.lineup) .cue[data-signal=turn] .turnTag{background:#102139;color
 body:has(#board.lineup) header .bar{justify-content:space-between;gap:10px}
 @media(min-width:971px){
  .lineup .zones{grid-template-columns:clamp(95px,10.5%,120px) minmax(0,1fr);gap:12px}
- .lineup .shared .pile{max-width:100%}
  .lineup .shared{justify-content:center;gap:clamp(24px,6dvh,60px)}
  .lineup .personal{grid-template-columns:56% minmax(0,1fr);padding:12px;gap:10px 0}
  .lineup .personal .cue[data-signal]{padding:8px 3% 8px 8%}
@@ -63,7 +61,6 @@ body:has(#board.lineup) header .bar{justify-content:space-between;gap:10px}
  .lineup .personal .hand:has(:nth-child(5)){overflow-x:auto;justify-content:safe center;padding:9px 5px}
  .lineup .pitch .myrow h3{font-size:14px}
  .lineup .pitch .formation.public{--gap:5px}
- .lineup .shared .drawCount{left:0;transform:none}
 }
 @media(max-width:450px){
  body:has(#board.lineup) header .nav{display:none}
@@ -86,7 +83,6 @@ body:has(#board.lineup) header .bar{justify-content:space-between;gap:10px}
 .lineup[data-phase=target] .seat .position.available .playing{outline:2px solid #30658d;outline-offset:1px}
 .lineup[data-phase=target] .seat .position.available .playing:hover{outline:3px solid #30658d}
 .lineup[data-phase=target] .seat .position:not(.available) .playing{filter:saturate(.55)}
-.lineup .feedEntry.quote .feedText{font-family:Bitter,Georgia,serif}
 @media(max-width:680px){
  .lineup .personal .handarea{padding-bottom:9px}
  .lineup .personal .hand .reserve{font-size:9px}
@@ -126,7 +122,6 @@ body:has(#board.lineup) .lineup .personal .cue[data-signal=turn] h2{max-width:10
  box-shadow:0 0 0 6px #112744;z-index:4
 }
 .lineup .position>button:focus-visible{outline:0}
-#modal .rvBar .rvApproach{display:block;font:600 13px/1.26 system-ui;color:#304d6b;margin-top:3px}
 
 /* Keep a four-card opening hand and Hold badge above the fold on laptops.
    Keep the large target grids when a rival is being challenged. */

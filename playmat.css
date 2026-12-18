@@ -20,7 +20,6 @@ main.lineup:not(.shelf){width:min(96%,1280px);padding:10px 0 12px;column-gap:16p
 .lineup .rivals{gap:9px}
 .lineup .p1{--accent:#af3957}.lineup .p2{--accent:#385caa}.lineup .p3{--accent:#75499b}
 .lineup .seat{padding:7px 11px 10px;border-color:#d5dce2;box-shadow:0 2px 3px #14263606}
-.lineup .seat.lit{background:color-mix(in srgb,var(--accent) 5%,white);border-color:var(--accent);box-shadow:0 0 0 .5px var(--accent)}
 .lineup .profile h3{display:flex;align-items:center;gap:7px;font-size:15px;letter-spacing:-.3px}
 .lineup .profile i{display:grid;place-items:center;background:var(--accent);color:white;width:23px;height:23px;border-radius:50%;font:700 12px/1 system-ui}
 .lineup .profile .teamCount{margin-right:auto;padding-left:6px;font-size:12px;color:#566a82;font-variant-numeric:tabular-nums}
@@ -48,8 +47,6 @@ main.lineup:not(.shelf){width:min(96%,1280px);padding:10px 0 12px;column-gap:16p
 .lineup .emptyPile{border:1.5px dashed #b9d5f18a}
 .lineup .dreamBack{background:#071c32 url(dream/team-back.svg?v=32) center/cover no-repeat;border-radius:6%;border:0;
  box-shadow:0 1px 0 1px #d3e0d4,0 3px 0 1px #102b36,0 5px 0 #d3e0d4,0 8px 10px #061c2377}
-.lineup .pitch .pile #deckView{background:#0c203db3;color:#e8f4ff;border-color:#b0dbff61;font-weight:600}
-.lineup .pitch .pile #deckView:hover{background:#eef7ff;color:#143755}
 .lineup .cue[data-signal=bot]{background:white;border:1px solid #d9dfe8}
 .lineup .cue #step{background:#e0eeff;color:#1a4e7c;border:0}
 .lineup .cue #step:hover{color:white;background:#245982}
@@ -154,8 +151,6 @@ main.lineup:not(.shelf){width:min(96%,1280px);padding:10px 0 12px;column-gap:16p
  .lineup:not(.draggingCard) .hand .playing:hover{rotate:0deg;translate:0 -5px;box-shadow:0 2px #fdfcf4,0 3px #061c39,0 10px 16px #05262b47}
 }
 .lineup .pitch .formation.public .playing{box-shadow:0 1px 0 #e2dbce,0 2px 0 #071426,0 4px 5px #00142466}
-.lineup .shared .middleCards .playing{rotate:4deg;box-shadow:0 1px 0 white,0 3px 0 #102235,0 4px 8px #08142070}
-.lineup .shared .dreamBack{box-shadow:0 1px #e3e7d8,0 2px #17263a,0 3px #dbe1d6,0 4px #17263a,0 5px #dbe1d6,0 6px #17263a,0 11px 9px #06162666}
 .lineup .feed .auditSlip,#modal .auditSlip{margin:5px 0 8px;padding:9px 12px;border:1px solid #d3dde6;border-radius:9px;background:#f3f7fb;color:#1b3654;font:14px/1.45 system-ui;text-align:left}
 .auditSlip>span{float:right}
 .auditSlip>div{display:grid;grid-template-columns:1.5fr 1fr 1fr;margin-top:4px}
@@ -235,15 +230,10 @@ body:has(#board.lineup) .teamReveal .spot>strong {
 }
 body:has(#board.lineup) .transferCard>b {font-family:var(--heading);font-weight:700}
 
-/* Shared piles, player mat and hand. The feed stays outside all three. */
+/* Game status, player mat and hand. */
 .lineup .zones{display:grid;grid-template-columns:clamp(105px,10vw,146px) minmax(0,1fr);gap:12px;order:1;min-width:0}
 .lineup .shared,.lineup .personal{border:1px solid #d4dce5;border-radius:17px}
 .lineup .shared{display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;background:#e9eef3;gap:15px;padding:16px 0}
-.lineup .shared .pile{gap:12px;color:#3f5268;font-size:14px;font-weight:650;white-space:nowrap}
-.lineup .shared .pile :is(.backcard,.playing,.emptyPile){width:clamp(55px,9dvh,89px);margin:0}
-.lineup .shared .emptyPile{border:1.5px dashed #8497af;background:#f5f8fb}
-.lineup .shared #deckView{background:#fff;color:#233f60;border:1px solid #bac8d7;padding:5px 8px;font:600 13px system-ui}
-.lineup .shared #deckView:hover{background:#173654;color:#fff}
 .lineup .personal{display:grid;grid-template-columns:55% minmax(0,1fr);align-content:start;align-items:center;gap:12px 0;min-width:0;padding:14px;background:#fff;box-shadow:0 3px 8px #192e4509}
 .lineup .personal .pitch{grid-template-columns:100%;margin:0;width:100%;padding:10px;gap:0}
 .lineup .personal .lineupHome{grid-area:1/1}
@@ -266,9 +256,6 @@ body:has(#board.lineup) .transferCard>b {font-family:var(--heading);font-weight:
  .lineup .zones{grid-template-columns:100%;gap:6px}
  .lineup .zones :is(.personal,.shared){border-radius:11px}
  .lineup .shared{padding:4px 8px;flex-direction:row;gap:8px}
- .lineup .shared .pile{flex-direction:row;font-size:12px;gap:8px}
- .lineup .shared .pile :is(.backcard,.playing,.emptyPile){width:20px;box-shadow:0 1px 2px #14243844}
- .lineup .shared #deckView{font-size:12px;padding:4px 8px}
  .lineup .personal{padding:6px;gap:6px;grid-template-columns:100%}
  .lineup .personal .pitch{padding:8px}
  .lineup .personal .pitch .formation.public{--max:clamp(43px,6.65dvh,69px);margin:6px auto 1px}
@@ -353,38 +340,12 @@ body:has(#board.lineup) .transferCard>b {font-family:var(--heading);font-weight:
  .lineup .personal .cue[data-signal=bot] .botMoves button{font-size:12px;padding:6px 8px}
 }
 
-/* One common, closed packet between turns. The centre of the packet is
-   also the landing point for cards dealt from the shared deck. */
-.lineup .hiddenCards{
- --width:15px;--pitch:10px;--span:min(88cqw,110px);
- position:relative;pointer-events:none;width:var(--width);height:calc(var(--width)*1.4);
- margin:5px auto 1px;isolation:isolate
-}
-.lineup .hiddenCards i,.lineup .hiddenCards:not(.spread)::before{
- content:"";position:absolute;inset:0;background:#071c32 url(dream/team-back.svg?v=32) center/cover;
- border-radius:10%;box-shadow:0 0 0 1px #faf6ea,0 1px 3px #14243962;
- transform-origin:50% 82%
-}
-.lineup .hiddenCards:not(.spread)::before{
- transform:scale(.88);opacity:.78;
- box-shadow:0 1px 0 #f9f3dd,0 2px 0 #19304b,0 3px 3px #152c4838
-}
-.lineup .hiddenCards.spread:empty{outline:1px dashed #8f9bad;border-radius:10%}
+.lineup .hiddenCards{pointer-events:none;width:var(--width);height:calc(var(--width)*1.4);isolation:isolate}
 .lineup .hiddenCards i{
+ position:absolute;inset:0;background:#071c32 url(dream/team-back.svg?v=32) center/cover;
+ border-radius:10%;box-shadow:0 0 0 1px #faf6ea,0 1px 3px #14243962;
+ transform-origin:50% 82%;
  --step:min(var(--pitch),calc((var(--span) - var(--width)) / var(--gaps)));
  transform:translate(calc(var(--offset)*var(--step)),calc(var(--rise)*var(--width))) rotate(var(--tilt))
 }
-@container (min-width:235px){
- .lineup .rivalMat:not(:has(.available)){
-  display:grid;grid-template-columns: minmax(0,1fr) auto minmax(0,.24fr);
-  align-items:center
- }
- .lineup .rivalMat .hiddenCards{
-  --width:clamp(19px,9cqw,29px);--pitch:calc(var(--width)*.6);
-  --span:min(38cqw,calc(100cqw - 185px));
-  grid-column:1;grid-row:1;margin:4px auto
- }
- .lineup .rivalMat .formation.public{grid-column:2;grid-row:1}
-}
-.lineup .rivals:has(.available) .hiddenCards{display:none}
 .lineup[data-phase=waiting] .personal .hand:not(:has(:nth-child(8))){gap:3px}

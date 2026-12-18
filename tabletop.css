@@ -59,7 +59,7 @@ body:not(.atLobby) main#board.lineup:has(.mat){
  border:1px solid #e8f0ff17;box-shadow:none;background:#06162d38;border-radius:12px;
  padding:2px 4px 4px;margin:0;min-height:0;width:auto;grid-column:auto;justify-self:stretch
 }
-#board.lineup .mat .rivals .seat.lit{border-color:#c5def5a3;background:#c4e4ff12}
+#board.lineup .mat .rivals .seat.lit{background:#c4e4ff12}
 #board.lineup .mat .rivals .seat .profile{margin:0;padding:0;justify-content:center;gap:5px;min-height:0}
 #board.lineup .mat .rivals .profile :is(.teamCount,i),#board.lineup .mat .rivals .rivalName:after{display:none}
 #board.lineup .mat .rivals .profile h3{margin:0;min-width:0;max-width:100%;padding:0}
@@ -70,19 +70,23 @@ body:not(.atLobby) main#board.lineup:has(.mat){
 #board .mat .rivalName span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #board.lineup .mat .rivals .profile .score{padding:2px;font-size:12px;white-space:nowrap}
 #board.lineup .mat .rivals .seat .rivalMat{
- container-type:size;display:grid;grid-template-rows:minmax(0,1fr) auto;grid-template-columns:100%;
- place-items:center;min-height:0;min-width:0;gap:2px;margin:0
+ container-type:size;position:relative;display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:100%;
+ place-items:center;min-height:0;min-width:0;gap:0;margin:0
 }
 #board.lineup .mat .rivals .seat .rivalMat .formation.public{
  grid-area:1/1;--gap:clamp(2px,1.8cqw,6px);margin:0;min-height:0;padding:0;
- --w:min(calc((100cqw - 2 * var(--gap) - 2px)/3),calc((100cqh - var(--backs,0px) - var(--gap) - 3px)/2.8))
+ --w:min(calc((100cqw - 2 * var(--gap) - 2px)/3),calc((100cqh - var(--gap) - 3px)/2.8))
 }
+/* Hand backs sit over the upper half of row two, clear of both star
+   lines. Their arrival and departure never participate in grid sizing. */
 #board.lineup .mat .rivals .seat .rivalMat .hiddenCards{
- grid-area:2/1;margin:0;--width:min(7cqw,13cqh,18px);--pitch:calc(var(--width)*.68);
- --span:91cqw;display:none
+ position:absolute;inset:66% auto auto 50%;translate:-50% -50%;z-index:6;
+ grid-area:auto;margin:0;display:none;pointer-events:none;
+ --width:clamp(10px,min(12cqw,15cqh),22px);--pitch:calc(var(--width)*.76);--span:86cqw
 }
-#board.lineup .mat .rivalMat:has(.spread){--backs:min(17cqh,18cqw,36px)}
-#board.lineup .mat .rivals .seat .rivalMat .hiddenCards.spread{display:grid}
+#board.lineup:not(.pickingTeam) .mat .rivals .seat .rivalMat .hiddenCards.spread:not(:empty){
+ display:block;filter:drop-shadow(0 2px 3px #03112a80)
+}
 #board.lineup .mat .rivals .seat .rivalMat .vacant{border:1px solid #ffffff14;border-radius:10%;background:#03112645;box-shadow:none}
 @media(max-width:680px) and (orientation:portrait){
  #board.lineup[data-players="5"]:not(.pickingTeam) .mat .rivals{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -94,39 +98,46 @@ body:not(.atLobby) main#board.lineup:has(.mat){
  #board.lineup .mat .rivals .seat{padding:1px 3px 3px;border-radius:8px}
  #board.lineup .mat .rivals .profile .rivalName{min-height:18px;font-size:12px}
 }
+/* The narrator separates rival teams from the player's mat. Each line
+   rolls within its own bounds so changing a name never moves a card. */
 #board.lineup .mat .shared{
- grid-row:2;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:14px;
- background:none;box-shadow:none;border:none;margin:0;padding:6px 2px;min-width:0
+ grid-row:2;display:grid;grid-template-columns:minmax(0,1fr);align-content:center;
+ margin:6px 0;padding:0 8px;min-width:0;height:58px;gap:0;border:0;border-radius:12px;
+ background:#223e5c;color:#f4f9ff;box-shadow:none
 }
-#board.lineup .mat .shared .pile{display:flex;flex-direction:row;gap:6px;color:#c1d0df;font:600 12px/1.2 system-ui}
-#board.lineup .mat .shared .pile :is(.playing,.backcard,.emptyPile){width:18px;height:auto;aspect-ratio:5/7;margin:0}
-#board.lineup .mat .shared .emptyPile{display:none}
-#board.lineup .mat .shared :is(#deckView,#morelog,#recap){
- display:inline-flex;align-items:center;gap:5px;padding:4px;min-height:32px;color:#e5edf6;
- font:600 12px/1 system-ui;box-shadow:none;background:none;border:0;margin:0;white-space:nowrap;width:auto
+#board.lineup .mat .shared:has(.ticker:is([data-signal=turn],[data-signal=move])){
+ background:var(--ui-accent);color:var(--ui-ink)
 }
-#board.lineup .mat .shared #morelog{margin-left:auto}
-#board.lineup .mat .shared :is(#deckView,#morelog,#recap):hover{background:#ffffff1c}
-#board.lineup .mat .shared #recap span{display:none}
-#board.lineup .mat .shared #recap em{font:inherit;color:inherit}
-#board.lineup .mat .shared .feed{
- display:block;flex:1;min-width:0;height:auto;max-height:none;overflow:visible;padding:0;margin:0;background:none
+#board .ticker{width:100%;min-width:0;display:grid;justify-items:stretch;gap:1px}
+#board .ticker strong,#board .ticker small{
+ display:grid;overflow:hidden;grid-template-columns:minmax(0,1fr);text-align:center
 }
-#board.lineup .mat .shared .feed:empty{display:none}
-#board.lineup .mat .shared .feed .feedEntry{
- display:block;margin:0;padding:0;font:500 13px/1.3 system-ui;color:#dee6ee;background:none;border:none;text-align:center
+#board .ticker strong{font:700 clamp(16px,4.6vw,20px)/1.25 Bitter,Georgia,serif}
+#board .ticker small{font:500 clamp(13px,3.6vw,16px)/25px system-ui,sans-serif}
+#board .ticker small:empty{display:none}
+#board .ticker :is(strong,small)>span{grid-area:1/1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#board .ticker b{font-weight:750}
+#board .playerIcon{
+ display:inline-block;flex:none;width:21px;height:21px;vertical-align:middle;margin:-2px 4px 0 0;
+ background:white;border-radius:50%;color:#111;line-height:0
 }
-#board.lineup .mat .shared .feed :is(.feedMark,.playing,.auditSlip>div){display:none}
-#board.lineup .mat .shared .feed .feedCopy{display:block}
-#board.lineup .mat .shared .feed .feedCopy :is(.feedBy,.feedText,strong){display:inline;background:none;color:inherit;padding:0;margin:0;box-shadow:none;border:0}
-#board.lineup .mat .shared .feed .feedQuote .feedText{font:500 14px/1.3 Bitter,serif;color:#fffaf0}
-#board.lineup .mat .shared .feed .feedQuote .feedBy{color:#fffaf0;padding-right:5px}
-@media(max-width:680px){
- #board.lineup .mat .shared{padding:2px 1px;column-gap:9px;row-gap:0;flex-wrap:wrap}
- #board.lineup .mat .shared .feed{order:-1;flex:1 0 100%}
- #board.lineup .mat .shared .feed .feedEntry{padding:3px 4px}
- #board.lineup .mat .shared .feed .feedEntry:not(.feedQuote){display:none}
- #board.lineup .mat .shared .feed .feedQuote .feedText{font-size:13px}
+#board .playerIcon svg{display:block;width:100%;height:100%}
+#board.lineup .mat .rivals .profile .rivalName{gap:4px}
+#board.lineup .mat .rivals .profile .rivalName .playerIcon{width:17px;height:17px;margin:0}
+#board.lineup.pickingTeam .mat .rivals .profile .rivalName .playerIcon{width:21px;height:21px}
+#board.lineup .mat .personal .cue[data-signal=bot]:not(:has(.spectator,button)){display:none}
+#board.lineup .mat .personal .cue[data-signal=bot]>h2{display:none}
+@media(max-height:690px),(max-width:360px){
+ #board.lineup .mat .shared{height:48px;margin:4px 0;padding-inline:5px}
+ #board .ticker strong{font-size:16px}
+ #board .ticker small{font-size:12px;line-height:22px}
+ #board .ticker .playerIcon{height:19px;width:19px}
+ #board.lineup .mat .rivals .profile .rivalName .playerIcon{height:15px;width:15px}
+}
+@media(min-width:731px){
+ #board.lineup .mat .shared{height:44px}
+ #board .ticker{display:flex;align-items:center;justify-content:center;gap:18px}
+ #board .ticker strong{flex:none}
 }
 /* Keep the only live instruction beside the pieces it controls. */
 #board.lineup .mat .personal{
@@ -206,18 +217,17 @@ body:not(.atLobby) main#board.lineup:has(.mat){
 #board.lineup .mat .targetBrief img{flex:none;width:36px;aspect-ratio:5/7;border-radius:4px;transform:rotate(-4deg)}
 #board.lineup .mat .targetBrief b{display:block;font:700 18px/1.2 system-ui,sans-serif}
 #board.lineup .mat .targetBrief span{display:block;font:500 13px/1.35 system-ui;color:#405771}
-#board.lineup.pickingTeam .mat .rivals{grid-row:1;align-content:center;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:9px}
-#board.lineup.pickingTeam .mat .rivals .seat{grid-column:span 3;padding:5px 7px 9px;border-radius:15px;min-height:0}
+#board.lineup.pickingTeam .mat .rivals{grid-row:1;align-content:center;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:9px}
+#board.lineup.pickingTeam .mat .rivals .seat{grid-column:span 2;padding:5px 7px 9px;border-radius:15px;min-height:0}
 #board.lineup.pickingTeam .mat .rivals .seat.unavailable,
 #board.lineup[data-phase=target] .mat .rivals .seat:not(:has(.available)){opacity:.35}
-#board.lineup.pickingTeam .mat .rivals .seat.oddLast{grid-column:2/span 4}
+#board.lineup.pickingTeam .mat .rivals .seat.oddLast{grid-column:2/span 2}
 #board.lineup.pickingTeam .mat .rivals .seat.onlyTeam{grid-column:1/-1}
 #board.lineup.pickingTeam .mat .rivals .seat .profile .rivalName{font:700 16px/1.2 system-ui,sans-serif;min-height:28px}
 #board.lineup.pickingTeam .mat .rivals .seat.canChoose{background:#ffffff09;border:2px solid #9fc1db;cursor:pointer;transition:background .16s,border-color .16s}
 #board.lineup.pickingTeam .mat .rivals .seat.canChoose:is(:hover,:focus-within){background:#ffffff1a;border-color:#fff}
 #board.lineup.pickingTeam .mat .rivals .canChoose *{cursor:pointer}
 #board.lineup.pickingTeam .mat .rivals .canChoose .profile .rivalName:after{content:'→';display:inline-block;color:#cfe4ff}
-#board.lineup .mat .canChoose .position button{pointer-events:auto}
 #board.lineup .mat .rivals .position>.playing.previewSource{
  outline:2px solid #fffaf1;outline-offset:0;box-shadow:0 0 0 3px #102139
 }
@@ -237,13 +247,11 @@ body:not(.atLobby) main#board.lineup:has(.mat){
  #board.lineup .mat,#board.lineup:is([data-players="5"],[data-players="6"]) .mat{--rival-h:32%}
  #board.lineup .mat .rivals{grid-template-columns:repeat(var(--rivals),minmax(0,1fr))}
  #board.lineup .mat .rivals .seat .profile .rivalName{font-size:15px;min-height:28px}
- #board.lineup.pickingTeam .mat .rivals .seat{grid-column:span 2}
+ #board.lineup.pickingTeam .mat .rivals{grid-template-columns:repeat(6,minmax(0,1fr))}
  #board.lineup.pickingTeam .mat .rivals .seat.oddLast{grid-column:span 2}
  #board.lineup.pickingTeam .mat .rivals.pair .seat,#board.lineup.pickingTeam .mat .rivals.four .seat{grid-column:span 3}
  #board.lineup.pickingTeam .mat .rivals.five .seat:nth-child(4){grid-column:2/span 2}
  #board.lineup.pickingTeam .mat .rivals .seat.onlyTeam{grid-column:1/-1}
- #board.lineup .mat .shared{padding:8px 0}
- #board.lineup .mat .shared .pile,#board.lineup .mat .shared :is(#deckView,#morelog,#recap){font-size:14px}
 }
 @media(min-width:971px),(orientation:landscape){
  #board.lineup .mat .personal{
@@ -269,7 +277,6 @@ body:not(.atLobby) main#board.lineup:has(.mat){
  #board.lineup .mat .personal .cue[data-signal] h2{font-size:15px}
  #board.lineup .mat .personal .cue[data-signal]>span{font-size:12px}
  #board.lineup .mat .personal .cue .abilitySource{display:none}
- #board.lineup .mat .shared{padding:0}
  #board.lineup .mat .rivals .seat .profile .rivalName{min-height:17px;font-size:12px}
  #board.lineup .mat .personal .handHeading{display:none}
  #board.lineup .mat .personal .handarea{grid-template-rows:100%}
@@ -305,8 +312,6 @@ body:has(#board.lineup .mat) header .bar .roundInfo{margin-inline:auto}
 #board.lineup .mat .personal .cue .turnTag:before{content:none}
 #board.lineup .mat .personal .cue[data-signal] h2{max-width:100%}
 #board.lineup.finalSwap .mat .personal .handarea{grid-template-rows:auto minmax(0,1fr)}
-#board.lineup.finalSwap .mat .shared{display:none}
-#board.lineup.finalSwap .mat{grid-template-rows:var(--rival-h) 8px minmax(0,1fr)}
 #board.lineup[data-phase=finished] .mat{grid-template-rows:minmax(0,1fr)}
 #board.lineup[data-phase=finished] .mat :is(.rivals,.shared,.pitch){display:none}
 #board.lineup[data-phase=finished] .mat .personal{
@@ -323,9 +328,6 @@ body:has(#board.lineup .mat) header .bar .roundInfo{margin-inline:auto}
 #board.lineup .mat .rivals .seat .profile .rivalName{overflow:hidden}
 #board.lineup .mat .personal .handarea .stack.hand.twoRows{--space:7px}
 #board.lineup .mat .personal .handarea .stack.hand .playing:only-child{max-width:200px}
-#board.lineup .mat .shared .auditSlip{font-size:12px;color:#e1ecfb;background:none;padding:0;text-align:center}
-#board.lineup .mat .shared .auditSlip b{margin-right:7px}
-#board.lineup .mat .shared:has(.feed .feedQuote) .feed .feedText{white-space:normal;overflow:visible;display:inline}
 @media(max-width:680px) and (orientation:portrait){
  #board.lineup .mat .personal .cue[data-signal] #changeDes{font-size:0!important;padding:0!important;min-width:38px;min-height:38px;display:grid;place-items:center}
  #board.lineup .mat .personal .cue[data-signal] #changeDes:before{content:'×';font:600 20px/1 system-ui}
@@ -363,8 +365,6 @@ body:has(#board.lineup .mat) header .bar .roundInfo{margin-inline:auto}
  #board.lineup .mat .personal .cue[data-signal] .turnTag{font-size:10px}
  #board.lineup .mat .personal .cue[data-signal] h2{font-size:15px}
  #board.lineup .mat .personal .cue #passTurn,#board.lineup .mat .personal .cue .swapActions button{min-height:26px;font-size:12px}
- #board.lineup .mat .shared{max-height:none;gap:7px}
- #board.lineup .mat .shared .pile,#board.lineup .mat .shared :is(#deckView,#morelog,#recap){font-size:12px}
 }
 
 /* Audit uses the same board. Mark the player without revealing their hand. */

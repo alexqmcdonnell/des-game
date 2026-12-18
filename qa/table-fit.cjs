@@ -48,6 +48,18 @@ async function checkHover(page,phase){
   if(!g.q&&!fixtures.finished)fixtures.finished={code,game:1,rev:301,names,me:0,status:'finished',snapshot:g.snapshot(0)}
   if(fixtures.take&&fixtures.yoga&&fixtures.inspect&&fixtures.finished&&fixtures.target&&fixtures.tradeOut&&fixtures.gift&&fixtures.offer&&fixtures.block&&fixtures.guess&&fixtures.extra)break
  }
+ // A lone seat on the second row must match the first two.
+ for(let seed=1;seed<24&&!fixtures.threeRivals;seed++){
+  const group=names.slice(0,4),g=table({seed,names:group})
+  for(let rev=1;rev<290&&g.q;rev++){
+   const {i,type}=g.q
+   if(type==='rival'&&g.q.options.length===3){
+    fixtures.threeRivals={code,game:1,rev,names:group,me:i,status:'playing',snapshot:g.snapshot(i)}
+    break
+   }
+   g.advance(0)
+  }
+ }
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium'})
  const failures=[]
  try{
@@ -57,7 +69,7 @@ async function checkHover(page,phase){
   let state
   await page.route('**/api/table*',r=>r.fulfill({json:state}))
   await page.addInitScript(code=>localStorage.setItem('des.online.seat.'+code,'1'.repeat(64)),code)
-  for(const phase of (process.argv.length>2?process.argv.slice(2):['play','rival','target','block','remix','tradeOut','take','inspect','yoga','gift','offer','extra','guess','recoverTo','finalSwap','finished'])){
+  for(const phase of (process.argv.length>2?process.argv.slice(2):['play','rival','threeRivals','target','block','remix','tradeOut','take','inspect','yoga','gift','offer','extra','guess','recoverTo','finalSwap','finished'])){
    state=fixtures[phase]
    assert(state,'No fixture '+phase)
    if(page.url()===base)await page.reload()
@@ -173,6 +185,13 @@ async function checkHover(page,phase){
      for(const button of visible(':is(.cue,.targetBrief,.options) button:not(.playing)')){
       if(button.innerText.trim())checkType(button,false)
      }
+     if(document.querySelector('.seat.canChoose')){
+      const panels=visible('.rivals .seat')
+      for(const e of panels){
+       if(!e.querySelector('.rivalMat').inert)issues.push('interactive card during team choice')
+       if(Math.abs(e.offsetWidth-panels[0].offsetWidth)>1||Math.abs(e.offsetHeight-panels[0].offsetHeight)>1)issues.push('uneven teams')
+      }
+     }
      const size=s=>Math.floor(document.querySelector(s)?.getBoundingClientRect().width||0)
      return {issues,hand:size('.hand .playing'),spot:size('.yours .position')}
     })
@@ -186,7 +205,20 @@ async function checkHover(page,phase){
     sizes.push(result.hand+'/'+result.spot)
     if(process.env.ARTIFACTS)await page.screenshot({path:path.join(process.env.ARTIFACTS,phase+width+'.jpg')})
    }
-   if(['play','rival','target'].includes(phase))await checkHover(page,phase)
+   if(['play','target'].includes(phase))await checkHover(page,phase)
+   if(state.snapshot.v.question?.type==='rival'){
+    await page.setViewportSize({width:390,height:844})
+    const panel=page.locator('.canChoose:has(.playing)').first()
+    const index=Number(await panel.locator('[data-choose-rival]').getAttribute('data-choose-rival'))
+    const face=await panel.locator('.playing').first().boundingBox()
+    const x=face.x+face.width/2,y=face.y+face.height/2
+    await page.mouse.move(x,y)
+    assert.equal(await page.locator('.zoom.preview').count(),0)
+    const move=page.waitForRequest(r=>r.url().includes('/api/table')&&r.method()==='POST'&&r.postDataJSON().action==='move')
+    await page.touchscreen.tap(x,y)
+    assert.equal((await move).postDataJSON().index,index)
+    assert.equal(await page.locator('dialog[open]').count(),0)
+   }
    console.log(phase,sizes.join('  '))
   }
  }finally{await browser.close()}

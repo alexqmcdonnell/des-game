@@ -27,7 +27,6 @@ main:not(.shelf){display:grid;grid-template-columns:minmax(0,1fr) clamp(260px,24
 .headline b,.paces{flex:none}.paces select{padding:5px 8px;margin-left:5px}
 .rivals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .seat{border-radius:14px;background:#fff;padding:12px;border:1px solid var(--line)}
-.seat.lit{border-color:var(--green);box-shadow:0 0 0 1px var(--green);background:#f0fdf8}
 .profile img,.avatar{border-radius:50%;width:40px;height:40px;object-fit:cover}
 .score,.total{margin-left:auto;font-size:18px;letter-spacing:-.04em;color:var(--green);white-space:nowrap}
 .profile small,.bubble,.rail,.trick span,.foot{display:none}
@@ -61,11 +60,9 @@ main:not(.shelf){display:grid;grid-template-columns:minmax(0,1fr) clamp(260px,24
 .goal .have{color:white;background:var(--green);border-radius:4px;padding:1px 5px}.banked{background:#d0e6dc}.goal small{font-weight:500}
 aside{display:flex;flex-direction:column;min-height:0;height:calc(100dvh - 100px);position:sticky;top:16px;padding:18px;background:#fff;border-radius:16px;border:1px solid var(--line)}
 aside h2{color:var(--ink);font-size:16px}aside .section h2{font-size:16px}
-#morelog{font-size:12px;padding:4px 8px;border:0;color:var(--green)}
 .feed{overflow:auto;scrollbar-width:thin;margin-top:14px;font-size:14px;color:var(--muted)}
 .line{text-align:left;padding:12px 0;border-bottom:1px solid #edf1ef;font-size:14px;overflow-wrap:anywhere}
 .line b{color:var(--ink)}.line .playing,.tiny{width:34px}
-.quote{background:#ecf5f2;border:none;color:#18564d;border-radius:10px;padding:12px;margin:8px 0}.quote:first-child{margin-top:0}.quote b{display:block;margin-bottom:3px;color:var(--green)}
 dialog{position:fixed;padding:28px;max-width:94vw;width:min(550px,94vw);max-height:92dvh;overflow:auto;border:0;border-radius:20px;color:var(--ink);background:white;box-shadow:0 14px 54px #071f2440;text-align:center}
 dialog::backdrop{background:#1026268f;backdrop-filter:blur(4px)}
 dialog h2{font-size:23px;margin:0 25px 18px}dialog h3{margin:12px auto}

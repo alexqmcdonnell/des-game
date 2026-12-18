@@ -22,7 +22,7 @@ Give Jockey three adjacent cards and he earns three stars. Make one of them Ref 
 
 Tap a card in your hand for a closer look. On a phone, tap a different hand card to compare powers. Tap a highlighted spot directly, use **Play** first or drag the card straight onto your team from the close-up or your hand. Tap **×** to put it back. You can also hold a card to read it on a phone or hover with a mouse. When asked to choose a rival, tap anywhere on their team. When asked to pick a Des, tap a highlighted card.
 
-The heading above your team names the next action or the player taking a turn. Open **History** to catch up. The top-right menu keeps rules, sound and viewing options within reach.
+The center bar shows whose turn it is and what just happened. Watch the cards fan out on each rival’s turn to help with Spreadsheet’s Audit. Open **Menu → History** to catch up. The top-right menu keeps rules, sound and viewing options within reach.
 
 Pick **Play vs AI** or **Play vs friends**. The first deal opens five illustrated cards covering the goal, placement, powers, attacks and Final Optimization. Swipe or tap Next. Choose **How to play** to replay them. Follow the highlighted cards to make a choice.
 
@@ -56,7 +56,7 @@ Lost your connection? Reopen the invite in the same browser on the same device. 
 
 Watch each rival’s cards fan out on their turn. Count the backs before they fold to plan a Spreadsheet steal.
 
-Open **History** to see what happened while you waited. After the count, open **Match replay** and tap a card to see how it scored on any turn. A resumed game keeps its original bot behaviour.
+Open **Menu → History** to see what happened while you waited. After the count, open **Match replay** and tap a card to see how it scored on any turn. A resumed game keeps its original bot behaviour.
 
 ## Around the table
 

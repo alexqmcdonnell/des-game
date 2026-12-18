@@ -7,9 +7,9 @@ function fit(from,to){
 
 function landingFaces(destinations,count){
  const targets=Array.isArray(destinations)?destinations:
-  count===2?[document.querySelector('.middleCards'),destinations]:[destinations]
+  count===2?[null,destinations]:[destinations]
  return targets.map(el=>{
-  if(el?.matches('.position,.middleCards'))return el.querySelector('.playing,.emptyPile')||el
+  if(el?.matches('.position'))return el.querySelector('.playing')||el
   // The hand backs disappear as the rival grid grows during targeting.
   if(el?.matches('.hiddenCards')&&!el.offsetWidth)return el.closest('.seat')?.querySelector('.profile')
   return el
@@ -37,25 +37,13 @@ function oldSlot(event){
 function endpoint(el,slot){
  const rect=cardBounds(el)
  if(rect?.width&&rect.height)return rect
- if(el?.closest?.('.middleCards')){
-  const width=Math.min(48,innerWidth*.105)
-  return {left:innerWidth-width-15,top:innerHeight*.11,width,height:width*1.4,pile:true}
- }
+ // A discarded card leaves on the opposite edge from a draw.
+ if(!el)return {left:innerWidth+8,top:innerHeight*.4,width:40,height:56}
  if(el?.closest?.('.position')&&slot?.width)return slot
  const seat=el?.closest?.('.seat')
  const top=seat?0:innerHeight-46
  return {left:innerWidth/2-22,top,width:44,height:61.6}
 }
-function pileOutline(veil,rect,duration){
- const edge=document.createElement('i')
- edge.className='pileOutline'
- edge.setAttribute('aria-hidden','true')
- edge.textContent='Discard'
- Object.assign(edge.style,{left:rect.left+'px',top:rect.top+'px',width:rect.width+'px',height:rect.height+'px'})
- veil.append(edge)
- edge.animate([{opacity:0},{opacity:1,offset:.3},{opacity:1}],{duration})
-}
-
 // Only the announced public face and the common back ever enter this layer.
 function flip(card,enter,timing){
  const back=document.createElement('i')
@@ -122,7 +110,6 @@ function landCards(veil,destinations,starts,speed,slot,fromRival=false){
    // A rival's hidden hand is represented by a wide profile, not a card.
    // Shrink into its center without stretching the artwork or hiding the name.
    const hidden=hiddenHand(face)
-   if(to.pile)pileOutline(veil,to,duration)
    const end=fit(from,to)
    // Keep the faces apart. When swapping sides, separate them vertically
    // before crossing, then align with the destination columns before landing.
@@ -218,7 +205,7 @@ export function reveal({event,content,title,result,source,departure,land,direct=
    }
    const dest=land()
    const faces=landingFaces(dest,starts.length),start=starts[0],end=faces[0]?.getBoundingClientRect()
-   if(!overlay||!faces.some(face=>face?.offsetWidth)||
+   if(!overlay||!faces.some(face=>!face||face.offsetWidth)||
       (!pair&&end?.width&&Math.hypot(start.left-end.left,start.top-end.top)<10&&Math.abs(start.width-end.width)<8)){
     overlay?.remove()
     faces.forEach(face=>markLanding(face,0,fast))

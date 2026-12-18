@@ -21,15 +21,21 @@ Use [lineup.md](lineup.md) for the complete rules, including deck exhaustion and
 
 Spend about 90% of design and review time on mobile. Start at 390 × 844 with five rivals. Prove the same interaction at 320 × 568, 375 × 600 and 667, 430 × 932 and 460 × 710. Then turn the phone sideways and check desktop.
 
-1. **Orient.** Put round or Final Optimization in the center of the header. Keep the menu on the right. Highlight the active seat with an edge and dot. Keep every rival's name, slot pattern and printed stars visible. With five rivals, use three above and two centered below in portrait.
-2. **Tell one story.** Put deck, discard and History on one line. Put a single short instruction above the decision. During downtime, name the active player. Keep the board height independent of bot chatter. Let History carry detail.
+1. **Orient.** Show the round through round three, then leave the center clear until Final Optimization. Keep the menu on the right. Highlight the active seat with a tint and dot. Never use colored edge brackets or uneven inset strokes. Keep every rival's name, slot pattern and printed stars visible. With five rivals, use three above and two centered below in portrait.
+2. **Tell one story.** The [center bar](design/mobile/narrator.jpg) separates the rivals from your play area. Name the active player and report the latest public action with matching avatar tags. Roll updates up from below in 210 ms. Replace instantly for reduced motion. Use sky blue for your turn. The paper area holds your cards and decisions. Keep the deck and discard off the board. Only Doctor opens discarded cards during recovery. History lives in the game menu.
 3. **Spend space where the decision is.** Collapse the unused hand row. Expand the hand for a gift and the rivals for an attack. Keep empty rival formations compact before the first play. On short phones a one- or two-card hand can sit alongside the team. Keep legal destinations stationary during selection.
 4. **Keep the hand within reach.** Fan from the lower edge. Keep each card's name, printed value and a distinct tap area exposed. Let long hands scroll locally. A live move should fit without scrolling the page. Results and the booklet may scroll.
 5. **Expand on desktop.** Let the same hand, team and actions sit alongside one another. Preserve mouse hover, visible keyboard focus, tap and drag. Keep all outcomes reachable without dragging.
 
+## What a player can know
+
+- Announce committed actions. Keep AI plans, explanations, private passes and unrevealed cards out of the narrator, History and replays. Give people time to see the play. A bot taking a decision needs no dialogue or extra reading pause.
+- During a rival’s turn, fan countable backs over the formation with no change to any slot’s size or position. Leave stars visible and let taps pass through. Fold away at the handoff and clear all fans immediately for Spreadsheet’s guess. Observing the fan is part of the game. Never leave a persistent hand count.
+- Carry the same unique monochrome player faces from lobby to seats, narration and results. Give AI players faces from the same set. Seat rotation and reloading a game must preserve identity.
+
 ## First impression
 
-Open a fresh visit on five moving rows of unlettered art. The cards part from the center, the six-person Headliner cover rises, then the title lands and the actions enter. Aim for about 1.2 seconds of motion. Use the actual menu elements. Keep the hero visible above two equally sized play modes. Keep How to play and AI settings within reach. Cards, 3D boxes and Instruction booklet live in the top-right menu.
+Play the entrance once per browser. Open the first visit on five moving rows of unlettered art. The cards part from the center, the six-person Headliner cover rises, then the title lands and the actions enter. Aim for about 1.2 seconds of motion. Use the actual menu elements. Keep the hero visible above two equally sized play modes. Keep How to play and AI settings within reach. Cards, 3D boxes and Instruction booklet live in the top-right menu.
 
 Tap or press a key to settle immediately. A returning player with a saved game, an invite link or reduced motion should get straight to the controls. Keep the lobby’s slow drift separate from the entrance. Check [intro.mjs](intro.mjs) and [welcome.css](welcome.css) together.
 
@@ -42,7 +48,7 @@ Tap or press a key to settle immediately. A returning player with a saved game, 
 | Defend | Show the threatened card, who attacked and the consequence of allowing it. | Empty slots indicate where Defender can land. Locks stay clear of the printed values. |
 | Remix | Lift and tilt the first teammate. Move the pair together. Then distinguish choosing one card to give from choosing one to take. | The second step is an attack. Show both identities before commitment. Allow changing the offered card. |
 | Careful Growth | Tap **Mow?** on Lawn Care, then a hand card. Flip it face down under the mower. Show the count. | Once per turn, before or after play. Each tuck is +1★ regardless of face. Moving Lawn Care discards its tucks. Warn on preview. Cancel keeps the stack. |
-| Rival choice | Expand the same seats in the same order. Dim and disable unrelated cards. Raise the selected target. | Keep teams recognizable. For Contractor, reveal only the authorized hand and remove those faces after selection. Keep private choices out of history and spectator views. |
+| Rival choice | Expand equal-sized seats in the same order. Center an incomplete row. When choosing a team, the whole seat is one target. Enable individual cards only for a card choice. Dim and disable unrelated cards. Raise the selected target. | Keep teams recognizable. For Contractor, reveal only the authorized hand and remove those faces after selection. Keep private choices out of history and spectator views. |
 | Final Optimization | Preview the exchange, replacement or stack where it lands. Offer Keep and mark Yoga. | Keep a path back before committing. Preserve team order for the final totals, score explanation and replay. |
 
 **Copy test.** Read just the heading and the visible choices. “Replace a teammate” alongside “Pass” tells the whole story. Add a line only if it identifies a target, a cost or an exception that changes the choice. Use “game” in the lobby. Use “Final Optimization” everywhere players see the last phase.
@@ -65,6 +71,8 @@ npm run build && npm run check:worker
 ARTIFACTS=/tmp/des-phones node qa/menu-entrance.cjs
 ARTIFACTS=/tmp/des-phones node qa/mobile-board.cjs
 ARTIFACTS=/tmp/des-phones node qa/table-fit.cjs
+node qa/narrator.cjs
+node qa/hand-fans.cjs
 node qa/phone-reader.cjs
 node qa/compact-hand.cjs
 node qa/hand-reflow.cjs

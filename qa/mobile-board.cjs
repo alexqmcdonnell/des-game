@@ -42,7 +42,7 @@ function measure({active,teamCount,handCount}){
  const hit=(e,r,x=.5,y=.5)=>e.contains(document.elementFromPoint(r.x+r.width*x,r.y+r.height*y))
  if(scrollY||scrollX||document.documentElement.scrollHeight>innerHeight+1||document.documentElement.scrollWidth>innerWidth+1)bad('page scroll')
  const header=one('header')
- const controls=all('header .bar>a,#tableMenu,.rivalName,#deckView,#morelog,#recap,.cue button,.options button')
+ const controls=all('header .bar>a,#tableMenu,.rivalName,.cue button,.options button')
  for(const e of controls){
   const r=box(e)
   const label=e.id||e.innerText.trim()||e.tagName
@@ -52,7 +52,12 @@ function measure({active,teamCount,handCount}){
  if(!inside(box(one('.roundInfo')),box(header)))bad('round outside header')
  if(one('#reset').offsetWidth)bad('New game in header')
  if(all('.rivals .seat').length!==5)bad('missing seat')
+ if(one('.shared button,.shared .pile,#deckView,.middleCards'))bad('unexpected pile control')
+ const bar=box(one('.shared'))
+ if(bar.top<box(one('.rivals')).bottom-1||bar.bottom>box(one('.personal')).top+1)bad('bar overlaps cards')
+ if(one('.ticker strong').textContent!== (active?one('.seat.lit .rivalName .playerName').textContent+'’s turn':'Your turn'))bad('wrong narrator')
  const lit=all('.rivals .seat.lit')
+ if(lit.some(e=>getComputedStyle(e).boxShadow.includes('inset')))bad('active seat edge')
  const signal=one('.cue').dataset.signal
  if(active){
   if(lit.length!==1||!lit[0].classList.contains('p'+active)||signal!=='bot')bad('wrong active rival')
@@ -71,6 +76,15 @@ function measure({active,teamCount,handCount}){
  }
  for(const e of all('.yours .position,.rivals .seat')){
   if(!inside(box(e),screen))bad('slot or seat clipped')
+ }
+ for(const fan of all('.rivals .hiddenCards.spread:not(:empty)')){
+  const rects=()=>[...fan.parentNode.querySelectorAll('.position')].map(c=>box(c).toJSON())
+  const before=rects()
+  const line=box(fan)
+  if(line.height&&(!inside(line,box(fan.closest('.seat')))||line.top>=before[5].bottom))bad('fan outside team')
+  fan.classList.remove('spread')
+  if(JSON.stringify(before)!==JSON.stringify(rects()))bad('fan shifted the grid')
+  fan.classList.add('spread')
  }
  const local=all('.yours .position')
  for(const [i,a] of local.entries())for(const b of local.slice(i+1)){
@@ -117,11 +131,20 @@ function measure({active,teamCount,handCount}){
      await settings.waitFor()
      const b=await settings.boundingBox()
      if(b.x<0||b.x+b.width>width+1||b.y<0||b.y+b.height>height+1)failures.push({width,height,menu:b})
-     await menu.tap()
+     await settings.getByRole('button',{name:'History',exact:true}).tap()
      await settings.waitFor({state:'hidden'})
+     await page.locator('#modal[open]').waitFor()
+     if(await page.locator('#newsHistory').isVisible())await page.locator('#newsHistory').tap()
+     await page.locator('#modal[data-kind=history] .close').tap()
      await page.locator('.hand .playing').first().tap()
      await page.locator('[data-play-card]').waitFor()
-     await page.locator('[data-return-card]').tap()
+     const button=page.locator('[data-return-card]')
+     const close=await button.boundingBox(),icon=await button.locator('svg').boundingBox()
+     for(const [pos,size] of [['x','width'],['y','height']]){
+      assert(Math.abs(close[pos]+close[size]/2-icon[pos]-icon[size]/2)<.6,'Off-center close icon at '+width)
+     }
+     if(process.env.ARTIFACTS)await page.screenshot({path:path.join(process.env.ARTIFACTS,'read'+width+'.jpg')})
+     await button.tap()
      await page.locator('dialog[open]').waitFor({state:'hidden'})
     }
    }

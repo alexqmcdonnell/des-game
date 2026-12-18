@@ -89,7 +89,7 @@ test('reload in private choices, Rally, trade cancellation, hand limits and fina
    const before=s.g.log.length
    passes.length=0
    const n=s.advance(index)
-   const engineLogs=s.g.log.slice(0,s.g.log.length-before).filter(e=>!e.quote)
+   const engineLogs=s.g.log.slice(0,s.g.log.length-before)
    assert.equal(n,engineLogs.length)
    actions.push(index,...passes)
    if(passes.length){
@@ -106,7 +106,7 @@ test('reload in private choices, Rally, trade cancellation, hand limits and fina
    const restored=resumeGame(observed,{six,players})
    assert.ok(restored,tag)
    assert.equal(storage.writes,writes)
-   // Includes hidden hands, quotes, history, options, board, current actor
+   // Includes hidden hands, history, options, board, current actor
    // and bot choice, even between the two throws in a Rally.
    assert.deepEqual(snapshot(restored),snapshot(s))
    s=restored
@@ -173,52 +173,44 @@ test('storage quota, privacy mode and stale tabs do not interrupt play',t=>{
  assert.ok(other.g.winners.length)
 })
 
-test('private block passes are immediate, generic lines are quiet and useful speech survives',t=>{
- memory(t)
- const seen=new Set()
- const observed={...M,speech(g,q,index){
-  assert.ok(q.type!=='block'||q.options[index].block!=='pass','do not request a private pass line')
-  assert.ok(q.type!=='rival'||q.c!==9,'do not reveal a pending Diner target')
-  return M.speech(g,q,index)
- }}
- for(const seed of [0,1,13]){
-  const s=newGame(observed,{players:4,seed})
-  while(s.q){
-   const {q,pending,g}=s
-   if(q.i!==0){
-    if(q.type==='block')assert.notEqual(q.options[pending].block,'pass')
-    if(q.type==='rival'&&q.c===9){
-     seen.add('quiet Diner')
-     assert.equal(g.lines[q.i],'')
-    }
-    if(q.type==='place'){
-     const line=M.speech(g,q,pending)
-     if(line.startsWith('I’ll fill this gap')||line.endsWith('power here.')){
-      seen.add('generic')
-      assert.equal(g.lines[q.i],'')
-     }else{
-      seen.add('strategic')
-      assert.equal(g.lines[q.i],line)
-      assert.deepEqual(g.log[0],{quote:true,i:q.i,msg:line})
-     }
-    }
-   }
-   const before=g.log.length
-   const events=s.advance(pending??0)
-   const added=g.log.slice(0,g.log.length-before).filter(e=>!e.quote)
-   assert.equal(events,added.length)
-   if(events>1&&added.some(e=>e.i!==0&&e.msg==='let the attack through.')){
-    seen.add('combined')
-    assert.deepEqual(snapshot(resumeGame(observed)),snapshot(s))
-   }
-  }
- }
- assert.deepEqual(seen,new Set(['quiet Diner','generic','strategic','combined']))
+test('a pre-change save with three commentary lines resumes silently',t=>{
+ const storage=memory(t)
+ t.mock.method(Date,'now',()=>1700000000000)
+ storage.raw=JSON.stringify({v:2,time:Date.now(),seed:13,players:4,first:1,six:false,
+  moves:[2,3,3,1,1],policy:2,peaceful:true,rules:6,check:1976963064})
+ const s=resumeGame(M)
+ assert.equal(s.pending,1)
+ assert.ok(s.g.log.every(e=>!e.quote))
+ s.advance(s.pending)
+ assert.deepEqual(snapshot(resumeGame(M)),snapshot(s))
 })
 
-test('bots and dialogue get only their own hand and public evidence, including on replay',t=>{
+test('private block passes are immediate and bot decisions never generate dialogue',t=>{
  memory(t)
- let table,decisions=0,lines=0
+ let combined=false
+ for(const seed of [0,1,13]){
+  const s=newGame(M,{players:4,seed})
+  while(s.q){
+   const {q,pending,g}=s
+   assert.equal('lines' in g,false)
+   if(q.i&&q.type==='block')assert.notEqual(q.options[pending].block,'pass')
+   const before=g.log.length
+   const events=s.advance(pending??0)
+   const added=g.log.slice(0,g.log.length-before)
+   assert.equal(events,added.length)
+   if(events>1&&added.some(e=>e.i!==0&&e.msg==='let the attack through.')){
+    combined=true
+    assert.deepEqual(snapshot(resumeGame(M)),snapshot(s))
+   }
+   assert.ok(added.every(e=>!e.quote))
+  }
+ }
+ assert.ok(combined)
+})
+
+test('bots get only their own hand and public evidence, including on replay',t=>{
+ memory(t)
+ let table,decisions=0
  function check(view,q){
   assert.deepEqual(Object.keys(view).sort(),
    ['closing','first','handLimit','hands','log','peaceful','rand','round','rows','rules','seats','trash','turn'])
@@ -235,7 +227,6 @@ test('bots and dialogue get only their own hand and public evidence, including o
   table=M.create(...args)
   table.private='private marker'
   table.log.push(
-   {quote:true,msg:'private marker'},
    {i:0,delta:0,msg:'let the attack through.'},
    {i:0,delta:-1,count:1,placed:8,hand:2,msg:'played Pickle.',private:'private marker'},
    {i:0,delta:0,trade:true,obtained:0,hand:1},
@@ -246,31 +237,25 @@ test('bots and dialogue get only their own hand and public evidence, including o
   check(view,q)
   decisions++
   return M.bot(view,q)
- },speech(view,q,index){
-  check(view,q)
-  lines++
-  return M.speech(view,q,index)
  }}
  const s=newGame(guarded,{players:4,seed:0})
- while(s.q&&!lines)s.advance(s.pending??0)
- assert.ok(lines>0&&decisions>0)
- const before=[decisions,lines]
+ while(s.q&&!decisions)s.advance(s.pending??0)
+ assert.ok(decisions>0)
+ const before=decisions
  assert.deepEqual(snapshot(resumeGame(guarded)),snapshot(s))
- assert.deepEqual([decisions,lines],before.map(n=>2*n))
+ assert.equal(decisions,2*before)
 })
 
-test('masked planning replays the simulation policy with identical draws, moves and dialogue',t=>{
+test('masked planning replays the simulation policy with identical draws and moves',t=>{
  memory(t)
- // Run a second table with the simulator's complete non-quote event stream.
+ // Run a second table with the simulator's complete event stream.
  // The two independent RNG streams should stay in step through the finale.
  let table
  const reference={...M,create(...args){
   table=M.create(...args)
   return table
  },bot(view,q){
-  return M.bot({...view,log:table.log.filter(e=>!e.quote)},q)
- },speech(view,q,index){
-  return M.speech(table,q,index)
+  return M.bot({...view,log:table.log},q)
  }}
  for(const [players,seed,six] of [[2,0,false],[4,24,false],[6,3,true]]){
   const config={players,seed,six,first:seed%players}

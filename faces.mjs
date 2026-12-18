@@ -26,3 +26,17 @@ export function face(index){
  <rect x="9" y="17" width="13" height="10" rx="3"/><rect x="26" y="17" width="13" height="10" rx="3"/>
  <path d="M22 20h4M7 19h2M39 19h2M22 28h4"/><path stroke-width="3.3" d="${eyes}"/><path stroke-width="2.1" d="${mouth}"/></svg>`
 }
+
+// Build a repeatable permutation without consuming the game's random stream.
+// Reopening a saved AI deal restores the same expressions to the same players.
+export function dealFaces(seed,count){
+ const available=Array.from({length:faceCount},(_,i)=>i)
+ return Array.from({length:count},()=>{
+  seed=(Math.imul(1664525,seed)+1013904223)>>>0
+  return available.splice(Math.floor(seed/4294967296*available.length),1)[0]
+ })
+}
+
+export function playerIcon(id){
+ return '<span class="playerIcon" aria-hidden="true">'+face(id)+'</span>'
+}

@@ -199,7 +199,7 @@
 #board .matchFinal :is(th,td):last-child{width:92px}
 #board .matchFinal tbody tr{cursor:pointer;background:none;color:inherit}
 #board .matchFinal tbody tr:hover{background:#f2f4f5}
-#board .matchFinal tbody tr:has([aria-pressed=true]){background:#e1f1fc;box-shadow:inset 3px 0 #30658d}
+#board .matchFinal tbody tr:has([aria-pressed=true]){background:#e1f1fc}
 #board .matchFinal .teamSelect{
  display:flex;align-items:center;gap:9px;width:100%;min-height:54px;padding:5px 0;
  text-align:left;overflow-wrap:anywhere;color:inherit;background:none;border:0;box-shadow:none;
@@ -367,7 +367,6 @@ body header #tableSettings:has(#sound[aria-pressed=false]) #testSound{display:no
  font:750 12px/1.25 system-ui,sans-serif!important;letter-spacing:0;text-transform:none;
  background:var(--ui-ink)!important;color:white!important
 }
-#board.lineup .mat .shared #recap{margin-left:auto}
 #board.lineup .mat .targetBrief:has(.takeInspected)>div{min-width:0;overflow-wrap:anywhere}
 #board.lineup .mat .targetBrief .takeInspected{flex-shrink:0}
 #board.lineup:not([data-phase=finished]) .mat .personal .handHeading,
@@ -422,12 +421,12 @@ body header #tableSettings:has(#sound[aria-pressed=false]) #testSound{display:no
 }
 @media(max-width:370px){.roundInfo b{white-space:normal;text-wrap:balance}}
 
-/* Table hierarchy. The seat with initiative owns the blue edge.
+/* Table hierarchy. Use a tint and dot to show initiative.
    Command type stays constant when the action passes to a different seat. */
 #board.lineup .mat .rivals .seat.lit{
- border-color:var(--ui-accent);background:#254669;box-shadow:inset 0 2px var(--ui-accent)
+ background:#254669;box-shadow:none
 }
-#board.lineup .mat .rivals .seat.lit .rivalName span::before{
+#board.lineup .mat .rivals .seat.lit .rivalName .playerName::before{
  content:"";display:inline-block;width:.48em;height:.48em;border-radius:50%;
  background:var(--ui-accent);margin:0 .35em .08em 0
 }
@@ -473,11 +472,6 @@ body header #tableSettings:has(#sound[aria-pressed=false]) #testSound{display:no
  body:has(#board.lineup .mat) #tableMenu{width:44px;height:44px}
  body:has(#board.lineup .mat) .bar .roundInfo{font:700 16px/1.12 Bitter,Georgia,serif}
  body:has(#board.finalSwap .mat) .bar .roundInfo{font-size:clamp(12px,3.7vw,16px)}
- #board.lineup .mat .shared{padding-block:0;column-gap:clamp(5px,2.4vw,12px)}
- #board.lineup .mat .shared :is(#deckView,#recap,#morelog){min-height:40px;padding-inline:3px}
- #board.lineup .mat .shared .pile,#board.lineup .mat .shared :is(#deckView,#recap,#morelog){
-  font-size:clamp(12px,3.4vw,14px);font-variant-numeric:tabular-nums;gap:4px
- }
  #board.lineup .mat .personal .cue[data-signal]{
   border-bottom:0;padding:0 4px 3px;min-height:44px;
  }
@@ -492,7 +486,6 @@ body header #tableSettings:has(#sound[aria-pressed=false]) #testSound{display:no
  #board.lineup .mat .personal .cue .alternative button{line-height:1.1!important}
  #board.lineup .mat .rivals .seat{border-radius:10px}
  #board.lineup .mat .personal .cue[data-signal] #changeDes{min-width:44px}
- #board.lineup:not(.pickingTeam) .mat .shared .feed{display:none}
  #board.lineup .mat .personal .cue[data-signal]:has(#changeDes){
   display:grid;grid-template-columns:1fr auto;grid-auto-flow:row;gap:3px 8px
  }
@@ -527,6 +520,5 @@ body header #tableSettings:has(#sound[aria-pressed=false]) #testSound{display:no
 @media(max-height:690px) and (orientation:portrait){
  #board.lineup:not(.pickingTeam,[data-phase=finished]) .mat .personal{padding:6px;gap:4px}
  #board.lineup .mat .personal .cue[data-signal]{min-height:36px}
- #board.lineup .mat .shared :is(#deckView,#recap,#morelog){min-height:36px}
  #board.lineup:not(.pickingTeam) .mat .personal .handarea .stack.hand:has(>:nth-child(2)){--clear:18px}
 }

@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import {create,play,view} from './lineup.mjs?v=43'
 import {cards,score,getCard,unwrap,baseId,stackSize,bonuses,blockSpots,layout,isProtected} from './lineup-cards.mjs?v=43'
-import {bot,speech} from './lineup-ai.mjs?v=43'
+import {bot} from './lineup-ai.mjs?v=43'
 
 const n=Number(process.argv[2]||1152)
 assert(Number.isSafeInteger(n)&&n>0)
@@ -77,13 +77,11 @@ function decide(g,q,style){
  }
  return bot(g,q,style==='stars'?'balanced':style)
 }
-function checkState(g,q,state,j){
+function checkState(g,q){
  count(g)
  const ui=view(g,q.i)
  assert.deepEqual(ui.hand.map(c=>c.id),g.hands[q.i])
- const words=speech(state,q,j)
- assert(typeof words==='string'&&words.length&&!words.includes('undefined'))
- assert(!/[<>]/.test(JSON.stringify([q,words])))
+ assert(!/[<>]/.test(JSON.stringify(q)))
  for(const i of seats){
   const r=g.rows[i],independent=tally(r)
   assert.equal(r.length,6)
@@ -188,7 +186,7 @@ function tournament(styles){
     assert.equal(replacements.size,6*g.hands[i].filter(id=>id!==5).length)
     const values=q.options.map(opt=>tally(opt.row).total)
     assert.equal(j,values.indexOf(Math.max(...values)))
-    if(check){checks++;checkState(g,q,state,j)}
+    if(check){checks++;checkState(g,q)}
     const expected=g.rows.map((row,k)=>(i===k?o.row:row).slice())
     const hands=g.hands.map(h=>h.slice()),trash=g.trash.slice(),deck=g.deck.slice()
     if(Number.isInteger(o.hand)){
@@ -424,7 +422,7 @@ function tournament(styles){
     raid.giftHand=o.hand
     raid.gift=o.id
    }
-   if(check){checks++;checkState(g,q,state,j)}
+   if(check){checks++;checkState(g,q)}
    const matchEnding=q.type==='rps'&&rally.wins.includes(2)
    const beforeLog=g.log.length
    const rivals=q.type==='guess'?seats.filter(j=>j!==i):null

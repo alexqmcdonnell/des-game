@@ -3,17 +3,18 @@ import {dreamFace,dreamArt} from './dream-face.mjs?v=55'
 // The fan holds physical copies. Recovery options identify a role, while
 // inspection options identify an exact hand index. Keep those indices intact.
 export function browseCards({p,trash,cards,who,modal,open,sound,initial=0,remember}){
- const fromPile=!p||p.type==='recover',ask=p?.type==='request'
- const entries=fromPile?trash.slice().reverse().map(id=>({card:cards[id],action:p?.options.findIndex(o=>o.id===id)}))
+ if(!p)return
+ const fromPile=p.type==='recover',ask=p.type==='request'
+ const entries=fromPile?trash.slice().reverse().map(id=>({card:cards[id],action:p.options.findIndex(o=>o.id===id)}))
   :p.options.map(({card},action)=>({card,action}))
  const n=entries.length
  if(!n)return open('Discard pile','<p>No discards yet.</p>')
- // Capture the actual pile before showModal changes focus or scroll position.
+ // Capture the ability source before showModal changes focus or scroll position.
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
- const source=fromPile?'.middleCards .playing, #deckView':ask?'.pitch .playing:has(.art9), #browseChoices':'.seat.p'+p.j
+ const source=fromPile?'.pitch .playing:has(.art0), #browseChoices':ask?'.pitch .playing:has(.art9), #browseChoices':'.seat.p'+p.j
  const origin=!reduce&&[...document.querySelectorAll(source)].map(el=>el.getBoundingClientRect()).find(r=>r.width&&r.height)
  const title=fromPile?'Discard pile':ask?'Ask '+who(p.j)+' for a Des':who(p.j)+'’s hand'
- const hint=!p?'Newest discard first.':ask?'If they don’t have it, they choose what to give.':
+ const hint=ask?'If they don’t have it, they choose what to give.':
   p.type==='inspect'?'Take one into your hand.':
   'Recover to your hand or an empty spot.'
  // Jump directly to a name without rearranging the physical pile. Duplicates
@@ -31,7 +32,7 @@ export function browseCards({p,trash,cards,who,modal,open,sound,initial=0,rememb
    <div class="fanStrip">${entries.map(({card},i)=>`<button data-index="${i}" aria-label="View ${card.name}, ${i+1} of ${n}"><img draggable="false" src="${dreamArt(card.id)}" alt=""></button>`).join('')}</div>
    <button class="fanNext" aria-label="Next card">${arrow}</button>
    </div>`:''}
-  <div class="fanFoot"><span aria-live="polite" aria-atomic="true"></span>${jump}${p?'<button class="fanConfirm"></button>':''}</div>`,p?'act':'info')
+  <div class="fanFoot"><span aria-live="polite" aria-atomic="true"></span>${jump}<button class="fanConfirm"></button></div>`,'act')
  const fan=modal.querySelector('.cardFan'),faces=[...fan.children]
  const strip=modal.querySelector('.fanStrip'),confirm=modal.querySelector('.fanConfirm')
  const jumpList=modal.querySelector('.fanJump')
@@ -84,10 +85,8 @@ export function browseCards({p,trash,cards,who,modal,open,sound,initial=0,rememb
   description.className='fanReadout'
   description.textContent='. '+card.name+'. '+card.power+'. '+card.condition
   status.append(description)
-  if(confirm){
-   confirm.dataset.action=action
-   confirm.textContent=(ask?'Ask for ':fromPile?'Recover ':'Take ')+card.name
-  }
+  confirm.dataset.action=action
+  confirm.textContent=(ask?'Ask for ':fromPile?'Recover ':'Take ')+card.name
  }
  select(initial,false)
  // Lay out offstage cards without running an entrance transition on every

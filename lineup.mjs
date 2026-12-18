@@ -1,6 +1,6 @@
 import {disturbed,YOGA,STILL,stillId,variants,SANTA,LAWN,PEACE_ROUNDS,lawnId,growth,gain,echoes,cards,getCard,baseId,stackSize,pancakeId,unwrap,places,pile,score,localScore,bonuses,seats,names,slots,edges,neighbors,isProtected,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical} from './lineup-cards.mjs?v=60'
-import {bot,speech} from './lineup-ai.mjs?v=60'
-export {disturbed,YOGA,STILL,stillId,variants,SANTA,LAWN,PEACE_ROUNDS,lawnId,growth,gain,echoes,cards,getCard,baseId,stackSize,pancakeId,unwrap,places,pile,score,localScore,bonuses,seats,names,slots,edges,neighbors,isProtected,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical,bot,speech}
+import {bot} from './lineup-ai.mjs?v=60'
+export {disturbed,YOGA,STILL,stillId,variants,SANTA,LAWN,PEACE_ROUNDS,lawnId,growth,gain,echoes,cards,getCard,baseId,stackSize,pancakeId,unwrap,places,pile,score,localScore,bonuses,seats,names,slots,edges,neighbors,isProtected,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical,bot}
 
 export const meta={
  title:'Des of All Trades',inspiration:'Family card game',
@@ -136,7 +136,7 @@ export function* play(g,labels=names){
   const k=defense.slot
   hands[j].splice(hands[j].indexOf(5),1)
   rows[j][k]=5
-  log(j,'blocked '+name(c)+' by playing Defender.',5,-1,{blocked:c,slot:k,old:null,targetSlot:slot})
+  log(j,'blocked '+name(c)+' by playing Defender.',5,-1,{blocked:c,attacker:i,slot:k,old:null,targetSlot:slot})
   return true
  }
  function rivalTargets(i,rival,c){

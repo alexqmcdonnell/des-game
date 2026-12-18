@@ -134,7 +134,6 @@
 @media(max-height:600px) and (min-width:561px){
  #modal:has(>.rivalView){width:min(94vw,148dvh)}
  .rvLayout{width:min(100%,max(285px,calc(146dvh - 223px)));margin:auto}
- #modal .rvBar .rvApproach{display:none}
 }
 #modal:has(.rvZoomed){width:auto}
 .rvZoomed :is(.rvReader,.rvBoard,.rvBar,.rvMagnify){display:none}
@@ -147,14 +146,18 @@
    The same score treatment follows a card into the target picker. */
 #board.lineup:not(.pickingTeam) .mat .rivals .seat .rivalMat .formation.public{
  --gap:clamp(2px,1.6cqw,5px);
- --room:calc((100cqh - var(--backs,0px) - var(--gap) - 2px)/2);
+ --room:calc((100cqh - var(--gap) - 2px)/2);
  --w:min(calc((100cqw - 2 * var(--gap) - 1px)/3),calc(var(--room)*1.12));
  grid-template-rows:repeat(2,min(var(--room),calc(1.4 * var(--w))))
 }
 #board.lineup .mat .rivals .seat .formation .position>.playing{
  height:100%;aspect-ratio:auto
 }
-#board.lineup .mat .rivals .seat .fullArt .portrait{object-position:50% 33%}
+/* These crops have no title. Keep printed title offsets and masks off the art. */
+#board.lineup .mat .rivals .seat .position .fullArt .portrait{
+ object-position:50% 24%;transform:none;mask-image:none
+}
+#board.lineup .mat .rivals .seat .position .fullArt:is(.art11,.art13,.art18) .portrait{object-position:50% 0}
 #board.lineup .mat .rivals .seat .fullArt:before{box-shadow:inset 0 0 0 1px #fff3}
 #board.lineup .mat .rivals .seat .fullArt:after{
  background:linear-gradient(transparent 45%,#071422c9 77%,#061323 100%)

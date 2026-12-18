@@ -88,7 +88,7 @@ export function slideTeam(root,origins,row,pace,pair){
 const escapeName=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 // The results panel summarizes committed cards only. Bonuses include any
 // multiplier, so the featured card and the full score sheet always agree.
-export function finalTable(v,who,scoreButton,total,cardButton=null){
+export function finalTable(v,who,scoreButton,total,cardButton=null,avatar=()=>''){
  const rows=v.players.map((player,i)=>{
   const team=total(player.slots)
   // Reconstruct the whole team so neighboring bonuses change with the move.
@@ -119,7 +119,7 @@ export function finalTable(v,who,scoreButton,total,cardButton=null){
   if(index===0||rows[index-1].points!==points)rank=index+1
   return `<tr data-standing="${i}" class="${v.winners.includes(i)?'victor':''}">
    <td><button type="button" class="teamSelect" data-team="${i}" aria-pressed="${i===selected}" aria-controls="lineup-${i}">
-    <span class="finalRank">${rank}</span><span>${escapeName(who(i))}</span>${v.winners.includes(i)?'<svg class="finalCup" role="img" aria-label="Winner" viewBox="0 0 20 20"><path d="M5 3h10v4c0 4-2 6-5 6s-5-2-5-6zm0 2H2c0 4 2 5 4 5m9-5h3c0 4-2 5-4 5m-4 3v4m-4 0h8"/></svg>':''}
+    <span class="finalRank">${rank}</span><span>${avatar(i)}${escapeName(who(i))}</span>${v.winners.includes(i)?'<svg class="finalCup" role="img" aria-label="Winner" viewBox="0 0 20 20"><path d="M5 3h10v4c0 4-2 6-5 6s-5-2-5-6zm0 2H2c0 4 2 5 4 5m9-5h3c0 4-2 5-4 5m-4 3v4m-4 0h8"/></svg>':''}
    </button></td>
    <td class="swapDelta">${change}</td>
    <td>${scoreButton(i)}</td>

@@ -4,6 +4,8 @@
 
 [![Twenty finished card faces](design/lineup/card-lineup.png)](design/lineup/card-lineup.png)
 
+Players use the twelve monochrome expressions in [faces.mjs](faces.mjs), each with glasses and a beard. Reserve the colourful illustrated portraits for Des cards and packaging.
+
 ## Draw Des
 
 The [likeness guide](artwork/canon/des-illustrated.png) illustrates three family photos. Left shows the bare head, middle the quiet smile under a cap, right the bigger grin. Include the closest original photo when available.
@@ -16,7 +18,7 @@ Use bold ink contours, finely hatched shadows, saturated colour and sharp rim li
 
 - Paint edge to edge at **1060 × 1484 pixels**. [dream-face.mjs](dream-face.mjs) and [lineup.css](lineup.css) add the frame, name, stars, icons and rules. Bungee sets the name with a smaller Des suffix. Bitter sets the power and rules.
 - Measure from the top of the **rendered card**. Reserve the first 16% for lettering. Keep the highest point of the head or hat at or below 18%. Leave at least 1% of card height between essential details and the rules panel, which grows with the copy.
-- Extend scenery under both text areas. Check the team’s large bottom score, the hand’s exposed left edge and the unlettered menu crop.
+- Extend scenery under both text areas. Check the team’s large bottom score, the hand’s exposed left edge and the unlettered menu crop. Check the miniature rival card separately in [rival.css](rival.css). Remove the printed title mask there and preserve the top of the head, especially on Yoga. Anchor Lawn Care and Chef titles to the top of the visible front card at every stack depth.
 
 ## Distinguish the roles
 
@@ -53,6 +55,6 @@ Inspect the 750 × 1050 export in `design/lineup/faces/`, [20-card proof](design
 
 ## Headliner and the box set
 
-[Headliner](artwork/posters/headliner.png) puts Pickle, Chef and Jockey above Contractor, DJ and Doctor. Preserve six distinct poses, the same face throughout and the dark area below the turntable for the title. Update `packaging/posters/headliner.webp` alongside the PNG. `npm run media` makes the menu cover and previews. The landscape link preview is `des-hero.jpg`. The older three-person `dream/cover.webp` belongs to the 72-card concept.
+[Headliner](artwork/posters/headliner.png) puts Pickle, Chef and Jockey above Contractor, DJ and Doctor. Show Contractor from the waist up with a wrench and flashlight. Keep Chef’s sleeve and arm consistent with his pancake card. Preserve six distinct poses, the same face throughout and the dark area below the turntable for the title. Update `packaging/posters/headliner.webp` alongside the PNG. `npm run media` makes the menu cover and previews. The landscape link preview is `des-hero.jpg`. The older three-person `dream/cover.webp` belongs to the 72-card concept.
 
 Other box fronts and supporting portraits pull from the numbered WebPs. Recheck the eye and hat anchors in [packaging/edition.cjs](packaging/edition.cjs) on its 265 × 371 proof. After changing shared art, run `python3 packaging/rebuild.py --boxes` and `python3 qa/print-preflight.py`. Inspect all seven 90-card mockups. The printer wraps still fit the 72-card stack.
