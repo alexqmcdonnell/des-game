@@ -1,6 +1,6 @@
 import {tableChat} from './table-chat.mjs'
 import {revealGuesses} from './investor-reveal.mjs'
-import {playButton,playFilm} from './play-film.mjs?v=82'
+import {playButton,playFilm} from './play-film.mjs?v=83'
 import {lastRally} from './last-rally.mjs?v=82'
 import {decisionTime} from './pace.mjs?v=65'
 import {positionPreview} from './hover-position.mjs?v=65'
@@ -16,7 +16,7 @@ import {showReplay} from './match-replay.mjs?v=55'
 import {recap} from './recap.mjs?v=83'
 import {openRival} from './rival.mjs?v=83'
 import {setupNavigation} from './navigation.mjs?v=49'
-import {newGame,resumeGame,clearGame} from './checkpoint.mjs?v=82'
+import {newGame,resumeGame,clearGame} from './checkpoint.mjs?v=83'
 import {icon} from './icons.mjs?v=43'
 import {browseCards} from './fan.mjs?v=83'
 import {showCount} from './count-show.mjs?v=84'
@@ -1508,7 +1508,7 @@ function launch(M){
    e.currentTarget.textContent='Ready ✓'
    room.ready()
   })
-  $('#playOfGame')?.addEventListener('click',()=>playFilm(session.highlight,who,avatar,sound,state.rules))
+  $('#playOfGame')?.addEventListener('click',()=>playFilm(session.highlight,i=>i===me?myName:who(i),avatar,sound,state.rules))
   $('#matchReplay')?.addEventListener('click',()=>{
    if(state.winners.length)showReplay({frames:session.frames,modal,open,who,rules:state.rules})
   })

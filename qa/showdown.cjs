@@ -56,7 +56,7 @@ const capture=async(p,id)=>{
  const db=new DatabaseSync(filename)
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium'})
  try{
-  await deal(db,table,3,12)
+  await deal(db,table,3,62)
   const pages=await Promise.all([device(browser,0,320,568,false),device(browser,1,390,844,true),device(browser,2,844,390,true)])
   const [a,b,c]=pages
   await a.waitForSelector('.scoreShow[open]')
@@ -87,7 +87,7 @@ const capture=async(p,id)=>{
   await deal(db,table,6,5)
   for(const [w,h,reduce] of [[390,844,false],[320,568,true],[844,390,true]]){
    const p=await device(browser,0,w,h,reduce)
-   if(!reduce){await p.waitForSelector('.scoreShow[open]');await p.keyboard.press('Escape')}
+   // Reopening an already completed room lands directly on the standings.
    const button=p.locator('#playOfGame')
    await button.waitFor()
    assert.match(await button.innerText(),/9★ swing/)
@@ -100,11 +100,12 @@ const capture=async(p,id)=>{
    await p.waitForTimeout(reduce?350:1740)
    await capture(p,'film'+w)
    assert(await p.locator('.playFilm').evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.scrollHeight<=el.clientHeight+1))
-   await p.waitForSelector('.filmScore strong:text("+4")')
-   await p.waitForSelector('.filmScore strong:text("-5")')
+   await p.waitForSelector('.filmScore strong:text("+9★")')
+   assert.equal(await p.locator('.filmSeat[data-seat="2"] [data-total]').textContent(),'9★')
+   assert.equal(await p.locator('.filmSeat[data-seat="0"] [data-total]').textContent(),'8★')
    await capture(p,'filmEnd'+w)
    await p.tap('.playFilm footer button')
-   assert.match(await p.locator('.filmScore').innerText(),/5★/)
+   assert.equal(await p.locator('.filmSeat[data-seat="2"] [data-total]').textContent(),'5★')
    await p.tap('[aria-label="Close replay"]')
    await p.waitForSelector('.playFilm',{state:'detached'})
    assert.equal(await p.locator('tr.victor').count(),1)

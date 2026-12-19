@@ -40,7 +40,17 @@ function highlightCandidate(before,rows,events,owner,round,final,rules){
  const involved=events.some(e=>e.i!==owner&&e.delta<0)
  const contested=hits.length||block||events.some(e=>e.point)||involved&&getCard(card)?.attack
  const priority=contested?2+Math.max(0,new Set(affected).size-2):involved?1:0
- return {actor,round,final,card:baseId(card),kind,swing,stages,priority}
+ // The pre-action rows are already copies. Keep unchanged seats for the
+ // replay too. An intercepted board attack aimed at targetSlot, not the
+ // slot where Defender landed. Hand attacks have no public target slot.
+ const targets=[]
+ for(const e of events){
+  if(e.target!=null&&Number.isInteger(e.slot))targets.push({i:e.target,slot:e.slot})
+  else if(e.blocked!=null&&Number.isInteger(e.targetSlot))targets.push({i:e.i,slot:e.targetSlot})
+ }
+ const placement=actor===owner&&(play?.count===1||play?.final)&&Number.isInteger(play.slot)
+ return {actor,round,final,card:baseId(card),kind,swing,stages,priority,
+  table:before,...(placement?{slot:play.slot}:{}),targets}
 }
 
 // Public, completed turns only. Reactions and FastPass stay with the turn

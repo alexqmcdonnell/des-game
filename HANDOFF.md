@@ -4,6 +4,8 @@ Read this first. The [design bible](GAME-DESIGN.md) describes the experience, th
 
 ## Where we left off
 
+**Play of the Game belongs to the player who made the move.** Preserve the whole public table and the order of the hits. The camera starts at that player’s seat so a Skipper Takeout travels away from the viewer and a stolen card comes back toward them. Each score change includes lost or gained synergies. Keep the controls steady while the table moves. Check a six-seat Takeout at 320px, an Investor targeting several teams, and a Jockey swap with reduced motion. On the live board, the hand fan already identifies the draw, so show just the number beside it.
+
 **Skipper buys time.** A player who is behind near the finish can deliberately knock a card out of a rival’s full team to earn another trip around the table. Keep that tactical choice available late. A player should see the exact full card, owner, spot and stack before committing the Takeout. Defender can still stop it.
 
 **Six-player timing is under study.** Keep everyone’s team full at the finish and leave most players room for ordinary turns after reaching six. A cut-off when the first team fills would miss that goal. In 350 matched deals, an extra first-turn draw and play saved roughly one trip around the table and preserved full-team opportunities. Six bonus actions still cost time. A simultaneous scoring-only setup saved more turns but reduced those opportunities. Time both at a human table before picking a rule. No pacing experiment has shipped.

@@ -44,10 +44,10 @@ test('Play of the Game compares individual actions, favors conflict, then recenc
  const g={rows:[Array(6).fill(null),Array(6).fill(null)],log:[]}
  function play(i,round,slot,id,hit){
   g.rows[i][slot]=id
-  g.log.unshift({i,card:{id},count:1,msg:'played',hand:2})
+  g.log.unshift({i,card:{id},count:1,slot,msg:'played',hand:2})
   if(hit!=null){
    g.rows[1-i][hit]=null
-   g.log.unshift({i,target:1-i,msg:'removed'})
+   g.log.unshift({i,target:1-i,slot:hit,msg:'removed'})
   }
   history.step(g,i,round,false,{type:'play',i:1-i},false,'place')
  }
@@ -55,9 +55,12 @@ test('Play of the Game compares individual actions, favors conflict, then recenc
  play(1,1,0,2)
  play(0,2,1,10,0)
  assert.equal(history.highlight.swing,3)
+ assert.equal(history.highlight.slot,1)
+ assert.deepEqual(history.highlight.targets,[{i:1,slot:0}])
  assert.deepEqual(history.highlight.stages.map(s=>[s.from,s.to]),[[3,5],[1,0]])
  play(1,2,0,8)
  assert.equal(history.highlight.actor,0)
+ assert.deepEqual(history.highlight.table,[[8,null,null,null,null,null],[2,null,null,null,null,null]])
  play(0,3,2,2)
  play(1,3,1,10,2)
  assert.equal(history.highlight.actor,1)

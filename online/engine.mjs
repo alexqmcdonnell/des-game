@@ -127,7 +127,9 @@ export function table({seed,first=0,names,moves,peaceful=moves===undefined,rules
   labels[0]='You'
   // Select once in table order, then rotate the same play for each viewer.
   const best=!q&&history.highlight
-  const highlight=best?{...best,actor:seat(best.actor),stages:best.stages.map(s=>({...s,i:seat(s.i)}))}:null
+  const highlight=best?{...best,actor:seat(best.actor),table:rotate(best.table),
+   stages:best.stages.map(s=>({...s,i:seat(s.i)})),
+   targets:best.targets.map(t=>({...t,i:seat(t.i)}))}:null
   return {v,names:labels,highlight,trash:mine&&q.type==='recover'?g.trash.slice():[],watch,frames}
  }
  return {g,get q(){return q},advance,snapshot}

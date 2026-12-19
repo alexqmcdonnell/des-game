@@ -460,7 +460,9 @@ test('One last rally keeps picks private across reconnects and awards a single t
  const totals=host.snapshot.v.players.map(p=>p.score)
  for(const i of [0,1,2]){
   const {highlight:h}= (await act(i,'poll')).snapshot
-  assert.deepEqual({...h,actor:(h.actor+i)%3,stages:h.stages.map(s=>({...s,i:(s.i+i)%3}))},host.snapshot.highlight)
+  const unrotate=s=>({...s,i:(s.i+i)%3})
+  assert.deepEqual({...h,actor:(h.actor+i)%3,table:h.table.slice(3-i).concat(h.table.slice(0,3-i)),
+   stages:h.stages.map(unrotate),targets:h.targets.map(unrotate)},host.snapshot.highlight)
  }
  const play=(i,point,index,status=200)=>act(i,'rally',{point,index,game:1},status)
  await play(0,0,2,409)

@@ -186,7 +186,8 @@ test('Each seat can finish and replay the same match from its own perspective',(
   while(t.q){
    assert(moves.length<500)
    const {q,g}=t,me=q.i
-   const {v,names,frames}=wire(t,me)
+   const {v,names,frames,highlight}=wire(t,me)
+   assert.equal(highlight,null)
    assert.equal(v.peaceful,true)
    if(g.round<=2)assert(!['target','guess','tradeOut','rps','block','inspect'].includes(q.type)&&(q.type!=='rival'||q.c===16))
    assert.equal(v.question.i,0)
@@ -234,6 +235,39 @@ test('Each seat can finish and replay the same match from its own perspective',(
   }
  }
  for(const name of ['play','place','rival','target','finalSwap'])assert(phases.has(name))
+})
+
+test('six-seat highlights preserve public lineups and target order in every perspective',()=>{
+ for(const [seed,kind,actor,round,card,slot,hits] of [
+  [1,'attack',2,19,12,3,[[3,0],[4,0],[5,0],[0,0],[1,0]]],
+  [26,'counter',0,8,8,undefined,[[3,1]]],
+  [400,'blocked',5,4,10,4,[[0,0]]]
+ ]){
+  const t=table({seed,names:['A','B','C','D','E','F'],rules:16,peaceful:true})
+  let before
+  while(t.q){
+   const {q,g}=t
+   // The challenger has already played Pickle when the rival wins the steal.
+   const start=kind==='counter'?q.type==='target'&&q.c===8:q.type==='place'&&q.c===card
+   if(start&&q.i===actor&&g.round===round)before=g.rows.map(row=>row.slice())
+   const choice=q.type==='guess'?q.options.findIndex(o=>o.n===g.hands[q.target].length):
+    q.type==='rps'&&q.i!==g.turn?1:0
+   t.advance(choice)
+  }
+  assert.ok(before)
+  for(const me of t.g.seats){
+   const h=wire(t,me).highlight
+   const seat=i=>(i+6-me)%6
+   assert.equal(h.kind,kind)
+   assert.equal(h.actor,seat(actor))
+   assert.equal(h.card,card)
+   assert.equal(h.slot,slot)
+   assert.deepEqual(h.table,before.slice(me).concat(before.slice(0,me)))
+   assert.deepEqual(h.targets,hits.map(([i,slot])=>({i:seat(i),slot})))
+   for(const s of h.stages)assert.deepEqual(s.old,h.table[s.i])
+   assert.doesNotMatch(JSON.stringify(h),/hand|picks|throws|guess|log|options/)
+  }
+ }
 })
 
 test('every seat sees the final count in the same table order',()=>{

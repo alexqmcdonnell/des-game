@@ -1,4 +1,4 @@
-import {historyRecorder} from './match-history.mjs?v=82'
+import {historyRecorder} from './match-history.mjs?v=83'
 // One local table. Bump VERSION if a rule, bot, option ordering or RNG change
 // would give an old sequence of choices a different meaning.
 // v2: the 90-card deck with 20 roles. v1 saves (72 cards) stay behind unread.

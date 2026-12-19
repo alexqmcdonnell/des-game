@@ -612,58 +612,77 @@ body header #tableSettings:has(#sound[aria-pressed=false]) #testSound{display:no
 @media(min-width:791px) and (max-height:820px){
  #board .matchFinal .standingsHead{display:none}
 }
+/* First-person replay. The lens moves the table, never the controls. */
 body dialog.playFilm[open]{
- width:min(94vw,428px);margin:auto;max-height:96dvh;padding:16px;box-sizing:border-box;
- border:1px solid #ffffff40;border-radius:20px;color:var(--ui-paper);font:var(--ui-font);
- background:radial-gradient(ellipse at 50% 46%,#245672,var(--ui-ink) 72%)
+ position:fixed;inset:0;margin:auto;width:min(100%,max(560px,80dvh));height:100dvh;max-width:none;max-height:none;
+ display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;box-sizing:border-box;
+ border:0;border-radius:0;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+ color:var(--ui-paper);font:var(--ui-font);background:var(--ui-ink);text-align:left
 }
-.playFilm::backdrop{background:#031024c9}
-.playFilm :is(.filmHead,.filmAction,.filmScore,footer,.filmScore span,.filmMarks){display:flex;align-items:center;gap:6px}
-.playFilm :is(.filmHead,.filmScore,footer){justify-content:space-between}
-.playFilm :is(.filmHead small,.filmScore strong){color:var(--ui-accent);font:var(--ui-font)}
-.playFilm #filmTitle{margin:4px 0 0;color:var(--ui-paper);font:400 clamp(19px,5.8vw,25px)/1.2 Bungee,sans-serif}
-.playFilm .filmHead button{width:44px;height:44px;display:grid;place-items:center;box-shadow:none;padding:0;background:none;color:inherit;border:1px solid #fff6;border-radius:50%}
+.playFilm::backdrop{background:#030d1ee8;backdrop-filter:blur(8px)}
+.playFilm :is(.filmHead,footer,.filmLabel,.filmScore){display:flex;align-items:center;gap:6px}
+.playFilm :is(.filmHead,footer){justify-content:space-between;padding:12px clamp(12px,4vw,26px)}
+.playFilm .filmHead small{font:var(--ui-font-small);color:var(--ui-accent)}
+.playFilm #filmTitle{margin:4px 0 0;color:var(--ui-paper);font:400 clamp(18px,5.6vw,26px)/1.1 Bungee,sans-serif}
+.playFilm .filmHead button{width:44px;height:44px;display:grid;place-items:center;box-shadow:none;border:none;padding:0;background:none;color:inherit}
 .playFilm .filmHead button svg{width:24px}
-.playFilm .filmAction{justify-content:center;margin:16px 0;font:var(--ui-font)}
-.playFilm .filmStage{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(100%,max(210px,64dvh - 158px));margin:auto}
-.filmStage>div{position:relative;aspect-ratio:5/7;background:#03102459;border-radius:6px;box-shadow:inset 0 0 0 1px #fff2}
-.filmCard{position:absolute;inset:0;border:2px solid #06172a;box-shadow:0 2px 0 #020b18,0 4px 8px #0006;border-radius:6px;overflow:hidden}
-.filmCard img{width:100%;height:100%;object-fit:cover}
-.filmCard b{position:absolute;inset:auto 0 0;text-align:center;padding:20% 0 4%;color:white;background:linear-gradient(transparent,#05142ada 60%);font:400 clamp(16px,5vw,24px)/1 Bungee,sans-serif}
-.filmCard.arriving{z-index:2}
-.filmCard.changed{border-color:var(--ui-accent)}
-.filmCard.changed b{color:var(--ui-accent)}
-.filmScore{margin:14px 0;border-bottom:1px solid #ffffff32;padding-bottom:14px}
-.playFilm .filmScore b{margin-left:auto;font:400 clamp(16px,5vw,22px)/1 Bungee,sans-serif}
-.playFilm footer button{min-height:44px;padding:8px 22px}
-.filmMarks i{width:18px;height:4px;border-radius:3px;background:#fff4}
-.filmMarks .current{background:var(--ui-accent)}
-@media(max-height:480px) and (min-width:560px){
- body dialog.playFilm[open]{width:min(94vw,680px);display:grid;grid-template-columns:1fr 1fr;column-gap:16px;align-items:center}
- .playFilm .filmStage{grid-column:1;grid-row:1/5;width:min(100%,85dvh)}
- .playFilm .filmAction{margin:8px 0}
- .playFilm .filmScore{margin:6px 0}
+.playFilm .filmStage{position:relative;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at center,#224461,#091b32)}
+.filmCamera{position:absolute;inset:0;transform-origin:0 0;display:grid;grid-template-rows:minmax(0,calc(32% + var(--rows)*7%)) minmax(0,1fr);gap:10px;padding:10px}
+.filmRivals{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.filmSeat{
+ box-sizing:border-box;min-width:0;display:grid;grid-template-rows:auto minmax(0,1fr);padding:5px;gap:4px;border-radius:12px;
+ background:#ffffff06;box-shadow:inset 0 0 0 1px #ffffff21;container-type:inline-size
 }
+.filmRivals .filmSeat{width:calc((100% + 6px)/var(--cols) - 6.1px);height:calc((100% + 6px)/var(--rows) - 6.1px)}
+.filmActor{background:var(--ui-paper);color:var(--ui-ink);border-radius:18px;padding:9px;gap:8px}
+.filmLabel{font:650 clamp(11px,10cqw,16px)/1.1 var(--ui-sans);min-width:0}
+.filmLabel span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.filmLabel .playerIcon{flex:none;color:var(--ui-ink);--face-edge:currentColor}
+.filmLabel .playerIcon svg{display:block;width:1.2em;height:1.2em}
+.filmLabel b{margin-left:auto;color:var(--ui-accent);font:400 1em/1 Bungee,sans-serif}
+.filmActor .filmLabel b{color:var(--ui-teal)}
+.filmGrid{display:grid;place-content:center;container-type:size;gap:min(2cqw,5px);grid-template-columns:repeat(3,auto)}
+.filmGrid>div{position:relative;width:min(32cqw,calc((100cqh - 5px)/2.8));aspect-ratio:5/7;background:#0002;border-radius:6%;box-shadow:inset 0 0 0 1px #fff2}
+.filmCard,.filmFlight{position:absolute;inset:0;container-type:inline-size;pointer-events:none}
+.filmCard{border-radius:6%;overflow:hidden;background:var(--ui-ink);box-shadow:0 1px 0 #020b18,0 3px 7px #0005}
+.filmCard img{width:100%;height:100%;object-fit:cover}
+.filmCard :is(span,b,em){position:absolute;inset:auto 0 0;font:400 22cqw/1.12 Bungee,sans-serif;text-align:center;color:white;background:linear-gradient(transparent,#051122 85%);padding:27% 0 5%}
+.filmCard span{inset:0 0 auto;font-size:10.5cqw;padding:5% 0 14%;background:linear-gradient(#051122ea,transparent);text-shadow:0 1px 2px #021024}
+.filmCard em{inset:55% 4% auto auto;border-radius:1em;padding:3%;font-size:16cqw;background:var(--ui-ink)}
+.filmCard.changed{outline:2px solid var(--ui-accent);z-index:1}
+.filmCard.changed b{color:var(--ui-accent)}
+.filmFlight{inset:0 auto auto 0;aspect-ratio:5/7;transform-origin:50% 50%;z-index:4;filter:drop-shadow(0 9px 12px #020d2688)}
+.filmSpark{position:absolute;z-index:5;width:3px;height:13px;border-radius:3px;background:#fffaf1;box-shadow:0 0 7px #20e1d2;pointer-events:none}
+.filmPop{position:absolute;inset:0;margin:auto;width:max-content;height:fit-content;z-index:6;
+ border-radius:2em;padding:.28em .45em;background:var(--ui-ink);box-shadow:0 3px 9px #03102455;
+ color:var(--ui-accent);font:400 clamp(13px,15cqw,28px)/1 Bungee,sans-serif}
+.playFilm .filmScore{display:grid;grid-template-columns:minmax(0,1fr) auto;min-width:0;gap:3px 8px;flex:1;margin-right:8px}
+.filmScore span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:var(--ui-font-small);color:#bed2de}
+.filmScore b{grid-column:1;font:var(--ui-font)}
+.filmScore strong{grid-column:2;grid-row:1/3;font:400 clamp(19px,6vw,29px)/1 Bungee,sans-serif;color:var(--ui-accent)}
+.playFilm .loss{color:#ffab89}
+body dialog.playFilm footer .ui-primary{min-height:44px;min-width:94px;padding:8px 16px}
+@container (width<118px){
+ .playFilm .filmLabel{gap:3px}
+}
+@media(max-height:600px){
+ .playFilm :is(.filmHead,footer){padding-block:4px}
+ .filmCamera{padding:5px;gap:6px}
+ .filmActor{padding:5px;gap:4px}
+ .filmSeat .filmLabel{font-size:12px}
+ .playFilm #filmTitle{font-size:18px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ .filmCamera{grid-template-rows:43% minmax(0,1fr)}
+ .filmRivals{flex-wrap:nowrap}
+ .filmRivals .filmSeat{height:100%;flex:1;padding:3px}
+}
+
 @media(min-width:791px) and (max-height:760px){
  #board.lineup[data-phase=finished] .mat .personal .cue[data-signal]{padding-block:10px}
  #board .matchFinal .scoreColumn{padding-block:8px}
  #board .matchFinal #playOfGame{min-height:60px;padding-block:6px}
 }
-.playFilm .filmHead{text-align:left}
-.playFilm .playerIcon svg{display:block;width:20px;height:20px}
-.playFilm .filmScore strong{font:400 17px/1 Bungee,sans-serif}
-body dialog.playFilm footer .ui-primary{min-height:44px;min-width:104px}
-.playFilm .filmStage{position:relative;isolation:isolate}
-.filmStage>.filmFeature{
- position:absolute;inset:0;margin:auto;height:87%;z-index:4;overflow:hidden;pointer-events:none;
- border:3px solid var(--ui-ink);border-radius:10px;box-shadow:0 0 0 1px #fffa,0 8px 44px 100vmax #061629ad
-}
-.filmFeature img{width:100%;height:100%;object-fit:cover}
-.filmFeature b{
- position:absolute;inset:auto 0 0;text-align:center;padding:24% 0 7%;
- font:400 clamp(16px,6vw,22px)/1 Bungee,sans-serif;background:linear-gradient(transparent,var(--ui-ink))
-}
-
 #board .teamSelect .playerIcon{--face-edge:currentColor}
 #board.lineup[data-phase=play] .mat .personal .cue[data-signal]:has(> #passTurn):has(> span){
  display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;

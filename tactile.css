@@ -50,7 +50,7 @@
  color:var(--lift-ivory);background:var(--lift-ink);border-color:var(--lift-mint);
  border-radius:6px;box-shadow:0 2px 4px #0a1a2f30
 }
-.lineup .motionNote::before{background:#18546a;box-shadow:-2px 1px 0 var(--lift-mint)}
+.lineup .handHeading .motionNote::before{background:#18546a;box-shadow:-2px 1px 0 var(--lift-mint)}
 .lineup .dreamBack.tableDeal{
  box-shadow:0 1px 0 var(--lift-ivory),0 2px 0 var(--lift-ink),0 7px 10px #0a1a2f52
 }
