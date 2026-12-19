@@ -1,8 +1,8 @@
-import {buffet,consumed,DINER,SPENT_DINER,recoverySlots,attackableTeam,disturbed,YOGA,STILL,stillId,variants,SANTA,LAWN,PEACE_ROUNDS,lawnId,growth,scoringFor,gain,echoes,cards,getCard,baseId,stackSize,pancakeId,unwrap,places,pile,score,localScore,bonuses,seats,names,slots,edges,neighbors,isProtected,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical} from './lineup-cards.mjs?v=83'
+import {moved,buffet,consumed,DINER,SPENT_DINER,recoverySlots,attackableTeam,disturbed,YOGA,STILL,stillId,variants,SANTA,LAWN,PEACE_ROUNDS,lawnId,growth,scoringFor,gain,echoes,cards,getCard,baseId,stackSize,pancakeId,unwrap,places,pile,score,localScore,bonuses,seats,names,slots,edges,neighbors,isProtected,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical} from './lineup-cards.mjs?v=83'
 import {bot} from './lineup-ai.mjs?v=83'
 export {buffet,consumed,DINER,attackableTeam,disturbed,YOGA,STILL,stillId,variants,SANTA,LAWN,PEACE_ROUNDS,lawnId,growth,scoringFor,gain,echoes,cards,getCard,baseId,stackSize,pancakeId,unwrap,places,pile,score,localScore,bonuses,seats,names,slots,edges,neighbors,isProtected,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical,bot}
 
-export const RULES=13
+export const RULES=14
 // Only an uncommitted second choice can be undone. Earlier saves pick
 // the outgoing hand card before choosing a rival teammate.
 export function canCancel(q){
@@ -24,7 +24,7 @@ export const meta={
  'Play one Chef to start a Pancake Stack worth 2 stars. On a later turn, you may add one Chef to a stack instead of filling a spot. Even with FastPass, play only one Chef per turn. Each extra Chef adds 2 stars. Captain doubles the whole stack. A stack fills one spot and moves together. If stolen or discarded, all its Chefs go to the same destination as individual cards.',
  'Doctor adds any discard to your hand or an empty spot on your team. If your team is full, you can replace a teammate instead. A recovered teammate joins without a play power or stacking. Skip recovery if the pile is empty. Costco draws two cards. Disney lets you play another Des, resolve his power, then draw one card. Skip the extra play and you skip its draw. A second Disney can grant another extra play. Draw once for each extra play you completed.',
  'A sword marks a blockable Attack. A lightning bolt marks a Special Attack, which Defender cannot block. DJ rearranges his own team first, including empty spots. He can then swap one card from his hand with an unprotected rival teammate. The teammate goes into his hand, including every Chef in a stack. The card from hand takes that spot without activating its play power. Blocking stops only the swap.',
- 'Contractor privately sees one rival’s hand and takes a card. When you play Dining, Gluten-Free Menu immediately consumes all adjacent cards for +2★ each. Place consumed cards under Dining. They move with him. Count every Chef and any meals under other Dinings. Discard Lawn Care tucks without counting them. Discard the meal when Dining leaves the team. Investor’s Special Attack is Due Diligence. Guess one rival’s hand size at a time. Reveal their count immediately. On a hit, take one Des from their team into your hand before guessing again. Skip teams with fewer than two teammates. Due Diligence can take protected teammates.',
+ 'Contractor privately sees one rival’s hand and takes a card. When you play Dining, eat two adjacent teammates. Choose which two if there are three. If there is only one, eat that one. Tuck them under Dining for +1★ per card. Count every Chef in a stack. Discard any cards under Dining or Lawn Care when either moves or leaves the team, including when eaten. Investor’s Special Attack is Due Diligence. Guess one rival’s hand size at a time. Reveal their count immediately. On a hit, take one Des from their team into your hand before guessing again. Skip teams with fewer than two teammates. Due Diligence can take protected teammates.',
  'Skipper discards a rival teammate. For Bartender, choose a rival teammate first, then choose his replacement from your hand. The rival may block after seeing the gift. If unblocked, discard the target and put the gift in his spot. Gifts score normally but never activate a play power. A gifted Disney grants no extra play. Pickle challenges a rival to Rock, Paper, Scissors. Ties replay. The first to two wins chooses one Des from the loser’s team to steal into hand.',
  'When threatened by a sword Attack, play Defender from hand into an empty spot to block immediately. A full team cannot block. Block Contractor before inspection, Pickle before the Rally, Skipper after targeting, and DJ or Bartender once both cards are revealed. The attacker keeps their card if blocked. A Rally has no second block. Only a new Defender from hand can block an Attack.',
  'Defender stays for 0 stars and protects adjacent teammates against Attacks, including the Rally prize. Defenders themselves remain legal targets. Protection moves with Defender and ends when he leaves. A gifted or recovered Defender protects adjacent cards too. Play Defender like any Des, or keep him in hand to block. If you hold only Defenders, you may pass instead. During scoring-only gap filling, any card may fill a spot. Skip a power with no legal target.',
@@ -84,13 +84,13 @@ export function view(g,me){
 }
 // The browser can preview a placement using only its own cards. The
 // server rebuilds this same prompt before validating the submitted choice.
-export function placePrompt(row,c,closing,extra,hand){
+export function placePrompt(row,c,closing,extra,hand,rules=RULES){
  const canStack=!closing&&c===13&&row.some(stackSize)
  const hint=canStack?'Choose a spot or add one Chef to a stack.':c===13&&!closing?'Play one Chef. Add another on a later turn.':row.every(id=>id==null)?'Choose any of the six spots.':
   row.includes(null)?'Choose an empty spot.':'Your team is full. Choose a teammate to replace.'
  return {type:'place',i:0,closing,title:'Place '+name(c),hint,options:
-  places(row,c,closing).map(({slot,point})=>({
-   id:c,slot,point,label:row[slot]==null?'Place '+name(c):canStack&&stackSize(row[slot])?'Add one Chef':'Replace '+name(row[slot])
+  places(row,c,closing,rules).map(({slot,point,spare})=>({
+   id:c,slot,point,...(spare!=null?{spare}:{}),label:spare!=null?'Keep '+name(row[spare])+' at '+slots[spare]:row[slot]==null?'Place '+name(c):canStack&&stackSize(row[slot])?'Add one Chef':'Replace '+name(row[slot])
   })),c,extra,hand}
 }
 export function* play(g,labels=names){
@@ -290,7 +290,7 @@ export function* play(g,labels=names){
  function optionalActions(i){
   const options=mowing(i)
   if(g.rules===12&&!g.closing)rows[i].forEach((id,s)=>{
-   const option=buffet(rows[i],s)
+   const option=buffet(rows[i],s,undefined,g.rules)
    if(option)options.push(option)
   })
   return options
@@ -300,16 +300,16 @@ export function* play(g,labels=names){
   ate=true
   consume(i,pick)
  }
- function consume(i,{eat,food,meal,row}){
+ function consume(i,{eat,food,meal,mealBonus,row}){
   const stack=g.tucked[i][eat]
   for(const s of food){
    const id=rows[i][s]
-   if(growth(id))release(i,s)
+   if(growth(id)||g.rules>=14&&consumed(id))release(i,s)
    stack.push(...leaving(id),...g.tucked[i][s].splice(0))
   }
   rows[i]=row
   const menu=g.rules===12?' at the Buffet':''
-  log(i,'consumed '+meal+' card'+(meal===1?'':'s')+menu+' (+'+2*meal+'★).',undefined,0,{eat,meal})
+  log(i,'consumed '+meal+' card'+(meal===1?'':'s')+menu+' (+'+mealBonus+'★).',undefined,0,{eat,meal,...(g.rules>=14?{food,mealBonus}:{})})
  }
  let ate=false,mowed=false
  function mowing(i){
@@ -418,7 +418,7 @@ export function* play(g,labels=names){
    }
    if(pick.pass){log(i,extra?'skipped the extra play.':'passed and kept the team intact.');return}
    c=pick.id;hand=pick.hand;g.played=c
-   const cursor=placePrompt(row,c,g.closing,extra,hand)
+   const cursor=placePrompt(row,c,g.closing,extra,hand,g.rules)
    const index=yield {...cursor,i}
    chosen=cursor.options[index]
   }while(!chosen)
@@ -433,7 +433,7 @@ export function* play(g,labels=names){
   const action=adding?'Chef Des on the stack ('+stackSize(id)+' Chefs)':name(c)
   // Resolve from this exact slot after replacement, before any FastPass
   // draw or end-of-turn check. Moving or recovering a card skips this path.
-  const menu=c===DINER&&g.rules>=13&&!g.closing?buffet(placed,slot):null
+  const menu=c===DINER&&g.rules>=13&&!g.closing?buffet(placed,slot,chosen.spare,g.rules):null
   log(i,'played '+action+(old!=null?', replacing '+name(old):'')+' ('+sign(score(menu?.row??placed)-before)+').',c,-1,{old,slot,hand,count:1,placed:id})
   if(menu)consume(i,menu)
   else if(!g.closing)yield* resolve(i,c)
@@ -469,8 +469,11 @@ export function* play(g,labels=names){
    const placed=rows[i]
    const canTrade=!opening&&hands[i].length>0&&rivalTargets(i,null,1).length>0
    const remix=yield* ask(i,'remix','Rearrange your team','Move your teammates as often as you like.',arrangements(placed),{c,canTrade})
-   if(g.rules>=6){
-    // Preserve each meal through Remix, including equal-sized meals.
+   if(g.rules>=14){
+    placed.forEach((id,s)=>{if(id!==remix.row[s])release(i,s)})
+    rows[i]=disturbed(remix.row,placed,g.rules)
+   }else if(g.rules>=6){
+    // Preserve meals through Remix in deals with the older Dining rules.
     const meals=new Map()
     placed.forEach((id,s)=>{
      if(consumed(id)&&id!==remix.row[s]){
@@ -480,7 +483,7 @@ export function* play(g,labels=names){
      }else if(id!==remix.row[s])release(i,s)
     })
     remix.row.forEach((id,s)=>{if(consumed(id)&&id!==placed[s])g.tucked[i][s]=meals.get(id).shift()})
-    rows[i]=disturbed(remix.row,placed)
+    rows[i]=disturbed(remix.row,placed,g.rules)
    }else{
     // Identical stacks move in their original left-to-right order.
     const used=new Set()
@@ -571,8 +574,8 @@ export function* play(g,labels=names){
   for(let a=0;a<team.length;a++)for(let b=a+1;b<team.length;b++){
    const row=clone(team)
    // An explicit swap moves both cards, even with equal growth.
-   row[a]=g.rules>=6&&growth(team[b])?LAWN:team[b]
-   row[b]=g.rules>=6&&growth(team[a])?LAWN:team[a]
+   row[a]=moved(team[b],g.rules)
+   row[b]=moved(team[a],g.rules)
    options.push({a,b,row,label:'Swap '+name(team[a])+' and '+name(team[b])})
   }
   // Score only. No play power can reopen a gap after everyone has filled.
@@ -610,7 +613,7 @@ export function* play(g,labels=names){
   }
   else{
    const {a,b}=pick,t=g.tucked[i]
-   if(g.rules>=6)for(const s of [a,b])if(growth(team[s]))release(i,s)
+   for(const s of [a,b])if(moved(team[s],g.rules)!==team[s])release(i,s)
    ;[t[a],t[b]]=[t[b],t[a]]
    rows[i]=clone(pick.row)
    log(i,'swapped '+name(team[a])+' and '+name(team[b])+'.',undefined,0,{swap:[a,b]})

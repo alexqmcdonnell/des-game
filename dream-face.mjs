@@ -35,6 +35,7 @@ export function dreamFace(c,points=c.stars,large=false,hint=''){
  // Keep the badge exact even on the smallest rival card. Fan up to three
  // paper edges within the existing hit area, leaving the board grid intact.
  const tucked=c.meal||c.growth
+ const mealBonus=c.mealBonus??2*c.meal
  const depth=Math.min(3,tucked||((c.height||1)-1))
  const layers=Array.from({length:depth},(_,k)=>
   `<span class="chefLayer${tucked?' tuckedBack':''}" aria-hidden="true" style="--rise:${k};--depth:${depth}"></span>`).join('')
@@ -43,7 +44,7 @@ export function dreamFace(c,points=c.stars,large=false,hint=''){
     <div class="topline"><span>${title}</span><b>${points}${star}</b></div>
     ${c.height>1?`<span class="chefCount" aria-label="${c.height} Chefs">${c.height}</span>`:''}
     ${c.growth?`<span class="chefCount growthCount" aria-label="${c.growth} face-down cards, 1 star each at final scoring">+${c.growth}</span>`:''}
-    ${c.meal?`<span class="chefCount growthCount" aria-label="${c.meal} consumed, 2 stars each">+${2*c.meal}</span>`:''}
+    ${c.meal?`<span class="chefCount growthCount" aria-label="${c.meal} consumed, +${mealBonus} stars">+${mealBonus}</span>`:''}
     ${c.still?`<span class="chefCount growthCount" aria-label="Holding the pose, 3 stars">+3</span>`:''}
     <div class="ability"><b>${icon(art)}${esc(c.power)}</b><span>${hint?'<small class="powerUnlock">'+esc(hint)+'</small>':''}${rule}</span></div>
    </div>`

@@ -93,7 +93,7 @@ export function installDrag(root,{getState,canSelectHand,selectDes,placement,pre
   return distance<=7&&valid(closest)?closest:null
  }
  function dropLabel(d,cell){
-  if(d.tuckSlots?.has(+cell.dataset.slot))return 'Tuck +1★'
+  if(d.tuckSlots?.has(+cell.dataset.slot))return 'Mow +1★'
   if(d.block)return 'Block'
   const occupied=cell.querySelector('.playing')
   if(d.remix)return occupied?'Swap':'Move'

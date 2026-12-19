@@ -177,7 +177,7 @@ test('rules 7 rooms keep all guesses before the first target',()=>{
 
 test('Each seat can finish and replay the same match from its own perspective',()=>{
  const phases=new Set()
- for(const rules of [0,11,12])for(const n of [2,3,4,5,6]){
+ for(const rules of [0,11,12,13,14])for(const n of [2,3,4,5,6]){
   const moves=[]
   const roster=['J','Des','Ana','Pat','Jo','Ji'].slice(0,n)
   const config={seed:187+n,names:roster,first:n-1,moves,peaceful:true,rules}
@@ -208,7 +208,7 @@ test('Each seat can finish and replay the same match from its own perspective',(
    if(q.type==='place'){
     const {c,closing,extra,hand}=v.question
     const row=v.players[0].slots.map(c=>c?.id??null)
-    assert.deepEqual(placePrompt(row,c,closing,extra,hand),v.question)
+    assert.deepEqual(placePrompt(row,c,closing,extra,hand,rules),v.question)
    }
    phases.add(q.type)
    // Choose options as seen in the browser. Rally players choose different signs.
@@ -306,7 +306,7 @@ test('A fifth tuck survives multiplayer replay while a saved four-tuck deal keep
 
 test('Careful Growth offers only hand cards in a new online game',()=>{
  const t=table({seed:6,names:['A','B']})
- assert.equal(t.g.rules,13)
+ assert.equal(t.g.rules,14)
  play(t,19)
  pick(t,'endTurn',o=>o.pass)
  play(t,0)
@@ -385,8 +385,8 @@ for(const [seed,attack,opening,refill] of [
  [168,1,[4,18,9,17,13],4],
  [433,8,[4,17,9,17,13],6]
 ]){
- test('Dining arrives empty after '+({12:'Due Diligence',1:'Remix',8:'Rally'})[attack]+' and eats again on a fresh play',()=>{
-  const deal={seed,names:['Rose','Kai'],rules:13,peaceful:true}
+ for(const rules of [13,14])test('Rules '+rules+' · Dining arrives empty after '+({12:'Due Diligence',1:'Remix',8:'Rally'})[attack]+' and eats again on a fresh play',()=>{
+  const deal={seed,names:['Rose','Kai'],rules,peaceful:true}
   const t=table(deal),moves=[]
   function take(type,match){
    assert.equal(t.q.type,type)
@@ -418,7 +418,7 @@ for(const [seed,attack,opening,refill] of [
   assert.deepEqual(t.g.tucked[0][1],[])
   const hand=wire(t,1).v.hand.filter(c=>c.id===9)
   assert.equal(hand.length,1)
-  assert.equal(hand[0].stars,0)
+  assert.equal(hand[0].stars,rules===13?0:2)
   assert.equal(hand[0].meal,undefined)
   assert.deepEqual(wire(table({...deal,moves}),1),wire(t,1))
   place(refill,0)
@@ -427,8 +427,56 @@ for(const [seed,attack,opening,refill] of [
   for(const me of [0,1]){
    const after=wire(t,me)
    assert.equal(after.v.players[1-me].slots[1].meal,2)
-   assert.equal(after.v.players[1-me].bonuses[1],4)
+   assert.equal(after.v.players[1-me].bonuses[1],rules===13?4:2)
    assert.deepEqual(wire(table({...deal,moves}),me),after)
   }
  })
 }
+
+test('the choice of two Dining neighbors stays private and all seats replay the same pair',()=>{
+ const deal={seed:17,names:['Rose','Kai'],rules:14,peaceful:true}
+ const t=table(deal),moves=[]
+ function select(type,predicate){
+  assert.equal(t.q.type,type)
+  const k=t.q.options.findIndex(predicate)
+  assert.notEqual(k,-1)
+  moves.push(k)
+  t.advance(k)
+ }
+ for(const [id,slot] of [[13,0],[4,0],[5,2],[4,1],[5,4],[13,2]]){
+  select('play',o=>o.id===id)
+  select('place',o=>o.slot===slot)
+ }
+ const before=wire(t,1)
+ select('play',o=>o.id===9)
+ const choices=wire(t,0).v.question.options.filter(o=>o.slot===1)
+ assert.deepEqual(choices.map(o=>o.spare).sort(),[0,2,4])
+ const waiting=wire(t,1)
+ assert.equal(waiting.v.question,null)
+ assert.deepEqual(waiting.v.players,before.v.players)
+ assert.deepEqual(waiting.v.log,before.v.log)
+ assert.deepEqual(wire(table({...deal,moves}),0),wire(t,0))
+ const invalid=t.q.options.length
+ assert.throws(()=>t.advance(invalid),RangeError)
+ assert.deepEqual(wire(t,1),waiting)
+ for(const {spare} of choices){
+  const k=t.q.options.findIndex(o=>o.slot===1&&o.spare===spare)
+  const copy=table({...deal,moves})
+  copy.advance(k)
+  const replay=table({...deal,moves:[...moves,k]})
+  const food=[0,2,4].filter(s=>s!==spare)
+  for(const seat of [0,1]){
+   const state=wire(copy,seat)
+   assert.deepEqual(wire(replay,seat),state)
+   const team=state.v.players[seat]
+   assert.equal(team.slots[1].stars,2)
+   assert.equal(team.slots[1].meal,2)
+   assert.equal(team.slots[1].mealBonus,2)
+   assert.equal(team.slots[spare].id,spare===0?13:5)
+   assert.ok(food.every(s=>!team.slots[s]))
+   const event=state.v.log.find(e=>e.eat===1)
+   assert.deepEqual(event.food.slice().sort(),food)
+   assert.equal(event.mealBonus,2)
+  }
+ }
+})

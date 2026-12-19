@@ -338,7 +338,24 @@ test('resuming either side of a Dining placement consumes the same neighbor exac
  for(const game of [s,resumed])game.advance(game.q.options.findIndex(o=>o.slot===1))
  assert.deepEqual(s.g.tucked[0][1],[13])
  assert.equal(s.g.rows[0][0],null)
- assert.equal(M.localScore(s.g.rows[0],1),2)
+ assert.equal(M.localScore(s.g.rows[0],1),3)
  assert.deepEqual(snapshot(resumed),snapshot(s))
+ assert.deepEqual(snapshot(resumeGame(M)),snapshot(s))
+})
+
+test('a rule 13 save before a three-neighbor meal still eats all three for 6★',t=>{
+ const storage=memory(t),time=1730000000000
+ t.mock.method(Date,'now',()=>time)
+ // Recorded on daf7a1b, before placements gained spare-slot choices.
+ storage.raw=JSON.stringify({v:2,time,seed:2,players:2,first:0,six:false,
+  moves:[0,0,2,0,0,1,3,3,2,2,5,0,3],policy:2,peaceful:true,rules:13,check:2857020700})
+ const s=resumeGame(M)
+ assert.equal(s.q.type,'place')
+ assert.equal(s.q.c,M.DINER)
+ assert.equal(s.q.options.filter(o=>o.slot===1).length,1)
+ s.advance(0)
+ assert.deepEqual(s.g.tucked[0][1],[14,6,13])
+ assert.equal(M.scoringFor(s.g.rules).localScore(s.g.rows[0],1),6)
+ assert.equal(JSON.parse(storage.raw).check,812637893)
  assert.deepEqual(snapshot(resumeGame(M)),snapshot(s))
 })

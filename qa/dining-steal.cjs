@@ -5,8 +5,8 @@ const names=['Rose','Kai'],code='ABCDEF2345'
  const {table}=await import('../online/engine.mjs')
  const b=await chromium.launch({executablePath:'/usr/bin/chromium'})
  try{
- for(const [width,height] of [[320,568],[390,844]]){
- const t=table({seed:124,names,rules:13,peaceful:true,moves:[0,0,2,0,1,0,3,1,1,4,1,1,3]})
+ for(const [width,height,rules] of [[320,568,14],[390,844,14],[390,844,13]]){
+ const t=table({seed:124,names,rules,peaceful:true,moves:[0,0,2,0,1,0,3,1,1,4,1,1,3]})
  const before=t.snapshot(1),k=t.q.options.findIndex(o=>o.card.meal)
  assert(k>=0)
  t.advance(k)
@@ -25,7 +25,7 @@ const names=['Rose','Kai'],code='ABCDEF2345'
  await p.waitForSelector('.art9 .growthCount')
  await p.locator('[data-pick="'+k+'"] button:has(.art9)').first().tap()
  await p.waitForSelector('.commitMove')
- assert((await p.locator('body').innerText()).includes('Meal discarded.'))
+ assert((await p.locator('body').innerText()).includes('Meal discarded. Take at '+(rules===14?2:0)+'★.'))
  await p.evaluate(()=>{window.moves=[];new MutationObserver(records=>{
   for(const rec of records)for(const el of rec.addedNodes)if(el.matches?.('.directPlay'))moves.push([el.querySelectorAll('.art9').length,el.querySelectorAll('.growthCount,.tuckedBack').length])
  }).observe(document.body,{childList:true})})

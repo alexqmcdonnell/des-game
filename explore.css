@@ -105,6 +105,7 @@ dialog.explorer[open]{
 .labMat .labCard.labStack{
  box-shadow:0 -2px #07192e,0 -3px #d7dfde,0 -5px #07192e,0 -6px #8eabb9,0 4px 8px #020b15
 }
-.labMat .labCard.stackTarget{outline:2px solid var(--ui-accent);outline-offset:2px}
+#exploreTeam .labCard.mealPreview:disabled{opacity:1!important;cursor:default!important}
+.labMat .labCard:is(.stackTarget,.keepChoice){outline:2px solid var(--ui-accent);outline-offset:2px}
 .labMat .labCard .scoreOwn{font:400 clamp(11px,13cqw,16px)/1 Bungee,sans-serif}
 @media(max-height:445px) and (orientation:landscape){.dropCue:not(:empty){height:56px}}

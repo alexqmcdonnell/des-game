@@ -96,7 +96,7 @@ function launch(M){
   }
   if(p.type==='play'&&p.options[idx]?.hand!=null){
    const {id,hand}=p.options[idx]
-   const question=M.placePrompt(ids(state.players[0].slots),id,state.closing,p.extra,hand)
+   const question=M.placePrompt(ids(state.players[0].slots),id,state.closing,p.extra,hand,state.rules)
    selection={view:state,index:idx}
    state={...state,phase:'place',question,played:state.hand[hand]}
    sent=false
@@ -213,12 +213,17 @@ function launch(M){
  }
  function losesGrowth(slot){
   const c=mix?.[slot]
-  return state.rules>=6&&c?.growth&&(finalPair?.includes(slot)||state.players[0].slots[slot]?.id!==c.id)
+  const anchored=state.rules>=6&&c?.growth||state.rules>=14&&c?.meal
+  return anchored&&(finalPair?.includes(slot)||state.players[0].slots[slot]?.id!==c.id)
  }
  function updateSwapHint(hint){
-  const loss=mix.reduce((n,c,s)=>n+(losesGrowth(s)?c.growth:0),0)
-  const selected=state.rules>=6&&swapFrom!=null&&mix[swapFrom]?.growth
-  swapHint(root.querySelector('.personal .cue'),hint,lawnLoss(loss||selected))
+  const lost=mix.filter((c,s)=>losesGrowth(s))
+  if(!lost.length&&swapFrom!=null&&mix[swapFrom])lost.push(mix[swapFrom])
+  const lawn=state.rules>=6?lost.reduce((n,c)=>n+(c.growth||0),0):0
+  const dining=state.rules>=14?lost.reduce((n,c)=>n+(c.mealBonus||0),0):0
+  const warning=lawn&&dining?'Dining −'+dining+'★ · Lawn Care −'+lawn+'★':
+   dining?'Dining loses '+dining+'★ if it moves.':lawnLoss(lawn)
+  swapHint(root.querySelector('.personal .cue'),hint,warning)
  }
  function mixIndex(){
   return state.question.options.findIndex(o=>o.row.every((id,s)=>id===(mix[s]?.id??null)))
@@ -397,7 +402,7 @@ function launch(M){
    const tucks=[]
    if(old&&motion&&!showingIntro)for(const e of events){
     if(e.mowed!=null&&e.i===me)tucks.push(tuckFlight(root,e))
-    if(e.eat!=null)for(const from of M.neighbors[e.eat]){
+    if(e.eat!=null)for(const from of e.food??M.neighbors[e.eat]){
      if(old.players[e.i].slots[from]&&!v.players[e.i].slots[from])
       tucks.push(tuckFlight(root,{i:e.i,from,eat:e.eat}))
     }
@@ -720,11 +725,11 @@ function launch(M){
  }
  function openHandCard(b,reuse=false){
   const k=+b.dataset.hand,c=state.hand[k],request=state.question
-  const options=M.placePrompt(ids(state.players[0].slots),c.id,state.closing,request.extra,k).options
+  const options=M.placePrompt(ids(state.players[0].slots),c.id,state.closing,request.extra,k,state.rules).options
   const hint=c.attack&&!c.blockable&&openingHint(c,state)?'Unlocks in round '+(M.PEACE_ROUNDS+1):''
   readCard(modal,b,c.name,cardHTML(c,hint),{
    switchCard:next=>openHandCard(next,true),
-   slots:swapFrom==null?options.map(o=>o.slot):[],
+   slots:swapFrom==null?[...new Set(options.map(o=>o.slot))]:[],
    play:(slot,rect)=>{
     if(request!==state.question)return
     selectDes(k)
@@ -736,6 +741,66 @@ function launch(M){
    },
    drag:(event,rect)=>request===state.question&&isDragging.fromFocus(event,b,rect)
   },reuse)
+ }
+ // Three adjacent teammates give the placement three legal outcomes. Keep
+ // the card staged until the player picks a survivor and confirms the pair.
+ function chooseMeal(k,origin){
+  if(sent||showingIntro||cancelReveal)return true
+  const {options}=state.question,{slot,spare}=options[k]
+  const team=state.players[0].slots,old=team[slot]
+  const row=M.put(ids(team),slot,M.DINER)
+  const target=root.querySelector('.yours [data-pick="'+k+'"] button')
+  const loss=n=>n?'Discard '+n+' tucked card'+(n===1?'':'s')+'.':''
+  const replacing=old?'Replace '+(old.height>1?old.height+' Chefs':old.name):''
+  if(spare==null){
+   const discarded=M.buffet(row,slot,null,state.rules)?.discarded
+   if(!discarded)return false
+   const warning=[removalLoss(old),loss(discarded)].filter(Boolean).join(' ')
+   stageChoice(target,k,(replacing||'Play Dining')+'?','Play',warning,'openingChoice',origin)
+   return true
+  }
+  const hint=removalLoss(old)||(old?replacing+'.':'')
+  stageChoice(target,k,'Choose one to keep','Play',hint,'diningChoice',origin)
+  const cue=root.querySelector('.diningChoice'),commit=cue.querySelector('.commitMove')
+  const detail=cue.querySelector('small')||cue.querySelector('div').appendChild(document.createElement('small'))
+  detail.id='mealHint'
+  commit.setAttribute('aria-describedby',detail.id)
+  commit.disabled=true
+  delete commit.dataset.action
+  root.querySelector('.personal .hand').inert=true
+  const choices=[]
+  for(const cell of root.querySelectorAll('.yours [data-slot]')){
+   const s=+cell.dataset.slot
+   if(slot===s)continue
+   const idx=options.findIndex(o=>o.slot===slot&&o.spare===s)
+   delete cell.dataset.pick
+   cell.classList.toggle('available',idx>=0)
+   if(idx<0){
+    cell.inert=true
+    if(!team[s])cell.querySelector('.vacant').textContent=''
+    continue
+   }
+   const b=cell.querySelector('button')
+   cell.classList.add('mealOption')
+   choices.push(b)
+   b.setAttribute('aria-label',options[idx].label)
+   b.setAttribute('aria-pressed','false')
+   b.onclick=e=>{
+    e.stopPropagation()
+    if(sent)return
+    const meal=M.buffet(row,slot,s,state.rules)
+    for(const button of choices)button.setAttribute('aria-pressed',String(button===b))
+    cue.querySelector('b').textContent='Keep '+(team[s].height>1?team[s].height+' Chefs':team[s].name)+'?'
+    const warning=[hint,loss(meal.discarded)].filter(Boolean).join(' ')
+    detail.textContent=warning
+    detail.hidden=!warning
+    commit.textContent='Play +'+meal.mealBonus+'★'
+    commit.dataset.action=idx
+    commit.disabled=false
+    sound?.play('pickup')
+   }
+  }
+  return true
  }
  function chooseEat(button,k){
   if(sent||showingIntro||cancelReveal)return
@@ -788,7 +853,7 @@ function launch(M){
   const name=scoring().getCard(o.id).name.replace(/ Des$/,'')
   const fly=!matchMedia('(prefers-reduced-motion: reduce)').matches&&
    tuckFlight(root,{mowed:o.mow,hand:o.reserve,from:o.from},rect)
-  stageChoice(lawn,k,'Give up '+name+'?','Tuck +1★','Its power won’t activate.','tuckChoice')
+  stageChoice(lawn,k,'Give up '+name+'?','Mow +1★','Its power won’t activate.','tuckChoice')
   root.querySelector('.cancelMove').onclick=cancelMow
   source.classList.add('inPreview')
   lawn.innerHTML=dreamFace(scoring().getCard(M.lawnId(count)))
@@ -889,6 +954,7 @@ function launch(M){
    stageChoice(root.querySelector('.yours [data-pick="'+k+'"] button'),k,'Block here?','Block')
    return
   }
+  if(p?.type==='place'&&p.c===M.DINER&&state.rules>=14&&!state.closing&&chooseMeal(k,origin))return
   if(p?.type==='place'&&!state.players[0].slots[p.options[k].slot]){
    const hint=openingHint(state.played,state)
    if(hint){
@@ -1097,7 +1163,7 @@ function launch(M){
    return stageChoice(target,k,'Replace '+subject+' with '+incoming.name+'?','Play',
     warning,warning?'openingChoice':'',origin)
   }
-  stageChoice(target,k,(steal?'Take ':'Discard ')+subject+'?',steal?'Take':'Discard',steal?(outgoing.meal?'Meal discarded. Take at 0★.':'Into your hand.'):'')
+  stageChoice(target,k,(steal?'Take ':'Discard ')+subject+'?',steal?'Take':'Discard',steal?(outgoing.meal?'Meal discarded. Take at '+outgoing.stars+'★.':'Into your hand.'):'')
  }
  const fanIndex=new WeakMap()
  function showFan(p){
@@ -1595,7 +1661,7 @@ function launch(M){
  }
  const isDragging=installDrag(root,{
   getState:()=>state,canSelectHand,selectDes,placement,previewTuck,swap:swapSpot,clearPeek,
-  busy:()=>!!(root.querySelector(".tuckChoice")||showingIntro||cancelReveal||modal.open||sent)
+  busy:()=>!!(root.querySelector(".tuckChoice,.diningChoice")||showingIntro||cancelReveal||modal.open||sent)
  })
  installReading(root,el=>cardHTML(refs[el.dataset.ref]),()=>!!(showingIntro||cancelReveal||modal.open||sent))
  function clearPeek(){

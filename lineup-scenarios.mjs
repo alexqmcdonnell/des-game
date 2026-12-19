@@ -195,7 +195,7 @@ test('Captain doubles vertical neighbors, and never stacks with Ref',()=>{
 })
 
 test('Hiker counts every adjacent printed zero or one exactly once',()=>{
- assert.deepEqual(bonuses([jockey,hiker,pickle,doctor,diner,pickle]),[2,4,0,0,0,0])
+ assert.deepEqual(bonuses([jockey,hiker,pickle,doctor,defender,pickle]),[2,4,0,0,0,0])
  assert.deepEqual(bonuses([captain,dj,doctor,skipper,hiker,chef]),[0,0,0,2,0,0])
  assert.equal(localScore([doctor,hiker,ref,doctor,defender,costco],1),7)
 })
@@ -2252,7 +2252,7 @@ test('Saved rule 4 games retain the original four-card mowing limit',()=>{
 
 test('When all loose cards are tucked, final swaps still finish with no phantom draw',()=>{
  const g=create(()=>.5,0,2)
- assert.equal(g.rules,13)
+ assert.equal(g.rules,14)
  const loose=pack()
  loose.splice(loose.indexOf(lawn),1)
  g.rows[0][0]=lawnId(loose.length)
@@ -2373,8 +2373,8 @@ test('Buffet consumes every adjacent stack once, shedding Lawn Care tucks and le
  s.pick('endTurn',o=>o.eat===1)
  assert.deepEqual(g.trash,lawnCards)
  assert.deepEqual(g.tucked[0][1],[chef,chef,chef,lawn,defender])
- assert.equal(localScore(g.rows[0],1),10)
- assert.equal(localScore([...g.rows[0].slice(0,4),captain,null],1),20)
+ assert.equal(scoringFor(12).localScore(g.rows[0],1),10)
+ assert.equal(scoringFor(12).localScore([...g.rows[0].slice(0,4),captain,null],1),20)
  assert.deepEqual(g.rows[0].slice(2),[null,chef,null,null])
  s.next()
 })
@@ -2385,14 +2385,14 @@ test('Hungry Diners can wait, eat independently, or consume a fed Diner and his 
  s.place(1)
  assert.deepEqual(s.q.options.filter(o=>o.eat!=null).map(o=>o.eat),[0,1,2])
  s.pick('endTurn',o=>o.eat===0)
- assert.equal(localScore(s.g.rows[0],0),2)
+ assert.equal(scoringFor(12).localScore(s.g.rows[0],0),2)
  s.next()
  const t=setup([diner],{team:[diner,pancakeId(3)],rules:12})
  t.pick('play',o=>o.eat===0)
  t.place(1)
  assert.deepEqual(t.q.options.filter(o=>o.eat!=null).map(o=>o.eat),[1])
  t.pick('endTurn',o=>o.eat===1)
- assert.equal(localScore(t.g.rows[0],1),8)
+ assert.equal(scoringFor(12).localScore(t.g.rows[0],1),8)
  assert.deepEqual(t.g.tucked[0][1],[SPENT_DINER,chef,chef,chef])
  t.next()
 })
@@ -2404,7 +2404,7 @@ test('Eating before play keeps the normal play, Remix moves the meal and replace
  s.place(1)
  s.pick('remix',o=>o.row[4]===fed&&o.row[1]===dj)
  assert.deepEqual(s.g.tucked[0][4],[chef])
- assert.equal(localScore(s.g.rows[0],4),2)
+ assert.equal(scoringFor(12).localScore(s.g.rows[0],4),2)
  s.next()
  const t=setup([ref],{team:[fed,doctor,dj,defender,skipper,captain],rules:12})
  t.g.tucked[0][0]=t.g.deck.splice(t.g.deck.indexOf(chef),1)
@@ -2436,7 +2436,7 @@ test('Mow and Buffet coexist. A hungry Diner can decline his last chance before 
   assert.ok(q.options.every(o=>o.eat==null))
  }
  assert.ok(it.next(0).done)
- assert.equal(localScore(g.rows[0],0),0)
+ assert.equal(scoringFor(12).localScore(g.rows[0],0),0)
 })
 
 test('Remix preserves the exact meal of a stationary Diner beside an equal-size meal',()=>{
@@ -2468,7 +2468,8 @@ test('Diner keeps the name, timing and attack status from the original deal',()=
  for(const [rules,power,timing,stars,attack] of [
   [11,'Gluten-free Menu','play',3,true],
   [12,'Buffet','score',0,false],
-  [13,'Gluten-Free Menu','play',0,false]
+  [13,'Gluten-Free Menu','play',0,false],
+  [14,'Gluten-Free Menu','play',2,false]
  ]){
   const card=scoringFor(rules).getCard(diner)
   assert.equal(card.name,rules>=13?'Dining Des':'Diner Des')
@@ -2491,7 +2492,7 @@ test('Gluten-Free Menu waits for commitment and consumes only edge neighbors bef
  assert.deepEqual(g.tucked[0][1],[chef,chef,chef,lawn,defender])
  assert.deepEqual(g.rows[0].slice(2),[null,chef,null,dj])
  assert.equal(g.rows[0][0],null)
- assert.equal(localScore(g.rows[0],1),10)
+ assert.equal(scoringFor(13).localScore(g.rows[0],1),10)
  assert.equal(g.log.filter(e=>e.eat===1).length,1)
  s.next()
 })
@@ -2523,19 +2524,19 @@ test('Gluten-Free Menu consumes a previous meal on a FastPass play before drawin
  assert(s.q.extra)
  s.place(1)
  assert.deepEqual(s.g.tucked[0][1],[diner,chef,disney])
- assert.equal(localScore(s.g.rows[0],1),6)
+ assert.equal(scoringFor(13).localScore(s.g.rows[0],1),6)
  assert.deepEqual(s.g.hands[0],[hiker,chef])
  s.next()
 })
 
-test('replacing a fed Dining releases its meal and returns a playable copy to discard',()=>{
+for(const rules of [13,14])test('Rules '+rules+' · replacing a fed Dining releases its meal and returns a playable copy to discard',()=>{
  const fed=buffet(pad([diner,chef]),0).row[0]
- const s=setup([diner],{team:[fed,doctor,ref,skipper,dj,pickle],rules:13})
+ const s=setup([diner],{team:[fed,doctor,ref,skipper,dj,pickle],rules})
  s.g.tucked[0][0]=s.g.deck.splice(s.g.deck.indexOf(chef),1)
  s.place(0)
  assert.deepEqual(s.g.trash,[chef,diner])
  assert.deepEqual(s.g.tucked[0][0],[doctor,skipper])
- assert.equal(localScore(s.g.rows[0],0),4)
+ assert.equal(scoringFor(rules).localScore(s.g.rows[0],0),4)
  s.next()
 })
 
@@ -2566,6 +2567,114 @@ test('a bot places Dining beside Defender to preserve the Ref and Pickle double'
  assert.equal(choice.slot,5)
  s.pick('place',o=>o===choice)
  assert.deepEqual(s.g.tucked[0][5],[defender])
- assert.equal(localScore(s.g.rows[0],0),6)
+ assert.equal(scoringFor(13).localScore(s.g.rows[0],0),6)
+ s.next()
+})
+
+test('Dining and Lawn Care explain their shared movement cost',()=>{
+ const fine=' (discard stack if this card moves)'
+ assert.equal(cards[diner].condition,'Eat two adjacent cards. +1★ for each.'+fine)
+ assert.equal(cards[lawn].condition,'Once per turn, you may place one card from your hand under this card. +1★ for each.'+fine)
+})
+
+test('Dining commits a pair only on placement, counting all Chefs but only the Lawn Care host',()=>{
+ const s=setup([diner,ref],{team:[pancakeId(3),null,lawnId(2),chef,defender,dj],rules:14})
+ const {g}=s
+ fillRivals(g)
+ const grass=g.deck.splice(0,2)
+ g.tucked[0][2]=grass.slice()
+ s.pick('play',o=>o.id===diner)
+ assert.deepEqual(s.q.options.map(o=>[o.slot,o.spare]),[[1,0],[1,2],[1,4]])
+ s.cancel()
+ assert.deepEqual(g.rows[0],[pancakeId(3),null,lawnId(2),chef,defender,dj])
+ assert.deepEqual(g.tucked[0][2],grass)
+ assert.deepEqual(g.trash,[])
+ s.pick('play',o=>o.id===diner)
+ s.pick('place',o=>o.spare===4)
+ assert.deepEqual(g.trash,grass)
+ assert.deepEqual(g.tucked[0][1],[chef,chef,chef,lawn])
+ assert.deepEqual(g.rows[0].slice(2),[null,chef,defender,dj])
+ assert.equal(g.rows[0][0],null)
+ assert.equal(localScore(g.rows[0],1),6)
+ assert.equal(g.log.filter(e=>e.eat===1).length,1)
+ s.next()
+})
+
+test('Dining eats what is available immediately and cannot save its power',()=>{
+ for(const team of [[],[chef]]){
+  const s=setup([diner],{team,rules:14})
+  s.pick('play',o=>o.id===diner)
+  assert.equal(s.q.options.filter(o=>o.slot===1).length,1)
+  s.pick('place',o=>o.slot===1)
+  assert.deepEqual(s.g.tucked[0][1],team)
+  assert.equal(localScore(s.g.rows[0],1),2+team.length)
+  assert.equal(s.g.log.filter(e=>e.eat===1).length,team.length)
+  s.next()
+ }
+})
+
+test('FastPass Dining discards the old meal before swallowing a fed teammate',()=>{
+ const fed=buffet(pad([diner,chef]),0).row[0]
+ const s=setup([disney,diner],{team:[fed],rules:14})
+ s.g.tucked[0][0]=s.g.deck.splice(s.g.deck.indexOf(chef),1)
+ s.place(2)
+ assert(s.q.extra)
+ s.place(1)
+ assert.deepEqual(s.g.tucked[0][1],[diner,disney])
+ assert.deepEqual(s.g.trash,[chef])
+ assert.equal(localScore(s.g.rows[0],1),4)
+ s.next()
+})
+
+test('Remix releases the moved meal but keeps an equally full stationary Dining intact',()=>{
+ const fed=buffet(pad([diner,chef]),0).row[0]
+ const s=setup([dj],{team:[fed,fed],rules:14})
+ for(const [i,id] of [chef,contractor].entries()){
+  s.g.tucked[0][i]=s.g.deck.splice(s.g.deck.indexOf(id),1)
+ }
+ s.place(3)
+ s.pick('remix',o=>o.row[1]===fed&&o.row[2]===fed&&o.row[3]===dj)
+ assert.deepEqual(s.g.tucked[0].slice(0,3),[[],[contractor],[]])
+ assert.deepEqual(s.g.rows[0].slice(0,3),[null,fed,diner])
+ assert.deepEqual(s.g.trash,[chef])
+ s.next()
+})
+
+test('Final Optimization swapping two equally fed Dining cards loses both meals',()=>{
+ const fed=buffet(pad([diner,chef]),0).row[0]
+ const s=setup([ref],{team:[fed,fed,chef,dj,defender],rules:14})
+ const {g}=s
+ for(const [i,id] of [chef,contractor].entries())g.tucked[0][i]=g.deck.splice(g.deck.indexOf(id),1)
+ fillRivals(g)
+ s.place(5)
+ for(let i=0;i<3;i++)s.pick('finalSwap',o=>o.pass)
+ s.pick('finalSwap',o=>o.a===0&&o.b===1)
+ assert.deepEqual(g.rows[0].slice(0,2),[diner,diner])
+ assert.deepEqual(g.tucked[0].slice(0,2),[[],[]])
+ assert.deepEqual(g.trash,[chef,contractor])
+ intact(g)
+})
+
+test('Dining counts as one 2★ teammate regardless of meal size, and Captain doubles the whole value',()=>{
+ const fed=buffet(pad([diner,chef,null,ref]),0).row[0]
+ const row=[dj,concert,captain,costco,chef,fed]
+ assert.deepEqual(row.map((_,i)=>localScore(row,i)),[2,6,2,1,2,8])
+ assert.equal(score(row),21)
+ for(const id of [diner,fed]){
+  const neighbors=pad([hiker,id,concert])
+  assert.equal(localScore(neighbors,0),1)
+  assert.equal(localScore(neighbors,2),4)
+  assert.equal(scoringFor(13).localScore(neighbors,0),3)
+  assert.equal(scoringFor(13).localScore(neighbors,2),2)
+ }
+})
+
+test('a bot choosing two neighbors at the same placement keeps Captain to double Dining',()=>{
+ const s=setup([diner],{team:[ref,null,defender,chef,captain,dj],rules:14})
+ s.pick('play',o=>o.id===diner)
+ const choice=s.q.options[bot(s.g,s.q)]
+ assert.equal(choice.spare,4)
+ s.pick('place',o=>o===choice)
+ assert.equal(localScore(s.g.rows[0],1),8)
  s.next()
 })

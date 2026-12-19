@@ -10,6 +10,20 @@
 #board.lineup .mat .pitch .formation .available .vacant.stagedCard{
  color:var(--ui-ink);background:var(--ui-warn);border-color:var(--ui-accent)
 }
+#board .diningChoice .commitMove:disabled{opacity:.42;pointer-events:none}
+#board .diningChoice #mealHint{font:400 13px/1.3 var(--ui-instruction)}
+#board .personal:has(.diningChoice) .yours .position[inert]{opacity:.35}
+#board.lineup .personal:has(.diningChoice) .yours .playing.finalPreview{outline:none!important}
+#board.lineup .mat .personal .pitch .yours .position.mealOption button{
+ outline:3px solid var(--ui-accent);outline-offset:1px
+}
+#board.lineup .mat .personal .pitch .yours:has(.mealOption button[aria-pressed=true]) .mealOption button[aria-pressed=false]{
+ opacity:.62;outline:none
+}
+#board .yours .mealOption:has(button[aria-pressed=true])::after{
+ content:"✓";position:absolute;bottom:26%;right:1%;display:grid;place-items:center;width:1.5em;height:1.5em;
+ border-radius:50%;background:var(--ui-accent);color:var(--ui-ink);font-weight:800;z-index:3;pointer-events:none
+}
 @media(orientation:portrait) and (max-width:680px){
  #board.lineup:is([data-phase=place],[data-phase=gift],[data-phase=offer],[data-phase=trim]) .mat .personal .cue[data-signal].moveChoice{
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:3px 0 6px;gap:5px 9px

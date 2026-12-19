@@ -1,5 +1,5 @@
 // Evaluate the fixed 3×2 team layout using the same geometry as the rules.
-import {baseId,buffet,DINER,recoverySlots,attackableTeam,cards,scoringFor,blockSpots,isProtected,places,put,pile,stackSize,pancakeId,unwrap,growth,lawnId,disturbed,PEACE_ROUNDS} from './lineup-cards.mjs?v=83'
+import {baseId,buffet,consumed,DINER,recoverySlots,attackableTeam,cards,scoringFor,blockSpots,isProtected,places,put,pile,stackSize,pancakeId,unwrap,growth,lawnId,disturbed,PEACE_ROUNDS} from './lineup-cards.mjs?v=83'
 const slots=[0,1,2,3,4,5]
 // Duel Rally preferences, measured in bot rating points only (RALLY.md).
 // A stronger tactical play can still win, and printed scores never change.
@@ -32,24 +32,23 @@ function maxIndex(options,rate,rand){
  })
  return index
 }
-// DJ rearranges all six positions. Since v6 a grown Lawn Care loses
-// its bonus when moved, so the starting layout can change the best score.
-// Identical layouts can have different optima in saved games using the
-// original Concert rule. Keep their memoized results separate.
-const remixes=new Map(),legacyRemixes=new Map(),concertRemixes=new Map()
+// DJ rearranges all six positions. Moving Lawn Care (v6) or Dining (v14)
+// discards its tucks, so the starting layout can change the best score.
+// Keep separate caches for saved games with earlier Concert or Dining rules.
+const diningRemixes=new Map(),remixes=new Map(),legacyRemixes=new Map(),concertRemixes=new Map()
 function remixScore(row,rules,score){
  // Saved bot turns depend on the old fixed-width key. New games must
  // distinguish every stack from empty spaces, even above 31.
  const empty=rules>=5?-1:pancakeId(cards[13].count)+1
  const sorted=row.map(id=>id??empty).sort((a,b)=>a-b)
- const anchored=rules>=6&&row.some(growth)
- const cache=rules<11?legacyRemixes:rules<12?concertRemixes:remixes
+ const anchored=(rules>=6&&row.some(growth))||(rules>=14&&row.some(consumed))
+ const cache=rules<11?legacyRemixes:rules<12?concertRemixes:rules<14?remixes:diningRemixes
  const key=anchored?'v6:'+row.join(','):rules>=5?sorted.join(','):sorted.reduce((n,id)=>n*(empty+1)+id,0)
  if(cache.has(key))return cache.get(key)
  const order=Array(6)
  let best=0
  function search(s,used){
-  if(s===6){best=Math.max(best,score(anchored?disturbed(order,row):order));return}
+  if(s===6){best=Math.max(best,score(anchored?disturbed(order,row,rules):order));return}
   let last
   for(let k=0;k<6;k++){
    if((used&(1<<k))||sorted[k]===last)continue
@@ -61,15 +60,15 @@ function remixScore(row,rules,score){
  cache.set(key,best)
  return best
 }
-function bestGain(row,hand,closing,score,specialMenu){
+function bestGain(row,hand,closing,score,rules,activate){
  if(!hand.length)return 0
  const base=score(row),next=row.slice()
  let best=0
  for(const id of new Set(hand)){
-  for(const {slot} of places(row,id,closing)){
+  for(const {slot,spare} of places(row,id,closing,rules)){
    if(id===13&&stackSize(row[slot])===cards[13].count)continue
    next[slot]=pile(row,slot,id)
-   const result=specialMenu&&id===DINER?buffet(next,slot)?.row??next:next
+   const result=activate&&id===DINER?buffet(next,slot,spare,rules)?.row??next:next
    best=Math.max(best,score(result)-base)
    next[slot]=row[slot]
   }
@@ -126,7 +125,7 @@ export function bot(g,q,style='balanced',policy=2){
  // a block would hand a rival the win and when an attack buys another turn.
  const allFull=close&&!r.includes(null)
  const remaining=!allFull&&!g.closing
- const nextGain=(row,hand,closing=false)=>bestGain(row,hand,closing,score,g.rules>=13&&remaining&&!closing)
+ const nextGain=(row,hand,closing=false)=>bestGain(row,hand,closing,score,g.rules,g.rules>=13&&remaining&&!closing)
  const pressure=style==='attack'?1.25:style==='rush'?.35:.74
  const ahead=remaining?(style==='engine'?.64:style==='rush'?0:.43):0
  const pick=rate=>maxIndex(options,rate,g.rand)
@@ -292,7 +291,7 @@ export function bot(g,q,style='balanced',policy=2){
   return pick(o=>o.id===known?100:want(o.id)-2*hand.filter(id=>id===o.id).length)
  }
  if(q.type==='remix')return pick(o=>{
-  const row=g.rules>=6?disturbed(o.row,r):o.row
+  const row=g.rules>=6?disturbed(o.row,r,g.rules):o.row
   return score(row)+(remaining?cover(row):0)+(o.pass?.05:0)
  })
  const attacks=raid(q.c)||options.some(o=>raid(o.id))
@@ -319,17 +318,17 @@ export function bot(g,q,style='balanced',policy=2){
   }
  }
  let trade,djValue
- function place(id,{slot,point}){
+ function place(id,{slot,point,spare}){
   let row=put(r,slot,pile(r,slot,id),point)
   const rest=hand.slice()
   rest.splice(rest.indexOf(id),1)
   if(g.closing)return score(row)+(row.includes(null)?nextGain(row,rest,true):0)
   // Gluten-Free Menu is mandatory. Judge the board after consumption, including
   // newly open spots, lost position bonuses and the next possible play.
-  if(id===DINER&&g.rules>=13)row=buffet(row,slot)?.row??row
+  if(id===DINER&&g.rules>=13)row=buffet(row,slot,spare,g.rules)?.row??row
   let val=id===1?remixScore(row,g.rules,score):score(row)
   if(id===DINER&&g.rules===12){
-   const meal=buffet(row,slot)
+   const meal=buffet(row,slot,spare,g.rules)
    if(meal)val=Math.max(val,score(meal.row)+meal.food.length)
   }
   // Keep an attacker for round three when another opening scores similarly.
@@ -419,7 +418,7 @@ export function bot(g,q,style='balanced',policy=2){
   return pick(o=>{
    if(o.pass&&!q.extra)return score(r)+ahead*nextGain(r,hand)+(remaining?cover(r):0)+.05
    if(o.pass)return score(r)+(allFull?(total(i)>lead?100:total(i)===lead?35:-60):0)+.05
-   if(!ratings.has(o.id))ratings.set(o.id,Math.max(...places(r,o.id,g.closing).map(s=>place(o.id,s))))
+   if(!ratings.has(o.id))ratings.set(o.id,Math.max(...places(r,o.id,g.closing,g.rules).map(s=>place(o.id,s))))
    // In a duel also remember our own last play. At a larger table
    // use only the last card played by anyone, then spread the targets.
    const repeat=o.id===8&&!g.closing&&(rivals.length===1?recentPickle(g.log,i):

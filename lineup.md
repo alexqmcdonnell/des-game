@@ -44,7 +44,7 @@ Play clockwise. Each player takes one turn per round. There’s no round limit.
 3. **Play or pass.** Mowing leaves your normal play available. If you tucked your last hand card, you have no card left to play. Any Des can be played, including Defender. If you hold only Defenders after the draw check, you may pass to keep them for blocking. Otherwise, fill an empty spot. If your team is full, replace a teammate or pass and keep your hand and team intact. You may instead add one Chef to an existing stack, even with empty spots.
 4. **Use his power.** A play power triggers once, only when you play a Des from your hand onto your own team. Skip it if there’s no legal target. Disney’s extra play, DJ’s swap and DJ’s rearrangement are optional. Name the target of a sword Attack and pause for a possible Defender before moving any cards. Resolve the entire play before continuing.
 
-**Dining’s Gluten-Free Menu.** When you play Dining, immediately place all adjacent cards under him. Each adds 2★. Count every Chef and any cards under another Dining. Discard cards under Lawn Care without counting them. The meal moves with Dining. If he leaves your team, discard his meal unless another Dining ate him. If you steal him, only Dining Des enters your hand. He starts at 0★ and eats again when played. Moving Dining or placing a teammate next to him later does not trigger his power.
+**Dining’s Gluten-Free Menu.** When you play Dining, eat two adjacent teammates. If you have three neighbors, choose two. If there’s only one, eat that one. Tuck the cards under Dining. He starts at 2★ and gains 1★ per card, including each Chef in a stack. If he eats another Dining or Lawn Care, discard their tucks first. A meal is lost whenever Dining changes spots or leaves the team. Steal him and you get just the 2★ card in hand. Play him from hand to eat again. Moving him, filling gaps or adding neighbors later never triggers a meal.
 
 There’s no automatic draw at the end of a turn. Disney’s FastPass draw is part of his power. Keep any extra cards from powers. The standard game has no hand limit.
 
@@ -79,7 +79,7 @@ When a turn ends with every team full, even after the draw pile runs out, start 
 
 Choose **one** option for your own team.
 
-- **Swap** any two teammates. Move each Chef stack and Dining meal intact.
+- **Swap** any two teammates. Move each Chef stack together. Discard any cards tucked under Dining or Lawn Care if they move.
 - **Replace** one teammate with one Des from your hand. Discard everything in the chosen spot, even a whole Chef stack. Put the new Des there by himself.
 - **Stack** one Chef from your hand onto one of your Chef stacks. This counts as your final play. Nothing is discarded.
 - **Keep** your team as it is. Every Yoga on a kept team holds the pose for +3★.
@@ -107,7 +107,7 @@ The highest score wins. Tied leaders play **One last rally**. Play Rock, Paper, 
 | Hiker | 4 | 1 | Summit | +2★ per adjacent card with 0★ or 1★. |
 | Concert | 5 | 2 | 🎵 Deja Vu | +2★ for each teammate directly to the left or right with 2★ on the card. |
 | Yoga | 4 | 1 | Hold the Pose | +3★ if you keep your team unchanged during Final Optimization. |
-| Lawn Care | 4 | 1 | Careful Growth | Once per turn, you may place 1 card from your hand under this card. +1★ for each card. (cards are discarded if Lawn Care moves) |
+| Lawn Care | 4 | 1 | Careful Growth | Once per turn, you may place one card from your hand under this card. +1★ for each. (discard stack if this card moves) |
 
 ### Scorepad example
 
@@ -130,7 +130,7 @@ One Ref can double several eligible Deses. Two Captains in the same column can e
 
 | Des | Copies | Stars | Power | What happens |
 | --- | ---: | ---: | --- | --- |
-| Dining | 5 | 0 | 🍽️ Gluten-Free Menu | Eat all adjacent cards. Tuck them under for +2★ each. |
+| Dining | 5 | 2 | 🍽️ Gluten-Free Menu | Eat two adjacent cards. +1★ for each. (discard stack if this card moves) |
 | Doctor | 3 | 1 | Resuscitate | Add any card from the Discard pile to your hand or team. |
 | Costco | 3 | 1 | Buy in Bulk | Draw 2 cards. |
 | DJ | 4 | 2 | Remix | Rearrange your team however you wish. Then 🗡️ **Attack:** Swap 1 card from a rival team with one from your hand. |

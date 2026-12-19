@@ -1,4 +1,24 @@
-# Dining Des playtest · Rules 13
+# Dining Des playtest · Rules 14
+
+**Keep the new version for human testing.** The striking change was the loss of runaway scores. Across the same 12,000 shuffled deals, 576 games with the old rule had a Dining worth 12★ or more at scoring. Only one game did with the new rule. The highest individual Dining fell from 36★ to 12★. Those are observed peaks.
+
+| Measure | Previous 0★, +2 per card | New 2★, +1 per card from up to two spots, discard if moved |
+| --- | ---: | ---: |
+| Opening win share (7,699 seats, 25.10% expected) | 27.05% | 23.36% |
+| Played in round one when dealt | 0.77% | 63.92% |
+| Plays without a meal | 1.19% | 67.16% |
+| Average turns per game | 34.47 | 33.52 |
+| Four players, average / 95th percentile turns | 33.61 / 50 | 32.64 / 46 |
+
+Opening win share fell by 3.69 percentage points (approximate paired 95% interval 2.59–4.79). Games were 0.95 turns shorter (0.77–1.13). The 16,417 new plays include 11,026 isolated plays, 1,389 eating one spot and 4,002 eating two spots. Sixty-six ate more than two physical cards because of Chef stacks. The immediate team gain averaged 1.69★ including isolated plays. Watch how often humans voluntarily skip the meal.
+
+**Late play.** On 5,000 additional deals, 844 qualified for the paired near-finish test below. In 589 of them the alternative ended normal play immediately. Playing Dining won 31.2% versus 10.0% after the alternative, adding 2.31 laps on average (95% interval 2.18–2.43) or 9.67 extra turns in the four-player subset. In 234 of the 5,000 deals (4.7%) the choice added at least three laps, down from 397 (7.9%) under the old rule. This describes positions the bots selected. Someone already losing has a strong reason to delay.
+
+Run `node simulations/dining.mjs rules14 deals` and `node simulations/dining.mjs rules14 late` on Node 24 for the new observations. The historical command name `current` below always means the frozen rules 13 baseline. Each ruleset uses the same starting hands and dealer order. Tied leaders split win credit. These tests do not measure human decision time.
+
+---
+
+# Historical playtest · Rules 13
 
 **Keep 0★ and +2★ per card for now. Watch the final gap in human play.** A big meal usually looks more impressive than its immediate value. The surprising advantage comes later. A player who would lose by finishing gets several more draws, opportunities to rebuild and a chance to put Captain across from a big meal.
 

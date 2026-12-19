@@ -43,37 +43,49 @@ test('Explore reserves enough physical cards to fill all six spots',()=>{
  assert.equal(exploreMove(row,'draw',1,0)[1],0)
 })
 
-test('Gluten-Free Menu immediately consumes every Chef and Lawn Care without its tucks, then moves intact',()=>{
+test('Dining eats the two chosen spots, counting the Chef stack but shedding Lawn Care tucks',()=>{
  const start=[pancakeId(3),null,lawnId(4),null,0,null]
- const meal=exploreMove(start,'draw',1,DINER)
- assert.deepEqual(meal.map(consumed),[0,5,0,0,0,0])
- assert.equal(score(meal),10)
- const moved=exploreMove(meal,'swap',1,4)
- assert.equal(score(moved),10)
- const full=exploreMove(moved,'draw',1,13)
- assert.equal(score(full),12)
- assert.equal(consumed(full[4]),5)
+ assert.equal(exploreMove(start,'draw',1,DINER),start)
+ assert.equal(exploreMove(start,'draw',1,DINER,[],3),start)
+ const meal=exploreMove(start,'draw',1,DINER,[],4)
+ assert.deepEqual(meal.map(consumed),[0,4,0,0,0,0])
+ assert.equal(score(meal),7)
+ const keepChef=exploreMove(start,'draw',1,DINER,[],0)
+ assert.equal(keepChef[0],pancakeId(3))
+ assert.equal(consumed(keepChef[1]),2)
+ const keepLawn=exploreMove(start,'draw',1,DINER,[],2)
+ assert.equal(keepLawn[2],lawnId(4))
+ assert.equal(consumed(keepLawn[1]),4)
+ assert.equal(score(keepLawn),11)
+ assert.deepEqual(exploreMove(keepLawn,'swap',1,2),[null,LAWN,DINER,null,null,null])
 })
 
-test('Explore cannot save Gluten-Free Menu for a later neighbor or trigger it on a move',()=>{
+test('Dining stays worth two base stars and sheds its meal on a move without eating again',()=>{
  const start=exploreMove([null,null,null,null,null,null],'draw',0,DINER)
+ assert.equal(score(start),2)
  const neighbor=exploreMove(start,'draw',1,8)
  const moved=exploreMove(neighbor,'swap',2,0)
  assert.deepEqual(moved,[null,8,DINER,null,null,null])
- assert.equal(score(moved),3)
+ assert.equal(score(moved),5)
  const replaced=exploreMove(moved,'draw',1,DINER)
  assert.equal(consumed(replaced[1]),1)
- assert.equal(score(replaced),2)
+ assert.equal(score(replaced),3)
+ const doubled=exploreMove(replaced,'draw',4,14)
+ assert.equal(score(doubled),8)
+ const shifted=exploreMove(doubled,'swap',1,0)
+ assert.equal(score(shifted),4)
+ assert.equal(shifted[0],DINER)
 })
 
-test('Explore counts nested meals and reserves the copies under Dining',()=>{
+test('Dining counts only a previous host and reserves the physical copies still tucked',()=>{
  const first=exploreMove([pancakeId(6),null,null,null,null,null],'draw',1,DINER)
- const second=exploreMove(first,'draw',2,DINER)
- assert.equal(consumed(second[2]),7)
- const tucks=[[],[],[DINER,...Array(6).fill(13)],[],[],[]]
- const last=exploreMove(second,'draw',0,13,tucks)
+ const tucks=[[],Array(6).fill(13),[],[],[],[]]
+ const last=exploreMove(first,'draw',0,13,tucks)
  assert.equal(exploreMove(last,'more',0,null,tucks),last)
  assert.equal(exploreMove(last,'draw',3,13,tucks),last)
+ const second=exploreMove(first,'draw',2,DINER,tucks)
+ assert.equal(consumed(second[2]),1)
+ assert.equal(score(second),3)
  const max=cards.reduce((sum,c)=>sum+c.count,0)-6
  const limited=[null,13,null,null,null,lawnId(max)]
  assert.equal(exploreMove(limited,'draw',0,DINER),limited)

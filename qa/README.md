@@ -16,7 +16,7 @@ node simulations/attack-check.mjs 2304
 
 The first command covers card interactions, saves, recaps, motion and scoring. The second runs 24 seeded games per four-player lineup. For a specific table, try `node lineup-test.mjs 120 balanced,rush,attack`. The last command runs 2,304 games each at two, four and six seats.
 
-Run `node qa/buffet.cjs` on port 4180 to play Chef then Dining. The old filename is retained. Expect immediate consumption, a tucked edge and +2★ without a second action. Use `node qa/explore.cjs` for movement and undo.
+Run `node qa/buffet.cjs` on port 4180 to play Chef then Dining. The old filename is retained. Expect immediate consumption, a tucked edge and +1★ without a second action. Use `node qa/explore.cjs` for movement and undo.
 
 ## Online tables
 

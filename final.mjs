@@ -214,7 +214,7 @@ function highlight({i,s,card,stars},who,slots,rules){
 }
 
 export function removalLoss(card){
- return card?.meal?'Dining loses '+2*card.meal+'★ when replaced.':lawnLoss(card?.growth)
+ return card?.meal?'Dining loses '+(card.mealBonus??2*card.meal)+'★ when replaced.':lawnLoss(card?.growth)
 }
 
 export function lawnLoss(count){
