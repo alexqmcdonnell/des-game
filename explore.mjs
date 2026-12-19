@@ -8,7 +8,7 @@ const blank=()=>Array(6).fill(null)
 const deckSize=cards.reduce((n,c)=>n+c.count,0)
 const chef=13
 const lawnFull=id=>growth(id)>=LAWN_CAP
-const lawnLimit='Lawn Care is full · +'+LAWN_CAP+'★'
+const lawnLimit='Your lawn is perfect!'
 const short=c=>c.name.replace(/ Des$/,'')
 const label=s=>['Top left','Top middle','Top right','Bottom left','Bottom middle','Bottom right'][s]
 const icon=path=>'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg>'
@@ -165,7 +165,7 @@ export function openExplore(existing,back,onMow){
      const chefMode=!!stackSize(c.id)
      const count=chefMode?stackSize(c.id):growth(c.id)
      detail=chefMode?'Pancake Stack · '+count+' of '+cards[chef].count:count?'Lawn Care loses '+count+'★ if it moves.':'Drop a card here to tuck it.'
-     if(lawnFull(c.id))detail='Max +'+LAWN_CAP+'★. Lose it if moved.'
+     if(lawnFull(c.id))detail=lawnLimit+' Lose +'+LAWN_CAP+'★ if moved.'
      buttons+=tool('less','−',chefMode?'Unstack Chef':'Remove tuck',count<=(chefMode?1:0))+
       tool('more','+',chefMode?'Stack Chef':lawnFull(c.id)?lawnLimit:'Mow +1★',!spare(row)||(chefMode?!leftOf(chef):lawnFull(c.id)))
     }else if(baseId(c.id)===YOGA){

@@ -27,7 +27,7 @@ const data=[
  ['Santa',2,'Christmas Spirit','A player of your choice gives you any card from their hand.'],
  ['Concert',2,'Deja Vu','+2★ for each teammate directly to the left or right with 2★ on the card.'],
  ['Yoga',1,'Hold the Pose','+3★ if you keep your team unchanged during Final Optimization.'],
- ['Lawn Care',1,'Careful Growth','Once per turn, you may place one card from your hand under this card. +1★ for each, up to +4★. (discard stack if this card moves)']
+ ['Lawn Care',1,'Weekly Mowing','Once per turn, you may place one card from your hand under this card. +1★ for each, up to +4★. (discard stack if this card moves)']
 ]
 export const LAWN_CAP=4
 export const SANTA=16,CONCERT=17,YOGA=18,LAWN=19,STILL=3

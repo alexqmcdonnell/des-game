@@ -866,6 +866,18 @@ function launch(M){
    root.querySelector('.yours [data-slot="'+eat+'"] button')?.focus({preventScroll:true})
   }
  }
+ function perfectLawn(){
+  if(sent||showingIntro||cancelReveal)return
+  if(state.question?.type==='place')advance(-1)
+  const title=root.querySelector('.personal .cue h2')
+  if(!title||title.hasAttribute('data-perfect'))return
+  const notice=document.createElement('h2')
+  notice.dataset.perfect=''
+  notice.setAttribute('role','status')
+  title.replaceWith(notice)
+  notice.textContent='Your lawn is perfect!'
+  setTimeout(()=>notice.replaceWith(title),2000)
+ }
  function chooseMow(slot,quiet=false){
   if(sent||showingIntro||cancelReveal)return
   clearPeek()
@@ -875,13 +887,13 @@ function launch(M){
   lawn.querySelector('.mowTag').hidden=true
   const cue=root.querySelector('.personal .cue')
   cue.classList.remove('moveChoice','skipConfirm')
-  cue.innerHTML='<h2 role="status">'+(state.rules>=6?'Tuck a hand card for +1★':'Pick a card to tuck for +1★')+'</h2><button id="cancelMow" class="ui-secondary">Cancel</button>'
+  cue.innerHTML='<h2 role="status">'+(state.rules>=6?'Give up a card to mow for +1★':'Pick a card to mow for +1★')+'</h2><button id="cancelMow" class="ui-secondary">Cancel</button>'
   state.question.options.forEach((o,k)=>{
    if(o.mow!==slot)return
    const card=root.querySelector(o.from!=null?'.yours [data-slot="'+o.from+'"] .playing':'.hand [data-hand="'+o.reserve+'"]')
    card.dataset.tuck=k
    card.classList.remove('dim')
-   card.setAttribute('aria-label','Tuck '+o.label+' face down for 1 star')
+   card.setAttribute('aria-label','Mow the lawn with '+o.label+' for 1 star')
   })
   lawn.querySelector('button').setAttribute('aria-label','Cancel mowing')
   if(!quiet)sound?.play('pickup')
@@ -908,7 +920,7 @@ function launch(M){
   root.querySelector('.cancelMove').onclick=cancelMow
   source.classList.add('inPreview')
   lawn.innerHTML=dreamFace(scoring().getCard(M.lawnId(count)))
-  lawn.setAttribute('aria-label','Lawn Care, '+count+' tucked. Cancel tuck.')
+  lawn.setAttribute('aria-label','Lawn Care, '+count+' tucked. Cancel mowing.')
   fly?.()
  }
  function cancelMow(){
@@ -933,7 +945,9 @@ function launch(M){
    // Show only printed values until an arrangement is committed.
    const eat=!i&&p?p.options.findIndex(o=>o.eat===s):-1
    const ready=!i&&p?.options.some(o=>o.mow===s)
-   const ability=eat>=0?'data-eat="'+eat+'" ':ready?'data-mow="'+s+'" ':''
+   const capped=!i&&(state.rules>=15||state.rules===4)&&c?.growth>=M.LAWN_CAP&&
+    (p?.type==='play'||p?.type==='endTurn'||placing&&pick<0)
+   const ability=capped?'data-perfect-lawn ':eat>=0?'data-eat="'+eat+'" ':ready?'data-mow="'+s+'" ':''
    const pose=!i&&p?.type==='finalSwap'&&c?.id===M.YOGA&&!finalPair&&swapFrom==null&&
     finalHand==null&&p.options[0].row.includes(M.stillId)
    const action=pick>=0?'data-pick="'+pick+'"':remix&&!finalPair?'data-mix="'+s+'"':''
@@ -1621,6 +1635,7 @@ function launch(M){
   }
   const diner=b.closest('[data-eat]')
   if(diner){chooseEat(b,+diner.dataset.eat);return}
+  if(b.closest('[data-perfect-lawn]')){perfectLawn();return}
   const lawn=b.closest('[data-mow]')
   if(lawn){chooseMow(+lawn.dataset.mow);return}
   if(b.dataset.rival!=null){
@@ -1735,7 +1750,7 @@ function launch(M){
   if(changed)sound?.play('pass')
  }
  const isDragging=installDrag(root,{
-  getState:()=>state,canSelectHand,selectDes,placement,previewTuck,swap:swapSpot,clearPeek,
+  getState:()=>state,canSelectHand,selectDes,placement,previewTuck,perfectLawn,swap:swapSpot,clearPeek,
   busy:()=>!!(root.querySelector(".tuckChoice,.diningChoice")||showingIntro||cancelReveal||modal.open||sent)
  })
  installReading(root,el=>cardHTML(refs[el.dataset.ref]),()=>!!(showingIntro||cancelReveal||modal.open||sent))

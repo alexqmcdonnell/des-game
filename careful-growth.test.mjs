@@ -1,4 +1,4 @@
-// Test Careful Growth with the same generator and decision indices as a live game.
+// Test Weekly Mowing with the same generator and decision indices as a live game.
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {create,play,cards,LAWN,lawnId,unwrap,localScore,score} from './lineup.mjs'
@@ -51,7 +51,7 @@ function deal(hand,team,rival=[],rules=6,draw){
  return {g,get q(){return q},pick,place}
 }
 
-test('Careful Growth accepts only a hand card and still allows a normal play',()=>{
+test('Weekly Mowing accepts only a hand card and still allows a normal play',()=>{
  const s=deal([pickle,jockey],[LAWN,defender])
  const options=s.q.options.filter(o=>o.mow===0)
  assert.deepEqual(options.map(o=>o.reserve),s.g.hands[0].map((_,i)=>i))
@@ -66,7 +66,7 @@ test('Careful Growth accepts only a hand card and still allows a normal play',()
  assert.deepEqual(s.g.trash,[])
 })
 
-test('Careful Growth after placement never offers a teammate as a sacrifice',()=>{
+test('Weekly Mowing after placement never offers a teammate as a sacrifice',()=>{
  const s=deal([LAWN,defender],[jockey])
  s.place(1)
  assert(s.q.options.every(o=>o.pass||o.mow===1&&o.reserve!=null&&o.from==null))
@@ -145,7 +145,7 @@ test('Saved rule 5 games still allow team sacrifices and carry growth through Re
  assert.deepEqual(s.g.trash,[])
 })
 
-test('An empty hand leaves no Careful Growth prompt, even with a teammate available',()=>{
+test('An empty hand leaves no Weekly Mowing prompt, even with a teammate available',()=>{
  const s=deal([],[LAWN,jockey])
  // The normal draw is Lawn Care, the last remaining copy at the top of the deck.
  s.place(2)

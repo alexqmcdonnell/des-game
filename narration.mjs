@@ -42,7 +42,7 @@ function call(e,previous,brief){
   return [i,e.delta>0?' stole ':brief?' removed ':' knocked out ',...owned(target,role(e.card.id))]
  }
  if(e.eat!=null)return [i,' consumed '+e.meal+(e.meal===1?' card':' cards')+' (+'+(e.mealBonus??2*e.meal)+'★)']
- if(msg.startsWith('tucked '))return [i,' grew Lawn Care by 1★']
+ if(msg.startsWith('tucked '))return [i,' mowed the lawn for +1★']
  if(msg.startsWith('passed '))return [i,' passed']
  if(msg.startsWith('rearranged '))return [i,' remixed the team']
  if(msg.startsWith('kept the team in place'))return [i,msg.includes('Yoga')?' held the Yoga pose':' kept the team']

@@ -54,5 +54,5 @@ test('private inspection and public gift use paired seats, never parsed names',(
 test('no preview of plans, face-down identities or unfinished actions',()=>{
  const noise=[{i:1,msg:'targeted your Doctor Des with DJ Des.'},{i:1,quote:true,msg:'I’m playing DJ.'},{i:1,msg:'drew 1 card.'}]
  assert.deepEqual(lastPlay(noise),[])
- assert.deepEqual(lastPlay([...noise,{i:0,msg:'tucked a card face down under Lawn Care.',hand:1}]),[0,' grew Lawn Care by 1★'])
+ assert.deepEqual(lastPlay([...noise,{i:0,msg:'tucked a card face down under Lawn Care.',hand:1}]),[0,' mowed the lawn for +1★'])
 })

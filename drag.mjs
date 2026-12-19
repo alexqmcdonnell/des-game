@@ -1,6 +1,6 @@
 // A single pointer gesture survives the board re-render that exposes destinations.
 // Ordinary taps and keyboard clicks stay with the existing button handlers.
-export function installDrag(root,{getState,canSelectHand,selectDes,placement,previewTuck,swap,clearPeek,busy}){
+export function installDrag(root,{getState,canSelectHand,selectDes,placement,previewTuck,perfectLawn,swap,clearPeek,busy}){
  let drag=null,frame=0,suppressClick=false
 
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
@@ -299,6 +299,12 @@ export function installDrag(root,{getState,canSelectHand,selectDes,placement,pre
    // Snapshot the displacement first, then clear its CSS before measuring
    // the new destinations in slideTeam.
    try{swap(+target.dataset.mix,false,()=>{clearTarget(d);root.classList.remove("draggingCard")})}finally{cancel()}
+   return
+  }
+  if(!target&&!d.block&&!d.remix&&!root.classList.contains('mowing')&&
+     document.elementFromPoint(d.x,d.y)?.closest('.yours [data-perfect-lawn]')){
+   cancel(true)
+   perfectLawn()
    return
   }
   cancel(!target)
