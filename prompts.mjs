@@ -71,10 +71,9 @@ export function prompt(q,state,who,swapping){
    break
   }
   case 'recoverTo':
-   title='Place '+getCard(q.id).name
+   title='Place or add to hand'
    hint=''
    if(q.options.length===1){title='Take '+getCard(q.id).name;hint='Team full.'}
-   else if(state.players[0].slots.every(Boolean)){title='Recover '+getCard(q.id).name;hint='Replace a teammate or add to hand.'}
    break
   case 'recover':title='Choose a discard to recover';hint='';break
   case 'request':title='Ask '+who(q.j)+' for a Des';hint='';break

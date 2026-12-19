@@ -40,6 +40,7 @@ const base=process.argv[2]||'http://127.0.0.1:4180/'
    await p.waitForSelector('#board[data-phase=recoverTo]')
    await p.evaluate(()=>document.fonts.ready)
    assert.equal(await p.locator('.yours [data-pick]').count(),6)
+   assert.equal(await p.locator('.cue h2').innerText(),'Place or add to hand')
    assert.equal(await p.locator('.alternative button').innerText(),'Add to hand')
    await shot('choose')
    const slot=n=>'.yours [data-slot="'+n+'"] button'

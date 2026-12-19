@@ -97,6 +97,10 @@ async function checkHover(page,phase){
    else await page.goto(base)
    await page.waitForSelector('#board[data-phase='+(state.snapshot.v.question?.type||'finished')+']')
    await page.evaluate(()=>document.fonts.ready)
+   if(phase==='recoverTo'&&state.snapshot.v.question.options.length>1){
+    assert.equal(await page.locator('.cue h2').innerText(),'Place or add to hand')
+    assert.equal(await page.locator('.alternative button').innerText(),'Add to hand')
+   }
    if(phase.startsWith('block')){
     assert.equal(await page.locator('.defendChoice .ui-secondary').innerText(),'Allow')
     const line=await page.locator('.ticker strong').textContent()
