@@ -35,7 +35,7 @@ Use bold ink contours, finely hatched shadows, saturated colour and sharp rim li
 | DJ · Concert | DJ works the decks in teal and a backward red cap. Concert stands in the audience in a black shirt with **OLIVIA RODRIGO** readable across his chest. |
 | Yoga · Lawn Care | Yellow shirt, tree pose, clear blue lake and daylight mountains. Lawn Care strides right in profile, navy ball cap and green polo, pushing a complete red mower across parallel horizontal stripes. |
 | Dining · Chef | Understated dark suit, soft smile and **GF** on the menu back. Use a fork, plate and knife for the Gluten-Free Menu emblem. Chef balances syrupy pancakes against a golden sunburst. |
-| Santa · Security | Warm cabin, red hat and gift passed to children. Security peers through horizontal blinds. Keep his raised brow, fingertips and glasses visible, one camera at the right and three red beams. Crop to a single window edge so the scale feels natural. |
+| Santa · Security | Warm cabin, red hat and gift passed to children. Security stands with arms crossed in a black polo outside his house at night. Frame his face with a bright red laser X. Keep one camera beside his head, clear of the title. No padlock. |
 | Pickle · Skipper | Blue paddle and lime ball on a bright outdoor court. Skipper crouches over the curling stone in red on blue ice. |
 | Jockey · Ref | Orange racing checks, goggles and a chestnut horse. Ref wears stripes with a whistle and yellow flag under stadium lights. |
 | Hiker · Captain | Knit cap, pack and poles on a mountain ridge. White peaked cap and uniform against a bright ocean liner. |

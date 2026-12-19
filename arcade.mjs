@@ -607,7 +607,7 @@ function launch(M){
     title=whose(i)+' hand → Discard pile'
     result='Hand limit · '+c.name+' leaves without using a power.'
    }else if(event.blocked!=null){
-    title='DEFENDED'
+    title='DENIED'
     result=''
    }else if(out){
     title=event.gift!=null?who(i)+' · On the House':who(i)+' · Replace'

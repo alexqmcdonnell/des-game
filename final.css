@@ -276,7 +276,7 @@ dialog.scoreShow{
  #board.lineup .matchFinal .score{font-size:14px}
 }
 
-/* Three card backs fan out behind the same bold impact lettering as DEFENDED. */
+/* Three card backs fan out behind the same bold impact lettering as DENIED. */
 .optimizationIntro i{
  --tilt:0deg;position:absolute;inset:0;transform-origin:50% 105%;rotate:var(--tilt);
  background:var(--ui-ink) url(dream/team-back.svg?v=32) center/cover;

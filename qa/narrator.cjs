@@ -178,7 +178,7 @@ const players=['Alex','Gaspare','Mia','Dave'],faces=[7,3,0,8]
    state=fixture(1,25,i)
    const defense=page.locator('.guarded .spot')
    await defense.waitFor()
-   assert.equal((await defense.innerText()).trim(),'DEFENDED')
+   assert.equal((await defense.innerText()).trim(),'DENIED')
    assert.equal(await defense.locator('.art5').count(),1)
    assert.equal(await defense.locator('.guardShield').count(),1)
    await page.waitForTimeout(i===1?610:80)
@@ -189,7 +189,7 @@ const players=['Alex','Gaspare','Mia','Dave'],faces=[7,3,0,8]
    assert(await defense.locator('b').first().evaluate(node=>{
     const r=node.getBoundingClientRect()
     return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===node
-   }),'DEFENDED must be in front of the card')
+   }),'DENIED must be in front of the card')
    if(process.env.ARTIFACTS)await page.screenshot({path:process.env.ARTIFACTS+'/defended'+width+'.jpg'})
    await page.waitForSelector('.ticker small')
    await title.waitFor({state:'detached'})

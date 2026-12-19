@@ -59,7 +59,7 @@ function validateFaces(expected) {
     if (face.width !== 240 || face.height !== 336) problems.push('expected 2.5 × 3.5 inches')
     // Top of hat or crown and bottom of the key detail, as fractions of
     // each uncropped master. Recheck these points whenever the art changes.
-    const landmarks = {5:[.36,.53],7:[.238,.604],9:[.176,.55],12:[.188,.45],16:[.262,.70],17:[.244,.657],18:[.057,.58],19:[.227,.718]}
+    const landmarks = {5:[.205,.55],7:[.238,.604],9:[.176,.55],12:[.188,.45],16:[.262,.70],17:[.244,.657],18:[.057,.58],19:[.227,.718]}
     const marks = landmarks[expected[i].id]
     if (marks) {
       const image = get('.portrait').getBoundingClientRect()
