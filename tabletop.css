@@ -169,7 +169,7 @@ body:not(.atLobby) main#board.lineup:has(.mat){
   #board .ticker strong.yourTurn{
    --base:var(--ui-ink);--glint:#075857
   }
-  #board .ticker :is(.thinking,.yourTurn>span){
+  #board .ticker :is(.thinking,.yourTurn>span),#board .foNotice .thinking{
    background:linear-gradient(105deg,var(--base,#ffffffc9) 35%,var(--glint,#fff) 48% 52%,var(--base,#ffffffc9) 65%) 100% 0 / 250% 100%;
    -webkit-background-clip:text;background-clip:text;color:transparent;
    animation:desThinkingSweep 1.6s linear var(--clock) infinite
@@ -177,7 +177,7 @@ body:not(.atLobby) main#board.lineup:has(.mat){
  }
 }
 @media(forced-colors:active){
- #board .ticker :is(.thinking,.yourTurn>span){background:none;color:CanvasText}
+ #board .ticker :is(.thinking,.yourTurn>span),#board .foNotice .thinking{background:none;color:CanvasText}
 }
 @keyframes desThinkingSweep{0%{background-position:100% 0}85%,100%{background-position:0 0}}
 

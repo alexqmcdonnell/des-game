@@ -28,15 +28,18 @@ const names=['Alex','Ruby','Miles','Vera','Zoe','Kai'],code='ABCDEF2345'
    const shot=async label=>{if(process.env.ARTIFACTS)await p.screenshot({path:process.env.ARTIFACTS+'/'+kind+label+'.jpg'})}
    await p.goto(new URL('online.html#'+code,process.argv[2]||'http://127.0.0.1:4180/').href,{waitUntil:'domcontentloaded'})
    await p.waitForSelector('.foNotice',{state:'attached'})
-   await p.waitForSelector('.foNotice i')
-   await p.waitForSelector('.foNotice i',{state:'detached'})
+   await p.waitForSelector('.foNotice .thinking')
+   const started=Date.now()
+   assert.equal(await p.locator('.foNotice .thinking').evaluate(el=>getComputedStyle(el).animationName),width===320?'none':'desThinkingSweep')
+   await p.waitForSelector('.foNotice .thinking',{state:'detached'})
+   assert(Date.now()-started>=1750)
    await p.waitForTimeout(530)
    await shot('feedback')
    const style=await p.locator('.foNotice > *').evaluate(el=>{
     const s=getComputedStyle(el)
     return [s.fontWeight,s.fontFamily.split(',')[0],s.backgroundColor,el.offsetHeight]
    })
-   assert.deepEqual(style,['400','Bitter','rgba(0, 0, 0, 0)',44])
+   assert.deepEqual(style,['400','system-ui','rgba(0, 0, 0, 0)',44])
    if(perfect){
     assert.equal(await p.innerText('.foNotice'),'✅ Your final move was perfect')
     assert.equal(await p.locator('.foNotice button').count(),0)

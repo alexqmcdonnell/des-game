@@ -22,9 +22,9 @@ export async function offerReview(root,position,rules,review){
  if(!result){
   await wait(1000)
   if(!host.isConnected)return
-  host.innerHTML='<span><i aria-hidden="true"></i>Checking your Final Optimization…</span>'
+  host.innerHTML='<span><span class="thinking">Checking your Final Optimization…</span></span>'
   host.classList.add('arrived')
-  await wait(1000)
+  await wait(2000)
   if(!host.isConnected)return
   if(!reduced()){
    host.firstChild.classList.add('leaving')
