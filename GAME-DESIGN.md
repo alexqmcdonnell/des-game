@@ -133,3 +133,7 @@ node qa/spectator.cjs
 Review captures at actual size. Check readable stars under locks, a full team with Pass, a block, swapping twice, an empty hand and returning after a disconnect. Compare two and six seats. Try rapid taps and a canceled drag. Check a physical phone for thumb reach, browser bars, audio and background recovery when available. Record what was actually tested.
 
 Cloudflare builds **main** at [desgame.ca](https://desgame.ca/). Both modes share the client. After an authorized release, match the successful build to the commit, compare the served JS and both stylesheets with the build, and play through a move on the public site. Versioned links in the built HTML take precedence over cached assets.
+
+### A personal discovery after scoring
+
+Reward a player for finding any highest-scoring legal final move, including keeping the team. If they missed one, let them discover it privately by watching their own cards move and comparing totals. Show one equally optimal example, preferring the simplest move. Never change the recorded result or reveal the suggestion during play.

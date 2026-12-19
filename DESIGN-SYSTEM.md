@@ -82,3 +82,7 @@ Run `npm test`. With the local server from [QA](qa/README.md), run the applicabl
 | Start and finish | cover, onboarding, final-handoff, ready, scoring-view, play-again |
 
 For release, build and check the worker. Compare live asset versions with the tested build. Record any untested device or room conditions explicitly.
+
+### Results coaching
+
+Let the standings settle for a second, then ease one regular-weight Bitter line directly on the background into the gap after Play of the Game and before the lineup. A brief spinner ticks up into personal feedback. Only a better option gets a right arrow and opens a replay. Keep this tied to the viewer even when they inspect another row. Reuse the scoring markers, respect reduced motion and preserve the selected row on close.

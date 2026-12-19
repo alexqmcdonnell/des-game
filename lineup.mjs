@@ -71,9 +71,61 @@ function arrangements(row){
  visit([],row)
  return options
 }
+// Keep the exact ordering of the played choices, including each duplicate
+// hand index. Replays and existing online tables depend on this order.
+function finalChoices(team,held,rules){
+ // Stillness: keeping the team unchanged lets every Yoga hold the pose.
+ const kept=clone(team)
+ if(variants.yoga==='still')kept.forEach((id,s)=>{if(id===YOGA)kept[s]=stillId})
+ const options=[{pass:true,row:kept,label:'Keep my team'}]
+ for(let a=0;a<team.length;a++)for(let b=a+1;b<team.length;b++){
+  const row=clone(team)
+  // An explicit swap moves both cards, even with equal growth.
+  row[a]=moved(team[b],rules)
+  row[b]=moved(team[a],rules)
+  options.push({a,b,row,label:'Swap '+name(team[a])+' and '+name(team[b])})
+ }
+ // Score only. No play power can reopen a gap after everyone has filled.
+ // A Chef from hand may join a Chef stack instead. That is the final play.
+ const stackable=old=>baseId(old)===13&&stackSize(old)<cards[13].count
+ held.forEach((id,hand)=>(id!==5||rules>=2)&&team.forEach((old,slot)=>{
+  const row=clone(team)
+  if(id===13&&rules>=2&&stackable(old)){
+   row[slot]=pile(team,slot,13)
+   options.push({hand,id,slot,prior:old,stack:true,row,label:'Add Chef Des to the stack'})
+   return
+  }
+  row[slot]=id
+  options.push({hand,id,slot,old,row,label:'Replace '+name(old)+' with '+name(id)})
+ }))
+ return options
+}
+
+// Only the viewer's finished position is scored for coaching. Equal scores
+// are perfect regardless of which move was played. For a missed opportunity
+// prefer keeping, then a swap, then a hand card when scores are tied.
+export function reviewFinal(position,rules=RULES){
+ if(!position)return null
+ const {row,hand,actual}=position
+ const {score}=scoringFor(rules)
+ const seen=new Set()
+ let best=-Infinity,move
+ for(const option of finalChoices(row,hand,rules)){
+  const key=option.row.join(',')
+  if(seen.has(key))continue
+  seen.add(key)
+  const points=score(option.row)
+  if(points>best){best=points;move=option}
+ }
+ return {perfect:actual===best,actual,best,move}
+}
+
 export function view(g,me){
  const {getCard:card,bonuses}=scoringFor(g.rules)
- return {peaceful:!!g.peaceful,rules:g.rules|0,round:g.round,turnNumber:g.turnNumber,closing:g.closing,played:card(g.played),
+ const position=g.finalPositions?.[me]
+ return {
+  ...(position?{finalPosition:{row:position.row.slice(),hand:position.hand.slice(),actual:position.actual}}:{}),
+  peaceful:!!g.peaceful,rules:g.rules|0,round:g.round,turnNumber:g.turnNumber,closing:g.closing,played:card(g.played),
   players:g.seats.map(i=>{
    const row=g.rows[i],extra=bonuses(row),points=extra.reduce((a,b)=>a+b,0)
    return {score:total(g,i)+' ★',detail:points?'+'+points+' position':'',
@@ -564,33 +616,11 @@ export function* play(g,labels=names){
   }
  }
  // Everyone gets one final adjustment, including after deck exhaustion.
- const last=g.turn
+ const last=g.turn,positions=[]
  for(const offset of seats){
   const i=g.turn=(last+1+offset)%seats.length
-  // Stillness: keeping the team unchanged lets every Yoga hold the pose.
-  const team=rows[i],kept=clone(team)
-  if(variants.yoga==='still')kept.forEach((id,s)=>{if(id===YOGA)kept[s]=stillId})
-  const options=[{pass:true,row:kept,label:'Keep my team'}]
-  for(let a=0;a<team.length;a++)for(let b=a+1;b<team.length;b++){
-   const row=clone(team)
-   // An explicit swap moves both cards, even with equal growth.
-   row[a]=moved(team[b],g.rules)
-   row[b]=moved(team[a],g.rules)
-   options.push({a,b,row,label:'Swap '+name(team[a])+' and '+name(team[b])})
-  }
-  // Score only. No play power can reopen a gap after everyone has filled.
-  // A Chef from hand may join a Chef stack instead. That is the final play.
-  const stackable=old=>baseId(old)===13&&stackSize(old)<cards[13].count
-  hands[i].forEach((id,hand)=>(id!==5||g.rules>=2)&&team.forEach((old,slot)=>{
-   const row=clone(team)
-   if(id===13&&g.rules>=2&&stackable(old)){
-    row[slot]=pile(team,slot,13)
-    options.push({hand,id,slot,prior:old,stack:true,row,label:'Add Chef Des to the stack'})
-    return
-   }
-   row[slot]=id
-   options.push({hand,id,slot,old,row,label:'Replace '+name(old)+' with '+name(id)})
-  }))
+  const team=rows[i],options=finalChoices(team,hands[i],g.rules)
+  positions[i]={row:team.slice(),hand:hands[i].slice()}
   const pick=yield* ask(i,'finalSwap','Final Optimization','Swap two teammates, replace one from hand, stack a Chef or keep your team.',options,{finalIndex:offset})
   if(pick.pass){
    const poses=pick.row.filter(id=>id===stillId).length
@@ -620,5 +650,8 @@ export function* play(g,labels=names){
   }
  }
  const scores=seats.map(i=>total(g,i))
+ // Keep this private data out of logs and shared history. Replaying the
+ // original decision stream reconstructs it without changing saved games.
+ g.finalPositions=positions.map((position,i)=>({...position,actual:scores[i]}))
  g.winners=seats.filter(i=>scores[i]===Math.max(...scores))
 }

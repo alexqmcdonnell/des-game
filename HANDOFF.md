@@ -61,3 +61,7 @@ Read this first. The [design bible](GAME-DESIGN.md) describes the experience, th
 2. For bug fixes that affect saved games, check [replay compatibility](GAME-DESIGN.md#replaying-older-deals). With Node 24 run `npm test`. Against a static server on 4180, `node qa/buffet.cjs` checks mandatory Dining confirmation. Also run `node qa/explore.cjs` and `node qa/card-gallery.cjs`. Test real room flows locally with [the online checks](qa/README.md#online-tables).
 3. Only rebuild the [Minuteman files](print/README.md) if an approved change affects print. Before shipping run `npm run build && npm run check:worker`. Follow [release verification](GAME-DESIGN.md#verify-and-ship).
 4. Refresh this note when the direction changes. Record the decision, the player experience it protects, what it supersedes, the check that would catch a regression and any work left open. Keep release status in Git and Cloudflare.
+
+### Final Optimization review
+
+A finished seat gets its own pre-decision row, hand and actual score. The client checks that position once using the same ordered options as live play. Preserve this ordering for saves and keep private hands out of shared history. Run `node --test final-review.test.mjs` and, with the site served on port 4180, `node qa/final-review.cjs`. Browser fixtures use intercepted table requests.

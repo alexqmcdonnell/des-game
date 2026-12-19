@@ -1,3 +1,4 @@
+import {offerReview} from './final-review.mjs'
 import {diningPreview} from './dining-preview.mjs'
 import {tableChat} from './table-chat.mjs'
 import {revealGuesses} from './investor-reveal.mjs'
@@ -1498,7 +1499,10 @@ function launch(M){
     el.style.setProperty('--lean',pos*3.3+'deg')
     el.style.setProperty('--arc',Math.round(pos**2*5)+'px')
    })
-   if(won)root.querySelector('.handarea').innerHTML=finalTable(v,who,total,(c,points,boosted,result)=>card(c,boosted?'boosted':'',-1,points,result),avatar,playButton(session.highlight,who,avatar))
+   if(won){
+    root.querySelector('.handarea').innerHTML=finalTable(v,who,total,(c,points,boosted,result)=>card(c,boosted?'boosted':'',-1,points,result),avatar,playButton(session.highlight,who,avatar))
+    if(v.finalPosition)offerReview(root,v.finalPosition,v.rules,M.reviewFinal)
+   }
    for(const slot of root.querySelectorAll('.position .playing')){
     const cell=slot.parentElement
     const owner=Number(cell.parentElement.dataset.owner),index=Number(cell.dataset.slot)

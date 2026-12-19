@@ -782,3 +782,68 @@ body:has(#board.lineup .mat) .bar .roundInfo span{font-size:11px;color:var(--ui-
  display:inline-flex;align-items:center;flex:none;margin-right:7px;padding-right:7px;
  border-right:1px solid #ffffff47;color:var(--ui-accent)
 }
+
+/* Private post-game coaching. Grow below the standings, leaving the winner and rows still. */
+#board .foNotice{
+ max-height:0;opacity:0;overflow:hidden;
+ transition:max-height .5s ease-in-out,opacity .35s ease-in-out,margin .5s ease-in-out
+}
+#board .foNotice.arrived{max-height:64px;opacity:1}
+#board .matchFinal .foNotice>:is(button,span){
+ display:flex;align-items:center;justify-content:center;gap:5px;min-height:44px;width:100%;
+ box-sizing:border-box;padding:0;border:0;border-radius:0;background:transparent;
+ color:var(--ui-ink);font:400 clamp(13px,3.85vw,16px)/1.25 var(--ui-instruction);text-align:center;
+ box-shadow:none;text-wrap:balance
+}
+#board .foNotice button svg{width:1.25em;height:1.25em;flex:none}
+#board .foNotice button:focus-visible{outline-offset:-3px}
+#board .foNotice i{width:14px;height:14px;border-radius:50%;border:2px solid #00645f38;border-top-color:var(--ui-teal)}
+@media(max-width:790px){
+ #board .foNotice.arrived{margin:-5px 6px 6px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #board .foNotice i{animation:foSpin .7s linear infinite}
+ @keyframes foSpin{to{rotate:360deg}}
+ #board .foNotice.arrived>*{animation:foTickIn .4s ease-in-out}
+ #board .foNotice.arrived>.leaving{animation:foTickOut .26s ease-in-out forwards}
+ @keyframes foTickIn{from{opacity:0;transform:translateY(75%)}}
+ @keyframes foTickOut{to{opacity:0;transform:translateY(-75%)}}
+}
+@media(prefers-reduced-motion:reduce){#board .foNotice{transition:none}}
+body:has(.foReview[open]){overflow:hidden}
+#board dialog.foReview{
+ width:min(94vw,460px);max-height:96dvh;padding:10px 16px 14px;
+ background:linear-gradient(155deg,#163659,var(--ui-ink) 80%);color:var(--ui-paper);
+ border:1px solid #ffffff30;border-radius:22px;overscroll-behavior:contain;
+ font:500 15px/1.25 var(--ui-sans);box-sizing:border-box
+}
+.foReview::backdrop{background:#021127db;backdrop-filter:blur(8px)}
+#board .foReview .foBar{display:flex;align-items:center;justify-content:space-between;font:600 14px var(--ui-sans);color:#c6d6e5}
+#board .foReview button{background:none;color:var(--ui-paper);border:none;box-shadow:none;padding:0;min-height:44px}
+#board .foReview .foBar button{width:44px;font:400 28px/1 var(--ui-sans);margin-right:-8px}
+#board .foReview h2{font:700 clamp(18px,5.2vw,23px)/1.2 var(--ui-instruction);margin:3px 0 18px;color:inherit;text-wrap:balance}
+#board .foReview .finalTeam{width:min(100%,max(202px,calc((100dvh - 242px)*.8)));isolation:auto}
+#board .foReview .finalSlot{animation:none;transform-origin:top left;pointer-events:none}
+#board .foReview .foLift{z-index:5;outline:2px solid var(--ui-accent);outline-offset:1px;border-radius:7%}
+#board .foReview .scoreEdge{z-index:6}
+#board .foReview .foHand{
+ display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));justify-items:center;
+ width:min(calc(100% - 72px),calc(48px * var(--n)));margin:20px auto;
+ height:clamp(65px,12dvh,112px)
+}
+#board .foReview .foHand[hidden]{display:none}
+#board .foHand .finalSlot{height:100%;width:auto;min-width:0;rotate:var(--tilt);transform-origin:center bottom}
+#board .foHand .foLift{rotate:0deg;transform-origin:top left}
+#board .foReview .foComparison{display:flex;justify-content:space-evenly;gap:8px;color:#cedce9;font-size:14px}
+#board .foReview .foComparison strong{display:block;font:23px Bungee;color:var(--ui-paper)}
+#board .foReview .foComparison span:last-child strong{color:var(--ui-accent)}
+#board .foReview .foAgain{font:600 15px var(--ui-sans);padding:0 20px}
+@media(max-height:680px){
+ #board dialog.foReview{padding-block:4px}
+ #board .foReview .foHand{margin:12px auto}
+ #board .foReview h2{margin:0 0 12px}
+}
+@media(max-height:520px) and (min-width:520px){
+ #board dialog.foReview[open]{display:grid;width:min(94vw,680px);grid-template-columns:1fr 1fr;column-gap:20px;align-items:center}
+ #board .foReview .finalTeam{grid-area:1/1/6/2;width:min(100%,calc((96dvh - 52px)*1.02))}
+}

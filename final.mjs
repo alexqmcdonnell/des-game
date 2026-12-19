@@ -113,6 +113,26 @@ export function scoreEdges(steps,slots,rules){
  ).join('')
 }
 
+export function scoredCells(slots,rules,i,cardButton){
+  const steps=countSteps(slots,rules)
+  const cells=slots.map((c,s)=>{
+   // An exhausted deck can leave an empty spot. Never collapse it and
+   // shift the other five cards away from their scoring neighbors.
+   if(!c)return '<div class="finalSlot emptyScore" aria-label="Empty spot"></div>'
+   if(!cardButton)return ''
+   const step=steps[s]
+   const {points,add,double,boosters,sources,echo}=step
+   const intrinsic=echo?'×2':add&&!sources.length?'+'+add:''
+   const reason=scoreReason(step,steps,slots)
+   const badge=intrinsic?`<span class="scoreOwn" aria-hidden="true">${intrinsic}</span>`:''
+   const overlay=`<span class="scoreStamp" id="result-${i}-${s}"><b>${points} ★</b><span class="accessibleLabel">${escapeName(reason)}</span></span>${badge}`
+   const linked=steps.filter(t=>sources.includes(t.slot)||boosters.includes(t.slot)||
+    (echo&&s!==t.slot&&t.echo)||t.sources.includes(s)||t.boosters.includes(s)).map(t=>t.slot)
+   return `<div class="finalSlot" data-links="${linked.join(' ')}" style="--order:${s}">${cardButton(c,c.stars,!!(add||double),'result-'+i+'-'+s)}${overlay}</div>`
+  }).join('')
+  return cells+(cardButton?scoreEdges(steps,slots,rules):'')
+}
+
 // The results panel summarizes committed cards only. Bonuses include any
 // multiplier, so the featured card and the full score sheet always agree.
 export function finalTable(v,who,total,cardButton=null,avatar=()=>'',playButton=''){
@@ -154,25 +174,10 @@ export function finalTable(v,who,total,cardButton=null,avatar=()=>'',playButton=
   </tr>`
  }).join('')
  const lineups=teams.map(({i,points,slots,best})=>{
-  const steps=countSteps(slots,v.rules)
-  const cells=slots.map((c,s)=>{
-   // An exhausted deck can leave an empty spot. Never collapse it and
-   // shift the other five cards away from their scoring neighbors.
-   if(!c)return '<div class="finalSlot emptyScore" aria-label="Empty spot"></div>'
-   if(!cardButton)return ''
-   const step=steps[s]
-   const {points,add,double,boosters,sources,echo}=step
-   const intrinsic=echo?'×2':add&&!sources.length?'+'+add:''
-   const reason=scoreReason(step,steps,slots)
-   const badge=intrinsic?`<span class="scoreOwn" aria-hidden="true">${intrinsic}</span>`:''
-   const overlay=`<span class="scoreStamp" id="result-${i}-${s}"><b>${points} ★</b><span class="accessibleLabel">${escapeName(reason)}</span></span>${badge}`
-   const linked=steps.filter(t=>sources.includes(t.slot)||boosters.includes(t.slot)||
-    (echo&&s!==t.slot&&t.echo)||t.sources.includes(s)||t.boosters.includes(s)).map(t=>t.slot)
-   return `<div class="finalSlot" data-links="${linked.join(' ')}" style="--order:${s}">${cardButton(c,c.stars,!!(add||double),'result-'+i+'-'+s)}${overlay}</div>`
-  }).join('')
+  const cells=scoredCells(slots,v.rules,i,cardButton)
   return `<section id="lineup-${i}" data-show-team="${i}"${hidden(i)}>
     <div class="lineupTitle"><h3>${owner(i)} lineup</h3><strong>${points} ★</strong></div>
-    <div class="finalTeam" aria-label="${owner(i).replaceAll('"','&quot;')} final team">${cells}${cardButton?scoreEdges(steps,slots,v.rules):''}</div>
+    <div class="finalTeam" aria-label="${owner(i).replaceAll('"','&quot;')} final team">${cells}</div>
    </section>`
  }).join('')
  return `<section class="matchFinal results" aria-label="Final standings">
