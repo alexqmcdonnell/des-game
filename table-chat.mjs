@@ -67,7 +67,7 @@ export function tableChat(post){
   shared.append(bubble)
   const overflow=text.scrollWidth-text.clientWidth
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
-  const duration=3000
+  const duration=5000
   if(overflow>0){
    const pages=Math.ceil(text.scrollWidth/Math.max(1,text.clientWidth-12))
    const start=performance.now()

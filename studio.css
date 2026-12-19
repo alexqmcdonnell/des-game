@@ -72,12 +72,6 @@ body:has(#board.lineup):not(.atLobby) header :is(button,.nav):hover{background:#
 @media(prefers-reduced-motion:reduce){#board.lineup .seat{transition:none}}
 #board.lineup .feed :is(.seatFeed0+.seatFeed0,.seatFeed1+.seatFeed1,.seatFeed2+.seatFeed2,.seatFeed3+.seatFeed3,.seatFeed4+.seatFeed4,.seatFeed5+.seatFeed5) .feedMark{background:none;box-shadow:none}
 #board.lineup .feed .feedMark::before{background:#ffffff30}
-#board.lineup .throwLocked{display:grid;gap:6px;text-align:inherit;font:700 20px/1.18 Bitter,serif}
-#board.lineup .throwLocked span{font:500 14px/1.25 system-ui}
-@media(max-width:970px){
- #board.lineup .throwLocked{gap:1px;font-size:16px}
-}
-
 /* Keep the secondary FastPass action at the prompt so the cards stay put. */
 @media(min-width:681px){
  #board.lineup[data-phase=play] .personal:has(>.options)>.cue{

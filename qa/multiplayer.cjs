@@ -138,7 +138,7 @@ async function sync(clients,rev,errors){
    assert(await brief.isVisible(),'Mobile target instructions are hidden')
    assert((await brief.innerText()).trim().length>0,'No target instructions')
    const targets=p.locator(phase==='target'?'.rivals [data-pick] button':'.seat button[data-choose-rival]:enabled')
-   assert.equal(await targets.count(),v.question.options.length,'Not every legal target is present')
+   assert.equal(await targets.count(),v.question.options.filter(o=>!o.pass).length,'Not every legal target is present')
    assert(await targets.evaluateAll(nodes=>nodes.every(el=>{
     const {top,left,right,bottom,width,height}=el.getBoundingClientRect()
     return width>0&&height>0&&top>=-1&&left>=-1&&right<=innerWidth+1&&bottom<=innerHeight+1
@@ -192,7 +192,8 @@ async function choose({p,hit,shown,data}){
    await hit(await shown(vacancy)?vacancy:'[data-pick] button')
    break
   case 'target':
-   await hit('[data-pick] button')
+   if(await shown('[data-focus-rival]'))await hit('[data-focus-rival]')
+   await hit('.cardTarget [data-pick] button')
    if(data.snapshot.v.question.trade&&!data.snapshot.v.question.targetFirst)return hit('.swapAttack')
    break
   case 'block':await hit(vacancy);break

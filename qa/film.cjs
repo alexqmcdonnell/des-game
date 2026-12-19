@@ -44,6 +44,8 @@ async function layout(film,play){
    actor:Number((actor.matches('[data-seat]')?actor:actor.querySelector('[data-seat]')).dataset.seat),
    rivals:[...stage.querySelectorAll('.filmRivals .filmSeat')].map(n=>Number(n.dataset.seat)),
    count:seats.length,outside,
+   centered:Math.abs(boxes[0].top+boxes.at(-1).bottom-stage.getBoundingClientRect().top-stage.getBoundingClientRect().bottom)<3,
+   tall:seats.some(seat=>seat.offsetHeight>seat.offsetWidth+36),
    clipped:rects.filter(r=>r.width<1||r.height<1||r.left< -1||r.top< -1||r.right>innerWidth+1||r.bottom>innerHeight+1),
    overlap:boxes.some((b,k)=>boxes.slice(0,k).some(a=>a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1)),
    overflow:[el.scrollWidth-el.clientWidth,el.scrollHeight-el.clientHeight]
@@ -51,6 +53,8 @@ async function layout(film,play){
  })
  const n=play.table.length
  assert.equal(info.count,n)
+ assert(info.centered,'Keep both teams centered in the shot')
+ assert(!info.tall,'Excess space above or below the cards')
  assert.equal(info.actor,play.actor)
  assert.deepEqual(info.rivals,Array.from({length:n-1},(_,k)=>(play.actor+k+1)%n))
  assert.deepEqual(info.clipped,[])
@@ -67,7 +71,7 @@ async function layout(film,play){
  try{
   for(const [width,height,reduce,scenario] of [
    [320,568,true,'skipper'],[390,844,false,'skipper'],[844,390,true,'investor'],
-   [390,844,false,'investor'],[1280,800,false,'swap']
+   [390,844,false,'investor'],[375,932,true,'investor'],[1280,800,false,'swap']
   ]){
    const play=examples[scenario],touch=width<1000
    const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:reduce?'reduce':'no-preference'})

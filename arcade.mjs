@@ -8,7 +8,7 @@ import {positionPreview} from './hover-position.mjs?v=65'
 import {dealFaces,playerIcon} from './faces.mjs'
 import {showHistory} from './logbook.mjs?v=43'
 import {tableMenu} from './table-menu.mjs?v=55'
-import {prompt as actionPrompt,showPrompt} from './prompts.mjs?v=83'
+import {prompt as actionPrompt,showPrompt,targetPrompt} from './prompts.mjs?v=83'
 import {teach} from './teach.mjs?v=83'
 import {warmCards,warmDetail} from './warm.mjs?v=55'
 import {takeout,guardPulse} from './impact.mjs?v=86'
@@ -979,7 +979,7 @@ function launch(M){
     active.remove()
     const brief=root.querySelector('.targetBrief')
     brief.classList.remove('swapReady')
-    brief.querySelector('b').textContent=actionPrompt(p,state,who).title
+    brief.querySelector('b').textContent=cardPicker.title
     const selected=root.querySelector('.seat [data-pick].lifted')
     selected.classList.remove('lifted')
     selected.querySelector('button').setAttribute('aria-pressed','false')
@@ -1266,6 +1266,8 @@ function launch(M){
   }
   return opts.map((o,i)=>o.eat!=null||o.mow!=null||Number.isInteger(o.hand)?'':o.pass&&p.type==='play'&&p.extra?skip(i,'Skip'):button(o,i)).join('')
  }
+ // Focusing a team is local. Only a legal slot can advance the attack.
+ let targetQuestion,focusedRival,cardPicker
  function player(i){
   const p=state.players[i],active=state.active===i
   const question=state.question
@@ -1273,15 +1275,17 @@ function launch(M){
   const attacking=choosing?scoring().cards[question.c].attack:question?.type==='target'&&question.j==null
   const tooSmall=attacking&&!M.attackableTeam(p.slots,state.rules)
   const k=choosing?state.question.options.findIndex(o=>o.target===i):-1
-  const label=choosing?(state.question.c===8?'Challenge ':state.question.c===7?'Inspect ':state.question.c===16?'Ask a gift from ':'Ask ')+who(i):'View '+who(i)+'’s team'
-  const pick=tooSmall?'disabled':!choosing?'data-rival="'+i+'"':k<0?'disabled':'data-choose-rival="'+k+'"'
+  const overview=cardPicker?.overview
+  const cardTarget=cardPicker?.rival===i
+  const eligible=overview&&question.options.some(o=>o.target===i)
+  const label=overview?'Choose '+who(i)+'’s team':choosing?(state.question.c===8?'Challenge ':state.question.c===7?'Inspect ':state.question.c===16?'Ask a gift from ':'Ask ')+who(i):'View '+who(i)+'’s team'
+  const pick=tooSmall||cardTarget?'disabled':overview?eligible?'data-focus-rival="'+i+'"':'disabled':!choosing?'data-rival="'+i+'"':k<0?'disabled':'data-choose-rival="'+k+'"'
   const auditing=state.question?.type==='guess'&&state.question.target===i
-  const auditTarget=question?.type==='target'&&question.c===12&&question.j===i
-  return `<article class="seat p${i} ${auditTarget?'auditTarget':''} ${tooSmall?'belowMinimum':''} ${k>=0?'canChoose':choosing?'unavailable':''} ${active?'lit':''} ${auditing?'counting':''}">
+  return `<article class="seat p${i} ${cardTarget?'cardTarget':''} ${tooSmall?'belowMinimum':''} ${eligible||k>=0?'canChoose':choosing?'unavailable':''} ${active?'lit':''} ${auditing?'counting':''}">
    <div class="profile"><h3><button type="button" class="rivalName" ${pick} aria-label="${esc(label)}" title="${esc(label)}">${playerIcon(playerFaces[i])}<span class="playerName">${who(i)}</span></button></h3>
    <span class="teamCount" aria-label="${p.slots.filter(Boolean).length} of 6 played">${p.slots.filter(Boolean).length}/6</span>
    <div class="hiddenCards" aria-hidden="true"></div>
-   ${readyGate()?readyStatus(i):choosing?'':scoreButton(i)}</div><div class="rivalMat" ${choosing||tooSmall?'inert':''}>${team(i)}</div>${tooSmall?'<span class="attackMinimum">'+smallTeamNotice+'</span>':''}</article>`
+   ${readyGate()?readyStatus(i):choosing?'':scoreButton(i)}</div><div class="rivalMat" ${choosing||overview||tooSmall?'inert':''}>${team(i)}</div>${tooSmall?'<span class="attackMinimum">'+smallTeamNotice+'</span>':''}</article>`
  }
  function logLine(e){
   if(e.audit){
@@ -1346,8 +1350,7 @@ function launch(M){
   if(!modal.open)refs=[]
   const v=state,p=v.question,a=v.active,my=v.players[me],won=v.winners?.length&&!countPending
   const finale=v.phase==='finalSwap'
-  const locked=!p&&q?.type==='rps'&&q.j===me
-  const watch=locked?'<div class="throwLocked"><button type="button" class="openRally">View Rally</button><span>Waiting for '+esc(who(q.i))+'…</span></div>':''
+  const rallying=p?.type==='rps'||(!p&&q?.type==='rps'&&q.j===me)
   const lastTurn=online?v.log.findIndex(e=>e.i===0&&(e.count===1||e.msg.startsWith('passed '))):-1
   const recent=p&&(p.type==='play'&&!p.extra&&!p.mowed&&!p.ate||p.type==='finalSwap')?
    recap(g.log.slice(0,online?(lastTurn<0?g.log.length:lastTurn):g.log.length-session.lastStart),who,M.getCard,
@@ -1362,14 +1365,20 @@ function launch(M){
   const opts=p?.options||[], handOpts=!finalPair&&opts.some(o=>Number.isInteger(o.hand))
   if((p?.type==='remix'||p?.type==='finalSwap')&&!mix)mix=M.clone(my.slots)
   const inspecting=p?.type==='inspect'
-  const next=finale||inspecting||p?.type==='tradeOut'||p?.type==='target'?'':decision(p)
+  const next=rallying||finale||inspecting||p?.type==='tradeOut'||p?.type==='target'?'':decision(p)
   // Keep the seats in place. Card targets and inspections get a separate prompt.
   const target=(p?.type==='target'||inspecting)&&M.cards[p.c]
+  if(targetQuestion!==p){
+   targetQuestion=p
+   focusedRival=null
+  }
+  cardPicker=targetPrompt(p,focusedRival)
   const finishFocus=focusTransition(root,p,roundInfo)
-  const targetCopy=target&&(inspecting?who(p.j)+'’s hand':
-   ({1:action.title,8:'Choose your Rally prize',10:'Choose a Des to discard',11:'Choose a Des to replace',12:'Choose a Des to steal'})[p.c])
-  const targetDetail=p?.trade?action.hint:p?.type==='target'&&p.c===12?'Ignores Security.':''
-  const targetControl=inspecting?'<button class="takeInspected ui-primary" disabled>Take a card</button>':
+  const targetCopy=inspecting?who(p.j)+'’s hand':cardPicker?.title
+  const targetDetail=p?.type==='target'&&p.c===12?'Ignores Security.':
+   p?.trade&&!p.targetFirst&&cardPicker?.overview?action.hint:''
+  const targetControl=cardPicker?.canChange?'<button type="button" id="changeRival" class="ui-secondary">Change team</button>':
+   inspecting?'<button class="takeInspected ui-primary" disabled>Take a card</button>':
    p?.targetFirst?skip(opts.findIndex(o=>o.pass),'Skip attack'):
    p?.trade?'<button id="changeOffer">Change card</button>':''
   const brief=target?`<div class="targetBand"><div class="targetBrief" role="status">
@@ -1409,13 +1418,14 @@ function launch(M){
   <section class="personal" aria-label="Your play area"><div class="arena pitch" aria-label="Your team" ${p?.type==='rival'?'inert':''}>
    <div class="lineupHome"><div class="myrow"><h3>Your team <small>${my.slots.filter(Boolean).length}/6</small> ${scoreButton(0)}</h3><span>${mix&&live&&!finale?'Score after Remix':''}</span></div>${team(0)}</div>
    </div>
-  <div class="cue ${p||won?'yours':''}">${watch||'<h2>'+title+'</h2>'}${hint||finale||p?.type==='remix'?'<span>'+hint+'</span>':''}
+  <div class="cue ${p||won?'yours':''}"><h2>${title}</h2>${hint||finale||p?.type==='remix'?'<span>'+hint+'</span>':''}
   ${p?.type==='tradeOut'?p.targetFirst?'<button class="ui-secondary" id="changeTarget">Change target</button>':skip(opts.findIndex(o=>o.pass),'Skip attack'):''}
   ${finalControls(p)}
   ${p?.type==='endTurn'?'<button id="passTurn" data-action="0">End turn</button>':''}
   ${pass>=0?'<button id="passTurn" data-action="'+pass+'">Pass</button>':''}
   ${p?.type==='place'?'<button title="Change card" aria-label="Change card" id="changeDes">Change card</button>':''}
   ${readyGate()?'<div class="readyGate">'+readyAction()+'</div>':step}</div>
+  ${rallying?'<button type="button" class="openRally" hidden>Return to Rally</button>':''}
   ${next?'<div class="options">'+next+'</div>':''}
   <div class="handarea" aria-label="Your hand" ${p?.type==='rival'?'inert':''}><div class="handHeading"><h2>Your hand <small>${v.hand.length}</small></h2><span>${tip}</span><span class="touchHint">${'Hold to read'}</span></div><div class="rail"><h2>Your hand</h2><p>${discarding()?'Pick a card to discard, then confirm.':p?.type==='place'?'Tap another card to switch.':handOpts?'Choose a highlighted card.':'Tap a card to read it.'}</p></div>
   <div class="stack hand">${order.map(k=>card(v.hand[k],finalHand===k?'held':p?.type==='block'?(v.hand[k].id===5?'selectable':'dim'):['play','place','finalSwap'].includes(p?.type)&&!canSelectHand(k)?'dim':(p?.type==='place'||p?.type==='target'&&p.trade)&&p.hand===k?'held':opts.some(o=>o.hand===k)?'selectable':handOpts?'dim':'',k)).join('')}</div></div>
@@ -1461,7 +1471,7 @@ function launch(M){
    strip.style.setProperty('--cols',Math.max(1,Math.ceil(n/rows)))
    strip.classList.toggle('twoRows',rows>1)
    hand.forEach((el,k)=>{
-    const pos=(2*k-n+1)/Math.max(2,n-1) * (p?1:.4)
+    const pos=(2*k-n+1)/Math.max(2,n-1) * (p&&!rallying?1:.4)
     el.style.setProperty('--lean',pos*3.3+'deg')
     el.style.setProperty('--arc',Math.round(pos**2*5)+'px')
    })
@@ -1534,7 +1544,7 @@ function launch(M){
     }
    }
    if(p?.type==='remix'||p?.type==='finalSwap')updateSwapHint(action?.hint??cornerHint())
-   updateTurn(state)
+   updateTurn(rallying?{...state,question:null}:state)
    const shared=won||target?null:root.querySelector('.shared')
    const promptChanged=!!p&&previous?.active!==v.active
    if(online)room.mountChat(shared,promptChanged)
@@ -1584,6 +1594,16 @@ function launch(M){
    return
   }
   const grid=e.target.closest('.canChoose')
+  if(state?.question?.type==='target'&&(grid||b?.id==='changeRival')){
+   if(sent||cancelReveal||showingIntro)return
+   const selector=grid?.querySelector('[data-focus-rival]')
+   const old=focusedRival
+   focusedRival=selector?Number(selector.dataset.focusRival):null
+   clearPeek()
+   render()
+   if(!selector)root.querySelector('[data-focus-rival="'+old+'"]')?.focus({preventScroll:true})
+   return
+  }
   if(grid&&state?.question?.type==='rival'){
    if(!cancelReveal&&!sent&&!showingIntro)submit(+grid.querySelector('[data-choose-rival]').dataset.chooseRival)
    return
@@ -1622,7 +1642,7 @@ function launch(M){
   const lawn=b.closest('[data-mow]')
   if(lawn){chooseMow(+lawn.dataset.mow);return}
   if(b.dataset.rival!=null){
-   if(cancelReveal||sent||showingIntro)return
+   if(cancelReveal||sent||showingIntro||state.question?.type==='target')return
    const before=state.question
    openRival({
     index:+b.dataset.rival,rows:state.players.map(p=>p.slots.map(c=>c?.id??null)),

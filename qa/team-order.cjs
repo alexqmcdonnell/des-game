@@ -35,22 +35,23 @@ const code='ABCDEF2345'
       const context=count+' players, '+key+' at '+width
       assert.equal(seats.length,count-1,context)
       if(type==='play')positions.set(width,seats)
-      else assert.deepEqual(seats,positions.get(width),context)
-      if(count===4)assert(seats.every(s=>s.row===1),context)
-      if(type==='target')assert(await page.locator('.seat [data-pick] button').evaluateAll(els=>els.length&&els.every(el=>{
-       const b=el.getBoundingClientRect()
-       return document.elementFromPoint(b.x+b.width/2,b.y+b.height/2)?.closest('button')===el
-      })),context+' unreachable target')
-      if(type==='target'&&width===320){
-       const target=page.locator('.seat:has([data-pick])').first()
-       const slot=await target.locator('[data-pick]').first().getAttribute('data-slot')
-       await target.locator('.rivalName').tap()
-       const enlarged=page.locator('[data-rv-slot="'+slot+'"]')
-       assert((await enlarged.boundingBox()).width>=44,context+' enlarged slot too narrow')
-       await enlarged.tap()
-       assert(await page.locator('.rvChoice').isEnabled())
-       await page.keyboard.press('Escape')
-       await page.waitForSelector('dialog[open]',{state:'hidden'})
+      else if(type!=='target'||room.snapshot.v.question.j==null)assert.deepEqual(seats,positions.get(width),context)
+      if(count===4&&key!=='target8')assert(seats.every(s=>s.row===1),context)
+      if(type==='target'){
+       const fixed=room.snapshot.v.question.j!=null
+       if(!fixed){
+        const seat=page.locator('.seat.canChoose').first()
+        if(key==='target1')assert.equal(await page.locator('.targetBrief b').innerText(),'Choose who to take from.')
+        const box=await seat.locator('.rivalMat').boundingBox()
+        await page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2)
+       }
+       const team=page.locator('.rivals .seat:visible')
+       assert.equal(await team.count(),1,context)
+       assert(await team.locator('[data-pick] button').evaluateAll(els=>els.length&&els.every(el=>{
+        const b=el.getBoundingClientRect()
+        return b.width>=44&&document.elementFromPoint(b.x+b.width/2,b.y+b.height/2)?.closest('button')===el
+       })),context+' unreachable target')
+       if(!fixed)await page.tap('#changeRival')
       }
       if(process.env.ARTIFACTS&&width<=390)await page.screenshot({path:process.env.ARTIFACTS+'/'+count+key+width+'.jpg'})
      }

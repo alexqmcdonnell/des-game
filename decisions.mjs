@@ -102,7 +102,6 @@ export function bindGuess(form,submit){
 }
 
 export function specialDecision(p,who,state){
-  if(p?.type==='rps')return '<button type="button" class="openRally">Open Rally</button>'
   if(p?.type==='guess')return audit(p,who,state)
   if(p?.type==='block'&&state)return defend(p,who,state)
   if(p?.type==='tradeOut'||(p?.type==='target'&&p.trade))return trade(p)

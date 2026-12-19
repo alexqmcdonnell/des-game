@@ -1,5 +1,7 @@
 # Working on Des of All Trades
 
+Before UI work, use the [design system](DESIGN-SYSTEM.md) for reusable patterns, implementation owners and regression checks.
+
 Start with the [session handoff](HANDOFF.md) to see where work stopped and why recent choices were made. When a design decision changes, update its rationale and the next useful check there. Keep historical playtests separate from current guidance.
 
 Read the [game design bible](GAME-DESIGN.md) and [art bible](ART-BIBLE.md) before changing the experience. Keep these guides current when a decision changes.

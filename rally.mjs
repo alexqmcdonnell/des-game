@@ -58,11 +58,17 @@ export function rallyTable(who,sound){
    }
   }
   panel.addEventListener('close',e=>{
-   if(e.target.isConnected)document.querySelector('#board .openRally')?.focus({preventScroll:true})
+   const back=document.querySelector('#board .openRally')
+   if(e.target.isConnected&&!e.target.open&&back){
+    back.hidden=false
+    back.focus({preventScroll:true})
+   }
   })
   document.body.append(panel)
  }
  function show(actor){
+  const back=document.querySelector('#board .openRally')
+  if(back)back.hidden=true
   if(panel.open)return
   panel.showModal()
   if(!moving())return

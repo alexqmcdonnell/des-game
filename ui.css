@@ -635,8 +635,16 @@ body dialog.playFilm[open]{
 .playFilm #filmTitle{margin:4px 0 0;color:var(--ui-paper);font:400 clamp(18px,5.6vw,26px)/1.1 Bungee,sans-serif}
 .playFilm .filmHead button{width:44px;height:44px;display:grid;place-items:center;box-shadow:none;border:none;padding:0;background:none;color:inherit}
 .playFilm .filmHead button svg{width:24px}
-.playFilm .filmStage{position:relative;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at center,#224461,#091b32)}
-.filmCamera{position:absolute;inset:0;transform-origin:0 0;display:grid;grid-template-rows:minmax(0,calc(32% + var(--rows)*7%)) minmax(0,1fr);gap:10px;padding:10px}
+.playFilm .filmStage{container-type:inline-size;position:relative;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at center,#224461,#091b32)}
+/* Keep the full camera coordinate space for pans and flights. Center the
+   boards as a pair once two rows of 5:7 cards fill their available width. */
+.filmCamera{
+ position:absolute;inset:0;transform-origin:0 0;display:grid;align-content:center;
+ --seat-width:calc((100cqw - 14px) / var(--cols) - 6px);
+ --rival-height:calc((var(--seat-width) * .93 + 28px) * var(--rows) - 6px);
+ grid-template-rows:min(calc(32% + var(--rows)*7%),var(--rival-height)) minmax(0,calc(93cqw + 14px));
+ gap:10px;padding:10px
+}
 .filmRivals{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
 .filmSeat{
  box-sizing:border-box;min-width:0;display:grid;grid-template-rows:auto minmax(0,1fr);padding:5px;gap:4px;border-radius:12px;

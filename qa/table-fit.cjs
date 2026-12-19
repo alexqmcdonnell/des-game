@@ -144,15 +144,17 @@ async function checkHover(page,phase){
     }
    }
    if(phase==='legacyTake'){
-    assert.match(await page.locator('.targetBrief').innerText(),/Choose 1 card to take/)
-    assert.equal(await page.locator('.zones[inert]').count(),1)
     assert.ok(await page.locator('#changeOffer').isVisible())
-    const first=page.locator('.seat [data-pick] button').first()
+    await page.locator('[data-focus-rival]').first().click()
+    assert.match(await page.locator('.targetBrief').innerText(),/Choose a card to take/)
+    assert.equal(await page.locator('.zones[inert]').count(),1)
+    assert.ok(await page.locator('#changeRival').isVisible())
+    const first=page.locator('.cardTarget [data-pick] button').first()
     await first.click()
     await first.click()
     assert.equal(await page.locator('.swapAttack,.seat .lifted').count(),0)
     for(const choice of ['first','last']){
-     const target=page.locator('.seat [data-pick]')[choice]()
+     const target=page.locator('.cardTarget [data-pick]')[choice]()
      await target.locator('button').click()
      assert.equal(await page.locator('.swapAttack').innerText(),'Confirm')
      assert.equal(await page.locator('.swapAttack').getAttribute('data-action'),await target.getAttribute('data-pick'))
@@ -220,13 +222,10 @@ async function checkHover(page,phase){
        const b=badge.getBoundingClientRect()
        if(Math.min(b.right,r.right)-Math.max(b.left,r.left)>1&&Math.min(b.bottom,r.bottom)-Math.max(b.top,r.top)>1)issues.push('badge over rival stars')
       }
-      // Three teams share nine columns. Reserve the borders and gutters
-      // on small phones and require the enlarged picker below 36px.
-      if(innerWidth<innerHeight&&cell.matches('[data-pick]')){
-       const min=Math.min(36,Math.max(24,Math.floor((innerWidth-68)/9)))
-       if(cell.offsetWidth<min||cell.offsetHeight<32)issues.push(['narrow rival target',cell.offsetWidth,cell.offsetHeight])
-       if(cell.offsetWidth<36&&!cell.closest('.seat').querySelector('.rivalName[data-rival]:enabled'))issues.push('no larger picker')
-      }
+      // The first tap targets the whole seat. Check individual touch
+      // areas only once the rival fills the upper board.
+      if(cell.matches('.cardTarget [data-pick]')&&(cell.offsetWidth<44||cell.offsetHeight<44))
+       issues.push(['narrow rival target',cell.offsetWidth,cell.offsetHeight])
      }
      const accent='rgb(32, 225, 210)',ink='rgb(11, 29, 54)',white='rgb(255, 255, 255)'
      const checkType=(el,heading)=>{
@@ -261,7 +260,7 @@ async function checkHover(page,phase){
      if(document.querySelector('.seat.canChoose')){
       const panels=visible('.rivals .seat')
       if(panels.length===3&&panels.some(el=>el.offsetTop!==panels[0].offsetTop))issues.push('three rivals split into rows')
-      if(!visible('.ticker').length||!visible('.cue h2').length)issues.push('missing in-place team choice')
+      if(!visible('.targetBrief').length&&(!visible('.ticker').length||!visible('.cue h2').length))issues.push('missing in-place team choice')
       for(const e of panels){
        if(!e.querySelector('.rivalMat').inert)issues.push('interactive card during team choice')
        if(Math.abs(e.offsetWidth-panels[0].offsetWidth)>1||Math.abs(e.offsetHeight-panels[0].offsetHeight)>1)issues.push('uneven teams')
@@ -341,10 +340,12 @@ async function checkHover(page,phase){
      assert.equal(await page.locator('.commitMove,.finalPreview,.inPreview').count(),0)
     }
    }
+   if(phase==='target')await page.locator('[data-focus-rival]').first().click()
    if(['play','target'].includes(phase))await checkHover(page,phase)
    if(phase==='take'||phase==='tradeOut'){
     const take=phase==='take'
-    const control=page.locator(take?'.seat [data-pick]':'.swapAttack').last()
+    if(take)await page.locator('[data-focus-rival]').last().tap()
+    const control=page.locator(take?'.cardTarget [data-pick]':'.swapAttack').last()
     const index=Number(await control.getAttribute(take?'data-pick':'data-action'))
     const move=page.waitForRequest(r=>r.url().includes('/api/table')&&r.method()==='POST'&&r.postDataJSON().action==='move')
     await (take?control.locator('button'):control).tap()

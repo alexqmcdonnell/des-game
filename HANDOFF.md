@@ -1,5 +1,7 @@
 # Picking up Des of All Trades
 
+Use the [design system](DESIGN-SYSTEM.md) for UI decisions. Attack pickers now keep team selection local and expand the chosen six slots. Rally leaves the board still and offers a return control only after dismissal.
+
 Read this first. The [design bible](GAME-DESIGN.md) describes the experience, the [art bible](ART-BIBLE.md) shows what to preserve, and [lineup.md](lineup.md) is the current rulebook. Use `git status -sb` and `git log -5 --oneline` to see what changed since this note. Check the deployment for the relevant commit before saying a change is live.
 
 ## Where we left off
@@ -43,7 +45,7 @@ Read this first. The [design bible](GAME-DESIGN.md) describes the experience, th
 
 - **Human play sets the pace.** Solo is a way to test the multiplayer experience. Keep opponents' timing, card movement, Ready, scoring and tiebreaks comparable. Explore is a single-team scoring sandbox. It should answer “what if?” with placement, movement and undo.
 - **Cards come first.** Keep the team positions and bottom hand steady. A proposed replacement stays under the player's finger until confirmed or cancelled. Let steals and knockouts register. Keep the small fan beside a rival's name so it never hides a card. Navy grounds the table, warm paper holds decisions and DJ turquoise calls attention to available actions.
-- **Ticker = commentator. Play area = private coach.** Public actions and spectator reactions belong in the ticker. Reserve the serif instruction for a choice this player must make. A defense choice isn't a turn. Keep the ticker's single light sans line, upward exit and three-second chat priority. Avoid extra confirmations and repeated explanations.
+- **Ticker = commentator. Play area = private coach.** Public actions and spectator reactions belong in the ticker. Reserve the serif instruction for a choice this player must make. A defense choice isn't a turn. Keep the ticker's single light sans line, upward exit and five-second chat priority. Avoid extra confirmations and repeated explanations.
 - **Reward observation.** Two opening rounds let people build before anyone can attack. A team with fewer than two occupied spots cannot be challenged. Losing a Rally you started still costs you a card. Investor rewards watching hand sizes, so resolve one guess and its consequence before moving to the next rival.
 - **Reward discovery.** Concert works naturally beside DJ or another Concert by looking left and right at the stars on the cards. Keep the copy short. Put rare interactions in the rules and tests. The final count is a shared, linear reveal. Leave deeper inspection and replay for results.
 

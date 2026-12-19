@@ -1,6 +1,18 @@
 import {getCard} from './lineup-cards.mjs?v=83'
 import {dreamArt} from './dream-face.mjs?v=83'
 
+// Team choice is a local view of a target question. A known opponent
+// (Rally, Due Diligence) goes directly to the same six-slot picker.
+export function targetPrompt(q,focused){
+ if(q?.type!=='target')return null
+ const rival=q.j??focused
+ const overview=rival==null
+ const title=overview?(q.trade?'Choose who to take from.':'Choose who to attack.'):
+  q.trade?'Choose a card to take':q.c===8?'Choose your Rally prize':
+  q.c===10?'Choose a Des to discard':q.c===11?'Choose a Des to replace':'Choose a Des to steal'
+ return {rival,overview,title,canChange:!overview&&q.j==null}
+}
+
 // Commands describe the current legal choice. The game still owns all actions.
 export function prompt(q,state,who,swapping){
  if(!q)return
@@ -19,12 +31,12 @@ export function prompt(q,state,who,swapping){
    hint=swapping?swapping.name?'Choose a destination.':'Tap a teammate to move here.':''
    break
   case 'tradeOut':
-   title='Choose 1 card to give'
+   title='Choose a card to give'
    hint=''
    hand='Choose 1 card to give'
    break
   case 'target':
-   title=q.trade?'Choose 1 card to take':c===11?'Pick a rival Des to replace':c===10?'Pick a rival Des to discard':'Steal a rival Des'
+   title=targetPrompt(q).title
    hint=q.targetFirst?'':q.trade?'Giving '+getCard(q.gift).name:c===11?'Next, choose a replacement from your hand.':c===10?'Their spot will be empty.':c===12?'Take any Des, even a protected one.':'Take a Des into your hand.'
    break
   case 'gift':

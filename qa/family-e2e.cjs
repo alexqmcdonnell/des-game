@@ -204,21 +204,8 @@ async function test(browser,scenario){
       assert.equal(await loc('#modal[open]').count(),0)
       if(process.env.SHOTS)await page.screenshot({path:path.join(out,tag+'-skip-button.png')})
      }
-     if(events.target===1){
-      // Choose the same first legal slot via the enlarged team reader.
-      const seat=await loc('[data-pick]').evaluate(e=>e.parentElement.dataset.owner)
-      const slot=await loc('[data-pick]').getAttribute('data-slot')
-      await hit('.rivalName[data-rival="'+seat+'"]')
-      const title=await loc('#modal').getAttribute('aria-label')
-      if(players>2){
-       await hit('[data-rv-step="1"]')
-       assert.notEqual(await loc('#modal').getAttribute('aria-label'),title)
-       await hit('[data-rv-step="-1"]')
-       assert.equal(await loc('#modal').getAttribute('aria-label'),title)
-      }
-      await hit('.rvLegal[data-rv-slot="'+slot+'"]')
-      await hit('.rvChoice')
-     }else await hit('[data-pick] button')
+     if(await page.locator('[data-focus-rival]').count())await hit('.seat:has([data-pick="0"]) [data-focus-rival]')
+     await hit('.cardTarget [data-pick] button')
      break
     case 'block':await hit('[data-pick] button.vacant');break
     case 'remix':await hit('#lockMix');break

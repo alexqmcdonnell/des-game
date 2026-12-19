@@ -23,6 +23,7 @@ async function run(browser,width,height){
   for(const [slot,id] of [18,5,1].entries()){
    await page.waitForSelector('#board[data-phase=play] .hand .selectable')
    await page.waitForSelector('.spotlight,.directPlay',{state:'detached'})
+   if(id===1)await hit('.attackIntro[open] button')
    await hit('.hand .playing:has(.art'+id+')')
    await hit('dialog[open] [data-play-card]')
    await hit('.yours [data-slot="'+slot+'"] button')
@@ -32,6 +33,12 @@ async function run(browser,width,height){
   assert.equal(await page.locator('#lockMix').innerText(),'Confirm')
   assert.equal(await page.locator('.cue>span:visible').count(),0)
   await capture('rearrange')
+  async function chooseTeam(){
+   assert.equal(await page.locator('.targetBrief b').innerText(),'Choose who to take from.')
+   await hit('[data-focus-rival]')
+   assert.equal(await page.locator('.seat:visible').count(),1)
+   assert.equal(await page.locator('.targetBrief b').innerText(),'Choose a card to take')
+  }
   await hit('#lockMix')
   const target='#board[data-phase=target] .seat [data-pick] .playing:has(.art17)'
   const give='#board[data-phase=tradeOut] .hand .selectable:has(.art5)'
@@ -39,6 +46,8 @@ async function run(browser,width,height){
   assert(await page.locator('[data-skip]').isVisible())
   assert.equal(await page.locator('.swapAttack').count(),0)
   await capture('choose-rival')
+  await chooseTeam()
+  const slot=await page.locator('.cardTarget [data-pick]:has(.art17)').first().getAttribute('data-slot')
   await hit(target)
   await page.waitForSelector(give)
   assert.equal(await page.locator('.seat .lifted .art17').count(),1)
@@ -52,6 +61,7 @@ async function run(browser,width,height){
   await hit('#changeTarget')
   await page.waitForSelector(target)
   assert.equal(await page.locator('.swapAttack,.seat .lifted').count(),0)
+  await chooseTeam()
   await hit(target)
   await hit(give)
   await page.waitForSelector('.swapAttack:enabled')
@@ -76,7 +86,7 @@ async function run(browser,width,height){
   assert.match(swaps[0][0],/directPlay/)
   assert.deepEqual(swaps[0].slice(1),['Concert Des','Security Des'])
   assert.equal(await page.locator('.hand [data-hand="0"] .art17').count(),1)
-  assert.equal(await page.locator('.seat [data-slot="0"] .art5').count(),1)
+  assert.equal(await page.locator('.seat [data-slot="'+slot+'"] .art5').count(),1)
   assert.deepEqual(errors,[])
   console.log('PASS',width,'DJ inline attack, two-card flight, hand and team outcomes')
  }catch(e){

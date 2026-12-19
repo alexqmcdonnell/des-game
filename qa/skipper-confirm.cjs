@@ -58,6 +58,16 @@ async function checkFocus(panel,card,caption){
    const panel=p.locator('dialog[open][data-kind=read] .takeoutFocus')
    const slot=k=>p.locator('.rivals [data-pick="'+k+'"] button')
    const pick=k=>touch?slot(k).tap():slot(k).press('Enter')
+   const focus=async k=>{
+    const team=p.locator('.seat:has([data-pick="'+k+'"]) [data-focus-rival]')
+    if(touch)await team.tap()
+    else await team.press('Enter')
+    assert.equal(await p.locator('.seat:visible').count(),1)
+    await p.waitForTimeout(reduced?10:540)
+    if(width<500)assert((await slot(k).boundingBox()).width>=width*.27)
+    assert.deepEqual(moves,[])
+   }
+   await focus(0)
    await pick(0)
    await checkFocus(panel,first.card,'Alex · Top left')
    if(touch)await panel.locator('[data-return-card]').tap()
@@ -65,13 +75,10 @@ async function checkFocus(panel,card,caption){
    await panel.waitFor({state:'detached'})
    assert.deepEqual(moves,[])
    assert.equal(await p.locator('.readingSource').count(),0)
-   if(meal){
-    // The magnified team reader reuses its dialog. Its last click must not
-    // also cancel or accept the newly opened confirmation.
-    await p.locator('.seat:has([data-pick="'+index+'"]) .rivalName').tap()
-    await p.locator('[data-rv-slot="'+chosen.slot+'"]').tap()
-    await p.locator('.rvChoice').tap()
-   }else await pick(index)
+   await p.locator('#changeRival').click()
+   assert.equal(await p.locator('.seat:visible').count(),5)
+   await focus(index)
+   await pick(index)
    await checkFocus(panel,chosen.card,meal?'Tom · Top right · Stack of 2':'Maximilian · Top center · 2 Chefs')
    assert.equal(await panel.locator('#readingFace .chefCount').textContent(),meal?'+1':'2')
    if(process.env.ARTIFACTS)await p.screenshot({path:process.env.ARTIFACTS+'/skipper-confirm-'+width+'.png'})

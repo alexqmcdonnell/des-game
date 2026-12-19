@@ -199,5 +199,9 @@
 }
 /* Short portrait displays have room above a side-by-side hand. */
 @media (orientation:portrait) and (min-aspect-ratio:3/5) and (min-height:691px) and (max-width:680px){
- #board.lineup:is([data-players="5"],[data-players="6"]):not(.pickingTeam):not(.finalSwap) .mat{--rival-h:37%}
+ #board.lineup:is([data-players="5"],[data-players="6"]):not(.finalSwap) .mat{--rival-h:37%}
+}
+/* Two rows of opponents need room for both a corner badge and the stars. */
+@media(max-height:690px) and (orientation:portrait){
+ #board.lineup[data-players="6"][data-phase=target] .mat{--rival-h:max(184px,30%)}
 }

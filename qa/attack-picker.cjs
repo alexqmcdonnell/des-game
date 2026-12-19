@@ -34,8 +34,8 @@ const names=['Alex','Jo','Ren','Mia','Zoe','Dave'],code='ABCDEF2345'
     await p.waitForSelector('#board[data-phase="'+g.q.type+'"]')
     await p.evaluate(()=>document.fonts.ready)
    }
-   for(const n of [65,68]){
-    await load(16,n)
+   for(const [seed,n] of [[9,42],[3,32]]){
+    await load(seed,n)
     const seat=p.locator('.seat.belowMinimum')
     assert.equal(await seat.count(),1)
     assert.equal(await seat.locator('.attackMinimum').innerText(),'No attacks on teams of less than 2.')
@@ -51,9 +51,9 @@ const names=['Alex','Jo','Ren','Mia','Zoe','Dave'],code='ABCDEF2345'
     await seat.click()
     assert.equal(rev,prev)
     assert(await p.locator('.seat [data-pick],.seat [data-choose-rival]').count())
-    if(n===68)await shot('minimum')
+    if(n===32)await shot('minimum')
    }
-   await load(8,55)
+   await load(39,130)
    const cards=p.locator('[data-inspect]')
    assert.equal(await cards.count(),6)
    await cards.evaluateAll(els=>Promise.all(els.flatMap(el=>el.getAnimations().map(animation=>animation.finished))))

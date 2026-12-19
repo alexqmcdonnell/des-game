@@ -1,0 +1,82 @@
+# Des of All Trades • Interface guide
+
+Start a new screen by identifying the card a player is looking at, the decision they own and what everyone else may know. Protect the artwork and make that decision easy to reach with one thumb. A returning player should recognize the same six slots immediately.
+
+This is the implementation guide. [Game design](GAME-DESIGN.md) records the reasons, rules and exceptions. [Art direction](ART-BIBLE.md) defines likeness, image crops, print and iconography. Use [the handoff](HANDOFF.md) for current work. When a pattern changes, update its shared implementation, rationale and a test together.
+
+## Choose the surface
+
+| What happened | Where it belongs | How it behaves |
+| --- | --- | --- |
+| A public action, chat or another player thinking | [Ticker](turn.mjs) | White regular sans on navy. Use “Miles took a card from you” as the reference. One line, stable height, no spinner or new box. Name the responder with the shield or bolt while the turn stays with the actor. |
+| Local decision | [Prompt](prompts.mjs) in the ivory play area | One short Bitter instruction. Add a helper only for a cost, consequence or exception. “Your team is full” with “Replace a teammate or pass.” Use the button to name the action. |
+| Irreversible cost | In-place preview and paired buttons | Show the destination and what will be lost before committing. Cancel restores the exact prior state. Keep a warning beside the choice in regular Bitter. Quantify stack loss, including during the final swap. |
+| A card lands or leaves | The actual card and its slot | Allow time to see what moved, especially for a loss. A takeover shows the played card without a second caption. The ticker tells the story. |
+| A phase starts | [Announcement over opponents](final.css) | Attacks and Final Optimization use sound, motion and Got it. The latter says “No more powers will activate.” Acknowledgement belongs to this device. |
+| A private contest or inspection | [Rally](rally.mjs) or [card reader](longpress.mjs) | Keep the background still. Use an understated X and restore focus. Controls inside the dialog own the interaction. Only show Return to Rally after dismissal, outside layout flow. Spectators follow the ticker. |
+
+**Whose turn?** Keep the local avatar and name in a navy pill at top left of the play area. Yield that space to a necessary instruction. The active player alone gets the turn sound and shimmering “Your turn!” pill. Keep chat white at the right. [Chat](table-chat.mjs) takes priority for five seconds, exits upward and releases queued events in order. Keep private choices out of public messages, history and replays.
+
+## Use the existing visual language
+
+[ui.css](ui.css) owns the values. Refer to its variables from feature styles so the menu, room and game stay together.
+
+| Role | Use |
+| --- | --- |
+| Table, ink, neutral | `--ui-ink` for deep navy and `--ui-paper` for warm ivory. Keep the navy backing at narrow widths and through safe areas. Leave the hand directly on the paper. |
+| Attention | `--ui-accent` is the DJ shirt turquoise. Use navy text and icons on it. Reserve it for the next action, active turn and meaningful selection. Use `--ui-teal` for readable dark teal on paper. |
+| Selection | `--ui-tint` with a check, outline or lift. In results, tint the local row and give the winner the trophy. Support color with shape or text. |
+| Type | Bitter for player instructions, 17–22 px bold, and thin serif warnings. System sans for names, buttons, counts, helpers and commentary. Keep thinking at the same weight and size as other calls. Bungee belongs to card names, stars and display moments. |
+| Primary | `.ui-primary` matches Play vs friends. Borderless teal, navy label, centered content and `--ui-lift`. Preserve the pressed state, keyboard focus and disabled state. Give the primary action one clear verb. |
+| Other actions | `.ui-secondary` for reversible changes and paired Cancel. `.ui-quiet` for Pass or Skip. `.ui-danger` for a destructive confirmation. Keep the X separate from step navigation. |
+| Spacing | Start at 8 px inset, 6 px between regions and 5–9 px card gaps. Tighten spacing first on short screens. Aim for at least 44 × 44 px tap targets. Match paired control heights and baselines. Keep icons centered with the label. |
+
+Use the existing decision strip and native buttons. The engine option index belongs on the committing button. Intermediate choices stay local. Keep visible labels, accessible names and keyboard behavior in sync. Check both text contrast and focus against the actual surface. Avoid feature-specific paint overrides.
+
+## Build one interaction and reuse it
+
+### Choose a team, then a card
+
+| Choose a team | Choose a card |
+| --- | --- |
+| ![Six-player Remix overview](design/mobile/team-choice.jpg) | ![The chosen team at full width](design/mobile/card-choice.jpg) |
+
+[Target prompts](prompts.mjs) and [board rendering](arcade.mjs) share the same path for solo, mixed and human rooms. Preserve engine seat and slot indices, including gaps and duplicate cards.
+
+1. **Team.** With an open target question, show the ordinary opponents grid. Three rivals stay in one row. Five use three above two in portrait. Each eligible team is one tap target. Dim unavailable seats. Show “No attacks on teams of less than 2.” only where it applies. Remix asks “Choose who to take from.” Other attacks ask “Choose who to attack.”
+2. **Card.** Expand the chosen team across the upper board using `.cardTarget`. Retain the 3 × 2 formation, visible stars, stack counts and protection cues. Change team returns locally. A specified rival after a correct guess or won Rally goes straight here. Contractor uses a horizontal fan of the authorized hand instead.
+3. **Commit.** Remix asks “Choose a card to take”, then asks which card to give. Confirm the exchange separately from the rearrangement. Skipper shows the exact card, owner, position and stack before Take out. Due Diligence resolves each guess and steal before the next rival. Keep a miss brief and avoid fractions in the ticker.
+
+### Card handling
+
+- Reuse [the card face](dream-face.mjs) and [miniature rules](rival.css) in flight, at rest, in Explore and in scoring. Keep the same crop and printed value. Hold or hover reveals full ability text. Inspecting has no gameplay cost.
+- Keep the hand at the bottom on phones, ordered by arrival with duplicates together. Preserve actual hand indices. Tap and drag lead to the same preview. A replacement stays in its proposed slot until confirmed or cancelled.
+- Use the shared orbit for optional actions. Security peeks from the hand during a block. Center Mow? in thin serif. Preview a tucked sacrifice and confirm Mow, with sound on commitment. Yoga signals the cost of changing the lineup. Dining requires confirmation and direct selection of two of three neighbors. See [the interaction contract](GAME-DESIGN.md#interaction-contract) for costs and exceptions.
+- Use [layoutTiming](table-motion.mjs) for moving surfaces and handoffs, 500 ms ease-in-out. Match owner and slot before animating. Keep targets stable under the finger. Reduced motion goes to the settled state. Keep ticker timing independent. Restore audio after app switching without replaying old events.
+
+### The rest of the loop
+
+- Keep the cover steady through Home, Host and Join. Play vs friends leads in teal, Play vs AI in navy. Align Explore with its menu siblings. Use a consistent DJ face for the home-screen icon. Keep [faces](faces.mjs) distinct in silhouette, eyes and mouth across seats and stable across scenes. Animate features without changing identity.
+- Teach with real card values, a hand-to-team move and changing score connections. One bottom Back and one upper X. Use “Powers activate when the card is played.” Keep the gallery alphabetical and face-only. Explore is one free-build team with the same stacking, removal, inspection and scoring as the game.
+- Final Optimization uses the normal turn cues, a single heading and “Last chance to make a change.” Skip numbered turn strips. Ready shimmers under “Ready for final scoring?” Show each rival’s status in their seat. Keep AI and human pacing consistent.
+- Scoring is a linear reveal. Keep playback controls, shortcuts and tappable seat replays out. Show connections in the gaps and bonuses fully inside their badges. Resolve ties after totals. Keep the results lineup stable as phone browser chrome moves. Place Play of the Game below the standings and pin Play Again above the safe area with scroll clearance. Return to the lobby or AI setup after a completed game.
+
+### Frame a first-person replay
+
+Use [play-film.mjs](play-film.mjs) for the actor’s perspective. The actor faces the other teams from the bottom. Keep their relative order. Center the two groups together and limit seat height to the two card rows plus the label and gutters. Spare space belongs around the shot. Keep the full camera coordinate system for flights, impact and zoom. Reuse the same framing with motion reduced. Check a three-rival row on a tall phone with `node qa/film.cjs`.
+
+## Review a change
+
+Start with six players at 320 × 568, then 390 × 844, a tall phone, short landscape and desktop. Check three opponents separately. Compare before, during and after a choice. Verify tap, drag where supported, hold, keyboard, cancel, retry and reduced motion. Confirm that a waiting player and a spectator see only their own information. Check device Safari separately from Chromium emulation.
+
+Run `npm test`. With the local server from [QA](qa/README.md), run the applicable scripts with `node qa/<name>.cjs`.
+
+| Area | Browser checks |
+| --- | --- |
+| Controls, layout and motion | buffet, table-fit, cue-shift, viewport, hand-reflow |
+| Team and card choices | team-order, attack-picker, decisions, remix-motion, skipper-confirm |
+| Public and private feedback | rally, spectator, narrator, chat, audio-return |
+| Card detail and art | hand-gestures, phone-reader, rival-art, instant-face, explore |
+| Start and finish | cover, onboarding, final-handoff, ready, scoring-view, play-again |
+
+For release, build and check the worker. Compare live asset versions with the tested build. Record any untested device or room conditions explicitly.
