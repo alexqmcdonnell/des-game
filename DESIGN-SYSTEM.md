@@ -89,7 +89,7 @@ Let the standings settle for a second, then ease one regular-weight sans ticker 
 
 ### Security reaction
 
-Keep the first choice about intent. Show the incoming consequence with Allow and Deny, leaving empty spaces inactive. Deny plays the shield reveal once, then unlocks placement. Canceling a placement preview returns to spot selection. Send only the confirmed slot to the game. Other seats see DENIED when it commits. No space means no reaction prompt.
+Keep the first choice about intent. Show the incoming consequence with Allow and Deny, leaving empty spaces inactive. Deny plays the same full-screen Security card, shield, DENIED title and sound as the public reveal. Let the impact land once before unlocking placement. Canceling a placement preview returns to spot selection. Send only the confirmed slot to the game. Other seats see DENIED when it commits. No space means no reaction prompt.
 
 ### Rally rhythm
 

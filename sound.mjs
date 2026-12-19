@@ -352,14 +352,15 @@ export function audioControls(nav){
   wake()
   return samples.mow()
  }
- return {play,mow,countCard,stopCount:()=>samples?.stopCount(),action(events){
+ function playCard(id){
+  if(!enabled||!samples||document.hidden)return
+  wake()
+  samples.play(soundFor(id)).then(ok=>{if(ok===false)play('card')})
+ }
+ return {play,playCard,mow,countCard,stopCount:()=>samples?.stopCount(),action(events){
   // A gift or stolen card never triggers the sound of its play power.
   const played=events.find(e=>e.card&&(e.msg.startsWith('played ')||e.blocked!=null))
-  if(played&&enabled&&samples&&!document.hidden){
-   wake()
-   samples.play(soundFor(played.card.id)).then(ok=>{if(ok===false)play('card')})
-   return
-  }
+  if(played)return playCard(played.card.id)
   const messages=events.map(e=>e.msg)
   if(messages.some(s=>s.startsWith('blocked ')||s.includes(' to block ')))play('block')
   else if(messages.some(s=>/^(stole|removed|detained|replaced) /.test(s)))play('steal')

@@ -615,9 +615,6 @@ function launch(M){
    }else if(discarded){
     title=whose(i)+' hand → Discard pile'
     result='Hand limit · '+c.name+' leaves without using a power.'
-   }else if(event.blocked!=null){
-    title='DENIED'
-    result=''
    }else if(out){
     title=event.gift!=null?who(i)+' · On the House':who(i)+' · Replace'
     content=transfer(out,'Discard pile','discard')+transfer(played,whose(dest)+' team','team')
@@ -663,7 +660,7 @@ function launch(M){
    // can leave only the blurred placeholder visible for the entire flip.
    content=moving.map(face=>'<div class="zoom">'+dreamFace(face)+'</div>').join('')
   }
-  cancelReveal=reveal({event,content,title,result,source,departure,direct,kind:danger?'danger':'',fast:v.pace==='Fast',pause:v.pace==='Step',
+  cancelReveal=showPlay({event,content,title,result,source,departure,direct,kind:danger?'danger':'',fast:v.pace==='Fast',pause:v.pace==='Step',
    land(){
     if(ticket!==epoch)return
     apply(true)
@@ -689,6 +686,14 @@ function launch(M){
    },
    finish
   })
+ }
+ // A local Deny and a confirmed block on another device use the same
+ // full takeover, even if a direct flight would normally skip the spotlight.
+ function showPlay(options){
+  const {event}=options
+  if(event.blocked==null)return reveal(options)
+  return reveal({...options,direct:false,title:'DENIED',result:'',
+   content:'<div class="zoom">'+cardHTML(event.card)+'</div>'})
  }
  function cardHTML(c,hint=''){return dreamFace(c,c.stars,true,hint)}
  function card(c,cls='',hand=-1,points,result){
@@ -963,11 +968,11 @@ function launch(M){
   const p=state.question
   if(sent||cancelReveal||p?.type!=='block'||p===deniedQuestion)return
   clearPeek()
-  sound?.play('block')
+  const event={blocked:p.c,i:me,card:scoring().getCard(5)}
+  sound?.playCard(event.card.id)
   const source=root.querySelector('.defenderReady')
-  cancelReveal=reveal({
-   event:{blocked:p.c,i:me},source,title:'DENIED',result:'',
-   content:'<div class="zoom">'+cardHTML(scoring().getCard(5))+'</div>',
+  cancelReveal=showPlay({
+   event,source,
    land:()=>source,
    finish(){
     cancelReveal=null

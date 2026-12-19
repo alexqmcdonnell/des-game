@@ -400,7 +400,9 @@ export function reveal({event,content,title,result,source,departure,land,direct=
   }
   wait=setTimeout(()=>{veil.remove();finish()},reduce?0:285*speed)
  }
- if(!pause)wait=setTimeout(exit,defended?(fast?540:1120):1200*speed)
+ // The shield finishes rising about 610 ms in. Leave a full second
+ // for the impact before returning Security to the hand or landing it.
+ if(!pause)wait=setTimeout(exit,defended?(fast?740:1650):1200*speed)
  veil.onclick=()=>{if(pause)exit()}
  // A moving card can swallow the synthetic click during the zoom.
  veil.addEventListener('touchend',e=>{
