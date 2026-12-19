@@ -1676,6 +1676,20 @@ function launch(M){
    return
   }
   if(!b)return
+  // Team selection and intentional hold-to-read stay available. Only reject
+  // a short pick on a locked slot that the engine excluded from this attack.
+  const protectedSlot=b.closest('.cardTarget .position:not([data-pick])')
+  if(state?.question?.type==='target'&&protectedSlot?.querySelector('.protectedCard')){
+   clearPeek()
+   root.querySelector('.targetDenied')?.remove()
+   const badge=document.createElement('span')
+   badge.className='targetDenied'
+   badge.setAttribute('role','status')
+   badge.innerHTML=icon(5)+'DENIED'
+   protectedSlot.append(badge)
+   setTimeout(()=>badge.remove(),850)
+   return
+  }
   if(b.classList.contains('stagedCard')&&state.question?.targetFirst){
    if(!sent)render()
    return
@@ -1847,7 +1861,7 @@ function launch(M){
   const el=e.target.closest('[data-ref]')
   if(el===peekSource||e.pointerType==='touch')return
   clearPeek()
-  if(!el||el.parentElement.querySelector(':scope > .finalPreview')||isDragging()||cancelReveal||el.classList.contains('readingSource')||document.querySelector('dialog[open][data-kind=read]'))return
+  if(!el||el.parentElement.querySelector(':scope > .finalPreview,:scope > .targetDenied')||isDragging()||cancelReveal||el.classList.contains('readingSource')||document.querySelector('dialog[open][data-kind=read]'))return
   peekSource=el
   if(el.closest('.rivals'))el.classList.add('previewSource')
   else edgesOf(el)

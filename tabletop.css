@@ -755,3 +755,22 @@ body:has(#board.lineup .mat) header .bar .roundInfo{margin-inline:auto}
 #board.lineup .mat .rivals .cardTarget .rivalName:disabled{opacity:1!important;cursor:default!important}
 #board.lineup .mat .rivals .canChoose:has([data-focus-rival]) .rivalMat{pointer-events:none}
 #board.lineup .mat .targetBrief #changeRival{flex:none;min-height:44px!important;padding:8px 12px!important}
+
+/* Reject a protected pick locally. Keep all other slots immediately usable. */
+#board .cardTarget .position:has(.targetDenied){container-type:inline-size}
+#board .cardTarget .targetDenied{
+ position:absolute;inset:0;z-index:4;pointer-events:none;border-radius:6%;
+ display:flex;flex-direction:column;gap:5cqw;align-items:center;justify-content:center;
+ background:#07182dc9;color:var(--ui-paper);font:400 16cqw/1 Bungee,sans-serif;
+ box-shadow:inset 0 0 0 2px var(--ui-accent)
+}
+#board .cardTarget .targetDenied svg{width:32%;height:auto;aspect-ratio:1;color:var(--ui-accent)}
+@media(prefers-reduced-motion:no-preference){
+ #board .cardTarget .targetDenied{animation:targetDenied .82s ease-in-out both}
+ @keyframes targetDenied{
+  0%{opacity:0;transform:scale(.8)}
+  18%{opacity:1;transform:scale(1.04)}
+  32%,72%{opacity:1;transform:scale(1)}
+  100%{opacity:0}
+ }
+}

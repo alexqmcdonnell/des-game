@@ -94,3 +94,7 @@ Keep the first choice about intent. Show the incoming consequence with Allow and
 ### Rally rhythm
 
 Both rallies use the same centered heading, player faces, teal score and simultaneous sign reveal. Keep the standard Rally dismissible. Show one short status line and keep the three throws still between points. Both normal-speed contests hold a point for 1.25 seconds and the winning point for 1.8 seconds. Resolve a human opponent’s AI counterpart in the same update without exposing either sign early.
+
+### Protected targets
+
+During a specific rival card choice, tapping a locked card flashes the lock and DENIED on that slot. Leave the decision active and the other choices immediately usable. Hold to inspect remains intentional. Legal targets always take priority, including Due Diligence. Check with `node qa/protected-target.cjs`.
