@@ -5,7 +5,7 @@ const assert=require('node:assert/strict')
 const path=require('node:path')
 const names=['Alex','Jo','Ren','Dave','Mia','Zoe']
 const code='ABCDEF2345'
-const base='http://127.0.0.1:4180/online.html#'+code
+const base=new URL('online.html#'+code,process.env.TABLE_BASE||'http://127.0.0.1:4180/').href
 // Sweep directly between cards, including across seats and duplicate Deses.
 // Only the hovered card may change its outline. Legal attack targets keep theirs.
 async function checkHover(page,phase){
@@ -46,7 +46,11 @@ async function checkHover(page,phase){
     fixtures[phase]={code,game:1,rev,names,me:i,status:'playing',snapshot}
    g.advance(type==='rps'&&snapshot.v.turn!==0?1:0)
   }
-  if(!g.q&&!fixtures.finished)fixtures.finished={code,game:1,rev:301,names,me:0,status:'finished',snapshot:g.snapshot(0)}
+  if(!g.q&&!fixtures.finished){
+   // A two-row hand must not reserve a second row below the finished report.
+   const me=g.g.hands.findIndex(hand=>hand.length>5)
+   if(me>=0)fixtures.finished={code,game:1,rev:301,names,me,status:'finished',snapshot:g.snapshot(me)}
+  }
   if(fixtures.take&&fixtures.yoga&&fixtures.inspect&&fixtures.finished&&fixtures.target&&fixtures.tradeOut&&fixtures.gift&&fixtures.offer&&fixtures.block&&fixtures.guess&&fixtures.extra)break
  }
  // A private reaction takes priority over earlier events in the ticker.
@@ -230,7 +234,10 @@ async function checkHover(page,phase){
      }
      const accent='rgb(32, 225, 210)',ink='rgb(11, 29, 54)',white='rgb(255, 255, 255)'
      const checkType=(el,heading)=>{
-      const style=getComputedStyle(el)
+      // The narrow placement control renders its close glyph in ::before.
+      const icon=el.id==='changeDes'&&getComputedStyle(el).fontSize==='0px'
+      const style=getComputedStyle(el,icon?'::before':null)
+      if(icon&&!style.content.includes('×'))issues.push('missing close icon')
       const size=parseFloat(style.fontSize)
       const name=el.id||el.innerText.slice(0,32)
       if(!style.fontFamily.startsWith(heading?'Bitter':'system-ui')||size<(heading?16:13)||
@@ -278,6 +285,7 @@ async function checkHover(page,phase){
      await page.evaluate(()=>window.scrollTo({top:document.scrollingElement.scrollHeight,behavior:'instant'}))
      const controls=await page.locator('.resultActions').boundingBox()
      assert(controls.y+controls.height<=pinned.y,'Play Again covers replay controls at '+width)
+     if(width<=680)assert(pinned.y-controls.y-controls.height<40,'Empty space below replay controls at '+width)
      assert.deepEqual(await again.boundingBox(),pinned)
      await again.click({trial:true})
      if(process.env.ARTIFACTS)await page.screenshot({path:path.join(process.env.ARTIFACTS,'pinned'+width+'.jpg')})

@@ -348,8 +348,8 @@ body:has(#board.lineup .mat) header .bar .roundInfo{margin-inline:auto}
 @media(max-width:680px) and (orientation:portrait){
  #board.lineup .mat{--rival-h:clamp(118px,19%,180px)}
  #board.lineup:is([data-players="5"],[data-players="6"]) .mat{--rival-h:31%}
- #board.lineup:not(.pickingTeam) .mat .personal{grid-template-rows:auto minmax(0,1.7fr) auto minmax(0,1fr)}
- #board.lineup.fullHand:not(.pickingTeam) .mat .personal{grid-template-rows:auto minmax(0,1.1fr) auto minmax(0,1fr)}
+ #board.lineup:not(.pickingTeam,[data-phase=finished]) .mat .personal{grid-template-rows:auto minmax(0,1.7fr) auto minmax(0,1fr)}
+ #board.lineup.fullHand:not(.pickingTeam,[data-phase=finished]) .mat .personal{grid-template-rows:auto minmax(0,1.1fr) auto minmax(0,1fr)}
  #board.lineup .mat .personal .handarea .stack.hand{--card:min(calc((100cqw - 6px + var(--space))/var(--cols) - var(--space)),calc(((100cqh - 35px + var(--space))/var(--rows) - var(--space))/1.4));padding:0 2px}
 }
 #board.lineup .mat .personal .handarea .handHeading{margin:0;padding:0;line-height:1.15}
