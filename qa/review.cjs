@@ -30,6 +30,8 @@ const base=process.argv[2]||'http://localhost:4180/', out=process.env.ARTIFACTS
   assert(pitch.every(([,font])=>font===pitch[0][1]))
   assert.equal(await p.locator('a.feature').count(),4)
   await shot('home',true)
+  assert.equal(await p.locator(".reportLink").getAttribute("href"),"playtest.html")
+  await visit("playtest.html","#report table")
   await visit('guide.html','.book .leaf')
   assert.equal(await p.locator('.leaf').count(),8)
   assert.equal(await p.locator('.kit a[href*=".pdf"]').count(),3)
@@ -46,7 +48,9 @@ const base=process.argv[2]||'http://localhost:4180/', out=process.env.ARTIFACTS
     assert.match(await p.locator('#answer').innerText(),new RegExp(['20','17','22','17','13','17'][i]))
    }
    await click('#final-puzzle>summary')
-   const {put,score}=await import('../lineup.mjs')
+   const {put,scoringFor}=await import('../lineup.mjs')
+   // The archived 72-card puzzle predates Inside Rail.
+   const {score}=scoringFor(10)
    const ruby=[14,1,15,11,4,15]
    assert.equal(score(ruby),17)
    for(const i of [0,2,3,4,5,1]){

@@ -254,7 +254,7 @@ export function connect({endpoint,onState,cover}){
   const {code,names,me,status}=data
   const host=me===0,lobby=status==='lobby'
   const finished=finishedGame(data)
-  const dealLabel=names.length<2?'Waiting for friends…':'Deal the cards'
+  const startLabel=names.length<2?'Waiting for friends…':'Start game'
   const heading=`<h2 id="roomHeading">${lobby?(host?'Your game':'You’re in!'):finished?'Play again?':'Game details'}</h2>`
   const content=(lobby?heading:`<div class="roomTitleRow">${heading}
     <button type="button" id="roomBack" aria-label="Back to game">
@@ -284,8 +284,8 @@ export function connect({endpoint,onState,cover}){
    </div>
    <ol id="roomSeats" aria-live="polite" aria-label="Players in this game"></ol>
    <div id="roomNote" role="status"></div>
-   ${lobby?host?`<button class="roomPrimary" id="roomStart" data-command ${names.length<2?'disabled':''}><span>${dealLabel}</span>${arrow}</button>`:
-    '<p class="roomWait">Waiting for the host to deal…</p>':
+   ${lobby?host?`<button class="roomPrimary" id="roomStart" data-command ${names.length<2?'disabled':''}><span>${startLabel}</span>${arrow}</button>`:
+    '<p class="roomWait">Waiting for the host to start…</p>':
     finished?'<button class="roomPrimary" id="roomRematch" data-command>Play Again'+arrow+'</button>':
     '<p class="roomWait">Your seat stays yours. If you leave, reopen the same link in this browser to continue.</p>'}
    ${!storageOK?'<p class="roomWarn">This browser can’t save your seat. Keep this tab open.</p>':''}
@@ -299,7 +299,7 @@ export function connect({endpoint,onState,cover}){
    $('#roomCount').textContent=names.length+' / 6'
    if(host){
     $('#roomStart').disabled=names.length<2
-    $('#roomStart span').textContent=dealLabel
+    $('#roomStart span').textContent=startLabel
    }
   }
   const list=$('#roomSeats')

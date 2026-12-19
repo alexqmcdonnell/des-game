@@ -1,5 +1,7 @@
 # Working on Des of All Trades
 
+The 90-card edition is final. Preserve the artwork, mechanics, card copy and print masters. Focus on bug fixes, UI polish and maintenance. Reopen design decisions only on an explicit request.
+
 Before UI work, use the [design system](DESIGN-SYSTEM.md) for reusable patterns, implementation owners and regression checks.
 
 Start with the [session handoff](HANDOFF.md) to see where work stopped and why recent choices were made. When a design decision changes, update its rationale and the next useful check there. Keep historical playtests separate from current guidance.

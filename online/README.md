@@ -8,12 +8,12 @@ The Cloudflare lobby runs the 90-card edition. Cloudflare builds and deploys fro
 
 1. **Host** — Choose **Host**, enter a nickname and tap **Create**. Tap **Copy link** and send it privately to your friends, or show the QR code for players nearby.
 2. **Guests** — Open the invite or scan the QR code, enter a nickname and tap **Join**. If you only have the ten-character code, choose **Join** in the lobby and enter it there.
-3. **Deal** — Anyone with the invite link or code can join a waiting game. Check the names and remove unexpected guests before tapping **Deal the cards**. That locks the seats.
-4. **Play** — Drag a Des from your hand onto your team. To look first, tap a card, then tap **Play** and choose a spot. You can also drag from the close-up or tap **×** to cancel. Watch for reactions between turns. After scoring, tap **Play Again** to return to the lobby with the same code and players. The host can change seats before dealing. The opening player rotates.
+3. **Deal** — Anyone with the invite link or code can join a waiting game. The host can use **Add AI** to fill open seats. Check the names and remove unexpected guests before tapping **Start game**. That locks the seats.
+4. **Play** — Drag a Des from your hand onto your team. To look first, tap a card, then tap **Play** and choose a spot. You can also drag from the close-up or tap **×** to cancel. Watch for reactions between turns. After scoring, tap any row to view that lineup and its top scorer. Tap **Play Again** to return to the lobby with the same code and players. The host can change seats before dealing. The opening player rotates.
 
 ## Get back to your seat
 
-Tap the speech bubble in the ticker to send up to 60 characters to your table. The message briefly replaces the ticker. Tap it to return to the game call.
+Tap the speech bubble in the ticker to send up to 60 characters to your table. The message takes priority for five seconds. Tap it to return to the game call.
 
 The game reconnects automatically after an interruption. If you closed the tab, choose **Return to game** on the main menu or reopen the invite in the **same browser on the same device**. Use the same site where you joined. The workers.dev address and desgame.ca have separate browser storage. The invite identifies the table. Your browser stores a separate, private seat key. Clearing site data or ending a private browsing session can erase that key.
 

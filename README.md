@@ -14,11 +14,13 @@ Put Jockey in the left column and he earns three stars. Place Ref beside him and
 
 <br clear="right">
 
-## Design references
+## Final edition
+
+Artwork, rules and card copy are final. Maintenance focuses on bug fixes and UI polish. See the [design system](DESIGN-SYSTEM.md) for interaction patterns and the [QA guide](qa/README.md) for regression checks.
 
 [Session handoff](HANDOFF.md) · [Game design bible](GAME-DESIGN.md) · [Art bible](ART-BIBLE.md) · [Rules](lineup.md)
 
-[Current playtest dashboard](https://desgame.ca/playtest.html) · [Inside Rail experiment](https://desgame.ca/jockey.html) · [Simulation methods](simulations/dashboard.md)
+[90-card playtest dashboard · Rules 16](https://desgame.ca/playtest.html) · [Inside Rail experiment](https://desgame.ca/jockey.html) · [Simulation methods](simulations/dashboard.md)
 
 ## Current game
 
@@ -28,13 +30,13 @@ The center bar shows whose turn it is and what just happened. Watch the cards fa
 
 Choose **Play vs friends** or **Play vs AI**. For a solo game, select one to five AI opponents and tap **Begin**. The first deal opens six illustrated scenes covering the goal, placement, powers, attacks and Final Optimization. Swipe or tap Next. Choose **How to play** to replay them. Follow the highlighted cards to make a choice.
 
-Open **Menu → Explore** to try a team of six. Place Dining to eat up to two adjacent teammates immediately. With three neighbors, choose which one to keep. Feed Dining a pancake stack with one pick for +1★ per Chef. Moving Dining or Lawn Care discards the cards underneath. Drop Chef on Chef to stack pancakes, tuck cards under Lawn Care, or select Yoga and choose **Hold**. Drag a teammate back to the deck to return it. Hover or press and hold to read a card’s ability.
+Open **Menu → Explore** to try a team of six. Dining eats two adjacent teammates when played, or one if only one is available. With three neighbors, select two to eat. Confirm the meal before it resolves. Feed Dining a pancake stack with one pick for +1★ per Chef. Moving Dining or Lawn Care discards the cards underneath. Drop Chef on Chef to stack pancakes, tuck cards under Lawn Care, or select Yoga and choose **Hold**. Drag a teammate back to the deck to return it. Hover or press and hold to read a card’s ability.
 
 **Rally** keeps both players in one window. Pick a throw in secret. The first to win two points gets to steal a Des if there’s an eligible target.
 
 **Everyone gets two safe turns.** Play any Des as usual, attack cards included. Their attacks and Investor’s Due Diligence don’t trigger in rounds one and two, even on a FastPass. DJ can rearrange your team. From round three, you can attack teams with at least two occupied spots.
 
-**Expansion · 90 cards.** Santa, Concert, Yoga and Lawn Care join the deck. The [deck-size pass](simulations/expansion/README.md) explains the counts. [Artwork and audio notes](ART-TODO.md). Saved solo games and online tables from the 72-card deck can't be resumed.
+**Expansion · 90 cards.** Santa, Concert, Yoga and Lawn Care join the deck. The [deck-size pass](simulations/expansion/README.md) explains the counts. [Artwork and audio notes](ART-NOTES.md). Saved solo games and online tables from the 72-card deck can't be resumed.
 
 [Read the instruction booklet](https://desgame.ca/guide.html) · [Game rules](lineup.md) · [Multiplayer hosting](online/README.md#deploy-the-worker) · [Run with Node or Docker](online/SELF-HOSTING.md) · [Performance checks](qa/README.md#loading-and-hosting)
 
@@ -48,7 +50,7 @@ Open the [public lobby](https://desgame.ca/) on your phone or computer. Each pla
 
 1. Choose **Host**, enter a nickname and tap **Create**.
 2. Share the invite link or show the QR code to 1–5 friends. Anyone with the link or ten-character code can join before the deal.
-3. Check the names, then tap **Deal the cards**.
+3. The host can fill empty seats with **Add AI**. Check the names, then tap **Start game**.
 
 Lost your connection? Reopen the invite in the same browser on the same device. [How to join, reconnect and play again](online/README.md)
 
@@ -56,18 +58,18 @@ Lost your connection? Reopen the invite in the same browser on the same device. 
 
 [Swipe through the cards](https://desgame.ca/swipe.html) · [Two-column mobile grid](https://desgame.ca/swipe.html#grid) · [20 fronts PDF](design/lineup/review-20.pdf)
 
-[**Open the complete set**](https://desgame.ca/review.html) · [Read the booklet](https://desgame.ca/guide.html) · [Playtest report and puzzles](https://desgame.ca/report.html) · [Two-page report](design/lineup/playtest-report.pdf)
+[**Open the complete set**](https://desgame.ca/review.html) · [Read the booklet](https://desgame.ca/guide.html) · [72-card playtest archive](https://desgame.ca/report.html) · [Historical report PDF](design/lineup/playtest-report.pdf)
 
 Watch each rival’s cards fan out on their turn. Count the backs before they fold to plan an Investor steal.
 
-Open **Menu → History** to see what happened while you waited. After the count, open **Match replay** and tap a card to see how it scored on any turn. A resumed game keeps its original bot behaviour.
+Open **Menu → History** to see what happened while you waited. Results open on your lineup. Tap any standings row to view that team and its top scorer. The trophy stays with the winner. Open **Match replay** and tap a card to see how it scored on any turn. A resumed game keeps its original bot behaviour.
 
 ## Around the table
 
 Start with the [instruction booklet](https://desgame.ca/guide.html). Keep the [full rules](lineup.md) handy for card powers and attack timing.
 
 1. **[Setup](lineup.md#set-up-the-table)** · Shuffle all 90 cards. Deal three each and leave room for two rows of three per player.
-2. **[Main gameplay](lineup.md#take-a-turn)** · Draw one unless your team is full and you hold at least two cards. Play a Des into a gap and use his power. Security can be played anytime or kept to block attacks.
+2. **[Main gameplay](lineup.md#take-a-turn)** · Draw one unless your team is full and you hold at least two cards. Play a Des into a gap and use his power. Play Security normally or play him into any empty spot when attacked to block a sword Attack.
 3. **[Final Optimization](lineup.md#final-optimization)** · When a turn ends with all teams full, each player can swap two teammates, replace one, stack a Chef or keep their team, then [score the six spots](lineup.md#scoring).
 
 To try a round on screen, choose a table size. Hover over a played card or tap it to read the power. Scores stay hidden until the end by default. Turn on live scoring to see how each placement changes your team.
@@ -100,4 +102,4 @@ See the [build instructions](packaging/README.md) to regenerate the physical gam
 
 Use Node.js 24 and `npm ci`, then run `npm test` and `npm run build && npm run check:worker`. For solo and gallery checks, run `python3 -m http.server 4180 --bind 127.0.0.1`. For local multiplayer, run `node online/local.mjs` on port 4193 and restart it after source edits. See the [browser playtests](qa/README.md) and [handoff](HANDOFF.md) for focused checks. To make a portable offline copy, run `python3 build-lineup.py ../Des-of-All-Trades.html`.
 
-For future card art, start with the [Des portrait references](artwork/canon/README.md) and [artwork instructions](ART-TODO.md).
+The [art notes](ART-NOTES.md) document the approved assets. Historical reports and archived exports are for reference.

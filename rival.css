@@ -183,7 +183,9 @@
  background:var(--ui-ink);color:var(--ui-paper)
 }
 :is(#board.lineup .mat .rivals .seat,.rivalFlight) .fullArt .chefCount{
- inset:0 0 auto auto;width:clamp(11px,35cqw,24px);font-size:clamp(8px,21cqw,14px)
+ inset:0 0 auto auto;width:clamp(11px,35cqw,24px);font-size:clamp(8px,21cqw,14px);
+ /* Keep bonus pills wide enough for +N while reserving the bottom star line. */
+ max-height:calc(100% - 10px)
 }
 @media(min-width:681px),(orientation:landscape){
  #board.lineup[data-players] .mat .rivals{grid-template-columns:repeat(var(--rivals),minmax(0,45dvh))}

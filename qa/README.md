@@ -4,7 +4,7 @@ Run commands from the repository root with Node.js 24 or newer. Browser checks u
 
 ## One-screen decisions
 
-Serve the project root on port 4180 with `python3 -m http.server 4180 --bind 127.0.0.1`. In another terminal, run `node qa/table-fit.cjs`. Set `ARTIFACTS=/tmp/des-screens` for screenshots. This uses six-player engine snapshots at four screen sizes to check 13 decisions and results for overflow. The API is stubbed for this layout test. Use the multiplayer suite below to cover the network.
+Serve the project root on port 4180 with `python3 -m http.server 4180 --bind 127.0.0.1`. In another terminal, run `node qa/table-fit.cjs`. Set `ARTIFACTS=/tmp/des-screens` for screenshots. This uses six-player engine snapshots at six screen sizes to check 19 decisions and results for overflow. The API is stubbed for this layout test. Use the multiplayer suite below to cover the network.
 
 ## Rules and bot games
 
@@ -16,7 +16,7 @@ node simulations/attack-check.mjs 2304
 
 The first command covers card interactions, saves, recaps, motion and scoring. The second runs 24 seeded games per four-player lineup. For a specific table, try `node lineup-test.mjs 120 balanced,rush,attack`. The last command runs 2,304 games each at two, four and six seats.
 
-Run `node qa/buffet.cjs` on port 4180 to play Chef then Dining. The old filename is retained. Expect immediate consumption, a tucked edge and +1★ without a second action. Use `node qa/explore.cjs` to feed Dining a three-Chef stack and a single teammate. Expect +4★ for the two picks, a 4★ loss warning on movement and all four cards restored on Undo.
+Run `node qa/buffet.cjs` on port 4180 to play Chef then Dining. The old filename is retained. Expect the mandatory meal preview, a working Cancel, then a tucked edge and +1★ after confirmation. Use `node qa/explore.cjs` to feed Dining a three-Chef stack and a single teammate. Expect +4★ for the two picks, a 4★ loss warning on movement and all four cards restored on Undo.
 
 ## Online tables
 

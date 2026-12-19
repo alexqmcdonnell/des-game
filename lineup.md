@@ -12,9 +12,7 @@ DJ, diagnose, and defend your way to total Des optimization.
 
 ## Set up the table
 
-Print the [full deck](design/lineup/cards.pdf) **once** at actual size. The 90 cards include Santa, Concert, Yoga and Lawn Care. Each card trims to 2½ × 3½ inches. The contact sheet shows one of each design for reference. It does not have enough copies to play.
-
-For single-sided printing, use opaque sleeves. For double-sided printing, print the same [Lattice back](design/lineup/home-backs.pdf) on the reverse of all ten sheets. Also bring a pencil and a [scorepad](design/lineup/scorepad.pdf).
+Print the [Minuteman deck](print/Des-Minuteman-90-Cards.pdf) once, double-sided at 100%. Each front is followed by its matching Lattice back. Trim to 2½ × 3½ inches and round the corners. See the [finishing instructions and tuck box](print/README.md). Bring a pencil and a [scorepad](design/lineup/scorepad.pdf).
 
 1. Choose the first player and **shuffle all 90 cards together once**.
 2. Starting with the first player, deal one card face down at a time clockwise until everyone has three. Duplicates are fine.

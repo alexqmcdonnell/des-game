@@ -67,6 +67,7 @@ async function finish(){
   await host.waitForResponse(r=>r.url().endsWith('/api/table')&&r.request().postDataJSON().action==='poll')
   await host.tap('#again')
   await host.waitForSelector('#roomStart:enabled')
+  assert.equal(await host.locator('#roomStart span').textContent(),'Start game')
   assert.equal(await host.locator('#roomSeats li').count(),2)
   await host.tap('#roomAddBot')
   await host.waitForSelector('#roomSeats li:nth-child(3)')

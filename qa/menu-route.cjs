@@ -79,6 +79,7 @@ assert(['localhost','127.0.0.1'].includes(base.hostname))
   await guest.tap('#roomSubmit')
   await guest.waitForSelector('#roomInvite')
   await host.waitForSelector('#roomStart:enabled')
+  assert.equal(await host.locator('#roomStart span').textContent(),'Start game')
   await host.tap('#roomStart')
   for(const p of [host,guest]){
    await p.waitForSelector('.hand .playing')

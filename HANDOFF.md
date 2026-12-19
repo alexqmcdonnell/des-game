@@ -1,5 +1,9 @@
 # Picking up Des of All Trades
 
+**Final edition · maintenance only**
+
+The artwork, mechanics and card wording are approved. The [release baseline](https://github.com/alexqmcdonnell/des-game/tree/d43e8ba) includes the nighttime Security art and in-place results selection. Future work is bug fixes and UI polish. Keep existing saves and older game replays working. The [Minuteman PDFs](print/README.md) are the production masters. Run `sha256sum -c print/SHA256SUMS` from the root to verify both without rebuilding.
+
 Use the [design system](DESIGN-SYSTEM.md) for UI decisions. Attack pickers now keep team selection local and expand the chosen six slots. Rally leaves the board still and offers a return control only after dismissal.
 
 Read this first. The [design bible](GAME-DESIGN.md) describes the experience, the [art bible](ART-BIBLE.md) shows what to preserve, and [lineup.md](lineup.md) is the current rulebook. Use `git status -sb` and `git log -5 --oneline` to see what changed since this note. Check the deployment for the relevant commit before saying a change is live.
@@ -20,7 +24,7 @@ Read this first. The [design bible](GAME-DESIGN.md) describes the experience, th
 
 **Skipper buys time.** A player who is behind near the finish can deliberately knock a card out of a rival’s full team to earn another trip around the table. Keep that tactical choice available late. A player should see the exact full card, owner, spot and stack before committing the Takeout. Security can still stop it.
 
-**Six-player timing is under study.** Keep everyone’s team full at the finish and leave most players room for ordinary turns after reaching six. A cut-off when the first team fills would miss that goal. In 350 matched deals, an extra first-turn draw and play saved roughly one trip around the table and preserved full-team opportunities. Six bonus actions still cost time. A simultaneous scoring-only setup saved more turns but reduced those opportunities. Time both at a human table before picking a rule. No pacing experiment has shipped.
+**Six-player pacing · decision.** Keep everyone’s team full at the finish and leave most players room for ordinary turns after reaching six. A cut-off when the first team fills would miss that goal. In 350 matched deals, an extra first-turn draw and play saved roughly one trip around the table and preserved full-team opportunities. Six bonus actions still cost time. A simultaneous scoring-only setup saved more turns but reduced those opportunities. The final edition keeps ordinary turns until every team is full.
 
 **Who is playing.** Keep the owner’s name and face anchored at the top left of the play area. The teal turn pill needs only the words. Animate the face in place. On phones a decision that needs the full row takes priority. Opponents’ names stay left and their hand fans stay right so the art remains visible.
 
@@ -54,6 +58,6 @@ Read this first. The [design bible](GAME-DESIGN.md) describes the experience, th
 ## What to check next time
 
 1. Check the decision being changed against the examples above. Historical simulation reports, including LINEUP-MATRIX.md, describe earlier decks. Don't infer current powers from those tables.
-2. For new rules, check [replay compatibility](GAME-DESIGN.md#replaying-older-deals). With Node 24 run `npm test`. Against a static server on 4180, `node qa/buffet.cjs` checks automatic Dining despite its old filename. Also run `node qa/explore.cjs` and `node qa/card-gallery.cjs`. Test real room flows locally with [the online checks](qa/README.md#online-tables).
-3. After card changes, follow the [Minuteman steps](print/README.md). Check the updated card at phone and print size. Before shipping run `npm run build && npm run check:worker`. Follow [release verification](GAME-DESIGN.md#verify-and-ship).
+2. For bug fixes that affect saved games, check [replay compatibility](GAME-DESIGN.md#replaying-older-deals). With Node 24 run `npm test`. Against a static server on 4180, `node qa/buffet.cjs` checks mandatory Dining confirmation. Also run `node qa/explore.cjs` and `node qa/card-gallery.cjs`. Test real room flows locally with [the online checks](qa/README.md#online-tables).
+3. Only rebuild the [Minuteman files](print/README.md) if an approved change affects print. Before shipping run `npm run build && npm run check:worker`. Follow [release verification](GAME-DESIGN.md#verify-and-ship).
 4. Refresh this note when the direction changes. Record the decision, the player experience it protects, what it supersedes, the check that would catch a regression and any work left open. Keep release status in Git and Cloudflare.

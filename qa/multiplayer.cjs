@@ -16,6 +16,11 @@ async function device(browser,i,errors){
  const p=await browser.newPage({viewport:touch?{width:390,height:844}:{width:1280,height:800},
    hasTouch:touch,isMobile:touch,reducedMotion:process.env.MOTION==='1'?'no-preference':'reduce'})
  p.setDefaultTimeout(12000)
+ // Spectators must acknowledge both announcements even when they have no move.
+ await p.addInitScript(()=>{
+  new MutationObserver(()=>document.querySelector('dialog.attackIntro[open] button:enabled')?.click())
+   .observe(document,{childList:true,subtree:true,attributes:true,attributeFilter:['open','disabled']})
+ })
  const c={p,name:names[i],data:null,
   hit:(selector,k=0)=>p.locator(selector).nth(k)[touch?'tap':'click'](),
   shown:selector=>p.locator(selector).first().isVisible()}
@@ -137,8 +142,10 @@ async function sync(clients,rev,errors){
    const brief=p.locator(phase==='target'?'.targetBand .targetBrief':'.personal .cue')
    assert(await brief.isVisible(),'Mobile target instructions are hidden')
    assert((await brief.innerText()).trim().length>0,'No target instructions')
-   const targets=p.locator(phase==='target'?'.rivals [data-pick] button':'.seat button[data-choose-rival]:enabled')
-   assert.equal(await targets.count(),v.question.options.filter(o=>!o.pass).length,'Not every legal target is present')
+   const overview=phase==='target'&&await p.locator('[data-focus-rival]').count()>0
+   const targets=p.locator(overview?'[data-focus-rival]':phase==='target'?'.cardTarget [data-pick] button':'.seat button[data-choose-rival]:enabled')
+   const options=v.question.options.filter(o=>!o.pass)
+   assert.equal(await targets.count(),overview?new Set(options.map(o=>o.target)).size:options.length,'Not every legal target is present')
    assert(await targets.evaluateAll(nodes=>nodes.every(el=>{
     const {top,left,right,bottom,width,height}=el.getBoundingClientRect()
     return width>0&&height>0&&top>=-1&&left>=-1&&right<=innerWidth+1&&bottom<=innerHeight+1
@@ -158,7 +165,7 @@ async function sync(clients,rev,errors){
   }
   if(phase!=='finished'&&v.phase!=='finalSwap'){
    const hand=await p.locator('.hand .playing .fullArt').evaluateAll(nodes=>
-    nodes.map(el=>Number(el.className.match(/\bart(\d+)\b/)[1])))
+    nodes.sort((a,b)=>a.closest("[data-hand]").dataset.hand-b.closest("[data-hand]").dataset.hand).map(el=>Number(el.className.match(/\bart(\d+)\b/)[1])))
    assert.deepEqual(hand,v.hand.map(c=>c.id),'Visible hand disagrees with private view')
   }
  }))
@@ -184,7 +191,7 @@ async function choose({p,hit,shown,data}){
  const vacancy='[data-pick] button.vacant'
  switch(phase){
   case 'play':
-   if(await shown('#passTurn'))return hit('#passTurn')
+   if(await shown('#passTurn')){await hit('#passTurn');break}
    if(!await shown('.hand .selectable'))return hit('.options [data-action]')
    await hit('.hand .selectable')
    await hit('dialog[open][data-kind=read] [data-play-card]')
