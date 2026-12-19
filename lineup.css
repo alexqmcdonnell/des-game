@@ -121,7 +121,7 @@ body:has(.lineup) .spot>b{color:#b1f8de}
 .lineup .hand{flex-wrap:wrap;gap:13px}
 .lineup .hand .playing{width:min(18.5vh,159px,28%)}
 .lineup .hand:has(:nth-child(6)) .playing{width:min(142px,14%)}
-.lineup .hand .playing:hover{z-index:4}
+@media(hover:hover) and (pointer:fine){.lineup .hand .playing:hover{z-index:4}}
 .lineup .hand .playing.held{box-shadow:0 0 0 5px #b2e6da}
 #guessForm{display:flex;gap:8px}
 #guessForm input{width:85px;font-size:20px}

@@ -50,7 +50,8 @@ main:not(.shelf){display:grid;grid-template-columns:minmax(0,1fr) clamp(260px,24
 .hand .face,.hand .playing{width:min(19vh,154px,27%);transition:transform .18s}
 .hand:has(:nth-child(6))>*{width:min(13%,128px)}
 .hand .legal,.selectable,.trick:not(.off){outline:2px solid #138b76;outline-offset:3px}
-.hand button:hover{transform:translateY(-4px)}.dim,.trick.off{filter:saturate(.68)}
+@media(hover:hover) and (pointer:fine){.hand button:hover{transform:translateY(-4px)}}
+.dim,.trick.off{filter:saturate(.68)}
 .small,.empty,.public .playing{width:clamp(37px,6vh,60px)}
 .empty{aspect-ratio:5/7;border-radius:6%;border:1px dashed #94b4ac;color:#6f9087;display:grid;place-items:center}
 .trick{width:min(12vh,102px)}.tricks{gap:18px}

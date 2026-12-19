@@ -50,6 +50,7 @@ Use the existing decision strip and native buttons. The engine option index belo
 ### Card handling
 
 - Reuse [the card face](dream-face.mjs) and [miniature rules](rival.css) in flight, at rest, in Explore and in scoring. Keep the same crop and printed value. Hold or hover reveals full ability text. Inspecting has no gameplay cost.
+- A resting hand has no selection. Gate hover outlines, lifts and stacking changes with `@media (hover:hover) and (pointer:fine)`. Touch browsers can retain hover across turns. Preserve visible keyboard focus and intentional previews.
 - Keep the hand at the bottom on phones, ordered by arrival with duplicates together. Preserve actual hand indices. Tap and drag lead to the same preview. A replacement stays in its proposed slot until confirmed or cancelled.
 - Use the shared orbit for optional actions. Security peeks from the hand during a block. Center Mow? in thin serif. Preview a tucked sacrifice and confirm Mow, with sound on commitment. Yoga signals the cost of changing the lineup. Dining requires confirmation and direct selection of two of three neighbors. See [the interaction contract](GAME-DESIGN.md#interaction-contract) for costs and exceptions.
 - Use [layoutTiming](table-motion.mjs) for moving surfaces and handoffs, 500 ms ease-in-out. Match owner and slot before animating. Keep targets stable under the finger. Reduced motion goes to the settled state. Keep ticker timing independent. Restore audio after app switching without replaying old events.
@@ -73,7 +74,7 @@ Run `npm test`. With the local server from [QA](qa/README.md), run the applicabl
 
 | Area | Browser checks |
 | --- | --- |
-| Controls, layout and motion | buffet, table-fit, cue-shift, viewport, hand-reflow |
+| Controls, layout and motion | buffet, table-fit, cue-shift, viewport, hand-reflow, touch-hover |
 | Team and card choices | team-order, attack-picker, decisions, remix-motion, skipper-confirm |
 | Public and private feedback | rally, spectator, narrator, chat, audio-return |
 | Card detail and art | hand-gestures, phone-reader, rival-art, instant-face, explore |

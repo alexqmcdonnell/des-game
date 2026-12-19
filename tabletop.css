@@ -578,7 +578,8 @@ body:has(#board.lineup .mat) header .bar .roundInfo{margin-inline:auto}
 #board.mowing .personal .cue h2{font-size:clamp(14px,3vw,19px)}
 #board.mowing .personal #cancelMow{background:#e5edf4;color:#14263c;padding:8px 12px;border-radius:9px}
 #board.mowing .personal .playing[data-tuck]{cursor:pointer;pointer-events:auto;outline:2px solid #39865c;outline-offset:1px;opacity:1;filter:none}
-#board.mowing .personal .playing[data-tuck]:is(:hover,:focus-visible){translate:0 -6%;rotate:-3deg;z-index:9;outline:3px solid #30658d}
+#board.mowing .personal .playing[data-tuck]:focus-visible{translate:0 -6%;rotate:-3deg;z-index:9;outline:3px solid #30658d}
+@media(hover:hover) and (pointer:fine){#board.mowing .personal .playing[data-tuck]:hover{translate:0 -6%;rotate:-3deg;z-index:9;outline:3px solid #30658d}}
 #board.mowing .personal .mowDestination .playing{box-shadow:0 0 0 7px #92d85d99}
 #board.mowing .rivals{opacity:.4}
 .tuckFlight{position:fixed;pointer-events:none;z-index:1010;container-type:inline-size;

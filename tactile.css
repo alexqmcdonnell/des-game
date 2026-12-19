@@ -22,7 +22,7 @@
 .lineup:is([data-phase=place],[data-phase=finalSwap],[data-phase=remix]) .personal .pitch .position.available:not(.selected) .playing{
  outline:2px solid var(--lift-mint);outline-offset:1px
 }
-@media(hover:hover){
+@media(hover:hover) and (pointer:fine){
  .lineup:not(.discarding,.draggingCard) .personal .hand .playing.selectable:hover{
   outline:2px solid var(--lift-ink);outline-offset:1px;transform:none;
   box-shadow:0 2px var(--lift-ivory),0 4px var(--lift-ink),0 9px 16px #0a1a2f47

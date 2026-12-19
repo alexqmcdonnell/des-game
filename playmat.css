@@ -56,7 +56,7 @@ main.lineup:not(.shelf){width:min(96%,1280px);padding:10px 0 12px;column-gap:16p
 .lineup .handHeading h2 small{margin-left:3px;color:var(--green)}
 .lineup .touchHint{display:none}
 .lineup .hand .playing,.lineup .hand .playing.selectable{outline:none;box-shadow:0 3px 5px #06101d2e}
-.lineup .hand .playing.selectable:hover,.lineup .hand .playing.selectable:focus-visible{outline:3px solid #4c9ce0;outline-offset:2px;transform:translateY(-4px)}
+.lineup .hand .playing.selectable:focus-visible{outline:3px solid #4c9ce0;outline-offset:2px;transform:translateY(-4px)}
 .lineup .hand .playing.held{box-shadow:0 0 0 2px #fff,0 0 0 5px #2779bb;transform:translateY(-3px)}
 .lineup .hand .playing{width:min(17.9dvh,174px,28%)}
 .lineup .hand:has(:nth-child(5)) .playing{width:min(17.4dvh,17%)}
@@ -125,7 +125,7 @@ main.lineup:not(.shelf){width:min(96%,1280px);padding:10px 0 12px;column-gap:16p
 .lineup.discarding .cue[data-signal] span{color:#fff6f5}
 .lineup.discarding .hand .playing:after{content:none}
 .lineup.discarding .hand .playing.selectable{outline:2px solid #bd514a;outline-offset:2px;cursor:pointer}
-.lineup.discarding .hand .playing.selectable:hover{outline:3px solid #9c303b;transform:translateY(-4px)}
+@media(hover:hover) and (pointer:fine){.lineup.discarding .hand .playing.selectable:hover{outline:3px solid #9c303b;transform:translateY(-4px)}}
 .lineup.discarding .handHeading,.lineup.discarding .handHeading h2 small{color:#902d32}
 @media(max-width:410px){.lineup .headline:has(.limitFlag) strong{display:none}}
 
@@ -147,7 +147,7 @@ main.lineup:not(.shelf){width:min(96%,1280px);padding:10px 0 12px;column-gap:16p
 .lineup .hand .playing,.lineup .hand .playing.selectable{
  box-shadow:0 1px 1px #10253566,0 2px 0 #faf7e8,0 3px 0 #17212e,0 6px 9px #0d2d3526}
 .lineup .hand .playing:is(.held,:focus-visible){rotate:0deg;translate:0 -4px;z-index:4}
-@media(hover:hover){
+@media(hover:hover) and (pointer:fine){
  .lineup:not(.draggingCard) .hand .playing:hover{rotate:0deg;translate:0 -5px;box-shadow:0 2px #fdfcf4,0 3px #061c39,0 10px 16px #05262b47}
 }
 .lineup .pitch .formation.public .playing{box-shadow:0 1px 0 #e2dbce,0 2px 0 #071426,0 4px 5px #00142466}
