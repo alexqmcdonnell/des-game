@@ -203,7 +203,7 @@ async function choose({p,hit,shown,data}){
    await hit('.cardTarget [data-pick] button')
    if(data.snapshot.v.question.trade&&!data.snapshot.v.question.targetFirst)return hit('.swapAttack')
    break
-  case 'block':await hit(vacancy);break
+  case 'block':await hit('#denyAttack');await hit(vacancy);break
   case 'remix':case 'finalSwap':await hit('#lockMix');break
   case 'tradeOut':
    await hit('.hand .selectable')

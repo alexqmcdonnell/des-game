@@ -70,7 +70,7 @@ export function installDrag(root,{getState,canSelectHand,selectDes,placement,mow
  }
  function dropLabel(d,cell){
   if(d.tuckSlots?.has(+cell.dataset.slot))return 'Mow +1★'
-  if(d.block)return 'Block'
+  if(d.block)return 'Place'
   const occupied=cell.querySelector('.playing')
   if(d.remix)return occupied?'Swap':'Move'
   if(!occupied)return 'Play'
@@ -222,7 +222,7 @@ export function installDrag(root,{getState,canSelectHand,selectDes,placement,mow
   const source=target.closest(remix?'.lineupHome [data-mix] .playing':'.hand .playing[data-hand]')
   if(!source?.offsetWidth)return
   const index=remix?+source.closest('[data-mix]').dataset.mix:+source.dataset.hand
-  if(block&&getState().hand[index]?.id!==5)return
+  if(block&&(getState().hand[index]?.id!==5||!root.querySelector('.yours [data-pick]')))return
   // Prefer a legal mow even when the same spot accepts a replacement.
   const state=getState(),mowing=root.classList.contains('mowing')
   if(root.classList.contains('eating'))return

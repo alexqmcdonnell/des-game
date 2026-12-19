@@ -94,7 +94,7 @@ async function checkHover(page,phase){
    await page.waitForSelector('#board[data-phase='+(state.snapshot.v.question?.type||'finished')+']')
    await page.evaluate(()=>document.fonts.ready)
    if(phase.startsWith('block')){
-    assert.equal(await page.locator('.defendChoice button').innerText(),'Allow')
+    assert.equal(await page.locator('.defendChoice .ui-secondary').innerText(),'Allow')
     const line=await page.locator('.ticker strong').textContent()
     assert.match(line,/ attacks with /)
     if(phase==='blockRemix'){
@@ -318,6 +318,15 @@ async function checkHover(page,phase){
      await page.emulateMedia({reducedMotion:'no-preference'})
      assert.equal(await orbit(),'bonusOrbit')
      await page.emulateMedia({reducedMotion:'reduce'})
+    }
+    if(block){
+     assert.equal(await page.locator('.yours [data-pick]').count(),0)
+     await page.tap('#denyAttack')
+     await page.waitForSelector('.guarded .spot')
+     assert.equal(await page.locator('.yours [data-pick]').count(),0)
+     await page.waitForSelector('.yours [data-pick]')
+     assert.equal(await page.locator('.cue h2').innerText(),'Place Security')
+     assert.equal(await page.locator('.defendChoice').count(),0)
     }
     const pick=page.locator(block?'.yours [data-pick] button':phase==='extra'?'.skipAction':'.hand .selectable')
     for(const [width,height] of [[320,568],[390,844]]){

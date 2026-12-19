@@ -86,3 +86,7 @@ For release, build and check the worker. Compare live asset versions with the te
 ### Results coaching
 
 Let the standings settle for a second, then ease one regular-weight Bitter line directly on the background into the gap after Play of the Game and before the lineup. A brief spinner ticks up into personal feedback. Only a better option gets a right arrow and opens a replay. Keep this tied to the viewer even when they inspect another row. Reuse the scoring markers, respect reduced motion and preserve the selected row on close.
+
+### Security reaction
+
+Keep the first choice about intent. Show the incoming consequence with Allow and Deny, leaving empty spaces inactive. Deny plays the shield reveal once, then unlocks placement. Canceling a placement preview returns to spot selection. Send only the confirmed slot to the game. Other seats see DENIED when it commits. No space means no reaction prompt.

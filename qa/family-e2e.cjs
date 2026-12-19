@@ -207,7 +207,7 @@ async function test(browser,scenario){
      if(await page.locator('[data-focus-rival]').count())await hit('.seat:has([data-pick="0"]) [data-focus-rival]')
      await hit('.cardTarget [data-pick] button')
      break
-    case 'block':await hit('[data-pick] button.vacant');break
+    case 'block':await hit('#denyAttack');await hit('[data-pick] button.vacant');break
     case 'remix':await hit('#lockMix');break
     case 'endTurn':
      if(events.endTurn%2){await hit('[data-mow] button');await hit('[data-tuck]');await hit('.tuckChoice .commitMove')}

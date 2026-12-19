@@ -530,10 +530,12 @@ function launch(M){
    })
    return
   }
-  if(!impact||!motion)sound?.action(events)
+  const localBlock=e=>e.blocked!=null&&e.i===me&&deniedQuestion&&state?.question===deniedQuestion
+  const remaining=events.filter(e=>!localBlock(e))
+  if(!impact||!motion)sound?.action(remaining)
   // A DJ trade publicly identifies both cards even though the log has no
   // single card field. Animate the outgoing teammate and the hand offer.
-  const plays=events.filter(e=>e.card||e.trade&&e.target!=null)
+  const plays=remaining.filter(e=>e.card||e.trade&&e.target!=null)
   if(!plays.length||!state||modal.open||showingIntro)return apply()
   clearPeek()
   const group=plays.filter(e=>/^(revealed|started with) /.test(e.msg))
@@ -948,9 +950,37 @@ function launch(M){
   render()
   root.querySelector('[data-mow="'+slot+'"] button')?.focus({preventScroll:true})
  }
+ // Keep the reaction local until placement so the engine still commits one
+ // legal choice. Observers get the public reveal only on that commitment.
+ let deniedQuestion=null
+ function denyAttack(){
+  const p=state.question
+  if(sent||cancelReveal||p?.type!=='block'||p===deniedQuestion)return
+  clearPeek()
+  sound?.play('block')
+  const source=root.querySelector('.defenderReady')
+  cancelReveal=reveal({
+   event:{blocked:p.c,i:me},source,title:'DENIED',result:'',
+   content:'<div class="zoom">'+cardHTML(scoring().getCard(5))+'</div>',
+   land:()=>source,
+   finish(){
+    cancelReveal=null
+    if(state.question===p){
+     deniedQuestion=p
+     render()
+     root.querySelector('.yours [data-pick] button')?.focus({preventScroll:true})
+    }
+    if(queued){
+     const next=queued
+     queued=null
+     roomState(next)
+    }
+   }
+  })
+ }
  function team(i){
   const row=!i&&mix?mix:state.players[i].slots,p=state.question,r=ids(row),extra=scoring().bonuses(r)
-  const remix=!i&&!!mix,placing=!i&&p?.type==='place',blocking=!i&&p?.type==='block'
+  const remix=!i&&!!mix,placing=!i&&p?.type==='place',blocking=!i&&p?.type==='block'&&deniedQuestion===p
   return '<div data-owner="'+i+'" class="formation public '+(i?'':'yours')+'">'+M.positions(r).map(({slot:s,point})=>{
    const c=row[s]
    const lock=!(p?.type==='target'&&!M.cards[p.c].blockable)&&!state.winners.length&&state.phase!=='finalSwap'&&!state.closing&&M.isProtected(r,s)
@@ -971,9 +1001,9 @@ function launch(M){
     finalHand==null&&p.options[0].row.includes(M.stillId)
    const action=pick>=0?'data-pick="'+pick+'"':remix&&!finalPair?'data-mix="'+s+'"':''
    const taking=p?.targetFirst&&p.type==='tradeOut'&&p.target===i&&p.slot===s
-   const threat=p?.slot===s&&(!i&&p.type==='block'||p.type==='gift'&&p.j===i)
+   const threat=p?.slot===s&&(!i&&p.type==='block'&&!blocking||p.type==='gift'&&p.j===i)
    const location='grid-column:'+(s%3+1)+';grid-row:'+(Math.floor(s/3)+1)
-   const label=(blocking&&pick>=0?'Block here':p?.type==='recoverTo'&&pick>=0?'Recover here':placing&&pick>=0?'Play here':remix?'Swap here':'Empty spot')+' · '+(s<3?'top ':'bottom ')+['left','center','right'][s%3]
+   const label=(blocking&&pick>=0?'Place Security here':p?.type==='recoverTo'&&pick>=0?'Recover here':placing&&pick>=0?'Play here':remix?'Swap here':'Empty spot')+' · '+(s<3?'top ':'bottom ')+['left','center','right'][s%3]
    return '<div '+ability+'data-slot="'+s+'" data-point="'+point+'" style="'+location+'" class="position'+(action?' available':'')+(remix&&(swapFrom===s||finalPair?.includes(s))?' selected':'')+(taking||swapFrom===s&&remix&&c?' lifted':'')+(remix&&losesGrowth(s)?' growthLost':'')+(threat?' underAttack':'')+'" '+action+'>'+
     (c?card(c,showScores()&&!remix&&extra[s]?'boosted':'',-1,c.stars+(remix||!showScores()?0:extra[s])):'<button class="vacant" '+(action?'':'tabindex="-1"')+' aria-label="'+label+'">'+(action?'+':'')+'</button>')+lock+(pose?'<span class="poseTag">+'+M.STILL+'★ if no change</span>':'')+(ready||eat>=0?'<span class="mowTag" aria-hidden="true">'+(ready?'Mow?':'Eat?')+'</span>':'')+'</div>'
   }).join('')+'</div>'
@@ -1033,7 +1063,7 @@ function launch(M){
    return
   }
   if(p?.type==='block'){
-   stageChoice(root.querySelector('.yours [data-pick="'+k+'"] button'),k,'Block here?','Block')
+   if(deniedQuestion===p)stageChoice(root.querySelector('.yours [data-pick="'+k+'"] button'),k,'Place Security here?','Confirm')
    return
   }
   if(p?.type==='place'&&!replaceLawn){
@@ -1379,7 +1409,8 @@ function launch(M){
   const recent=p&&(p.type==='play'&&!p.extra&&!p.mowed&&!p.ate||p.type==='finalSwap')?
    recap(g.log.slice(0,online?(lastTurn<0?g.log.length:lastTurn):g.log.length-session.lastStart),who,M.getCard,
     !g.log[0]?.i&&g.log[0]?.msg==='drew 1 card.'?v.hand.at(-1):null):null
-  const action=actionPrompt(p,v,who,swapFrom==null?null:mix[swapFrom]||{})
+  const placingSecurity=p?.type==='block'&&p===deniedQuestion
+  const action=placingSecurity?{title:'Place Security',hint:''}:actionPrompt(p,v,who,swapFrom==null?null:mix[swapFrom]||{})
   const pass=p?.type==='play'&&!p.extra?p.options.findIndex(o=>o.pass):-1
   // Passing can also mean the only cards left are Security cards.
   const playTitle=pass<0?'Play a card':my.slots.includes(null)?'Play Security':'Your team is full'
@@ -1389,7 +1420,7 @@ function launch(M){
   const opts=p?.options||[], handOpts=!finalPair&&opts.some(o=>Number.isInteger(o.hand))
   if((p?.type==='remix'||p?.type==='finalSwap')&&!mix)mix=M.clone(my.slots)
   const inspecting=p?.type==='inspect'
-  const next=rallying||finale||inspecting||p?.type==='tradeOut'||p?.type==='target'?'':decision(p)
+  const next=placingSecurity||rallying||finale||inspecting||p?.type==='tradeOut'||p?.type==='target'?'':decision(p)
   // Keep the seats in place. Card targets and inspections get a separate prompt.
   const target=(p?.type==='target'||inspecting)&&M.cards[p.c]
   if(targetQuestion!==p){
@@ -1565,7 +1596,9 @@ function launch(M){
    // hand no longer move apart to make room for a button between them.
    if(p?.type==='recoverTo'||p?.type==='play'&&p.extra||p?.type==='block'){
     const bar=root.querySelector('.personal > .options')
-    if(bar?.querySelectorAll('button').length===1){
+    if(bar&&(p.type==='block'||bar.querySelectorAll('button').length===1)){
+     const deny=bar.querySelector('#denyAttack')
+     if(deny)deny.onclick=denyAttack
      bar.classList.add('alternative')
      root.querySelector('.cue').append(bar)
     }

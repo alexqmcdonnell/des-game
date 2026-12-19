@@ -90,19 +90,19 @@
 
 /* ---------- Secondary ---------- */
 :is(.ui-secondary,
-  #board.lineup :is(#undoMix,#changeOffer,#changeDes,#replayCount,#newsHistory,.defendChoice>button,.tradeChoice>button:not(.skipAction))){
+  #board.lineup :is(#undoMix,#changeOffer,#changeDes,#replayCount,#newsHistory,.defendChoice>button:not(.ui-primary),.tradeChoice>button:not(.skipAction))){
  --button-shadow:none;
  background:#fff!important;
  color:var(--ui-ink)!important;
  border:1px solid var(--ui-line)!important;
 }
 :is(.ui-secondary,
-  #board.lineup :is(#undoMix,#changeOffer,#changeDes,#replayCount,#newsHistory,.defendChoice>button,.tradeChoice>button:not(.skipAction))):hover{
+  #board.lineup :is(#undoMix,#changeOffer,#changeDes,#replayCount,#newsHistory,.defendChoice>button:not(.ui-primary),.tradeChoice>button:not(.skipAction))):hover{
  background:#f1f5f9!important;
  border-color:var(--ui-ink)!important;
 }
 
-#board.lineup :is(.defendChoice>button,.tradeChoice>button:not(.skipAction)) b{color:var(--ui-ink)!important}
+#board.lineup :is(.defendChoice>button:not(.ui-primary),.tradeChoice>button:not(.skipAction)) b{color:var(--ui-ink)!important}
 #board.lineup .defendChoice>button small{color:var(--ui-muted)!important}
 
 /* ---------- Quiet: skip, pass, cancel ---------- */
@@ -847,3 +847,5 @@ body:has(.foReview[open]){overflow:hidden}
  #board dialog.foReview[open]{display:grid;width:min(94vw,680px);grid-template-columns:1fr 1fr;column-gap:20px;align-items:center}
  #board .foReview .finalTeam{grid-area:1/1/6/2;width:min(100%,calc((96dvh - 52px)*1.02))}
 }
+
+#board.lineup .mat .personal .defendChoice button{min-height:44px!important;padding-inline:clamp(10px,3vw,18px)!important}

@@ -61,6 +61,7 @@ function defend(p,who,state){
   }
   return `<div class="defendChoice">
     <button class="ui-secondary" type="button" data-action="${pass}" aria-label="Allow. ${escapeText(result)}" title="${escapeText(result)}">Allow</button>
+    <button class="ui-primary" type="button" id="denyAttack">Deny</button>
   </div>`
 }
 

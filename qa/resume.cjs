@@ -82,6 +82,7 @@ async function test(browser){
   await tap(rock)
   await phase('block')
   await resume('block',await snapshot())
+  await tap('#denyAttack')
   await tap('.yours [data-pick] .vacant')
   await tap('.commitMove')
   await play(6)

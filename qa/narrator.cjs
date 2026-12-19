@@ -171,7 +171,7 @@ const players=['Alex','Gaspare','Mia','Dave'],faces=[7,3,0,8]
    const before=await page.locator('.shared').boundingBox()
    if(i===0){
     assert.equal((await title.textContent()).trim(),'Gaspare attacks with Contractor')
-    assert.equal(await page.locator('.cue h2').innerText(),'Block with Security?')
+    assert.equal(await page.locator('.cue h2').innerText(),'Deny with Security?')
     assert.equal(await title.locator('svg').getAttribute('aria-label'),'Wink Hex')
    }
    await page.locator('.shared').tap()

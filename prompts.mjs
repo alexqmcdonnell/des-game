@@ -58,7 +58,7 @@ export function prompt(q,state,who,swapping){
    hint=''
    break
   case 'block':{
-   title='Block with Security?'
+   title='Deny with Security?'
    const target=state.players[0].slots[q.slot]
    const lost=target?.height>1?target.height+' Chefs':target?.name.replace(/ Des$/,'')
    const incoming=getCard(q.gift)?.name.replace(/ Des$/,'')
