@@ -132,14 +132,14 @@ export function finalTable(v,who,scoreButton,total,cardButton=null,avatar=()=>''
   return {i,points:team,change:(delta>0?'+':'')+delta+' ★'}
  }).sort((a,b)=>b.points-a.points||Number(v.winners.includes(b.i))-Number(v.winners.includes(a.i)))
 
- // Start on the strongest scoring spot among the winning teams.
+ // Every client presents its own seat at index zero.
  const teams=rows.map(({i,points})=>{
   const {slots,bonuses=slots.map(()=>0)}=v.players[i]
   const best=slots.flatMap((card,s)=>card?[{i,s,card,bonus:bonuses[s],stars:card.stars+bonuses[s]}]:[])
    .sort((a,b)=>b.stars-a.stars||b.bonus-a.bonus)[0]
   return {i,points,slots,best}
  })
- const selected=teams.filter(t=>v.winners.includes(t.i)).sort((a,b)=>(b.best?.stars??0)-(a.best?.stars??0))[0]?.i??rows[0].i
+ const selected=0
  const hidden=i=>i===selected?'':' hidden'
  const owner=i=>i?escapeName(who(i))+'’s':'Your'
  let rank=0

@@ -132,3 +132,12 @@ test('Inside Rail puts the +2 badge on Jockey without inventing a teammate conne
  assert.match(html,/id="result-0-0"><b>3 ★/)
  assert.match(html,/id="result-0-3"><b>3 ★/)
 })
+
+test('the local lineup opens first even when a rival wins',()=>{
+ const players=[5,8].map(id=>({slots:Array(6).fill(getCard(id))}))
+ const html=finalTable({players,winners:[1],log:[]},i=>i?'Ruby':'You',()=>'',slots=>score(slots.map(c=>c.id)))
+ assert.match(html,/data-standing="1" class="victor"/)
+ assert.match(html,/data-team="0" aria-pressed="true"/)
+ assert.match(html,/id="lineup-0" data-show-team="0">/)
+ assert.match(html,/id="lineup-1" data-show-team="1" hidden/)
+})

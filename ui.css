@@ -267,7 +267,7 @@
 #board .matchFinal :is(th,td):last-child{width:92px}
 #board .matchFinal tbody tr{cursor:pointer;background:none;color:inherit}
 #board .matchFinal tbody tr:hover{background:#f2f4f5}
-#board .matchFinal tbody tr:has([aria-pressed=true]){background:var(--ui-tint)}
+#board .matchFinal tbody tr[data-standing="0"]{background:var(--ui-tint)}
 #board .matchFinal .teamSelect{
  display:flex;align-items:center;gap:9px;width:100%;min-height:54px;padding:5px 0;
  text-align:left;overflow-wrap:anywhere;color:inherit;background:none;border:0;box-shadow:none;
