@@ -277,20 +277,6 @@ dialog.scoreShow{
 }
 
 /* Three card backs fan out behind the same bold impact lettering as DEFENDED. */
-dialog.optimizationIntro{
- padding:0;width:100vw;height:100dvh;max-width:none;max-height:none;border:0;
- background:transparent;overflow:hidden;box-shadow:none
-}
-.optimizationIntro::backdrop{
- background:radial-gradient(ellipse closest-side,#074b56cf,#051529dc);backdrop-filter:none
-}
-.optimizationIntro button{
- --card:min(30vw,29dvh,150px);width:100%;height:100%;display:grid;
- place-items:center;align-content:center;padding:0;border:none;background:none;box-shadow:none
-}
-.optimizationIntro span{
- position:relative;width:var(--card);aspect-ratio:5/7;display:block
-}
 .optimizationIntro i{
  --tilt:0deg;position:absolute;inset:0;transform-origin:50% 105%;rotate:var(--tilt);
  background:var(--ui-ink) url(dream/team-back.svg?v=32) center/cover;
@@ -298,19 +284,12 @@ dialog.optimizationIntro{
 }
 .optimizationIntro i:first-child{--tilt:-28deg}
 .optimizationIntro i:nth-child(2){--tilt:28deg}
-.optimizationIntro b{
- position:relative;margin-top:calc(var(--card)*-.34);
- font:400 min(10.3vw,11dvh,57px)/1.06 Bungee,sans-serif;
- color:var(--ui-paper);paint-order:stroke fill;-webkit-text-stroke:.16em var(--ui-ink);
- text-shadow:0 .12em 0 var(--ui-ink)
-}
 @media(prefers-reduced-motion:no-preference){
  .optimizationIntro i{animation:finalFan .36s cubic-bezier(.2,.85,.28,1.18) backwards}
- .optimizationIntro b{animation:stopAttack .28s ease-out .16s backwards}
  @keyframes finalFan{from{opacity:0;rotate:0deg;translate:0 25%;scale:.7}}
 }
 
-/* The shared round-three cue covers the rivals, leaving the hand in place. */
+/* The shared phase cue covers the rivals, leaving the hand in place. */
 body:has(.attackIntro[open]) .rivals{visibility:hidden}
 dialog.attackIntro{
  position:fixed;inset:auto;padding:0;margin:0;border:0;max-height:100dvh;max-width:100vw;
@@ -345,6 +324,19 @@ dialog.attackIntro button.ui-primary{min-height:44px!important}
  .attackIntro b{font-size:min(6.8cqw,21px)}
 }
 
+.optimizationIntro>div{flex-flow:column nowrap;gap:min(4cqh,12px)}
+.optimizationIntro span{position:relative;width:min(17cqh,14cqw,54px);aspect-ratio:5/7;display:block}
+.optimizationIntro b{font-size:min(7cqw,13cqh,44px)}
+.optimizationIntro p{color:var(--ui-paper);margin:0;font:500 min(4.5cqw,10cqh,18px)/1.25 system-ui,sans-serif;text-align:center}
+@container (height < 190px){
+ .optimizationIntro span{display:none}
+}
+@container (width >= 515px) and (height < 125px){
+ .optimizationIntro>div{display:grid;grid-template-columns:auto min(26cqw,180px);align-content:center;gap:4px 6cqw}
+ .optimizationIntro b{font-size:min(4cqw,24cqh,26px)}
+ .optimizationIntro p{font-size:min(16px,21cqh)}
+ .optimizationIntro button.ui-primary{grid-area:1/2/3/3;width:100%}
+}
 @media(prefers-reduced-motion:no-preference){
  @keyframes tableFadeIn{from{opacity:0}}
  @keyframes tableFadeOut{to{opacity:0}}

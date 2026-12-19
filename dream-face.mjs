@@ -26,6 +26,7 @@ export function ruleHTML(c){
   return lead+'<strong class="attackTerm">'+(c.blockable?sword:bolt)+label+'</strong> '+attack
  }
  if(c.timing==='guard')return text.replace(/\battacked\b/,'<em class="attackRef">'+sword+'$&</em>')
+  .replace(/\. (Adjacent .+)$/,'. <span class="ongoingGuard">$1</span>')
  return text
 }
 export function dreamFace(c,points=c.stars,large=false,hint=''){

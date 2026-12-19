@@ -10,7 +10,7 @@ async function checkJump(browser){
  Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{
   getItem:key=>storage.get(key)??null,setItem:(key,v)=>storage.set(key,v),removeItem:key=>storage.delete(key)
  }})
- const session=newGame(game,{seed:1,players:6})
+ const session=newGame(game,{seed:11,players:6})
  let before,previous
  while(session.q&&session.q.type!=='finalSwap'){
   before=[...storage]
@@ -30,7 +30,7 @@ async function checkJump(browser){
   await p.goto(new URL('index.html?players=6',process.argv[2]||'http://127.0.0.1:4180/').href)
   await p.tap('.resumeTable')
   await p.tap('#jump')
-  await p.tap('.optimizationIntro[open]')
+  await p.tap('.optimizationIntro[open] button')
   await p.waitForSelector('.ticker .yourTurn')
   assert.equal(await p.locator('.cue h2').textContent(),'Final Optimization')
   assert.equal(await p.locator('.roundInfo').textContent(),'Final Optimization')
@@ -85,7 +85,13 @@ async function checkJump(browser){
    if(process.env.ARTIFACTS)await p.screenshot({path:process.env.ARTIFACTS+'/intro'+width+'.png'})
    if(reduce)assert.equal(await popup.evaluate(el=>el.getAnimations({subtree:true}).length),0)
    assert.deepEqual(await p.evaluate(()=>notes),mute?[]:[493.88])
-   if(width!==390)await popup.tap()
+   assert.equal(await popup.locator('p').innerText(),'No more powers will activate.')
+   if(width===390){
+    await popup.locator('b').tap()
+    await p.waitForTimeout(2300)
+    assert(await popup.isVisible())
+   }
+   await popup.getByRole('button',{name:'Got it'}).tap()
    await popup.waitFor({state:'detached'})
    if(me===first){
     assert.equal(await p.locator('.cue h2').textContent(),'Final Optimization')

@@ -24,7 +24,7 @@ import {scoringExample} from './learn.mjs?v=43'
 import {specialDecision,bindGuess} from './decisions.mjs?v=84'
 import {feedLine} from './feed.mjs?v=43'
 import {installReading,readCard} from './longpress.mjs?v=95'
-import {announceOptimization,lawnLoss,removalLoss,swapHint,previewFinalPlay,previewPlacement,selectFinalTeam,finalTable,teamOrigins,slideTeam,teamSources} from './final.mjs?v=86'
+import {lawnLoss,removalLoss,swapHint,previewFinalPlay,previewPlacement,selectFinalTeam,finalTable,teamOrigins,slideTeam,teamSources} from './final.mjs?v=86'
 import {tuckFlight,focusTransition,cueChange,handOrder,drawGroups,renderFans,animateTable,dealOpening,fanHand,handPositions} from './table-motion.mjs?v=86'
 import {installDrag} from './drag.mjs?v=57'
 import {dreamFace,dreamArt,ruleHTML,sword,bolt} from './dream-face.mjs?v=83'
@@ -341,17 +341,22 @@ function launch(M){
   turnPending=false
   sound?.play('turn')
  }
- function announceAttacks(done){
+ function announcePhase(final,done){
   clearPeek()
   const area=root.querySelector('.rivals')
   const intro=document.createElement('dialog')
-  intro.className='attackIntro'
+  intro.className=final?'attackIntro optimizationIntro':'attackIntro'
   intro.setAttribute('aria-labelledby','attackIntroTitle')
-  intro.innerHTML='<div><span aria-hidden="true">'+sword+bolt+'</span><b id="attackIntroTitle">Attacks are live!</b><button type="button" class="ui-primary" autofocus>Got it</button></div>'
+  const symbol=final?'<i></i><i></i><i></i>':sword+bolt
+  intro.innerHTML=`<div><span aria-hidden="true">${symbol}</span>
+   <b id="attackIntroTitle">${final?'Final Optimization':'Attacks are live!'}</b>
+   ${final?'<p id="phaseDetail">No more powers will activate.</p>':''}
+   <button type="button" class="ui-primary" autofocus>Got it</button></div>`
+  if(final)intro.setAttribute('aria-describedby','phaseDetail')
   function fit(){
    const r=area.getBoundingClientRect()
    // An unusually shallow or hidden board still needs a reachable dismissal.
-   const height=Math.max(r.width>=515?62:92,r.height)
+   const height=Math.max(final?(r.width>=515?62:112):r.width>=515?62:92,r.height)
    intro.style.cssText='left:'+r.left+'px;top:'+Math.max(0,Math.min(r.top,innerHeight-height))+'px;width:'+r.width+'px;height:'+height+'px'
   }
   const watch=new ResizeObserver(fit)
@@ -363,7 +368,7 @@ function launch(M){
    intro.showModal()
    watch.observe(area)
    window.addEventListener('resize',fit)
-   sound?.play('attacksLive')
+   sound?.play(final?'optimization':'attacksLive')
   }
   function close(){
    document.removeEventListener('visibilitychange',open)
@@ -483,19 +488,10 @@ function launch(M){
     Promise.allSettled(pending.map(a=>a.finished)).then(()=>{if(settling===pending)settling=null;finish()})
     return
    }
-   if(enteringAttacks){
-    enteringAttacks=false
-    cancelReveal=announceAttacks(()=>{
-     if(ticket!==epoch)return
-     turnPending=v.turn===me
-     if(!queued&&$('.ticker strong.yourTurn'))announceTurn()
-     finish()
-    })
-    return
-   }
-   if(enteringFinal){
-    enteringFinal=false
-    cancelReveal=announceOptimization(sound,v.pace,()=>{
+   if(enteringAttacks||enteringFinal){
+    const final=enteringFinal
+    enteringAttacks=enteringFinal=false
+    cancelReveal=announcePhase(final,()=>{
      if(ticket!==epoch)return
      // Let the first player's private chime follow the shared fanfare.
      turnPending=v.turn===me
