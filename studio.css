@@ -79,7 +79,6 @@ body:has(#board.lineup):not(.atLobby) header :is(button,.nav):hover{background:#
 }
 
 /* Keep the secondary FastPass action at the prompt so the cards stay put. */
-#board.lineup #tableIdentity::before{color:#d5deea}
 @media(min-width:681px){
  #board.lineup[data-phase=play] .personal:has(>.options)>.cue{
   grid-area:1/2;align-self:stretch;justify-content:center;padding-bottom:62px;gap:7px;z-index:auto

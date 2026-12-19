@@ -4,6 +4,8 @@ Read this first. The [design bible](GAME-DESIGN.md) describes the experience, th
 
 ## Where we left off
 
+**Who is playing.** Keep the owner’s name and face anchored at the top left of the play area. The teal turn pill needs only the words. Animate the face in place. On phones a decision that needs the full row takes priority. Opponents’ names stay left and their hand fans stay right so the art remains visible.
+
 **Rules 15 · Lawn Care.** A player one spot short of finishing could keep feeding their only draw to Lawn Care. The deck eventually forced a finish, but the table could stall. Stop the action at four cards under each Lawn Care. The 1★ base plus 4★ can still become 10★ with Captain. Each team may mow only once per turn. Replays keep their original limits. During the round-three handoff, show a private acknowledgement over the rivals and let local bots wait until Got it. Preserve a silent experience when sound is off.
 
 **[Playtest reports](simulations/dashboard.md).** Keep the current rules and the Jockey experiment separate. Photo Finish is live. The leading Inside Rail prototype is 1★ with +2★ on the left, pending a design decision. Watch the Captain and Concert combination at a human table.

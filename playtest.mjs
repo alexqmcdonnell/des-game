@@ -86,7 +86,7 @@ function render(n){
  const size=n==='all'?'All sizes':n+' players'
  const winner=d.roles.reduce((a,b)=>a.winning>b.winning?a:b)
  const top=d.pairs.find(p=>p.a===14&&p.b===17)
- const base=d.games/d.seats*100
+ const base=d.games/d.seats*100,late=data.all.late,lawn=d.lawn
  $('#report').innerHTML=`
  <section class="stats" id="overview">
  ${stat(pct(winner.winning),winner.name+' on winning teams')}
@@ -135,7 +135,7 @@ function render(n){
  <tbody>${dine.buckets.map((b,i)=>`<tr><td>${['None','One','Two'][i]}</td><td>${num(b.n)}</td><td>${b.net>=0?'+':''}${star(b.net)}</td><td>${pct(b.positive)}</td></tr>`).join('')}</tbody></table>
  <p>${pct(dine.empty)} of plays took no meal. Bots may be using Dining as a simple 2★ opener. Watch whether people wait for a pair of low-value neighbors instead.</p>
  <div class="call">A late meal can buy time to recover.</div>
- <p class="note">Across all sizes, 844 of 5,000 extra deals had a near-finish choice between Dining and another move. Replaying those decisions gave Dining a 31.2% win rate versus 10.0% for the alternative and added 2.31 laps on average. Bots often chose this move when already behind.</p>
+ <p class="note">Across all sizes, ${num(late.cases)} of 5,000 extra deals had a near-finish choice between Dining and another move. Replaying those decisions gave Dining a ${pct(late.win)} win rate versus ${pct(late.other)} for the alternative and added ${late.laps.toFixed(2)} laps on average. Bots often chose this move when already behind.</p>
  </article><article class="dark"><div class="eyebrow">Highest Dining observed</div><h3>${dine.max}★ in a ${big.total}★ team</h3>
  <div class="lineup">${big.ids.map((id,i)=>`<div class="slot ${i===big.slot?'special':''}">${art(id,d.roles[id].name)}<b>${big.points[i]}★</b></div>`).join('')}</div>
  <small>${big.n} players · ${big.count} cards eaten · ${big.points[big.slot]===2*(big.count+2)?'Doubled by Captain':'No double'}. Each Chef in a stack counts separately.</small></article></div></section>
@@ -145,7 +145,15 @@ function render(n){
  <article><div class="eyebrow">Turn order · ${size}</div><h3>Does going first help?</h3>
  ${n==='all'?[2,3,4,5,6].map(k=>metric(k+' players',data[k].firstWin,55,pct(data[k].firstWin),100/k)).join(''):d.bySeat.map((v,i)=>metric('Seat '+(i+1),v,base*1.3,pct(v),base)).join('')}
  <small>${n==='all'?'First seat win rate at each table size.':'Win rate in play order, starting with the first player.'} The tick marks an even split.</small></article></div></section>
- <details><summary>How to read the tests</summary><p>All games use the 90-card rules 14 deck. The main sample has 2,400 seeded games at each size and 48,000 player seats. A second independent test repeats 600 deals per size four ways. No human matches or private room data are included.</p><p>Winners split one unit of credit in a tie. A card counts once per team for appearances, even with duplicates. Expected win rates average one divided by the player count over the relevant seats. Overall rates reflect the mix of sizes. Opening estimates group uncertainty by deal. These are exploratory comparisons across 20 cards. Small differences may be chance. Bot strategy and card survival affect final lineup rates.</p><p><a href="https://github.com/alexqmcdonnell/des-game/tree/main/simulations">Reproduce the simulations →</a></p></details>`
+ <section id="lawn"><div class="half">
+ <article class="dark"><div class="portrait">${art(19,'Lawn Care')}<div><div class="eyebrow">Lawn Care · ${size}</div><h3>Does the cap save time?</h3></div></div>
+ <div class="facts">${row('Average turns before',lawn.priorTurns.toFixed(2))}${row('With the +4★ cap',d.turns.toFixed(2))}</div>
+ <small>Before the cap, ${num(lawn.over)} of ${num(d.games)} games ended with a Lawn Care above +4★. Now ${num(lawn.full)} finish at the limit and none go over.</small></article>
+ <article><div class="eyebrow">Same deals · Change in length</div><h3>${pct(100*(d.games-lawn.shorter-lawn.longer)/d.games)} finished in the same number of turns</h3>
+ ${metric('Shorter',lawn.shorter,Math.max(1,lawn.shorter,lawn.longer),num(lawn.shorter))}
+ ${metric('Longer',lawn.longer,Math.max(1,lawn.shorter,lawn.longer),num(lawn.longer))}
+ <p>Once Lawn Care has four cards underneath, the player can’t keep feeding it their only draw. Other moves can still delay the finish.</p></article></div></section>
+ <details><summary>How to read the tests</summary><p>All games use the 90-card rules 15 deck with Lawn Care capped at +4★. The main sample has 2,400 seeded games at each size and 48,000 player seats. A second independent test repeats 600 deals per size four ways. No human matches or private room data are included.</p><p>Winners split one unit of credit in a tie. A card counts once per team for appearances, even with duplicates. Expected win rates average one divided by the player count over the relevant seats. Overall rates reflect the mix of sizes. Opening estimates group uncertainty by deal. These are exploratory comparisons across 20 cards. Small differences may be chance. Bot strategy and card survival affect final lineup rates.</p><p><a href="https://github.com/alexqmcdonnell/des-game/tree/main/simulations">Reproduce the simulations →</a></p></details>`
  scores(d)
  $('#sample').onchange=e=>{dataset=e.target.value;scores(d)}
  cardView(d);pairView(d)

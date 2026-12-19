@@ -189,6 +189,8 @@ function launch(M){
    session=resuming?saved:newGame(M,{players,first,six,mixed:true})
    if(!resuming)session.saveDeal()
    playerFaces=dealFaces(session.seed,players)
+   myName=M.names[me]
+   try{myName=localStorage.getItem('des.online.name')?.trim()||myName}catch{}
    // Solo messages use the same ticker, without a room or network request.
    soloChat=tableChat(text=>soloChat.update({me,faces:playerFaces},[{seat:me,text,id:soloChat.last+1}]))
    ;({g,dealt}=session)
@@ -1409,11 +1411,17 @@ function launch(M){
     <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10a9 9 0 1 1 1.5 7M3 4v6h6"/></svg>
     Play Again</button>`:''}`
   {
-   if(online&&!won){
-    const tag=document.createElement('span')
+   if(!won&&!countPending&&!target){
+    const tag=document.createElement('div')
     tag.id='tableIdentity'
-    tag.textContent=myName
-    $('.myrow h3').prepend(tag)
+    tag.innerHTML=avatar(me)+'<bdi></bdi>'
+    tag.lastElementChild.textContent=myName
+    tag.title=myName
+    if(v.turn===me){
+     tag.className='onTurn'
+     tag.style.setProperty('--ponder-delay',-(performance.now()%4800)+'ms')
+    }
+    $('.personal').prepend(tag)
    }
    if(inspecting){
     const seat=root.querySelector('.seat.p'+p.j)

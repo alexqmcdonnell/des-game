@@ -70,7 +70,11 @@ const players=['Alex','Gaspare','Mia','Dave'],faces=[7,3,0,8]
    await load(1,rev,rev===24?0:2)
    assert.equal((await title.textContent()).trim(),local)
    assert.equal(await title.locator('.thinking').count(),0)
-   if(rev===25)assert.equal(await title.locator('svg').getAttribute('aria-label'),'Sunny Circle')
+   if(rev===25){
+    assert.equal(await title.locator('svg').count(),0)
+    assert.equal(await page.locator('#tableIdentity svg').getAttribute('aria-label'),'Sunny Circle')
+    assert.equal(await page.locator('#tableIdentity bdi').textContent(),'Mia')
+   }
    await checkTickerType()
    const band=await title.evaluate(el=>{
     const style=getComputedStyle(el)
@@ -81,7 +85,7 @@ const players=['Alex','Gaspare','Mia','Dave'],faces=[7,3,0,8]
     assert.notEqual(band[0],'rgba(0, 0, 0, 0)')
     for(const motion of ['no-preference','reduce']){
      await page.emulateMedia({reducedMotion:motion})
-     const effects=await title.evaluate(el=>el.getAnimations({subtree:true}).map(a=>a.animationName))
+     const effects=await page.evaluate(()=>['.yourTurn','#tableIdentity'].flatMap(s=>document.querySelector(s).getAnimations({subtree:true}).map(a=>a.animationName)))
      assert.deepEqual(effects,motion==='reduce'?[]:['desThinkingSweep','ponderTilt','ponderLook','ponderPout'])
     }
     if(process.env.ARTIFACTS)await page.screenshot({path:process.env.ARTIFACTS+'/turn.png'})
@@ -113,6 +117,15 @@ const players=['Alex','Gaspare','Mia','Dave'],faces=[7,3,0,8]
   assert.equal((await title.textContent()).trim(),long+' is thinking...')
   for(const [width,height] of [[320,568],[390,844],[844,390],[1280,720]]){
    await page.setViewportSize({width,height})
+   const name=page.locator('#tableIdentity')
+   assert(await name.isVisible())
+   assert.equal(await name.locator('bdi').innerText(),'Alex')
+   assert(await name.evaluate(el=>{
+    const rect=el.getBoundingClientRect(),panel=el.closest('.personal').getBoundingClientRect()
+    const slots=[...document.querySelectorAll('.personal .position')].map(x=>x.getBoundingClientRect())
+    return rect.left-panel.left<24 && rect.top-panel.top<24 && slots.every(s=>s.top>=rect.bottom-1)
+     && !el.classList.contains('onTurn') && getComputedStyle(el,'::before').content==='none'
+   }),'Name pill stays clear of the team while waiting at '+width)
    let baseline
    for(const reducedMotion of ['reduce','no-preference']){
     await page.emulateMedia({reducedMotion})

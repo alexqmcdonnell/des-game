@@ -167,7 +167,7 @@ export function updateTicker(board,old,events,who,faces,state,onTurn,prompt,mile
    line.append('Hand limit reached')
   }else{
    if(cue.dataset.signal==='turn')row.className='yourTurn'
-   if(cue.dataset.signal==='turn'||cue.dataset.signal==='move')line.innerHTML=playerIcon(faces?.[0]??0)
+   if(cue.dataset.signal==='move')line.innerHTML=playerIcon(faces?.[0]??0)
    line.append(title)
   }
   // Keep the sweep in phase through card selection and room refreshes.
