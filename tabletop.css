@@ -2,7 +2,8 @@
    The layout is sized by available space, including the browser's dynamic bars. */
 /* Give the canvas its own colour. Otherwise mobile browsers can propagate
    the fixed body's background to a zero-height root and leave the table white. */
-html[data-play]{background-color:var(--ui-ink,#0b1d36)}
+/* Keep one-finger scrolling and swipes while excluding pinch and double-tap zoom. */
+html[data-play]{background-color:var(--ui-ink,#0b1d36);touch-action:pan-x pan-y}
 /* Mobile WebKit can bounce even a perfectly fitted page. Pin only the
    live table. Nested scrollers keep their own gestures, including long hands. */
 @media (any-pointer:coarse), (max-width:680px){

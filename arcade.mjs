@@ -41,6 +41,8 @@ if(location.protocol.startsWith('http')){
  const route=new URL(location.href)
  if(route.searchParams.has('game')){route.searchParams.delete('game');history.replaceState(null,'',route)}
 }
+// Safari can send a native pinch gesture even with touch-action on the table.
+document.addEventListener("gesturestart",event=>event.preventDefault(),{passive:false})
 launch(game)
 warmCards()
 function launch(M){
