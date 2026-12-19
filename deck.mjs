@@ -1,5 +1,5 @@
 import {cardSounds,soundFor} from './sound.mjs?v=86'
-import {cards as printOrder,byCardName} from './lineup-cards.mjs?v=90'
+import {cards as printOrder,byCardName} from './lineup-cards.mjs?v=91'
 import {dreamArt,dreamFace} from './dream-face.mjs?v=86'
 
 const cards=printOrder.slice().sort(byCardName)
@@ -259,7 +259,8 @@ reader.onclose=()=>{
  linkCard(null)
 }
 const params=new URLSearchParams(location.search)
-// Links shared before the Investor rename still open the same card.
+// Links shared before a rename still open the same card.
 const requested=params.get('card')
-const selected=cards.findIndex(c=>slug(c)===(requested==='spreadsheet'?'investor':requested))
+const canonical=requested==='spreadsheet'?'investor':requested==='diner'?'dining':requested
+const selected=cards.findIndex(c=>slug(c)===canonical)
 if(selected>=0)show(selected,['back','both'].includes(params.get('side'))?params.get('side'):'front')

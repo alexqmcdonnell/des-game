@@ -2471,6 +2471,7 @@ test('Diner keeps the name, timing and attack status from the original deal',()=
   [13,'Gluten-Free Menu','play',0,false]
  ]){
   const card=scoringFor(rules).getCard(diner)
+  assert.equal(card.name,rules>=13?'Dining Des':'Diner Des')
   assert.deepEqual([card.power,card.timing,card.stars,card.attack],[power,timing,stars,attack])
  }
 })
@@ -2495,7 +2496,7 @@ test('Gluten-Free Menu waits for commitment and consumes only edge neighbors bef
  s.next()
 })
 
-test('Diner cannot store an unused play power or trigger it on movement or recovery',()=>{
+test('Dining cannot store an unused play power or trigger it on movement or recovery',()=>{
  const s=setup([chef],{team:[diner],rules:13})
  s.place(1)
  assert.deepEqual(s.g.rows[0].slice(0,2),[diner,chef])
@@ -2527,7 +2528,7 @@ test('Gluten-Free Menu consumes a previous meal on a FastPass play before drawin
  s.next()
 })
 
-test('replacing a fed Diner releases its meal and returns a playable copy to discard',()=>{
+test('replacing a fed Dining releases its meal and returns a playable copy to discard',()=>{
  const fed=buffet(pad([diner,chef]),0).row[0]
  const s=setup([diner],{team:[fed,doctor,ref,skipper,dj,pickle],rules:13})
  s.g.tucked[0][0]=s.g.deck.splice(s.g.deck.indexOf(chef),1)
@@ -2538,7 +2539,7 @@ test('replacing a fed Diner releases its meal and returns a playable copy to dis
  s.next()
 })
 
-test('gap filling and Final Optimization place Diner without opening more spots',()=>{
+test('gap filling and Final Optimization place Dining without opening more spots',()=>{
  const g=create(()=>.42,0,2)
  g.closing=true
  g.rows=[pad([ref,chef,doctor,dj,defender]),[chef,doctor,dj,defender,pickle,ref]]
@@ -2558,7 +2559,7 @@ test('gap filling and Final Optimization place Diner without opening more spots'
  assert(!g.log.some(e=>e.eat!=null))
 })
 
-test('a bot places Diner beside Defender to preserve the Ref and Pickle double',()=>{
+test('a bot places Dining beside Defender to preserve the Ref and Pickle double',()=>{
  const s=setup([diner],{team:[pickle,ref,defender],rules:13})
  s.pick('play',o=>o.id===diner)
  const choice=s.q.options[bot(s.g,s.q)]

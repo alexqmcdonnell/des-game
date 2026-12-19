@@ -82,7 +82,7 @@ async function check(browser,table,steps,c,width,height,mode='victim'){
  try{
   // Investor, Pickle, DJ and Bartender. Also check instant reduced motion
   // and an uninvolved observer, who should never get the personal cue.
-  for(const args of [[72,12,390,844],[102,8,320,568],[51,1,390,844],[58,11,375,667],
-   [72,12,390,844,'reduce'],[51,1,390,844,'spectator']])await check(browser,table,...args)
+  for(const args of [[72,12,390,844],[94,8,320,568],[48,1,390,844],[54,11,375,667],
+   [72,12,390,844,'reduce'],[48,1,390,844,'spectator']])await check(browser,table,...args)
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

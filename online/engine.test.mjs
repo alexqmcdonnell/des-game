@@ -379,3 +379,56 @@ test('Gluten-Free Menu resolves in the placement move for both seats and on repl
   assert.ok(!snapshot.v.question?.options.some(o=>o.eat!=null))
  }
 })
+
+for(const [seed,attack,opening,refill] of [
+ [124,12,[14,6,9,6,15],17],
+ [168,1,[4,18,9,17,13],4],
+ [433,8,[4,17,9,17,13],6]
+]){
+ test('Dining arrives empty after '+({12:'Due Diligence',1:'Remix',8:'Rally'})[attack]+' and eats again on a fresh play',()=>{
+  const deal={seed,names:['Rose','Kai'],rules:13,peaceful:true}
+  const t=table(deal),moves=[]
+  function take(type,match){
+   assert.equal(t.q.type,type)
+   const index=t.q.options.findIndex(match)
+   assert.ok(index>=0)
+   moves.push(index)
+   t.advance(index)
+  }
+  function place(id,slot){
+   take('play',o=>o.id===id)
+   take('place',o=>o.slot===slot)
+  }
+  // Rose ate the first card on turn two. Kai challenges in round three.
+  const slots=[0,0,1,2,5,3]
+  ;[...opening,attack].forEach((id,i)=>place(id,slots[i]))
+  assert.deepEqual(t.g.tucked[0][1],[opening[0]])
+  if(attack===12)take('guess',o=>o.n===3)
+  if(attack===1)take('remix',o=>o.pass)
+  if(attack===8){
+   take('rival',o=>o.target===0)
+   for(let k=0;k<2;k++){
+    take('rps',o=>o.throw==='Paper')
+    take('rps',o=>o.throw==='Rock')
+   }
+  }
+  take('target',o=>o.target===0&&o.slot===1&&o.card.meal===1)
+  if(attack===1)take('tradeOut',o=>o.hand===0)
+  assert.deepEqual(t.g.trash,[opening[0]])
+  assert.deepEqual(t.g.tucked[0][1],[])
+  const hand=wire(t,1).v.hand.filter(c=>c.id===9)
+  assert.equal(hand.length,1)
+  assert.equal(hand[0].stars,0)
+  assert.equal(hand[0].meal,undefined)
+  assert.deepEqual(wire(table({...deal,moves}),1),wire(t,1))
+  place(refill,0)
+  place(9,1)
+  assert.deepEqual(t.g.tucked[1][1],[opening[1],opening[3]])
+  for(const me of [0,1]){
+   const after=wire(t,me)
+   assert.equal(after.v.players[1-me].slots[1].meal,2)
+   assert.equal(after.v.players[1-me].bonuses[1],4)
+   assert.deepEqual(wire(table({...deal,moves}),me),after)
+  }
+ })
+}

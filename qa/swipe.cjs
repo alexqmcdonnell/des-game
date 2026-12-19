@@ -1,6 +1,6 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict')
 const base=process.argv[2]||'http://localhost:4180/'
-const expected='Ref Pickle DJ Doctor Skipper Contractor Diner Bartender Chef Costco Disney Defender Jockey Captain Hiker Investor Santa Concert Yoga'.split(' ').concat('Lawn Care')
+const expected='Ref Pickle DJ Doctor Skipper Contractor Dining Bartender Chef Costco Disney Defender Jockey Captain Hiker Investor Santa Concert Yoga'.split(' ').concat('Lawn Care')
 ;(async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium'})
  try{for(const width of [390,320,768,1280]){
@@ -34,7 +34,7 @@ const expected='Ref Pickle DJ Doctor Skipper Contractor Diner Bartender Chef Cos
  await hit('#grid button:nth-child(7)')
  await check(6)
  await hit('#read')
- assert.match(await p.locator('#rule').innerText(),/Consume all adjacent cards.*\+2★ for every card consumed/)
+ assert.match(await p.locator('#rule').innerText(),/Eat all adjacent cards\. Tuck them under for \+2★ each/)
  await hit('#done')
  await hit('#stage .slide:nth-child(7) img')
  await p.waitForSelector('#zoom:not([hidden])')

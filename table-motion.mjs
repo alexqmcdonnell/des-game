@@ -29,7 +29,7 @@ export function handOrigins(before,after,events){
 }
 
 // Only deck draws and undisclosed hand-to-hand transfers travel face down.
-// Everything announced publicly has its own reveal, including Diner.
+// Everything announced publicly has its own reveal, including Dining.
 export function backFlights(events,handSize){
  const flights=[]
  let end=handSize
@@ -607,7 +607,7 @@ export function focusTransition(root,question){
  }
 }
 
-// Lawn Care previews a private hand card. Diner gathers public teammates
+// Lawn Care previews a private hand card. Dining gathers public teammates
 // as he lands, so all seats can watch them tuck.
 export function tuckFlight(root,event,origin=null){
  const team=event.i?'.p'+event.i:'.yours'

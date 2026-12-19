@@ -324,7 +324,7 @@ test('an accepted deal resumes before the first placement, including a pending c
  assert.deepEqual(snapshot(resumeGame(M)),snapshot(resumed))
 })
 
-test('resuming either side of a Diner placement consumes the same neighbor exactly once',t=>{
+test('resuming either side of a Dining placement consumes the same neighbor exactly once',t=>{
  memory(t)
  const s=newGame(M,{seed:17,players:2})
  const choose=(game,id)=>game.advance(game.q.options.findIndex(o=>o.id===id))

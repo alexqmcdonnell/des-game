@@ -1,4 +1,4 @@
-// Play Diner beside Chef. Only the placement triggers the meal.
+// Play Dining beside Chef. Only the placement triggers the meal.
 const assert=require('node:assert/strict')
 const {chromium}=require('playwright')
 ;(async()=>{
@@ -28,7 +28,7 @@ const {chromium}=require('playwright')
     if(id===9){
      const face=page.locator('dialog[open] .playFocus .ability').first()
      assert.equal(await face.locator('b').textContent(),'Gluten-Free Menu')
-     assert.equal(await face.locator('small').textContent(),'(Place consumed cards under this card.)')
+     assert.equal(await face.locator(':scope > span').textContent(),'Eat all adjacent cards. Tuck them under for +2★ each.')
      assert.equal(await face.locator('.attackTerm').count(),0)
     }
     await tap('dialog[open] [data-play-card]')

@@ -208,7 +208,7 @@ export function openExplore(existing,back){
    el.animate([{transform:'translate('+x+'px,'+y+'px) scale('+a.width/b.width+') rotate(-4deg)',zIndex:5},
     {transform:'none',zIndex:5}],{duration:240,easing:'cubic-bezier(.2,.75,.3,1)'})
   }
-  // Draw the portraits from their original spots under the arriving Diner.
+  // Draw the portraits from their original spots under the arriving Dining.
   // Keep the empty destinations tappable throughout.
   for(const [k,img] of bites.entries()){
    const source=spots[food[k]]

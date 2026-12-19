@@ -19,7 +19,7 @@ async function test(browser,touch){
   return r.fulfill({path:file,contentType:file.endsWith('.mjs')?'text/javascript':undefined})
  })
  await page.addInitScript(()=>{
-  // Two-player seed 22 opens with Diner, Ref, Defender and Jockey.
+  // Two-player seed 22 opens with Dining, Ref, Defender and Jockey.
   const random=Math.random
   Math.random=()=>{Math.random=random;return 22/4294967296}
   localStorage.setItem('des.tour.v1','done')

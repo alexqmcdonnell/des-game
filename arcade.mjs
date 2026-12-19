@@ -495,7 +495,11 @@ function launch(M){
    if(motion)markLanding(root.querySelector('.yours [data-slot="'+event.slot+'"] .playing'),0,v.pace==='Fast')
    return
   }
-  const c=event.trade?scoring().getCard(event.gift):event.card
+  // The board records the old meal for scoring history. Only the bare
+  // Dining card travels to the new hand, including on a DJ exchange.
+  const movingFace=face=>face?.meal&&(event.trade||msg.startsWith('stole '))
+   ?scoring().getCard(M.baseId(face.id)):face
+  const c=event.trade?scoring().getCard(event.gift):movingFace(event.card)
   const drawn=drawGroups(events).find(g=>g.i===i)?.count??0
   const discarded=msg.startsWith('discarded ')
   const danger=discarded||/^(removed|stole|replaced) /.test(msg)||/^(crashed|repeated|missed)/.test(msg)
@@ -532,7 +536,7 @@ function launch(M){
   const hit=event.target??-1
   let result=simultaneous?group.map(e=>who(e.i)+' · '+esc(e.card.name)).join(' / '):
     events.slice(events.indexOf(event)).filter(e=>e===event||!e.msg.startsWith('drew ')).slice(0,2).map(e=>who(e.i)+' '+txt(e.msg)).join(' · ')
-  let content=(simultaneous?group:[event]).map(e=>'<div class="zoom">'+cardHTML(e.card??c)+'</div>').join('')
+  let content=(simultaneous?group:[event]).map(e=>'<div class="zoom">'+cardHTML(movingFace(e.card??c))+'</div>').join('')
   {
    const dest=event.gift!=null?hit:i
    const out=scoring().getCard(event.removed??event.old)
@@ -543,7 +547,7 @@ function launch(M){
     result='Chef joins the stack ('+M.stackSize(event.placed)+' Chefs). Scoring only. No play power.'
    }else if(event.trade){
     title=who(i)+' · DJ swap'
-    content=transfer(out,whose(i)+' hand','take')+transfer(c,whose(hit)+' team','team')
+    content=transfer(movingFace(out),whose(i)+' hand','take')+transfer(c,whose(hit)+' team','team')
     result=(out.height>1?'All '+out.height+' Chefs go into '+(i?whose(i):'your')+' hand. ':'')+'No play powers fire.'
     sound?.play('pass')
    }else if(discarded){
@@ -592,7 +596,7 @@ function launch(M){
   if(direct){
    // Move only the top Chef from hand. The stack belongs to the slot.
    const outgoing=event.removed??event.old
-   const moving=outgoing==null?[c]:[scoring().getCard(outgoing),c]
+   const moving=outgoing==null?[c]:[movingFace(scoring().getCard(outgoing)),c]
    // Fly the board portrait we already warmed. Fetching a close-up here
    // can leave only the blurred placeholder visible for the entire flip.
    content=moving.map(face=>'<div class="zoom">'+dreamFace(face)+'</div>').join('')
@@ -1070,7 +1074,7 @@ function launch(M){
   const take=state.players[p.target].slots[p.slot]
   const name=take.height>1?take.height+' Chefs':take.name.replace(/ Des$/,'')
   const give=state.hand[+el.dataset.hand].name.replace(/ Des$/,'')
-  stageChoice(el,k,'Take '+name,'Confirm','Give '+give)
+  stageChoice(el,k,'Take '+name,'Confirm','Give '+give+(take.meal?'. Meal discarded.':''))
   const cue=root.querySelector('.cue')
   const back=cue.querySelector('.cancelMove')
   if(!back)return
@@ -1093,7 +1097,7 @@ function launch(M){
    return stageChoice(target,k,'Replace '+subject+' with '+incoming.name+'?','Play',
     warning,warning?'openingChoice':'',origin)
   }
-  stageChoice(target,k,(steal?'Take ':'Discard ')+subject+'?',steal?'Take':'Discard',steal?'Into your hand.':'')
+  stageChoice(target,k,(steal?'Take ':'Discard ')+subject+'?',steal?'Take':'Discard',steal?(outgoing.meal?'Meal discarded. Take at 0★.':'Into your hand.'):'')
  }
  const fanIndex=new WeakMap()
  function showFan(p){

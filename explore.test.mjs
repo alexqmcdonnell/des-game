@@ -66,7 +66,7 @@ test('Explore cannot save Gluten-Free Menu for a later neighbor or trigger it on
  assert.equal(score(replaced),2)
 })
 
-test('Explore counts nested meals and reserves the copies under Diner',()=>{
+test('Explore counts nested meals and reserves the copies under Dining',()=>{
  const first=exploreMove([pancakeId(6),null,null,null,null,null],'draw',1,DINER)
  const second=exploreMove(first,'draw',2,DINER)
  assert.equal(consumed(second[2]),7)

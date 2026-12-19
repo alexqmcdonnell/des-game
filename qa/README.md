@@ -16,7 +16,7 @@ node simulations/attack-check.mjs 2304
 
 The first command covers card interactions, saves, recaps, motion and scoring. The second runs 24 seeded games per four-player lineup. For a specific table, try `node lineup-test.mjs 120 balanced,rush,attack`. The last command runs 2,304 games each at two, four and six seats.
 
-Run `node qa/buffet.cjs` on port 4180 to play Chef then Diner. The old filename is retained. Expect immediate consumption, a tucked edge and +2★ without a second action. Use `node qa/explore.cjs` for movement and undo.
+Run `node qa/buffet.cjs` on port 4180 to play Chef then Dining. The old filename is retained. Expect immediate consumption, a tucked edge and +2★ without a second action. Use `node qa/explore.cjs` for movement and undo.
 
 ## Online tables
 
@@ -47,7 +47,7 @@ done)
 | keyboard | 5913 | Real keypresses, focus, FastPass, Step and hidden scores |
 | hand-fans | 187, 1607 | Count Ruby’s hand before and after Costco, watch it close, then play Investor. Check mobile, desktop, six seats and reduced motion. |
 | hand-gestures | 9046 | Costco, scrolling, hold to read, interruptions and drag placement |
-| resume | 1835 | Refresh during Rally, defense, Diner and Final swap, then finish |
+| resume | 1835 | Refresh during Rally, defense, Dining and Final swap, then finish |
 | spectator | 81 | Due Diligence and Rally ticker, secret throws and stable hands |
 | closing | 45 and 465 from v31, 4045, 20159, 7, 5 from v32 | Six-seat checkpoints, Defender eligibility, swaps and Chef replacement |
 | family-e2e | 0 by default | Mouse at two seats, touch at four, keyboard activation at six, scores, replay and rematch |

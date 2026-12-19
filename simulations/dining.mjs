@@ -1,0 +1,120 @@
+// Node 24. See dining.md. Run against a frozen rules snapshot so alternative
+// menus cannot affect a real table or silently change with future releases.
+import {execFileSync} from 'node:child_process'
+import assert from 'node:assert/strict'
+
+const [menu='current',batch='deals',limit]=process.argv.slice(2)
+assert(['current','three','two'].includes(menu))
+assert(['deals','late','first'].includes(batch))
+const count=Number(limit??({deals:2400,late:1000,first:850})[batch])
+assert(Number.isSafeInteger(count)&&count>0)
+const read=name=>execFileSync('git',['show','a6a242e:'+name+'.mjs'],{encoding:'utf8'})
+const url=text=>'data:text/javascript;base64,'+Buffer.from(text).toString('base64')
+let cards=read('lineup-cards')
+if(menu==='three'){
+ cards=cards.replace("['Diner',0,","['Diner',3,").replace('?2*consumed(id)','?consumed(id)')
+}else if(menu==='two'){
+ // Each stack occupies one spot. Choose the pair with the best resulting
+ // team score, breaking ties in favor of more physical cards eaten.
+ cards=cards.replace(' const meal=food.reduce',` if(food.length<=2)return portion(row,eat,food)
+ const pairs=food.map(skip=>portion(row,eat,food.filter(s=>s!==skip)))
+ return pairs.sort((a,b)=>score(b.row)-score(a.row)||b.meal-a.meal)[0]
+}
+function portion(row,eat,food){
+ const meal=food.reduce`)
+}
+const catalogue=url(cards)
+const link=text=>text.replace(/'\.\/lineup-cards\.mjs[^']*'/,"'"+catalogue+"'")
+const ai=url(link(read('lineup-ai')))
+const M=await import(url(link(read('lineup')).replace(/'\.\/lineup-ai\.mjs[^']*'/,"'"+ai+"'")))
+const history=url(link(read('match-history')))
+const {botView}=await import(url(read('checkpoint').replace(/'\.\/match-history\.mjs[^']*'/,"'"+history+"'")))
+assert.equal(M.RULES,13)
+const probe=M.buffet([13,9,13,null,13,null],1)
+assert.equal(probe.food.length,menu==='two'?2:3)
+assert.equal(M.score([9,null,null,null,null,null]),menu==='three'?3:0)
+assert.equal(M.score(probe.row),6)
+
+function rng(seed){
+ return ()=>{
+  seed=(seed+0x6d2b79f5)>>>0
+  let x=Math.imul(seed^(seed>>>15),seed|1)
+  x^=x+Math.imul(x^(x>>>7),x|61)
+  return ((x^(x>>>14))>>>0)/4294967296
+ }
+}
+function start(n,k){
+ const seed=Math.imul(k+1,0x95d741eb)^Math.imul(n,0x4a39b70d)
+ const r=rng(seed),g=M.create(r,Math.floor(r()*n),n)
+ const off=Math.floor(r()*4)
+ const styles=g.seats.map(i=>['balanced','rush','engine','attack'][(i+off)%4])
+ const rolls=rng(seed^0x384932)
+ function choose(q,options=q.options,rand=rolls){
+  const view=botView(g,q.i)
+  view.rand=rand
+  const o=options[M.bot(view,{...q,options},styles[q.i],2)]
+  const idx=q.options.indexOf(o)
+  assert(idx>=0)
+  return idx
+ }
+ return {g,it:M.play(g,M.names.slice()),choose}
+}
+const win=(g,i)=>g.winners.includes(i)?1/g.winners.length:0
+function deal(n,k){
+ const {g,it,choose}=start(n,k)
+ const opening=g.hands.map(h=>[...new Set(h)]),meals=[]
+ for(let x=it.next();!x.done;){
+  const q=x.value,index=choose(q)
+  if(q.type==='place'&&q.c===9&&!g.closing){
+   const row=g.rows[q.i],slot=q.options[index].slot
+   const placed=M.put(row,slot,9),m=M.buffet(placed,slot)
+   meals.push({seat:q.i,round:g.round,food:m?.food.length??0,cards:m?.meal??0,net:M.score(m?.row??placed)-M.score(row)})
+  }
+  x=it.next(index)
+ }
+ return {n,k,turns:g.turnNumber,opening,wins:g.seats.map(i=>win(g,i)),meals}
+}
+
+// Replay accepted indices to reach the identical state. The alternative is
+// a different play or pass now. Either branch can use Dining again later.
+function pair(n,k){
+ const main=start(n,k),{g,it,choose}=main,prefix=[]
+ for(let x=it.next();!x.done;){
+  const q=x.value,{i,options}=q,j=choose(q),cur=options[j]
+  if(q.type==='play'&&!q.extra&&!g.closing&&cur.mow==null&&g.hands[i].includes(9)&&g.hands[i].some(id=>id!==9)){
+   const row=g.rows[i]
+   const meals=M.places(row,9).map(({slot})=>M.buffet(M.put(row,slot,9),slot))
+    .filter(m=>m?.food.length>=2).sort((a,b)=>M.score(b.row)-M.score(a.row)||b.meal-a.meal)
+   const late=cur.id===9&&g.rows.every(r=>r.filter(id=>id==null).length<=1)
+   if(batch==='late'?late:meals.length>0){
+    const seed=Math.imul(k+3,0x841b0379)^Math.imul(n,0x41c64e6d)
+    const alt=cur.id!==9?j:choose(q,options.filter(o=>o.id!==9&&o.mow==null),rng(seed))
+    const dining=options.findIndex(o=>o.id===9&&o.mow==null)
+    const second=start(n,k)
+    second.it.next()
+    for(const move of prefix)second.it.next(move)
+    for(const key of ['rows','hands','deck'])assert.deepEqual(second.g[key],g[key])
+    function finish({g,it,choose},index,force){
+     const calls={}
+     let first=true
+     for(let next=it.next(index);!next.done;){
+      const u=next.value,key=u.type+u.i
+      calls[key]=(calls[key]||0)+1
+      const r=seed^Math.imul(g.turnNumber,0x9e3779b1)^Math.imul(u.i+1,0xf6a88c99)^Math.imul(calls[key],0x2b77b141)^Math.imul(u.type.charCodeAt(1),0x3a29061f)
+      const l=first&&force&&batch==='first'?u.options.findIndex(o=>o.slot===meals[0].eat):choose(u,u.options,rng(r))
+      first=false
+      next=it.next(l)
+     }
+     return {turns:g.turnNumber,win:win(g,i),score:M.score(g.rows[i])}
+    }
+    return {n,k,turn:g.turnNumber,eat:finish(main,dining,true),other:finish(second,alt,false)}
+   }
+  }
+  prefix.push(j)
+  x=it.next(j)
+ }
+}
+for(let k=0;k<count;k++)for(let n=2;n<=6;n++){
+ const result=batch==='deals'?deal(n,k):pair(n,k+(batch==='late'?18000:9000))
+ if(result)console.log(JSON.stringify(result))
+}

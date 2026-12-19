@@ -16,7 +16,7 @@ const data=[
  ['Jockey',0,'Photo Finish','+1★ per adjacent card.'],
  ['Contractor',1,'Home Inspection','Attack: See a rival’s full hand. Take any 1 card.'],
  ['Pickle',3,'Rally','Attack: Challenge a rival to rock paper scissors. Winner takes 1 card from loser’s team and adds to their hand.'],
- ['Diner',0,'Gluten-Free Menu','Consume all adjacent cards. +2★ for every card consumed. (Place consumed cards under this card.)'],
+ ['Dining',0,'Gluten-Free Menu','Eat all adjacent cards. Tuck them under for +2★ each.'],
  ['Skipper',2,'Takeout','Attack: Discard 1 Des from a rival’s team.'],
  ['Bartender',2,'On the House','Attack: Discard 1 rival card. Replace it with a card from your hand.'],
  ['Investor',1,'Due Diligence','Special Attack: Guess each rival’s hand size. For each correct guess, take 1 card from their team into your hand. (Cannot be blocked by Defender)'],
@@ -80,7 +80,7 @@ const lawns=new Map()
 // -1 is reserved for empty spots in the bot's arrangement cache.
 export const DINER=9,SPENT_DINER=-2
 // Rule 12 saves remember whether a Diner has used his optional meal.
-const buffetCard={...cards[DINER],timing:'score',power:'Buffet',text:'Buffet',
+const buffetCard={...cards[DINER],name:'Diner Des',timing:'score',power:'Buffet',text:'Buffet',
  condition:'Once per game, this card can consume all adjacent cards. Place consumed cards underneath. +2★ for every card consumed.'}
 const spent={...buffetCard,id:SPENT_DINER,count:0,spent:true,condition:'This Diner has already used Buffet.'}
 export const consumed=id=>Number.isSafeInteger(id)&&id<SPENT_DINER?SPENT_DINER-id:0
@@ -154,7 +154,7 @@ function makeScoring(rules){
  const deck=rules<13?cards.slice():cards
  if(rules===12)deck[DINER]=buffetCard
  if(legacy)deck[CONCERT]={...cards[CONCERT],condition:'Double ★ if you have another Concert on your team'}
- if(rules<12)deck[DINER]={...cards[DINER],stars:3,badge:'★3',attack:true,blockable:true,timing:'play',
+ if(rules<12)deck[DINER]={...cards[DINER],name:'Diner Des',stars:3,badge:'★3',attack:true,blockable:true,timing:'play',
   power:'Gluten-free Menu',text:'Gluten-free Menu',condition:'Attack: Ask a specific rival for a specific Des. If it’s in their hand, you take it. If not, they choose a card to give you.'}
  const card=rules<13?id=>{
   if(rules===12&&consumed(id))return {...buffetCard,id,meal:consumed(id),count:0}

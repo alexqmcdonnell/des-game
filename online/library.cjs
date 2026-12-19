@@ -34,6 +34,8 @@ module.exports=async function library(root,dir,allowed,pages){
   await mkdir(dirname(join(dir,file)),{recursive:true})
   await writeFile(join(dir,file),data)
  }
+ // Older Swipe links should show the current card after the Dining rename.
+ await publish('design/lineup/faces/Diner Des.png',await readFile(join(root,'design/lineup/faces/Dining Des.png')))
  for(const file of files){
   const data=await readFile(join(root,file))
   if(data.length<=25*1024*1024){await publish(file,data);continue}

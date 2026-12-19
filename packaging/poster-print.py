@@ -79,8 +79,8 @@ EDITIONS = {
         ('MAKE YOUR MOVE', 'Knock a rival Des out with Skipper', 'or trade one out with Bartender.')),
     'midnight': (
         '#061632', '#fff5cf', '#edba54', '#ffffeb',
-        ('Contractor', 'Diner', 'Defender'),
-        ('AFTER DARK', 'Inspect a rival’s hand or play', 'Diner to ask for a Des by name.')),
+        ('Contractor', 'Dining', 'Defender'),
+        ('AFTER DARK', 'Inspect a rival’s hand or play', 'Dining to eat adjacent cards.')),
     'breakfast': (
         '#701722', '#fff1cc', '#ffbd43', '#fff9e9',
         ('Chef', 'Captain', 'Hiker'),
