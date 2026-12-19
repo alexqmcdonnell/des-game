@@ -27,6 +27,7 @@
  --ui-accent:#20e1d2;
  --ui-accent-hover:#5deee1;
  --ui-teal:#00645f;
+ --ui-lift:0 3px 0 var(--ui-teal);
  --ui-tint:#ddf8f3;
  --attack:var(--ui-accent);
  --ui-accent-ink:var(--ui-ink);
@@ -53,7 +54,7 @@
  border-radius:var(--ui-radius)!important;
  min-height:40px!important;
  padding:9px 16px!important;
- box-shadow:none!important;
+ box-shadow:var(--button-shadow,none)!important;
  text-transform:none!important;
  letter-spacing:0!important;
  cursor:pointer;
@@ -64,31 +65,33 @@
 :is(.ui-primary,
   #board.lineup :is(button.action,#lockMix,#browseChoices,.openRally,#again),
   #modal :is(button.action,.gold,#skipBack,.fanConfirm,.rvChoice),
-  dialog .tourNext){
+  dialog .tourNext,
+  #modal[data-kind=read] .focusActions [data-play-card]){
  background:var(--ui-accent)!important;
  color:var(--ui-ink)!important;
- border:1px solid var(--ui-teal)!important;
+ border:0!important;
+ --button-shadow:var(--ui-lift);
+ font-weight:700!important;
+ text-align:center;
+ touch-action:manipulation;
+ &:enabled:active{translate:0 2px;--button-shadow:0 1px 0 var(--ui-teal)}
+ &:disabled{--button-shadow:none}
 }
 :is(.ui-primary,
   #board.lineup :is(button.action,#lockMix,#browseChoices,.openRally,#again),
   #modal :is(button.action,.gold,#skipBack,.fanConfirm,.rvChoice),
-  dialog .tourNext):hover{
+  dialog .tourNext,
+  #modal[data-kind=read] .focusActions [data-play-card]):where(:enabled):hover{
  background:var(--ui-accent-hover)!important;
- border-color:var(--ui-teal)!important;
  color:var(--ui-ink)!important;
 }
-/* The reader floats over navy, where the accent needs no dark edge. */
-#modal[data-kind=read] .focusActions [data-play-card]{
- background:var(--ui-accent);color:var(--ui-ink);border:1px solid var(--ui-accent)
-}
-#modal[data-kind=read] .focusActions [data-play-card]:hover{background:var(--ui-accent-hover)}
-#modal[data-kind=read] .focusActions [data-play-card]:active{background:#12c6b8}
 /* Secondary text inside a primary choice button stays readable. */
 #board.lineup button.action small,#modal button.action small{color:var(--ui-ink)!important}
 
 /* ---------- Secondary ---------- */
 :is(.ui-secondary,
   #board.lineup :is(#undoMix,#changeOffer,#changeDes,#replayCount,#newsHistory,.defendChoice>button,.tradeChoice>button:not(.skipAction))){
+ --button-shadow:none;
  background:#fff!important;
  color:var(--ui-ink)!important;
  border:1px solid var(--ui-line)!important;
@@ -107,6 +110,7 @@
   #board.lineup :is(#passTurn,.skipAction),
   #modal .skipAction,
   dialog .tourSkip){
+ --button-shadow:none;
  background:var(--ui-quiet)!important;
  color:var(--ui-muted)!important;
  border:1px solid var(--ui-quiet-line)!important;
@@ -125,6 +129,7 @@
 
 /* ---------- Danger: a confirmed loss for a rival ---------- */
 :is(.ui-danger,#modal.danger button.action){
+ --button-shadow:none;
  background:var(--ui-danger)!important;
  border-color:var(--ui-danger)!important;
  color:#fff!important;
@@ -195,7 +200,7 @@
 #board.lineup[data-phase=countReady] .mat .personal .cue #readyCount{
  position:relative;isolation:isolate;overflow:hidden;width:100%;min-height:var(--ready-height,52px)!important;
  font:750 18px/1.15 var(--ui-sans)!important;border-radius:14px!important;
- box-shadow:0 3px 0 var(--ui-teal)!important;touch-action:manipulation
+ box-shadow:var(--ui-lift)!important;touch-action:manipulation
 }
 #board.lineup[data-phase=countReady] .mat .personal .cue #readyCount:active{translate:0 2px;box-shadow:0 1px 0 var(--ui-teal)!important}
 @media(prefers-reduced-motion:no-preference){
@@ -470,6 +475,10 @@ body header #tableSettings:has(#sound[aria-pressed=false]) #testSound{display:no
 #board.lineup .mat .personal .cue[data-signal]>span:empty{display:none}
 #board.lineup .mat :is(.swapActions,.targetBrief,.moveChoice,.options,.cue) button:is(.skipAction,#passTurn,#changeOffer,#changeDes,.action,.ui-primary,.ui-secondary,.commitMove){
  min-height:44px!important;font-size:14px!important
+}
+#board.lineup .mat .moveChoice :is(.cancelMove,.commitMove){
+ display:inline-flex;align-items:center;justify-content:center;gap:5px;
+ margin:0;padding:8px clamp(10px,3vw,14px)!important
 }
 @media(max-width:680px) and (orientation:portrait){
  #board.lineup .mat .personal .cue[data-signal] #changeDes{font-size:0!important}

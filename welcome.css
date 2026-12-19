@@ -47,7 +47,7 @@ dialog.dreamWelcome::backdrop,body.atLobby:has(#board.lineup){
  transition:background .14s,translate .14s
 }
 .dreamWelcome .playModes .withFriends,.dreamWelcome .playModes .qsStart:only-child,.aiOptions .aiDone{
- background:var(--highlight);color:var(--ink);box-shadow:0 3px 0 var(--ui-teal)
+ background:var(--highlight);color:var(--ink);box-shadow:var(--ui-lift)
 }
 .dreamWelcome .playModes .qsStart:hover{background:#19375a}
 .dreamWelcome .playModes .withFriends:hover,.dreamWelcome .playModes .qsStart:only-child:hover,.aiOptions .aiDone:hover{background:var(--ui-accent-hover)}

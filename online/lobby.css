@@ -53,7 +53,7 @@ body.atLobby main#board{
 
 .roomPanel #roomSubmit,.roomPanel #roomStart,.roomPanel #roomRematch,.roomPanel #roomScan button{
  margin-top:22px;border:none;min-height:54px;width:100%;font:750 18px/1.25 var(--ui-sans);
- background:var(--ui-accent,#20e1d2);color:#0b1d36;box-shadow:none;transition:background .16s,translate .16s
+ background:var(--ui-accent,#20e1d2);color:var(--ui-ink);box-shadow:var(--ui-lift);transition:background .16s,translate .16s
 }
 .roomPanel .roomPrimary:not([disabled]):hover{background:var(--ui-accent-hover)!important}
 .roomPanel .roomPrimary:active{translate:0 2px}
@@ -203,7 +203,7 @@ body.atLobby main#board{
 #roomForm.invited .roomTabs[hidden],#roomCodeField[hidden]{display:none!important}
 #roomInvite{align-items:stretch;gap:12px;margin:0}
 #roomInvite #roomCopy{
- flex:1;min-height:64px;background:var(--ui-accent);color:#102640;border:0;border-radius:13px;
+ flex:1;min-height:64px;background:var(--ui-accent);color:var(--ui-ink);box-shadow:var(--ui-lift);border:0;border-radius:13px;
  font:700 clamp(16px,4.5vw,21px)/1 var(--ui-sans);gap:9px
 }
 #roomInvite #roomCopy svg{width:22px;height:22px}
