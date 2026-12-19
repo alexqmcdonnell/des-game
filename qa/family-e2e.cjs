@@ -275,10 +275,10 @@ async function test(browser,scenario){
   assert.deepEqual(totals,totals.slice().sort((a,b)=>b-a))
   for(let i=0;i<players;i++){
    await hit('.results [data-points]',i)
-   const points=(await page.locator('.localScore li strong').allTextContents()).map(Number.parseFloat)
+   assert.equal(await page.locator('dialog[open]').count(),0)
+   const points=(await page.locator('.lineupColumn section:not([hidden]) .scoreStamp b').allTextContents()).map(Number.parseFloat)
    assert.equal(points.length,6)
    assert.equal(points.reduce((a,b)=>a+b),totals[i])
-   await hit('#modal .close')
   }
   await hit('#matchReplay')
   assert.equal(await page.locator('.replayScores button').count(),players)

@@ -271,8 +271,8 @@
 #board .matchFinal :is(th,td):nth-child(2){width:88px}
 #board .matchFinal :is(th,td):last-child{width:92px}
 #board .matchFinal tbody tr{cursor:pointer;background:none;color:inherit}
-#board .matchFinal tbody tr:hover{background:#f2f4f5}
-#board .matchFinal tbody tr[data-standing="0"]{background:var(--ui-tint)}
+@media(hover:hover) and (pointer:fine){#board .matchFinal tbody tr:hover{background:#f2f4f5}}
+#board .matchFinal tbody tr:has(.teamSelect[aria-pressed=true]){background:var(--ui-tint)}
 #board .matchFinal .teamSelect{
  display:flex;align-items:center;gap:9px;width:100%;min-height:54px;padding:5px 0;
  text-align:left;overflow-wrap:anywhere;color:inherit;background:none;border:0;box-shadow:none;
@@ -284,8 +284,6 @@
 .matchFinal .swapDelta{font-size:14px;color:#506479;white-space:nowrap}
 #board .matchFinal .score{display:flex;justify-content:end;align-items:center;gap:9px;margin-left:auto;
  font:18px/1 Bungee;color:#132e44;letter-spacing:0;min-height:44px;padding:4px;background:none;white-space:nowrap;border:none;box-shadow:none}
-#board .matchFinal .score:after{content:'';width:6px;height:6px;transform:rotate(45deg);border:solid #426076;border-width:2px 2px 0 0}
-#board .matchFinal .score:hover{background:#fff}
 .matchFinal .scoreColumn>[data-show-team]{margin-top:auto}
 .matchFinal .finalHighlight{display:flex;align-items:center;gap:16px;padding:13px;background:#e9f2f0;border-radius:12px}
 .matchFinal .finalHighlight img{width:22%;max-width:86px;aspect-ratio:5/7;object-fit:cover;border-radius:7px}

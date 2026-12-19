@@ -115,7 +115,7 @@ export function scoreEdges(steps,slots,rules){
 
 // The results panel summarizes committed cards only. Bonuses include any
 // multiplier, so the featured card and the full score sheet always agree.
-export function finalTable(v,who,scoreButton,total,cardButton=null,avatar=()=>'',playButton=''){
+export function finalTable(v,who,total,cardButton=null,avatar=()=>'',playButton=''){
  const {getCard}=scoringFor(v.rules)
  const rows=v.players.map((player,i)=>{
   const team=total(player.slots)
@@ -150,7 +150,7 @@ export function finalTable(v,who,scoreButton,total,cardButton=null,avatar=()=>''
     <span class="finalRank">${rank}</span><span>${avatar(i)}${escapeName(who(i))}</span>${v.winners.includes(i)?'<svg class="finalCup" role="img" aria-label="Winner" viewBox="0 0 20 20"><path d="M5 3h10v4c0 4-2 6-5 6s-5-2-5-6zm0 2H2c0 4 2 5 4 5m9-5h3c0 4-2 5-4 5m-4 3v4m-4 0h8"/></svg>':''}
    </button></td>
    <td class="swapDelta">${change}</td>
-   <td>${scoreButton(i)}</td>
+   <td><span class="score" data-points="${i}">${points} ★</span></td>
   </tr>`
  }).join('')
  const lineups=teams.map(({i,points,slots,best})=>{

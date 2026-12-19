@@ -48,7 +48,7 @@ test('final standings distinguish hand changes, swaps and keeping the team',()=>
  const total=row=>score(row.map(c=>c.id))
  const change=event=>{
   const v={players:[{slots}],winners:[],log:[{i:0,...event}]}
-  const html=finalTable(v,()=> 'You',()=>total(slots),total)
+  const html=finalTable(v,()=> 'You',total)
   return html.match(/class="swapDelta">([^<]+)/)[1]
  }
  assert.equal(change({final:true,old:0,slot:0,hand:0}),'+3 ★')
@@ -65,7 +65,7 @@ test('a tie keeps both trophies and features the highest local score with exact 
  const slots=[6,4,15,14,8,pancakeId(3)].map(getCard)
  const player={slots,bonuses:[5,0,2,0,3,4]}
  const v={players:[player,player],winners:[0,1],log:[]}
- const html=finalTable(v,i=>i?'Ruby':'You',()=>'',row=>score(row.map(c=>c.id)))
+ const html=finalTable(v,i=>i?'Ruby':'You',row=>score(row.map(c=>c.id)))
  assert.equal(html.match(/class="finalCup"/g).length,2)
  assert.equal(html.match(/class="finalRank">1</g).length,2)
  assert.match(html,/Your top scorer/)
@@ -79,7 +79,7 @@ test('a winning stack explains its layers and the Captain multiplier',t=>{
  const slots=[pancakeId(3),0,4,14,1,2].map(getCard)
  const player={slots,bonuses:[10,0,0,0,0,0]}
  const v={players:[player],winners:[0],log:[]}
- const html=finalTable(v,()=>'You',()=>'',row=>score(row.map(c=>c.id)))
+ const html=finalTable(v,()=>'You',row=>score(row.map(c=>c.id)))
  assert.match(html,/3 Chefs/)
  assert.match(html,/\(2 \+ 4\) × 2 = 12 ★/)
  assert.match(html,/2 extra Chefs · Captain doubles it/)
@@ -92,7 +92,7 @@ test('Photo Finish replays identify contributing edges and count a double only o
  t.after(()=>{delete globalThis.window})
  const slots=[4,6,4,17,14,17].map(getCard)
  const v={rules:15,players:[{slots,bonuses:[0,6,0,2,0,2]}],winners:[0],log:[]}
- const html=finalTable(v,()=>'You',()=>'',row=>score(row.map(c=>c.id)),()=>'<button></button>')
+ const html=finalTable(v,()=>'You',row=>score(row.map(c=>c.id)),()=>'<button></button>')
  assert.equal(html.match(/class="scoreStamp"/g).length,6)
  assert.equal(html.match(/class="scoreEdge /g).length,5)
  assert.equal(html.match(/class="scoreMark [^"]+">\+1/g).length,3)
@@ -107,7 +107,7 @@ test('seam markers point toward the recipient and keep every star total on the c
  t.after(()=>{delete globalThis.window})
  const {getCard,score}=scoringFor(15)
  const render=ids=>finalTable({rules:15,players:[{slots:ids.map(getCard)}],winners:[0],log:[]},
-  ()=>'You',()=>'',row=>score(row.map(c=>c.id)),()=>'<button></button>')
+  ()=>'You',row=>score(row.map(c=>c.id)),()=>'<button></button>')
  const html=render([3,8,9,14,6,11])
  assert.deepEqual([...html.matchAll(/class="scoreMark (\w+)">([^<]+)/g)].map(m=>m.slice(1)),
   [['up','×2'],['down','+1'],['right','+1'],['left','+1']])
@@ -126,7 +126,7 @@ test('Inside Rail puts the +2 badge on Jockey without inventing a teammate conne
  t.after(()=>{delete globalThis.window})
  const slots=[6,3,3,6,3,0].map(getCard)
  const v={rules:16,players:[{slots,bonuses:[2,0,0,2,0,0]}],winners:[0],log:[]}
- const html=finalTable(v,()=>'You',()=>'',row=>score(row.map(c=>c.id)),()=>'<button></button>')
+ const html=finalTable(v,()=>'You',row=>score(row.map(c=>c.id)),()=>'<button></button>')
  assert.equal(html.match(/class="scoreOwn" aria-hidden="true">\+2/g).length,2)
  assert.doesNotMatch(html,/class="scoreEdge /)
  assert.match(html,/id="result-0-0"><b>3 ★/)
@@ -135,7 +135,7 @@ test('Inside Rail puts the +2 badge on Jockey without inventing a teammate conne
 
 test('the local lineup opens first even when a rival wins',()=>{
  const players=[5,8].map(id=>({slots:Array(6).fill(getCard(id))}))
- const html=finalTable({players,winners:[1],log:[]},i=>i?'Ruby':'You',()=>'',slots=>score(slots.map(c=>c.id)))
+ const html=finalTable({players,winners:[1],log:[]},i=>i?'Ruby':'You',slots=>score(slots.map(c=>c.id)))
  assert.match(html,/data-standing="1" class="victor"/)
  assert.match(html,/data-team="0" aria-pressed="true"/)
  assert.match(html,/id="lineup-0" data-show-team="0">/)

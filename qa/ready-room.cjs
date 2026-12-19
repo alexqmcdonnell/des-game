@@ -62,6 +62,19 @@ const code='ABCDEF2345',me=2
    ready.push(...names.map((_,i)=>i).filter(i=>!ready.includes(i)))
    rev++
    await p.waitForSelector('.matchFinal')
+   const selected=p.locator('.teamSelect[aria-pressed=true]')
+   assert.equal(await selected.getAttribute('data-team'),'0')
+   const tint=()=>selected.evaluate(el=>getComputedStyle(el.closest('tr')).backgroundColor)
+   const initialTint=await tint()
+   for(const [seat,cell] of [[1,'.score'],[2,'.swapDelta'],[0,'.teamSelect']]){
+    const row=p.locator('[data-standing="'+seat+'"]')
+    await row.locator(cell).tap()
+    assert.equal(await selected.getAttribute('data-team'),String(seat))
+    assert.equal(await tint(),initialTint)
+    assert.equal(await p.locator('.lineupColumn section:not([hidden])').getAttribute('id'),'lineup-'+seat)
+    assert.equal(await p.locator('dialog[open]').count(),0)
+    assert.equal(await row.locator('.score').evaluate(el=>getComputedStyle(el,'::after').content),'none')
+   }
    if(n===4){
     const size=()=>p.evaluate(()=>['.lineupTitle','.finalTeam','.finalSlot'].map(selector=>{
      const r=document.querySelector('.lineupColumn section:not([hidden]) '+selector).getBoundingClientRect()

@@ -1475,7 +1475,7 @@ function launch(M){
     el.style.setProperty('--lean',pos*3.3+'deg')
     el.style.setProperty('--arc',Math.round(pos**2*5)+'px')
    })
-   if(won)root.querySelector('.handarea').innerHTML=finalTable(v,who,scoreButton,total,(c,points,boosted,result)=>card(c,boosted?'boosted':'',-1,points,result),avatar,playButton(session.highlight,who,avatar))
+   if(won)root.querySelector('.handarea').innerHTML=finalTable(v,who,total,(c,points,boosted,result)=>card(c,boosted?'boosted':'',-1,points,result),avatar,playButton(session.highlight,who,avatar))
    for(const slot of root.querySelectorAll('.position .playing')){
     const cell=slot.parentElement
     const owner=Number(cell.parentElement.dataset.owner),index=Number(cell.dataset.slot)
@@ -1581,6 +1581,8 @@ function launch(M){
   $('#deal').onclick=start
  }
  document.addEventListener('click',e=>{
+  const standing=e.target.closest('.matchFinal [data-standing]')
+  if(standing){selectFinalTeam(root,standing.dataset.standing);return}
   const b=e.target.closest('button')
   if(root.classList.contains('eating')&&root.contains(e.target)){
    if(b?.matches('.buffetChoice .commitMove'))submit(+b.dataset.action)
@@ -1658,8 +1660,6 @@ function launch(M){
   }
   if(b.matches('.close'))modal.close()
   if(b.dataset.skip!=null){if(!cancelReveal&&!sent&&!showingIntro)confirmSkip(b);return}
-  const standing=b.closest('[data-standing]')
-  if(standing)selectFinalTeam(root,standing.dataset.standing)
   if(b.dataset.points!=null){
    const i=+b.dataset.points
    open(i?who(i)+'’s score':'Your score',breakdown(state.players[i].slots))
