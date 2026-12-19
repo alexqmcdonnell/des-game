@@ -79,7 +79,7 @@ const scenes=[
   ()=>'<div class="tourDuo">'+card(10,0)+card(5,1)+'<span class="tourBoost">Blocked!</span></div>'],
  ['Final Optimization','When all teams are full, make one last move to perfect your team.',
   ()=>team(example,true)],
- ['Make every star count','Move Pickle next to Ref to double Pickle’s stars. May the best Des win!',
+ ['Make every star count.','Find the best way to position your team for maximum score. May the best Des win!',
   ()=>'<div class="tourFinish">'+team(example,true)+'<div class="tourTotal"></div></div>']
 ]
 export function teach({firstOnly=false}={}){

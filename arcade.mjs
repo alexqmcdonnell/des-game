@@ -1548,9 +1548,8 @@ function launch(M){
    if(p?.type==='remix'||p?.type==='finalSwap')updateSwapHint(action?.hint??cornerHint())
    updateTurn(rallying?{...state,question:null}:state)
    const shared=won||target?null:root.querySelector('.shared')
-   const promptChanged=!!p&&previous?.active!==v.active
-   if(online)room.mountChat(shared,promptChanged)
-   else soloChat?.mount(shared,promptChanged)
+   if(online)room.mountChat(shared)
+   else soloChat?.mount(shared)
    const milestone=v.closing&&!previous?.closing&&!finale&&!won?'Deck empty · Scoring only':null
    updateTicker(root,oldTicker,events.slice().reverse(),who,playerFaces,v,announceTurn,q,milestone)
    showPrompt(root,action)

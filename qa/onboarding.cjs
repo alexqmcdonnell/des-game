@@ -27,7 +27,7 @@ const base=process.argv[2]||'http://127.0.0.1:4180/'
     await tour.waitFor({timeout:3000})
     if(i===1){
      assert.equal(await tour.locator('#tourTitle').innerText(),'Build the optimal team')
-     assert.deepEqual(await tour.locator('.tourStars').allTextContents(),['1','3','0','2','2','1'])
+     assert.deepEqual(await tour.locator('.tourStars').allTextContents(),['1','3','1','2','2','1'])
      assert.equal(await tour.locator('.tourStars svg:visible').count(),6)
     }
     if(i===1||i===5)assert.equal(await tour.locator('.tourSlot .tourCard').count(),6)
@@ -49,7 +49,8 @@ const base=process.argv[2]||'http://127.0.0.1:4180/'
      assert.equal(await tour.locator('.scoreMark.down').count(),1)
      assert.equal(await tour.locator('.tourTotal').textContent(),'13 ★ → 16 ★')
      assert.deepEqual(await tour.locator('.tourStars').allTextContents(),['1','6','1','4','2','2'])
-     assert.match(await tour.innerText(),/May the best Des win/)
+     assert.equal(await tour.locator('#tourTitle').textContent(),'Make every star count.')
+     assert.equal(await tour.locator('#tourText').textContent(),'Find the best way to position your team for maximum score. May the best Des win!')
     }
     if(i===2){
      const hand=tour.locator('.tourFan .tourCard')

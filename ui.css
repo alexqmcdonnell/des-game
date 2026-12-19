@@ -727,25 +727,42 @@ body:has(#board.lineup .mat) .bar .roundInfo span{font-size:11px;color:var(--ui-
 #board .shared:has(#tableChat) .ticker .yourTurn{translate:22px 0}
 #board .shared:has(#tableChat) .ticker strong:has(.thinking){padding-left:48px}
 #board .shared:has(#tableChat) .ticker :is(strong,small):not(.yourTurn){padding-right:3px}
-#board .shared:has(#chatEntry,.chatCall:not(.leaving)) .ticker{visibility:hidden}
-#board .shared :is(#tableChat,#chatEntry button){
+#board .shared:has(.chatCall:not(.leaving)) .ticker{visibility:hidden}
+#board :is(.shared #tableChat,#chatEntry button){
  display:grid;place-items:center;align-self:stretch;width:44px;height:100%;min-height:0;
  margin:0;padding:0;box-shadow:none;color:var(--ui-paper);border:0;background:none;border-radius:12px
 }
 #board .shared button#tableChat{grid-area:1/2;color:white}
 #board .shared #tableChat[hidden]{display:none}
-#board .shared :is(#tableChat,#chatEntry button):is(:focus-visible,:hover){background:#ffffff10}
-#board .shared #chatEntry button:is(:focus-visible,:hover){color:var(--ui-accent)}
+#board :is(.shared #tableChat,#chatEntry button):is(:focus-visible,:hover){background:#ffffff10}
+/* Keep the private prompt's footprint while composing below the live ticker. */
+#board .personal:has(> #chatEntry){position:relative}
+#board .personal:has(> #chatEntry)>:is(.cue,#tableIdentity){visibility:hidden;pointer-events:none}
 #board #chatEntry{
- grid-area:1/1/2/-1;display:grid;grid-template-columns:44px minmax(0,1fr) 44px;
- margin:0;padding:0;border:0;align-items:center;height:100%
+ position:absolute;inset:6px 8px auto;z-index:20;display:grid;
+ grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;
+ height:44px;margin:0;padding:0;border:0;border-radius:99px;background:var(--ui-ink);
+ box-shadow:0 0 0 2px var(--ui-paper)
 }
 #board #chatEntry input{
- width:100%;height:calc(100% - 6px);min-width:0;padding:0 14px;
- font:400 16px/1.2 var(--ui-sans);background:var(--ui-paper);border:none;
- border-radius:30px;color:var(--ui-ink);outline-offset:-2px;outline-color:var(--ui-accent)
+ width:100%;height:100%;min-width:0;margin:0;padding:0 6px;
+ font:400 16px/1.2 var(--ui-sans);background:transparent;border:none;
+ color:white;caret-color:var(--ui-accent);outline:none;box-shadow:none
 }
-#board .shared #chatEntry button[type=submit]{color:var(--ui-accent)}
+#board #chatEntry input::placeholder{color:#c9d4df}
+#board #chatEntry button{border-radius:50%!important}
+#board #chatEntry button[type=submit]{
+ color:var(--ui-ink);background:var(--ui-accent);border:4px solid var(--ui-ink)
+}
+#board #chatEntry button:disabled{opacity:.5}
+@media(max-height:450px) and (orientation:landscape){
+ #board #chatEntry{top:0;box-shadow:none;background:transparent}
+ #board #chatEntry::before{
+  content:"";position:absolute;inset:3px 0 7px;background:var(--ui-ink);border-radius:inherit;z-index:-1
+ }
+ #board #chatEntry button,#board #chatEntry input{padding-bottom:4px}
+ #board #chatEntry button[type=submit]{border:0;background:radial-gradient(circle at 50% 45%,var(--ui-accent) 14px,transparent 15px)}
+}
 #board .chatCall{
  grid-area:1/1;display:flex;align-items:center;justify-content:center;gap:6px;
  padding:0 4px 0 8px;min-width:0;height:100%;color:white;white-space:nowrap;
@@ -756,7 +773,8 @@ body:has(#board.lineup .mat) .bar .roundInfo span{font-size:11px;color:var(--ui-
 #board .chatCall span:last-child{overflow:hidden;min-width:0}
 @media(prefers-reduced-motion:no-preference){
  #board .chatCall{animation:chatIn .2s ease-out}
- @keyframes chatIn{from{transform:translateY(90%);opacity:0}}
+ #board .chatCall.outgoing{--chat-rise:150%;animation-duration:.3s}
+ @keyframes chatIn{from{transform:translateY(var(--chat-rise,90%));opacity:0}}
 }
 #board .ticker .specialCall{display:flex;flex:none;margin-right:5px;color:var(--ui-accent)}
 #board .ticker .specialCall .attackBolt{width:18px;height:19px}

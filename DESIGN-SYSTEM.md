@@ -15,7 +15,7 @@ This is the implementation guide. [Game design](GAME-DESIGN.md) records the reas
 | A phase starts | [Announcement over opponents](final.css) | Attacks and Final Optimization use sound, motion and Got it. The latter says “No more powers will activate.” Acknowledgement belongs to this device. |
 | A private contest or inspection | [Rally](rally.mjs) or [card reader](longpress.mjs) | Keep the background still. Use an understated X and restore focus. Controls inside the dialog own the interaction. Only show Return to Rally after dismissal, outside layout flow. Spectators follow the ticker. |
 
-**Whose turn?** Keep the local avatar and name in a navy pill at top left of the play area. Yield that space to a necessary instruction. The active player alone gets the turn sound and shimmering “Your turn!” pill. Keep chat white at the right. [Chat](table-chat.mjs) takes priority for five seconds, exits upward and releases queued events in order. Keep private choices out of public messages, history and replays.
+**Whose turn?** Keep the local avatar and name in a navy pill at top left of the play area. Yield that space to a necessary instruction. The active player alone gets the turn sound and shimmering “Your turn!” pill. Keep the white chat icon at the right. Compose across the top of the paper area in a navy pill with a teal up arrow. Temporarily hide the local identity and prompt without shifting cards. Keep the ticker live while typing. [Chat](table-chat.mjs) takes priority for five seconds, exits upward and releases queued events in order. Keep private choices out of public messages, history and replays.
 
 ## Use the existing visual language
 

@@ -15,7 +15,7 @@ export function tableChat(post){
  form.setAttribute('aria-label','Table chat')
  form.innerHTML='<button type="button" aria-label="Cancel message">'+svg('M6 6l12 12M18 6 6 18')+'</button>'+
   '<input aria-label="Message" autocomplete="off" maxlength="60" placeholder="Message the table" enterkeyhint="send" required>'+
-  '<button type="submit" aria-label="Send message" disabled>'+svg('M5 12h14m-6-6 6 6-6 6')+'</button>'
+  '<button type="submit" aria-label="Send message" disabled>'+svg('M12 20V4m-7 7 7-7 7 7')+'</button>'
  const input=form.querySelector('input'),send=form.lastElementChild
  const bubble=document.createElement('div')
  bubble.className='chatCall'
@@ -51,7 +51,7 @@ export function tableChat(post){
   exit.onfinish=dismiss
  }
  function show(){
-  if(!shared?.isConnected||editing||current||!queue.length)return
+  if(!shared?.isConnected||current||!queue.length)return
   clearTimeout(timer)
   if(document.hidden||!shared.offsetWidth||document.querySelector('dialog[open],.spotlight')){
    timer=setTimeout(show,350)
@@ -60,6 +60,7 @@ export function tableChat(post){
   resume=holdTicker(shared.querySelector('.ticker'))
   current=queue.shift()
   bubble.style.animation=''
+  bubble.classList.toggle('outgoing',current.own)
   bubble.innerHTML=playerIcon(current.face)+'<b></b><span dir="auto"></span>'
   bubble.querySelector('b').textContent=current.name
   const text=bubble.lastElementChild
@@ -92,9 +93,8 @@ export function tableChat(post){
  }
  button.onclick=()=>{
   editing=true
-  dismiss()
   button.hidden=true
-  shared.append(form)
+  shared.parentElement.querySelector('.personal').append(form)
   input.focus({preventScroll:true})
  }
  form.onkeydown=e=>{
@@ -127,12 +127,12 @@ export function tableChat(post){
     if(m.id<=last)continue
     last=m.id
     if(initial)continue
-    queue.push({name:m.seat===room.me?'You':room.names[m.seat],face:room.faces?.[m.seat]??m.seat,text:m.text})
+    queue.push({own:m.seat===room.me,name:m.seat===room.me?'You':room.names[m.seat],face:room.faces?.[m.seat]??m.seat,text:m.text})
     if(queue.length>5)queue.shift()
    }
    show()
   },
-  mount(el,priority){
+  mount(el){
    shared=el
    if(!shared){
     if(current&&!exit)queue.unshift(current)
@@ -142,19 +142,15 @@ export function tableChat(post){
    }
    shared.append(button)
    if(exit)dismiss()
+   button.hidden=editing
+   if(editing){
+    shared.parentElement.querySelector('.personal').append(form)
+    queueMicrotask(()=>{if(editing&&form.isConnected)input.focus({preventScroll:true})})
+   }
    if(current){
     bubble.style.animation='none'
     shared.append(bubble)
     return
-   }
-   if(priority){
-    editing=false
-    form.remove()
-    button.hidden=false
-   }
-   if(editing){
-    shared.append(form)
-    queueMicrotask(()=>{if(editing&&form.isConnected)input.focus({preventScroll:true})})
    }
    if(queue.length)queueMicrotask(show)
   },
