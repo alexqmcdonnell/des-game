@@ -3,14 +3,14 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {create,play,cards,LAWN,lawnId,unwrap,localScore,score} from './lineup.mjs'
 
-const [doctor,dj,costco,,ref,defender,jockey,contractor,pickle,diner,skipper]=cards.map(c=>c.id)
+const [doctor,dj,costco,,ref,defender,jockey,contractor,pickle,diner,skipper,,,chef,captain,hiker]=cards.map(c=>c.id)
 const full=[doctor,costco,ref,jockey,pickle,diner]
 const pack=cards.flatMap(c=>Array(c.count).fill(c.id))
 const sorted=ids=>ids.toSorted((a,b)=>a-b)
 
 // Each array inside a team represents the actual face-down cards under one
 // Lawn Care. Track their identities, not just their count, across moves.
-function deal(hand,team,rival=[],rules=6){
+function deal(hand,team,rival=[],rules=6,draw){
  const g=create(()=>.5,0,2)
  g.rules=rules
  g.peaceful=false
@@ -27,6 +27,11 @@ function deal(hand,team,rival=[],rules=6){
   const index=g.deck.indexOf(id)
   assert.notEqual(index,-1,'fixture exhausted '+cards[id].name)
   g.deck.splice(index,1)
+ }
+ if(draw!=null){
+  const index=g.deck.indexOf(draw)
+  assert.notEqual(index,-1)
+  g.deck.push(...g.deck.splice(index,1))
  }
  const game=play(g)
  let q=game.next().value
@@ -159,4 +164,42 @@ test('DJ takes a bare Lawn Care into hand and discards only the tucked cards',()
  assert.equal(s.g.rows[1][0],contractor)
  assert.deepEqual(s.g.tucked[1][0],[])
  assert.deepEqual(s.g.trash,[pickle,doctor])
+})
+
+test('Rules 15 · a +4 lawn cannot consume the lone draw needed to finish the table',()=>{
+ const team=[contractor,dj,chef,[costco,pickle,diner,doctor],hiker]
+ const s=deal([],team,full,15,jockey)
+ assert.deepEqual(s.g.hands[0],[jockey])
+ assert.deepEqual(s.q.options.map(o=>o.id),[jockey])
+ s.place(5)
+ assert.equal(s.q.type,'finalSwap')
+ assert.equal(s.g.rows[0][5],jockey)
+ assert.equal(localScore(s.g.rows[0],3),5)
+ assert.deepEqual(s.g.tucked[0][3],team[3])
+})
+
+test('Rules 15 · the fourth tuck still adds 1★ and doubles with Captain, with no fifth end-of-turn offer',()=>{
+ const team=[[costco,pickle,doctor],null,null,captain]
+ const s=deal([jockey,diner],team,[],15)
+ s.place(1)
+ s.pick('endTurn',o=>o.mow===0&&o.reserve===0)
+ assert.equal(s.g.rows[0][0],lawnId(4))
+ assert.equal(localScore(s.g.rows[0],0),10)
+ assert.equal(s.q.i,1)
+ const t=deal([jockey,diner],[s.g.tucked[0][0],null,null,captain],[],15)
+ t.place(1)
+ assert.equal(t.q.i,1)
+ assert.equal(t.q.type,'play')
+})
+
+test('Rules 15 · filling one lawn leaves another eligible, still only once per turn',()=>{
+ const s=deal([jockey,diner],[[costco,pickle,doctor,ref],[defender]],[],15)
+ const options=s.q.options.filter(o=>o.mow!=null)
+ assert.deepEqual(options.map(o=>o.mow),s.g.hands[0].map(()=>1))
+ s.pick('play',o=>o.mow===1&&o.reserve===1)
+ assert(!s.q.options.some(o=>o.mow!=null))
+ assert.equal(s.g.rows[0][0],lawnId(4))
+ assert.equal(s.g.rows[0][1],lawnId(2))
+ s.place(2)
+ assert.equal(s.q.i,1)
 })

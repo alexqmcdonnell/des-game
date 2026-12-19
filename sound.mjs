@@ -242,6 +242,14 @@ export function audioControls(nav){
     note(2349.32,.195,.13,.035)
     break
    case 'respond':bell(740,0);bell(587.33,.1);break
+   case 'attacksLive':
+    // Quick sword sweep, then a bright two-note strike.
+    brush(950,6900,.17,.16)
+    note(175,.105,.19,.18,82)
+    note(659.25,.11,.32,.12)
+    note(1318.51,.11,.48,.082)
+    note(987.77,.195,.41,.098)
+    break
    case 'optimization':
     // A quick fan of cards and a bright major chord on the title hit.
     for(const t of [0,.06,.12])brush(1200,5900,.13,.14,t)

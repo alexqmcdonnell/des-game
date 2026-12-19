@@ -25,6 +25,18 @@ test('Explore discards tucks from a moved Lawn Care and preserves other tucks',(
  assert.deepEqual(exploreMove(tucked,'less',0),start)
 })
 
+test('Explore caps each Lawn Care at +4 for both drags and the + shortcut',()=>{
+ const row=[lawnId(3),LAWN,null,14,null,null]
+ const full=exploreMove(row,'tuck',0,12)
+ assert.deepEqual(exploreMove(row,'more',0),full)
+ assert.equal(score(full),13)
+ assert.equal(exploreMove(full,'tuck',0,8),full)
+ assert.equal(exploreMove(full,'more',0),full)
+ assert.equal(exploreMove(full,'tuck',1,8)[1],lawnId(1))
+ assert.deepEqual(exploreMove(full,'less',0),row)
+ assert.equal(exploreMove(full,'swap',0,2)[2],LAWN)
+})
+
 test('Explore applies a single Yoga hold to current and newly added Yogas',()=>{
  const start=[YOGA,null,null,14,YOGA,null]
  const held=exploreMove(start,'hold',0)

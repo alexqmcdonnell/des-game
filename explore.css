@@ -48,6 +48,7 @@ dialog.explorer[open]{
 }
 .labCue{display:flex;gap:4px;align-items:center;justify-content:center;height:clamp(64px,9dvh,84px)}
 .labCue:has(button){justify-content:space-between;text-align:left}
+.labCue [role=status]:focus-visible{outline:2px solid var(--ui-teal);outline-offset:2px;border-radius:4px}
 .labCue strong{display:block;font:700 clamp(15px,4.35vw,19px)/1.14 var(--ui-instruction);letter-spacing:-.025em}
 .labCue small{display:block;margin-top:3px;font:500 clamp(12px,3vw,14px)/1.2 var(--ui-sans);color:var(--ui-muted);text-wrap:balance}
 .labTools{display:flex;flex:none;gap:4px}

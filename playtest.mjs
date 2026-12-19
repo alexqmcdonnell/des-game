@@ -34,6 +34,53 @@ function pairView(d){
  ${row('On winning teams',pct(p.winning))}${row('Win rate together',pct(p.win))}${row('Bonus per connection','+'+star(p.points))}<small>${num(p.teams)} teams</small></article>`).join('')
 }
 const selector=(id,entries,val)=>`<select id="${id}" aria-label="Rank ${id} by">${Object.entries(entries).map(([k,s])=>`<option value="${k}" ${val===k?'selected':''}>${s}</option>`).join('')}</select>`
+let dataset='distribution'
+function scores(d){
+ const a=d[dataset],b=a.bins,max=b.length-1
+ const lo=Math.min(a.min,Math.floor(a.mean-a.sd*3)),hi=Math.max(max,Math.ceil(a.mean+a.sd*3))
+ const len=hi-lo+1
+ const curve=x=>100*Math.exp(-.5*((x-a.mean)/a.sd)**2)/(a.sd*Math.sqrt(2*Math.PI))
+ const ceiling=Math.ceil(Math.max(curve(a.mean),100*Math.max(...b)/a.count)/5)*5
+ const x=v=>1000*(v-lo+.5)/len,y=p=>250*(1-p/ceiling)
+ const points=Array.from({length:len*8+1},(_,i)=>lo-.5+i/8).map(v=>x(v).toFixed(2)+','+y(curve(v)).toFixed(2)).join(' ')
+ const bars=Array.from({length:len},(_,i)=>{
+  const v=i+lo,h=250-y(100*(b[v]||0)/a.count)
+  return `<rect data-score="${v}" x="${x(v)-405/len}" y="${250-h}" width="${810/len}" height="${h}" rx="3" fill="#12b9aa"/>`
+ }).join('')
+ $('#distribution').innerHTML=`<div class="curveKey"><b>${num(a.count)} scores</b><span>Observed</span><span>Bell curve</span></div>
+ <div class="chart">
+  <svg viewBox="0 0 1000 250" preserveAspectRatio="none" role="img" aria-label="Score frequencies and a normal curve with the same average and standard deviation">
+   ${Array.from({length:ceiling/5+1},(_,i)=>`<path d="M0 ${y(5*i)}H1000" stroke="#ffffff35" vector-effect="non-scaling-stroke"/>`).join('')}
+   ${bars}
+   <polyline fill="none" stroke="#ffb477" stroke-width="3" stroke-linejoin="round" points="${points}" vector-effect="non-scaling-stroke"/>
+  </svg>
+  ${Array.from({length:ceiling/5+1},(_,i)=>`<small class="yAxis" style="top:${y(i*5)/2.5}%">${i*5}%</small>`).join('')}
+  ${Array.from({length:len},(_,i)=>lo+i).filter(v=>v%5===0).map(v=>`<small class="xAxis" style="left:${x(v)/10}%">${v}★</small>`).join('')}
+  <input id="scoreInput" type="range" min="${lo}" max="${hi}" step="1" value="${a.median}" aria-label="Inspect a score">
+ </div>
+ <output for="scoreInput" id="readout"></output>
+ <div class="curveStats">${stat(a.mean.toFixed(1)+'★','Average') }${stat(a.median+'★','Median')}${stat(a.q1+'–'+a.q3+'★','Middle 50%')}${stat(max+'★','Highest')}</div>`
+ const input=$('#scoreInput')
+ const read=()=>{
+  const v=+input.value,f=b[v]||0,portion=100*f/a.count,above=100*b.slice(v).reduce((t,m)=>t+m,0)/a.count
+  $('#distribution rect[fill="#fffaf1"]')?.setAttribute('fill','#12b9aa')
+  $('#distribution [data-score="'+v+'"]').setAttribute('fill','#fffaf1')
+  const rounded=x=>x>0&&x<.1?'<0.1%':pct(x)
+  const text=v+'★  ·  '+num(f)+' scores ('+rounded(portion)+')  ·  '+rounded(above)+' at or above'
+  $('#readout').textContent=text
+  input.setAttribute('aria-valuetext',text)
+ }
+ input.oninput=read
+ input.onpointermove=e=>{
+  if(e.pointerType==='mouse'&&!e.buttons){
+   const r=input.getBoundingClientRect()
+   input.value=lo+Math.floor(len*(e.clientX-r.left)/r.width)
+   read()
+  }
+ }
+ read()
+}
+
 function render(n){
  const d=data[n],a=d.strategies.slice().sort((a,b)=>b.win-a.win),best=a[0],who=policy[best.policy],dine=d.dining,big=dine.peak
  const size=n==='all'?'All sizes':n+' players'
@@ -45,6 +92,11 @@ function render(n){
  ${stat(pct(winner.winning),winner.name+' on winning teams')}
  ${stat(pct(d.verticalPair.win),'Win rate with Captain doubling Concert')}
  ${stat(pct(d.close),'Games decided by 2★ or less')}
+ </section>
+ <section id="scores">
+ ${title(size+' · Final scores','Where scores land',selector('sample',{distribution:'All teams',winningScores:'Winning scores'},dataset))}
+ <article class="dark" id="distribution"></article>
+ <p class="note" style="margin-top:12px">Tap or slide across the bars to inspect a score. The curve uses the observed mean and standard deviation. Winning scores count once per game, including ties.</p>
  </section>
  <section id="cards">
  ${title(size+' · '+num(d.games)+' games','The winning six',selector('cardsort',Object.fromEntries(Object.entries(charts).map(([key,c])=>[key,c[0]])),mode))}
@@ -94,6 +146,8 @@ function render(n){
  ${n==='all'?[2,3,4,5,6].map(k=>metric(k+' players',data[k].firstWin,55,pct(data[k].firstWin),100/k)).join(''):d.bySeat.map((v,i)=>metric('Seat '+(i+1),v,base*1.3,pct(v),base)).join('')}
  <small>${n==='all'?'First seat win rate at each table size.':'Win rate in play order, starting with the first player.'} The tick marks an even split.</small></article></div></section>
  <details><summary>How to read the tests</summary><p>All games use the 90-card rules 14 deck. The main sample has 2,400 seeded games at each size and 48,000 player seats. A second independent test repeats 600 deals per size four ways. No human matches or private room data are included.</p><p>Winners split one unit of credit in a tie. A card counts once per team for appearances, even with duplicates. Expected win rates average one divided by the player count over the relevant seats. Overall rates reflect the mix of sizes. Opening estimates group uncertainty by deal. These are exploratory comparisons across 20 cards. Small differences may be chance. Bot strategy and card survival affect final lineup rates.</p><p><a href="https://github.com/alexqmcdonnell/des-game/tree/main/simulations">Reproduce the simulations →</a></p></details>`
+ scores(d)
+ $('#sample').onchange=e=>{dataset=e.target.value;scores(d)}
  cardView(d);pairView(d)
  $('#cardsort').onchange=e=>{mode=e.target.value;selected=d.roles.reduce((a,b)=>a[mode]>b[mode]?a:b).id;cardView(d)}
  $('#pairsort').onchange=e=>{sortPair=e.target.value;pairView(d)}

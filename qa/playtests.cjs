@@ -18,6 +18,13 @@ const base=process.argv[2]||'http://127.0.0.1:4180/'
     await p.waitForSelector('#filters button')
     await p.evaluate(()=>document.fonts.ready)
     if(page==='playtest'){
+     assert.match(await p.locator('.curveKey').innerText(),/48,000 scores/)
+     await p.selectOption('#sample','winningScores')
+     assert.match(await p.locator('.curveKey').innerText(),/12,000 scores/)
+     await p.focus('#scoreInput')
+     await p.keyboard.press('ArrowRight')
+     assert.match(await p.locator('#readout').innerText(),/at or above/)
+     await p.selectOption('#sample','distribution')
      await p.click('#more')
      assert.equal(await p.locator('.rank').count(),20)
      for(const v of ['winning','winWith','win','lift','winPlayed','points','played','final']){

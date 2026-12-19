@@ -63,11 +63,15 @@ async function test(browser,scenario){
   if(await loc('#scoring').isVisible())await hit('#tableMenu')
   await loc('#scoring').waitFor({state:'hidden'})
  }
- const ready=async()=>page.waitForFunction(()=>{
+ const ready=async()=>{
+  await page.waitForFunction(()=>{
+  if(document.querySelector(".attackIntro[open]"))return true
   const d=document.querySelector('#board')
   if(document.querySelector('.scoreShow,.lastRally'))return true
   return d?.dataset.phase&&d.dataset.phase!=='waiting'&&!document.querySelector('.quickStart,.spotlight,.optimizationIntro,.rallyChoice[data-stage=result]')
  },null,{timeout:{Fast:90000,Normal:240000,Learn:420000}[pace]})
+  if(await loc('.attackIntro[open]').count()){await hit('.attackIntro button');await ready()}
+ }
  try{
   const url=new URL(base)
   url.searchParams.set('players',n)

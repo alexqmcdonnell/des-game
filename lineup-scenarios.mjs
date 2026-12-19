@@ -2223,14 +2223,14 @@ test('Ending a turn keeps every tucked card, even when another Lawn Care is avai
  intact(s.g)
 })
 
-test('A fifth tuck grows Lawn Care by one, doubles with Captain and stays distinct from Yoga',()=>{
- const s=setup([pickle,hiker],{team:[lawnId(4),yoga,null,captain],rules:5})
+for(const rules of [5,14])test('Rules '+rules+' · a fifth tuck still grows Lawn Care, doubles with Captain and stays distinct from Yoga',()=>{
+ const s=setup([pickle,hiker],{team:[lawnId(4),yoga,null,captain],rules})
  s.g.tucked[0][0]=s.g.deck.splice(0,4)
  s.pick('play',o=>o.mow===0&&o.reserve===0)
  assert.equal(s.g.tucked[0][0].length,5)
  assert.equal(s.g.tucked[0][0].at(-1),pickle)
  assert.equal(s.g.rows[0][0],lawnId(5))
- assert.equal(localScore(s.g.rows[0],0),12)
+ assert.equal(scoringFor(rules).localScore(s.g.rows[0],0),12)
  assert.equal(stillId,31)
  assert.equal(lawnId(4),30)
  assert.equal(growth(stillId),0)
@@ -2250,9 +2250,9 @@ test('Saved rule 4 games retain the original four-card mowing limit',()=>{
  s.next()
 })
 
-test('When all loose cards are tucked, final swaps still finish with no phantom draw',()=>{
+test('Rules 14 · when all loose cards are tucked, final swaps still finish with no phantom draw',()=>{
  const g=create(()=>.5,0,2)
- assert.equal(g.rules,14)
+ g.rules=14
  const loose=pack()
  loose.splice(loose.indexOf(lawn),1)
  g.rows[0][0]=lawnId(loose.length)
@@ -2265,7 +2265,7 @@ test('When all loose cards are tucked, final swaps still finish with no phantom 
  assert.equal(it.next(0).value.type,'finalSwap')
  assert(it.next(0).done)
  assert.deepEqual(g.winners,[0])
- assert.equal(score(g.rows[0]),DECK)
+ assert.equal(scoringFor(14).score(g.rows[0]),DECK)
  intact(g)
 })
 
@@ -2469,7 +2469,8 @@ test('Diner keeps the name, timing and attack status from the original deal',()=
   [11,'Gluten-free Menu','play',3,true],
   [12,'Buffet','score',0,false],
   [13,'Gluten-Free Menu','play',0,false],
-  [14,'Gluten-Free Menu','play',2,false]
+  [14,'Gluten-Free Menu','play',2,false],
+  [15,'Gluten-Free Menu','play',2,false]
  ]){
   const card=scoringFor(rules).getCard(diner)
   assert.equal(card.name,rules>=13?'Dining Des':'Diner Des')
@@ -2574,7 +2575,9 @@ test('a bot places Dining beside Defender to preserve the Ref and Pickle double'
 test('Dining and Lawn Care explain their shared movement cost',()=>{
  const fine=' (discard stack if this card moves)'
  assert.equal(cards[diner].condition,'Eat two adjacent cards. +1★ for each.'+fine)
- assert.equal(cards[lawn].condition,'Once per turn, you may place one card from your hand under this card. +1★ for each.'+fine)
+ const mow='Once per turn, you may place one card from your hand under this card. +1★ for each'
+ assert.equal(scoringFor(14).getCard(lawn).condition,mow+'.'+fine)
+ assert.equal(cards[lawn].condition,mow+', up to +4★.'+fine)
 })
 
 test('Dining commits a pair only on placement, counting all Chefs but only the Lawn Care host',()=>{

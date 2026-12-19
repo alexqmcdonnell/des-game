@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import {RULES,create,play,bot,score,names} from '../lineup.mjs'
 import {botView} from '../checkpoint.mjs'
-assert.equal(RULES,14)
+assert.equal(RULES,15)
 const policies=['balanced','rush','engine','attack']
 const sizes=[2,3,4,5,6]
 const limit=Number(process.argv[2]||600)

@@ -27,7 +27,7 @@ import {installReading,readCard} from './longpress.mjs?v=83'
 import {announceOptimization,lawnLoss,removalLoss,swapHint,previewFinalPlay,previewPlacement,selectFinalTeam,finalTable,teamOrigins,slideTeam,teamSources} from './final.mjs?v=86'
 import {tuckFlight,focusTransition,drawGroups,renderFans,animateTable,dealOpening,fanHand,handPositions} from './table-motion.mjs?v=86'
 import {installDrag} from './drag.mjs?v=57'
-import {dreamFace,dreamArt,ruleHTML} from './dream-face.mjs?v=83'
+import {dreamFace,dreamArt,ruleHTML,sword,bolt} from './dream-face.mjs?v=83'
 import {audioControls} from './sound.mjs?v=86'
 import {updateTurn,updateTicker} from './turn.mjs?v=83'
 import {guide} from './guide.mjs?v=83'
@@ -339,11 +339,49 @@ function launch(M){
   turnPending=false
   sound?.play('turn')
  }
+ function announceAttacks(done){
+  clearPeek()
+  const area=root.querySelector('.rivals')
+  const intro=document.createElement('dialog')
+  intro.className='attackIntro'
+  intro.setAttribute('aria-labelledby','attackIntroTitle')
+  intro.innerHTML='<div><span aria-hidden="true">'+sword+bolt+'</span><b id="attackIntroTitle">Attacks are live!</b><button type="button" class="ui-primary" autofocus>Got it</button></div>'
+  function fit(){
+   const r=area.getBoundingClientRect()
+   // An unusually shallow or hidden board still needs a reachable dismissal.
+   const height=Math.max(r.width>=515?62:92,r.height)
+   intro.style.cssText='left:'+r.left+'px;top:'+Math.max(0,Math.min(r.top,innerHeight-height))+'px;width:'+r.width+'px;height:'+height+'px'
+  }
+  const watch=new ResizeObserver(fit)
+  function open(){
+   if(document.hidden)return
+   document.removeEventListener('visibilitychange',open)
+   document.body.append(intro)
+   fit()
+   intro.showModal()
+   watch.observe(area)
+   window.addEventListener('resize',fit)
+   sound?.play('attacksLive')
+  }
+  function close(){
+   document.removeEventListener('visibilitychange',open)
+   watch.disconnect()
+   window.removeEventListener('resize',fit)
+   intro.close()
+   intro.remove()
+  }
+  intro.oncancel=e=>e.preventDefault()
+  intro.querySelector('button').onclick=()=>{close();done()}
+  if(document.hidden)document.addEventListener('visibilitychange',open)
+  else open()
+  return close
+ }
  function receive(v){
   stopReveal()
   const ticket=epoch
   // Include a first connection at the opening of the phase, but never repeat for later seats.
   let enteringFinal=state?.phase!=='finalSwap'&&v.phase==='finalSwap'&&(state!=null||v.finalIndex===0)
+  let enteringAttacks=v.peaceful&&!v.closing&&!enteringFinal&&state?.round<=M.PEACE_ROUNDS&&v.round===M.PEACE_ROUNDS+1
   const arriving=v.question&&(!state?.question||state.round!==v.round||state.turn!==v.turn)
   function announce(){
    if(showingIntro)return
@@ -407,7 +445,7 @@ function launch(M){
       tucks.push(tuckFlight(root,{i:e.i,from,eat:e.eat}))
     }
    }
-   if(!old||old.round!==v.round||old.turn!==v.turn)turnPending=v.turn===me&&!enteringFinal
+   if(!old||old.round!==v.round||old.turn!==v.turn)turnPending=v.turn===me&&!enteringFinal&&!enteringAttacks
    state=v;sent=false;render(old,events)
    // A steal redraws the next form while the card is still flying to hand.
    // Let the player adjust the number, but only enable Confirm when it works.
@@ -422,7 +460,7 @@ function launch(M){
    if(!wait){
     // The local preview already showed this move. Let the player skip
     // ahead immediately while their confirmation settles.
-    if(enteringFinal||shifts.length&&(online||v.winners.length||!teams.has(me)))finish()
+    if(enteringFinal||enteringAttacks||shifts.length&&(online||v.winners.length||!teams.has(me)))finish()
     else conclude()
    }
   }
@@ -440,6 +478,16 @@ function launch(M){
     cancelReveal=()=>pending.forEach(a=>a.cancel())
     settling=pending
     Promise.allSettled(pending.map(a=>a.finished)).then(()=>{if(settling===pending)settling=null;finish()})
+    return
+   }
+   if(enteringAttacks){
+    enteringAttacks=false
+    cancelReveal=announceAttacks(()=>{
+     if(ticket!==epoch)return
+     turnPending=v.turn===me
+     if(!queued&&$('.ticker strong.yourTurn'))announceTurn()
+     finish()
+    })
     return
    }
    if(enteringFinal){
@@ -1470,8 +1518,7 @@ function launch(M){
    const promptChanged=!!p&&previous?.active!==v.active
    if(online)room.mountChat(shared,promptChanged)
    else soloChat?.mount(shared,promptChanged)
-   const milestone=v.closing&&!previous?.closing&&!finale&&!won?'Deck empty · Scoring only':
-    v.peaceful&&!v.closing&&previous?.round<=M.PEACE_ROUNDS&&v.round===M.PEACE_ROUNDS+1?'Attacks are live!':null
+   const milestone=v.closing&&!previous?.closing&&!finale&&!won?'Deck empty · Scoring only':null
    updateTicker(root,oldTicker,events.slice().reverse(),who,playerFaces,v,announceTurn,q,milestone)
    showPrompt(root,action)
    duel.sync(q,v,!online&&speed==='Step'?root.querySelector('.botMoves'):null)

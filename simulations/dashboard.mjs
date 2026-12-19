@@ -19,7 +19,7 @@ const idOf = ({id,name}) => ({
 })
 function group(){
   return {
-    games:0, seats:0, margins:Array(8).fill(0), turns:[], laps:[], score:0, winScore:0,
+    games:0, seats:0, distribution:[],winningScores:[], margins:Array(8).fill(0), turns:[], laps:[], score:0, winScore:0,
     firstWin:0, firstFair:0, close:0, tied:0, margin:0, comeback:0, outright:0,
     foGain:0, foKeep:0, foMax:0, foPlusFour:0,
     verticalPair:{teams:0,wins:0},
@@ -38,6 +38,8 @@ function record(game, groups, M){
   const unique = new Set(meals.filter(m => m.round===1 && opening[m.seat].includes(DINER)).map(m => m.seat))
   for(const A of groups){
     A.games++
+    A.distribution.push(...scores)
+    A.winningScores.push(best)
     A.margins[Math.min(7,margin)]++
     A.seats += n
     A.turns.push(turns)
@@ -157,6 +159,16 @@ function roleSummary({id,name,dealt,fair,win,played,final,points,peak,spots,resi
   return {id,name,dealt,win:pct(win,dealt),fair:pct(fair,dealt),lift:pct(win-fair,dealt),ci,
     played:pct(played,seats),final:pct(final,seats),points:avg(points,spots),peak,spots}
 }
+function describe(scores){
+  scores.sort((a,b)=>a-b)
+  const count=scores.length, mean=sum(scores)/count
+  const bins=Array(scores.at(-1)+1).fill(0)
+  for(const score of scores) bins[score]++
+  assert.equal(sum(bins),count)
+  const sd=Math.sqrt(sum(scores.map(v=>(v-mean)**2))/count)
+  const q=p=>scores[Math.ceil(count*p)-1]
+  return {count,mean,sd,bins,min:scores[0],q1:q(.25),median:q(.5),q3:q(.75)}
+}
 function summary(A,n){
   const {games,seats,dining:d,investor:v,turns,laps} = A
   const roles = A.roles.map(r => ({
@@ -166,6 +178,7 @@ function summary(A,n){
   }))
   const pairs = [...A.pairs.values()].sort((a,b) => b.bonus-a.bonus).map(p => ({a:p.a,b:p.b,count:p.count,teams:p.teams,win:pct(p.wins,p.teams),winning:pct(p.wins,games),lift:pct(p.wins-p.expected,p.teams),points:p.bonus/p.count}))
   return {
+    distribution:describe(A.distribution),winningScores:describe(A.winningScores),
     games,seats,margins:A.margins,turns:sum(turns)/games,p95Turns:p95(turns),laps:sum(laps)/games,p95Laps:p95(laps),
     score:A.score/seats, winScore:A.winScore/games, firstWin:pct(A.firstWin,games), firstFair:pct(A.firstFair,games),
     bySeat:n==='all' ? undefined : A.finishSeats.slice(0,n).map(x => pct(x,games)),

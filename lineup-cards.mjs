@@ -27,8 +27,9 @@ const data=[
  ['Santa',2,'Christmas Spirit','A player of your choice gives you any card from their hand.'],
  ['Concert',2,'Deja Vu','+2★ for each teammate directly to the left or right with 2★ on the card.'],
  ['Yoga',1,'Hold the Pose','+3★ if you keep your team unchanged during Final Optimization.'],
- ['Lawn Care',1,'Careful Growth','Once per turn, you may place one card from your hand under this card. +1★ for each. (discard stack if this card moves)']
+ ['Lawn Care',1,'Careful Growth','Once per turn, you may place one card from your hand under this card. +1★ for each, up to +4★. (discard stack if this card moves)']
 ]
+export const LAWN_CAP=4
 export const SANTA=16,CONCERT=17,YOGA=18,LAWN=19,STILL=3
 // Rule variants kept for the simulations. The defaults are the chosen rules.
 export const variants={yoga:'still',lawnStep:2,lawnMax:4,lawnWilt:true,santa:'giver'}
@@ -74,7 +75,7 @@ export function lawnId(growth){
  return growth===0?LAWN:id>=stillId?id+1:id
 }
 // Materialize each stack size only when reached. Nothing else gets a
-// board-only id above Yoga, so the count is reversible without a cap.
+// board-only id above Yoga, so uncapped saved games stay reversible.
 const lawns=new Map()
 // Negative board IDs keep meals separate from uncapped Lawn Care growth.
 // -1 is reserved for empty spots in the bot's arrangement cache.
@@ -166,7 +167,8 @@ export function doubles(a,b,vertical){
 // scores. Bind the rules once, without changing other games on this worker.
 function makeScoring(rules){
  const legacy=rules<11
- const deck=rules<14?cards.slice():cards
+ const deck=rules<15?cards.slice():cards
+ if(rules===14)deck[LAWN]={...cards[LAWN],condition:'Once per turn, you may place one card from your hand under this card. +1★ for each. (discard stack if this card moves)'}
  if(rules<14)deck[LAWN]={...cards[LAWN],condition:'Once per turn, you may place 1 card from your hand under this card. +1★ for each card. (cards are discarded if Lawn Care moves)'}
  if(rules===13)deck[DINER]=allAdjacent
  if(rules===12)deck[DINER]=buffetCard
@@ -174,12 +176,12 @@ function makeScoring(rules){
  if(rules<12)deck[DINER]={...cards[DINER],name:'Diner Des',stars:3,badge:'★3',attack:true,blockable:true,timing:'play',
   power:'Gluten-free Menu',text:'Gluten-free Menu',condition:'Attack: Ask a specific rival for a specific Des. If it’s in their hand, you take it. If not, they choose a card to give you.'}
  const savedStacks=new Map()
- const card=rules<14?id=>{
+ const card=rules<15?id=>{
   if(deck[id])return deck[id]
   if(id==null)return null
   if(!savedStacks.has(id)){
    const original=getCard(id)
-   const old=consumed(id)?{...deck[DINER],id,meal:consumed(id),mealBonus:2*consumed(id),count:0}:
+   const old=consumed(id)?{...deck[DINER],id,meal:consumed(id),mealBonus:(rules<14?2:1)*consumed(id),count:0}:
     growth(id)?{...original,condition:deck[LAWN].condition}:original
    savedStacks.set(id,old)
   }
@@ -228,6 +230,6 @@ function makeScoring(rules){
  }
  return {cards:deck,getCard:card,gain,builds,echoes,doubled,plus,tally,localScore,bonuses,score}
 }
-const current=makeScoring(14),unlimited=makeScoring(13),optional=makeScoring(12),concert=makeScoring(11),original=makeScoring(10)
-export const scoringFor=rules=>rules<11?original:rules<12?concert:rules===12?optional:rules===13?unlimited:current
+const current=makeScoring(15),uncappedLawn=makeScoring(14),unlimited=makeScoring(13),optional=makeScoring(12),concert=makeScoring(11),original=makeScoring(10)
+export const scoringFor=rules=>rules<11?original:rules<12?concert:rules===12?optional:rules===13?unlimited:rules===14?uncappedLawn:current
 export const {gain,builds,echoes,doubled,plus,tally,localScore,bonuses,score}=current

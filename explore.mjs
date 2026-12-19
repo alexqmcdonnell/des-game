@@ -1,5 +1,5 @@
 import {scoringPreview} from './scoring-preview.mjs'
-import {cards,getCard,baseId,stackSize,pancakeId,pile,LAWN,lawnId,growth,YOGA,stillId,score,DINER,buffet,consumed,unwrap,around,put,moved} from './lineup-cards.mjs?v=83'
+import {cards,getCard,baseId,stackSize,pancakeId,pile,LAWN,LAWN_CAP,lawnId,growth,YOGA,stillId,score,DINER,buffet,consumed,unwrap,around,put,moved} from './lineup-cards.mjs?v=83'
 import {dreamArt} from './dream-face.mjs?v=83'
 import {countSteps,scoreFormula,scoreReason} from './score-count.mjs?v=55'
 import {scoreEdges} from './final.mjs?v=84'
@@ -7,6 +7,8 @@ import {scoreEdges} from './final.mjs?v=84'
 const blank=()=>Array(6).fill(null)
 const deckSize=cards.reduce((n,c)=>n+c.count,0)
 const chef=13
+const lawnFull=id=>growth(id)>=LAWN_CAP
+const lawnLimit='Lawn Care is full · +'+LAWN_CAP+'★'
 const short=c=>c.name.replace(/ Des$/,'')
 const label=s=>['Top left','Top middle','Top right','Bottom left','Bottom middle','Bottom right'][s]
 const icon=path=>'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg>'
@@ -47,7 +49,7 @@ export function exploreMove(row,action,s,value,tucks=[],keep){
  else if(action==='hold'&&baseId(id)===YOGA){
   return row.map(c=>baseId(c)===YOGA?(id===stillId?YOGA:stillId):c)
  }else if(action==='tuck'&&baseId(id)===LAWN){
-  if(!spare(row)||!cards[value]||remaining(row,value,tucks)<=0)return row
+  if(lawnFull(id)||!spare(row)||!cards[value]||remaining(row,value,tucks)<=0)return row
   next[s]=lawnId(growth(id)+1)
  }else if(action==='more'||action==='less'){
   const up=action==='more'
@@ -56,7 +58,7 @@ export function exploreMove(row,action,s,value,tucks=[],keep){
    if(up?remaining(row,chef,tucks)<=0:stackSize(id)===1)return row
    next[s]=pancakeId(stackSize(id)+(up?1:-1))
   }else if(baseId(id)===LAWN){
-   if(!up&&!growth(id))return row
+   if(up?lawnFull(id):!growth(id))return row
    next[s]=lawnId(growth(id)+(up?1:-1))
   }
  }
@@ -84,7 +86,7 @@ export function openExplore(existing,back){
   '<div class="labMat"><div id="exploreTeam" class="finalTeam" role="group" aria-label="Your team">'+
   blank().map((_,s)=>'<button class="labCard" data-spot="'+s+'"></button>').join('')+'</div></div>'+
   '<section class="labTray" aria-label="Choose from the deck">'+
-  '<div class="labCue"><div role="status"></div><div class="labTools"></div></div>'+
+  '<div class="labCue"><div role="status" tabindex="-1"></div><div class="labTools"></div></div>'+
   '<div class="labDeck">'+deck.map(c=>'<button class="labCard" data-draw="'+c.id+'">'+tile(c,c.stars)+'</button>').join('')+'</div></section>'
  document.body.append(dlg)
  const find=sel=>dlg.querySelector(sel)
@@ -143,7 +145,11 @@ export function openExplore(existing,back){
   }
   const s=selected??recent,c=slots[s],step=steps[s]
   let title,detail='',buttons=''
-  if(menu){
+  if(menu?.replace){
+   title='Replace Lawn Care?'
+   detail='Discard all '+LAWN_CAP+' cards underneath.'
+   buttons=tool('cancel','Cancel','Keep Lawn Care')+tool('replace','Replace','Replace Lawn Care with '+cards[menu.replace.dataset.draw].name)
+  }else if(menu){
    title=menu.choices.length?'Choose one to keep':'Return cards to the deck first'
    detail=menu.choices.length?'Dining eats the other two.':''
    buttons=tool('cancel','Cancel','Cancel Dining')
@@ -159,8 +165,9 @@ export function openExplore(existing,back){
      const chefMode=!!stackSize(c.id)
      const count=chefMode?stackSize(c.id):growth(c.id)
      detail=chefMode?'Pancake Stack · '+count+' of '+cards[chef].count:count?'Lawn Care loses '+count+'★ if it moves.':'Drop a card here to tuck it.'
+     if(lawnFull(c.id))detail='Max +'+LAWN_CAP+'★. Lose it if moved.'
      buttons+=tool('less','−',chefMode?'Unstack Chef':'Remove tuck',count<=(chefMode?1:0))+
-      tool('more','+',chefMode?'Stack Chef':'Tuck a card',!spare(row)||chefMode&&!leftOf(chef))
+      tool('more','+',chefMode?'Stack Chef':lawnFull(c.id)?lawnLimit:'Mow +1★',!spare(row)||(chefMode?!leftOf(chef):lawnFull(c.id)))
     }else if(baseId(c.id)===YOGA){
      detail='All Yogas · +3★ each if unchanged'
      buttons+=tool('hold','Hold','Hold all Yoga poses',false,c.id===stillId)
@@ -168,7 +175,7 @@ export function openExplore(existing,back){
     else if(detail==='Printed stars')detail='Tap a spot to move or a card to replace.'
     buttons+=tool('remove',icon('M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7'),'Remove '+c.name)
    }else if(stackSize(c.id))detail='Drop another Chef here to stack.'
-   else if(baseId(c.id)===LAWN)detail='Drop a card here to tuck it for +1★.'
+   else if(baseId(c.id)===LAWN)detail=lawnFull(c.id)?lawnLimit:'Drop a card here to tuck it for +1★.'
    else if(c.id===DINER)detail='Play from the deck to eat.'
    else if(baseId(c.id)===YOGA)detail='Tap Yoga to try holding the pose.'
    else if(detail==='Printed stars')detail='Tap a teammate to move or replace.'
@@ -179,7 +186,12 @@ export function openExplore(existing,back){
   find('[role="status"]').innerHTML='<strong>'+title+'</strong><small>'+detail+'</small>'
   const focused=tools.contains(document.activeElement)&&document.activeElement.dataset.do
   tools.innerHTML=buttons
-  if(focused)(tools.querySelector('[data-do="'+focused+'"]:enabled')||spots[s]||find('[data-do="back"]')).focus({preventScroll:true})
+  if(focused){
+   // At the cap, focusing the lawn itself would open a full-card preview
+   // over the new status and the remaining controls.
+   const fallback=focused==='more'&&lawnFull(row[s])?find('.labCue [role="status"]'):spots[s]
+   ;(tools.querySelector('[data-do="'+focused+'"]:enabled')||fallback||find('[data-do="back"]')).focus({preventScroll:true})
+  }
  }
  function reset(){selected=pending=recent=menu=null}
  function change(cmd,s,value,from,keep){
@@ -234,9 +246,18 @@ export function openExplore(existing,back){
   fly(spots[s],from,to)
   if(cmd==='swap')fly(spots[value],to,swapped)
  }
- function place(origin,s,from){
+ function place(origin,s,from,confirmed=false){
   const drawn=origin.hasAttribute('data-draw')
   const tuck=drawn&&from&&baseId(row[s])===LAWN
+  // A drag is always a mow, even on a full lawn. A tap is a replacement.
+  if(drawn&&lawnFull(row[s])&&!confirmed){
+   reset()
+   if(tuck)selected=s
+   else menu={replace:origin,target:s,choices:[]}
+   render()
+   if(!tuck)find('[data-do="cancel"]').focus({preventScroll:true})
+   return
+  }
   if(drawn&&!tuck&&Number(origin.dataset.draw)===DINER&&around(row,s).length===3){
    const choices=around(row,s).filter(k=>exploreMove(row,'draw',s,DINER,tucks,k)!==row)
    reset()
@@ -255,6 +276,7 @@ export function openExplore(existing,back){
   const {draw,spot,do:cmd}=el.dataset
   if(cmd==='back')return dlg.close()
   if(cmd==='cancel'){reset();render();return}
+  if(cmd==='replace')return place(menu.replace,menu.target,null,true)
   if(cmd)return change(cmd,selected)
   if(menu){
    if(spot!=null&&menu.choices.includes(+spot))change('draw',menu.slot,DINER,spots[menu.slot].getBoundingClientRect(),+spot)
@@ -285,7 +307,7 @@ export function openExplore(existing,back){
   if(s==null)return ''
   const draw=origin.dataset.draw
   if(stackSize(row[s])&&(draw!=null?Number(draw)===chef:stackSize(row[origin.dataset.spot])))return 'Stack'
-  if(draw!=null&&baseId(row[s])===LAWN)return 'Mow +1★'
+  if(draw!=null&&baseId(row[s])===LAWN)return lawnFull(row[s])?lawnLimit:'Mow +1★'
   if(Number(draw)===DINER){
    if(around(row,s).length===3)return 'Choose one to keep'
    const meal=buffet(put(row,s,DINER),s)

@@ -134,3 +134,24 @@ footer{padding:24px 0 40px;font-size:15px;color:var(--deep)}
 .jockey .hero p{max-width:39ch}
 .jockey .metric{grid-template-columns:106px 1fr 70px}
 @media(max-width:700px){.railGrid{grid-template-columns:1fr 1fr;gap:9px 15px}.jockey .hero p{max-width:56%}.jockey .hero h1{font-size:8vw}.railPick i{font-size:16px;padding:7px 0}.railPick{font-size:14px;padding:7px 0}.jockey .metric{grid-template-columns:90px 1fr 60px}}
+.curveKey,.curveStats{display:flex;align-items:center}
+.curveKey{font-size:14px;gap:18px}
+.curveKey b{margin-right:auto}
+.curveKey span:before{display:inline-block;content:"";height:11px;width:11px;background:#12b9aa;margin-right:6px;border-radius:2px}
+.curveKey span:last-child:before{width:17px;height:3px;background:#ffb477;vertical-align:middle}
+.chart{position:relative;height:clamp(158px,21vw,259px);margin:25px 12px 38px 41px}
+.chart svg,.chart input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0}
+.chart input{opacity:0;cursor:crosshair;touch-action:pan-y}
+.chart:focus-within{outline:2px solid #21e0cc;outline-offset:5px}
+.chart small{position:absolute;font-size:12px}
+.yAxis{right:calc(100% + 9px);transform:translateY(-50%)}
+.xAxis{top:calc(100% + 7px);transform:translateX(-50%);white-space:nowrap}
+#readout{display:block;text-align:center;color:var(--teal);font-weight:650;margin:10px 0 18px}
+.curveStats{padding-top:16px;border-top:1px solid #fff3}
+.curveStats .stat{flex:1;border-color:#fff2;text-align:center}
+.curveStats .stat strong{color:var(--cream);font-size:clamp(16px,2.5vw,30px)}
+@media(max-width:700px){
+ #distribution{padding:14px}.curveKey{gap:7px;font-size:11px}.curveKey span:before{margin-right:3px;width:8px;height:8px}
+ .chart{margin-left:27px;margin-right:10px}.chart small{font-size:10px}
+ #readout{font-size:12px;min-height:34px;margin-bottom:9px}.curveStats .stat{padding:0 3px}.curveStats .stat small{font-size:10px;white-space:nowrap}.curveStats .stat strong{font-size:clamp(13px,3.8vw,21px);white-space:nowrap}
+}

@@ -177,7 +177,7 @@ test('rules 7 rooms keep all guesses before the first target',()=>{
 
 test('Each seat can finish and replay the same match from its own perspective',()=>{
  const phases=new Set()
- for(const rules of [0,11,12,13,14])for(const n of [2,3,4,5,6]){
+ for(const rules of [0,11,12,13,14,15])for(const n of [2,3,4,5,6]){
   const moves=[]
   const roster=['J','Des','Ana','Pat','Jo','Ji'].slice(0,n)
   const config={seed:187+n,names:roster,first:n-1,moves,peaceful:true,rules}
@@ -306,7 +306,7 @@ test('A fifth tuck survives multiplayer replay while a saved four-tuck deal keep
 
 test('Careful Growth offers only hand cards in a new online game',()=>{
  const t=table({seed:6,names:['A','B']})
- assert.equal(t.g.rules,14)
+ assert.equal(t.g.rules,15)
  play(t,19)
  pick(t,'endTurn',o=>o.pass)
  play(t,0)
@@ -317,6 +317,26 @@ test('Careful Growth offers only hand cards in a new online game',()=>{
  pick(t,'endTurn',o=>o.reserve===0&&o.mow===0)
  assert.equal(t.g.rows[0][1],10)
  assert.equal(t.g.tucked[0][0].length,1)
+})
+
+test('Rules 15 reject a fifth mow on the wire, while saved rules 14 deals replay the same choice',()=>{
+ const deal={seed:43,names:['A','B'],peaceful:true,moves:[0,0,1,0,0,3,1,0,1,0,2,0,0,1,0,1,1,0]}
+ const fresh=table({...deal,rules:15}),old=table({...deal,rules:14})
+ const state=wire(fresh,0)
+ assert.equal(state.v.players[0].slots[0].growth,4)
+ assert.deepEqual(state.v.hand.map(c=>c.id),[7])
+ assert.deepEqual(state.v.question.options.map(o=>o.hand),[0])
+ const fifth=old.q.options.findIndex(o=>o.mow===0)
+ assert.notEqual(fifth,-1)
+ assert.throws(()=>fresh.advance(fifth),RangeError)
+ assert.deepEqual(wire(fresh,0),state)
+ old.advance(fifth)
+ const replay=table({...deal,rules:14,moves:[...deal.moves,fifth]})
+ for(const seat of [0,1]){
+  const snapshot=wire(replay,seat)
+  assert.deepEqual(snapshot,wire(old,seat))
+  assert.equal(snapshot.v.players[seat].slots[0].growth,5)
+ }
 })
 
 test('A public block credits the right attacker and defender from every seat',()=>{

@@ -101,7 +101,7 @@ async function inspect(browser,touch){
   }
   if(c.name==='Lawn Care Des'){
    const ability=p.locator('#detail .ability>span')
-   assert.equal(await ability.textContent(),'Once per turn, you may place one card from your hand under this card. +1★ for each. (discard stack if this card moves)')
+   assert.equal(await ability.textContent(),'Once per turn, you may place one card from your hand under this card. +1★ for each, up to +4★. (discard stack if this card moves)')
    assert.equal(await ability.locator('small').textContent(),'(discard stack if this card moves)')
   }
   if(c.name==='Dining Des'){
