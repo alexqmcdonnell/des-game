@@ -1,7 +1,7 @@
 // node --test table-motion.test.mjs
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {drawGroups,handOrigins,backFlights,handTravel,handReflow} from './table-motion.mjs'
+import {handOrder,drawGroups,handOrigins,backFlights,handTravel,handReflow} from './table-motion.mjs'
 
 const draw=(i,delta)=>({i,delta,msg:'drew '+delta+' card'+(delta===1?'':'s')+'.'})
 
@@ -115,4 +115,17 @@ test('a changing hand preserves scale, angle and the physical rotation pivot',()
  assert.deepEqual(handReflow(start,{...start,angle:0}),[{rotate:'-4deg'},{rotate:'0deg'}])
  assert.equal(handReflow(start,start),undefined)
  assert.equal(handReflow(start,{width:0}),undefined)
+})
+
+test('new roles go right, copies join the surviving group and actions keep their real index',()=>{
+ const cards=(...ids)=>ids.map(id=>({id}))
+ const first=cards(5,7,5,2)
+ const order=handOrder(first)
+ assert.deepEqual(order,[0,2,1,3])
+ const next=cards(7,5,2,7,8)
+ const moves=[{i:0,hand:0,delta:-1},draw(0,2)]
+ const after=handOrder(next,first,moves,order)
+ assert.deepEqual(after,[1,0,3,2,4])
+ assert.deepEqual(handOrder(cards(7,1,2,7,8),next,[{i:0,hand:1,trade:true,delta:0}],after),[0,3,2,4,1])
+ assert.deepEqual(handOrder(cards(7,2,7,8,5),next,[{i:0,delta:-1,hand:1},draw(0,1)],after),[0,2,1,3,4])
 })

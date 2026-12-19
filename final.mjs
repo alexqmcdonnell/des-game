@@ -62,7 +62,7 @@ export function slideTeam(root,origins,row,pace,pair){
   if(from===to&&distance<width*.35){
    // A selection lifts a few pixels, or the whole grid shifts when the
    // controls change. Keep these cards low and moving in unison.
-   const shift=el.animate([initial,rest],{id:'team-settle',duration:135,easing:'ease-out',fill:'backwards'})
+   const shift=el.animate([initial,rest],{id:'team-settle',duration:500,easing:'ease-in-out',fill:'backwards'})
    shift.startTime=startTime
    continue
   }
@@ -303,7 +303,12 @@ export function announceOptimization(sound,pace,finish){
   document.body.append(intro)
   intro.showModal()
   sound?.play('optimization')
-  timer=setTimeout(dismiss,pace==='Fast'?1500:2200)
+  const duration=pace==='Fast'?1500:2200
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)timer=setTimeout(dismiss,duration)
+  else timer=setTimeout(()=>{
+   intro.classList.add('retiring')
+   timer=setTimeout(dismiss,500)
+  },duration-500)
  }
  if(document.hidden)document.addEventListener('visibilitychange',present)
  else present()

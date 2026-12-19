@@ -263,10 +263,10 @@ dialog.scoreShow{
 }
 @media(prefers-reduced-motion:no-preference){
  #board.lineup .finalSlot{
-  animation:settleScore .24s calc(var(--order,0)*28ms) cubic-bezier(.18,.77,.24,1) backwards;
+  animation:settleScore .5s ease-in-out backwards;
   transition:translate .15s ease
  }
- #board.lineup .matchFinal .finalHighlight{animation:settleScore .24s ease-out backwards}
+ #board.lineup .matchFinal .finalHighlight{animation:settleScore .5s ease-in-out backwards}
  #board.lineup .matchFinal tbody tr{transition:background .14s ease}
  @keyframes settleScore{from{opacity:0;transform:translateY(6px) scale(.98)}}
 }
@@ -343,4 +343,14 @@ dialog.attackIntro button.ui-primary{min-height:44px!important}
  .attackIntro span{display:none}
  .attackIntro>div{flex-direction:column;gap:6px}
  .attackIntro b{font-size:min(6.8cqw,21px)}
+}
+
+@media(prefers-reduced-motion:no-preference){
+ @keyframes tableFadeIn{from{opacity:0}}
+ @keyframes tableFadeOut{to{opacity:0}}
+ dialog:is(.optimizationIntro,.scoreShow)[open],
+ dialog:is(.optimizationIntro,.scoreShow)[open]::backdrop,
+ #board .readyWait,#board .seatStatus.isReady{animation:tableFadeIn .5s ease-in-out}
+ dialog:is(.optimizationIntro,.scoreShow)[open].retiring,
+ dialog:is(.optimizationIntro,.scoreShow)[open].retiring::backdrop{animation:tableFadeOut .5s ease-in-out both}
 }

@@ -25,7 +25,7 @@ import {specialDecision,bindGuess} from './decisions.mjs?v=84'
 import {feedLine} from './feed.mjs?v=43'
 import {installReading,readCard} from './longpress.mjs?v=95'
 import {announceOptimization,lawnLoss,removalLoss,swapHint,previewFinalPlay,previewPlacement,selectFinalTeam,finalTable,teamOrigins,slideTeam,teamSources} from './final.mjs?v=86'
-import {tuckFlight,focusTransition,drawGroups,renderFans,animateTable,dealOpening,fanHand,handPositions} from './table-motion.mjs?v=86'
+import {tuckFlight,focusTransition,cueChange,handOrder,drawGroups,renderFans,animateTable,dealOpening,fanHand,handPositions} from './table-motion.mjs?v=86'
 import {installDrag} from './drag.mjs?v=57'
 import {dreamFace,dreamArt,ruleHTML,sword,bolt} from './dream-face.mjs?v=83'
 import {audioControls} from './sound.mjs?v=86'
@@ -1341,6 +1341,7 @@ function launch(M){
   const oldHand=$('.personal .hand')
   const scrollX=oldHand?.scrollLeft||0
   const oldOrder=oldHand?.dataset.order
+  const order=handOrder(state.hand,previous?.hand,events,oldHand?[...oldHand.querySelectorAll('[data-hand]')].map(el=>+el.dataset.hand):[])
   root.classList.toggle('discarding',discarding())
   clearPeek()
   if(!modal.open)refs=[]
@@ -1365,7 +1366,7 @@ function launch(M){
   const next=finale||inspecting||p?.type==='tradeOut'||p?.type==='target'?'':decision(p)
   // Keep the seats in place. Card targets and inspections get a separate prompt.
   const target=(p?.type==='target'||inspecting)&&M.cards[p.c]
-  const finishFocus=focusTransition(root,p)
+  const finishFocus=focusTransition(root,p,roundInfo)
   const targetCopy=target&&(inspecting?who(p.j)+'’s hand':
    ({1:action.title,8:'Choose your Rally prize',10:'Choose a Des to discard',11:'Choose a Des to replace',12:'Choose a Des to steal'})[p.c])
   const targetDetail=p?.trade?action.hint:p?.type==='target'&&p.c===12?'Ignores Defender.':''
@@ -1418,7 +1419,7 @@ function launch(M){
   ${readyGate()?'<div class="readyGate">'+readyAction()+'</div>':step}</div>
   ${next?'<div class="options">'+next+'</div>':''}
   <div class="handarea" aria-label="Your hand" ${p?.type==='rival'?'inert':''}><div class="handHeading"><h2>Your hand <small>${v.hand.length}</small></h2><span>${tip}</span><span class="touchHint">${'Hold to read'}</span></div><div class="rail"><h2>Your hand</h2><p>${discarding()?'Pick a card to discard, then confirm.':p?.type==='place'?'Tap another card to switch.':handOpts?'Choose a highlighted card.':'Tap a card to read it.'}</p></div>
-  <div class="stack hand">${v.hand.map((c,k)=>card(c,finalHand===k?'held':p?.type==='block'?(c.id===5?'selectable':'dim'):['play','place','finalSwap'].includes(p?.type)&&!canSelectHand(k)?'dim':(p?.type==='place'||p?.type==='target'&&p.trade)&&p.hand===k?'held':opts.some(o=>o.hand===k)?'selectable':handOpts?'dim':'',k)).join('')}</div></div>
+  <div class="stack hand">${order.map(k=>card(v.hand[k],finalHand===k?'held':p?.type==='block'?(v.hand[k].id===5?'selectable':'dim'):['play','place','finalSwap'].includes(p?.type)&&!canSelectHand(k)?'dim':(p?.type==='place'||p?.type==='target'&&p.trade)&&p.hand===k?'held':opts.some(o=>o.hand===k)?'selectable':handOpts?'dim':'',k)).join('')}</div></div>
   </section></div>
   </div>
   ${won?`<button type="button" id="again" class="ui-primary">
@@ -1550,7 +1551,7 @@ function launch(M){
    focusChoice(v,focusId)
    if(v.rules<2&&(p?.type==='finalSwap'||(!v.closing&&['play','place'].includes(p?.type)))){
     root.querySelectorAll('.hand .playing').forEach((el,k)=>{
-     if(v.hand[k]?.id===5){
+     if(v.hand[+el.dataset.hand]?.id===5){
       el.insertAdjacentHTML('beforeend','<span class="reserve" aria-hidden="true">'+(finale?'Locked':'Hold')+'</span>')
       el.setAttribute('aria-label',(finale?'Unavailable for Final Optimization. ':'Hold for an attack. ')+el.getAttribute('aria-label'))
      }
@@ -1676,6 +1677,7 @@ function launch(M){
  function refreshRemix(before,pair){
   const p=state.question
   if(p.type!=='remix'&&(pair||finalHand!=null)){render();return}
+  const finishCue=cueChange(root)
   const cells=[...root.querySelectorAll('.formation.yours .position')]
   const buttons=cells.map(el=>el.querySelector('button'))
   const sources=teamSources(before,mix,pair)
@@ -1702,12 +1704,14 @@ function launch(M){
    $('.cue h2').textContent=finalCommand()
    $('.swapActions').outerHTML=finalControls(p)
    updateSwapHint(cornerHint())
+   finishCue()
    if($('#undoMix'))$('#undoMix').onclick=()=>swapSpot(swapFrom)
    return
   }
   const prompt=actionPrompt(p,state,who,swapFrom==null?null:mix[swapFrom]||{})
   $('.cue h2').textContent=prompt.title
   updateSwapHint(prompt.hint)
+  finishCue()
   $('#lockMix').dataset.action=mixIndex()
  }
  function swapSpot(s,startOnly=false,release){

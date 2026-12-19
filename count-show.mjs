@@ -102,6 +102,7 @@ export function showCount(v,who,sound,onFinish){
    clearPreview()
    loaded=team
    el('.countHead h2').textContent=t.name
+   if(team&&!reduce)el('.countHead').animate([{opacity:0},{opacity:1}],{duration:500,easing:'ease-in-out'})
    tiles.forEach((tile,k)=>{
     const c=slots[k]
     tile.querySelector('img').src=dreamArt(c.id)
@@ -161,7 +162,9 @@ export function showCount(v,who,sound,onFinish){
    say(t.title,leader===null?'':(leader+1)+' ★ to lead')
   }
   // The leaderboard and cards are read-only. Only the clock advances the count.
-  schedule(ms)
+  if(done&&!reduce&&team===teams.length-1){
+   timer=setTimeout(()=>{dialog.classList.add('retiring');schedule(500)},ms-500)
+  }else schedule(ms)
  }
  document.body.append(dialog)
  dialog.showModal()

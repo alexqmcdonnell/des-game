@@ -12,7 +12,7 @@ async function checkpoint(players,tie){
   setItem:(key,value)=>storage.set(key,value),
   removeItem:key=>storage.delete(key)
  }})
- const table=newGame(game,{seed:tie?150:players===6?41:1,players})
+ const table=newGame(game,{seed:tie?83:players===6?4:1,players})
  while(table.q&&(table.q.i!==0||table.q.type!=='finalSwap'))table.advance(table.pending??0)
  assert.equal(table.q?.finalIndex,players-1)
  assert.equal(storage.size,1)
@@ -40,6 +40,13 @@ async function run(browser,players,width,height,first,reduce,tie=false){
   await page.tap('.resumeTable')
   await page.waitForSelector('#board[data-phase=finalSwap] #lockMix')
   await page.evaluate(()=>{
+   window.layoutMoves=[]
+   const animate=Element.prototype.animate
+   Element.prototype.animate=function(frames,options){
+    if(options?.id&&['cue-enter','paper-shift','results-enter'].includes(options.id))
+     layoutMoves.push([options.id,options.duration,options.easing])
+    return animate.call(this,frames,options)
+   }
    window.readyTrace={counts:[],shows:0,leak:false,tiles:[]}
    new MutationObserver(records=>{
     for(const record of records)for(const el of record.addedNodes)
@@ -127,7 +134,8 @@ async function run(browser,players,width,height,first,reduce,tie=false){
   const firstCard=page.locator('.finalSlot .playing:visible').first()
   await firstCard.evaluate(el=>Promise.all(el.closest('.finalTeam').getAnimations({subtree:true}).map(a=>a.finished)))
   assert(await firstCard.evaluate(el=>Array.from(el.closest('.finalTeam').querySelectorAll('.topline span')).every(name=>{
-   const slot=name.closest('.playing').getBoundingClientRect(),text=name.getBoundingClientRect()
+   // Stacks offset the front card within the button. Centre on that face.
+   const slot=name.closest('.fullArt').getBoundingClientRect(),text=name.getBoundingClientRect()
    return Math.abs(slot.left+slot.width/2-text.left-text.width/2)<1&&text.width<slot.width
   })),'Keep result card titles centred')
   if(width>=1200){
@@ -148,6 +156,12 @@ async function run(browser,players,width,height,first,reduce,tie=false){
    assert(await again.evaluate(el=>{const r=el.getBoundingClientRect();return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))}))
   }
   await capture('results')
+  const moves=await page.evaluate(()=>layoutMoves)
+  if(reduce)assert.deepEqual(moves,[])
+  else{
+   for(const id of ['cue-enter','results-enter'])assert(moves.some(([name])=>name===id),JSON.stringify(moves))
+   assert(moves.every(([,duration,easing])=>duration===500&&easing==='ease-in-out'))
+  }
   const trace=await page.evaluate(()=>readyTrace)
   assert.equal(trace.leak,false)
   assert.equal(trace.shows,reduce?0:1)

@@ -81,6 +81,7 @@ async function play(browser){
   if(await phase()==='endTurn')await tap(p.locator('#passTurn'))
   await p.waitForFunction(size=>document.querySelector('#board').dataset.phase==='play'
    &&document.querySelectorAll('.hand .playing').length===size&&!document.querySelector('.spotlight'),size)
+  if(size===8)await p.tap(".attackIntro button")
   await fitted(size)
  }
  async function hold(card){

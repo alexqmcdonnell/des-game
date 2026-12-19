@@ -28,6 +28,27 @@ export function handOrigins(before,after,events){
  return after.map((card,k)=>before[slots[k]]?.id===card.id?slots[k]:null)
 }
 
+// Render groups in acquisition order, retaining the real index for actions.
+// A trade writes into the offered slot in the engine but arrives last visually.
+export function handOrder(hand,previous=[],events=[],order=[]){
+ const slots=handOrigins(previous,hand,events)
+ const groups=new Map()
+ for(const index of order){
+  const k=slots.indexOf(index)
+  if(k>=0)groups.set(hand[k].id,[])
+ }
+ hand.forEach(({id},k)=>{
+  if(!groups.has(id))groups.set(id,[])
+  groups.get(id).push(k)
+ })
+ return [...groups.values()].flat()
+}
+
+// Flights address the original hand, even when the fan groups duplicates.
+function bySlot(row){
+ return [...(row?.querySelectorAll('[data-hand]')??[])].sort((a,b)=>a.dataset.hand-b.dataset.hand)
+}
+
 // Only deck draws and undisclosed hand-to-hand transfers travel face down.
 // Everything announced publicly has its own reveal, including Dining.
 export function backFlights(events,handSize){
@@ -149,7 +170,7 @@ function spreadStack(root,oldSize,events,delay,speed){
  const first=take.trade?take.hand:oldSize
  const last=first+take.delta-(take.trade?0:1)
  const center=take.trade?first:last
- const cards=root.querySelectorAll('.hand [data-hand]')
+ const cards=bySlot(root.querySelector('.hand'))
  if(!cards[center])return
  const origin=cards[center].getBoundingClientRect()
  for(let k=first;k<=last;k++){
@@ -329,7 +350,7 @@ function handPose(card){
 
 export function handPositions(root,hand){
  const row=root.querySelector('.hand')
- const origins=[...root.querySelectorAll('.hand [data-hand]')].map((el,i)=>({
+ const origins=bySlot(row).map((el,i)=>({
   id:hand[i].id,...handPose(el)
  }))
  origins.scroll=row?.scrollLeft||0
@@ -382,7 +403,7 @@ export function fanHand(root,v,origins,events=[]){
  origins.updated=true
  const row=root.querySelector('.hand')
  if(!row)return
- const cards=row.querySelectorAll('[data-hand]')
+ const cards=bySlot(row)
  const slots=handOrigins(origins,v.hand,events)
  if(row.scrollWidth>row.clientWidth+2){
   row.scrollLeft=origins.scroll
@@ -408,8 +429,8 @@ export function fanHand(root,v,origins,events=[]){
   if(!origin)return
   const frames=handReflow(origin,poses[k])
   if(!frames)return
-  const flight=card.animate(frames,{id:'hand-reflow',composite:'add',duration:v.pace==='Fast'?120:handoffs.has(row)?185:275,
-   fill:'backwards',easing:'cubic-bezier(.22,.64,.29,1)'})
+  const flight=card.animate(frames,{id:'hand-reflow',composite:'add',fill:'backwards',
+   ...(handoffs.has(row)?layoutTiming:{duration:v.pace==='Fast'?120:275,easing:'cubic-bezier(.22,.64,.29,1)'})})
   flight.startTime=start
   flights.push(flight)
  })
@@ -524,9 +545,9 @@ export function renderFans(root,v,old,events,who){
 // The same team can be a tiny grid at the top, the main target, or
 // tucked alongside the hand. Remember physical slots, including gaps,
 // by owner. Duplicate roles in another seat never borrow their position.
-function teamLayout(root,local=false){
+function teamLayout(root){
  const teams=new Map()
- for(const grid of root.querySelectorAll(local?'.personal .formation.yours':'.mat .formation[data-owner]')){
+ for(const grid of root.querySelectorAll('.mat .formation[data-owner]')){
   const panel=grid.closest('.seat,.personal')
   if(!panel)continue
   const label=panel.querySelector('.profile')
@@ -545,34 +566,105 @@ function teamLayout(root,local=false){
 // once, then move the existing pieces from their previous screen positions.
 const handoffs=new WeakSet()
 const focusPhases=new Set(['target','rival','inspect','guess','block','recoverTo','tradeOut','gift'])
-export function focusTransition(root,question){
+export const layoutTiming={duration:500,easing:'ease-in-out'}
+
+// Keep the real controls in the new layout. Only the painted surface moves,
+// so slot and drag measurements never include a second parent transform.
+function surface(panel){
+ const layer=panel.querySelector(':scope > [data-paper]')||panel
+ const rect=layer.getBoundingClientRect(),style=getComputedStyle(layer)
+ return {rect,color:style.backgroundColor,shadow:style.boxShadow,radius:style.borderRadius}
+}
+function movePaper(panel,old){
+ const now=surface(panel),a=old.rect,b=now.rect
+ if(!a.width||!b.width)return
+ if(Math.abs(a.top-b.top)+Math.abs(a.bottom-b.bottom)<2){
+  if(old.color!==now.color)panel.animate([{backgroundColor:old.color},{backgroundColor:now.color}],layoutTiming)
+  return
+ }
+ const paper=document.createElement('div')
+ paper.setAttribute('aria-hidden','true')
+ paper.style.cssText='position:absolute;inset:0;z-index:-1;pointer-events:none'
+ paper.dataset.paper=''
+ if(getComputedStyle(panel).position==='static')panel.style.position='relative'
+ panel.style.isolation='isolate'
+ panel.append(paper)
+ const frame=s=>({top:s.rect.top-b.top+'px',bottom:b.bottom-s.rect.bottom+'px',
+  backgroundColor:s.color,boxShadow:s.shadow,borderRadius:s.radius})
+ const cover={backgroundColor:'transparent',boxShadow:'none'}
+ const mask=panel.animate([cover,cover],{...layoutTiming,id:'paper-mask'})
+ const move=paper.animate([frame(old),frame(now)],{...layoutTiming,id:'paper-shift'})
+ move.onfinish=move.oncancel=()=>{paper.remove();mask.cancel()}
+}
+
+export function cueChange(root){
+ if(reduced())return ()=>{}
+ const select='.personal .cue'
+ const cue=root.querySelector(select)
+ const text=cue?.textContent,height=cue?.offsetHeight
+ // Only retire the public-facing text. Never copy a control or a card.
+ const heading=cue?.querySelector('h2')
+ const rect=heading?.getBoundingClientRect()
+ const title=heading?.innerText
+ const {font,color,textAlign,letterSpacing}=heading?getComputedStyle(heading):{}
+ return ()=>{
+  const next=root.querySelector(select)
+  if(!next||height===next.offsetHeight&&text===next.textContent)return
+  if(rect?.width&&title&&(!next.offsetHeight||title!==next.querySelector('h2')?.innerText)){
+   const out=document.createElement('span')
+   out.setAttribute('aria-hidden','true')
+   out.textContent=title
+   Object.assign(out.style,{position:'fixed',pointerEvents:'none',left:rect.left+'px',top:rect.top+'px',
+    width:rect.width+'px',font,color,textAlign,letterSpacing,whiteSpace:'pre-line',zIndex:1})
+   root.append(out)
+   const exit=out.animate([{opacity:1},{opacity:0,translate:'0 -5px',offset:.55},{opacity:0}],layoutTiming)
+   exit.onfinish=exit.oncancel=()=>out.remove()
+  }
+  if(!next.offsetHeight)return
+  next.animate([{opacity:0,translate:'0 -5px'},{opacity:1,translate:'none'}],{...layoutTiming,id:'cue-enter'})
+ }
+}
+export function focusTransition(root,question,round){
  const next=question?.type??'waiting',previous=root.dataset.phase
  const local=!focusPhases.has(next)&&!focusPhases.has(previous)
- if(reduced()||previous===next||local&&(!previous||previous!=='waiting'&&next!=='waiting'))return ()=>{}
- const cue=root.querySelector('.personal .cue')
- const height=cue?.offsetHeight
- const paper=local&&cue&&getComputedStyle(cue.parentElement).backgroundColor
- const pitch=local&&cue?.parentElement.querySelector('.pitch')
- const shade=pitch&&getComputedStyle(pitch).filter
- const before=teamLayout(root,local)
+ const panel=root.querySelector('.personal')
+ if(reduced()||!previous||!panel||previous==='finished')return ()=>{}
+ const phase=root.classList.contains('finalSwap')
+ const paper=surface(panel),title=round.textContent
+ const finishCue=cueChange(root)
+ const shade=getComputedStyle(panel.querySelector('.pitch')).filter
+ const order=panel.querySelector('.swapOrder [aria-current]')?.textContent
+ const shared=root.querySelector('.shared')?.getBoundingClientRect()
+ const before=teamLayout(root)
  return ()=>{
-  const timing={duration:local?185:320,easing:'cubic-bezier(.22,.68,.28,1)'}
-  if(local){
-   if(['countReady','finished'].includes(root.dataset.phase))return
-   const prompt=root.querySelector('.personal .cue')
-   if(!prompt||height===prompt.offsetHeight)return
-   const panel=prompt.parentElement
-   // Final Optimization retires the hand as soon as our move is locked.
-   const hand=panel.querySelector('.hand')
-   if(hand)handoffs.add(hand)
-   if(paper)panel.animate([{backgroundColor:paper},{}],timing)
-   if(shade)for(const el of panel.querySelectorAll('.pitch,.hand'))el.animate([{filter:shade},{}],timing)
-   if(prompt.offsetHeight)prompt.animate([{opacity:0,translate:'0 -5px'},{opacity:1,translate:'none'}],
-    {duration:145,delay:30,easing:'ease-out',fill:'backwards'})
+  const timing=layoutTiming
+  if(title!==round.textContent)round.animate([{opacity:0},{opacity:1}],timing)
+  const personal=root.querySelector('.personal')
+  if(!personal)return
+  if(root.dataset.phase==='finished'){
+   personal.animate([{opacity:0},{opacity:1}],{...timing,id:'results-enter'})
+   return
   }
-  // Measure before starting any animation. Leave the panel itself fixed:
-  // fanHand already accounts for the hand's exact size and position.
-  for(const [owner,team] of teamLayout(root,local)){
+  finishCue()
+  const bar=root.querySelector('.shared')
+  if(shared?.width&&bar?.offsetWidth){
+   const y=shared.top-bar.getBoundingClientRect().top
+   if(Math.abs(y)>1)bar.animate([{translate:'0 '+y+'px'},{translate:'none'}],timing)
+  }
+  const current=personal.querySelector('.swapOrder [aria-current]')
+  if(current&&current.textContent!==order){
+   const el=order?current:current.parentElement
+   el.animate([{opacity:0},{opacity:1}],timing)
+  }
+  if(local){
+   const hand=personal.querySelector('.hand')
+   if(hand&&(previous!==root.dataset.phase||phase!==root.classList.contains('finalSwap')))handoffs.add(hand)
+   if(shade!==getComputedStyle(personal.querySelector('.pitch')).filter)
+    for(const el of personal.querySelectorAll('.pitch,.hand'))el.animate([{filter:shade},{}],timing)
+  }
+  const teams=teamLayout(root)
+  if(local)movePaper(personal,paper)
+  for(const [owner,team] of teams){
    const old=before.get(owner)
    if(!old)continue
    if(old.opacity!==team.opacity)team.panel.animate([{opacity:old.opacity},{opacity:team.opacity}],timing)
@@ -589,7 +681,7 @@ export function focusTransition(root,question){
     if(frames)cell.animate(frames,{...timing,id:local?'cue-shift':'team-focus'})
    }
   }
-  if(local)return
+  if(local||previous===next)return
   // Fan only the authorized hand, without cloning private faces on exit.
   const source=root.querySelector('.seat.inspected')?.getBoundingClientRect()
   if(source){

@@ -23,7 +23,7 @@ const names=['Alex','Mia','Tom','Moe','Sam','Max'],code='ABCDEF2345'
     window.shifts=[]
     const animate=Element.prototype.animate
     Element.prototype.animate=function(frames,options){
-     if(options?.id==='cue-shift')shifts.push({duration:options.duration,phase:document.querySelector('#board').dataset.phase,frames})
+     if(options?.id==='cue-shift')shifts.push({duration:options.duration,easing:options.easing,phase:document.querySelector('#board').dataset.phase,frames})
      return animate.call(this,frames,options)
     }
    },code)
@@ -32,7 +32,7 @@ const names=['Alex','Mia','Tom','Moe','Sam','Max'],code='ABCDEF2345'
    await p.tap('[data-play-card]')
    await p.tap('.yours [data-slot="0"] button')
    await p.waitForSelector('#board[data-phase=waiting]')
-   await p.waitForTimeout(450)
+   await p.waitForTimeout(550)
    const layout=()=>p.evaluate(()=>{
     const r=s=>document.querySelector(s).getBoundingClientRect()
     const hand=r('.personal .hand'),cards=r('.formation.yours')
@@ -53,7 +53,7 @@ const names=['Alex','Mia','Tom','Moe','Sam','Max'],code='ABCDEF2345'
    if(reduce)assert.equal(moves.length,0)
    else for(const phase of ['play','waiting']){
     const movement=moves.filter(m=>m.phase===phase)
-    assert(movement.length>=5&&movement.every(m=>m.duration<=200&&m.frames.at(-1).scale===1),JSON.stringify(moves))
+    assert(movement.length>=5&&movement.every(m=>m.duration===500&&m.easing==='ease-in-out'&&m.frames.at(-1).scale===1),JSON.stringify(moves))
    }
    assert.deepEqual(errors,[])
    console.log('PASS',width,reduce?'reduced':'both shifts',moves.length)

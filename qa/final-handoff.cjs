@@ -59,6 +59,14 @@ async function run(browser,players,seed,width,height,{replace=false,concert=fals
   await p.tap('.resumeTable')
   const confirm=p.locator('#lockMix')
   await confirm.waitFor()
+  if(players===6){
+   const fan=p.locator('.personal .hand [data-hand]')
+   assert.deepEqual(await fan.evaluateAll(cards=>cards.map(el=>+el.dataset.hand)),[0,1,4,2,3])
+   await fan.nth(2).tap()
+   await p.tap('.yours [data-slot="0"] button')
+   await p.waitForSelector('.finalPreview .art16,.finalPreview.art16')
+   await p.tap('#undoMix')
+  }
   assert.equal(await confirm.innerText(),'Keep my team')
   if(replace){
    await p.tap('.hand [data-hand="0"]')
@@ -88,8 +96,8 @@ async function run(browser,players,seed,width,height,{replace=false,concert=fals
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium'})
  try{
   await run(browser,4,44,390,844,{replace:true,concert:true,rules:10})
-  await run(browser,4,2,390,844,{replace:true,concert:true})
-  await run(browser,6,58,390,844)
+  await run(browser,4,739,390,844,{replace:true,concert:true})
+  await run(browser,6,5,390,844)
   await run(browser,4,0,320,568,{replace:true})
   await run(browser,4,0,390,844,{reduce:true})
  }finally{await browser.close()}
