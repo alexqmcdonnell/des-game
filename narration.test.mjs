@@ -3,6 +3,14 @@ import assert from 'node:assert/strict'
 import {getCard,lawnId,pancakeId} from './lineup-cards.mjs'
 import {lastPlay} from './narration.mjs'
 
+test('Dining announces the number of teammates scored when Chefs were stacked',()=>{
+ const e={i:1,eat:1,meal:4,food:[0,2]}
+ assert.deepEqual(lastPlay([{...e,mealBonus:2}]),[1,' ate 2 teammates (+2★)'])
+ assert.deepEqual(lastPlay([{...e,mealBonus:1,food:[0]}]),[1,' ate 1 teammate (+1★)'])
+ assert.deepEqual(lastPlay([{...e,mealBonus:4}]),[1,' consumed 4 cards (+4★)'])
+ assert.deepEqual(lastPlay([e]),[1,' consumed 4 cards (+8★)'])
+})
+
 test('a block keeps both seat tags for the blocker, attacker and spectator',()=>{
  for(const [i,attacker] of [[0,1],[1,0],[2,1]]){
   assert.deepEqual(lastPlay([{i,attacker,blocked:1}]),[i,' blocked ',attacker,attacker?'’s attack!':' attack!'])

@@ -2577,13 +2577,33 @@ test('a bot places Dining beside Defender to preserve the Ref and Pickle double'
 
 test('Dining and Lawn Care explain their shared movement cost',()=>{
  const fine=' (discard stack if this card moves)'
- assert.equal(cards[diner].condition,'Eat two adjacent cards. +1★ for each.'+fine)
+ assert.equal(scoringFor(16).getCard(diner).condition,'Eat two adjacent cards. +1★ for each.'+fine)
+ assert.equal(cards[diner].condition,'Eat two adjacent cards. Place them under this card. +1★ for each. Stacks count as one.'+fine)
  const mow='Once per turn, you may place one card from your hand under this card. +1★ for each'
  assert.equal(scoringFor(14).getCard(lawn).condition,mow+'.'+fine)
  assert.equal(cards[lawn].condition,mow+', up to +4★.'+fine)
 })
 
-test('Dining commits a pair only on placement, counting all Chefs but only the Lawn Care host',()=>{
+test('Dining scores two occupied spots once each and discards all five Chef layers when knocked out',()=>{
+ const s=setup([diner],{team:[pancakeId(3),null,pancakeId(2),null,captain],other:[skipper],rules:17})
+ const {g}=s
+ s.pick('play',o=>o.id===diner)
+ s.pick('place',o=>o.slot===1&&o.spare===4)
+ const id=g.rows[0][1],fed=scoringFor(17).getCard(id)
+ assert.deepEqual([fed.meal,fed.mealBonus],[5,2])
+ assert.equal(localScore(g.rows[0],1),8)
+ assert.deepEqual(g.tucked[0][1],Array(5).fill(chef))
+ assert.deepEqual(g.log.filter(e=>e.eat===1).map(e=>[e.meal,e.mealBonus]),[[5,2]])
+ s.next()
+ s.pick('play',o=>o.id===skipper)
+ s.pick('place')
+ s.pick('target',o=>o.target===0&&o.slot===1)
+ assert.deepEqual(g.tucked[0][1],[])
+ assert.deepEqual(g.trash,[chef,chef,chef,chef,chef,diner])
+ intact(g)
+})
+
+test('rule 14 Dining commits a pair only on placement, counting all Chefs but only the Lawn Care host',()=>{
  const s=setup([diner,ref],{team:[pancakeId(3),null,lawnId(2),chef,defender,dj],rules:14})
  const {g}=s
  fillRivals(g)

@@ -171,7 +171,7 @@ export function openExplore(existing,back){
     }else if(baseId(c.id)===YOGA){
      detail='All Yogas · +3★ each if unchanged'
      buttons+=tool('hold','Hold','Hold all Yoga poses',false,c.id===stillId)
-    }else if(c.meal)detail='Dining loses '+c.meal+'★ if it moves.'
+    }else if(c.meal)detail='Dining loses '+c.mealBonus+'★ if it moves.'
     else if(detail==='Printed stars')detail='Tap a spot to move or a card to replace.'
     buttons+=tool('remove',icon('M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7'),'Remove '+c.name)
    }else if(stackSize(c.id))detail='Drop another Chef here to stack.'
@@ -205,8 +205,8 @@ export function openExplore(existing,back){
    if(undo.length>100)undo.shift()
    tucks=next.map((id,i)=>{
     if(consumed(id)){
-     // All Chefs in an eaten spot join the meal. An eaten Dining or
-     // Lawn Care sheds its own tucks, returning those copies to the deck.
+     // A Chef stack scores once, but every copy stays out of the deck.
+     // Dining and Lawn Care shed their own tucks when eaten.
      if(food.length&&i===s)return food.flatMap(k=>unwrap(row[k]))
      return tucks[i]
     }
@@ -315,7 +315,7 @@ export function openExplore(existing,back){
   }
   if(draw==null){
    for(const id of [row[origin.dataset.spot],row[s]]){
-    const loss=growth(id)||consumed(id)
+    const loss=growth(id)||getCard(id)?.mealBonus
     if(loss)return short(getCard(id))+' loses '+loss+'★ if it moves.'
    }
   }

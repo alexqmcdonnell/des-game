@@ -44,7 +44,7 @@ Play clockwise. Each player takes one turn per round. There’s no round limit.
 3. **Play or pass.** Mowing leaves your normal play available. If you tucked your last hand card, you have no card left to play. Any Des can be played, including Defender. If you hold only Defenders after the draw check, you may pass to keep them for blocking. Otherwise, fill an empty spot. If your team is full, replace a teammate or pass and keep your hand and team intact. You may instead add one Chef to an existing stack, even with empty spots.
 4. **Use his power.** A play power triggers once, only when you play a Des from your hand onto your own team. Skip it if there’s no legal target. Disney’s extra play, DJ’s swap and DJ’s rearrangement are optional. Name the target of a sword Attack and pause for a possible Defender before moving any cards. Resolve the entire play before continuing.
 
-**Dining’s Gluten-Free Menu.** When you play Dining, eat two adjacent teammates. If you have three neighbors, choose two. If there’s only one, eat that one. Tuck the cards under Dining. He starts at 2★ and gains 1★ per card, including each Chef in a stack. If he eats another Dining or Lawn Care, discard their tucks first. A meal is lost whenever Dining changes spots or leaves the team. Steal him and you get just the 2★ card in hand. Play him from hand to eat again. Moving him, filling gaps or adding neighbors later never triggers a meal.
+**Dining’s Gluten-Free Menu.** When you play Dining, eat two adjacent teammates. If you have three neighbors, choose two. If there’s only one, eat that one. Place them under Dining, keeping each stack together. He starts at 2★ and gains 1★ per teammate. A whole stack of Chefs gives +1★. Eating two stacks brings Dining to 4★. If he eats another Dining or Lawn Care, discard their tucks first. A meal is lost whenever Dining changes spots or leaves the team. Steal him and you get just the 2★ card in hand. Play him from hand to eat again. Moving him, filling gaps or adding neighbors later never triggers a meal.
 
 There’s no automatic draw at the end of a turn. Disney’s FastPass draw is part of his power. Keep any extra cards from powers. The standard game has no hand limit.
 
@@ -93,7 +93,7 @@ The highest score wins. Tied leaders play **One last rally**. Play Rock, Paper, 
 **Score one spot at a time, in any order.** Look only at that card and the cards directly above, below, left and right. Ignore diagonals. Always check the stars printed on a card, even if you already scored it.
 
 1. Start with this Des’s **printed stars**.
-2. **Add this spot’s bonus.** Add 2★ for Jockey in either left spot. Count qualifying adjacent cards for Hiker. Concert adds 2★ per 2★ teammate immediately to the left or right. Count extra cards in a Chef stack, Dining’s meal, Lawn Care’s growth and Yoga’s pose.
+2. **Add this spot’s bonus.** Add 2★ for Jockey in either left spot. Count qualifying adjacent cards for Hiker. Concert adds 2★ per 2★ teammate immediately to the left or right. Count extra cards in a Chef stack, teammates eaten by Dining, Lawn Care’s growth and Yoga’s pose.
 3. **Double last.** If Ref or Captain doubles this Des, multiply the whole subtotal by two. Do this only once, even if more than one applies.
 
 **Your team score is the sum of the six spot scores.** Only cards on your team count.
@@ -130,7 +130,7 @@ One Ref can double several eligible Deses. Two Captains in the same column can e
 
 | Des | Copies | Stars | Power | What happens |
 | --- | ---: | ---: | --- | --- |
-| Dining | 5 | 2 | 🍽️ Gluten-Free Menu | Eat two adjacent cards. +1★ for each. (discard stack if this card moves) |
+| Dining | 5 | 2 | 🍽️ Gluten-Free Menu | Eat two adjacent cards. Place them under this card. +1★ for each. Stacks count as one. (discard stack if this card moves) |
 | Doctor | 3 | 1 | Resuscitate | Add any card from the Discard pile to your hand or team. |
 | Costco | 3 | 1 | Buy in Bulk | Draw 2 cards. |
 | DJ | 4 | 2 | Remix | Rearrange your team however you wish. Then 🗡️ **Attack:** Swap 1 card from a rival team with one from your hand. |

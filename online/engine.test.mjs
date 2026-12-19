@@ -177,7 +177,7 @@ test('rules 7 rooms keep all guesses before the first target',()=>{
 
 test('Each seat can finish and replay the same match from its own perspective',()=>{
  const phases=new Set()
- for(const rules of [0,11,12,13,14,15,16])for(const n of [2,3,4,5,6]){
+ for(const rules of [0,11,12,13,14,15,16,17])for(const n of [2,3,4,5,6]){
   const moves=[]
   const roster=['J','Des','Ana','Pat','Jo','Ji'].slice(0,n)
   const config={seed:187+n,names:roster,first:n-1,moves,peaceful:true,rules}
@@ -340,7 +340,7 @@ test('A fifth tuck survives multiplayer replay while a saved four-tuck deal keep
 
 test('Careful Growth offers only hand cards in a new online game',()=>{
  const t=table({seed:6,names:['A','B']})
- assert.equal(t.g.rules,16)
+ assert.equal(t.g.rules,17)
  play(t,19)
  pick(t,'endTurn',o=>o.pass)
  play(t,0)
@@ -439,7 +439,7 @@ for(const [seed,attack,opening,refill] of [
  [168,1,[4,18,9,17,13],4],
  [433,8,[4,17,9,17,13],6]
 ]){
- for(const rules of [13,14])test('Rules '+rules+' · Dining arrives empty after '+({12:'Due Diligence',1:'Remix',8:'Rally'})[attack]+' and eats again on a fresh play',()=>{
+ for(const rules of [13,14,17])test('Rules '+rules+' · Dining arrives empty after '+({12:'Due Diligence',1:'Remix',8:'Rally'})[attack]+' and eats again on a fresh play',()=>{
   const deal={seed,names:['Rose','Kai'],rules,peaceful:true}
   const t=table(deal),moves=[]
   function take(type,match){
@@ -486,6 +486,22 @@ for(const [seed,attack,opening,refill] of [
   }
  })
 }
+
+test('both seats see the same whole Chef stack consumed with the bonus from their deal',()=>{
+ const deal={seed:122,names:['Rose','Kai'],peaceful:true,moves:[0,0,1,3,1,0,0,2,1,0]}
+ for(const [rules,bonus] of [[16,2],[17,1]]){
+  const t=table({...deal,rules})
+  assert.deepEqual(t.g.tucked[0][1],[13,13])
+  for(const seat of [0,1]){
+   const {v}=wire(t,seat)
+   const card=v.players[seat].slots[1]
+   const event=v.log.find(e=>e.eat===1)
+   assert.deepEqual([card.meal,card.mealBonus],[2,bonus])
+   assert.deepEqual([event.food,event.meal,event.mealBonus],[[0],2,bonus])
+   assert.equal(parseInt(v.players[seat].score),2+bonus)
+  }
+ }
+})
 
 test('the choice of two Dining neighbors stays private and all seats replay the same pair',()=>{
  const deal={seed:17,names:['Rose','Kai'],rules:14,peaceful:true}

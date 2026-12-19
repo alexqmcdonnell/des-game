@@ -2,10 +2,23 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {countSteps,bonusReason,doubleReason,countFrames,scoreFormula,scoreReason} from './score-count.mjs'
 import {create,view} from './lineup.mjs?v=43'
-import {getCard,localScore,pancakeId,score,tally,isProtected} from './lineup-cards.mjs?v=43'
+import {buffet,getCard,localScore,pancakeId,score,tally,isProtected,scoringFor} from './lineup-cards.mjs?v=43'
 
 const disney=3,ref=4,defender=5,jockey=6,pickle=8,skipper=10,captain=14,hiker=15
 const steps=row=>countSteps(row.map(getCard))
+
+test('Dining counts each eaten spot once before Captain, preserving older per-card scores',()=>{
+ const team=[pancakeId(3),9,defender,null,captain,null]
+ for(const [rules,bonus] of [[16,4],[17,2]]){
+  const {row}=buffet(team,1,4,rules)
+  const scorer=scoringFor(rules)
+  const result=countSteps(row.map(scorer.getCard),rules)
+  assert.equal(result[1].add,bonus)
+  assert.equal(scoreFormula(result[1]),'(2 + '+bonus+') × 2 = '+(2+bonus)*2+' ★')
+  assert.equal(countFrames(result).at(-1).total,scorer.score(row))
+  assert.equal(bonusReason(result[1]),rules===17?'+1 per teammate eaten':'+4 from Gluten-Free Menu')
+ }
+})
 
 test('empty spaces keep their indices and Defender can double to zero',()=>{
  const row=[null,defender,null,null,captain,null]
