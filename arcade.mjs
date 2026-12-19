@@ -1013,8 +1013,10 @@ function launch(M){
   return parts.join(' · ')
  }
  function openingHint(c,v){
-  if(!v.peaceful||v.closing||v.round>M.PEACE_ROUNDS||!c)return ''
-  if(!c.attack)return ''
+  if(v.closing||!c?.attack)return ''
+  if(!v.peaceful||v.round>M.PEACE_ROUNDS){
+   return c.id===11&&v.hand.length===1?'Bartender won’t attack. You have no other card to give.':''
+  }
   if(c.id===1)return 'You can rearrange your team. The attack is skipped and won’t trigger later.'
   if(!c.blockable)return c.power+' won’t trigger now or later if you play this card.'
   return c.name+' can’t attack if played now. The attack won’t carry over.'
@@ -1025,7 +1027,6 @@ function launch(M){
   if(c.id===0&&!v.center.length)return 'The discard pile is empty. Doctor will just join your team.'
   if(c.id===3&&!v.hand.some((h,k)=>k!==v.question.hand&&(v.rules>=2||h.id!==5)))
    return 'No other Des to play. You won’t draw for FastPass.'
-  if(c.id===11&&v.hand.length===1)return 'No card left to give. Bartender will just join your team.'
   if(c.attack&&v.players.slice(1).every(r=>!M.attackableTeam(r.slots,v.rules)))return smallTeamNotice
   const targets=v.players.slice(1).some(r=>r.slots.some(Boolean))
   if(!targets){
@@ -1331,7 +1332,7 @@ function launch(M){
   root.classList.toggle('fullHand',v.hand.length>5)
   const noAttacks=v.peaceful&&!v.closing&&v.round<=M.PEACE_ROUNDS
   roundInfo.innerHTML=won?'Results':readyGate()?'Final scoring':finale?
-   '<b>Final Optimization</b><span>'+(v.finalIndex+1)+'/'+players+'</span>':
+   '<b>Final Optimization</b>':
    'Round '+v.round+(noAttacks?' · No attacks':'')
   if(online)$('#reset').title='Your seat · '+myName
   const oldTicker=previous&&root.querySelector('.ticker')

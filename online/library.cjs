@@ -5,6 +5,7 @@ const {join,dirname}=require('node:path')
 const {createHash}=require('node:crypto')
 module.exports=async function library(root,dir,allowed,pages){
  const files=new Set([
+  'playtest.html','jockey.html','playtest.css','playtest.mjs','jockey.mjs','playtest-data.mjs','jockey-data.mjs','playtest-ui.mjs',
   'cards.html','boxes.html','guide.html','backs.html','review.html','report.html','swipe.html',
   'table.css','lineup.css','deck.css','boxes.css','review.css','deck.mjs','boxes.mjs',
   'lineup-cards.mjs','sound.mjs','dream-face.mjs','icons.mjs','packaging/posters/headliner.webp',
@@ -22,7 +23,7 @@ module.exports=async function library(root,dir,allowed,pages){
  }
  for(const face of await readdir(join(root,'design/lineup/faces')))
   if(face.endsWith(' Des.png'))files.add('design/lineup/faces/'+face)
- // Follow only links to public print files in the seven curated pages.
+ // Follow only links to public print files in the curated pages.
  for(const file of files){
   if(!file.endsWith('.html'))continue
   const html=await readFile(join(root,file),'utf8')

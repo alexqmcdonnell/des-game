@@ -18,6 +18,8 @@ Give Jockey three adjacent cards and he earns three stars. Make one of them Ref 
 
 [Session handoff](HANDOFF.md) · [Game design bible](GAME-DESIGN.md) · [Art bible](ART-BIBLE.md) · [Rules](lineup.md)
 
+[Current playtest dashboard](https://desgame.ca/playtest.html) · [Inside Rail experiment](https://desgame.ca/jockey.html) · [Simulation methods](simulations/dashboard.md)
+
 ## Current game
 
 Tap a card in your hand for a closer look. On a phone, tap a different hand card to compare powers. Tap a highlighted spot directly, use **Play** first or drag the card straight onto your team from the close-up or your hand. Tap **×** to put it back. You can also hold a card to read it on a phone or hover with a mouse. When asked to choose a rival, tap anywhere on their team. When asked to pick a Des, tap a highlighted card.

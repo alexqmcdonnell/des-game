@@ -33,6 +33,7 @@ async function checkJump(browser){
   await p.tap('.optimizationIntro[open]')
   await p.waitForSelector('.ticker .yourTurn')
   assert.equal(await p.locator('.cue h2').textContent(),'Final Optimization')
+  assert.equal(await p.locator('.roundInfo').textContent(),'Final Optimization')
   assert.equal(await p.locator('.cue>span').innerText(),'Last chance to make a change.')
   console.log('PASS solo phase entry after skipping last bot')
  }finally{await p.close()}
@@ -88,12 +89,14 @@ async function checkJump(browser){
    await popup.waitFor({state:'detached'})
    if(me===first){
     assert.equal(await p.locator('.cue h2').textContent(),'Final Optimization')
+    assert.equal(await p.locator('.roundInfo').textContent(),'Final Optimization')
     assert.equal(await p.locator('.cue>span').innerText(),'Last chance to make a change.')
     await p.waitForSelector('.ticker .yourTurn')
    }
    assert.deepEqual(await p.evaluate(()=>notes),mute?[]:me===first?[493.88,1174.66]:[493.88])
    state={...state,rev:rev+1,snapshot:g.snapshot(me)}
-   await p.waitForFunction(()=>document.querySelector('.roundInfo').textContent.includes('2/6'))
+   await p.waitForSelector('.swapOrder .done')
+   assert.equal(await p.locator('.roundInfo').textContent(),'Final Optimization')
    assert.equal(await popup.count(),0)
    assert.deepEqual(errors,[])
    await p.close()

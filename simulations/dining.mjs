@@ -5,7 +5,8 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 
 const [menu='current',batch='deals',limit,format]=process.argv.slice(2)
-const rules14=menu==='rules14'
+const rail = {slope:[3,2,1],rail2:[3,1,1],rail3:[4,1,1]}[menu]
+const rules14=menu==='rules14'||!!rail
 const dashboard=rules14||format==='dashboard'
 assert(rules14||['current','three','two'].includes(menu))
 assert(['deals','late','first'].includes(batch))
@@ -15,7 +16,16 @@ const read=name=>rules14?readFileSync(new URL('../'+name+'.mjs',import.meta.url)
  execFileSync('git',['show','a6a242e:'+name+'.mjs'],{encoding:'utf8'})
 const url=text=>'data:text/javascript;base64,'+Buffer.from(text).toString('base64')
 let cards=read('lineup-cards')
-if(menu==='three'){
+if(rail){
+ // Patch only the in-memory simulation catalogue. Recompute the valuation
+ // seen by the bots, including Hiker, before each move, not just at scoring.
+ const base=menu==='slope'?3:1
+ cards=cards.replace("['Jockey',0,","['Jockey',"+base+",")
+   .replace('(a===6?1:0)+','')
+   .replace(' function plus(row,s){',' const rail=(id,s)=>id===6?['+rail.map(x=>x-base)+'][s%3]:0\n function plus(row,s){')
+   .replace('ownBonus(row[s]))','ownBonus(row[s])+rail(row[s],s))')
+   .replace('let n=ownBonus(id),','let n=ownBonus(id)+rail(id,s),')
+}else if(menu==='three'){
  cards=cards.replace("['Diner',0,","['Diner',3,").replace('?2*consumed(id)','?consumed(id)')
 }else if(menu==='two'){
  // Each stack occupies one spot. Choose the pair with the best resulting
@@ -38,6 +48,14 @@ const probe=M.buffet([13,9,13,null,13,null],1,4)
 assert.equal(probe.food.length,menu==='two'||rules14?2:3)
 assert.equal(M.score([9,null,null,null,null,null]),menu==='three'?3:rules14?2:0)
 assert.equal(M.score(probe.row),6)
+
+if(rail){
+ const row=[6,6,6,6,6,6]
+ assert.deepEqual(row.map((_,s)=>M.localScore(row,s)),[...rail,...rail])
+ assert.deepEqual(row.map((_,s)=>M.getCard(6).stars+M.plus(row,s)),[...rail,...rail])
+ assert.equal(M.localScore([6,4,null,14,null,null],0),2*rail[0])
+ assert.equal(M.localScore([6,15,null,null,null,null],1),menu==='slope'?1:3)
+}
 
 function rng(seed){
  return ()=>{
@@ -91,7 +109,8 @@ function deal(n,k){
  const result={n,k,turns:g.turnNumber,opening,wins:g.seats.map(i=>win(g,i)),meals}
  if(!dashboard)return result
  const diningScores=g.rows.flatMap(row=>row.flatMap((id,s)=>M.baseId(id)===9?[M.localScore(row,s)]:[]))
- return {...result,first:g.first,rows:g.rows,before,played,investor,diningScores}
+ return {...result,first:g.first,rows:g.rows,before,played,investor,diningScores,
+  ...(rail?{scores:g.rows.map(M.score),slots:g.rows.map(row=>row.map((_,s)=>M.localScore(row,s)))}:{})}
 }
 
 // Replay accepted indices to reach the identical state. The alternative is
