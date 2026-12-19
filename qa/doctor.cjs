@@ -5,7 +5,7 @@ const code='ABCDEF2345',names=['Alex','Jo','Ren','Dave','Mia','Zoe']
 const base=process.argv[2]||'http://127.0.0.1:4180/'
 ;(async()=>{
  const {table}=await import('../online/engine.mjs')
- const {pancakeId,stillId,lawnId}=await import('../lineup-cards.mjs')
+ const {pancakeId,stillId,lawnId,unwrap}=await import('../lineup-cards.mjs')
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium'})
  try{
   for(const [width,height] of [[390,844],[320,568],[844,390],[1280,760]]){
@@ -59,7 +59,7 @@ const base=process.argv[2]||'http://127.0.0.1:4180/'
    await hit('.commitMove')
    await p.waitForSelector('#board[data-phase=recoverTo]',{state:'detached'})
    assert.equal(game.g.rows[me][2],id)
-   assert.equal(game.g.trash.at(-1),old)
+   assert.deepEqual(game.g.trash.slice(-unwrap(old).length),unwrap(old))
    await p.goto('about:blank')
    for(let k=0;game.q&&k<400;k++)game.advance(game.q.type==='rps'&&game.q.i!==game.g.turn?1:0)
    assert(!game.q)

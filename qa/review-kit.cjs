@@ -74,6 +74,7 @@ const entry='https://offline.invalid/'
   await p.locator('dialog[open][data-kind=read] [data-play-card]').tap()
   await p.waitForSelector('[data-phase=place]')
   await p.locator('.yours [data-pick] .vacant').first().tap()
+  await p.tap('.commitMove')
   await p.waitForSelector('.yours .playing')
   await open('01-Play/Des-of-All-Trades-Gallery.html','.art1 .ability')
   assert.equal(await p.locator('#deck .fullArt').count(),20)

@@ -700,6 +700,16 @@ body:has(#board.lineup .mat) header .bar .roundInfo{margin-inline:auto}
  #board.lineup.mowing .mat .tuckChoice>div{grid-column:1/-1;text-align:center}
 }
 
+#board.lineup.mowing .mat .personal .cue[data-signal].tuckChoice:has(.replaceLawn){
+ grid-template-columns:minmax(0,auto) auto auto auto
+}
+@media(max-width:680px){
+ #board.lineup.mowing .mat .personal .cue[data-signal].tuckChoice:has(.replaceLawn){
+  grid-template-columns:auto auto auto
+ }
+ #board.lineup.mowing .mat .tuckChoice:has(.replaceLawn)>div{grid-column:1/-1;text-align:center}
+}
+
 /* Share the instruction row on phones. Decisions with their own actions
    can use the full width. In the split layout the name stays over the team. */
 #board #tableIdentity{

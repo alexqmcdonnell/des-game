@@ -12,7 +12,7 @@
    needs the same pointer ownership as a vertical one. */
 .lineup .hand{--card-gesture:pinch-zoom}
 .lineup.draggingCard,.lineup.draggingCard *{cursor:grabbing;user-select:none;-webkit-user-select:none}
-.lineup.draggingCard .playing.dragOrigin,.lineup .hand .playing.pendingDrop{opacity:.24;transform:none}
+.lineup.draggingCard .playing.dragOrigin{opacity:.24;transform:none}
 /* Ring the landing spot without shifting the grid under the pointer. */
 #board.lineup.draggingCard .pitch .formation .position.dragTarget{
  position:relative;z-index:6;border-radius:7%;
@@ -25,7 +25,7 @@ body .dropHint[data-action]{color:var(--ui-ink);background:var(--ui-accent);box-
  container-type:inline-size;aspect-ratio:5/7;will-change:transform;
  transform-origin:0 0;filter:drop-shadow(0 9px 7px #0c20386b)
 }
-.desDragGhost.overSlot,.returningCard.pendingDrop{filter:drop-shadow(0 2px 2px #0c20385c)}
+.desDragGhost.overSlot{filter:drop-shadow(0 2px 2px #0c20385c)}
 @media(prefers-reduced-motion:no-preference){
  .lineup:not(.draggingCard) .formation .position.available button{
   transition:scale 115ms ease-out,box-shadow 115ms ease-out

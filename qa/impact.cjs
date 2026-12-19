@@ -25,12 +25,14 @@ async function run(b,shot,width){
   await hit('.hand .selectable .art6')
   await hit('dialog[open][data-kind=read] [data-play-card]')
   await hit('.yours [data-pick] .vacant')
+  await hit('.commitMove')
   await p.waitForFunction(()=>document.querySelector('.roundInfo')?.textContent==='Round 2 · No attacks'&&
    document.querySelector('#board')?.dataset.phase==='play'&&!document.querySelector('.spotlight'),null,{timeout:45000})
   assert.equal(await p.locator('.yours .art6').count(),1)
   await hit('.hand .selectable .art'+(shot?14:8))
   await hit('dialog[open][data-kind=read] [data-play-card]')
   await hit('.yours [data-pick] .vacant')
+  await hit('.commitMove')
   if(shot){
    await p.waitForSelector('.iceShot')
    assert.equal(await p.locator('.iceShot .art10').count(),1)

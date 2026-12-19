@@ -1,6 +1,6 @@
 // A single pointer gesture survives the board re-render that exposes destinations.
 // Ordinary taps and keyboard clicks stay with the existing button handlers.
-export function installDrag(root,{getState,canSelectHand,selectDes,placement,previewTuck,perfectLawn,swap,clearPeek,busy}){
+export function installDrag(root,{getState,canSelectHand,selectDes,placement,mowingOptions,previewTuck,perfectLawn,swap,clearPeek,busy}){
  let drag=null,frame=0,suppressClick=false
 
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
@@ -33,30 +33,6 @@ export function installDrag(root,{getState,canSelectHand,selectDes,placement,pre
    {transform:pose(d,b),opacity:0}
   ],{duration,easing:'cubic-bezier(.24,.52,.36,1)'})
   flight.onfinish=flight.oncancel=()=>d.ghost.remove()
- }
- // Keep the released card where the player left it while the server
- // confirms the move. Only the next accepted play consumes its origin.
- function park(d,rect,release){
-  d.ghost.className='returningCard pendingDrop'
-  d.ghost.style.transform=pose(d,rect)
-  document.body.append(d.ghost)
-  d.origin?.classList.add('pendingDrop')
-  const banner=document.getElementById('roomBanner')
-  const observer=new MutationObserver(()=>{
-   if(!root.hasAttribute('aria-busy')||!d.origin?.isConnected||banner&&!banner.hidden)clear()
-  })
-  observer.observe(root,{childList:true,attributes:true,attributeFilter:['aria-busy']})
-  if(banner)observer.observe(banner,{attributes:true,attributeFilter:['hidden']})
-  const timeout=setTimeout(clear,5000)
-  window.addEventListener('resize',clear)
-  function clear(){
-   observer.disconnect()
-   clearTimeout(timeout)
-   window.removeEventListener('resize',clear)
-   d.origin?.classList.remove('pendingDrop')
-   if(release())putBack(d,rect)
-   else d.ghost.remove()
-  }
  }
  function cancel(returnCard=false){
   if(!drag)return
@@ -247,14 +223,13 @@ export function installDrag(root,{getState,canSelectHand,selectDes,placement,pre
   if(!source?.offsetWidth)return
   const index=remix?+source.closest('[data-mix]').dataset.mix:+source.dataset.hand
   if(block&&getState().hand[index]?.id!==5)return
-  // A full team already uses a direct drop to replace a teammate.
-  // In that case the player chooses Mow first to change the intent.
+  // Prefer a legal mow even when the same spot accepts a replacement.
   const state=getState(),mowing=root.classList.contains('mowing')
   if(root.classList.contains('eating'))return
   const tuckOnly=mowing||type==='endTurn'
   if(mowing&&!source.hasAttribute('data-tuck'))return
-  const tuckSlots=tuckOnly||type==='play'&&state.players[0].slots.includes(null)?
-   new Set(state.question.options.filter(o=>o.reserve===index&&o.mow!=null&&
+  const tuckSlots=tuckOnly||type==='play'||type==='place'?
+   new Set(mowingOptions().filter(o=>o.reserve===index&&o.mow!=null&&
     (!mowing||root.querySelector('.mowDestination')?.dataset.slot===String(o.mow))).map(o=>o.mow)):null
   if(tuckOnly?!tuckSlots.size:!remix&&!block&&!canSelectHand(index))return
   return {source,index,type,remix,block,state,tuckSlots,tuckOnly,pointer:e.pointerId,touch:e.pointerType==='touch',
@@ -313,8 +288,7 @@ export function installDrag(root,{getState,canSelectHand,selectDes,placement,pre
    return
   }
   if(target)placement(+target.dataset.pick,{
-   getBoundingClientRect:()=>rect,matches:()=>false,
-   hold:release=>park(d,rect,release)
+   getBoundingClientRect:()=>rect,matches:()=>false
   })
  },true)
  window.addEventListener('pointercancel',e=>{if(drag?.pointer===e.pointerId)cancel(true)},true)

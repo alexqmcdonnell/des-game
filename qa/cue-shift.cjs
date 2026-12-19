@@ -31,6 +31,7 @@ const names=['Alex','Mia','Tom','Moe','Sam','Max'],code='ABCDEF2345'
    await p.tap('.hand .playing:has(.art6)')
    await p.tap('[data-play-card]')
    await p.tap('.yours [data-slot="0"] button')
+   await p.tap('.commitMove')
    await p.waitForSelector('#board[data-phase=waiting]')
    await p.waitForTimeout(550)
    const layout=()=>p.evaluate(()=>{

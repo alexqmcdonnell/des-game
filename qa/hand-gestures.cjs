@@ -70,13 +70,14 @@ async function play(browser){
   if(slot===0){
    await swipe(await center(reader.locator('.zoom')),await center(target))
    await reader.waitFor({state:'hidden'})
-   await target.locator('.art2').waitFor()
+   await p.locator('.finalPreview .art2').waitFor()
    assert.equal(await p.locator('.desDragGhost,.dragOrigin,.dragTarget').count(),0)
   }else{
    await tap(reader.locator('[data-play-card]'))
    await p.waitForSelector('#board[data-phase=place]')
    await tap(target)
   }
+  await tap(p.locator('.commitMove'))
   await p.waitForFunction(()=>['play','endTurn','waiting'].includes(document.querySelector('#board').dataset.phase))
   if(await phase()==='endTurn')await tap(p.locator('#passTurn'))
   await p.waitForFunction(size=>document.querySelector('#board').dataset.phase==='play'
@@ -149,6 +150,7 @@ async function play(browser){
  await hold(cards.last())
  const destination=p.locator('.yours [data-slot="3"] button')
  await swipe(await center(cards.last()),await center(destination))
+ await tap(p.locator('.commitMove'))
  // Rival selection shifts focus to the other seat. The committed card
  // must be in its slot, even while the player's zone is out of view.
  await p.locator('#board[data-phase=rival] .yours [data-slot="3"] .art7').waitFor({state:'attached',timeout:10000})

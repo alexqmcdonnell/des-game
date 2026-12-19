@@ -41,6 +41,14 @@ const {chromium}=require('playwright')
    await tap('#board[data-phase=play] .hand .playing:has(.art'+id+')')
    await tap('dialog[open] [data-play-card]')
    await tap('.yours [data-slot="'+slot+'"] button')
+   if(id===19){
+    assert.equal(await page.locator('.finalPreview .art19').count(),1)
+    await tap('.cancelMove')
+    assert.equal(await page.locator('.finalPreview').count(),0)
+    assert(await page.locator('.hand .playing:has(.art19)').first().isVisible())
+    await tap('.yours [data-slot="'+slot+'"] button')
+   }
+   await tap('.commitMove')
    await page.waitForSelector('#board[data-phase=endTurn] [data-mow]')
    await page.waitForSelector('.directPlay,.spotlight',{state:'detached'})
   }

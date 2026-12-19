@@ -107,6 +107,7 @@ async function test(browser,touch){
   await find('.yours [data-slot="0"].dragTarget').waitFor()
   if(touch)await send('touchEnd')
   else await page.mouse.up()
+  await tap(find('.commitMove'))
   // Step mode pauses the placement reveal before accepting the next move.
   await tap(find('.spotlight button'))
   await slot.locator('.art6').waitFor()

@@ -84,6 +84,7 @@ async function test(browser,seed,device){
    await hit('dialog[open][data-kind=read] [data-play-card]')
    await phase('place')
    await hit('.yours [data-pick] .vacant')
+   await hit('.commitMove')
    await p.waitForFunction(()=>document.querySelector('.spotlight,#jump'))
    if(await p.locator('.spotlight').count())await hit('.spotlight button')
    await phase('waiting')

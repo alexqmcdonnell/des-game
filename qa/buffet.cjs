@@ -41,6 +41,7 @@ const {chromium}=require('playwright')
     assert.deepEqual(await surface(page.locator('dialog[open] [data-play-card]')),primary)
     await tap('dialog[open] [data-play-card]')
     await tap('.yours [data-slot="'+slot+'"] button')
+    if(id!==9)await tap('.commitMove')
    }
    await tap('.qsStart')
    await tap('.aiDone')

@@ -545,7 +545,6 @@ function launch(M){
   // Our final replacement is already in its destination. Retire the hand
   // immediately and let the next seat act independently of the accent.
   if(event.final&&i===me&&plays.length===1){
-   dropOrigin=null
    apply()
    if(motion)markLanding(root.querySelector('.yours [data-slot="'+event.slot+'"] .playing'),0,v.pace==='Fast')
    return
@@ -584,9 +583,8 @@ function launch(M){
    ? (donor.hand!=null&&$('.hand [data-hand="'+donor.hand+'"]'))||findCard('.hand',c)||$('.myrow')
    : $('.p'+donor.i+' .hiddenCards')?.offsetWidth?$('.p'+donor.i+' .hiddenCards'):$('.p'+donor.i+' .profile'))
   const staged=i===me&&event.slot!=null&&spot(i,event.slot)?.querySelector('.finalPreview')
-  const source=staged||dropOrigin||fromHand||targetCard||selected||(simultaneous||/^(flipped|drew|crashed|repeated|blocked a crash|recovered)/.test(msg)?$('.arena'):
+  const source=staged||fromHand||targetCard||selected||(simultaneous||/^(flipped|drew|crashed|repeated|blocked a crash|recovered)/.test(msg)?$('.arena'):
     (i===me&&findCard('.hand',c))||$(seat))
-  dropOrigin=null
   let title=simultaneous?'Everyone reveals':who(i)+(discarded?' · Discard':msg.startsWith('played ')?' · Play':' · '+esc(c.name))
   const hit=event.target??-1
   let result=simultaneous?group.map(e=>who(e.i)+' · '+esc(e.card.name)).join(' / '):
@@ -892,6 +890,13 @@ function launch(M){
   lawn.querySelector('button').setAttribute('aria-label','Cancel mowing')
   if(!quiet)sound?.play('pickup')
  }
+ // A placement preview temporarily replaces the play prompt. Keep the
+ // engine's legal sacrifices for this exact prompt, including duplicate hands.
+ const playPrompts=new WeakMap()
+ function mowingOptions(){
+  const q=state.question
+  return (q?.type==='place'?playPrompts.get(q):q)?.options??[]
+ }
  function previewTuck(slot,hand,rect=null){
   // A direct drag may have opened the ordinary play preview. Go back
   // to the original hand before resolving the optional tuck instead.
@@ -911,11 +916,30 @@ function launch(M){
   const fly=!matchMedia('(prefers-reduced-motion: reduce)').matches&&
    tuckFlight(root,{mowed:o.mow,hand:o.reserve,from:o.from},rect)
   stageChoice(lawn,k,'Give up '+name+'?','Mow +1★','Its power won’t activate.','tuckChoice')
-  root.querySelector('.cancelMove').onclick=cancelMow
+  const cue=root.querySelector('.tuckChoice')
+  cue.querySelector('.cancelMove').onclick=cancelMow
+  const play=state.question
+  if(play.type==='play'&&o.reserve!=null&&state.players[0].slots.every(Boolean)&&
+     play.options.some(option=>option.hand===o.reserve)){
+   const replace=document.createElement('button')
+   replace.className='ui-secondary replaceLawn'
+   replace.textContent='Replace…'
+   replace.setAttribute('aria-label','Preview replacing Lawn Care')
+   replace.onclick=e=>{
+    e.stopPropagation()
+    if(sent||play!==state.question)return
+    selectDes(o.reserve)
+    const p=state.question
+    if(p?.type!=='place'||p.hand!==o.reserve)return
+    const pick=p.options.findIndex(option=>option.slot===o.mow)
+    if(pick>=0)placement(pick,null,true)
+   }
+   cue.querySelector('.commitMove').before(replace)
+  }
   source.classList.add('inPreview')
   lawn.innerHTML=dreamFace(scoring().getCard(M.lawnId(count)))
   lawn.setAttribute('aria-label','Lawn Care, '+count+' tucked. Cancel mowing.')
-  fly?.()
+  if(fly)fly()
  }
  function cancelMow(){
   if(sent)return
@@ -953,18 +977,16 @@ function launch(M){
     (c?card(c,showScores()&&!remix&&extra[s]?'boosted':'',-1,c.stars+(remix||!showScores()?0:extra[s])):'<button class="vacant" '+(action?'':'tabindex="-1"')+' aria-label="'+label+'">'+(action?'+':'')+'</button>')+lock+(pose?'<span class="poseTag">+'+M.STILL+'★ if no change</span>':'')+(ready||eat>=0?'<span class="mowTag" aria-hidden="true">'+(ready?'Mow?':'Eat?')+'</span>':'')+'</div>'
   }).join('')+'</div>'
  }
- let dropOrigin=null
- function placement(k,origin=null){
+ function placement(k,origin=null,replaceLawn=false){
   const p=state.question
   if(p?.type==='recoverTo'){
    const {slot,id}=p.options[k]
    const old=state.players[0].slots[slot]
-   if(!old){submit(k);return}
    const cell=root.querySelector('.yours [data-pick="'+k+'"]')
    const incoming=scoring().getCard(id)
-   const name=old.height>1?old.height+' Chefs':old.name
+   const name=old?.height>1?old.height+' Chefs':old?.name
    const warning=removalLoss(old)
-   stageChoice(cell.querySelector('button'),k,'Replace '+name+' with '+incoming.name+'?','Confirm',warning,warning?'openingChoice':'')
+   stageChoice(cell.querySelector('button'),k,old?'Replace '+name+' with '+incoming.name+'?':'Recover '+incoming.name+' here?',old?'Replace':'Recover',warning,warning?'openingChoice':'')
    previewPlacement(root,cell,null,incoming)
    return
   }
@@ -1013,24 +1035,18 @@ function launch(M){
    stageChoice(root.querySelector('.yours [data-pick="'+k+'"] button'),k,'Block here?','Block')
    return
   }
+  if(p?.type==='place'&&!replaceLawn){
+   const slot=p.options[k].slot
+   if(mowingOptions().some(o=>o.reserve===p.hand&&o.mow===slot))
+    return previewTuck(slot,p.hand,origin?.getBoundingClientRect())
+  }
   if(p?.type==='place'&&p.c===M.DINER&&state.rules>=14&&!state.closing&&chooseMeal(k,origin))return
   if(p?.type==='place'&&!state.players[0].slots[p.options[k].slot]){
    const hint=openingHint(state.played,state)
-   if(hint){
-    const slot=root.querySelector('.yours [data-pick="'+k+'"] button')
-    stageChoice(slot,k,'Play '+state.played.name+'?','Play',hint,'openingChoice',origin)
-    return
-   }
-   dropOrigin=origin
-   submit(k)
-   if(online&&origin&&sent&&root.hasAttribute('aria-busy'))origin.hold?.(()=>{
-    if(dropOrigin!==origin)return false
-    dropOrigin=null
-    return true
-   })
-   else dropOrigin=null
+   const slot=root.querySelector('.yours [data-pick="'+k+'"] button')
+   return stageChoice(slot,k,'Play '+state.played.name+'?','Play',hint,hint?'openingChoice':'',origin)
   }
-  else reviewPick(k,origin)
+  reviewPick(k,origin)
  }
  // Closing allows any card to fill a gap. Final Optimization that follows
  // still excludes Security, even when the deck ran out.
@@ -1056,8 +1072,13 @@ function launch(M){
   }
   if(state.question?.type==='place')advance(-1)
   if(state.question?.type!=='play')return
-  const j=state.question.options.findIndex(o=>o.hand===k)
-  if(j>=0){sound?.play('pickup');submit(j)}
+  const play=state.question
+  const j=play.options.findIndex(o=>o.hand===k)
+  if(j>=0){
+   sound?.play('pickup')
+   submit(j)
+   if(state.question?.type==='place')playPrompts.set(state.question,play)
+  }
  }
  function changes(before,after){
   const parts=[]
@@ -1234,7 +1255,7 @@ function launch(M){
   if(placing&&incoming.id===13&&outgoing.height)return stageChoice(target,k,'Stack '+(outgoing.height+1)+' Chefs?','Stack','','',origin)
   if(placing){
    const warning=[openingHint(incoming,state),removalLoss(outgoing)].filter(Boolean).join(' ')
-   return stageChoice(target,k,'Replace '+subject+' with '+incoming.name+'?','Play',
+   return stageChoice(target,k,'Replace '+subject+' with '+incoming.name+'?','Replace',
     warning,warning?'openingChoice':'',origin)
   }
   stageChoice(target,k,(steal?'Take ':'Discard ')+subject+'?',steal?'Take':'Discard',steal?(outgoing.meal?'Meal discarded. Take at '+outgoing.stars+'★.':'Into your hand.'):'')
@@ -1754,7 +1775,7 @@ function launch(M){
   if(changed)sound?.play('pass')
  }
  const isDragging=installDrag(root,{
-  getState:()=>state,canSelectHand,selectDes,placement,previewTuck,perfectLawn,swap:swapSpot,clearPeek,
+  getState:()=>state,canSelectHand,selectDes,placement,mowingOptions,previewTuck,perfectLawn,swap:swapSpot,clearPeek,
   busy:()=>!!(root.querySelector(".tuckChoice,.diningChoice")||showingIntro||cancelReveal||modal.open||sent)
  })
  installReading(root,el=>cardHTML(refs[el.dataset.ref]),()=>!!(showingIntro||cancelReveal||modal.open||sent))

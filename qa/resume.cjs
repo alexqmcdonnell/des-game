@@ -64,6 +64,7 @@ async function test(browser){
   await tap('dialog[open][data-kind=read] [data-play-card]')
   await phase('place')
   await tap('.yours [data-pick] .vacant')
+  await tap('.commitMove')
  }
  try{
   await p.goto(url.href)

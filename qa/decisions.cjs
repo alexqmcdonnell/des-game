@@ -41,7 +41,10 @@ const base=process.argv[2]||'http://127.0.0.1:4180/'
     const send=(type,touchPoints)=>finger.send('Input.dispatchTouchEvent',{type,touchPoints})
     const x=a.x+a.width/2,y=a.y+a.height/2
     await send('touchStart',[{x,y}])
-    for(let i=1;i<=10;i++)await send('touchMove',[{x:x+(b.x+b.width/2-x)*i/10,y:y+(b.y+b.height/2-y)*i/10}])
+    for(let i=1;i<=10;i++){
+     await send('touchMove',[{x:x+(b.x+b.width/2-x)*i/10,y:y+(b.y+b.height/2-y)*i/10}])
+     await p.waitForTimeout(23)
+    }
     await send('touchEnd',[])
    }else{
     await p.mouse.move(a.x+a.width/2,a.y+a.height/2)
