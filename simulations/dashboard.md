@@ -4,6 +4,8 @@
 
 These reports are frozen simulation snapshots. Never ship a scoring experiment through the playable deck until it has been chosen. There are no player accounts or human results in these files.
 
+**Dining and Chef.** The reported deals use the same scoring as the corrected game. Each Chef stack uses one of two picks. Every Chef feeds Dining for +1★. Rules 17 clarify this interaction on the card. The brief one-star-per-stack build was a misunderstanding and is excluded from the data. The rules 16 deals and late decisions are pinned to `a00d4b2`.
+
 ## Reproduce
 
 Use Node 24 at the revision containing these reports. Run from the repo root. Each numeric deal count is per table size.

@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import {RULES,create,play,bot,score,names} from '../lineup.mjs'
 import {botView} from '../checkpoint.mjs'
-assert.equal(RULES,16)
+assert.equal(RULES,17)
 const policies=['balanced','rush','engine','attack']
 const sizes=[2,3,4,5,6]
 const limit=Number(process.argv[2]||600)
@@ -27,6 +27,7 @@ for(let k=0;k<limit;k++)for(const n of sizes){
  let first
  for(let run=0;run<4;run++){
   const rand=rng(seed),g=create(rand,Math.floor(rand()*n),n)
+  g.rules=16 // Reproduce the published sample with the original deal version.
   const start=JSON.stringify([g.hands,g.first,g.deck])
   if(!run)first=start
   assert.equal(start,first)

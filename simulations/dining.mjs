@@ -1,8 +1,7 @@
 // Node 24. See dining.md. Keep the three historical menus frozen at Rules 13.
-// Freeze the Jockey experiment at rules 15. Rules 16 use the current checkout.
+// Freeze the Jockey experiment at rules 15. Freeze the dashboard at the last rules 16 checkout.
 import {execFileSync} from 'node:child_process'
 import assert from 'node:assert/strict'
-import {readFileSync} from 'node:fs'
 
 const [menu='current',batch='deals',limit,format]=process.argv.slice(2)
 const rail = {slope:[3,2,1],rail2:[3,1,1],rail3:[4,1,1]}[menu]
@@ -14,8 +13,7 @@ assert(modern||['current','three','two'].includes(menu))
 assert(['deals','late','first'].includes(batch))
 const count=Number(limit??({deals:2400,late:1000,first:850})[batch])
 assert(Number.isSafeInteger(count)&&count>0)
-const read=name=>live?readFileSync(new URL('../'+name+'.mjs',import.meta.url),'utf8'):
- execFileSync('git',['show',(previous?'587b7ec:':modern?'c87eb14:':'a6a242e:')+name+'.mjs'],{encoding:'utf8'})
+const read=name=>execFileSync('git',['show',(live?'a00d4b2:':previous?'587b7ec:':modern?'c87eb14:':'a6a242e:')+name+'.mjs'],{encoding:'utf8'})
 const url=text=>'data:text/javascript;base64,'+Buffer.from(text).toString('base64')
 let cards=read('lineup-cards')
 if(rail){

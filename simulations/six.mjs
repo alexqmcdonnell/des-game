@@ -20,7 +20,7 @@ ${turn}
   }
   if(!g.closing)g.track()`)
  const M=await import(uri(patched))
- assert.equal(M.RULES,16)
+ assert.equal(M.RULES,17)
  assert.equal(M.PEACE_ROUNDS,peace)
  return M
 }
@@ -59,6 +59,7 @@ function simulate(k,mode){
  const M=mode==='delay'?delay:normal
  const seed=Math.imul(k+1,0x95d741eb)^Math.imul(6,0x4a39b70d)
  const rand=rng(seed),g=M.create(rand,Math.floor(rand()*6),6)
+ g.rules=16 // Reproduce the published sample with the original deal version.
  const off=Math.floor(rand()*4),styles=g.seats.map(i=>policies[(i+off)%4])
  const rolls=rng(seed^0x384932)
  if(mode==='starter')starters(g,seed)
