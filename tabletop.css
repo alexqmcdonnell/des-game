@@ -431,13 +431,13 @@ body:has(#board.lineup .mat) header .bar .roundInfo{margin-inline:auto}
  #board.lineup.pickingTeam .mat .zones{display:none}
 }
 #board.lineup.pickingTeam .mat .zones :is(.shared,.cue,.options,.rail),
-#board.lineup[data-phase=inspect] .mat .zones :is(.myrow,.handHeading){display:none}
+#board.lineup:is([data-phase=inspect],:has(.auditTarget)) .mat .zones :is(.myrow,.handHeading){display:none}
 #board.lineup.pickingTeam .mat .zones .personal{margin-top:8px;opacity:.36;pointer-events:none}
-#board.lineup[data-phase=inspect] .mat .zones .personal{grid-template:100% / minmax(0,2fr) minmax(0,3fr);padding:4px}
-#board.lineup[data-phase=inspect] .mat .personal .pitch{grid-area:1/1}
-#board.lineup[data-phase=inspect] .mat .personal .handarea{grid-area:1/2;grid-template-rows:100%}
-#board.lineup[data-phase=inspect] .mat .pitch .formation.public{--gap:3px;--w:min(28cqw,calc((100cqh - 8px)/2.8))}
-#board.lineup[data-phase=inspect] .mat .personal .handarea .stack.hand{grid-area:1/1}
+#board.lineup:is([data-phase=inspect],:has(.auditTarget)) .mat .zones .personal{grid-template:100% / minmax(0,2fr) minmax(0,3fr);padding:4px}
+#board.lineup:is([data-phase=inspect],:has(.auditTarget)) .mat .personal .pitch{grid-area:1/1}
+#board.lineup:is([data-phase=inspect],:has(.auditTarget)) .mat .personal .handarea{grid-area:1/2;grid-template-rows:100%}
+#board.lineup:is([data-phase=inspect],:has(.auditTarget)) .mat .pitch .formation.public{--gap:3px;--w:min(28cqw,calc((100cqh - 8px)/2.8))}
+#board.lineup:is([data-phase=inspect],:has(.auditTarget)) .mat .personal .handarea .stack.hand{grid-area:1/1}
 
 
 #board.lineup[data-phase=inspect] .mat .rivals{position:relative;isolation:isolate}
@@ -731,4 +731,18 @@ body:has(#board.lineup .mat) header .bar .roundInfo{margin-inline:auto}
 }
 @media (max-height:690px) and (orientation:landscape){
  #board.lineup .mat .personal:has(>#tableIdentity) .pitch{padding-top:27px}
+}
+
+/* Due Diligence has already identified the rival. Expand that same grid
+   through confirmation so positions, gaps and tap targets stay familiar. */
+#board.lineup.pickingTeam .mat:has(.auditTarget){
+ grid-template-rows:clamp(52%,calc(94vw + 26px),66%) auto minmax(0,1fr)
+}
+#board.lineup.pickingTeam .mat .rivals:has(.auditTarget) .seat:not(.auditTarget){display:none}
+#board.lineup.pickingTeam .mat .rivals .seat.auditTarget{grid-column:1/-1}
+@media(orientation:landscape){
+ #board.lineup.pickingTeam .mat:has(.auditTarget){grid-template-rows:minmax(0,1fr) auto 24%}
+}
+@media(orientation:landscape) and (max-height:510px){
+ #board.lineup.pickingTeam .mat:has(.auditTarget){grid-template-rows:minmax(0,1fr) auto}
 }

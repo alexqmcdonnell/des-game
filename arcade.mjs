@@ -1276,7 +1276,8 @@ function launch(M){
   const label=choosing?(state.question.c===8?'Challenge ':state.question.c===7?'Inspect ':state.question.c===16?'Ask a gift from ':'Ask ')+who(i):'View '+who(i)+'’s team'
   const pick=tooSmall?'disabled':!choosing?'data-rival="'+i+'"':k<0?'disabled':'data-choose-rival="'+k+'"'
   const auditing=state.question?.type==='guess'&&state.question.target===i
-  return `<article class="seat p${i} ${tooSmall?'belowMinimum':''} ${k>=0?'canChoose':choosing?'unavailable':''} ${active?'lit':''} ${auditing?'counting':''}">
+  const auditTarget=question?.type==='target'&&question.c===12&&question.j===i
+  return `<article class="seat p${i} ${auditTarget?'auditTarget':''} ${tooSmall?'belowMinimum':''} ${k>=0?'canChoose':choosing?'unavailable':''} ${active?'lit':''} ${auditing?'counting':''}">
    <div class="profile"><h3><button type="button" class="rivalName" ${pick} aria-label="${esc(label)}" title="${esc(label)}">${playerIcon(playerFaces[i])}<span class="playerName">${who(i)}</span></button></h3>
    <span class="teamCount" aria-label="${p.slots.filter(Boolean).length} of 6 played">${p.slots.filter(Boolean).length}/6</span>
    <div class="hiddenCards" aria-hidden="true"></div>

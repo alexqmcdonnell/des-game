@@ -14,7 +14,7 @@ const base=process.argv[2]||'http://127.0.0.1:4180/'
    p.on('pageerror',e=>errors.push(e.message))
    const hit=sel=>p.locator(sel)[touch?'tap':'click']()
    const shot=async name=>{if(process.env.ARTIFACTS)await p.screenshot({path:process.env.ARTIFACTS+'/'+name+width+'.png'})}
-   const g=table({seed:1,names})
+   let g=table({seed:1,names})
    let me,rev=1
    function until(check){
     while(g.q&&!check(g.q))g.advance(g.q.type==='rps'&&g.q.i!==g.g.turn?1:0)
@@ -64,6 +64,7 @@ const base=process.argv[2]||'http://127.0.0.1:4180/'
    await hand.waitFor({state:"visible"})
    assert.equal(await p.locator('.finalPreview').count(),0)
    assert.equal(rev,1)
+   g=table({seed:1,names})
    until(q=>q.type==='guess')
    rev++
    await p.reload()
@@ -74,6 +75,7 @@ const base=process.argv[2]||'http://127.0.0.1:4180/'
      await thinking.waitFor()
      assert.equal((await thinking.textContent()).trim(),'You are calculating…')
     }
+    assert.equal(await p.locator('.rivals .seat:visible').count(),5)
     const target=g.q.target,actual=g.g.hands[target].length
     const n=actual+(k%2)
     const num=p.locator('#guessForm input')
@@ -109,7 +111,22 @@ const base=process.argv[2]||'http://127.0.0.1:4180/'
      assert(g.q.options.every(o=>o.target===target))
      const {slot}=g.q.options[0]
      await p.waitForSelector('[data-phase="target"]')
-     if(!k){await p.waitForTimeout(480);await shot('investor-take')}
+     const seats=p.locator('.rivals .seat:visible')
+     assert.equal(await seats.count(),1)
+     assert.equal(await seats.locator('.playerName').innerText(),names[target])
+     assert.equal(await seats.locator('[data-pick]').count(),g.q.options.length)
+     if(!k){
+      await p.waitForTimeout(550)
+      await shot('investor-take')
+      const area=await p.locator('.rivals').boundingBox()
+      const card=await seats.locator('[data-pick="0"] button').boundingBox()
+      assert((await seats.boundingBox()).width>=area.width-1)
+      if(touch)assert(card.width>=width*.27)
+      await hit('.rivals [data-pick="0"] button')
+      await hit('.cancelMove')
+      assert.equal(await seats.count(),1)
+      assert.equal(g.q.type,'target')
+     }
      await hit('.rivals [data-pick="0"] button')
      await hit('.commitMove')
      await p.waitForFunction(()=>!document.querySelector('.commitMove'))
