@@ -65,3 +65,5 @@ Read this first. The [design bible](GAME-DESIGN.md) describes the experience, th
 ### Final Optimization review
 
 A finished seat gets its own pre-decision row, hand and actual score. The client checks that position once using the same ordered options as live play. Preserve this ordering for saves and keep private hands out of shared history. Run `node --test final-review.test.mjs` and, with the site served on port 4180, `node qa/final-review.cjs`. Browser fixtures use intercepted table requests.
+
+Regular and final rallies share a scoreboard and point timing. Human vs bot throws resolve in one update, preserving the order of recorded moves. Keep the ordinary dismissal and spectator behavior. Check with `node qa/rally.cjs`, `node qa/rally-solo.cjs` and `node qa/showdown.cjs`.

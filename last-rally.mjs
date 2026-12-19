@@ -1,4 +1,4 @@
-import {throwGlyph,signs,rallyThrows} from './decisions.mjs?v=84'
+import {throwGlyph,signs,rallyThrows,rallySide,rallyHold,rallyResult} from './decisions.mjs?v=84'
 import {startTie,throwTie,tieView} from './tiebreak.mjs?v=82'
 
 // Both modes use the same public view. A throw may arrive while this
@@ -9,11 +9,10 @@ export function lastRally({v,who,avatar,sound,remote,send,finish}){
  dialog.className='rallyChoice lastRally'
  dialog.setAttribute('aria-labelledby','rallyTitle')
  dialog.oncancel=e=>e.preventDefault()
- const side='<div class="duelSide"><b></b><span class="winDots" aria-hidden="true"><i></i><i></i></span><div class="duelSign" role="img"></div></div>'
  const goal=`Tied at ${v.players[v.winners[0]].score} · First to two wins`
  dialog.innerHTML=`<div class="rallyHeading"><div><b id="rallyTitle">One last rally</b>
   <span id="rallyGoal" role="status" aria-atomic="true"></span></div></div>
-  <div class="duelRow">${side}<strong></strong>${side}</div>
+  <div class="duelRow">${rallySide}<strong></strong>${rallySide}</div>
   ${rallyThrows()}`
  const buttons=[...dialog.querySelectorAll('button')]
  let current,shown=0,holding,botTimer,choice
@@ -34,15 +33,15 @@ export function lastRally({v,who,avatar,sound,remote,send,finish}){
    const name=el.querySelector('b')
    name.innerHTML=avatar(pair[k])
    name.append(who(pair[k]))
-   el.querySelectorAll('i').forEach((dot,j)=>dot.classList.toggle('won',j<wins[k]))
+   el.querySelector('.winDots').setAttribute('aria-label',wins[k]+' of 2 wins')
+   el.querySelectorAll('.winDots i').forEach((dot,j)=>dot.classList.toggle('won',j<wins[k]))
    el.classList.toggle('tookPoint',winner===k)
    const sign=signs[throws?.[k]]
    el.querySelector('.duelSign').innerHTML=sign?throwGlyph(sign):current.locked[k]?'✓':'?'
    el.querySelector('.duelSign').setAttribute('aria-label',sign||(current.locked[k]?'Locked in':'Choosing'))
   })
-  const won=winner==null?'':pair[winner]===0?'You win':who(pair[winner])+' wins'
   dialog.querySelector('#rallyGoal').textContent=result?
-   winner==null?'Draw!':won+(wins[winner]===2?' the rally!':' the point'):
+   rallyResult(winner,wins,pair,who):
    canPick?goal:mine>=0?'Throw locked in':current.remaining>2?current.remaining+' players left · Winner advances':goal
   dialog.querySelector('.rallyThrows').hidden=mine<0
   buttons.forEach((b,k)=>{
@@ -58,7 +57,7 @@ export function lastRally({v,who,avatar,sound,remote,send,finish}){
    choice=null
    draw(current.last)
    sound?.play('rally')
-   holding=setTimeout(()=>{holding=null;sync(current)},current.last.wins.includes(2)?1800:1250)
+   holding=setTimeout(()=>{holding=null;sync(current)},rallyHold(current.last.wins))
    return
   }
   if(current.champion!=null){

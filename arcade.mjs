@@ -80,7 +80,7 @@ function launch(M){
  const me=0, human=i=>i===me
  const avatar=i=>playerIcon(playerFaces[i])
  const who=i=>(roomNames||M.names)[i]
- const duel=rallyTable(who,sound)
+ const duel=rallyTable(who,sound,avatar)
  const requested=Number(new URLSearchParams(location.search).get('players'))
  let players=Number.isInteger(requested)&&requested>=2&&requested<=6?requested:4
  const alias=s=>String(s??'').replace(/\bHost\b/g,'you')
@@ -242,6 +242,12 @@ function launch(M){
  }
  function plan(newEvents=0){
   ;({q,pending}=session)
+  // The bot has already picked privately. Resolve its half of a human
+  // Rally before drawing the next frame, preserving the saved move order.
+  if(speed!=='Step'&&q?.type==='rps'&&q.i!==me&&q.j===me){
+   newEvents+=session.advance(pending)
+   ;({q,pending}=session)
+  }
   // No extra pause or tell when a rival secretly keeps a Security.
   const hidden=e=>e.i!==me&&e.msg==='let the attack through.'
   if(newEvents)newEvents-=g.log.slice(0,newEvents).filter(hidden).length
@@ -525,7 +531,7 @@ function launch(M){
   if(point&&state&&!modal.open&&!showingIntro&&!document.hidden&&
     (point.i===me||point.point.opponent===me)&&!events.some(e=>e.card)){
    clearPeek()
-   cancelReveal=duel.reveal(point,motion,v.pace,()=>{
+   cancelReveal=duel.reveal(point,v.pace,()=>{
     if(ticket===epoch){apply(true);finish()}
    })
    return
@@ -1611,7 +1617,7 @@ function launch(M){
    const milestone=v.closing&&!previous?.closing&&!finale&&!won?'Deck empty · Scoring only':null
    updateTicker(root,oldTicker,events.slice().reverse(),who,playerFaces,v,announceTurn,q,milestone)
    showPrompt(root,action)
-   duel.sync(q,v,!online&&speed==='Step'?root.querySelector('.botMoves'):null)
+   duel.sync(q,!online&&speed==='Step'?root.querySelector('.botMoves'):null)
    // Measure both landing spots before animating the surrounding seats.
    if(events.some(e=>e.trade))queueMicrotask(finishFocus)
    else finishFocus()

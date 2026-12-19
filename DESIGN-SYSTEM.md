@@ -90,3 +90,7 @@ Let the standings settle for a second, then ease one regular-weight sans ticker 
 ### Security reaction
 
 Keep the first choice about intent. Show the incoming consequence with Allow and Deny, leaving empty spaces inactive. Deny plays the shield reveal once, then unlocks placement. Canceling a placement preview returns to spot selection. Send only the confirmed slot to the game. Other seats see DENIED when it commits. No space means no reaction prompt.
+
+### Rally rhythm
+
+Both rallies use the same centered heading, player faces, teal score and simultaneous sign reveal. Keep the standard Rally dismissible. Show one short status line and keep the three throws still between points. Both normal-speed contests hold a point for 1.25 seconds and the winning point for 1.8 seconds. Resolve a human opponent’s AI counterpart in the same update without exposing either sign early.

@@ -56,7 +56,7 @@ async function run(b,shot,width){
    for(const n of [1,2]){
     await hit(rock)
     await p.waitForSelector('dialog.rallyChoice[data-stage=result]')
-    assert.equal(await p.locator('.duelRow strong').textContent(),n+' – 0')
+    assert.equal(await p.locator('.duelRow strong').textContent(),n+'–0')
     assert.equal(await p.locator('.rallyThrows button:disabled').count(),3)
     assert(await dialog.evaluate(el=>el.open&&el.isConnected&&!el.interruptions.length))
     assert.deepEqual(await dialog.boundingBox(),fixed)

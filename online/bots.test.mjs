@@ -239,3 +239,18 @@ for(const onlyBots of [false,true])test(onlyBots?'two tied bots can resolve the 
  assert.equal(game2.tie,undefined)
  assert.deepEqual(game2.bots,state.bots)
 })
+
+test('a human Rally against a bot returns both signs without another poll',async t=>{
+ const {act,start,seed,read}=setup(t)
+ const {rev}=await start()
+ seed(0,Array(21).fill(0))
+ const q=table(read()).q
+ assert.equal(q.type,'rps')
+ assert.equal(q.i,0)
+ assert.equal(q.j,2)
+ const result=await act(0,'move',{rev,index:0})
+ assert.equal(result.rev,rev+1)
+ assert.equal(result.snapshot.v.log[0].point.throws[0],0)
+ assert.equal(read().moves.length,23)
+ assert.equal(result.snapshot.v.question.type,'rps')
+})

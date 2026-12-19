@@ -6,7 +6,6 @@ body dialog.rallyChoice[open]{
 }
 .rallyChoice::backdrop{background:#07182d68;backdrop-filter:none}
 .rallyChoice .rallyHeading{display:flex;align-items:center;gap:12px;text-align:left;padding:12px 8px 10px 16px}
-.rallyChoice .rallyHeading img{width:32px;aspect-ratio:5/7;border-radius:5px;transform:rotate(-6deg);box-shadow:0 2px 6px #0005}
 .rallyChoice #rallyTitle{font:400 21px/1.2 Bungee,sans-serif;display:block}
 .rallyChoice #rallyGoal{display:block;color:var(--ui-line);font:var(--ui-font-small)}
 .rallyChoice[data-stage=result] #rallyGoal{color:var(--ui-accent)}
@@ -59,7 +58,6 @@ dialog.rallyChoice .rallyThrows button[aria-pressed=true]{background:var(--ui-in
 }
 @media(max-height:510px){
  .rallyChoice .rallyHeading{padding:3px 10px;gap:7px}
- .rallyChoice .rallyHeading img{width:26px}
  .rallyChoice #rallyTitle{font-size:18px}
  .rallyChoice .duelRow{padding:7px 14px 10px;row-gap:3px}
  .rallyChoice .duelSign{width:48px;font-size:24px}

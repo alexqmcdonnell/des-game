@@ -12,6 +12,13 @@ const symbols = {
 const glyph = key => '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"><path d="'+symbols[key]+'"/></svg>'
 export function throwGlyph(name){return glyph(name)}
 export const signs=['Rock','Paper','Scissors']
+export const rallySide='<div class="duelSide"><b></b><span class="winDots" role="img"><i></i><i></i></span><div class="duelSign" role="img"></div></div>'
+export const rallyHold=wins=>wins.includes(2)?1800:1250
+export function rallyResult(winner,wins,pair,who){
+  if(winner==null)return 'Draw!'
+  const won=pair[winner]===0?'You win':who(pair[winner])+' wins'
+  return won+(wins[winner]===2?' the rally!':' the point')
+}
 export function rallyThrows(shortcuts=false){
   return `<div class="rallyThrows" role="group" aria-label="Rock, paper, scissors">${signs.map((name,k)=>
     `<button type="button" data-action="${k}" aria-label="${name}"${shortcuts?' aria-keyshortcuts="'+(k+1)+'"':''}>${throwGlyph(name)}</button>`).join('')}</div>`

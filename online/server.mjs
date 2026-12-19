@@ -80,6 +80,10 @@ function settled(room){
 function scheduleBots(room,engine,now){
  delete room.botAt
  if(room.status==='playing'){
+  // A bot's random sign is private until the pair resolves. Include that
+  // half in the same revision so a human never waits for an extra poll.
+  const next=engine.q
+  if(next?.type==='rps'&&room.keys[next.i]===null&&room.keys[next.j]!==null)advanceBot(room,engine)
   const q=engine.q
   if(q){
    if(room.keys[q.i]===null)room.botAt=now+decisionTime(q,'Normal')
