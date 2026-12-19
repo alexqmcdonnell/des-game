@@ -63,7 +63,7 @@ There’s no automatic draw at the end of a turn. Disney’s FastPass draw is pa
 - **Start a stack.** Play **one Chef** into an empty spot, or replace another Des on a full team. Even if you have several Chefs, play only one this turn.
 - **Build later.** On a later turn, you can use your play to add **one** Chef from hand to an existing stack, even if you have empty spots. Leave the edges visible so everyone can count the cards. During the scoring-only finish, play just one card into an empty spot.
 - **Move together.** The entire stack occupies one spot. DJ swaps or moves it as one. A theft takes the whole stack and a replacement or Takeout discards the whole stack. Separate the cards once in hand or in the discard pile. Doctor recovers only one. Bartender gives just one card, even when replacing a stack.
-- **Score once.** One Chef scores 2. Two score 4. Three score 6, or 12 across from Captain. A stack counts as an adjacent card for Jockey. Its 2 printed stars give Hiker no bonus.
+- **Score once.** One Chef scores 2. Two score 4. Three score 6, or 12 across from Captain. A stack still occupies one spot. Its 2 printed stars give Hiker no bonus.
 
 ### Six-card hand trial
 
@@ -93,14 +93,14 @@ The highest score wins. Tied leaders play **One last rally**. Play Rock, Paper, 
 **Score one spot at a time, in any order.** Look only at that card and the cards directly above, below, left and right. Ignore diagonals. Always check the stars printed on a card, even if you already scored it.
 
 1. Start with this Des’s **printed stars**.
-2. **Add this spot’s bonus.** Count qualifying adjacent cards for Jockey or Hiker. Concert adds 2★ per 2★ teammate immediately to the left or right. Count extra cards in a Chef stack, Dining’s meal, Lawn Care’s growth and Yoga’s pose.
+2. **Add this spot’s bonus.** Add 2★ for Jockey in either left spot. Count qualifying adjacent cards for Hiker. Concert adds 2★ per 2★ teammate immediately to the left or right. Count extra cards in a Chef stack, Dining’s meal, Lawn Care’s growth and Yoga’s pose.
 3. **Double last.** If Ref or Captain doubles this Des, multiply the whole subtotal by two. Do this only once, even if more than one applies.
 
 **Your team score is the sum of the six spot scores.** Only cards on your team count.
 
 | Des | Copies | Stars | Power | How to score |
 | --- | ---: | ---: | --- | --- |
-| Jockey | 5 | 0 | Photo Finish | +1 for every occupied adjacent spot. |
+| Jockey | 5 | 1 | Inside Rail | +2★ in the left column. |
 | Ref | 4 | 1 | Official Ruling | Double ★ for adjacent Pickle, Skipper, and Jockey.<br><small>(Apply multiplication last.)</small> |
 | Chef | 7 | 2 | Pancake Stack | +2★ for each extra Chef stacked in this spot. Stays together. |
 | Captain | 4 | 2 | All Aboard | Double ★ for the Des directly above or below.<br><small>(Apply multiplication last.)</small> |
@@ -113,16 +113,16 @@ The highest score wins. Tied leaders play **One last rally**. Play Rock, Paper, 
 
 | Left | Center | Right |
 | --- | --- | --- |
-| Ref **1** | Jockey **6** | Chef ×2 **4** |
-| Pickle **6** | Captain **2** | Hiker **1** |
+| Jockey **6** | Ref **1** | Pickle **6** |
+| Captain **2** | Chef ×2 **4** | Hiker **1** |
 
-- **Jockey** has three adjacent cards. Ref and Captain both reach him, so he doubles once for **(0 + 3) × 2 = 6**.
+- **Jockey** earns 2★ in the left column. Ref and Captain both reach him, so he doubles once for **(1 + 2) × 2 = 6**.
 - **Chef** has one extra card in the stack and earns **2 + 2 = 4**.
-- **Pickle** sits below Ref and scores **3 × 2 = 6**.
-- **Hiker** keeps his **1** printed star. Chef and Captain each show 2, so neither qualifies.
+- **Pickle** sits beside Ref and scores **3 × 2 = 6**.
+- **Hiker** keeps his **1** printed star. Chef shows 2 and Pickle shows 3, so neither qualifies.
 - **Ref and Captain** score their printed values.
 
-The top row gives **1 + 6 + 4 = 11**. The bottom row gives **6 + 2 + 1 = 9**. Add the rows for **20 stars**. All 720 orders of scoring these six spots give the same total.
+The top row gives **6 + 1 + 6 = 13**. The bottom row gives **2 + 4 + 1 = 7**. Add the rows for **20 stars**. All 720 orders of scoring these six spots give the same total.
 
 One Ref can double several eligible Deses. Two Captains in the same column can each double the other.
 
@@ -182,7 +182,7 @@ For example, place Defender between Jockey and another Defender. The middle Defe
 | Skipper | After the attacker names your teammate. |
 | Bartender | After the attacker chooses your teammate and shows the replacement, before either card moves. |
 
-The attack on you stops. Defender stays with zero printed stars. He still counts as an adjacent card for Jockey and Hiker. You get no extra play or draw for blocking. Teammates get protection immediately. Only a fresh Defender from hand can block a new attack.
+The attack on you stops. Defender stays with zero printed stars. He still counts as an adjacent card for Hiker. You get no extra play or draw for blocking. Teammates get protection immediately. Only a fresh Defender from hand can block a new attack.
 
 ## Bartender’s gifts
 

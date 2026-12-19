@@ -13,7 +13,7 @@ const data=[
  ['Disney',2,'FastPass','Play another Des, then draw 1 card.'],
  ['Ref',1,'Official Ruling','Double ★ for adjacent Pickle, Skipper, and Jockey. (Apply multiplication last.)'],
  ['Defender',0,'Maximum Security','Blocks attacks. Play when attacked or during normal turn. Adjacent teammates are protected from attacks.'],
- ['Jockey',0,'Photo Finish','+1★ per adjacent card.'],
+ ['Jockey',1,'Inside Rail','+2★ in the left column.'],
  ['Contractor',1,'Home Inspection','Attack: See a rival’s full hand. Take any 1 card.'],
  ['Pickle',3,'Rally','Attack: Challenge a rival to rock paper scissors. Winner takes 1 card from loser’s team and adds to their hand.'],
  ['Dining',2,'Gluten-Free Menu','Eat two adjacent cards. +1★ for each. (discard stack if this card moves)'],
@@ -167,7 +167,8 @@ export function doubles(a,b,vertical){
 // scores. Bind the rules once, without changing other games on this worker.
 function makeScoring(rules){
  const legacy=rules<11
- const deck=rules<15?cards.slice():cards
+ const deck=rules<16?cards.slice():cards
+ if(rules<16)deck[6]={...cards[6],stars:0,badge:'★0',power:'Photo Finish',text:'Photo Finish',condition:'+1★ per adjacent card.'}
  if(rules===14)deck[LAWN]={...cards[LAWN],condition:'Once per turn, you may place one card from your hand under this card. +1★ for each. (discard stack if this card moves)'}
  if(rules<14)deck[LAWN]={...cards[LAWN],condition:'Once per turn, you may place 1 card from your hand under this card. +1★ for each card. (cards are discarded if Lawn Care moves)'}
  if(rules===13)deck[DINER]=allAdjacent
@@ -176,7 +177,7 @@ function makeScoring(rules){
  if(rules<12)deck[DINER]={...cards[DINER],name:'Diner Des',stars:3,badge:'★3',attack:true,blockable:true,timing:'play',
   power:'Gluten-free Menu',text:'Gluten-free Menu',condition:'Attack: Ask a specific rival for a specific Des. If it’s in their hand, you take it. If not, they choose a card to give you.'}
  const savedStacks=new Map()
- const card=rules<15?id=>{
+ const card=rules<16?id=>{
   if(deck[id])return deck[id]
   if(id==null)return null
   if(!savedStacks.has(id)){
@@ -192,15 +193,17 @@ function makeScoring(rules){
  function gain(a,b,isVertical){
   if(a==null||b==null)return 0
   const side=!legacy&&a===CONCERT&&!isVertical&&card(b).stars===2
-  return (a===6?1:0)+(a===15&&card(b).stars<2?2:0)+(side?2:0)+(variants.yoga==='support'&&baseId(b)===YOGA?1:0)
+  return (rules<16&&a===6?1:0)+(a===15&&card(b).stars<2?2:0)+(side?2:0)+(variants.yoga==='support'&&baseId(b)===YOGA?1:0)
  }
  function builds(a,b,isVertical){return gain(a,b,isVertical)>0}
  function doubled(row,s){
   return echoes(row,s)||around(row,s).some(k=>doubles(row[k],row[s],vertical(row,s,k)))
  }
- const ownBonus=id=>consumed(id)?card(id).mealBonus:stackSize(id)>1?2*(stackSize(id)-1):id===stillId?STILL:growth(id)
+ // The inside rail runs down the two left spots. No teammate required.
+ const rail=(id,s)=>rules>=16&&id===6&&s%3===0?2:0
+ const ownBonus=(id,s)=>id===6?rail(id,s):consumed(id)?card(id).mealBonus:stackSize(id)>1?2*(stackSize(id)-1):id===stillId?STILL:growth(id)
  function plus(row,s){
-  return around(row,s).reduce((n,k)=>n+gain(row[s],row[k],vertical(row,s,k)),ownBonus(row[s]))
+  return around(row,s).reduce((n,k)=>n+gain(row[s],row[k],vertical(row,s,k)),ownBonus(row[s],s))
  }
  function tally(row){
   const base=row.reduce((n,id)=>n+(card(id)?.stars||0),0)
@@ -213,7 +216,7 @@ function makeScoring(rules){
  function localScore(row,s){
   const id=row[s]
   if(id==null)return 0
-  let n=ownBonus(id),boost=echoes(row,s)
+  let n=ownBonus(id,s),boost=echoes(row,s)
   for(const k of neighbors[s]){
    const other=row[k]
    if(other==null)continue
@@ -228,8 +231,8 @@ function makeScoring(rules){
   for(let s=0;s<6;s++)n+=localScore(row,s)
   return n
  }
- return {cards:deck,getCard:card,gain,builds,echoes,doubled,plus,tally,localScore,bonuses,score}
+ return {cards:deck,getCard:card,rail,gain,builds,echoes,doubled,plus,tally,localScore,bonuses,score}
 }
-const current=makeScoring(15),uncappedLawn=makeScoring(14),unlimited=makeScoring(13),optional=makeScoring(12),concert=makeScoring(11),original=makeScoring(10)
-export const scoringFor=rules=>rules<11?original:rules<12?concert:rules===12?optional:rules===13?unlimited:rules===14?uncappedLawn:current
+const current=makeScoring(16),photoFinish=makeScoring(15),uncappedLawn=makeScoring(14),unlimited=makeScoring(13),optional=makeScoring(12),concert=makeScoring(11),original=makeScoring(10)
+export const scoringFor=rules=>rules<11?original:rules<12?concert:rules===12?optional:rules===13?unlimited:rules===14?uncappedLawn:rules===15?photoFinish:current
 export const {gain,builds,echoes,doubled,plus,tally,localScore,bonuses,score}=current

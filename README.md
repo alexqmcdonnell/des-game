@@ -10,7 +10,7 @@ DJ, diagnose, and defend your way to total Des optimization.
 
 [**Play vs friends**](https://desgame.ca/online.html) · [**Play vs AI**](https://desgame.ca/index.html) · [Print with Minuteman](#printing-with-minuteman) · [Review the family edition](https://desgame.ca/review.html) · [Browse the cards](https://desgame.ca/cards.html) · [Rotate the box](https://desgame.ca/boxes.html?box=headliner)
 
-Give Jockey three adjacent cards and he earns three stars. Make one of them Ref and he earns six. Find the best combination of six Deses before everyone fills their team.
+Put Jockey in the left column and he earns three stars. Place Ref beside him and he earns six. Find the best combination of six Deses before everyone fills their team.
 
 <br clear="right">
 

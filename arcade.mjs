@@ -744,7 +744,7 @@ function launch(M){
  const total=row=>scoring().score(ids(row))
  function cardMath(row,s){
   const r=ids(row), neighbors=M.around(r,s)
-  const {builds,plus,echoes,localScore}=scoring()
+  const {builds,plus,echoes,localScore,rail}=scoring()
   const supporters=neighbors.filter(k=>builds(r[s],r[k],M.vertical(r,s,k)))
   const boosts=neighbors.filter(k=>M.doubles(r[k],r[s],M.vertical(r,s,k)))
   const names=spots=>spots.map(k=>row[k].name.replace(' Des','')).join(' + ')
@@ -752,7 +752,7 @@ function launch(M){
   const subtotal=row[s].stars+(added?' + '+added:'')
   const echo=echoes(r,s)
   const math=boosts.length||echo?(added?'('+subtotal+')':subtotal)+' × 2':subtotal
-  return {n:localScore(r,s),math,addedBy:added?'+'+added+' from '+(row[s].height>1?'extra Chefs':row[s].meal?row[s].power:row[s].growth?'mowing':row[s].still?'holding the pose':names(supporters)):'',
+  return {n:localScore(r,s),math,addedBy:rail(r[s],s)?'+'+added+' in the left column':added?'+'+added+' from '+(row[s].height>1?'extra Chefs':row[s].meal?row[s].power:row[s].growth?'mowing':row[s].still?'holding the pose':names(supporters)):'',
    source:echo?'×2 from another Concert':boosts.length?'×2 from '+names(boosts)+(boosts.length>1?' · one double':''):''}
  }
  function breakdown(row){
@@ -765,7 +765,7 @@ function launch(M){
   const sum=scoring().score(r)
   return '<div class="localScore"><p>Score in any order. Diagonals never count.</p><ol>'+tiles+'</ol>'+
    '<div class="mathTotal"><strong>Total '+sum+' ★</strong></div>'+
-   '<div class="mathKey"><p><b>Add first</b> Count every matching adjacent card. Check printed stars only.</p>'+
+   '<div class="mathKey"><p><b>Add first</b> Count position, neighbor and stack bonuses. Check printed stars only.</p>'+
    '<p><b>Double last</b> Double this Des’s subtotal once, even with both Ref and Captain.</p></div></div>'
  }
  function scoreButton(i){
@@ -1551,7 +1551,7 @@ function launch(M){
   showingIntro=true
   teach().finally(()=>{showingIntro=false;schedule()})
  }
- $('#rules').onclick=()=>open(meta.title,guide(key,'<div class="rules"><b>'+esc(meta.goal)+'</b>'+rules.map(t=>'<p>'+esc(t)+'</p>').join('')+'</div><details><summary>Card guide</summary>'+stack(scoring().cards,'gallery')+'</details>',scoringExample(M.cards,dreamArt),six))
+ $('#rules').onclick=()=>open(meta.title,guide(key,'<div class="rules"><b>'+esc(meta.goal)+'</b>'+rules.map(t=>'<p>'+esc(t)+'</p>').join('')+'</div><details><summary>Card guide</summary>'+stack(scoring().cards,'gallery')+'</details>',scoringExample(scoring().cards,dreamArt,state?.rules),six))
  $('#reset').onclick=()=>{
   if(online)return room.room()
   open('Deal again?','<p>Start a fresh game.</p><button id="deal" class="gold">New game</button>')

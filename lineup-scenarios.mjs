@@ -132,9 +132,9 @@ test('an empty hand draws just once and playing that Bartender cannot force an e
  assert.equal(s.g.hands[1].at(-1),doctor)
 })
 
-test('all 720 scoring orders give 14 stars',()=>{
- const row=Object.freeze([ref,jockey,skipper,chef,captain,hiker])
- const expected=[1,6,2,2,2,1]
+test('all 720 scoring orders give 16 stars with Inside Rail',()=>{
+ const row=Object.freeze([jockey,ref,skipper,captain,chef,hiker])
+ const expected=[6,1,4,2,2,1]
  let orders=0
  function visit(order,remaining){
   if(remaining.length){
@@ -147,22 +147,22 @@ test('all 720 scoring orders give 14 stars',()=>{
    assert.equal(stars,expected[s])
    total+=stars
   }
-  assert.equal(total,14)
+  assert.equal(total,16)
   orders++
  }
  visit([],[0,1,2,3,4,5])
  assert.equal(orders,720)
- assert.equal(score(row),14)
+ assert.equal(score(row),16)
  const g=create(()=>.5)
  g.rows[0]=row
- assert.equal(parseInt(view(g,0).players[0].score),14)
- assert.equal(score(row),14)
+ assert.equal(parseInt(view(g,0).players[0].score),16)
+ assert.equal(score(row),16)
 })
 
 test('Hiker counts a boosted Jockey but excludes a Chef by printed stars',()=>{
- const row=[doctor,chef,hiker,captain,ref,jockey]
- assert.deepEqual(row.map((_,i)=>localScore(row,i)),[2,2,3,2,1,4])
- assert.equal(score(row),14)
+ const row=[hiker,chef,doctor,jockey,ref,captain]
+ assert.deepEqual(row.map((_,i)=>localScore(row,i)),[3,2,2,6,1,2])
+ assert.equal(score(row),16)
 })
 
 test('opposing Captains double once each and empty spots contribute zero',()=>{
@@ -171,7 +171,8 @@ test('opposing Captains double once each and empty spots contribute zero',()=>{
  assert.equal(score(row),8)
 })
 
-test('Jockey with two Refs gets zero printed plus three neighbors before a single double',()=>{
+test('Rules 15 · Photo Finish counts three neighbors before one double',()=>{
+ const {bonuses,score}=scoringFor(15)
  const row=[ref,jockey,ref,chef,hiker,captain]
  assert.deepEqual(bonuses(row),[0,6,1,0,2,0])
  assert.equal(score(row),16)
@@ -457,7 +458,8 @@ test('DJ can move several pieces and blanks without triggering the moved cards',
  assert.deepEqual(s.g.hands[0],[diner,hiker])
 })
 
-test('pitch board with the revised Jockey scores 18, then 10 after Costco replaces Ref',()=>{
+test('Legacy pitch board scores 18, then 10 after Costco replaces Ref',()=>{
+ const {bonuses,score}=scoringFor(2)
  const row=[pickle,ref,skipper,doctor,jockey,defender]
  assert.deepEqual(bonuses(row),[3,0,2,0,6,0])
  assert.equal(score(row),18)
@@ -1258,7 +1260,8 @@ test('all six spots use edges for scoring and any vacancy for Defender',()=>{
   assert.deepEqual(blockSpots(row,s).sort(),[0,1,2,3,4,5].filter(k=>k!==s))
   for(let n=0;n<6;n++)if(n!==s){
    row[n]=ref
-   assert.equal(localScore(row,s),adjacent.includes(n)?2:0)
+   assert.equal(localScore(row,s),(s%3===0?3:1)*(adjacent.includes(n)?2:1))
+   assert.equal(scoringFor(15).localScore(row,s),adjacent.includes(n)?2:0)
    row[n]=null
   }
   row.fill(doctor);row[s]=jockey
@@ -1655,7 +1658,7 @@ test('each eligible hand index can replace any teammate once, discarding the who
    s.pick('finalSwap',o=>o.pass)
   }
   assert(!s.q)
-  const totals=g.rows.map(score)
+  const totals=g.rows.map(scoringFor(g.rules).score)
   assert.deepEqual(g.winners,g.seats.filter(i=>totals[i]===Math.max(...totals)))
   intact(g)
  }
@@ -2680,4 +2683,44 @@ test('a bot choosing two neighbors at the same placement keeps Captain to double
  s.pick('place',o=>o===choice)
  assert.equal(localScore(s.g.rows[0],1),8)
  s.next()
+})
+
+test('Inside Rail scores the two left spots on empty and full teams without any adjacent bonus',()=>{
+ const c=cards[jockey]
+ assert.deepEqual([c.name,c.stars,c.badge,c.power,c.condition],['Jockey Des',1,'★1','Inside Rail','+2★ in the left column.'])
+ for(const rules of [0,11,13,14,15]){
+  const old=scoringFor(rules).getCard(jockey)
+  assert.deepEqual([old.stars,old.badge,old.power,old.condition],[0,'★0','Photo Finish','+1★ per adjacent card.'])
+ }
+ for(const [slot,points] of [3,1,1,3,1,1].entries()){
+  const row=blank()
+  row[slot]=jockey
+  assert.equal(localScore(row,slot),points)
+  assert.equal(scoringFor(15).localScore(row,slot),0)
+  row.fill(doctor)
+  row[slot]=jockey
+  assert.equal(localScore(row,slot),points)
+  assert.equal(scoringFor(15).localScore(row,slot),slot%3===1?3:2)
+ }
+})
+
+test('Moving Jockey in Final Optimization recalculates both the column and Ref, leaving the printed 1★ for Hiker',()=>{
+ const s=setup([chef],{team:[hiker,jockey,pickle,ref,defender],rules:16})
+ fillRivals(s.g)
+ s.place(5)
+ for(const i of [1,2,3]){
+  assert.equal(s.q.i,i)
+  s.pick('finalSwap',o=>o.pass)
+ }
+ const row=s.g.rows[0]
+ assert.equal(localScore(row,1),1)
+ assert.equal(localScore(row,0),5)
+ const swap=o=>o.a===0&&o.b===1
+ const preview=s.q.options.find(swap).row
+ assert.equal(localScore(preview,0),6)
+ assert.equal(localScore(preview,1),5)
+ s.pick('finalSwap',swap)
+ assert.deepEqual(s.g.rows[0],preview)
+ assert.equal(s.q,undefined)
+ intact(s.g)
 })

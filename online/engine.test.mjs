@@ -177,7 +177,7 @@ test('rules 7 rooms keep all guesses before the first target',()=>{
 
 test('Each seat can finish and replay the same match from its own perspective',()=>{
  const phases=new Set()
- for(const rules of [0,11,12,13,14,15])for(const n of [2,3,4,5,6]){
+ for(const rules of [0,11,12,13,14,15,16])for(const n of [2,3,4,5,6]){
   const moves=[]
   const roster=['J','Des','Ana','Pat','Jo','Ji'].slice(0,n)
   const config={seed:187+n,names:roster,first:n-1,moves,peaceful:true,rules}
@@ -306,7 +306,7 @@ test('A fifth tuck survives multiplayer replay while a saved four-tuck deal keep
 
 test('Careful Growth offers only hand cards in a new online game',()=>{
  const t=table({seed:6,names:['A','B']})
- assert.equal(t.g.rules,15)
+ assert.equal(t.g.rules,16)
  play(t,19)
  pick(t,'endTurn',o=>o.pass)
  play(t,0)

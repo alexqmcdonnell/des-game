@@ -1,5 +1,5 @@
 import {countSteps,scoreFormula,scoreReason} from './score-count.mjs?v=55'
-import {gain,scoringFor,vertical} from './lineup-cards.mjs?v=60'
+import {scoringFor,vertical} from './lineup-cards.mjs?v=60'
 import {dreamArt,dreamFace} from './dream-face.mjs?v=83'
 
 // An explicit swap can even exchange two copies of the same Des. For a
@@ -88,7 +88,8 @@ export function slideTeam(root,origins,row,pace,pair){
 const escapeName=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 // Each shared edge has one anchor, including when both neighbors earn
 // points. The pointer faces the receiving card, never the source.
-export function scoreEdges(steps,slots){
+export function scoreEdges(steps,slots,rules){
+ const {gain}=scoringFor(rules)
  const edges=new Map()
  function mark(from,to,value){
   const start=Math.min(from,to),vertical=Math.abs(from-to)===3
@@ -171,7 +172,7 @@ export function finalTable(v,who,scoreButton,total,cardButton=null,avatar=()=>''
   }).join('')
   return `<section id="lineup-${i}" data-show-team="${i}"${hidden(i)}>
     <div class="lineupTitle"><h3>${owner(i)} lineup</h3><strong>${points} ★</strong></div>
-    <div class="finalTeam" aria-label="${owner(i).replaceAll('"','&quot;')} final team">${cells}${cardButton?scoreEdges(steps,slots):''}</div>
+    <div class="finalTeam" aria-label="${owner(i).replaceAll('"','&quot;')} final team">${cells}${cardButton?scoreEdges(steps,slots,v.rules):''}</div>
    </section>`
  }).join('')
  return `<section class="matchFinal results" aria-label="Final standings">

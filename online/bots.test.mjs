@@ -197,7 +197,7 @@ for(const onlyBots of [false,true])test(onlyBots?'two tied bots can resolve the 
 
  // Replay a known tied deal up to the host's final choice. Let the handler
  // calculate the scores and create its own tie, including the bot schedule.
- const deal=onlyBots?118:34
+ const deal=onlyBots?6:86
  const game=table({names:state.names,seed:deal})
  const moves=[]
  while(game.q&&!(game.q.type==='finalSwap'&&game.q.i===0)){

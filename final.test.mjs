@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {finalTable,teamSources,teamOrigins,slideTeam} from './final.mjs'
-import {getCard,pancakeId,score} from './lineup-cards.mjs?v=43'
+import {getCard,pancakeId,score,scoringFor} from './lineup-cards.mjs?v=43'
 
 test('Remix matches a full team, moves a stack once, and leaves holes and fresh cards alone',()=>{
  const chef=pancakeId(3)
@@ -62,15 +62,15 @@ test('final standings distinguish hand changes, swaps and keeping the team',()=>
 test('a tie keeps both trophies and features the highest local score with exact math',t=>{
  globalThis.window={}
  t.after(()=>{delete globalThis.window})
- const slots=[4,6,15,8,14,pancakeId(3)].map(getCard)
- const player={slots,bonuses:[0,6,2,3,0,4]}
+ const slots=[6,4,15,14,8,pancakeId(3)].map(getCard)
+ const player={slots,bonuses:[5,0,2,0,3,4]}
  const v={players:[player,player],winners:[0,1],log:[]}
  const html=finalTable(v,i=>i?'Ruby':'You',()=>'',row=>score(row.map(c=>c.id)))
  assert.equal(html.match(/class="finalCup"/g).length,2)
  assert.equal(html.match(/class="finalRank">1</g).length,2)
  assert.match(html,/Your top scorer/)
  assert.match(html,/Jockey Des/)
- assert.match(html,/\(0 \+ 3\) × 2 = 6 ★/)
+ assert.match(html,/\(1 \+ 2\) × 2 = 6 ★/)
 })
 
 test('a winning stack explains its layers and the Captain multiplier',t=>{
@@ -86,11 +86,12 @@ test('a winning stack explains its layers and the Captain multiplier',t=>{
  assert.equal(html.match(/class="finalCup"/g).length,1)
 })
 
-test('lineup overlays identify contributing edges and count a double only once',t=>{
+test('Photo Finish replays identify contributing edges and count a double only once',t=>{
+ const {getCard,score}=scoringFor(15)
  globalThis.window={}
  t.after(()=>{delete globalThis.window})
  const slots=[4,6,4,17,14,17].map(getCard)
- const v={players:[{slots,bonuses:[0,6,0,2,0,2]}],winners:[0],log:[]}
+ const v={rules:15,players:[{slots,bonuses:[0,6,0,2,0,2]}],winners:[0],log:[]}
  const html=finalTable(v,()=>'You',()=>'',row=>score(row.map(c=>c.id)),()=>'<button></button>')
  assert.equal(html.match(/class="scoreStamp"/g).length,6)
  assert.equal(html.match(/class="scoreEdge /g).length,5)
@@ -104,7 +105,8 @@ test('lineup overlays identify contributing edges and count a double only once',
 test('seam markers point toward the recipient and keep every star total on the card',t=>{
  globalThis.window={}
  t.after(()=>{delete globalThis.window})
- const render=ids=>finalTable({players:[{slots:ids.map(getCard)}],winners:[0],log:[]},
+ const {getCard,score}=scoringFor(15)
+ const render=ids=>finalTable({rules:15,players:[{slots:ids.map(getCard)}],winners:[0],log:[]},
   ()=>'You',()=>'',row=>score(row.map(c=>c.id)),()=>'<button></button>')
  const html=render([3,8,9,14,6,11])
  assert.deepEqual([...html.matchAll(/class="scoreMark (\w+)">([^<]+)/g)].map(m=>m.slice(1)),
@@ -117,4 +119,16 @@ test('seam markers point toward the recipient and keep every star total on the c
  const mutual=render([15,6,6,6,15,6])
  assert.equal(mutual.match(/scoreMark both">\+1/g).length,2)
  assert.match(mutual,/scoreMark left">\+2<\/span><span class="scoreMark right">\+1/)
+})
+
+test('Inside Rail puts the +2 badge on Jockey without inventing a teammate connection',t=>{
+ globalThis.window={}
+ t.after(()=>{delete globalThis.window})
+ const slots=[6,3,3,6,3,0].map(getCard)
+ const v={rules:16,players:[{slots,bonuses:[2,0,0,2,0,0]}],winners:[0],log:[]}
+ const html=finalTable(v,()=>'You',()=>'',row=>score(row.map(c=>c.id)),()=>'<button></button>')
+ assert.equal(html.match(/class="scoreOwn" aria-hidden="true">\+2/g).length,2)
+ assert.doesNotMatch(html,/class="scoreEdge /)
+ assert.match(html,/id="result-0-0"><b>3 ★/)
+ assert.match(html,/id="result-0-3"><b>3 ★/)
 })

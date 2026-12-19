@@ -34,15 +34,15 @@ function maxIndex(options,rate,rand){
 }
 // DJ rearranges all six positions. Moving Lawn Care (v6) or Dining (v14)
 // discards its tucks, so the starting layout can change the best score.
-// Keep separate caches for saved games with earlier Concert or Dining rules.
-const diningRemixes=new Map(),remixes=new Map(),legacyRemixes=new Map(),concertRemixes=new Map()
+// Keep separate caches for saved games with earlier Concert, Dining or Jockey rules.
+const railRemixes=new Map(),diningRemixes=new Map(),remixes=new Map(),legacyRemixes=new Map(),concertRemixes=new Map()
 function remixScore(row,rules,score){
  // Saved bot turns depend on the old fixed-width key. New games must
  // distinguish every stack from empty spaces, even above 31.
  const empty=rules>=5?-1:pancakeId(cards[13].count)+1
  const sorted=row.map(id=>id??empty).sort((a,b)=>a-b)
  const anchored=(rules>=6&&row.some(growth))||(rules>=14&&row.some(consumed))
- const cache=rules<11?legacyRemixes:rules<12?concertRemixes:rules<14?remixes:diningRemixes
+ const cache=rules<11?legacyRemixes:rules<12?concertRemixes:rules<14?remixes:rules<16?diningRemixes:railRemixes
  const key=anchored?'v6:'+row.join(','):rules>=5?sorted.join(','):sorted.reduce((n,id)=>n*(empty+1)+id,0)
  if(cache.has(key))return cache.get(key)
  const order=Array(6)

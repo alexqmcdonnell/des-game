@@ -3,7 +3,7 @@ import {slots as cells, around, scoringFor, CONCERT, doubles, vertical, growth, 
 // Keep one step per board spot, including empty spots. A stack’s extra layers
 // contribute to add, while sources identifies only neighboring cards.
 export function countSteps(slots,rules){
- const {plus,builds,echoes,getCard}=scoringFor(rules)
+ const {plus,builds,echoes,getCard,rail}=scoringFor(rules)
  const row=cells.map((_,slot)=>slots[slot]?.id??null)
  return row.map((id,slot)=>{
   const base=getCard(id)?.stars??0
@@ -12,7 +12,7 @@ export function countSteps(slots,rules){
   const sources=near.filter(k=>builds(id,row[k],vertical(row,slot,k)))
   const boosters=near.filter(k=>doubles(row[k],id,vertical(row,slot,k)))
   const echo=echoes(row,slot)
-  const own=getCard(id)?.meal?'+'+add+' from '+getCard(id).power:growth(id)?'+'+growth(id)+' from mowing':id===stillId?'+'+STILL+' for holding the pose':''
+  const own=rail(id,slot)?'+'+add+' in the left column':getCard(id)?.meal?'+'+add+' from '+getCard(id).power:growth(id)?'+'+growth(id)+' from mowing':id===stillId?'+'+STILL+' for holding the pose':''
   const double=boosters.length>0||echo
   return {slot,base,add,double,sources,boosters,...(echo?{echo}:{}),...(id===CONCERT&&add?{sideBonus:true}:{}),...(own?{own}:{}),points:(base+add)*(double?2:1)}
  })
@@ -49,6 +49,7 @@ export function scoreFormula({base,add,double,points}){
 export function scoreReason(step,steps,slots){
  const card=slots[step.slot]
  const why=[bonusReason(step),doubleReason(step,slots)].filter(Boolean)
+ if(!step.add&&card?.id===6&&step.base===1)why.unshift('Outside the left column')
  if(!step.add&&card?.id===15)why.unshift('No 0–1 star adjacent cards')
  if(card?.id===4||card?.id===14){
   const n=steps.filter(s=>s.boosters.includes(step.slot)).length

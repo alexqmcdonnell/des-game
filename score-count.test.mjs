@@ -18,8 +18,12 @@ test('empty spaces keep their indices and Defender can double to zero',()=>{
  assert.equal(result[4].points,2)
 })
 
-test('two Refs and Captain boost Jockey once, after counting all three neighbors',()=>{
- const result=steps([ref,jockey,ref,pickle,captain,skipper])
+test('two Refs and Captain boost Jockey once across both scoring rules',()=>{
+ const team=[ref,jockey,ref,pickle,captain,skipper].map(getCard)
+ const result=countSteps(team,15)
+ const current=countSteps(team,16)
+ assert.deepEqual(current[1],{slot:1,base:1,add:0,double:true,sources:[],boosters:[0,2,4],points:2})
+ assert.match(scoreReason(current[1],current,team),/Outside the left column/)
  assert.deepEqual(result[1],{slot:1,base:0,add:3,double:true,sources:[0,2,4],boosters:[0,2,4],points:6})
  assert.deepEqual(result[3].boosters,[0])
  assert.equal(result[3].points,6)
@@ -35,7 +39,7 @@ test('Hiker uses printed stars and excludes every size of Chef stack',()=>{
  }
 })
 
-test('Hiker counts zero-star Jockey but excludes two-star Disney and Chef',()=>{
+test('Hiker counts one-star Jockey but excludes two-star Disney and Chef',()=>{
  const result=steps([disney,hiker,pancakeId(1),null,jockey,null])
  assert.deepEqual(result[1],{slot:1,base:1,add:2,double:false,sources:[4],boosters:[],points:3})
  assert.deepEqual(result.map(x=>x.points),[2,3,2,0,1,0])
@@ -86,9 +90,9 @@ test('Defender protection neither adds points nor suppresses adjacent scoring',(
  const row=[hiker,defender,jockey,ref,captain,ref]
  assert.deepEqual(row.map((_,s)=>isProtected(row,s)),[true,false,true,false,true,false])
  const result=steps(row)
- assert.deepEqual(result.map(x=>x.points),[5,0,4,1,2,1])
+ assert.deepEqual(result.map(x=>x.points),[5,0,2,1,2,1])
  assert.deepEqual(result[0].sources,[1,3])
- assert.deepEqual(result[2].sources,[1,5])
+ assert.deepEqual(result[2].sources,[])
  assert.deepEqual(result[2].boosters,[5])
  assert.equal(result.reduce((sum,x)=>sum+x.points,0),score(row))
 })
@@ -105,7 +109,8 @@ test('traded Chef stacks use the new team’s Captain and preserve their own lay
 test('the count explains printed-value bonuses, stacks, and non-stacking doubles',()=>{
  const team=[ref,jockey,hiker,pancakeId(3),captain,disney].map(getCard)
  const board=countSteps(team)
- assert.equal(bonusReason(board[1]),'+1 per adjacent card')
+ assert.equal(bonusReason(board[1]),'')
+ assert.equal(bonusReason(countSteps(team,15)[1]),'+1 per adjacent card')
  assert.equal(doubleReason(board[1],team),'Doubles only once')
  assert.equal(bonusReason(board[2]),'+2 per 0–1 star adjacent card')
  assert.equal(bonusReason(board[3]),'2 extra Chefs')
@@ -114,13 +119,13 @@ test('the count explains printed-value bonuses, stacks, and non-stacking doubles
 })
 
 test('seeking across cards reconstructs the same running score, including zero',()=>{
- const row=[ref,jockey,ref,pickle,captain,defender]
+ const row=[jockey,ref,ref,captain,pickle,defender]
  const entries=steps(row)
  const timeline=countFrames(entries)
  assert.equal(timeline[0].total,0)
  assert.equal(timeline.at(-1).total,score(row))
- assert.deepEqual(timeline.filter(x=>x.slot===1).map(x=>[x.phase,x.total]),[
-  ['base',1],['add',1],['double',1],['bank',7]
+ assert.deepEqual(timeline.filter(x=>x.slot===0).map(x=>[x.phase,x.total]),[
+  ['base',0],['add',0],['double',0],['bank',6]
  ])
  const checkpoints=timeline.filter(x=>x.phase==='bank')
  assert.equal(checkpoints.length,6)
@@ -135,8 +140,11 @@ test('the count shows every additive and doubling operation in order',()=>{
  const data=countSteps(team)
  assert.equal(scoreFormula(data[0]),'1 ★')
  assert.equal(scoreReason(data[0],data,team),'Doubles 1 teammate')
- assert.equal(scoreFormula(data[1]),'(0 + 3) × 2 = 6 ★')
- assert.equal(scoreReason(data[1],data,team),'+1 per adjacent card · Doubles only once')
+ assert.equal(scoreFormula(data[1]),'1 × 2 = 2 ★')
+ assert.equal(scoreReason(data[1],data,team),'Outside the left column · Doubles only once')
+ const old=countSteps(team,15)
+ assert.equal(scoreFormula(old[1]),'(0 + 3) × 2 = 6 ★')
+ assert.equal(scoreReason(old[1],old,team),'+1 per adjacent card · Doubles only once')
  assert.equal(scoreFormula(data[2]),'1 + 2 = 3 ★')
  assert.equal(scoreFormula(data[3]),'2 + 4 = 6 ★')
  assert.equal(scoreReason(data[3],data,team),'2 extra Chefs')
@@ -174,4 +182,19 @@ test('Deja Vu uses horizontal sources before Captain, with the original double o
  assert.equal(saved[1].points,4)
  assert.deepEqual(saved[1].sources,[])
  assert.equal(doubleReason(saved[2],slots),'Deja Vu doubles it')
+})
+
+test('Inside Rail counts as its own bonus before a single double in either row',()=>{
+ for(const slot of [0,3]){
+  const row=[null,hiker,disney,null,hiker,disney]
+  row[slot]=jockey
+  row[3-slot]=captain
+  row[slot+1]=ref
+  const team=row.map(getCard),steps=countSteps(team)
+  assert.deepEqual(steps[slot].sources,[])
+  assert.equal(bonusReason(steps[slot]),'+2 in the left column')
+  assert.equal(scoreFormula(steps[slot]),'(1 + 2) × 2 = 6 ★')
+  assert.equal(doubleReason(steps[slot],team),'Doubles only once')
+  assert.equal(countFrames(steps).at(-1).total,score(row))
+ }
 })

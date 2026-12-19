@@ -9,8 +9,8 @@ function render(n){
  const table=(heads,fn)=>`<table><thead><tr><th>Version</th>${heads.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${d.map((r,i)=>`<tr class="${pick===i?'current':''}"><td>${names[i]}</td>${fn(r).map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table>`
  $('#report').innerHTML=`
  <section id="rules">
- ${title('Recommendation · All sizes','Try 1★ with +2★ on the left')}
- <p>The +2★ rule keeps Jockey close to his current share of winning teams and preserves his link with Hiker. The +3★ version puts him on almost half of all winning teams. The big design question is whether the left column feels contested or automatic.</p>
+ ${title('Inside Rail · Live rule','1★ with +2★ on the left')}
+ <p>The +2★ rule keeps Jockey close to his previous share of winning teams and preserves his link with Hiker. The +3★ version puts him on almost half of all winning teams. The big design question is whether the left column feels contested or automatic.</p>
  <div class="railGrid">${scores.map((s,i)=>`<button class="railPick" data-model="${i}" aria-pressed="${pick===i}">${names[i]}<span>${s.map(x=>`<i class="${x===Math.max(...s)?'best':''}">${x}★</i>`).join('')}</span><small>${['Live · 0★ base','3★ base','1★ base · Try first','1★ base'][i]}</small></button>`).join('')}</div>
  <small style="margin-top:13px">Choose a version. The three scores show left, middle and right on a full team before doubling.</small></section>
  <section class="half" id="rail">
@@ -23,11 +23,11 @@ function render(n){
  ${d.map((r,i)=>metric(names[i],r.win,Math.ceil(Math.max(...d.map(x=>x.win))*1.1),pct(r.win),r.fair)).join('')}
  <small>Tick marks show the ${pct(base.fair)} expected rate for these seats. Opening hands match across versions.</small>
  <p class="call">How much changed?</p>
- ${table(['vs live','95% low','95% high'],r=>r===base?['—','—','—']:[pp(r.diff),pp(r.diff-r.ci),pp(r.diff+r.ci)])}
+ ${table(['vs original','95% low','95% high'],r=>r===base?['—','—','—']:[pp(r.diff),pp(r.diff-r.ci),pp(r.diff+r.ci)])}
  <small style="margin-top:9px">Percentage points, paired by deal. If the range crosses zero, the direction of the change is uncertain.</small></article>
  <article><div class="eyebrow">Surviving cards · ${size}</div><h3>On winning teams</h3>
  ${d.map((r,i)=>metric(names[i],r.winning,60,pct(r.winning),base.winning)).join('')}
- <small>Tick marks show the live version’s share. One appearance per team, even with multiple Jockeys.</small>
+ <small>Tick marks show the original Photo Finish share. One appearance per team, even with multiple Jockeys.</small>
  <p class="call">What happens when he stays?</p>
  ${table(['Teams','Win rate','Mean ★'],r=>[num(r.teams),pct(r.winWith),star(r.stars)])}
  <small style="margin-top:9px">Win rate among final teams with Jockey. Mean stars count each Jockey separately, including doubles.</small></article></section>
@@ -37,7 +37,7 @@ function render(n){
  ${table(['By Hiker','Doubled','Turns'],r=>[pct(r.byHiker),pct(r.doubled),r.turns.toFixed(2)])}
  <small style="margin-top:9px">Adjacency to Hiker and doubles are shares of final Jockey spots. Turns measure mean game length before scoring.</small></article>
  <article><div class="eyebrow">Next human test</div><h3>Is the rail a choice?</h3><p>Give two people reasons to want the left column. Watch whether someone moves a useful teammate, gives up a double or saves Jockey until Final Optimization. If everyone slots him left without hesitation, try the gentler 3–2–1 gradient.</p><p>For the +2★ test, try this card text.</p><div class="call">Inside Rail<br>+2★ in the left column.</div></article></section>
- <details><summary>Method and limits</summary><p>1,200 deals per table size, two to six players. Each deal ran under all four rules. The baseline reuses the first half of the main sample. Bots evaluate all moves with each rule active. Starting hands, bot assignments and starting order match across versions. Later decisions can change the cards drawn.</p><p>Ties split first-place credit. The intervals are approximate, grouped by deal, with no adjustment for multiple comparisons. Human players may value positioning differently. The experiment changes no live games.</p></details>`
+ <details><summary>Method and limits</summary><p>1,200 deals per table size, two to six players. Each deal ran under all four rules. The baseline reuses the first half of the main sample. Bots evaluate all moves with each rule active. Starting hands, bot assignments and starting order match across versions. Later decisions can change the cards drawn.</p><p>Ties split first-place credit. The intervals are approximate, grouped by deal, with no adjustment for multiple comparisons. Human players may value positioning differently. Photo Finish is the baseline. Left +2 was adopted as Inside Rail in rules 16.</p></details>`
  function update(){
   const r=d[pick]
   $('#focus').innerHTML=`<div class="portrait">${art(6,'Jockey')}<div><div class="eyebrow">${size} · ${num(r.games)} games</div><h3>${names[pick]}</h3><p>${text[pick]}</p></div></div>

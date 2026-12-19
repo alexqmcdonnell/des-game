@@ -6,9 +6,11 @@ Read this first. The [design bible](GAME-DESIGN.md) describes the experience, th
 
 **Who is playing.** Keep the owner’s name and face anchored at the top left of the play area. The teal turn pill needs only the words. Animate the face in place. On phones a decision that needs the full row takes priority. Opponents’ names stay left and their hand fans stay right so the art remains visible.
 
+**Rules 16 · Inside Rail.** Jockey competes for the two left spots. That makes his racing theme matter and leaves the middle for Concert. Jockey starts at 1★, scores 3★ on the left and can double once to 6★. Hiker counts his 1★ base everywhere. Left +2 appeared on 38.6% of simulated winners, close to the old 38.8%. The +3 alternative reached 48.8%. Look for interesting choices when both left spots are taken. Saved games through rules 15 retain Photo Finish.
+
 **Rules 15 · Lawn Care.** A player one spot short of finishing could keep feeding their only draw to Lawn Care. The deck eventually forced a finish, but the table could stall. Stop the action at four cards under each Lawn Care. The 1★ base plus 4★ can still become 10★ with Captain. Each team may mow only once per turn. Replays keep their original limits. During the round-three handoff, show a private acknowledgement over the rivals and let local bots wait until Got it. Preserve a silent experience when sound is off.
 
-**[Playtest reports](simulations/dashboard.md).** Keep the current rules and the Jockey experiment separate. Photo Finish is live. The leading Inside Rail prototype is 1★ with +2★ on the left, pending a design decision. Watch the Captain and Concert combination at a human table.
+**[Playtest reports](simulations/dashboard.md).** Keep the current rules and the Jockey experiment separate. Inside Rail is live. Keep the historical comparison anchored to Photo Finish. Watch the Captain and Concert combination at a human table.
 
 **Rules 14 · Dining and Lawn Care.** The 37★ screenshot was the turning point. A carried six-card meal under Captain scored 24★ by itself. Keep the excitement of setting up a big meal while making the spot matter. Dining starts at 2★, eats from up to two adjacent spots on play, earns 1★ per physical card eaten and loses the meal if moved. Moving a fed Dining under Captain gives 4★. Eating two singles and placing Captain across from him afterward gives 8★. Dining now qualifies for Concert.
 

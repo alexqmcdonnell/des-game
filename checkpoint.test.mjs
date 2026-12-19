@@ -359,3 +359,21 @@ test('a rule 13 save before a three-neighbor meal still eats all three for 6★'
  assert.equal(JSON.parse(storage.raw).check,812637893)
  assert.deepEqual(snapshot(resumeGame(M)),snapshot(s))
 })
+
+test('Rules 15 · a saved first-turn Jockey keeps Photo Finish when the next new deal has Inside Rail',t=>{
+ const storage=memory(t),time=1730000000000
+ t.mock.method(Date,'now',()=>time)
+ storage.raw=JSON.stringify({v:2,time,seed:2,players:2,first:0,six:false,
+  moves:[1,0,1,0],policy:2,peaceful:true,rules:15,check:2462494672})
+ const saved=resumeGame(M)
+ assert.equal(saved.g.rules,15)
+ const current=newGame(M,{players:2,seed:2,first:0})
+ assert.equal(current.g.rules,16)
+ current.advance(1)
+ current.advance(0)
+ for(const [session,power,stars] of [[current,'Inside Rail',3],[saved,'Photo Finish',0]]){
+  const player=M.view(session.g,0).players[0]
+  assert.equal(player.slots[0].power,power)
+  assert.equal(parseInt(player.score),stars)
+ }
+})
