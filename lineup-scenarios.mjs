@@ -698,7 +698,7 @@ test('Defender may fill any vacancy but cannot replace a teammate',()=>{
  assert.deepEqual(blockSpots([ref,jockey,hiker,doctor,chef,dj],1),[])
 })
 
-test('Defender can still save an isolated target',()=>{
+test('Defender blocks Skipper from afar, then guards only adjacent teammates',()=>{
  const s=setup([skipper],{rival:[ref,jockey,hiker,null,chef],other:[defender,doctor]})
  s.place()
  s.pick('target',o=>o.slot===1)
@@ -708,6 +708,8 @@ test('Defender can still save an isolated target',()=>{
  assert.deepEqual(s.g.trash,[])
  assert.equal(s.g.rows[1][1],jockey)
  assert.equal(s.g.rows[1][5],defender)
+ assert.equal(isProtected(s.g.rows[1],1),false)
+ assert.equal(isProtected(s.g.rows[1],4),true)
 })
 
 for(const c of [contractor,diner,pickle])for(const full of [false,true]){

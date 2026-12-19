@@ -89,8 +89,8 @@ async function inspect(browser,touch){
    const rule=p.locator('#detail .ability>span')
    assert.equal(await rule.textContent(),c.condition)
    assert.equal(await rule.locator('.attackSword').count(),1)
-   assert.deepEqual(await rule.locator('.attackRef').allTextContents(),['attacks'])
-   assert.equal(await rule.locator('.attackRef').evaluate(el=>el.previousSibling.textContent),'Blocks ')
+   assert.deepEqual(await rule.locator('.attackRef').allTextContents(),['attacked'])
+   assert.equal(await rule.locator('.attackRef').evaluate(el=>el.previousSibling.textContent),'When you get ')
   }
   if(c.id===12){
    assert.equal(c.power,'Due Diligence')

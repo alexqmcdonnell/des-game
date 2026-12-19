@@ -156,7 +156,7 @@ For example, start with four cards after your opening draw. Play Disney, Disney 
 | Bartender | 4 | 2 | On the House | 🗡️ **Attack** Discard 1 rival card. Replace it with a card from your hand. |
 | Pickle | 6 | 3 | Rally | 🗡️ **Attack** Challenge a rival to rock paper scissors. Winner takes 1 card from loser’s team and adds to their hand. |
 | Investor | 2 | 1 | Due Diligence | ⚡ **Special Attack** Guess each rival’s hand size. For each correct guess, take 1 card from their team into your hand. (Cannot be blocked by Defender) |
-| Defender | 7 | 0 | Maximum Security | Blocks attacks. Play when attacked or during normal turn. Adjacent teammates are protected from attacks. |
+| Defender | 7 | 0 | Maximum Security | When you get attacked, you may play this card into any empty space to block. Adjacent teammates become protected from attacks. |
 
 **Rally.** The challenged rival may block before the first throw. If they accept, choose secretly and reveal together. Rock beats scissors, scissors beat paper and paper beats rock. Replay ties. The first player to win twice chooses the target. Neither player can block after the Rally starts. The two-spot minimum applies when issuing the challenge. If you start a Rally and lose, the winner can take your only teammate.
 

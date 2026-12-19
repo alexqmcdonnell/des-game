@@ -25,7 +25,7 @@ export function ruleHTML(c){
   const lead=normal.endsWith('Then ')?normal.slice(0,-5).trimEnd()+'<br>Then ':normal
   return lead+'<strong class="attackTerm">'+(c.blockable?sword:bolt)+label+'</strong> '+attack
  }
- if(c.timing==='guard')return text.replace(/\battacks\b/,'<em class="attackRef">'+sword+'$&</em>')
+ if(c.timing==='guard')return text.replace(/\battacked\b/,'<em class="attackRef">'+sword+'$&</em>')
  return text
 }
 export function dreamFace(c,points=c.stars,large=false,hint=''){
