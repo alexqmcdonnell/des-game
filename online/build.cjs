@@ -43,7 +43,9 @@ async function bundle(){
   const css=links.map(([,file])=>assets.get('/'+file).body.toString()).join('\n')
   const {code}=await transform(css,{loader:'css',minify:true,charset:'utf8'})
   add('/'+name+'.css','text/css; charset=utf-8',code)
-  const shell=page.replace(/<link rel="stylesheet"[^>]+>/g,'')
+  const hostedSolo=name==='index'&&!process.argv[2]
+  const shell=page.replace('<html ',hostedSolo?'<html data-offline ':'<html ')
+    .replace(/<link rel="stylesheet"[^>]+>/g,'')
     .replace('</head>','<link rel="stylesheet" href="'+versioned('/'+name+'.css')+'"></head>')
     .replace(/src="arcade.mjs[^"]*"/,'src="'+versioned('/table.mjs')+'"')
   add('/'+name+'.html','text/html; charset=utf-8',shell)
@@ -87,9 +89,19 @@ async function bundle(){
    await mkdir(dirname(file),{recursive:true})
    await writeFile(file,body,type.startsWith('text/')?'utf8':'base64')
   }
+  // Generate before adding the library so PDFs and review assets never enter
+  // the phone download. Changes to any game file invalidate the release.
+  const solo=Object.keys(files).filter(path=>!path.startsWith('/online.')).sort()
+  const source=await readFile(resolve(__dirname,'solo-sw.js'),'utf8')
+  const release=createHash('sha256').update(source).update(JSON.stringify(solo.map(path=>[path,files[path][2]]))).digest('hex').slice(0,24)
+  const urls=solo.map(path=>['/table.mjs','/index.css'].includes(path)?versioned(path):path)
+  allowed.add('solo-sw.js')
+  await writeFile(resolve(dir,'solo-sw.js'),`const RELEASE="${release}", FILES=${JSON.stringify(urls)}\n`+source)
   await writeFile(resolve(dir,'_headers'),`/*
   Referrer-Policy: no-referrer
   X-Content-Type-Options: nosniff
+/solo-sw.js
+  Cache-Control: no-cache
 /dream/*
   Cache-Control: public, max-age=86400
 /sounds/*

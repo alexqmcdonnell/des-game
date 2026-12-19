@@ -28,6 +28,8 @@ Tap a card in your hand for a closer look. On a phone, tap a different hand card
 
 The center bar shows whose turn it is and what just happened. Watch the cards fan out on each rival’s turn to help with Investor’s Due Diligence. Open **Menu → History** to catch up. The top-right menu keeps rules, sound and viewing options within reach.
 
+**Offline AI on a phone** — Open [desgame.ca](https://desgame.ca/) while connected. On iPhone, use Safari → Share → Add to Home Screen, then open that icon while still online. Check the ☰ menu for **AI ready offline** before disconnecting. Reopen from the same icon to play or resume. Friends and the web library require internet. If the browser clears site data, reconnect to download again. Existing solo saves expire after a week.
+
 Choose **Play vs friends** or **Play vs AI**. For a solo game, select one to five AI opponents and tap **Begin**. The first deal opens six illustrated scenes covering the goal, placement, powers, attacks and Final Optimization. Swipe or tap Next. Choose **How to play** to replay them. Follow the highlighted cards to make a choice.
 
 Open **Menu → Explore** to try a team of six. Dining eats two adjacent teammates when played, or one if only one is available. With three neighbors, select two to eat. Confirm the meal before it resolves. Feed Dining a pancake stack with one pick for +1★ per Chef. Moving Dining or Lawn Care discards the cards underneath. Drop Chef on Chef to stack pancakes, tuck cards under Lawn Care, or select Yoga and choose **Hold**. Drag a teammate back to the deck to return it. Hover or press and hold to read a card’s ability.

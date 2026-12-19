@@ -114,6 +114,25 @@ const friends=glyph('<circle cx="9" cy="8" r="4"/><path d="M2 20v-1a6 6 0 0 1 6-
 const cpu=glyph('<rect x="3" y="7" width="18" height="13" rx="4"/><path d="M12 3v4M8 12v2m8-2v2M9 17h6"/>')
 export const backArrow=glyph('<path d="M20 12H4m6-6-6 6 6 6"/>')
 export const arrow=glyph('<path d="M4 12h15m-6-6 6 6-6 6"/>')
+// Only the hosted solo page has a generated offline bundle.
+async function prepareSolo(status){
+ status.textContent='Saving for offline play…'
+ try{
+  const sw=navigator.serviceWorker
+  const registration=await sw.getRegistration()||await sw.register('/solo-sw.js',{updateViaCache:'none'})
+  const worker=registration.installing
+  if(worker&&!registration.active){
+   worker.addEventListener('statechange',()=>{
+    if(worker.state==='redundant'&&!registration.active)status.textContent='AI download failed'
+   })
+  }
+  await sw.ready
+  status.textContent='AI ready offline'
+ }catch{
+  status.textContent='Offline play unavailable'
+ }
+}
+
 export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound=null,openFriends,playAgain=false,onMow){
  const dlg=document.createElement('dialog')
  dlg.className='quickStart dreamWelcome'
@@ -132,7 +151,7 @@ export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound
  // without downloading a deal or taking a bot turn on the home screen.
  async function checkLastRoom(){
   const link=dlg.querySelector('.onlineReturn')
-  if(!link||!openFriends)return
+  if(!link||!openFriends||!navigator.onLine)return
   const code=link.hash.slice(1)
   try{
    const token=localStorage.getItem('des.online.seat.'+code)
@@ -216,12 +235,36 @@ export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound
  // A shared invite still opens online.html directly in a fresh browser.
  const routes=new AbortController()
  let connection,toAI=false,roomPanel
- checkLastRoom()
+ function connectivity(){
+  for(const link of dlg.querySelectorAll('.withFriends,.onlineReturn,.coverMenu a')){
+   link.setAttribute('aria-disabled',String(!navigator.onLine))
+   if(navigator.onLine)link.removeAttribute('title')
+   else link.title='Internet required'
+  }
+  if(navigator.onLine)checkLastRoom()
+ }
+ if(together){
+  if(document.documentElement.hasAttribute('data-offline')&&'serviceWorker' in navigator){
+   const status=document.createElement('small')
+   status.className='offlineStatus'
+   status.setAttribute('role','status')
+   dlg.querySelector('.coverMenu nav').append(status)
+   prepareSolo(status)
+  }
+  dlg.addEventListener('click',e=>{
+   if(!navigator.onLine&&e.target.closest('a[aria-disabled="true"]')){
+    e.preventDefault()
+    e.stopImmediatePropagation()
+   }
+  })
+  for(const type of ['online','offline'])window.addEventListener(type,connectivity,{signal:routes.signal})
+  connectivity()
+ }
  window.addEventListener('pageshow',e=>{
   if(!e.persisted||roomPanel)return
   dlg.querySelector('.onlineReturn')?.remove()
   dlg.querySelector('.purpose').insertAdjacentHTML('afterend',onlineLink())
-  checkLastRoom()
+  connectivity()
  },{signal:routes.signal})
  function returnHome(){
   if(!roomPanel)return
@@ -232,6 +275,7 @@ export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound
   dlg.classList.remove('roomSpread')
   dlg.querySelector('.onlineReturn')?.remove()
   dlg.querySelector('.purpose').insertAdjacentHTML('afterend',onlineLink())
+  connectivity()
   dlg.scrollTop=0
   showSetup(toAI)
   if(!toAI)dlg.querySelector('.withFriends').focus({preventScroll:true})

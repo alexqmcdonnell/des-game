@@ -10,6 +10,8 @@ Read this first. The [design bible](GAME-DESIGN.md) describes the experience, th
 
 ## Where we left off
 
+Hosted solo play installs a versioned offline copy. Keep the cache list limited to playable assets in `online/build.cjs` before the library gets added. The service worker in `online/solo-sw.js` leaves rooms and API requests on the network. Check a built release with `node qa/offline.cjs https://desgame.ca/` and verify a cold launch on iOS from the Home Screen after the menu says “AI ready offline”.
+
 How to play, step 3, shows two real power panels so players can find the instructions on a card. Keep both examples short and check the tilted crops at 320px with `node qa/onboarding.cjs`.
 
 **Weekly Mowing.** The joke is how much of your hand the lawn consumes. Each time you choose to mow, you give up a playable card. Keep that repeated decision and the face-down sacrifice visible. “Weekly” is the theme. The action stays optional once per turn. Each committed tuck starts the Lawn Care clip, including repeat mows and Explore. Online rivals receive a public sound cue without the sacrifice or slot. Check the real audio starts with `node qa/mowing.cjs`.
