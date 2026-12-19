@@ -45,6 +45,8 @@ function perspective(names,me){
   }
   if(e.target!=null)entry.target=seat(e.target)
   if(e.attacker!=null)entry.attacker=seat(e.attacker)
+  // The mower is audible to everyone. Keep both slot indices private.
+  if(e.mowed!=null)entry.mow=true
   // Only the owner needs a departure slot for animating their face-up cards.
   if(e.i===me){
    if(e.hand!=null)entry.hand=e.hand

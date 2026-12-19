@@ -211,7 +211,7 @@ function launch(M){
    if(!resuming)dealOpening(root,sound,speed,dealt,state,who)
    else if($('#browseChoices'))showFan(state.question)
    schedule()
-  },M.cards,dreamFace,six,players,saved?.g.round,openFriends,!!state?.winners.length)
+  },M.cards,dreamFace,six,players,saved?.g.round,openFriends,!!state?.winners.length,sound?.mow)
  }
  function losesGrowth(slot){
   const c=mix?.[slot]
@@ -469,6 +469,7 @@ function launch(M){
   if(modal.open&&['act','read'].includes(modal.dataset.kind))modal.close()
   // Animate only cards announced in the public log, never a private peek or pick.
   const events=v.log.slice(0,v.newEvents||0).reverse()
+  for(const e of events)if(e.mowed!=null||e.mow)sound?.mow()
   const motion=!document.hidden&&!matchMedia('(prefers-reduced-motion: reduce)').matches
   const point=events.find(e=>e.point)
   const impact=events.find(e=>e.msg.startsWith('removed '))

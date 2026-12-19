@@ -69,7 +69,7 @@ function tile(c,stars){
  return '<img alt="" draggable="false" src="'+dreamArt(c.id)+'"><span>'+short(c)+'</span><b>'+stars+'★</b>'
 }
 
-export function openExplore(existing,back){
+export function openExplore(existing,back,onMow){
  if(existing){
   existing.showModal()
   return existing
@@ -198,6 +198,7 @@ export function openExplore(existing,back){
   const saved=cmd==='undo'?undo.pop():null
   const next=saved?.row??exploreMove(row,cmd,s,value,tucks,keep)
   if(!saved&&next.every((id,k)=>id===row[k])){reset();render();return}
+  if((cmd==='tuck'||cmd==='more')&&growth(next[s])>growth(row[s]))onMow?.()
   const food=cmd==='draw'&&value===DINER&&consumed(next[s])?around(row,s).filter(k=>k!==keep):[]
   if(saved)tucks=saved.tucks
   else{

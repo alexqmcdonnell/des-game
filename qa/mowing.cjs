@@ -10,6 +10,25 @@ const {chromium}=require('playwright')
   const errors=[]
   page.on('pageerror',e=>errors.push(e.message))
   await page.addInitScript(()=>{
+   // Identify the real mower buffer even if the play and both tucks share it.
+   window.mowerStarts=0
+   const bytes=new WeakSet(),clips=new WeakSet()
+   const read=Response.prototype.arrayBuffer,decode=AudioContext.prototype.decodeAudioData
+   const start=AudioBufferSourceNode.prototype.start
+   Response.prototype.arrayBuffer=async function(){
+    const data=await read.call(this)
+    if(this.url.includes('/sounds/19.mp3'))bytes.add(data)
+    return data
+   }
+   AudioContext.prototype.decodeAudioData=async function(data){
+    const clip=await decode.call(this,data)
+    if(bytes.has(data))clips.add(clip)
+    return clip
+   }
+   AudioBufferSourceNode.prototype.start=function(...args){
+    if(clips.has(this.buffer))window.mowerStarts++
+    return start.apply(this,args)
+   }
    const original=Math.random
    // Jockey, Costco, Hiker, Lawn Care. The bot plays Ref without a reaction.
    Math.random=()=>{Math.random=original;return 159/4294967296}
@@ -91,7 +110,9 @@ const {chromium}=require('playwright')
    if(process.env.ARTIFACTS)await page.screenshot({path:process.env.ARTIFACTS+'/preview'+page.viewportSize().width+'-'+i+'.png'})
    assert.equal(await page.locator('.hand .playing:visible').count(),handSize-1)
    assert.equal(await page.locator('.yours .tuckedBack').count(),i+1)
+   assert.equal(await page.evaluate(()=>mowerStarts),1+i,'Previews and cancellations must be silent')
    await tap('.tuckChoice .commitMove')
+   await page.waitForFunction(n=>mowerStarts===n,2+i)
    await page.waitForSelector('.tuckChoice',{state:'detached'})
    assert.equal(await page.locator('.yours .growthCount').textContent(),'+'+(i+1))
    assert.equal(await page.locator('.yours .playing').count(),i+1)

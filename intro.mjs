@@ -114,7 +114,7 @@ const friends=glyph('<circle cx="9" cy="8" r="4"/><path d="M2 20v-1a6 6 0 0 1 6-
 const cpu=glyph('<rect x="3" y="7" width="18" height="13" rx="4"/><path d="M12 3v4M8 12v2m8-2v2M9 17h6"/>')
 export const backArrow=glyph('<path d="M20 12H4m6-6-6 6 6 6"/>')
 export const arrow=glyph('<path d="M4 12h15m-6-6 6 6-6 6"/>')
-export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound=null,openFriends,playAgain=false){
+export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound=null,openFriends,playAgain=false,onMow){
  const dlg=document.createElement('dialog')
  dlg.className='quickStart dreamWelcome'
  dlg.setAttribute('aria-labelledby','quickStartTitle')
@@ -280,7 +280,7 @@ export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound
   more.querySelector('summary').focus({preventScroll:true})
   lab=openExplore(lab,()=>{
    if(history.state?.explore)history.back()
-  })
+  },onMow)
  }
  explore.onclick=()=>{
   if(!history.state?.explore)history.pushState({explore:true},'')

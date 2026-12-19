@@ -1,4 +1,4 @@
-import {baseId,cards,getCard,SANTA,YOGA} from './lineup-cards.mjs?v=55'
+import {baseId,cards,getCard,SANTA,YOGA,LAWN} from './lineup-cards.mjs?v=55'
 // Public card plays have their own recordings. The quieter table sounds
 // are synthesized independently and never touch the game's RNG.
 const clipVersions={3:'64',13:'38.2',14:'54',17:'60',[YOGA]:'80'}
@@ -51,7 +51,28 @@ export function cardSounds(ctx,bus){
   }
   return clips.get(id)
  }
+ // A network update can contain both a mow and the next play. Let the
+ // mower start independently of the card reveal, sharing the decoded clip.
+ const mowers=new Set()
+ let generation=0
+ async function mow(){
+  const request=generation
+  const clip=await load(LAWN)
+  if(!clip||document.hidden||request!==generation)return
+  const node=ctx.createBufferSource()
+  node.buffer=clip
+  node.connect(bus)
+  mowers.add(node)
+  node.onended=()=>mowers.delete(node)
+  node.start(ctx.currentTime)
+ }
  function stop(){
+  generation++
+  for(const node of mowers)node.stop()
+  mowers.clear()
+  stopCard()
+ }
+ function stopCard(){
   serial++
   counting=false
   if(active){
@@ -63,7 +84,7 @@ export function cardSounds(ctx,bus){
   }
  }
  async function play(id,count=false){
-  stop()
+  stopCard()
   counting=count
   const request=serial
   const clip=await load(id)
@@ -83,7 +104,7 @@ export function cardSounds(ctx,bus){
   if(count)node.stop(t+.62)
   return true
  }
- return {play,stop,stopCount(){if(counting)stop()},preload:()=>cards.map(card=>load(card.id))}
+ return {play,stop,mow,stopCount(){if(counting)stopCard()},preload:()=>cards.map(card=>load(card.id))}
 }
 
 export function audioControls(nav){
@@ -326,7 +347,12 @@ export function audioControls(nav){
   // Stacks and growth states share their base card’s recording.
   return samples.play(soundFor(id),true)
  }
- return {play,countCard,stopCount:()=>samples?.stopCount(),action(events){
+ function mow(){
+  if(!enabled||!samples||document.hidden)return
+  wake()
+  return samples.mow()
+ }
+ return {play,mow,countCard,stopCount:()=>samples?.stopCount(),action(events){
   // A gift or stolen card never triggers the sound of its play power.
   const played=events.find(e=>e.card&&(e.msg.startsWith('played ')||e.blocked!=null))
   if(played&&enabled&&samples&&!document.hidden){

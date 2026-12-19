@@ -4,6 +4,8 @@ Read this first. The [design bible](GAME-DESIGN.md) describes the experience, th
 
 ## Where we left off
 
+**Mow sound.** Each committed tuck starts the Lawn Care clip, including repeat mows and Explore. Online rivals receive a public sound cue without the sacrifice or slot. Check the real audio starts with `node qa/mowing.cjs`.
+
 **Hand order and motion.** Grouping is visual. Keep the original hand indices for decisions, including DJ exchanges and duplicate removals. Check that new groups arrive on the right and existing groups stay put. Use 500 ms ease-in-out for layout changes, even when a prompt stays the same height. Test with `qa/cue-shift.cjs`, `qa/final-handoff.cjs` and `qa/ready.cjs` through the last turn, other seats, Ready and results. The ticker keeps its own rhythm.
 
 **Security Des · Fort Knox.** Formerly Defender, still role 5 with seven copies. The peeking eyes carry the joke. Keep the one camera secondary and leave the other two laser sources out of frame. Security played from hand in any empty spot stops the current sword attack. The choice of spot determines who stays protected afterward. Test Skipper targeting top middle while Security lands bottom right. The target survives but remains exposed next time. Keep the sword and accent only on “attacked”.

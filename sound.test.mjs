@@ -33,4 +33,12 @@ test('Concert, Yoga and Lawn Care each load their revised sound once for plays a
  await samples.play(soundFor(lawnId(3)),true)
  assert.deepEqual(urls,['sounds/17.mp3?v=60','sounds/18.mp3?v=80','sounds/19.mp3'])
  assert.deepEqual(starts,Array(6).fill(decoded))
+ // A single update may carry a mow alongside the next card reveal.
+ await Promise.all([samples.mow(),samples.play(17),samples.mow()])
+ assert.equal(starts.length,9)
+ assert.equal(urls.length,3)
+ const pending=samples.mow()
+ samples.stop()
+ await pending
+ assert.equal(starts.length,9,'Muting cancels pending mower starts')
 })
