@@ -191,13 +191,11 @@ body.atLobby main#board{
 
 #roomSeats .seatPortrait{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:50%;padding:0;background:transparent;color:#171717}
 #roomSeats .seatPortrait svg{width:40px;height:40px;overflow:visible;--face-edge:currentColor}
-#roomSeats button.seatPortrait{color:#171717;-webkit-tap-highlight-color:transparent;box-shadow:none;cursor:pointer;--face-ring:var(--ui-accent)}
-#roomSeats button.seatPortrait:is(:hover,:active,:focus-visible){color:#171717;box-shadow:none;--face-ring:var(--ui-ink)}
-#roomSeats button.seatPortrait svg{--face-edge:var(--face-ring)}
-#roomSeats button.seatPortrait .faceShape{stroke-width:3.5}
+#roomSeats button.seatPortrait{-webkit-tap-highlight-color:transparent;box-shadow:none;cursor:pointer}
+#roomSeats button.seatPortrait:is(:hover,:active,:focus-visible){color:#171717;box-shadow:none}
 @media(prefers-reduced-motion:no-preference){
  .seatPortrait svg.facePop{animation:faceBounce .46s ease-out;transform-origin:50% 60%}
- @keyframes faceBounce{0%{transform:scale(.65) rotate(-16deg)}45%{transform:translateY(-4px) scale(1.13) rotate(9deg)}75%{transform:scale(.96) rotate(-4deg)}100%{transform:none}}
+ @keyframes faceBounce{0%{transform:translateY(2px) rotate(-12deg)}45%{transform:translateY(-4px) rotate(9deg)}75%{transform:translateY(1px) rotate(-4deg)}100%{transform:none}}
 }
 
 #roomForm.invited .roomTabs[hidden],#roomCodeField[hidden]{display:none!important}

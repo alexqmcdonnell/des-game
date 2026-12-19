@@ -57,15 +57,27 @@ assert(['localhost','127.0.0.1'].includes(url.hostname))
    })
   }
   const avatar=guest.locator('.ownSeat .seatPortrait')
-  const color=()=>avatar.evaluate(el=>getComputedStyle(el).color)
+  async function checkInk(page){
+   const faces=await page.locator('#roomSeats .faceShape').evaluateAll(nodes=>nodes.map(el=>{
+    const head=getComputedStyle(el),svg=getComputedStyle(el.ownerSVGElement)
+    return [head.stroke,head.strokeWidth,head.fill,svg.stroke,svg.strokeWidth]
+   }))
+   assert.equal(faces.length,2)
+   assert.deepEqual(faces[0],faces[1])
+   assert.equal(faces[0][0],'rgb(23, 23, 23)')
+   assert.equal(faces[0][1],'2.4px')
+  }
+  await checkInk(p)
+  await checkInk(guest)
   await avatar.hover()
-  assert.equal(await color(),'rgb(23, 23, 23)')
+  await checkInk(guest)
   await guest.mouse.down()
-  assert.equal(await color(),'rgb(23, 23, 23)')
+  await checkInk(guest)
   await guest.mouse.up()
   const next=await guest.locator('.ownSeat').getAttribute('data-face')
   for(const page of [p,guest]){
    await page.waitForFunction(id=>bounces.includes(id),next)
+   await checkInk(page)
    assert.deepEqual(await page.evaluate(()=>bounces),[next])
    assert.equal(await page.locator('#roomSeats li:nth-child(2)').getAttribute('data-face'),next)
   }
