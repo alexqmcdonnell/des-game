@@ -24,6 +24,7 @@ Use bold ink contours, finely hatched shadows, saturated colour and sharp rim li
 - Measure from the top of the **rendered card**. Reserve the first 16% for lettering. Keep the highest point of the head or hat at or below 18%. Leave at least 1% of card height between essential details and the rules panel, which grows with the copy.
 - Use the sword for a blockable Attack and the turquoise lightning bolt for a Special Attack. Keep the spreadsheet beside Due Diligence and the Defender exception on its own line below the rule.
 - On Defender, give only the first “attacks” the sword and accent color. Keep “attacked” and the last “attacks” in plain body text.
+- On the way from hand to team, keep the compact title, stars, gradient and crop of the team slot. Reserve the printed rules panel for inspection and the narrated reveal. Check both the playing seat and an observer while a close-up is slow to load.
 - Extend scenery under both text areas. Check the team’s large bottom score, the hand’s exposed left edge and the unlettered menu crop. Check the miniature rival card separately in [rival.css](rival.css). Remove the printed title mask there and preserve the top of the head, especially on Yoga. Anchor Dining, Lawn Care and Chef titles to the top of the visible front card at every stack depth.
 
 ## Distinguish the roles

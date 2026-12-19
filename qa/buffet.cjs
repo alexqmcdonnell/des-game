@@ -28,7 +28,7 @@ const {chromium}=require('playwright')
     if(id===9){
      const face=page.locator('dialog[open] .playFocus .ability').first()
      assert.equal(await face.locator('b').textContent(),'Gluten-Free Menu')
-     assert.equal(await face.locator(':scope > span').textContent(),'Eat two adjacent cards. +1★ for each. (discard stack if this card moves)')
+     assert.equal(await face.locator(':scope > span').textContent(),'Eat two adjacent cards. Place them under this card. +1★ per card. A stack counts as one pick. (discard stack if this card moves)')
      assert.equal(await face.locator('.attackTerm').count(),0)
     }
     await tap('dialog[open] [data-play-card]')

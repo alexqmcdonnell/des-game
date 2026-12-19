@@ -98,18 +98,18 @@ body:has(.lineup) .spot>b{color:#b1f8de}
  margin:0;color:white;font-size:24cqw;gap:3cqw;letter-spacing:0;-webkit-text-stroke:0}
 :is(.public,.line,.pile) .fullArt .topline b svg{width:19cqw;height:19cqw;filter:none}
 .public .boosted .fullArt .topline b{color:#9cffdb}
-:is(.lineup .pitch,.directPlay.localLoss,.spotlight.iceShot) .public .fullArt:after{background:linear-gradient(#051424dc,transparent 24%,transparent 65%,#041223f2 88%)}
+:is(.lineup .pitch .public,.directPlay .localFlight,.spotlight.iceShot .public) .fullArt:after{background:linear-gradient(#051424dc,transparent 24%,transparent 65%,#041223f2 88%)}
 /* A stack shrinks its face inside the slot. Anchor the title and stars
    independently to the two visible edges, regardless of the layer count. */
-:is(.lineup .pitch,.directPlay.localLoss,.spotlight.iceShot) .public .fullArt .topline{inset:0;height:auto;align-items:flex-end}
-:is(.lineup .pitch,.directPlay.localLoss,.spotlight.iceShot) .public .fullArt .topline b{height:29%}
-:is(.lineup .pitch,.directPlay.localLoss,.spotlight.iceShot) .public .fullArt .topline span{
+:is(.lineup .pitch .public,.directPlay .localFlight,.spotlight.iceShot .public) .fullArt .topline{inset:0;height:auto;align-items:flex-end}
+:is(.lineup .pitch .public,.directPlay .localFlight,.spotlight.iceShot .public) .fullArt .topline b{height:29%}
+:is(.lineup .pitch .public,.directPlay .localFlight,.spotlight.iceShot .public) .fullArt .topline span{
  display:block;position:absolute;top:0;left:0;width:100%;transform:none;
  text-align:center;font-size:14cqw;line-height:24cqw;letter-spacing:-.1cqw;
  text-shadow:0 .8cqw 1cqw #000;paint-order:stroke fill;-webkit-text-stroke:1.7cqw #071524}
-:is(.lineup .pitch,.directPlay.localLoss,.spotlight.iceShot) .public .fullArt .topline small{display:none}
-:is(.lineup .pitch,.directPlay.localLoss,.spotlight.iceShot) .public :is(.art7,.art11) .topline span{font-size:12cqw}
-:is(.lineup .pitch,.directPlay.localLoss,.spotlight.iceShot) .public .art19 .topline span{font-size:11cqw}
+:is(.lineup .pitch .public,.directPlay .localFlight,.spotlight.iceShot .public) .fullArt .topline small{display:none}
+:is(.lineup .pitch .public,.directPlay .localFlight,.spotlight.iceShot .public) :is(.art7,.art11) .topline span{font-size:12cqw}
+:is(.lineup .pitch .public,.directPlay .localFlight,.spotlight.iceShot .public) .art19 .topline span{font-size:11cqw}
 #modal .cardPoints{margin:12px auto 2px;color:#07574c;font-size:18px;font-weight:700}
 #modal .cardReason{font-weight:500;margin:2px auto 8px;color:#3b5754}
 

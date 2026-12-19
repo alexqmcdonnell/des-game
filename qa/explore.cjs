@@ -39,7 +39,10 @@ const base=process.argv[2]||'http://127.0.0.1:4180/'
    await draw(13);await spot(0);await action('more');await action('more')
    await spot(0);await spot(2);await draw(5)
    await draw(9);await check(6);await copies(13,4);await copies(5,6)
+   // Feed Dining a three-Chef stack and Defender. Two picks, four stars.
+   assert.equal(await p.locator('[data-spot="1"] .scoreOwn').textContent(),'+4')
    await spot(1);assert.equal(await p.locator('[data-do="eat"]').count(),0)
+   assert.match(await p.locator('.labCue').innerText(),/Dining loses 4★ if it moves/)
    await action('undo');await check(6);await copies(9,5)
    await draw(9);await draw(9)
    await check(3);await copies(13,7);await copies(9,3);await copies(5,7)

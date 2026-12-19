@@ -34,7 +34,7 @@ const expected='Ref Pickle DJ Doctor Skipper Contractor Dining Bartender Chef Co
  await hit('#grid button:nth-child(7)')
  await check(6)
  await hit('#read')
- assert.match(await p.locator('#rule').innerText(),/Eat two adjacent cards\. \+1★ for each/)
+ assert.match(await p.locator('#rule').innerText(),/Eat two adjacent cards\. Place them under this card\. \+1★ per card\. A stack counts as one pick\./)
  await hit('#done')
  await hit('#stage .slide:nth-child(7) img')
  await p.waitForSelector('#zoom:not([hidden])')

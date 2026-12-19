@@ -114,12 +114,14 @@ function landCards(veil,destinations,starts,speed,slot,fromRival=false,miniature
  if(cards.length===1&&brief?.offsetWidth&&faces[0]?.closest('.position')&&!faces[0].offsetWidth&&
   brief.src.split('/').pop().split('?')[0]===portrait?.src.split('/').pop().split('?')[0])faces[0]=brief
  const rects=faces.map(face=>endpoint(face,slot))
- // Measure and style all the moving miniatures together before capturing
- // their origins. Otherwise resizing one would shift the other in a swap.
+ // Use the same compact face for every frame between the hand and team.
+ // Measure before changing either card, so one cannot shift the other in a swap.
  if(veil.classList.contains('directPlay'))cards.forEach((card,i)=>{
-  const box=faces[i]?.closest('.rivals .position')?rects[i]:miniatures[i]?starts[i]:null
-  if(!box?.width||!box.height)return
-  card.classList.add('public','rivalFlight')
+  const rival=faces[i]?.closest('.rivals .position')||miniatures[i]
+  const team=faces[i]?.closest('.position')
+  const box=team?rects[i]:starts[i]
+  card.classList.add('public',rival?'rivalFlight':'localFlight')
+  if(!box?.width||!box.height||(!team&&!miniatures[i]))return
   Object.assign(card.style,{width:box.width+'px',height:box.height+'px'})
  })
  const cross=rects[0]?.left>rects[1]?.left
@@ -238,8 +240,6 @@ export function reveal({event,content,title,result,source,departure,land,direct=
     if(loss)overlay.classList.add('localLoss')
     overlay.dataset.travel=travelTime(fromRival,pair,loss)*speed
     overlay.innerHTML='<div class="focusCards">'+content+'</div>'
-    // Keep the same title and bottom stars as the departing teammate.
-    if(loss&&event.target===0)for(const face of overlay.querySelectorAll('.zoom'))face.classList.add('public')
     overlay.style.visibility='hidden'
     document.body.append(overlay)
    }

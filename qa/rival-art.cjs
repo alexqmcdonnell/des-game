@@ -1,14 +1,14 @@
 // Replay a six-seat game while a cold close-up would still be loading.
 const assert=require('node:assert/strict')
 const {chromium}=require('playwright')
-const names=['Alex','Mia','Tom','Moe','Sam','Max'],code='ABCDEF2345',me=1
+const names=['Alex','Mia','Tom','Moe','Sam','Max'],code='ABCDEF2345'
 ;(async()=>{
  const {table}=await import('../online/engine.mjs')
  const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium'})
  try{
-  for(const [width,height,reduce] of [[320,568,false],[390,844,false],[390,844,true],[1200,800,false]]){
+  for(const me of [0,1])for(const [width,height,reduce] of [[320,568,false],[390,844,false],[390,844,true],[1200,800,false]]){
    const g=table({seed:5,names})
-   const p=await b.newPage({viewport:{width,height},isMobile:width<700,hasTouch:width<700,reducedMotion:reduce?'reduce':'no-preference'})
+   const p=await b.newPage({ignoreHTTPSErrors:true,viewport:{width,height},isMobile:width<700,hasTouch:width<700,reducedMotion:reduce?'reduce':'no-preference'})
    p.setDefaultTimeout(12000)
    const errors=[]
    p.on('pageerror',e=>errors.push(e.message))
@@ -43,13 +43,13 @@ const names=['Alex','Mia','Tom','Moe','Sam','Max'],code='ABCDEF2345',me=1
    g.advance(g.q.options.findIndex(o=>o.id===19))
    g.advance(0)
    rev++
-   const landed=p.locator('.rivals .art19 .portrait')
+   const landed=p.locator(me?'.rivals .art19 .portrait':'.pitch .yours .art19 .portrait')
    await landed.waitFor({state:'attached'})
    await p.locator('.directPlay').waitFor({state:'detached'})
    const src=await landed.evaluate(async img=>{await img.decode();return img.src})
    const frames=await p.evaluate(()=>framesSeen)
    const shown=frames.filter(f=>f.shown)
-   console.log(width,reduce?'reduced':'animated',new Set(frames.map(f=>f.src)),shown.length,'face-up frames,',shown.filter(f=>!f.ready).length,'missing artwork')
+   console.log(me?'rival':'own',width,reduce?'reduced':'animated',new Set(frames.map(f=>f.src)),shown.length,'face-up frames,',shown.filter(f=>!f.ready).length,'missing artwork')
    assert.match(src,/\/dream\/web\/19\.webp\?v=/)
    if(reduce)assert.equal(frames.length,0)
    else{

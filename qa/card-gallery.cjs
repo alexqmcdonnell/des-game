@@ -108,7 +108,7 @@ async function inspect(browser,touch){
    assert.equal(c.power,'Gluten-Free Menu')
    const ability=p.locator('#detail .ability>span')
    assert.equal(c.stars,2)
-   assert.equal(await ability.textContent(),'Eat two adjacent cards. +1★ for each. (discard stack if this card moves)')
+   assert.equal(await ability.textContent(),'Eat two adjacent cards. Place them under this card. +1★ per card. A stack counts as one pick. (discard stack if this card moves)')
    assert.equal(await ability.locator('small').textContent(),'(discard stack if this card moves)')
    assert.equal(await ability.locator('.attackTerm').count(),0)
   }
