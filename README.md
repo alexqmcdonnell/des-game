@@ -67,7 +67,7 @@ Open **Menu → History** to see what happened while you waited. After the count
 Start with the [instruction booklet](https://desgame.ca/guide.html). Keep the [full rules](lineup.md) handy for card powers and attack timing.
 
 1. **[Setup](lineup.md#set-up-the-table)** · Shuffle all 90 cards. Deal three each and leave room for two rows of three per player.
-2. **[Main gameplay](lineup.md#take-a-turn)** · Draw one unless your team is full and you hold at least two cards. Play a Des into a gap and use his power. Defender can be played anytime or kept to block attacks.
+2. **[Main gameplay](lineup.md#take-a-turn)** · Draw one unless your team is full and you hold at least two cards. Play a Des into a gap and use his power. Security can be played anytime or kept to block attacks.
 3. **[Final Optimization](lineup.md#final-optimization)** · When a turn ends with all teams full, each player can swap two teammates, replace one, stack a Chef or keep their team, then [score the six spots](lineup.md#scoring).
 
 To try a round on screen, choose a table size. Hover over a played card or tap it to read the power. Scores stay hidden until the end by default. Turn on live scoring to see how each placement changes your team.
@@ -85,7 +85,7 @@ The deck follows the current card gallery. Card changes regenerate the Minuteman
 These studies capture earlier decisions, including the 72-card game. Start with the [session handoff](HANDOFF.md) and [current rules](lineup.md) when resuming development.
 
 - [Lead changes](simulations/swings.mjs) measures rival contact, upsets and comebacks over [72,000 games](simulations/swings.jsonl). The [round-by-round study](simulations/standings/README.md) follows early leaders and losing positions.
-- [When to use Defender](simulations/defender/README.md) compares blocking and letting each attack through on the same deal.
+- [When to use Security](simulations/defender/README.md) compares blocking and letting each attack through on the same deal.
 - [Rally testing](simulations/RALLY-COOLDOWN.md) explains why bots vary their challenges. [Target choice](simulations/targeting/README.md) compares three ways to pick a prize.
 - [Testing two card changes](simulations/count-confirmation/README.md) compares the family deck with a more aggressive mix.
 

@@ -146,16 +146,16 @@ polygon(140,175,[(0,11),(8,11),(2,2),(9,2),(-5,-12),(-1,-2),(-8,-2)],red)
 for x in (61,114): arrow(x,168)
 block('<b>Draw 1.</b> Skip if your team is full and you hold 2+ cards.',
       '<b>Lawn Care.</b> Once per turn, you may tuck 1 hand card face down for +1 star. If he moves, discard all tucked cards.',
-      '<b>Play 1 Des.</b> Fill a gap or stack a Chef. Full? Replace or pass. Only Defenders? You may pass.',
+      '<b>Play 1 Des.</b> Fill a gap or stack a Chef. Full? Replace or pass. Only Security cards? You may pass.',
       '<b>Use his power.</b> Only from hand to team. DJ’s swap and Disney’s extra play are optional.',top=142)
 
 panel(3,'Key rules',red)
 sword(12,179,15)
 label(33,182,'Attack',11,ink,'Title',125,False)
 label(131,183,'Round 3+',8.5,red,'Strong',60)
-block('Play <b>Defender</b> anytime, or hold him until attacked and play him in any gap to block. He guards adjacent cards except other Defenders.',
+block('Play <b>Security</b> anytime, or hold him until attacked and play him in any gap to block. He guards adjacent cards except other Security cards.',
       '<b>Rally.</b> Block before the first throw. First to two wins. Replay ties.',
-      '<b>Due Diligence.</b> Investor’s Special Attack ignores Defender. Guess all counts first.',
+      '<b>Due Diligence.</b> Investor’s Special Attack ignores Security. Guess all counts first.',
       '<b>Doctor.</b> Take a discard into hand or a gap. No play power.',
       '<b>Chef.</b> Add one per turn. Stacks move together.',top=168,bottom=10)
 

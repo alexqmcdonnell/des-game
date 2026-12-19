@@ -47,8 +47,8 @@ EDITIONS = {
          'to total Des optimization.')),
     'heist': (
         '#111928', '#fff1cf', '#f23927', '#fff1cf',
-        ('Contractor', 'Defender', 'Bartender'),
-        ('PLAN YOUR HEIST', 'Peek at a rival’s hand, take a card', 'or block an attack with Defender.')),
+        ('Contractor', 'Security', 'Bartender'),
+        ('PLAN YOUR HEIST', 'Peek at a rival’s hand, take a card', 'or block an attack with Security.')),
     'sunset': (
         '#023c45', '#fff2d4', '#ff7739', '#fff2d4',
         ('Captain', 'DJ', 'Hiker'),
@@ -67,7 +67,7 @@ EDITIONS = {
         ('RACE TO THE FINISH', 'Put Ref between Jockey and', 'Skipper to double both scores.')),
     'smash': (
         '#072671', '#72daff', '#daff28', '#f4fbff',
-        ('Ref', 'Pickle', 'Defender'),
+        ('Ref', 'Pickle', 'Security'),
         ('WIN THE RALLY', 'Win at rock, paper, scissors to', 'steal a Des from a rival’s team.')),
     'encore': (
         '#141147', '#64caff', '#ff66b7', '#fff6ed',
@@ -75,11 +75,11 @@ EDITIONS = {
         ('ONE MORE SHOW', 'Use Disney for an extra play.', 'Bring in DJ to remix your team.')),
     'impact': (
         '#091f57', '#75ceff', '#ff5346', '#fff7e9',
-        ('Skipper', 'Defender', 'Bartender'),
+        ('Skipper', 'Security', 'Bartender'),
         ('MAKE YOUR MOVE', 'Knock a rival Des out with Skipper', 'or trade one out with Bartender.')),
     'midnight': (
         '#061632', '#fff5cf', '#edba54', '#ffffeb',
-        ('Contractor', 'Dining', 'Defender'),
+        ('Contractor', 'Dining', 'Security'),
         ('AFTER DARK', 'Inspect a rival’s hand or play', 'Dining to eat adjacent cards.')),
     'breakfast': (
         '#701722', '#fff1cc', '#ffbd43', '#fff9e9',

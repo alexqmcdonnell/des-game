@@ -9,7 +9,7 @@ from reportlab.pdfgen.canvas import Canvas
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'design/lineup'
 order = ['Ref','Pickle','DJ','Doctor','Skipper','Contractor','Dining','Bartender',
-         'Chef','Costco','Disney','Defender','Jockey','Captain','Hiker','Investor','Santa','Concert','Yoga','Lawn Care']
+         'Chef','Costco','Disney','Security','Jockey','Captain','Hiker','Investor','Santa','Concert','Yoga','Lawn Care']
 roles = json.loads(subprocess.check_output(['node','--input-type=module','-e',
     "import {cards} from './lineup-cards.mjs';console.log(JSON.stringify(cards))"], cwd=ROOT))
 by_name = {c['name'].removesuffix(' Des'):c for c in roles}

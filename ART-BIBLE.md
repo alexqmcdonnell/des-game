@@ -22,8 +22,8 @@ Use bold ink contours, finely hatched shadows, saturated colour and sharp rim li
 
 - Paint edge to edge at **1060 × 1484 pixels**. [dream-face.mjs](dream-face.mjs) and [lineup.css](lineup.css) add the frame, name, stars, icons and rules. Bungee sets the name with a smaller Des suffix. Bitter sets the power and rules.
 - Measure from the top of the **rendered card**. Reserve the first 16% for lettering. Keep the highest point of the head or hat at or below 18%. Leave at least 1% of card height between essential details and the rules panel, which grows with the copy.
-- Use the sword for a blockable Attack and the turquoise lightning bolt for a Special Attack. Keep the spreadsheet beside Due Diligence and the Defender exception on its own line below the rule.
-- On Defender, give only the first “attacks” the sword and accent color. Keep “attacked” and the last “attacks” in plain body text.
+- Use the sword for a blockable Attack and the turquoise lightning bolt for a Special Attack. Keep the spreadsheet beside Due Diligence and the Security exception on its own line below the rule.
+- On Security, give only “attacked” the sword and accent color. Keep the final “attacks” in plain body text.
 - On the way from hand to team, keep the compact title, stars, gradient and crop of the team slot. Reserve the printed rules panel for inspection and the narrated reveal. Check both the playing seat and an observer while a close-up is slow to load.
 - Extend scenery under both text areas. Check the team’s large bottom score, the hand’s exposed left edge and the unlettered menu crop. Check the miniature rival card separately in [rival.css](rival.css). Remove the printed title mask there and preserve the top of the head, especially on Yoga. Anchor Dining, Lawn Care and Chef titles to the top of the visible front card at every stack depth.
 
@@ -35,7 +35,7 @@ Use bold ink contours, finely hatched shadows, saturated colour and sharp rim li
 | DJ · Concert | DJ works the decks in teal and a backward red cap. Concert stands in the audience in a black shirt with **OLIVIA RODRIGO** readable across his chest. |
 | Yoga · Lawn Care | Yellow shirt, tree pose, clear blue lake and daylight mountains. Lawn Care strides right in profile, navy ball cap and green polo, pushing a complete red mower across parallel horizontal stripes. |
 | Dining · Chef | Understated dark suit, soft smile and **GF** on the menu back. Use a fork, plate and knife for the Gluten-Free Menu emblem. Chef balances syrupy pancakes against a golden sunburst. |
-| Santa · Defender | Warm cabin, red hat and gift passed to children. Defender wears a navy cap and shines a flashlight beside a security camera at dusk. |
+| Santa · Security | Warm cabin, red hat and gift passed to children. Security peers through horizontal blinds. Keep his raised brow, fingertips and glasses visible, one camera at the right and three red beams. Crop to a single window edge so the scale feels natural. |
 | Pickle · Skipper | Blue paddle and lime ball on a bright outdoor court. Skipper crouches over the curling stone in red on blue ice. |
 | Jockey · Ref | Orange racing checks, goggles and a chestnut horse. Ref wears stripes with a whistle and yellow flag under stadium lights. |
 | Hiker · Captain | Knit cap, pack and poles on a mountain ridge. White peaked cap and uniform against a bright ocean liner. |

@@ -88,7 +88,7 @@ async function run(browser,players,seed,width,height,{replace=false,concert=fals
   await p.waitForSelector('#board[data-phase=countReady] #readyCount')
   await p.waitForSelector('.directPlay,.spotlight,.swapOrder',{state:'detached'})
   assert.deepEqual(errors,[])
-  console.log('PASS',players,'players',rules||'current',concert?'Concert over Defender':replace?'replace':'keep',reduce?'reduced motion':'animated')
+  console.log('PASS',players,'players',rules||'current',concert?'Concert over Security':replace?'replace':'keep',reduce?'reduced motion':'animated')
  }finally{await p.close()}
 }
 

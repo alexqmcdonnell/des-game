@@ -12,14 +12,14 @@ const data=[
  ['Costco',1,'Buy in Bulk','Draw 2 cards.'],
  ['Disney',2,'FastPass','Play another Des, then draw 1 card.'],
  ['Ref',1,'Official Ruling','Double ★ for adjacent Pickle, Skipper, and Jockey. (Apply multiplication last.)'],
- ['Defender',0,'Maximum Security','When you get attacked, you may play this card into any empty space to block. Adjacent teammates become protected from attacks.'],
+ ['Security',0,'Fort Knox','When you get attacked, you may play this card into any empty space to block. Adjacent teammates become protected from attacks.'],
  ['Jockey',1,'Inside Rail','+2★ in the left column.'],
  ['Contractor',1,'Home Inspection','Attack: See a rival’s full hand. Take any 1 card.'],
  ['Pickle',3,'Rally','Attack: Challenge a rival to rock paper scissors. Winner takes 1 card from loser’s team and adds to their hand.'],
  ['Dining',2,'Gluten-Free Menu','Eat two adjacent cards. Place them under this card. +1★ per card. A stack counts as one pick. (discard stack if this card moves)'],
  ['Skipper',2,'Takeout','Attack: Discard 1 Des from a rival’s team.'],
  ['Bartender',2,'On the House','Attack: Discard 1 rival card. Replace it with a card from your hand.'],
- ['Investor',1,'Due Diligence','Special Attack: Guess each rival’s hand size. For each correct guess, take 1 card from their team into your hand. (Cannot be blocked by Defender)'],
+ ['Investor',1,'Due Diligence','Special Attack: Guess each rival’s hand size. For each correct guess, take 1 card from their team into your hand. (Cannot be blocked by Security)'],
  ['Chef',2,'Pancake Stack','+2★ for each extra Chef stacked in this spot. Stack stays together.'],
  ['Captain',2,'All Aboard','Double ★ for the card directly above or below. (Apply multiplication last.)'],
  ['Hiker',1,'Summit','+2★ per adjacent card with 0★ or 1★.'],
@@ -33,7 +33,7 @@ export const LAWN_CAP=4
 export const SANTA=16,CONCERT=17,YOGA=18,LAWN=19,STILL=3
 // Rule variants kept for the simulations. The defaults are the chosen rules.
 export const variants={yoga:'still',lawnStep:2,lawnMax:4,lawnWilt:true,santa:'giver'}
-// Attack timing and Defender eligibility are independent of printed copy.
+// Attack timing and Security eligibility are independent of printed copy.
 // A stack is one teammate. Accept both engine IDs (including Doctor, 0)
 // and the public card objects shown in the picker.
 export function attackableTeam(row,rules){
@@ -156,7 +156,7 @@ export function buffet(row,eat,spare,rules=14){
  const mealBonus=rules>=14?meal:2*meal
  return {eat,food,meal,mealBonus,discarded,row:next,label:'Eat '+meal+' for +'+mealBonus+'★'}
 }
-// A Defender can always be targeted. Two Defenders cannot shield each other.
+// A Security can always be targeted. Two Security cards cannot shield each other.
 export const isProtected=(row,s)=>row[s]!=null&&row[s]!==5&&neighbors[s].some(k=>row[k]===5)
 export const vertical=(row,s,t)=>Math.abs(s-t)===3
 export const blockSpots=(row,s)=>s!=null&&row[s]==null?[]:cells.filter(c=>row[c.slot]==null).map(c=>c.slot)

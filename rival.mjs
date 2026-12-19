@@ -3,7 +3,7 @@ import {attackableTeam,scoringFor,isProtected,slots} from './lineup-cards.mjs?v=
 import {icon} from './icons.mjs?v=43'
 
 // The inspector takes only public rows. Neither a lock nor the possibility
-// of blocking tells us whether somebody has a Defender in their hand.
+// of blocking tells us whether somebody has a Security in their hand.
 export function openRival({index,rows,who,question,guards,smallTeamNotice,rules,modal,open,onPick}){
  if(!Number.isInteger(index)||index<1||index>=rows.length)return
  const {getCard}=scoringFor(rules)
@@ -40,8 +40,8 @@ export function openRival({index,rows,who,question,guards,smallTeamNotice,rules,
  function explain(c,allowed){
   if(!action){
    if(!c)return 'No Des in play yet.'
-   if(locked(selected))return 'Protected by Defender. Due Diligence can still take this Des.'
-   if(guards&&c.id===5)return 'Guards adjacent cards. Defender himself can be targeted.'
+   if(locked(selected))return 'Protected by Security. Due Diligence can still take this Des.'
+   if(guards&&c.id===5)return 'Guards adjacent cards. Security himself can be targeted.'
    return 'Tap a Des to inspect. Stars show base values.'
   }
   if(!allowed){
@@ -60,7 +60,7 @@ export function openRival({index,rows,who,question,guards,smallTeamNotice,rules,
   if(question.trade)return subject+' → your hand. '+getCard(question.gift).name+' → their team.'
   if(action.id===10)return subject+' → discard pile. The spot stays empty.'
   if(action.id===11)return subject+' → discard pile. Replace it from your hand.'
-  return subject+' → your hand.'+(action.id===12?' Ignores Defender.':'')
+  return subject+' → your hand.'+(action.id===12?' Ignores Security.':'')
  }
  function inspect(slot){
   selected=slot

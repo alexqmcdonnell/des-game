@@ -97,7 +97,7 @@ async function inspect(browser,touch){
    assert.equal(await p.locator('#detail .ability>span').textContent(),c.condition)
    assert.equal(await p.locator('#detail .attackBolt').count(),1)
    assert.equal(await p.locator('#detail .attackSword').count(),0)
-   assert.equal(await p.locator('#detail .ability small').textContent(),'(Cannot be blocked by Defender)')
+   assert.equal(await p.locator('#detail .ability small').textContent(),'(Cannot be blocked by Security)')
   }
   if(c.name==='Lawn Care Des'){
    const ability=p.locator('#detail .ability>span')
@@ -184,6 +184,13 @@ async function inspect(browser,touch){
  await p.keyboard.press('Escape')
  assert.equal(await p.locator('#reader[open]').count(),0)
  if(!offline){
+  for(const slug of ['security','defender']){
+   await p.goto(url+'?card='+slug)
+   await p.waitForSelector('#reader[open]')
+   assert.equal(await name(),'Security Des')
+   assert.match(await p.locator('#detail .ability').innerText(),/Fort Knox/)
+   assert.equal(new URL(p.url()).searchParams.get('card'),'security')
+  }
   for(const slug of ['investor','spreadsheet']){
    await p.goto(url+'?card='+slug)
    await p.waitForSelector('#reader[open]')

@@ -74,7 +74,7 @@ async function run(browser,width,height){
   const swaps=await page.evaluate(()=>swaps)
   console.log(width,swaps,errors)
   assert.match(swaps[0][0],/directPlay/)
-  assert.deepEqual(swaps[0].slice(1),['Concert Des','Defender Des'])
+  assert.deepEqual(swaps[0].slice(1),['Concert Des','Security Des'])
   assert.equal(await page.locator('.hand [data-hand="0"] .art17').count(),1)
   assert.equal(await page.locator('.seat [data-slot="0"] .art5').count(),1)
   assert.deepEqual(errors,[])

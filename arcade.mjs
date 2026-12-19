@@ -238,7 +238,7 @@ function launch(M){
  }
  function plan(newEvents=0){
   ;({q,pending}=session)
-  // No extra pause or tell when a rival secretly keeps a Defender.
+  // No extra pause or tell when a rival secretly keeps a Security.
   const hidden=e=>e.i!==me&&e.msg==='let the attack through.'
   if(newEvents)newEvents-=g.log.slice(0,newEvents).filter(hidden).length
   receive({...M.view(g,me),turn:g.turn,phase:q?.type,finalIndex:q?.finalIndex,
@@ -922,7 +922,7 @@ function launch(M){
   return '<div data-owner="'+i+'" class="formation public '+(i?'':'yours')+'">'+M.positions(r).map(({slot:s,point})=>{
    const c=row[s]
    const lock=!(p?.type==='target'&&!M.cards[p.c].blockable)&&!state.winners.length&&state.phase!=='finalSwap'&&!state.closing&&M.isProtected(r,s)
-    ?'<i class="protectedCard" role="img" aria-label="Protected by Defender">'+icon(5)+'</i>':''
+    ?'<i class="protectedCard" role="img" aria-label="Protected by Security">'+icon(5)+'</i>':''
    let pick=-1
    if(!i&&p?.type==='recoverTo')pick=p.options.findIndex(o=>o.slot===s)
    if(blocking)pick=p.options.findIndex(o=>o.block==='place'&&o.slot===s)
@@ -1024,7 +1024,7 @@ function launch(M){
   else reviewPick(k,origin)
  }
  // Closing allows any card to fill a gap. Final Optimization that follows
- // still excludes Defender, even when the deck ran out.
+ // still excludes Security, even when the deck ran out.
  function canSelectHand(k){
   const p=state.question
   if(p?.type==='finalSwap')return !finalPair&&p.options.some(o=>o.hand===k)
@@ -1117,7 +1117,7 @@ function launch(M){
   }
   if(p?.type==='play')return p.skippedDraw?p.hint:''
   if(p?.type==='target'){
-   if(p.c===12)return 'Correct guess! Take any teammate from '+whose(p.j)+' team. Defender can’t stop Due Diligence.'
+   if(p.c===12)return 'Correct guess! Take any teammate from '+whose(p.j)+' team. Security can’t stop Due Diligence.'
    const hint=p.trade?'Swap '+scoring().getCard(p.gift).name+' with a highlighted rival teammate.':p.hint
    const guarded=state.players.some((player,i)=>i&&(p.j==null||p.j===i)&&player.slots.some((c,s)=>c&&M.isProtected(ids(player.slots),s)))
    return hint+(guarded?' Locked cards are protected.':'')
@@ -1127,7 +1127,7 @@ function launch(M){
  }
  function whose(i){return i?who(i)+'’s':'Your'}
  function giftText(c){
-  if(c.timing==='guard')return 'A gifted Defender guards adjacent teammates.'
+  if(c.timing==='guard')return 'A gifted Security guards adjacent teammates.'
   if(c.timing==='score')return ruleHTML(c)
   return esc(c.power)+' won’t activate.'
  }
@@ -1136,7 +1136,7 @@ function launch(M){
   if(c.id===3&&extra)return 'Another FastPass! Draw 1 for each completed extra play.'
   if(c.timing==='score')return ''
   if(state.closing)return 'Deck empty. Only scoring powers apply.'
-  if(c.id===5)return 'Defender guards adjacent teammates. He and other Defenders can still be targeted.'
+  if(c.id===5)return 'Security guards adjacent teammates. He and other Security cards can still be targeted.'
   return who(i)+(i?' uses ':' use ')+c.power+' now.'
  }
  function transfer(c,destination,kind){
@@ -1166,7 +1166,7 @@ function launch(M){
   }
   const p=state.question
   if(!skip&&(p.type==='place'||p.type==='block')){
-   // Block plays the first Defender, matching the engine even with duplicates.
+   // Block plays the first Security, matching the engine even with duplicates.
    const defending=p.type==='block'
    const hand=defending?state.hand.findIndex(c=>c.id===5):p.hand
    const source=root.querySelector('.hand [data-hand="'+hand+'"]')
@@ -1355,8 +1355,8 @@ function launch(M){
     !g.log[0]?.i&&g.log[0]?.msg==='drew 1 card.'?v.hand.at(-1):null):null
   const action=actionPrompt(p,v,who,swapFrom==null?null:mix[swapFrom]||{})
   const pass=p?.type==='play'&&!p.extra?p.options.findIndex(o=>o.pass):-1
-  // Passing can also mean the only cards left are Defenders.
-  const playTitle=pass<0?'Play a card':my.slots.includes(null)?'Play Defender':'Your team is full'
+  // Passing can also mean the only cards left are Security cards.
+  const playTitle=pass<0?'Play a card':my.slots.includes(null)?'Play Security':'Your team is full'
   const endTitle=p?.options.some(o=>o.eat!=null)?
    p.options.some(o=>o.mow!=null)?'Eat or mow?':'Eat at the Buffet?':'Mow for +1★?'
   const title=readyGate()?'Ready for final scoring?':countPending?'Final count':won?v.winners.map(who).join(' & ')+(v.winners.length>1?' tie for first!':v.winners[0]!==me?' wins!':' win!'):action?esc(action.title):p?finale?esc(finalCommand()):p.type==='endTurn'?endTitle:p.type==='play'&&!v.closing&&p.options.length>1?playTitle:txt(p.title):v.responder!=null?who(v.responder)+' is thinking...':a===0?'Waiting for a response':who(a)+'’s turn'
@@ -1369,7 +1369,7 @@ function launch(M){
   const finishFocus=focusTransition(root,p,roundInfo)
   const targetCopy=target&&(inspecting?who(p.j)+'’s hand':
    ({1:action.title,8:'Choose your Rally prize',10:'Choose a Des to discard',11:'Choose a Des to replace',12:'Choose a Des to steal'})[p.c])
-  const targetDetail=p?.trade?action.hint:p?.type==='target'&&p.c===12?'Ignores Defender.':''
+  const targetDetail=p?.trade?action.hint:p?.type==='target'&&p.c===12?'Ignores Security.':''
   const targetControl=inspecting?'<button class="takeInspected ui-primary" disabled>Take a card</button>':
    p?.targetFirst?skip(opts.findIndex(o=>o.pass),'Skip attack'):
    p?.trade?'<button id="changeOffer">Change card</button>':''
@@ -1474,7 +1474,7 @@ function launch(M){
     const c=(owner===0&&mix?mix:v.players[owner].slots)[index]
     const location=(index<3?'top ':'bottom ')+['left','center','right'][index%3]
     const target=cell.hasAttribute('data-pick')?(owner?'Target. ':'Choose spot. '):''
-    const locked=cell.querySelector('.protectedCard')?'Protected by Defender. ':''
+    const locked=cell.querySelector('.protectedCard')?'Protected by Security. ':''
     const value=showScores()&&(owner||!mix)?cardMath(v.players[owner].slots,index).n:null
     const pts=value===null?'':value+' stars. '
     if(cell.hasAttribute('data-mix'))slot.setAttribute('aria-pressed',String(cell.classList.contains('selected')))
@@ -1695,9 +1695,9 @@ function launch(M){
    if(pair){
     const location=(slot<3?'top ':'bottom ')+['left','center','right'][slot%3]
     const locked=!state.closing&&M.isProtected(row,slot)
-    button.setAttribute('aria-label',mix[slot]?button.getAttribute('aria-label').replace(/(top|bottom) (left|center|right)\. (Protected by Defender\. )?/,location+'. '+(locked?'Protected by Defender. ':'')):'Swap here · '+location)
+    button.setAttribute('aria-label',mix[slot]?button.getAttribute('aria-label').replace(/(top|bottom) (left|center|right)\. (Protected by Security\. )?/,location+'. '+(locked?'Protected by Security. ':'')):'Swap here · '+location)
     cell.replaceChildren(button)
-    if(locked)cell.insertAdjacentHTML('beforeend','<i class="protectedCard" role="img" aria-label="Protected by Defender">'+icon(5)+'</i>')
+    if(locked)cell.insertAdjacentHTML('beforeend','<i class="protectedCard" role="img" aria-label="Protected by Security">'+icon(5)+'</i>')
    }
   }
   if(p.type==='finalSwap'){

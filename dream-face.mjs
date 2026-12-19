@@ -6,7 +6,7 @@ export function dreamArt(id,large=false){
  if(typeof window!=='undefined'&&window.artURL)return window.artURL(path)
  // One cache key for all art. Bump it to force every browser to refetch,
  // e.g. after a broken or partial download was cached.
- const revision=art===12?'70':art===19?'1e2443df':art===18?'54':art===7?'53':art===9?'55':'43'
+ const revision=art===5?'192938d3':art===12?'70':art===19?'1e2443df':art===18?'54':art===7?'53':art===9?'55':'43'
  const gallery=typeof document!=='undefined'&&document.documentElement.hasAttribute('data-gallery')
  if(gallery&&!large)return 'dream/web/large/'+art+'.webp?v='+revision
  if(typeof document==='undefined'||!document.documentElement.hasAttribute('data-play'))return path+'?v='+revision

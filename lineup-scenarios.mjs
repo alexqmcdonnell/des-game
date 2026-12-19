@@ -508,7 +508,7 @@ test('FastPass chains from hand, fully resolves Costco, then draws once per extr
  assert.equal(s.g.hands[1].at(-1),chef)
 })
 
-test('Contractor sees all cards only after Defender declines, and takes one privately',()=>{
+test('Contractor sees all cards only after Security declines, and takes one privately',()=>{
  const s=setup([contractor],{other:[defender,defender,dj]})
  s.place()
  s.pick('rival',o=>o.target===1)
@@ -521,7 +521,7 @@ test('Contractor sees all cards only after Defender declines, and takes one priv
  assert(!JSON.stringify(s.g.log).includes('DJ Des'))
 })
 
-test('Legacy Diner takes one named copy on a hit, or an exact hand choice on a miss after Defender declines',()=>{
+test('Legacy Diner takes one named copy on a hit, or an exact hand choice on a miss after Security declines',()=>{
  for(const wanted of [defender,dj]){
   const s=setup([diner],{other:[defender,disney,defender]})
   s.place();s.pick('rival',o=>o.target===1)
@@ -606,7 +606,7 @@ test('Due Diligence hides counts until all guesses are in, then steals only from
  assert.equal(parseInt(me.score),1)
 })
 
-test('a complete Due Diligence miss reveals counts without targeting anyone or spending a Defender',()=>{
+test('a complete Due Diligence miss reveals counts without targeting anyone or spending a Security',()=>{
  const s=setup([sheet],{rival:[jockey],other:[defender]})
  s.place()
  for(const n of [0,2,4])s.pick('guess',o=>o.n===n)
@@ -618,7 +618,7 @@ test('a complete Due Diligence miss reveals counts without targeting anyone or s
  assert.deepEqual(s.g.rows[1],pad([jockey]))
 })
 
-test('six-player Due Diligence skips misses and ignores Defenders in hand',()=>{
+test('six-player Due Diligence skips misses and ignores Security cards in hand',()=>{
  const g=create(()=>.25,5,6)
  g.peaceful=false
  const take=id=>{
@@ -691,14 +691,14 @@ test('perfect Due Diligence on an empty table has no target',()=>{
  assert.deepEqual(s.g.hands[0],[hiker])
 })
 
-test('Defender may fill any vacancy but cannot replace a teammate',()=>{
+test('Security may fill any vacancy but cannot replace a teammate',()=>{
  assert.deepEqual(blockSpots(pad([null,jockey]),1).slice().sort(),[0,2,3,4,5])
  assert.deepEqual(blockSpots(pad([ref,jockey,null,null,chef]),1),[2,3,5])
  assert.deepEqual(blockSpots([ref,jockey,hiker,null,chef,null],1),[3,5])
  assert.deepEqual(blockSpots([ref,jockey,hiker,doctor,chef,dj],1),[])
 })
 
-test('Defender blocks Skipper from afar, then guards only adjacent teammates',()=>{
+test('Security blocks Skipper from afar, then guards only adjacent teammates',()=>{
  const s=setup([skipper],{rival:[ref,jockey,hiker,null,chef],other:[defender,doctor]})
  s.place()
  s.pick('target',o=>o.slot===1)
@@ -713,7 +713,7 @@ test('Defender blocks Skipper from afar, then guards only adjacent teammates',()
 })
 
 for(const c of [contractor,diner,pickle])for(const full of [false,true]){
- test(cards[c].name+(full?' bypasses Defender on a full team':' can be stopped before resolving with an empty spot'),()=>{
+ test(cards[c].name+(full?' bypasses Security on a full team':' can be stopped before resolving with an empty spot'),()=>{
   const rival=full?[ref,jockey,dj,hiker,doctor,diner]:[ref,jockey]
   const s=setup([c,costco],{rival,other:[defender,doctor]})
   s.place()
@@ -745,7 +745,7 @@ for(const c of [contractor,diner,pickle])for(const full of [false,true]){
  })
 }
 
-test('Due Diligence bypasses both Defender in hand and passive protection on a whole stack',()=>{
+test('Due Diligence bypasses both Security in hand and passive protection on a whole stack',()=>{
  const s=setup([sheet],{rival:[defender,pancakeId(3)],other:[defender,doctor]})
  s.place()
  for(const n of [2,3,3])s.pick('guess',o=>o.n===n)
@@ -759,7 +759,7 @@ test('Due Diligence bypasses both Defender in hand and passive protection on a w
  assert(!s.g.log.some(e=>e.blocked===sheet))
 })
 
-test('Defender stops sword Attacks but never a Special Attack',()=>{
+test('Security stops sword Attacks but never a Special Attack',()=>{
  assert.deepEqual(cards.filter(c=>c.blockable).map(c=>c.id),[dj,contractor,pickle,skipper,bartender])
  assert.deepEqual(cards.filter(c=>c.attack&&!c.blockable).map(c=>c.id),[sheet])
 })
@@ -836,7 +836,7 @@ test('discard and theft logs identify the chosen copy of a duplicate teammate',(
  }
 })
 
-test('accepting the Rally spends the only block opportunity, even with Defenders on both sides',()=>{
+test('accepting the Rally spends the only block opportunity, even with Security cards on both sides',()=>{
  for(const winner of [0,1]){
   const s=setup([pickle,defender],{rival:[jockey],other:[defender,doctor]})
   s.place()
@@ -850,7 +850,7 @@ test('accepting the Rally spends the only block opportunity, even with Defenders
 
 for(const c of [skipper,bartender]){
  for(const action of ['pass','fill','no vacancy']){
-  test(cards[c].name+' · Defender '+action,()=>{
+  test(cards[c].name+' · Security '+action,()=>{
    const through=action!=='fill',full=action==='no vacancy'
    const rival=full?[ref,jockey,dj,hiker,doctor,diner]:[ref,jockey]
    const s=setup([c,costco],{rival,other:[defender,doctor]})
@@ -913,7 +913,7 @@ test('a transferred Pickle gets Ref’s double without starting a Rally',()=>{
 })
 
 for(const source of ['gift','block']){
- test('a Defender protects adjacent cards but remains targetable after '+source,()=>{
+ test('a Security protects adjacent cards but remains targetable after '+source,()=>{
   const gift=source==='gift',block=source==='block'
   const s=setup(gift?[bartender,defender]:[skipper],{
    rival:gift?[doctor,jockey]:[null,jockey],other:gift?[hiker]:[defender,hiker]
@@ -1049,7 +1049,7 @@ test('the normal draw precedes the final swaps and passing preserves shared vict
  }
 })
 
-test('the last spot still resolves Skipper against a full team holding Defender',()=>{
+test('the last spot still resolves Skipper against a full team holding Security',()=>{
  const s=setup([skipper],{team:[sheet,chef,diner,hiker,costco],rival:[defender,jockey],other:[defender,dj]})
  fillRivals(s.g)
  s.place(5)
@@ -1063,7 +1063,7 @@ test('the last spot still resolves Skipper against a full team holding Defender'
  intact(s.g)
 })
 
-test('Defender can fill the final gap off-turn and start final swaps without an end draw',()=>{
+test('Security can fill the final gap off-turn and start final swaps without an end draw',()=>{
  const s=setup([skipper],{team:[sheet,chef,diner,hiker,costco],rival:[jockey,dj],other:[defender,doctor]})
  fillRivals(s.g)
  s.g.hands[2].push(s.g.rows[1][1])
@@ -1218,7 +1218,7 @@ test('a Rally winner takes Costco into hand without triggering his draw power',(
  assert.deepEqual(s.g.trash,[])
 })
 
-test('legacy rules: an unfinished team holding only Defenders passes without spending one',()=>{
+test('legacy rules: an unfinished team holding only Security cards passes without spending one',()=>{
  const s=setup([defender,defender],{draws:[defender,jockey],rules:0})
  assert.equal(s.q.options.length,1)
  s.pick('play',o=>o.pass)
@@ -1228,7 +1228,7 @@ test('legacy rules: an unfinished team holding only Defenders passes without spe
  assert.equal(s.g.hands[1].at(-1),jockey)
 })
 
-test('legacy rules: FastPass cannot spend Defender, and skipping grants no bonus draw',()=>{
+test('legacy rules: FastPass cannot spend Security, and skipping grants no bonus draw',()=>{
  const s=setup([defender,disney],{draws:[defender,jockey],rules:0})
  assert.deepEqual(s.q.options.map(o=>o.hand),[1])
  s.place(0,1)
@@ -1240,7 +1240,7 @@ test('legacy rules: FastPass cannot spend Defender, and skipping grants no bonus
  assert.equal(s.g.hands[1].at(-1),jockey)
 })
 
-test('scoring-only gap filling permits Defender alongside other choices',()=>{
+test('scoring-only gap filling permits Security alongside other choices',()=>{
  const s=setup([jockey],{other:[defender,disney],draws:[hiker]})
  s.g.hands[2].push(...s.g.deck.splice(0))
  s.place()
@@ -1253,7 +1253,7 @@ test('scoring-only gap filling permits Defender alongside other choices',()=>{
  intact(s.g)
 })
 
-test('all six spots use edges for scoring and any vacancy for Defender',()=>{
+test('all six spots use edges for scoring and any vacancy for Security',()=>{
  for(let s=0;s<6;s++){
   const adjacent=Array.from({length:6},(_,n)=>n).filter(n=>
    Math.abs(n%3-s%3)+Math.abs(Math.floor(n/3)-Math.floor(s/3))===1)
@@ -1472,7 +1472,7 @@ for(const c of [skipper,bartender,pickle,sheet]){
  })
 }
 
-test('a full team cannot sacrifice a stack to play Defender',()=>{
+test('a full team cannot sacrifice a stack to play Security',()=>{
  const s=setup([skipper],{rival:[jockey,ref,doctor,dj,hiker,pancakeId(3)],other:[defender,dj]})
  s.place()
  s.pick('target',o=>o.slot===0)
@@ -1515,7 +1515,7 @@ test('a final swap moves a complete stack under Captain, changes the winner and 
  let q=it.next(0).value
  assert.equal(q.type,'finalSwap')
  assert.equal(q.i,1)
- assert.equal(q.options.length,22,'Defender in hand can replace any of six teammates')
+ assert.equal(q.options.length,22,'Security in hand can replace any of six teammates')
  assert.deepEqual(g.rows.map(score),[16,15])
  const before=structuredClone({hands:g.hands,deck:g.deck,trash:g.trash,round:g.round})
  const start=g.log.length
@@ -1702,7 +1702,7 @@ test('a hand replacement after deck exhaustion can change the winner without dra
  intact(g)
 })
 
-test('Defender protects only occupied non-Defenders that share an edge',()=>{
+test('Security protects only occupied teammates other than Security that share an edge',()=>{
  for(let guard=0;guard<6;guard++){
   for(let slot=0;slot<6;slot++)for(const id of [null,defender,jockey,pancakeId(4)]){
    const row=blank()
@@ -1715,7 +1715,7 @@ test('Defender protects only occupied non-Defenders that share an edge',()=>{
 })
 
 for(const c of [skipper,bartender,pickle]){
- test(cards[c].name+' cannot target a protected stack, but either of two adjacent Defenders is legal',()=>{
+ test(cards[c].name+' cannot target a protected stack, but either of two adjacent Security cards is legal',()=>{
   const s=setup([c,costco],{rival:[defender,defender,pancakeId(3),jockey,dj,hiker]})
   s.place()
   if(c===pickle)rally(s,0)
@@ -1732,7 +1732,7 @@ for(const c of [skipper,bartender,pickle]){
  })
 }
 
-test('losing a Rally exposes the challenger’s Defender instead of the protected Pickle',()=>{
+test('losing a Rally exposes the challenger’s Security instead of the protected Pickle',()=>{
  const s=setup([pickle],{team:[defender]})
  s.place(1)
  rally(s,1)
@@ -1744,7 +1744,7 @@ test('losing a Rally exposes the challenger’s Defender instead of the protecte
  assert.equal(s.g.hands[1].at(-2),defender)
 })
 
-test('Defender does not prevent its owner from replacing a protected teammate',()=>{
+test('Security does not prevent its owner from replacing a protected teammate',()=>{
  const s=setup([jockey],{team:[defender,doctor,chef,ref,dj,hiker]})
  assert.equal(isProtected(s.g.rows[0],1),true)
  s.place(1)
@@ -1753,7 +1753,7 @@ test('Defender does not prevent its owner from replacing a protected teammate',(
  assert.equal(s.g.rows[0][1],jockey)
 })
 
-test('DJ moves protection with Defender before the next rival can attack',()=>{
+test('DJ moves protection with Security before the next rival can attack',()=>{
  const s=setup([dj],{team:[defender,doctor,null,null,hiker],other:[skipper]})
  assert.equal(isProtected(s.g.rows[0],1),true)
  assert.equal(isProtected(s.g.rows[0],4),false)
@@ -1768,7 +1768,7 @@ test('DJ moves protection with Defender before the next rival can attack',()=>{
  intact(s.g)
 })
 
-test('a second Defender from hand may block an attack on the Defender in play',()=>{
+test('a second Security from hand may block an attack on the Security in play',()=>{
  const s=setup([skipper],{rival:[defender,chef],other:[defender,hiker]})
  s.place()
  assert.deepEqual(s.q.options.map(o=>o.slot),[0])
@@ -1828,7 +1828,7 @@ test('DJ with an empty hand can still Remix but has no trade',()=>{
  assert(!s.g.log.some(e=>e.trade))
 })
 
-for(const block of [true,false])test('DJ takes all Chefs into hand only if Defender declines · block '+block,()=>{
+for(const block of [true,false])test('DJ takes all Chefs into hand only if Security declines · block '+block,()=>{
  const a=pancakeId(2),b=pancakeId(3)
  const s=setup([dj,disney],{team:[a,ref],rival:[b,jockey],other:[defender]})
  s.place(2)
@@ -1969,7 +1969,7 @@ test('FastPass can use the regular refill after a power draws the last card',()=
  assert(!g.closing)
 })
 
-test('DJ can trade a Defender from hand, even when the full rival holds another Defender',()=>{
+test('DJ can trade a Security from hand, even when the full rival holds another Security',()=>{
  const s=setup([dj,defender],{rival:[jockey,ref,doctor,dj,hiker,chef],other:[defender,disney]})
  s.place(1)
  s.pick('remix',o=>o.pass)
@@ -2047,9 +2047,9 @@ test('a final Chef from hand can join a Chef stack as the final play',()=>{
  intact(g)
 })
 
-test('Defender can be played like any Des, and a hand of only Defenders may still pass',()=>{
+test('Security can be played like any Des, and a hand of only Security cards may still pass',()=>{
  const s=setup([defender,defender],{draws:[defender,jockey]})
- assert.equal(s.q.title,'Only Defenders')
+ assert.equal(s.q.title,'Only Security cards')
  assert.deepEqual(s.q.options.map(o=>o.pass?'pass':o.id),[defender,defender,defender,'pass'])
  s.place(2,0)
  assert.equal(s.g.rows[0][2],defender)
@@ -2058,7 +2058,7 @@ test('Defender can be played like any Des, and a hand of only Defenders may stil
  intact(s.g)
 })
 
-test('FastPass can spend Defender as the extra play and still draws',()=>{
+test('FastPass can spend Security as the extra play and still draws',()=>{
  const s=setup([defender,disney],{draws:[defender,jockey,hiker]})
  assert.deepEqual(s.q.options.map(o=>o.hand),[0,1,2])
  s.place(0,1)
@@ -2066,7 +2066,7 @@ test('FastPass can spend Defender as the extra play and still draws',()=>{
  assert.deepEqual(s.q.options.map(o=>o.pass?'pass':o.id),[defender,defender,'pass'])
  s.place(1,0)
  assert.equal(s.g.rows[0][1],defender)
- assert.equal(s.g.hands[0].length,2,'one Defender left plus the FastPass draw')
+ assert.equal(s.g.hands[0].length,2,'one Security left plus the FastPass draw')
  intact(s.g)
 })
 
@@ -2566,7 +2566,7 @@ test('gap filling and Final Optimization place Dining without opening more spots
  assert(!g.log.some(e=>e.eat!=null))
 })
 
-test('a bot places Dining beside Defender to preserve the Ref and Pickle double',()=>{
+test('a bot places Dining beside Security to preserve the Ref and Pickle double',()=>{
  const s=setup([diner],{team:[pickle,ref,defender],rules:13})
  s.pick('play',o=>o.id===diner)
  const choice=s.q.options[bot(s.g,s.q)]

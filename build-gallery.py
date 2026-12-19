@@ -39,6 +39,7 @@ def build(output):
     # Leave the viewer's markup and event handlers intact. Only dependency
     # locations change when launching the downloaded file.
     html = STYLE.sub(lambda m: '<style>' + css(m[1]) + '</style>', read('cards.html'))
+    html = html.replace('apple-touch-icon.png', uri('apple-touch-icon.png'))
     # A single downloaded gallery links back to the site. The full kit
     # instead resolves links relative to the extracted 01-Play directory.
     kit = os.getenv('DES_KIT') == '1'

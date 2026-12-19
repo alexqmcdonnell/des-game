@@ -8,7 +8,7 @@ DJ, diagnose, and defend your way to total Des optimization.
 
 ## Read aloud
 
-> We’re each building two rows of three Deses. In rounds 1 and 2 you can play any Des, but Attacks and Special Attacks don’t trigger, even on extra plays. DJ can still rearrange your team. Draw one at the start of your turn unless your team is full and you hold at least two cards. Then fill an empty spot or add to a Chef stack and use your Des’s power. Play Defender like any Des, or keep him to block. He needs an empty spot to block. If you have only Defenders, you may pass. Once your team is full, replace someone, stack or pass. Adjacent cards share an edge. When a turn ends with every team full, each of us can swap two teammates, replace one from hand, stack a Chef or keep our team. Then score each spot in any order. Add its bonuses before doubling. Add those six spot scores. Highest score wins!
+> We’re each building two rows of three Deses. In rounds 1 and 2 you can play any Des, but Attacks and Special Attacks don’t trigger, even on extra plays. DJ can still rearrange your team. Draw one at the start of your turn unless your team is full and you hold at least two cards. Then fill an empty spot or add to a Chef stack and use your Des’s power. Play Security like any Des, or keep him to block. He needs an empty spot to block. If you have only Security cards, you may pass. Once your team is full, replace someone, stack or pass. Adjacent cards share an edge. When a turn ends with every team full, each of us can swap two teammates, replace one from hand, stack a Chef or keep our team. Then score each spot in any order. Add its bonuses before doubling. Add those six spot scores. Highest score wins!
 
 ## Set up the table
 
@@ -41,8 +41,8 @@ Play clockwise. Each player takes one turn per round. There’s no round limit.
 
 1. **Check for a draw.** Draw one at the start of a regular turn. Skip this draw only if **all six spots are filled and you have at least two cards in hand**. With a full team and one card, draw one to reach two. With an empty hand, draw just one. The rule is the same for two through six players.
 2. **Careful Growth (optional).** Once during your turn, before or after a play (including the play that adds Lawn Care), you may place one card from your hand face down under one Lawn Care. Leave an edge showing for each tucked card. Each Lawn Care holds up to four cards. Each adds 1★ at final scoring, regardless of its printed stars or power. If Lawn Care changes spots or leaves your team, put all cards under it in Discard. Moving other teammates leaves its growth intact.
-3. **Play or pass.** Mowing leaves your normal play available. If you tucked your last hand card, you have no card left to play. Any Des can be played, including Defender. If you hold only Defenders after the draw check, you may pass to keep them for blocking. Otherwise, fill an empty spot. If your team is full, replace a teammate or pass and keep your hand and team intact. You may instead add one Chef to an existing stack, even with empty spots.
-4. **Use his power.** A play power triggers once, only when you play a Des from your hand onto your own team. Skip it if there’s no legal target. Disney’s extra play, DJ’s swap and DJ’s rearrangement are optional. Name the target of a sword Attack and pause for a possible Defender before moving any cards. Resolve the entire play before continuing.
+3. **Play or pass.** Mowing leaves your normal play available. If you tucked your last hand card, you have no card left to play. Any Des can be played, including Security. If you hold only Security cards after the draw check, you may pass to keep them for blocking. Otherwise, fill an empty spot. If your team is full, replace a teammate or pass and keep your hand and team intact. You may instead add one Chef to an existing stack, even with empty spots.
+4. **Use his power.** A play power triggers once, only when you play a Des from your hand onto your own team. Skip it if there’s no legal target. Disney’s extra play, DJ’s swap and DJ’s rearrangement are optional. Name the target of a sword Attack and pause for a possible Security before moving any cards. Resolve the entire play before continuing.
 
 **Dining’s Gluten-Free Menu.** When you play Dining, eat two adjacent teammates. If you have three neighbors, choose two. If there’s only one, eat that one. Place them under Dining. A whole Chef stack uses one of the two picks. Dining starts at 2★ and gains 1★ per card. Eating three Chefs and one other teammate gives 2 + 3 + 1 = 6★. If he eats another Dining or Lawn Care, discard their tucks first. A meal is lost whenever Dining changes spots or leaves the team. Steal him and you get just the 2★ card in hand. Play him from hand to eat again. Moving him, filling gaps or adding neighbors later never triggers a meal.
 
@@ -56,7 +56,7 @@ There’s no automatic draw at the end of a turn. Disney’s FastPass draw is pa
 
 **At turn end**, go straight to Final Optimization if all teams are full. Otherwise, if the deck is empty and you haven’t used the refill, shuffle the discards now and continue regular play.
 
-**If gaps remain and the deck is still empty** because there are no discards or you already used the refill, switch to scoring only. Go clockwise filling one empty spot per turn. Here you may use **any card, even Defender**. Skip full teams. No stacking, mowing, eating or play powers. During this closing phase, draw only if your hand is empty. For these emergency draws, shuffle discards into a draw pile as needed. If both piles are empty, take a random card from the largest hand.
+**If gaps remain and the deck is still empty** because there are no discards or you already used the refill, switch to scoring only. Go clockwise filling one empty spot per turn. Here you may use **any card, even Security**. Skip full teams. No stacking, mowing, eating or play powers. During this closing phase, draw only if your hand is empty. For these emergency draws, shuffle discards into a draw pile as needed. If both piles are empty, take a random card from the largest hand.
 
 ### Chef’s Pancake Stack
 
@@ -137,7 +137,7 @@ One Ref can double several eligible Deses. Two Captains in the same column can e
 | Disney | 4 | 2 | FastPass | Play another Des, then draw 1 card. |
 | Santa | 4 | 2 | Christmas Spirit | A player of your choice gives you any card from their hand. They choose which. Not an attack, so it works from round 1 and can’t be blocked. |
 
-**Resuscitate.** Take one discard, even the teammate you just replaced. Choose your hand or an empty spot on your team. If the team is full, you can replace any teammate, including Doctor. Discard the outgoing teammate and any cards underneath. A direct placement scores normally without using the play power. A Chef placed this way starts alone. Defender protects adjacent teammates immediately. If there are no discards, Doctor gives you nothing.
+**Resuscitate.** Take one discard, even the teammate you just replaced. Choose your hand or an empty spot on your team. If the team is full, you can replace any teammate, including Doctor. Discard the outgoing teammate and any cards underneath. A direct placement scores normally without using the play power. A Chef placed this way starts alone. Security protects adjacent teammates immediately. If there are no discards, Doctor gives you nothing.
 
 **FastPass.** You may play another Des from hand using normal placement rules. Resolve the extra play completely before drawing one. If the extra Des is Disney, you may play another, and so on. Each Disney draws one after his extra play resolves. If you stop or have no playable card, skip only that Disney’s draw.
 
@@ -155,24 +155,24 @@ For example, start with four cards after your opening draw. Play Disney, Disney 
 | Skipper | 5 | 2 | Takeout | 🗡️ **Attack** Discard 1 Des from a rival’s team. |
 | Bartender | 4 | 2 | On the House | 🗡️ **Attack** Discard 1 rival card. Replace it with a card from your hand. |
 | Pickle | 6 | 3 | Rally | 🗡️ **Attack** Challenge a rival to rock paper scissors. Winner takes 1 card from loser’s team and adds to their hand. |
-| Investor | 2 | 1 | Due Diligence | ⚡ **Special Attack** Guess each rival’s hand size. For each correct guess, take 1 card from their team into your hand. (Cannot be blocked by Defender) |
-| Defender | 7 | 0 | Maximum Security | When you get attacked, you may play this card into any empty space to block. Adjacent teammates become protected from attacks. |
+| Investor | 2 | 1 | Due Diligence | ⚡ **Special Attack** Guess each rival’s hand size. For each correct guess, take 1 card from their team into your hand. (Cannot be blocked by Security) |
+| Security | 7 | 0 | Fort Knox | When you get attacked, you may play this card into any empty space to block. Adjacent teammates become protected from attacks. |
 
 **Rally.** The challenged rival may block before the first throw. If they accept, choose secretly and reveal together. Rock beats scissors, scissors beat paper and paper beats rock. Replay ties. The first player to win twice chooses the target. Neither player can block after the Rally starts. The two-spot minimum applies when issuing the challenge. If you start a Rally and lose, the winner can take your only teammate.
 
 **Due Diligence.** Guess one rival’s hand size at a time. They immediately reveal the count, keeping the cards themselves hidden. On a hit, take one Des from their team into your hand before guessing again. Skip teams with fewer than two teammates and incorrect guesses. You may take even a protected teammate. Nobody can block Due Diligence. Guesses earn no stars.
 
-For example, you guess three for Ruby. She has three, so you take her Jockey. You guess four for Miles. He has five and keeps his team. You guess two for Vera. She has two, so you can take her Captain even beside a Defender.
+For example, you guess three for Ruby. She has three, so you take her Jockey. You guess four for Miles. He has five and keeps his team. You guess two for Vera. She has two, so you can take her Captain even beside a Security.
 
-### Defender handles home security
+### Security Des · Fort Knox
 
-**Play or hold.** Play Defender as your regular Des, with FastPass or as a final replacement, like any other Des. Or keep him in hand to block an attack. Bartender can still give him away and DJ can send him to a rival’s team. Doctor can place him directly from the discard pile into a gap.
+**Play or hold.** Play Security as your regular Des, with FastPass or as a final replacement, like any other Des. Or keep him in hand to block an attack. Bartender can still give him away and DJ can send him to a rival’s team. Doctor can place him directly from the discard pile into a gap.
 
-**On your team.** He protects teammates directly above, below, left and right. Rivals cannot choose those teammates for DJ’s swap, Skipper, Bartender or a Rally theft. Defenders themselves are legal targets on eligible teams, even beside each other. Protection follows the layout whenever cards move.
+**On your team.** He protects teammates directly above, below, left and right. Rivals cannot choose those teammates for DJ’s swap, Skipper, Bartender or a Rally theft. Security cards themselves are legal targets on eligible teams, even beside each other. Protection follows the layout whenever cards move.
 
-For example, place Defender between Jockey and another Defender. The middle Defender protects Jockey and the teammate immediately below him, but not the other Defender or either diagonal. If a rival removes the middle Defender, Jockey loses that protection.
+For example, place Security between Jockey and another Security. The middle Security protects Jockey and the teammate immediately below him, but not the other Security or either diagonal. If a rival removes the middle Security, Jockey loses that protection.
 
-**From your hand.** To stop a sword Attack on your hand or team, place one Defender in **any empty spot**, even far from the target. If your team is full, you cannot block. Decide at the moment shown below.
+**From your hand.** To stop a sword Attack on your hand or team, place one Security in **any empty spot**, even far from the target. If your team is full, you cannot block. Decide at the moment shown below.
 
 | Attack | When you can block |
 | --- | --- |
@@ -182,7 +182,7 @@ For example, place Defender between Jockey and another Defender. The middle Defe
 | Skipper | After the attacker names your teammate. |
 | Bartender | After the attacker chooses your teammate and shows the replacement, before either card moves. |
 
-The attack on you stops. Defender stays with zero printed stars. He still counts as an adjacent card for Hiker. You get no extra play or draw for blocking. Teammates get protection immediately. Only a fresh Defender from hand can block a new attack.
+The attack on you stops. Security stays with zero printed stars. He still counts as an adjacent card for Hiker. You get no extra play or draw for blocking. Teammates get protection immediately. Only a fresh Security from hand can block a new attack.
 
 ## Bartender’s gifts
 
@@ -191,7 +191,7 @@ The attack on you stops. Defender stays with zero printed stars. He still counts
 Otherwise discard the target and place the gift in the same spot. The rival takes no action and draws no card. Score the gift and adjacent cards in their final positions.
 
 - **Costco** gives your rival one printed star and no extra cards. Check first for a nearby Hiker that would earn two stars.
-- **Defender** scores zero printed stars and protects adjacent non-Defenders as soon as he arrives. **Ref** still doubles eligible adjacent cards.
+- **Security** scores zero printed stars and protects adjacent teammates other than Security as soon as he arrives. **Ref** still doubles eligible adjacent cards.
 - **Doctor** cannot recover the displaced card. **Disney** gives no extra play or draw. A second **Bartender** cannot send another gift.
 
 **Taking a Des into hand** through Doctor, DJ, Rally, Due Diligence or Contractor never activates him. If you later play him on your team during a regular turn, use his play power normally. DJ can move teammates without triggering their play powers.
@@ -204,4 +204,4 @@ The [gallery](https://desgame.ca/cards.html) shows all 20 Deses. Tap a card to r
 
 In [the game](https://desgame.ca/), tap a card, tap **Play** and choose a highlighted spot. You can also drag from your hand or the enlarged card.
 
-When your team is full, **Pass** keeps it intact. If you hold only Defenders, you may pass even with open spots. **Skip extra play** declines FastPass, even if you have an empty spot. Neither choice gives another draw.
+When your team is full, **Pass** keeps it intact. If you hold only Security cards, you may pass even with open spots. **Skip extra play** declines FastPass, even if you have an empty spot. Neither choice gives another draw.

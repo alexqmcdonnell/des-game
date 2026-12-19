@@ -77,7 +77,7 @@ async function test(browser,seed,device){
   await p.goto(url.href,{waitUntil:'domcontentloaded'})
   await hit('.resumeTable')
   if(seed===465||seed===20159){
-   // A real closing gap accepts Defender. A second copy then stays in hand.
+   // A real closing gap accepts Security. A second copy then stays in hand.
    await phase('play')
    assert(await first(defender).evaluate(b=>b.classList.contains('selectable')))
    await hit(defender)
@@ -102,7 +102,7 @@ async function test(browser,seed,device){
   // the client here by trying to confirm replacement option -1.
   await hit(slot(0))
   await hit(defender)
-  assert.equal(await first('#modal[open][data-kind=read]').getAttribute('aria-label'),'Defender Des')
+  assert.equal(await first('#modal[open][data-kind=read]').getAttribute('aria-label'),'Security Des')
   assert.equal(await p.locator('#modal[open] .zoom .art5').count(),1)
   assert.equal(await p.locator('#modal[open] [data-action]').count(),0)
   assert.equal(await p.locator('#modal[open] [data-play-card]').count(),0)

@@ -171,7 +171,7 @@ const players=['Alex','Gaspare','Mia','Dave'],faces=[7,3,0,8]
    const before=await page.locator('.shared').boundingBox()
    if(i===0){
     assert.equal((await title.textContent()).trim(),'Gaspare attacks with Contractor')
-    assert.equal(await page.locator('.cue h2').innerText(),'Block with Defender?')
+    assert.equal(await page.locator('.cue h2').innerText(),'Block with Security?')
     assert.equal(await title.locator('svg').getAttribute('aria-label'),'Wink Hex')
    }
    await page.locator('.shared').tap()
@@ -218,7 +218,7 @@ const players=['Alex','Gaspare','Mia','Dave'],faces=[7,3,0,8]
   await page.setViewportSize({width:390,height:844})
   await page.emulateMedia({reducedMotion:'reduce'})
   await load(78,73,0)
-  assert.equal(await page.locator('.cue h2').innerText(),'Play Defender')
+  assert.equal(await page.locator('.cue h2').innerText(),'Play Security')
   assert(await page.locator('#passTurn').isVisible())
   for(const [seed,rev,me,label] of [[2,12,1,'Alex played Santa'],[2,37,0,'Mia asked for Doctor'],[1,29,0,'Mia challenged you']]){
    await load(seed,rev,me)

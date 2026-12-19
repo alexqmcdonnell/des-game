@@ -13,7 +13,7 @@ export const meta={
  title:'Des of All Trades',inspiration:'Family card game',
  goal:'Fill every team, then make one optional swap each. Highest score wins.',
  rules:[
- 'For 2–6 players, use all 90 cards: seven Chefs and Defenders, six Pickles and Contractors, five each of Jockey, Dining, Skipper and Concert, four each of DJ, Disney, Ref, Bartender, Captain, Hiker, Santa, Yoga and Lawn Care, three each of Doctor and Costco, and two Investors. Shuffle all 90 together. Deal one at a time clockwise, starting with the first player, until everyone has three. Leave the rest face down as the draw pile.',
+ 'For 2–6 players, use all 90 cards: seven each of Chef and Security, six Pickles and Contractors, five each of Jockey, Dining, Skipper and Concert, four each of DJ, Disney, Ref, Bartender, Captain, Hiker, Santa, Yoga and Lawn Care, three each of Doctor and Costco, and two Investors. Shuffle all 90 together. Deal one at a time clockwise, starting with the first player, until everyone has three. Leave the rest face down as the draw pile.',
  'Rounds 1 and 2 are for building. Any Des can be played, but neither Attacks nor Special Attacks trigger, even on extra plays. DJ can rearrange his team. Both start in round 3 against teams with at least two occupied spots.',
  'Take turns clockwise. Start your turn by drawing one card. Skip this draw only if your team is full and you already hold at least two cards. Play one Des if you can and resolve his power. Once on your turn, before or after a play, you may tuck one card from your hand face down under Lawn Care. Each adds exactly 1★ regardless of printed stars. Each Lawn Care holds up to four cards. Tucked powers do nothing. Discard the tucked cards if Lawn Care changes spots or leaves the team. Keep all extras. There is no end draw.',
  'Your team has two rows of three. Fill an empty spot whenever you can, even on an extra play, unless adding to a Chef stack. With six Deses, replace a teammate or pass. To replace, discard the outgoing Des first. To pass, keep your team and end your turn. Bartender can replace a rival teammate even if that team has empty spots.',
@@ -23,11 +23,11 @@ export const meta={
  'Start with printed stars and add every matching adjacent card bonus. Adjacent means sharing an edge. Diagonals never count. Jockey gets 2 extra stars in the left column. Hiker gets 2 per adjacent card with 0 or 1 printed star. A Chef stack counts as an adjacent card with 2 printed stars. These bonuses stack. Double this subtotal last if Ref or Captain applies. Recount when the team changes.',
  'Play one Chef to start a Pancake Stack worth 2 stars. On a later turn, you may add one Chef to a stack instead of filling a spot. Even with FastPass, play only one Chef per turn. Each extra Chef adds 2 stars. Captain doubles the whole stack. A stack fills one spot and moves together. If stolen or discarded, all its Chefs go to the same destination as individual cards.',
  'Doctor adds any discard to your hand or an empty spot on your team. If your team is full, you can replace a teammate instead. A recovered teammate joins without a play power or stacking. Skip recovery if the pile is empty. Costco draws two cards. Disney lets you play another Des, resolve his power, then draw one card. Skip the extra play and you skip its draw. A second Disney can grant another extra play. Draw once for each extra play you completed.',
- 'A sword marks a blockable Attack. A lightning bolt marks a Special Attack, which Defender cannot block. DJ rearranges his own team first, including empty spots. He can then swap one card from his hand with an unprotected rival teammate. The teammate goes into his hand, including every Chef in a stack. The card from hand takes that spot without activating its play power. Blocking stops only the swap.',
+ 'A sword marks a blockable Attack. A lightning bolt marks a Special Attack, which Security cannot block. DJ rearranges his own team first, including empty spots. He can then swap one card from his hand with an unprotected rival teammate. The teammate goes into his hand, including every Chef in a stack. The card from hand takes that spot without activating its play power. Blocking stops only the swap.',
  'Contractor privately sees one rival’s hand and takes a card. When you play Dining, eat two adjacent teammates. Choose which two if there are three. If there is only one, eat that one. Place them under Dining for +1★ per card. A stack uses one pick and every Chef scores. Discard any cards under Dining or Lawn Care when either moves or leaves the team, including when eaten. Investor’s Special Attack is Due Diligence. Guess one rival’s hand size at a time. Reveal their count immediately. On a hit, take one Des from their team into your hand before guessing again. Skip teams with fewer than two teammates. Due Diligence can take protected teammates.',
  'Skipper discards a rival teammate. For Bartender, choose a rival teammate first, then choose his replacement from your hand. The rival may block after seeing the gift. If unblocked, discard the target and put the gift in his spot. Gifts score normally but never activate a play power. A gifted Disney grants no extra play. Pickle challenges a rival to Rock, Paper, Scissors. Ties replay. The first to two wins chooses one Des from the loser’s team to steal into hand.',
- 'When threatened by a sword Attack, play Defender from hand into any empty spot to block immediately, even far from the target. A full team cannot block. Block Contractor before inspection, Pickle before the Rally, Skipper after targeting, and DJ or Bartender once both cards are revealed. The attacker keeps their card if blocked. A Rally has no second block. Only a new Defender from hand can block an Attack.',
- 'Defender stays for 0 stars and protects adjacent teammates against Attacks, including the Rally prize. Defenders themselves remain legal targets. Protection moves with Defender and ends when he leaves. A gifted or recovered Defender protects adjacent cards too. Play Defender like any Des, or keep him in hand to block. If you hold only Defenders, you may pass instead. During scoring-only gap filling, any card may fill a spot. Skip a power with no legal target.',
+ 'When threatened by a sword Attack, play Security from hand into any empty spot to block immediately, even far from the target. A full team cannot block. Block Contractor before inspection, Pickle before the Rally, Skipper after targeting, and DJ or Bartender once both cards are revealed. The attacker keeps their card if blocked. A Rally has no second block. Only a new Security from hand can block an Attack.',
+ 'Security stays for 0 stars and protects adjacent teammates against Attacks, including the Rally prize. Security cards themselves remain legal targets. Protection moves with Security and ends when he leaves. A gifted or recovered Security protects adjacent cards too. Play Security like any Des, or keep him in hand to block. If you hold only Security cards, you may pass instead. During scoring-only gap filling, any card may fill a spot. Skip a power with no legal target.',
  'Empty deck? Shuffle the discard pile into a new deck once. Do this when you need to draw, even mid-power, or at the end of a turn if anyone still has gaps. If the deck runs out again or there are no discards, finish the turn with any draws available. If the deck is still empty, go clockwise filling gaps. Skip full teams. Play just one card into an empty spot. Scoring still applies, but skip stacking, play powers and regular draws. Only if a player needs a card to play, draw one, shuffling the discards into a new deck if needed. If both piles are empty, take a random card from the largest hand.'
  ],guide:cards
 }
@@ -132,7 +132,7 @@ export function* play(g,labels=names){
  function* block(i,j,c,slot=null,{gift,verb,request}={}){
   if(!cards[c].blockable||!hands[j].includes(5))return false
   const id=rows[j][slot],goal=c===1?'swap '+name(gift)+' with your '+name(id):c===7?'inspect your hand and take a card':c===8?'challenge you to a Rally':c===9?'ask for '+name(request):verb.toLowerCase()+' your '+name(id)+(c===11?' with '+name(gift):'')
-  const options=blockSpots(rows[j],slot).map(k=>({block:'place',slot:k,label:'Block here',desc:'Play Defender'}))
+  const options=blockSpots(rows[j],slot).map(k=>({block:'place',slot:k,label:'Block here',desc:'Play Security'}))
   if(!options.length)return false
   const desc=c===1?'Swap '+name(id)+' for '+name(gift)+'. No play powers fire.':c===7?'Show your hand and give up one card.':c===8?'Play the Rally. Winner steals from the loser.':c===9?'Give '+name(request)+' if you have it. Otherwise choose another card to give.':c===11?'Replace '+name(id)+' with '+name(gift)+'. No play power fires.':'Discard '+name(id)+'.'
   options.push({block:'pass',label:'Let it through',desc})
@@ -144,7 +144,7 @@ export function* play(g,labels=names){
   const k=defense.slot
   hands[j].splice(hands[j].indexOf(5),1)
   rows[j][k]=5
-  log(j,'blocked '+name(c)+' by playing Defender.',5,-1,{blocked:c,attacker:i,slot:k,old:null,targetSlot:slot})
+  log(j,'blocked '+name(c)+' by playing Security.',5,-1,{blocked:c,attacker:i,slot:k,old:null,targetSlot:slot})
   return true
  }
  // Rally checks the challenged team when choosing a rival. Its prize
@@ -214,7 +214,7 @@ export function* play(g,labels=names){
   else trash.push(...removed)
   if(replace){
    hands[i].splice(hand,1)
-   log(i,'replaced '+owner(j)+' '+name(id)+' with '+name(gift)+'. '+name(id)+' goes to discard.'+(gift===5?' Defender now guards adjacent teammates.':''),gift,-1,{gift,removed:id,target:j,slot,hand})
+   log(i,'replaced '+owner(j)+' '+name(id)+' with '+name(gift)+'. '+name(id)+' goes to discard.'+(gift===5?' Security now guards adjacent teammates.':''),gift,-1,{gift,removed:id,target:j,slot,hand})
   }else{
    const destination=steal?' into '+owner(i)+' hand.':' to the discard pile.'
    log(i,(steal?'stole ':'removed ')+name(id)+' from '+owner(j)+' team'+destination,id,steal?removed.length:0,{target:j,slot})
@@ -391,7 +391,7 @@ export function* play(g,labels=names){
  function* playOne(i,extra=false,skippedDraw=false){
   const h=hands[i]
   if(!h.length)return
-  // Defender plays like any Des. A hand of only Defenders may still pass
+  // Security plays like any Des. A hand of only Security cards may still pass
   // and keep them for blocking.
   const open=g.rules>=2
   const row=rows[i],options=h.flatMap((id,hand)=>id===5&&!g.closing&&!open?[]:[{...choice(id),hand,label:'Place '+name(id)}])
@@ -404,11 +404,11 @@ export function* play(g,labels=names){
   // A -1 response cancels the preview without changing the hand.
   do{
    g.played=null
-   const title=g.closing?'Fill one empty spot':extra?'FastPass · Extra play':!row.includes(null)&&canPass?'Team full':guardsOnly?'Only Defenders':'Add a Des to your team'
+   const title=g.closing?'Fill one empty spot':extra?'FastPass · Extra play':!row.includes(null)&&canPass?'Team full':guardsOnly?'Only Security cards':'Add a Des to your team'
    const prompt=g.closing?'Only scoring applies. Skip play powers and stacking.':
     extra?'Play a Des and use his power, then draw 1. Or skip both.':
-    guardsOnly&&!open?'Defender can only block an attack. Pass this turn.':
-    guardsOnly&&row.includes(null)?'Play Defender now, or pass and keep him to block an attack.':
+    guardsOnly&&!open?'Security can only block an attack. Pass this turn.':
+    guardsOnly&&row.includes(null)?'Play Security now, or pass and keep him to block an attack.':
     skippedDraw&&canPass?'You already had 2+ cards, so you skipped the draw. Replace a teammate or pass.':
     canPass?'You drew 1 card. Replace a teammate or pass.':''
    const pick=yield* ask(i,'play',title,prompt,options,{extra,skippedDraw,mowed,...(ate?{ate}:{})})

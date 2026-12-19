@@ -1,6 +1,6 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict')
 const base=process.argv[2]||'http://localhost:4180/'
-const expected='Ref Pickle DJ Doctor Skipper Contractor Dining Bartender Chef Costco Disney Defender Jockey Captain Hiker Investor Santa Concert Yoga'.split(' ').concat('Lawn Care')
+const expected='Ref Pickle DJ Doctor Skipper Contractor Dining Bartender Chef Costco Disney Security Jockey Captain Hiker Investor Santa Concert Yoga'.split(' ').concat('Lawn Care')
 ;(async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium'})
  try{for(const width of [390,320,768,1280]){
