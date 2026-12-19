@@ -1,6 +1,6 @@
 import {scoreEdges} from './final.mjs?v=84'
 import {countSteps} from './score-count.mjs?v=55'
-import {dreamArt,star} from './dream-face.mjs?v=83'
+import {dreamArt,dreamFace,star} from './dream-face.mjs?v=83'
 import {cards} from './lineup-cards.mjs?v=83'
 
 const key='des.tour.v1'
@@ -74,7 +74,7 @@ const scenes=[
  ['Fill six spots','Start with 3 cards in your hand and an empty team. Each turn, draw 1 card, then play 1 Des.',
   ()=>`<div class="tourSetup"><div>${hand()}<span>Your hand</span></div><div>${team()}<span>Your team</span></div></div>`],
  ['Every Des has a power','Powers activate when the card is played.',
-  ()=>'<div class="tourDuo">'+card(5,0,true)+card(15,1,true)+'<span class="tourBoost">1 ★ → 3 ★</span></div>'],
+  ()=>'<div class="tourPowers">'+[2,3].map(id=>'<div class="tourPower">'+dreamFace(cards[id])+'</div>').join('')+'</div>'],
  ['Watch out for attacks','Starting in round 3, some cards can attack. Some attacks can be blocked.',
   ()=>'<div class="tourDuo">'+card(10,0)+card(5,1)+'<span class="tourBoost">Blocked!</span></div>'],
  ['Final Optimization','When all teams are full, make one last move to perfect your team.',

@@ -33,9 +33,16 @@ const base=process.argv[2]||'http://127.0.0.1:4180/'
     if(i===1||i===5)assert.equal(await tour.locator('.tourSlot .tourCard').count(),6)
     if(i===3){
      assert.equal(await tour.locator('#tourText').textContent(),'Powers activate when the card is played.')
-     assert.deepEqual(await tour.locator('.tourStars').allTextContents(),['0','1'])
-     assert.equal(await tour.locator('.tourStars svg:visible').count(),2)
-     assert.equal(await tour.locator('.tourBoost').textContent(),'1 ★ → 3 ★')
+     const powers=tour.locator('.tourPower .ability')
+     assert.deepEqual(await powers.locator('b').allTextContents(),['Buy in Bulk','FastPass'])
+     assert.deepEqual(await powers.locator('span').allTextContents(),['Draw 2 cards.','Play another Des, then draw 1 card.'])
+     await p.evaluate(()=>document.fonts.ready)
+     assert(await powers.evaluateAll(panels=>panels.every(panel=>{
+      const stage=panel.closest('.tourStage').getBoundingClientRect()
+      const rect=panel.getBoundingClientRect()
+      return rect.top>=stage.top && rect.bottom<=stage.bottom && rect.left>=stage.left && rect.right<=stage.right &&
+       parseFloat(getComputedStyle(panel.querySelector('span')).fontSize)>=12
+     })),'Power text must fit at '+width)
     }
     if(i===4)assert.equal(await tour.locator('#tourText').textContent(),'Starting in round 3, some cards can attack. Some attacks can be blocked.')
     if(i===6){
