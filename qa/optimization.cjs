@@ -101,7 +101,9 @@ async function checkJump(browser){
    }
    assert.deepEqual(await p.evaluate(()=>notes),mute?[]:me===first?[493.88,1174.66]:[493.88])
    state={...state,rev:rev+1,snapshot:g.snapshot(me)}
-   await p.waitForSelector('.swapOrder .done')
+   const active=(g.q.i-me+names.length)%names.length
+   await p.waitForSelector('.rivals .seat.p'+active+'.lit')
+   assert.equal(await p.locator('.swapOrder').count(),0)
    assert.equal(await p.locator('.roundInfo').textContent(),'Final Optimization')
    assert.equal(await popup.count(),0)
    assert.deepEqual(errors,[])

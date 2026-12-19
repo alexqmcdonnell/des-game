@@ -275,25 +275,12 @@ body:has(#board.lineup) .transferCard>b {font-family:var(--ui-sans);font-weight:
 .lineup.finalSwap .swapActions button{min-height:40px;padding:8px 14px;border-radius:9px}
 .lineup.finalSwap #lockMix{background:#173654;color:white}
 .lineup.finalSwap #undoMix{background:white;color:#173654;border:1px solid #a6bad0}
-.lineup.finalSwap .swapOrder{
- display:flex;justify-content:center;align-items:center;flex-wrap:wrap;
- list-style:none;gap:5px 8px;margin:0;padding:4px 0 0;color:#52667c;
- font:600 13px/1.2 system-ui,sans-serif
-}
-.swapOrder li{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:7px}
-.swapOrder b{display:grid;place-items:center;background:#e9eef3;color:#425b76;width:21px;height:21px;border-radius:50%;font-size:12px}
-.swapOrder .current{background:#dfedfb;color:#12365a}
-.swapOrder .current b{background:#173654;color:white}
-.swapOrder .done b{color:#145482;background:#dcecf9}
 @media(max-width:680px){
  .lineup.finalSwap .personal .pitch .formation.public{--max:min(25vw,11dvh);--limit:33dvh;--gap:10px}
  .lineup.finalSwap .personal .cue[data-signal]{padding:6px 3px;position:static;gap:6px}
  .lineup.finalSwap .personal .cue[data-signal]>span:not(:empty){flex-basis:100%;max-width:38ch;font-size:14px;text-wrap:balance}
  .lineup.finalSwap .swapActions{flex-basis:100%;justify-content:center}
  .lineup.finalSwap .swapActions button{min-height:38px;font-size:14px}
- .lineup.finalSwap .swapOrder{font-size:12px;gap:4px}
- .swapOrder li{padding:4px 6px;gap:4px}
- .swapOrder b{width:18px;height:18px;font-size:11px}
  .lineup.finalSwap .headline b{font-size:12px}
 }
 @media(max-width:680px){

@@ -633,7 +633,6 @@ export function focusTransition(root,question,round){
  const paper=surface(panel),title=round.textContent
  const finishCue=cueChange(root)
  const shade=getComputedStyle(panel.querySelector('.pitch')).filter
- const order=panel.querySelector('.swapOrder [aria-current]')?.textContent
  const shared=root.querySelector('.shared')?.getBoundingClientRect()
  const before=teamLayout(root)
  return ()=>{
@@ -650,11 +649,6 @@ export function focusTransition(root,question,round){
   if(shared?.width&&bar?.offsetWidth){
    const y=shared.top-bar.getBoundingClientRect().top
    if(Math.abs(y)>1)bar.animate([{translate:'0 '+y+'px'},{translate:'none'}],timing)
-  }
-  const current=personal.querySelector('.swapOrder [aria-current]')
-  if(current&&current.textContent!==order){
-   const el=order?current:current.parentElement
-   el.animate([{opacity:0},{opacity:1}],timing)
   }
   if(local){
    const hand=personal.querySelector('.hand')

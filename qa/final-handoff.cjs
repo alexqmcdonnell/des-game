@@ -1,4 +1,4 @@
-// After confirming a preview, the hand retires and Ruby takes over. The
+// After confirming a preview, the hand stays visible as Ruby takes over. The
 // replacement should stay in its slot without a second, full-screen flight.
 const assert=require('node:assert/strict')
 const {chromium}=require('playwright')
@@ -44,7 +44,7 @@ async function run(browser,players,seed,width,height,{replace=false,concert=fals
     for(const record of records)for(const el of record.addedNodes){
      if(el.matches?.('.directPlay,.spotlight'))overlays.push(el.className)
     }
-    const current=document.querySelector('.swapOrder [aria-current="step"]')
+    const current=document.querySelector('.rivals .seat.lit .playerName')
     if(!current)return
     window.handoff={
      overlays,current:current.textContent,
@@ -79,9 +79,9 @@ async function run(browser,players,seed,width,height,{replace=false,concert=fals
   const state=await (await p.waitForFunction(()=>window.handoff)).jsonValue()
   assert.deepEqual(state.overlays,[])
   assert.match(state.current,/Ruby$/)
-  assert.equal(state.hand,false)
+  assert.equal(state.hand,true)
+  assert.deepEqual(state.order,[])
   if(concert){
-   assert.deepEqual(state.order,['✓Vera','✓You','3Ruby','4Miles'])
    assert.equal(state.concert,true)
   }
   assert.deepEqual(errors,[])

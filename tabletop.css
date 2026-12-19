@@ -258,7 +258,6 @@ body:not(.atLobby) main#board.lineup:has(.mat){
 #board.lineup .mat .personal .handarea .stack.hand.twoRows .playing{--lean:0deg!important;--arc:0px!important}
 #board.lineup .mat .personal .handarea .stack.hand .playing.held{transform:translateY(-5px)}
 #board.lineup .mat .handarea .stack.hand .playing .reserve{font-size:clamp(7px,9cqw,11px);padding:2px 4px}
-#board.lineup .mat .personal .handarea:has(.swapOrder){display:flex;justify-content:center;align-items:center}
 #board.lineup .mat .cue .botMoves{margin:0;display:flex;gap:4px}
 #board.lineup .mat .cue .botMoves button{min-height:34px;padding:4px 8px;font-size:12px}
 #board.lineup .mat .personal .options .defendChoice{margin:0}

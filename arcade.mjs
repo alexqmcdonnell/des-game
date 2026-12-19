@@ -1334,15 +1334,6 @@ function launch(M){
   const confirm=swapFrom==null&&finalHand==null?'<button id="lockMix" data-action="'+k+'">'+(finalPair?'Confirm swap':'Keep my team')+'</button>':''
   return '<div class="swapActions">'+undo+confirm+'</div>'
  }
- function finalOrder(v){
-  const start=(v.active-v.finalIndex+players)%players
-  const order=v.players.map((_,k)=>{
-   const i=(start+k)%players
-   const status=k<v.finalIndex?'done':k===v.finalIndex?'current':'waiting'
-   return '<li class="'+status+'" '+(status==='current'?'aria-current="step"':'')+'><b>'+(status==='done'?'✓':k+1)+'</b>'+who(i)+'</li>'
-  })
-  return '<ol class="swapOrder" aria-label="Final Optimization order">'+order.join('')+'</ol>'
- }
  function render(previous=state,events=[]){
   // The controls rerender between a hand tap and a placement. Keep the
   // same group of cards in reach when the hand is wider than the table.
@@ -1477,7 +1468,6 @@ function launch(M){
     el.style.setProperty('--lean',pos*3.3+'deg')
     el.style.setProperty('--arc',Math.round(pos**2*5)+'px')
    })
-   if(finale&&(!p||!v.hand.length))root.querySelector('.handarea').innerHTML=finalOrder(v)
    if(won)root.querySelector('.handarea').innerHTML=finalTable(v,who,scoreButton,total,(c,points,boosted,result)=>card(c,boosted?'boosted':'',-1,points,result),avatar,playButton(session.highlight,who,avatar))
    for(const slot of root.querySelectorAll('.position .playing')){
     const cell=slot.parentElement
