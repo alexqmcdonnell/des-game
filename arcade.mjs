@@ -23,7 +23,7 @@ import {showCount} from './count-show.mjs?v=84'
 import {scoringExample} from './learn.mjs?v=43'
 import {specialDecision,bindGuess} from './decisions.mjs?v=84'
 import {feedLine} from './feed.mjs?v=43'
-import {installReading,readCard} from './longpress.mjs?v=83'
+import {installReading,readCard} from './longpress.mjs?v=95'
 import {announceOptimization,lawnLoss,removalLoss,swapHint,previewFinalPlay,previewPlacement,selectFinalTeam,finalTable,teamOrigins,slideTeam,teamSources} from './final.mjs?v=86'
 import {tuckFlight,focusTransition,drawGroups,renderFans,animateTable,dealOpening,fanHand,handPositions} from './table-motion.mjs?v=86'
 import {installDrag} from './drag.mjs?v=57'
@@ -1207,6 +1207,20 @@ function launch(M){
   const incoming=placing?state.played:null,steal=(p.c===8||p.c===12)&&!placing
   const target=root.querySelector('[data-pick="'+k+'"] button')
   const subject=outgoing.height>1?outgoing.height+' Chefs':outgoing.name
+  if(p.type==='target'&&p.c===10){
+   if(sent||cancelReveal||!target)return
+   clearPeek()
+   sound?.play('pickup')
+   const spot=(o.slot<3?'Top ':'Bottom ')+['left','center','right'][o.slot%3]
+   const stack=outgoing.height>1?outgoing.height+' Chefs':outgoing.meal||outgoing.growth?
+    'Stack of '+(1+(outgoing.meal||outgoing.growth)):''
+   const owner=[who(j),spot,stack].filter(Boolean).join(' · ')
+   readCard(modal,target,'Take out '+subject+'? '+owner,cardHTML(outgoing),{
+    takeout:owner,
+    play(){if(state.question===p)submit(k)}
+   },modal.open)
+   return
+  }
   if(!placing&&p.c===11)return stageChoice(target,k,'Replace '+subject+'?','Next','Choose a card from your hand.')
   if(placing&&incoming.id===13&&outgoing.height)return stageChoice(target,k,'Stack '+(outgoing.height+1)+' Chefs?','Stack','','',origin)
   if(placing){

@@ -38,25 +38,29 @@
 /* Keep the grid under the finger when the command or buttons change. */
 @media(orientation:portrait) and (max-width:680px){
  #board.lineup:is([data-phase=remix],[data-phase=finalSwap]) .mat .personal .cue[data-signal]:has(.swapActions){
-  min-height:76px;grid-template-columns:minmax(0,1fr) auto;
-  grid-template-rows:auto auto;gap:1px 6px;padding:3px 1px 5px;
-  align-content:center;text-align:left
+  min-height:64px;grid-template-columns:minmax(0,1fr) auto;
+  grid-template-rows:auto auto;gap:2px 8px;padding:3px 2px;
+  align-content:center;text-align:left;
+  /* Keep the title and its hint together beside the full-height controls. */
+  & h2{align-self:end;text-align:left}
+  & >span{align-self:start}
+  &:not(:has(>span:not(:empty))) h2{grid-row:1/3;align-self:center}
+  & .swapActions{grid-area:1/2/3/3}
  }
- #board.lineup.finalSwap .mat .personal .cue[data-signal] .swapActions:has(button+button){grid-area:1/2/3/3}
- #board.lineup.finalSwap .mat .personal .cue[data-signal]:has(.swapActions button+button) h2{text-align:left}
  #board.lineup:is([data-phase=remix],[data-phase=finalSwap]) .mat .personal .cue .swapActions :is(#lockMix,#undoMix){
   min-height:44px!important;padding-inline:8px!important
  }
 }
 @media(orientation:portrait) and (max-width:430px){
  #board.lineup:is([data-phase=remix],[data-phase=finalSwap]) .mat .personal .cue[data-signal]:has(.swapActions){
-  --move-title:700 17px/1.15 var(--ui-instruction);min-height:72px
+  --move-title:700 17px/1.15 var(--ui-instruction)
  }
- #board.lineup:is([data-phase=remix],[data-phase=finalSwap]) .mat .personal .cue[data-signal]:has(.swapActions) .swapActions{
-  grid-area:1/2
+ /* Loss warnings need the full width beside a pair of actions. */
+ #board.lineup:is([data-phase=remix],[data-phase=finalSwap]) .mat .personal .cue[data-signal]:has(>.lawnWarning):has(.swapActions button+button){
+  & h2{align-self:center}
+  & .swapActions{grid-row:1}
+  & >span{grid-column:1/-1}
  }
- #board.lineup:is([data-phase=remix],[data-phase=finalSwap]) .mat .personal .cue[data-signal]:has(.swapActions) h2{grid-area:1/1}
- #board.lineup:is([data-phase=remix],[data-phase=finalSwap]) .mat .personal .cue[data-signal]:has(.swapActions)>span{grid-area:2/1/3/3}
 }
 
 /* The two highlighted cards are the ones waiting for confirmation. */

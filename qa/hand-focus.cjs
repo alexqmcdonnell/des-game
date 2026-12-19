@@ -19,9 +19,6 @@ async function test(browser,touch){
   return r.fulfill({path:file,contentType:file.endsWith('.mjs')?'text/javascript':undefined})
  })
  await page.addInitScript(()=>{
-  // Two-player seed 22 opens with Dining, Ref, Defender and Jockey.
-  const random=Math.random
-  Math.random=()=>{Math.random=random;return 22/4294967296}
   localStorage.setItem('des.tour.v1','done')
   localStorage.setItem('des.pace','Step');localStorage.setItem('des.qa','1')
  })
@@ -49,6 +46,11 @@ async function test(browser,touch){
  try{
   await page.goto(site+'index.html?players=2')
   await tap(find('.qsStart'))
+  // Seed the actual deal after opening the menu, which can also draw randomness.
+  await page.evaluate(()=>{
+   const random=Math.random
+   Math.random=()=>{Math.random=random;return 60/4294967296}
+  })
   await tap(find('.aiDone'))
   await ready()
   await page.evaluate(()=>document.fonts.ready)
@@ -62,8 +64,11 @@ async function test(browser,touch){
   }
   await tap(guard)
   await face.locator('.art5').waitFor()
-  assert.equal(await play.count(),0,'Defender must stay read-only')
+  // Defender can also be played normally, but tapping the face never commits.
+  assert(await play.isVisible())
   await tap(face)
+  assert(await back.isVisible())
+  await tap(back)
   await ready()
   await open()
   await tap(back)

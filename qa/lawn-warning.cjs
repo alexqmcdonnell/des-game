@@ -19,7 +19,7 @@ const names=['Alex','Jo','Ren','Dave','Mia','Zoe'],code='ABCDEF2345'
   }
   throw Error('No fixture for '+phase)
  }
- const cases=[fixture(20,'finalSwap'),fixture(2,'remix'),fixture(1,'place')]
+ const cases=[fixture(3,'finalSwap'),fixture(2,'remix'),fixture(2,'place')]
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium'})
  try{
   for(const [width,height] of [[390,844],[320,568],[844,390],[1280,760]]){
@@ -103,7 +103,7 @@ const names=['Alex','Jo','Ren','Dave','Mia','Zoe'],code='ABCDEF2345'
       await hit('#undoMix')
      }
     }
-    assert.equal(await p.locator('.yours .growthCount').first().innerText(),'+'+stars)
+    assert.equal(await p.locator('.yours [data-slot="'+slot+'"] .growthCount').innerText(),'+'+stars)
     assert.equal(moves,0)
     await p.goto('about:blank')
    }

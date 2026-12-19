@@ -43,7 +43,10 @@ const base=process.argv[2]||'http://127.0.0.1:4180/'
     for(const size of [2,3,4,5,6,'all']){
      await p.click('[data-size="'+size+'"]')
      await check()
-     if(page==='playtest')assert.equal(await p.locator('.pair').count(),3)
+     if(page==='playtest'){
+      assert.equal(await p.locator('.pair').count(),3)
+      assert.equal(await p.locator('#six .metric').count(),size===6||size==='all'?10:0)
+     }
      else assert.equal(await p.locator('.positions').count(),4)
     }
     console.log('PASS',page,width)

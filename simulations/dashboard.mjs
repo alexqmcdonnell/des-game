@@ -6,8 +6,8 @@ import {
   stillId, vertical, YOGA
 } from '../lineup-cards.mjs'
 
-const [currentFile, strategyFile, priorFile, lateFile] = process.argv.slice(2)
-assert(currentFile && strategyFile && priorFile && lateFile, 'Provide rules 15 deals, strategies, rules 14 deals and late Dining replays')
+const [currentFile, strategyFile, priorFile, lateFile, cappedFile, paceFile] = process.argv.slice(2)
+assert(currentFile && strategyFile && priorFile && lateFile && cappedFile, 'Provide rules 16 deals, strategies, rules 14 deals, late Dining replays and rules 15 deals')
 const sum = a => a.reduce((s,v) => s+v, 0)
 const pct = (x,n) => n ? 100*x/n : null
 const avg = (x,n) => n ? x/n : null
@@ -23,7 +23,7 @@ function group(){
     firstWin:0, firstFair:0, close:0, tied:0, margin:0, comeback:0, outright:0,
     foGain:0, foKeep:0, foMax:0, foPlusFour:0,
     verticalPair:{teams:0,wins:0},
-    lawn:{priorTurns:0,over:0,full:0,shorter:0,longer:0},
+    lawn:{priorTurns:0,cappedTurns:0,over:0,full:0,shorter:0,longer:0},
     investor:{plays:0, guesses:0, hits:0},
     dining:{plays:0, empty:0, cards:0, net:0, buckets:[0,1,2].map(()=>({count:0,net:0,positive:0})), gross:0, max:0, first:0, positive:0, peak:null},
     pairs:new Map(), roles:cards.map(idOf), finishSeats:Array(6).fill(0)
@@ -200,8 +200,9 @@ const games = input(currentFile)
 assert(games.length && games.length%sizes.length===0)
 const groups = Object.fromEntries([...sizes,'all'].map(n => [n,group()]))
 const strategy = JSON.parse(readFileSync(strategyFile,'utf8'))
-const rules = scoringFor(15)
-const prior = input(priorFile)
+const rules = scoringFor(16)
+const prior = input(priorFile), capped = input(cappedFile)
+assert.equal(games.length,capped.length)
 assert.equal(games.length,prior.length)
 const late = input(lateFile).map(line=>JSON.parse(line))
 assert(late.length && late.every(g=>g.k>=18000 && g.k<19000))
@@ -214,17 +215,20 @@ const lateStats = {
 for(const [i,line] of games.entries()){
   const game = JSON.parse(line), n = sizes[i%sizes.length]
   assert.deepEqual([game.n,game.k],[n,Math.floor(i/sizes.length)])
-  const old = JSON.parse(prior[i])
+  const old = JSON.parse(prior[i]), cap = JSON.parse(capped[i])
+  assert.deepEqual([cap.n,cap.k,cap.first,cap.opening],[old.n,old.k,old.first,old.opening])
   assert.deepEqual([game.n,game.k,game.first,game.opening],[old.n,old.k,old.first,old.opening])
   const previous = Math.max(...old.rows.flat().map(growth))
-  const now = Math.max(...game.rows.flat().map(growth))
+  const now = Math.max(...cap.rows.flat().map(growth))
+  assert(game.rows.flat().every(id=>growth(id)<=LAWN_CAP))
   assert(now<=LAWN_CAP)
   for(const {lawn} of [groups[n],groups.all]){
     lawn.priorTurns+=old.turns
+    lawn.cappedTurns+=cap.turns
     lawn.over+=Number(previous>LAWN_CAP)
     lawn.full+=Number(now===LAWN_CAP)
-    lawn.shorter+=Number(game.turns<old.turns)
-    lawn.longer+=Number(game.turns>old.turns)
+    lawn.shorter+=Number(cap.turns<old.turns)
+    lawn.longer+=Number(cap.turns>old.turns)
   }
   record(game,[groups[n],groups.all],rules)
 }
@@ -235,7 +239,14 @@ for(const n of [...sizes,'all']){
   assert(Math.abs(sum(strategy[n].map(x=>x.win-x.fair)))<.01)
   const lawn=groups[n].lawn
   lawn.priorTurns/=s.games
+  lawn.cappedTurns/=s.games
   groups[n] = {...s,strategies:strategy[n],lawn}
   if(n==='all')groups[n].late=lateStats
 }
+const pace=JSON.parse(readFileSync(paceFile,'utf8'))
+for(const mode of ['live','starter','opening','catchup','delay']){
+  assert.equal(pace[mode].games,pace.live.games)
+  assert.equal(pace[mode].allFull,100)
+}
+groups.all.pace=pace
 console.log('export default '+JSON.stringify(groups,(_,x)=>typeof x==='number'?Math.round(x*1000)/1000:x))

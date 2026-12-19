@@ -8,8 +8,10 @@ const names=['Alex','Mia','Tom','Moe','Sam','Max'],code='ABCDEF2345'
  try{
   for(const [me,width,height,reduce,chatFirst] of [[0,320,568,false,true],[0,390,844,true,false],[2,390,844,false,false],[5,1120,800,false,false]]){
    const g=table({seed:3,names})
-   for(let k=0;k<47;k++)g.advance(0)
+   for(let k=0;k<45;k++)g.advance(0)
    assert.equal(g.q.type,'target')
+   assert.equal(g.q.c,10)
+   assert.equal(g.q.options[0].card.name,'Yoga Des')
    const p=await b.newPage({viewport:{width,height},isMobile:width<700,hasTouch:width<700,reducedMotion:reduce?'reduce':'no-preference'})
    p.setDefaultTimeout(10500)
    const errors=[]

@@ -1,4 +1,4 @@
-# Des playtests · Rules 15
+# Des playtests · Rules 16
 
 [Current rules](https://desgame.ca/playtest.html) · [Jockey experiment](https://desgame.ca/jockey.html) · [Dining trials](dining.md)
 
@@ -10,17 +10,19 @@ Use Node 24 at the revision containing these reports. Run from the repo root. Ea
 
 ```sh
 node simulations/dining.mjs rules14 deals 2400 >/tmp/des-prior.jsonl
-node simulations/dining.mjs rules15 late 1000 >/tmp/des-late.jsonl
-node simulations/dining.mjs rules15 deals 2400 >/tmp/des-main.jsonl
+node simulations/dining.mjs rules16 late 1000 >/tmp/des-late.jsonl
+node simulations/dining.mjs rules15 deals 2400 >/tmp/des-cap.jsonl
+node simulations/dining.mjs rules16 deals 2400 >/tmp/des-main.jsonl
 node simulations/strategies.mjs 600 >/tmp/des-strategies.json
-node simulations/dashboard.mjs /tmp/des-main.jsonl /tmp/des-strategies.json /tmp/des-prior.jsonl /tmp/des-late.jsonl >playtest-data.mjs
+node simulations/six.mjs 350 >/tmp/des-six.json
+node simulations/dashboard.mjs /tmp/des-main.jsonl /tmp/des-strategies.json /tmp/des-prior.jsonl /tmp/des-late.jsonl /tmp/des-cap.jsonl /tmp/des-six.json >playtest-data.mjs
 node simulations/dining.mjs slope deals 1200 >/tmp/des-slope.jsonl
 node simulations/dining.mjs rail2 deals 1200 >/tmp/des-rail2.jsonl
 node simulations/dining.mjs rail3 deals 1200 >/tmp/des-rail3.jsonl
-node simulations/jockey.mjs /tmp/des-main.jsonl /tmp/des-slope.jsonl /tmp/des-rail2.jsonl /tmp/des-rail3.jsonl >jockey-data.mjs
+node simulations/jockey.mjs /tmp/des-cap.jsonl /tmp/des-slope.jsonl /tmp/des-rail2.jsonl /tmp/des-rail3.jsonl >jockey-data.mjs
 ```
 
-Use a static server on port 4180 and run `node qa/playtests.cjs`. The late-Dining paragraph uses a separate set of 5,000 deals under rules 15. See [Dining trials](dining.md) for the original experiment. The Lawn Care comparison reuses 12,000 matched games from rules 14. Update narrative observations when refreshing either report.
+Use a static server on port 4180 and run `node qa/playtests.cjs`. The late-Dining paragraph uses a separate set of 5,000 deals under rules 16. See [Dining trials](dining.md) for the original experiment. The Lawn Care comparison reuses 12,000 matched pairs from rules 14 and 15 so Jockey stays constant. Update narrative observations when refreshing either report.
 
 ## How to read the numbers
 
@@ -32,8 +34,12 @@ Use a static server on port 4180 and run `node qa/playtests.cjs`. The late-Dinin
 - Compare cards against their own table-size mix. Expected opening wins sum 1 / table size over seats dealt the card. Opening advantage is the difference from expectation divided by those seats. The 95% intervals use game-level residuals so multiple copies in one deal stay together. They are exploratory and unadjusted for multiple comparisons.
 - Count a pair once per final team when a shared edge creates a positive bonus. Average points count individual edges. Direct additions go to their source edge. Doubling credits the increase on the recipient, split across qualifying doublers. Strong lineups are more likely to assemble certain pairs. Observed pair win rates cannot isolate the effect of a single move.
 - Strategy tests use 600 independent deals per size. Shuffle the four policies, cycle that order over seats, and rotate through four runs so each seat sees every policy with the same starting hand. Opponents also rotate. Intervals group the four replays by deal. Different policy settings include memory, aggression and planning, so a style comparison measures the whole policy.
-- For Jockey, replay the first 1,200 deals per size under each alternative. The 6,000 baseline games are already in the main sample. The current report and Jockey test therefore cover 42,000 distinct simulation runs including the 12,000 strategy runs. The later trials change point evaluation in memory for the AI and scoring. Check identical openings, correct column bonuses and doublers. The paired interval measures the change in opening win share compared with Photo Finish, grouped by deal. Values on a finished board are conditional on keeping the card.
+- For Jockey, replay the first 1,200 deals per size under each alternative. The 6,000 Left +2 games are already in the current sample. Photo Finish remains the rules 15 baseline. The current report and Jockey test therefore cover 42,000 distinct simulation runs including the 12,000 strategy runs. The later trials change point evaluation in memory for the AI and scoring. Check identical openings, correct column bonuses and doublers. The paired interval measures the change in opening win share compared with Photo Finish, grouped by deal. Values on a finished board are conditional on keeping the card.
+
+## Six-player pacing
+
+The independent comparison uses the first 350 six-player seeds and the same unmodified bot policies. Each variant follows the full-team finish rule. A full-team opportunity means a player starts a regular turn with six occupied spots. Count distinct players once, including those who choose to pass. The comparison includes the live control, a simultaneous opening placement from hand with scoring only, a bonus draw and play on each first turn, a bonus draw and play for trailing teams with two or more gaps once a rival is full, and an extra peaceful round. A shorter game in turns can still take longer in real time if individual turns get more complex. None of these alternatives has shipped.
 
 ## Decisions to revisit at a human table
 
-Try to deny Captain a vertical connection with Concert. See whether rivals recognize the threat early enough to respond. Track whether late Dining feels like a comeback or a delay. For Inside Rail, start with a 1★ base and +2★ on the left. The +3★ version was common on winning teams. If the left slot feels automatic, the 3–2–1 gradient offers a second choice at the cost of the Hiker interaction. Photo Finish is still live.
+Try to deny Captain a vertical connection with Concert. See whether rivals recognize the threat early enough to respond. Track whether late Dining feels like a comeback or a delay. Inside Rail is live at 1★ plus 2★ on the left. The +3★ version was common on winning teams. If the left slot feels automatic, the 3–2–1 gradient offers a second choice at the cost of the Hiker interaction.

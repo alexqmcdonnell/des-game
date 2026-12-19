@@ -4,6 +4,10 @@ Read this first. The [design bible](GAME-DESIGN.md) describes the experience, th
 
 ## Where we left off
 
+**Skipper buys time.** A player who is behind near the finish can deliberately knock a card out of a rival’s full team to earn another trip around the table. Keep that tactical choice available late. A player should see the exact full card, owner, spot and stack before committing the Takeout. Defender can still stop it.
+
+**Six-player timing is under study.** Keep everyone’s team full at the finish and leave most players room for ordinary turns after reaching six. A cut-off when the first team fills would miss that goal. In 350 matched deals, an extra first-turn draw and play saved roughly one trip around the table and preserved full-team opportunities. Six bonus actions still cost time. A simultaneous scoring-only setup saved more turns but reduced those opportunities. Time both at a human table before picking a rule. No pacing experiment has shipped.
+
 **Who is playing.** Keep the owner’s name and face anchored at the top left of the play area. The teal turn pill needs only the words. Animate the face in place. On phones a decision that needs the full row takes priority. Opponents’ names stay left and their hand fans stay right so the art remains visible.
 
 **Rules 16 · Inside Rail.** Jockey competes for the two left spots. That makes his racing theme matter and leaves the middle for Concert. Jockey starts at 1★, scores 3★ on the left and can double once to 6★. Hiker counts his 1★ base everywhere. Left +2 appeared on 38.6% of simulated winners, close to the old 38.8%. The +3 alternative reached 48.8%. Look for interesting choices when both left spots are taken. Saved games through rules 15 retain Photo Finish.

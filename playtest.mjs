@@ -35,6 +35,29 @@ function pairView(d){
 }
 const selector=(id,entries,val)=>`<select id="${id}" aria-label="Rank ${id} by">${Object.entries(entries).map(([k,s])=>`<option value="${k}" ${val===k?'selected':''}>${s}</option>`).join('')}</select>`
 let dataset='distribution'
+function pacing(){
+ const p=data.all.pace
+ const labels={live:'Current',starter:'Set up',opening:'Play twice',catchup:'Catch up',delay:'Peace to 3'}
+ const chart=(measure,max,fmt)=>Object.entries(labels).map(([k,label])=>metric(label,p[k][measure],max,fmt(p[k][measure]),p.live[measure])).join('')
+ return `<section id="six">
+ ${title('Six players · '+num(p.live.games)+' matched deals per rule','Can we save a trip around the table?')}
+ <p>In every test, all six teams filled up before Final Optimization. We also checked how often at least four players started a regular turn with a full team.</p>
+ <div class="half" style="margin-top:20px">
+ <article class="dark"><h3>Turns to finish</h3>
+ ${chart('turns',60,v=>v.toFixed(1))}
+ <small>One turn can include two plays. These counts measure handoffs. Actual play time may differ. The tick marks the current rule.</small></article>
+ <article><h3>Four or more got that turn</h3>
+ ${chart('fourPlus',100,pct)}
+ <small>Each person counts once, even if they played several turns with a full team.</small></article>
+ </div>
+ <table style="margin:24px 0"><thead><tr><th>Rule</th><th>Avg. round</th><th>95th %ile</th><th>Players¹</th></tr></thead>
+ <tbody>${Object.entries(labels).map(([k,label])=>`<tr class="${k==='live'?'current':''}"><td>${label}</td><td>${p[k].round.toFixed(1)}</td><td>${p[k].p95Round}</td><td>${p[k].fullPlayers.toFixed(2)}</td></tr>`).join('')}</tbody></table>
+ <small>Both round columns show when regular play ended. ¹Average number of players who began a turn with all six spots occupied.</small>
+ <p class="call">Playing twice saved ${(-p.opening.delta).toFixed(1)} turns and kept full-team play close to the original.</p>
+ <p><b>Set up</b> lets everyone choose a starter from their opening hand at the same time. Scoring only. <b>Play twice</b> adds a draw and a play to everyone’s first turn. <b>Catch up</b> gives that bonus to anyone starting two or more spots short while a rival has six. <b>Peace to 3</b> delays attacks until round four.</p>
+ <small style="margin-top:12px">These are experiments. Six-player games still follow the usual rules.</small>
+ </section>`
+}
 function scores(d){
  const a=d[dataset],b=a.bins,max=b.length-1
  const lo=Math.min(a.min,Math.floor(a.mean-a.sd*3)),hi=Math.max(max,Math.ceil(a.mean+a.sd*3))
@@ -116,7 +139,7 @@ function render(n){
  ${a.map(s=>metric(policy[s.policy],s.win,Math.ceil(best.win*1.14),pct(s.win),s.fair)).join('')}
  <small>The white tick marks an even split. Each deal ran four times so every style tried every seat.</small></article>
  <article><div class="eyebrow">${size} · Strategy</div><h3>${who} leads at ${pct(best.win)}</h3>
- <p>${n==='all'?'Building for later beats rushing by '+(best.win-a.at(-1).win).toFixed(1)+' percentage points. The combo strategy wins most often at five and six seats.':best.win-a[1].win<1?'Less than one percentage point separates the top two. Treat this as a close result.':'A '+(best.win-a[1].win).toFixed(1)+' point lead over the next style is worth a look in human play.'} The bots differ in how much they value future moves, disrupting rivals and tracking hands.</p>
+ <p>${n==='all'?'Building for later beats rushing by '+(best.win-a.at(-1).win).toFixed(1)+' percentage points. The top three styles were within one point of each other overall. Balanced edged ahead at six seats.':best.win-a[1].win<1?'Less than one percentage point separates the top two. Treat this as a close result.':'A '+(best.win-a[1].win).toFixed(1)+' point lead over the next style is worth a look in human play.'} The bots differ in how much they value future moves, disrupting rivals and tracking hands.</p>
  <table><thead><tr><th>Style</th><th>vs expected</th><th>Score</th><th>Final gain</th></tr></thead><tbody>${a.map(s=>`<tr><td>${policy[s.policy]}</td><td>${pp(s.lift)}</td><td>${star(s.score)}</td><td>+${star(s.foGain)}</td></tr>`).join('')}</tbody></table>
  <details><summary>What each bot prioritizes</summary><p>Build combos looks further ahead and remembers more moves. Rush optimizes immediate points. Attack values denying points to rivals. Balanced weighs both. All use the same legal moves. The 95% interval for the leading style’s gap from expectation is ${pp(best.lift-best.ci)} to ${pp(best.lift+best.ci)}.</p></details>
  </article></div></section>
@@ -145,15 +168,16 @@ function render(n){
  <article><div class="eyebrow">Turn order · ${size}</div><h3>Does going first help?</h3>
  ${n==='all'?[2,3,4,5,6].map(k=>metric(k+' players',data[k].firstWin,55,pct(data[k].firstWin),100/k)).join(''):d.bySeat.map((v,i)=>metric('Seat '+(i+1),v,base*1.3,pct(v),base)).join('')}
  <small>${n==='all'?'First seat win rate at each table size.':'Win rate in play order, starting with the first player.'} The tick marks an even split.</small></article></div></section>
+ ${n==="all"||n==="6"?pacing():""}
  <section id="lawn"><div class="half">
- <article class="dark"><div class="portrait">${art(19,'Lawn Care')}<div><div class="eyebrow">Lawn Care · ${size}</div><h3>Does the cap save time?</h3></div></div>
- <div class="facts">${row('Average turns before',lawn.priorTurns.toFixed(2))}${row('With the +4★ cap',d.turns.toFixed(2))}</div>
- <small>Before the cap, ${num(lawn.over)} of ${num(d.games)} games ended with a Lawn Care above +4★. Now ${num(lawn.full)} finish at the limit and none go over.</small></article>
+ <article class="dark"><div class="portrait">${art(19,'Lawn Care')}<div><div class="eyebrow">Lawn Care · Rules 14 vs 15 · ${size}</div><h3>Does the cap save time?</h3></div></div>
+ <div class="facts">${row('Average turns before',lawn.priorTurns.toFixed(2))}${row('With the +4★ cap',lawn.cappedTurns.toFixed(2))}</div>
+ <small>Before the cap, ${num(lawn.over)} of ${num(d.games)} games ended with a Lawn Care above +4★. With the cap, ${num(lawn.full)} finished at the limit and none went over. Both tests used Photo Finish.</small></article>
  <article><div class="eyebrow">Same deals · Change in length</div><h3>${pct(100*(d.games-lawn.shorter-lawn.longer)/d.games)} finished in the same number of turns</h3>
  ${metric('Shorter',lawn.shorter,Math.max(1,lawn.shorter,lawn.longer),num(lawn.shorter))}
  ${metric('Longer',lawn.longer,Math.max(1,lawn.shorter,lawn.longer),num(lawn.longer))}
  <p>Once Lawn Care has four cards underneath, the player can’t keep feeding it their only draw. Other moves can still delay the finish.</p></article></div></section>
- <details><summary>How to read the tests</summary><p>All games use the 90-card rules 15 deck with Lawn Care capped at +4★. The main sample has 2,400 seeded games at each size and 48,000 player seats. A second independent test repeats 600 deals per size four ways. No human matches or private room data are included.</p><p>Winners split one unit of credit in a tie. A card counts once per team for appearances, even with duplicates. Expected win rates average one divided by the player count over the relevant seats. Overall rates reflect the mix of sizes. Opening estimates group uncertainty by deal. These are exploratory comparisons across 20 cards. Small differences may be chance. Bot strategy and card survival affect final lineup rates.</p><p><a href="https://github.com/alexqmcdonnell/des-game/tree/main/simulations">Reproduce the simulations →</a></p></details>`
+ <details><summary>How to read the tests</summary><p>The main sample uses the 90-card rules 16 deck with Inside Rail and the +4★ Lawn Care cap. It includes 2,400 seeded games at each size and 48,000 player seats. A second independent test repeats 600 deals per size four ways. No human matches or private room data are included.</p><p>Winners split one unit of credit in a tie. A card counts once per team for appearances, even with duplicates. Expected win rates average one divided by the player count over the relevant seats. Overall rates reflect the mix of sizes. Opening estimates group uncertainty by deal. These are exploratory comparisons across 20 cards. Small differences may be chance. Bot strategy and card survival affect final lineup rates.</p><p><a href="https://github.com/alexqmcdonnell/des-game/tree/main/simulations">Reproduce the simulations →</a></p></details>`
  scores(d)
  $('#sample').onchange=e=>{dataset=e.target.value;scores(d)}
  cardView(d);pairView(d)

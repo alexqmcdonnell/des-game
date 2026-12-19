@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {localScore,score,neighbors} from '../lineup-cards.mjs'
+import {scoringFor,neighbors} from '../lineup-cards.mjs'
+const {localScore,score}=scoringFor(15)
 const sets=process.argv.slice(2).map(f=>readFileSync(f,'utf8').trim().split('\n'))
 assert.equal(sets.length,4)
 const nGames=sets[1].length

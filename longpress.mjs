@@ -117,6 +117,18 @@ export function readCard(modal,source,name,html,actions,reuse=false){
   '<div class="focusActions"><button type="button" data-return-card aria-label="Put card back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.5" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>'+
   '<button type="button" data-play-card autofocus aria-describedby="readingFace">Play</button></div></div>':
   '<button type="button" class="close" aria-label="Put card back" aria-describedby="readingFace" autofocus><span class="zoom" id="readingFace">'+html+'</span></button>'
+ if(actions?.takeout){
+  const panel=layer.querySelector('.playFocus')
+  panel.classList.add('takeoutFocus')
+  const owner=document.createElement('div')
+  owner.className='takeoutOwner'
+  owner.textContent=actions.takeout
+  panel.prepend(owner)
+  const confirm=panel.querySelector('[data-play-card]')
+  confirm.textContent='Take out'
+  confirm.classList.add('commitMove')
+  panel.querySelector('[data-return-card]').setAttribute('aria-label','Cancel takeout')
+ }
  if(!reuse)layer.showModal()
  if(actions?.slots?.length)placeBesideTeam(layer,source,actions.slots)
  const card=layer.querySelector('.zoom')
@@ -173,6 +185,9 @@ export function readCard(modal,source,name,html,actions,reuse=false){
  on('keydown',e=>e.stopPropagation())
  on('click',e=>{
   e.stopPropagation()
+  // Choosing a target in the rival viewer reuses this dialog. The old
+  // button's click must not count as a tap outside the newly raised card.
+  if(!layer.contains(e.target))return
   if(e.detail&&dragged)return
   if(actions&&card.contains(e.target)||e.target.closest('#readingRules'))return
   const pick=e.target.closest('[data-read-hand]')
@@ -202,7 +217,7 @@ export function readCard(modal,source,name,html,actions,reuse=false){
   if(!e.isPrimary||closing)return
   dragged=false
   if(actions&&e.target.closest('button,#readingRules'))return
-  start={id:e.pointerId,x:e.clientX,y:e.clientY,fromCard:actions&&card.contains(e.target)}
+  start={id:e.pointerId,x:e.clientX,y:e.clientY,fromCard:actions?.drag&&card.contains(e.target)}
   layer.setPointerCapture(e.pointerId)
  })
  on('pointermove',e=>{

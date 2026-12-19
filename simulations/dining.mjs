@@ -1,20 +1,21 @@
 // Node 24. See dining.md. Keep the three historical menus frozen at Rules 13.
-// Rules 14 are frozen at the previous playtest. Rules 15 and Inside Rail use this checkout.
+// Freeze the Jockey experiment at rules 15. Rules 16 use the current checkout.
 import {execFileSync} from 'node:child_process'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 
 const [menu='current',batch='deals',limit,format]=process.argv.slice(2)
 const rail = {slope:[3,2,1],rail2:[3,1,1],rail3:[4,1,1]}[menu]
-const live=menu==='rules15'||!!rail
-const modern=menu==='rules14'||live
+const live=menu==='rules16'
+const previous=menu==='rules15'||!!rail
+const modern=menu==='rules14'||previous||live
 const dashboard=modern||format==='dashboard'
 assert(modern||['current','three','two'].includes(menu))
 assert(['deals','late','first'].includes(batch))
 const count=Number(limit??({deals:2400,late:1000,first:850})[batch])
 assert(Number.isSafeInteger(count)&&count>0)
 const read=name=>live?readFileSync(new URL('../'+name+'.mjs',import.meta.url),'utf8'):
- execFileSync('git',['show',(modern?'c87eb14:':'a6a242e:')+name+'.mjs'],{encoding:'utf8'})
+ execFileSync('git',['show',(previous?'587b7ec:':modern?'c87eb14:':'a6a242e:')+name+'.mjs'],{encoding:'utf8'})
 const url=text=>'data:text/javascript;base64,'+Buffer.from(text).toString('base64')
 let cards=read('lineup-cards')
 if(rail){
@@ -44,7 +45,7 @@ const ai=url(link(read('lineup-ai')))
 const M=await import(url(link(read('lineup')).replace(/'\.\/lineup-ai\.mjs[^']*'/,"'"+ai+"'")))
 const history=url(link(read('match-history')))
 const {botView}=await import(url(read('checkpoint').replace(/'\.\/match-history\.mjs[^']*'/,"'"+history+"'")))
-assert.equal(M.RULES,live?15:modern?14:13)
+assert.equal(M.RULES,live?16:previous?15:modern?14:13)
 const probe=M.buffet([13,9,13,null,13,null],1,4)
 assert.equal(probe.food.length,menu==='two'||modern?2:3)
 assert.equal(M.score([9,null,null,null,null,null]),menu==='three'?3:modern?2:0)
