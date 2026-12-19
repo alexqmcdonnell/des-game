@@ -259,6 +259,10 @@ async function test(browser,scenario){
      break
     default:throw Error('Unknown phase '+phase)
    }
+   if(await loc('.diningChoice .commitMove:disabled').isVisible()){
+    await hit('.mealOption button',0)
+    await hit('.mealOption button',1)
+   }
    if(await loc('.commitMove').isVisible())await hit('.commitMove')
    if(await loc('#modal[open][data-kind=act] [data-action]:not(.fanConfirm)').isVisible())await hit('#modal[open] [data-action]')
   }

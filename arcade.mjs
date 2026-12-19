@@ -1,3 +1,4 @@
+import {diningPreview} from './dining-preview.mjs'
 import {tableChat} from './table-chat.mjs'
 import {revealGuesses} from './investor-reveal.mjs'
 import {playButton,playFilm} from './play-film.mjs?v=83'
@@ -789,64 +790,59 @@ function launch(M){
    drag:(event,rect)=>request===state.question&&isDragging.fromFocus(event,b,rect)
   },reuse)
  }
- // Three adjacent teammates give the placement three legal outcomes. Keep
- // the card staged until the player picks a survivor and confirms the pair.
+ // Confirm the placement and its mandatory meal together.
  function chooseMeal(k,origin){
   if(sent||showingIntro||cancelReveal)return true
-  const {options}=state.question,{slot,spare}=options[k]
+  const {options}=state.question,{slot}=options[k]
   const team=state.players[0].slots,old=team[slot]
-  const row=M.put(ids(team),slot,M.DINER)
+  const preview=diningPreview(ids(team),slot)
+  if(!preview.choices.length)return false
   const target=root.querySelector('.yours [data-pick="'+k+'"] button')
-  const loss=n=>n?'Discard '+n+' tucked card'+(n===1?'':'s')+'.':''
-  const replacing=old?'Replace '+(old.height>1?old.height+' Chefs':old.name):''
-  if(spare==null){
-   const discarded=M.buffet(row,slot,null,state.rules)?.discarded
-   if(!discarded)return false
-   const warning=[removalLoss(old),loss(discarded)].filter(Boolean).join(' ')
-   stageChoice(target,k,(replacing||'Play Dining')+'?','Play',warning,'openingChoice',origin)
-   return true
-  }
-  const hint=removalLoss(old)||(old?replacing+'.':'')
-  stageChoice(target,k,'Choose one to keep','Play',hint,'diningChoice',origin)
+  const hint=removalLoss(old)||(old?'Replace '+(old.height>1?old.height+' Chefs':old.name)+'.':'')
+  stageChoice(target,k,preview.title,'Confirm',hint,'diningChoice',origin)
   const cue=root.querySelector('.diningChoice'),commit=cue.querySelector('.commitMove')
   const detail=cue.querySelector('small')||cue.querySelector('div').appendChild(document.createElement('small'))
   detail.id='mealHint'
   commit.setAttribute('aria-describedby',detail.id)
-  commit.disabled=true
-  delete commit.dataset.action
   root.querySelector('.personal .hand').inert=true
-  const choices=[]
+  const buttons=new Map()
+  function update(){
+   const meal=preview.meal,n=meal?.discarded
+   for(const [s,b] of buttons)b.setAttribute('aria-pressed',String(preview.picked(s)))
+   cue.querySelector('b').textContent=preview.title
+   detail.textContent=[hint,n?'Discard '+n+' tucked card'+(n===1?'':'s')+'.':''].filter(Boolean).join(' ')
+   detail.hidden=!detail.textContent
+   const idx=preview.manual?options.findIndex(o=>o.slot===slot&&o.spare===preview.keep):k
+   commit.disabled=!meal||idx<0
+   if(commit.disabled)delete commit.dataset.action
+   else commit.dataset.action=idx
+   commit.textContent=meal?'Eat +'+meal.mealBonus+'★':'Confirm'
+  }
   for(const cell of root.querySelectorAll('.yours [data-slot]')){
    const s=+cell.dataset.slot
    if(slot===s)continue
-   const idx=options.findIndex(o=>o.slot===slot&&o.spare===s)
    delete cell.dataset.pick
-   cell.classList.toggle('available',idx>=0)
-   if(idx<0){
+   const adjacent=preview.choices.includes(s)
+   cell.classList.toggle('available',adjacent&&preview.manual)
+   if(!adjacent){
     cell.inert=true
     if(!team[s])cell.querySelector('.vacant').textContent=''
     continue
    }
    const b=cell.querySelector('button')
    cell.classList.add('mealOption')
-   choices.push(b)
-   b.setAttribute('aria-label',options[idx].label)
-   b.setAttribute('aria-pressed','false')
+   buttons.set(s,b)
+   b.setAttribute('aria-label','Eat '+(team[s].height>1?team[s].height+' Chefs':team[s].name))
+   if(!preview.manual)b.setAttribute('aria-disabled','true')
    b.onclick=e=>{
     e.stopPropagation()
-    if(sent)return
-    const meal=M.buffet(row,slot,s,state.rules)
-    for(const button of choices)button.setAttribute('aria-pressed',String(button===b))
-    cue.querySelector('b').textContent='Keep '+(team[s].height>1?team[s].height+' Chefs':team[s].name)+'?'
-    const warning=[hint,loss(meal.discarded)].filter(Boolean).join(' ')
-    detail.textContent=warning
-    detail.hidden=!warning
-    commit.textContent='Play +'+meal.mealBonus+'★'
-    commit.dataset.action=idx
-    commit.disabled=false
+    if(sent||!preview.manual)return
+    preview.toggle(s)
+    update()
     sound?.play('pickup')
    }
   }
+  update()
   return true
  }
  function chooseEat(button,k){

@@ -13,7 +13,7 @@ const names=['A','B'],code='ABCDEF2345'
    [390,844,12,[0,0,1,0,0,1,3,0,0,2],'FastPass'],
    [360,640,2471,[0,0,0,0,0,1,3,0,0,2,0,1,1,0,0,0,3,0,2,0,3,0,2,0],'replace']
   ]){
-   const t=table({seed,names,moves,rules:14,peaceful:true})
+   const t=table({seed,names,moves,rules:mode==='tap'?17:14,peaceful:true})
    const before=t.snapshot(0)
    assert.equal(!!t.q.extra,mode==='FastPass')
    assert.equal(!t.g.rows[0].includes(null),mode==='replace')
@@ -51,6 +51,14 @@ const names=['A','B'],code='ABCDEF2345'
    }else{
     await card.tap()
     await page.locator('dialog[open] [data-play-card]').tap()
+    if(mode==='tap'){
+     await spot(3).tap()
+     const forced=page.locator('.diningChoice .commitMove')
+     assert.equal(await forced.innerText(),'Eat +2★')
+     assert.equal(await page.locator('.mealOption [aria-pressed=true]').count(),2)
+     assert.deepEqual(sent,[])
+     await page.locator('.cancelMove').tap()
+    }
     await spot(1).tap()
    }
    const commit=page.locator('.diningChoice .commitMove')
@@ -58,17 +66,23 @@ const names=['A','B'],code='ABCDEF2345'
    assert(await commit.isDisabled())
    assert.equal(await page.locator('.mealOption').count(),3)
    await spot(0).tap()
-   assert.equal(+await commit.getAttribute('data-action'),keep(0))
+   assert(await commit.isDisabled())
+   await spot(4).tap()
+   assert.equal(+await commit.getAttribute('data-action'),keep(2))
+   await spot(4).tap()
+   assert(await commit.isDisabled())
    if(mode==='tap'){
     await page.locator('.cancelMove').tap()
     assert.equal(await page.locator('.finalPreview').count(),0)
     await spot(1).tap()
     assert(await commit.isDisabled())
+    await spot(0).tap()
    }
-   await spot(4).tap()
+   await spot(2).tap()
    const pick=keep(4)
    assert.equal(+await commit.getAttribute('data-action'),pick)
    assert.deepEqual(sent,[])
+   if(process.env.ARTIFACTS)await page.screenshot({path:process.env.ARTIFACTS+'/meal-'+mode+'.png'})
    await commit.tap()
    await page.waitForSelector('.yours [data-slot="1"] .art9 .growthCount')
    assert.deepEqual(sent,[[hand,pick]])

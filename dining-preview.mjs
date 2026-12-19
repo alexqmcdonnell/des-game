@@ -1,0 +1,24 @@
+import {around,buffet,DINER,put} from './lineup-cards.mjs?v=83'
+
+// Pick teammates directly. The saved move still identifies the one spared,
+// so choosing a pair is local and a single placement commits the whole meal.
+export function diningPreview(team,slot){
+ const row=put(team,slot,DINER)
+ const choices=around(row,slot)
+ const manual=choices.length===3
+ let picked=manual?[]:choices
+ return {
+  choices,manual,
+  picked:s=>picked.includes(s),
+  toggle(s){
+   if(!manual||!choices.includes(s))return
+   picked=picked.includes(s)?picked.filter(k=>k!==s):[...picked.slice(-1),s]
+  },
+  get keep(){return choices.find(s=>!picked.includes(s))},
+  get meal(){return manual&&picked.length!==2?null:buffet(row,slot,this.keep)},
+  get title(){
+   if(manual&&picked.length<2)return picked.length?'Choose one more':'Choose two to eat'
+   return picked.length===1?'Eat this teammate?':manual?'Eat these two?':'Eat both teammates?'
+  }
+ }
+}

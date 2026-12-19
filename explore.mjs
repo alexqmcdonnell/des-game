@@ -1,3 +1,4 @@
+import {diningPreview} from './dining-preview.mjs'
 import {scoringPreview} from './scoring-preview.mjs'
 import {cards,getCard,baseId,stackSize,pancakeId,pile,LAWN,LAWN_CAP,lawnId,growth,YOGA,stillId,score,DINER,buffet,consumed,unwrap,around,put,moved} from './lineup-cards.mjs?v=83'
 import {dreamArt} from './dream-face.mjs?v=83'
@@ -114,16 +115,16 @@ export function openExplore(existing,back,onMow){
   find('[data-do="undo"]').disabled=!!menu||!undo.length
   find('[data-do="clear"]').disabled=!!menu||!slots.some(Boolean)
   for(const [s,el] of spots.entries()){
-   const preview=menu?.slot===s,canKeep=menu?.choices.includes(s)
+   const preview=menu?.slot===s,food=menu?.preview?.choices.includes(s)
    const c=preview?cards[DINER]:slots[s],step=steps[s]
    const points=preview?c.stars:step.points
-   el.disabled=!!menu&&!canKeep
-   el.classList.toggle('keepChoice',!!canKeep)
+   el.disabled=!!menu&&!(food&&menu.preview.manual)
+   el.classList.toggle('mealChoice',!!food)
    el.classList.toggle('mealPreview',preview)
-   el.setAttribute('aria-pressed',s===selected&&!menu)
+   el.setAttribute('aria-pressed',food?menu.preview.picked(s):s===selected&&!menu)
    el.classList.toggle('labEmpty',!c)
    el.setAttribute('aria-label',preview?'Place '+c.name+' at '+label(s):
-    (canKeep?'Keep ':'')+label(s)+(c?', '+c.name+', '+scoreFormula(step):', empty'))
+    (food?'Eat ':'')+label(s)+(c?', '+c.name+', '+scoreFormula(step):', empty'))
    const depth=preview?0:stackSize(row[s])
    el.classList.toggle('labStack',!preview&&(depth>1||growth(row[s])>0||consumed(row[s])>0))
    el.classList.toggle('stackTarget',pending===chef&&depth>0)
@@ -150,9 +151,12 @@ export function openExplore(existing,back,onMow){
    detail='Discard all '+LAWN_CAP+' cards underneath.'
    buttons=tool('cancel','Cancel','Keep Lawn Care')+tool('replace','Replace','Replace Lawn Care with '+cards[menu.replace.dataset.draw].name)
   }else if(menu){
-   title=menu.choices.length?'Choose one to keep':'Return cards to the deck first'
-   detail=menu.choices.length?'Dining eats the other two.':''
-   buttons=tool('cancel','Cancel','Cancel Dining')
+   const {preview}=menu,meal=preview.meal
+   const blocked=meal&&spare(meal.row)<0
+   title=blocked?'Return cards to the deck first':preview.title
+   detail=meal?.discarded?'Discard '+meal.discarded+' tucked.':''
+   buttons=tool('cancel','Cancel','Cancel Dining')+
+    tool('confirmMeal',meal?'Eat +'+meal.mealBonus+'★':'Confirm','Confirm Dining',!meal||blocked)
   }else if(pending!=null){
    title='Where should '+short(cards[pending])+' go?'
    detail=pending===chef&&row.some(stackSize)?'Tap a Chef to stack or another spot to place.':'Tap a teammate to replace.'
@@ -259,12 +263,12 @@ export function openExplore(existing,back,onMow){
    if(!tuck)find('[data-do="cancel"]').focus({preventScroll:true})
    return
   }
-  if(drawn&&!tuck&&Number(origin.dataset.draw)===DINER&&around(row,s).length===3){
-   const choices=around(row,s).filter(k=>exploreMove(row,'draw',s,DINER,tucks,k)!==row)
+  if(drawn&&!tuck&&Number(origin.dataset.draw)===DINER&&around(row,s).length){
    reset()
-   menu={slot:s,choices}
+   const preview=diningPreview(row,s)
+   menu={slot:s,preview}
    render()
-   ;(spots[choices[0]]||find('[data-do="cancel"]')).focus({preventScroll:true})
+   ;(preview.manual?spots[preview.choices[0]]:find('[data-do="cancel"]')).focus({preventScroll:true})
    return
   }
   from??=origin.getBoundingClientRect()
@@ -278,9 +282,10 @@ export function openExplore(existing,back,onMow){
   if(cmd==='back')return dlg.close()
   if(cmd==='cancel'){reset();render();return}
   if(cmd==='replace')return place(menu.replace,menu.target,null,true)
+  if(cmd==='confirmMeal')return change('draw',menu.slot,DINER,spots[menu.slot].getBoundingClientRect(),menu.preview.keep)
   if(cmd)return change(cmd,selected)
   if(menu){
-   if(spot!=null&&menu.choices.includes(+spot))change('draw',menu.slot,DINER,spots[menu.slot].getBoundingClientRect(),+spot)
+   if(spot!=null&&menu.preview){menu.preview.toggle(+spot);render()}
    return
   }
   if(draw!=null){
@@ -310,7 +315,7 @@ export function openExplore(existing,back,onMow){
   if(stackSize(row[s])&&(draw!=null?Number(draw)===chef:stackSize(row[origin.dataset.spot])))return 'Stack'
   if(draw!=null&&baseId(row[s])===LAWN)return lawnFull(row[s])?lawnLimit:'Mow +1★'
   if(Number(draw)===DINER){
-   if(around(row,s).length===3)return 'Choose one to keep'
+   if(around(row,s).length===3)return 'Choose two to eat'
    const meal=buffet(put(row,s,DINER),s)
    return meal&&spare(meal.row)<0?'Return cards to the deck first':cards[DINER].power+' · +'+(meal?.mealBonus??0)+'★'
   }
@@ -355,7 +360,7 @@ function dragCards(dlg,place,remove,hint){
  }
  dlg.onpointerdown=e=>{
   const origin=e.target.closest('.labCard:not(.labEmpty):enabled')
-  if(!origin||origin.classList.contains('keepChoice')||!e.isPrimary||e.button!==0)return
+  if(!origin||origin.classList.contains('mealChoice')||!e.isPrimary||e.button!==0)return
   drag={id:e.pointerId,origin,x:e.clientX,y:e.clientY}
  }
  // A fast card drag must not start an inertial scroll. Chromium otherwise
