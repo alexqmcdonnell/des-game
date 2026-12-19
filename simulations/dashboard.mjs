@@ -22,6 +22,7 @@ function group(){
     games:0, seats:0, margins:Array(8).fill(0), turns:[], laps:[], score:0, winScore:0,
     firstWin:0, firstFair:0, close:0, tied:0, margin:0, comeback:0, outright:0,
     foGain:0, foKeep:0, foMax:0, foPlusFour:0,
+    verticalPair:{teams:0,wins:0},
     investor:{plays:0, guesses:0, hits:0},
     dining:{plays:0, empty:0, cards:0, net:0, buckets:[0,1,2].map(()=>({count:0,net:0,positive:0})), gross:0, max:0, first:0, positive:0, peak:null},
     pairs:new Map(), roles:cards.map(idOf), finishSeats:Array(6).fill(0)
@@ -76,6 +77,10 @@ function record(game, groups, M){
     const visible = new Set(row.filter(x => x!=null).map(baseId))
     const kept = row.every((id,s) => id===before[i][s] || (id===stillId && before[i][s]===YOGA))
     for(const A of groups){
+      if(row.some((id,s)=>id===14 && row[(s+3)%6]===17)){
+        A.verticalPair.teams++
+        A.verticalPair.wins+=wins[i]
+      }
       A.finishSeats[(i-first+n)%n] += wins[i]
       if(prev[i]<lead) A.comeback += wins[i]
       A.foGain += gain
@@ -167,6 +172,7 @@ function summary(A,n){
     tied:pct(A.tied,games),close:pct(A.close,games),margin:A.margin/games,
     comeback:pct(A.comeback,games),outright:pct(A.outright,games),
     foGain:A.foGain/seats,foKeep:pct(A.foKeep,seats),foMax:A.foMax,foPlusFour:pct(A.foPlusFour,seats),
+    verticalPair:{teams:A.verticalPair.teams,win:pct(A.verticalPair.wins,A.verticalPair.teams)},
     investor:{plays:v.plays,guesses:avg(v.guesses,v.plays),hits:avg(v.hits,v.plays),accuracy:pct(v.hits,v.guesses)},
     dining:{
       buckets:d.buckets.map(b=>({n:b.count,net:avg(b.net,b.count),positive:pct(b.positive,b.count)})),plays:d.plays,empty:pct(d.empty,d.plays),cards:avg(d.cards,d.plays),net:avg(d.net,d.plays),

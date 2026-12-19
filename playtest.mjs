@@ -43,7 +43,7 @@ function render(n){
  $('#report').innerHTML=`
  <section class="stats" id="overview">
  ${stat(pct(winner.winning),winner.name+' on winning teams')}
- ${stat(pct(top.win),'Win rate with Captain doubling Concert')}
+ ${stat(pct(d.verticalPair.win),'Win rate with Captain doubling Concert')}
  ${stat(pct(d.close),'Games decided by 2★ or less')}
  </section>
  <section id="cards">
@@ -55,7 +55,7 @@ function render(n){
  <section id="pairs">
  ${title('Position matters','Scoring pairs',selector('pairsort',{winning:'On winning teams',win:'Win rate together',points:'Direct bonus'},sortPair))}
  <div class="trio" id="combinations"></div>
- <p>Captain directly above or below Concert is the pairing to watch. Try Concert in the middle with 2★ teammates on both sides. Its 6★ becomes 12★ under Captain.</p>
+ <p>Captain and Concert can score side by side or vertically. The combined win rate is ${pct(top.win)}. In the ${num(d.verticalPair.teams)} teams where Captain doubled Concert vertically, it was ${pct(d.verticalPair.win)}. Try Concert in the middle with 2★ teammates on both sides. Its 6★ becomes 12★ under Captain.</p>
  <small style="margin-top:10px">Only pairs that generated a bonus on at least 100 teams qualify. Each team counts once per pair. The bonus averages all qualifying connections.</small>
  </section>
  <section id="strategy"><div class="half">
