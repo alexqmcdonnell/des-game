@@ -31,7 +31,7 @@ This is the implementation guide. [Game design](GAME-DESIGN.md) records the reas
 | Other actions | `.ui-secondary` for reversible changes and paired Cancel. `.ui-quiet` for Pass or Skip. `.ui-danger` for a destructive confirmation. Keep the X separate from step navigation. |
 | Spacing | Start at 8 px inset, 6 px between regions and 5–9 px card gaps. Tighten spacing first on short screens. Aim for at least 44 × 44 px tap targets. Match paired control heights and baselines. Keep icons centered with the label. |
 
-Use the existing decision strip and native buttons. The engine option index belongs on the committing button. Intermediate choices stay local. Keep visible labels, accessible names and keyboard behavior in sync. Check both text contrast and focus against the actual surface. Avoid feature-specific paint overrides.
+Use the existing decision strip and native buttons. Prefer a single verb when the prompt gives enough context. Security uses “Allow” for every incoming attack, with the consequence in the accessible description. The engine option index belongs on the committing button. Intermediate choices stay local. Keep visible labels, accessible names and keyboard behavior in sync. Check both text contrast and focus against the actual surface. Avoid feature-specific paint overrides.
 
 ## Build one interaction and reuse it
 

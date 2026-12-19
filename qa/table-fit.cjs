@@ -94,6 +94,7 @@ async function checkHover(page,phase){
    await page.waitForSelector('#board[data-phase='+(state.snapshot.v.question?.type||'finished')+']')
    await page.evaluate(()=>document.fonts.ready)
    if(phase.startsWith('block')){
+    assert.equal(await page.locator('.defendChoice button').innerText(),'Allow')
     const line=await page.locator('.ticker strong').textContent()
     assert.match(line,/ attacks with /)
     if(phase==='blockRemix'){

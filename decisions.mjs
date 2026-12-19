@@ -44,28 +44,23 @@ function defend(p,who,state){
   const name=who(p.attacker),victim=state.players[p.i].slots[p.slot]
   const lost=victim?.height>1?victim.height+' Chefs':victim?.name
   const gift=p.gift!=null?getCard(p.gift):null
-  let action='Allow attack',result=p.options[pass].desc
+  let result=p.options[pass].desc
   if(p.c===1||p.c===11){
-    action=p.c===1?'Allow swap':'Allow gift'
     result=lost+' → '+(p.c===1?name+'’s hand':'discard pile')+'. '+gift.name+' → your team.'
     if(gift.timing==='guard')result+=' Adjacent cards gain protection.'
     if(gift.timing==='play')result+=' No play power.'
   }else if(p.c===7){
-    action='Allow inspection'
     result=name+' sees your hand and takes a card.'
   }else if(p.c===8){
-    action='Play the Rally'
     result=state.players[p.i].slots.some(Boolean)?'Win twice to steal a Des.':'You have no Des to lose.'
   }else if(p.c===9){
     const has=state.hand.some(c=>c.id===p.request)
-    action='Allow request'
     result=has?'Give '+getCard(p.request).name+' to '+name+'.':'Choose a different card to give '+name+'.'
   }else if(p.c===10){
-    action='Allow discard'
     result='Discard '+lost+' and leave the spot empty.'
   }
   return `<div class="defendChoice">
-    <button class="ui-secondary" type="button" data-action="${pass}" aria-label="${action}. ${escapeText(result)}" title="${escapeText(result)}">${action}</button>
+    <button class="ui-secondary" type="button" data-action="${pass}" aria-label="Allow. ${escapeText(result)}" title="${escapeText(result)}">Allow</button>
   </div>`
 }
 
