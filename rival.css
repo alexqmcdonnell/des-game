@@ -159,9 +159,12 @@
 /* Moving miniatures leave the board DOM. Share the resting crop, framing
    and stars so that the artwork never switches to the printed layout. */
 :is(#board.lineup .mat .rivals .seat,.rivalFlight) .fullArt .topline span{display:none}
-:is(#board.lineup .mat .rivals .seat,.rivalFlight) .fullArt .portrait{
+:is(#board.lineup .mat .rivals .seat,.rivalFlight) .fullArt:where(:not(.art5)) .portrait{
  object-position:50% 24%;transform:none;mask-image:none
 }
+/* Retain Fort Knox’s lift and fade from lineup.css. When the miniature
+   gets shorter, crop around the raised eyes instead of the upper blinds. */
+:is(#board.lineup .mat .rivals .seat,.rivalFlight) .fullArt.art5 .portrait{object-position:50% 37%}
 :is(#board.lineup .mat .rivals .seat,.rivalFlight) .fullArt:is(.art11,.art13,.art18) .portrait{object-position:50% 0}
 :is(#board.lineup .mat .rivals .seat,.rivalFlight) .fullArt:before{box-shadow:inset 0 0 0 1px #fff3}
 :is(#board.lineup .mat .rivals .seat,.rivalFlight) .fullArt:after{
