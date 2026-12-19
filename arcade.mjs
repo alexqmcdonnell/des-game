@@ -623,8 +623,12 @@ function launch(M){
     const steal=event.delta>0
     title=whose(hit)+' team → '+(steal?whose(i)+' hand':'Discard pile')
     result=who(i)+' '+(steal?'took ':'discarded ')+(c.height>1?'all '+c.height+' Chefs':c.name)+'. '+(steal?'No power until played. ':'')+(live?who(hit)+' · '+state.players[hit].score+' → '+v.players[hit].score:'')
+   }else if(msg.startsWith('asked for ')){
+    // Legacy requests can also carry the offer flag on a miss.
+    title='Gluten-free Menu → '+whose(i)+' hand'
+    result=txt(who(i)+' '+msg)
    }else if(event.offer){
-    title=whose(i)+' hand · Diner'
+    title=M.cards[M.SANTA].power+' → '+whose(i)+' hand'
     result=who(i)+' '+txt(msg)
    }else if(event.recovered&&event.slot!=null){
     title='Discard pile → '+whose(i)+' team'
@@ -639,10 +643,6 @@ function launch(M){
     title=live?whose(i)+' team · '+old.score+' → '+now.score:whose(i)+' team · '+c.name
     result=live?[detail,drawn?'Draw '+drawn:''].filter(Boolean).join(' · ')||txt(msg):effectText(c,i,state.question?.extra)
     if(!live&&drawn>1)result=who(i)+' drew '+drawn+' cards.'
-   }else if(msg.startsWith('asked for ')){
-    title='Gluten-free Menu → '+whose(i)+' hand'
-    result=txt(who(i)+' '+msg)
-
    }
   }
   // Move only public cards with known origins. The Skipper collision
