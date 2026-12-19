@@ -16,7 +16,7 @@ const data=[
  ['Jockey',1,'Inside Rail','+2★ in the left column.'],
  ['Contractor',1,'Home Inspection','Attack: See a rival’s full hand. Take any 1 card.'],
  ['Pickle',3,'Rally','Attack: Challenge a rival to rock paper scissors. Winner takes 1 card from loser’s team and adds to their hand.'],
- ['Dining',2,'Gluten-Free Menu','Eat two adjacent cards. Place them under this card. +1★ for each. Stacks count as one. (discard stack if this card moves)'],
+ ['Dining',2,'Gluten-Free Menu','Eat two adjacent cards. Place them under this card. +1★ per card. A stack counts as one pick. (discard stack if this card moves)'],
  ['Skipper',2,'Takeout','Attack: Discard 1 Des from a rival’s team.'],
  ['Bartender',2,'On the House','Attack: Discard 1 rival card. Replace it with a card from your hand.'],
  ['Investor',1,'Due Diligence','Special Attack: Guess each rival’s hand size. For each correct guess, take 1 card from their team into your hand. (Cannot be blocked by Defender)'],
@@ -86,18 +86,12 @@ const allAdjacent={...cards[DINER],stars:0,badge:'★0',condition:'Eat all adjac
 const buffetCard={...allAdjacent,name:'Diner Des',timing:'score',power:'Buffet',text:'Buffet',
  condition:'Once per game, this card can consume all adjacent cards. Place consumed cards underneath. +2★ for every card consumed.'}
 const spent={...buffetCard,id:SPENT_DINER,count:0,spent:true,condition:'This Diner has already used Buffet.'}
-// Keep physical count in the low two digits (the entire deck has 90 cards).
-// Only meals with extra Chef layers need a separate count of occupied spots.
-// Ordinary meals and rule 16 or earlier deals keep their original IDs.
-const mealScale=100
-const mealId=(count,spots)=>SPENT_DINER-count-(spots===count?0:spots*mealScale)
-export const consumed=id=>Number.isSafeInteger(id)&&id<SPENT_DINER?(SPENT_DINER-id)%mealScale:0
+export const consumed=id=>Number.isSafeInteger(id)&&id<SPENT_DINER?SPENT_DINER-id:0
 const diners=new Map()
 export function getCard(id){
  if(id===SPENT_DINER)return spent
  if(consumed(id)){
-  if(!diners.has(id))diners.set(id,{...cards[DINER],id,meal:consumed(id),
-   mealBonus:Math.floor((SPENT_DINER-id)/mealScale)||consumed(id),count:0})
+  if(!diners.has(id))diners.set(id,{...cards[DINER],id,meal:consumed(id),mealBonus:consumed(id),count:0})
   return diners.get(id)
  }
  if(id===stillId)return still
@@ -147,9 +141,9 @@ export function places(row,id,closing=false,rules=14){
  return cells.filter(({slot})=>row[slot]==null||stackSize(row[slot])||full)
 }
 export const around=(row,s)=>neighbors[s].filter(k=>row[k]!=null)
-// All Chefs go under Dining together for one star per occupied spot.
+// A Chef stack fills one spot but contributes each physical card. A moved
 // Dining or Lawn Care sheds its tucks before the host card goes underneath.
-export function buffet(row,eat,spare,rules=17){
+export function buffet(row,eat,spare,rules=14){
  if(row[eat]!==DINER)return null
  const adjacent=around(row,eat)
  const food=rules>=14&&adjacent.length===3?adjacent.filter(s=>s!==(spare??adjacent[2])):adjacent
@@ -157,10 +151,9 @@ export function buffet(row,eat,spare,rules=17){
  if(!food.length)return null
  const meal=food.reduce((n,s)=>n+(stackSize(row[s])||1)+(rules<14?consumed(row[s]):0),0)
  const discarded=food.reduce((n,s)=>n+growth(row[s])+(rules>=14?consumed(row[s]):0),0)
- const spots=rules>=17?food.length:meal
- const next=put(row,eat,mealId(meal,spots))
+ const next=put(row,eat,SPENT_DINER-meal)
  for(const s of food)next[s]=null
- const mealBonus=rules>=14?spots:2*meal
+ const mealBonus=rules>=14?meal:2*meal
  return {eat,food,meal,mealBonus,discarded,row:next,label:'Eat '+meal+' for +'+mealBonus+'★'}
 }
 // A Defender can always be targeted. Two Defenders cannot shield each other.
@@ -174,8 +167,7 @@ export function doubles(a,b,vertical){
 // scores. Bind the rules once, without changing other games on this worker.
 function makeScoring(rules){
  const legacy=rules<11
- const deck=rules<17?cards.slice():cards
- if(rules>=14&&rules<17)deck[DINER]={...cards[DINER],condition:'Eat two adjacent cards. +1★ for each. (discard stack if this card moves)'}
+ const deck=rules<16?cards.slice():cards
  if(rules<16)deck[6]={...cards[6],stars:0,badge:'★0',power:'Photo Finish',text:'Photo Finish',condition:'+1★ per adjacent card.'}
  if(rules===14)deck[LAWN]={...cards[LAWN],condition:'Once per turn, you may place one card from your hand under this card. +1★ for each. (discard stack if this card moves)'}
  if(rules<14)deck[LAWN]={...cards[LAWN],condition:'Once per turn, you may place 1 card from your hand under this card. +1★ for each card. (cards are discarded if Lawn Care moves)'}
@@ -185,7 +177,7 @@ function makeScoring(rules){
  if(rules<12)deck[DINER]={...cards[DINER],name:'Diner Des',stars:3,badge:'★3',attack:true,blockable:true,timing:'play',
   power:'Gluten-free Menu',text:'Gluten-free Menu',condition:'Attack: Ask a specific rival for a specific Des. If it’s in their hand, you take it. If not, they choose a card to give you.'}
  const savedStacks=new Map()
- const card=rules<17?id=>{
+ const card=rules<16?id=>{
   if(deck[id])return deck[id]
   if(id==null)return null
   if(!savedStacks.has(id)){
@@ -241,6 +233,6 @@ function makeScoring(rules){
  }
  return {cards:deck,getCard:card,rail,gain,builds,echoes,doubled,plus,tally,localScore,bonuses,score}
 }
-const current=makeScoring(17),perCard=makeScoring(16),photoFinish=makeScoring(15),uncappedLawn=makeScoring(14),unlimited=makeScoring(13),optional=makeScoring(12),concert=makeScoring(11),original=makeScoring(10)
-export const scoringFor=rules=>rules<11?original:rules<12?concert:rules===12?optional:rules===13?unlimited:rules===14?uncappedLawn:rules===15?photoFinish:rules===16?perCard:current
+const current=makeScoring(16),photoFinish=makeScoring(15),uncappedLawn=makeScoring(14),unlimited=makeScoring(13),optional=makeScoring(12),concert=makeScoring(11),original=makeScoring(10)
+export const scoringFor=rules=>rules<11?original:rules<12?concert:rules===12?optional:rules===13?unlimited:rules===14?uncappedLawn:rules===15?photoFinish:current
 export const {gain,builds,echoes,doubled,plus,tally,localScore,bonuses,score}=current

@@ -28,7 +28,7 @@ The center bar shows whose turn it is and what just happened. Watch the cards fa
 
 Choose **Play vs friends** or **Play vs AI**. For a solo game, select one to five AI opponents and tap **Begin**. The first deal opens six illustrated scenes covering the goal, placement, powers, attacks and Final Optimization. Swipe or tap Next. Choose **How to play** to replay them. Follow the highlighted cards to make a choice.
 
-Open **Menu → Explore** to try a team of six. Place Dining to eat up to two adjacent teammates immediately. With three neighbors, choose which one to keep. Each teammate eaten gives +1★, including a whole stack. Moving Dining or Lawn Care discards the cards underneath. Drop Chef on Chef to stack pancakes, tuck cards under Lawn Care, or select Yoga and choose **Hold**. Drag a teammate back to the deck to return it. Hover or press and hold to read a card’s ability.
+Open **Menu → Explore** to try a team of six. Place Dining to eat up to two adjacent teammates immediately. With three neighbors, choose which one to keep. Feed Dining a pancake stack with one pick for +1★ per Chef. Moving Dining or Lawn Care discards the cards underneath. Drop Chef on Chef to stack pancakes, tuck cards under Lawn Care, or select Yoga and choose **Hold**. Drag a teammate back to the deck to return it. Hover or press and hold to read a card’s ability.
 
 **Rally** keeps both players in one window. Pick a throw in secret. The first to win two points gets to steal a Des if there’s an eligible target.
 

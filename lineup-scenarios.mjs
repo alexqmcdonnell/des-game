@@ -1,7 +1,7 @@
 // Run with node --test lineup-scenarios.mjs. No bots or UI needed.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {create,play,view,bot} from './lineup.mjs?v=43'
+import {create,play,view,bot,RULES} from './lineup.mjs?v=43'
 import {SPENT_DINER,buffet,scoringFor,baseId,cards,pancakeId,unwrap,score,localScore,bonuses,blockSpots,positions,legalSpots,around,layout,isProtected} from './lineup-cards.mjs?v=43'
 
 const [doctor,dj,costco,disney,ref,defender,jockey,contractor,pickle,diner,skipper,bartender,sheet,chef,captain,hiker]=cards.map(c=>c.id)
@@ -2577,33 +2577,27 @@ test('a bot places Dining beside Defender to preserve the Ref and Pickle double'
 
 test('Dining and Lawn Care explain their shared movement cost',()=>{
  const fine=' (discard stack if this card moves)'
- assert.equal(scoringFor(16).getCard(diner).condition,'Eat two adjacent cards. +1★ for each.'+fine)
- assert.equal(cards[diner].condition,'Eat two adjacent cards. Place them under this card. +1★ for each. Stacks count as one.'+fine)
+ assert.equal(cards[diner].condition,'Eat two adjacent cards. Place them under this card. +1★ per card. A stack counts as one pick.'+fine)
  const mow='Once per turn, you may place one card from your hand under this card. +1★ for each'
  assert.equal(scoringFor(14).getCard(lawn).condition,mow+'.'+fine)
  assert.equal(cards[lawn].condition,mow+', up to +4★.'+fine)
 })
 
-test('Dining scores two occupied spots once each and discards all five Chef layers when knocked out',()=>{
- const s=setup([diner],{team:[pancakeId(3),null,pancakeId(2),null,captain],other:[skipper],rules:17})
- const {g}=s
- s.pick('play',o=>o.id===diner)
- s.pick('place',o=>o.slot===1&&o.spare===4)
- const id=g.rows[0][1],fed=scoringFor(17).getCard(id)
- assert.deepEqual([fed.meal,fed.mealBonus],[5,2])
- assert.equal(localScore(g.rows[0],1),8)
- assert.deepEqual(g.tucked[0][1],Array(5).fill(chef))
- assert.deepEqual(g.log.filter(e=>e.eat===1).map(e=>[e.meal,e.mealBonus]),[[5,2]])
- s.next()
- s.pick('play',o=>o.id===skipper)
- s.pick('place')
- s.pick('target',o=>o.target===0&&o.slot===1)
- assert.deepEqual(g.tucked[0][1],[])
- assert.deepEqual(g.trash,[chef,chef,chef,chef,chef,diner])
- intact(g)
+test('Feed Dining pancakes: a stack uses one pick and every Chef earns a star',()=>{
+ for(const [second,points] of [[null,5],[defender,6],[pancakeId(2),7]]){
+  const s=setup([diner],{team:[pancakeId(3),null,second],rules:RULES,draws:[hiker]})
+  s.pick('play',o=>o.id===diner)
+  s.pick('place',o=>o.slot===1)
+  const meal=s.g.log.find(e=>e.eat===1)
+  assert.deepEqual(meal.food,second==null?[0]:[0,2])
+  assert.equal(meal.mealBonus,points-2)
+  assert.deepEqual(s.g.tucked[0][1],[chef,chef,chef,...unwrap(second)])
+  assert.equal(localScore(s.g.rows[0],1),points)
+  intact(s.g)
+ }
 })
 
-test('rule 14 Dining commits a pair only on placement, counting all Chefs but only the Lawn Care host',()=>{
+test('Dining commits a pair only on placement, counting all Chefs but only the Lawn Care host',()=>{
  const s=setup([diner,ref],{team:[pancakeId(3),null,lawnId(2),chef,defender,dj],rules:14})
  const {g}=s
  fillRivals(g)

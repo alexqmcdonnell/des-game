@@ -6,16 +6,13 @@ export function countSteps(slots,rules){
  const {plus,builds,echoes,getCard,rail}=scoringFor(rules)
  const row=cells.map((_,slot)=>slots[slot]?.id??null)
  return row.map((id,slot)=>{
-  const card=getCard(id),base=card?.stars??0
+  const base=getCard(id)?.stars??0
   const add=plus(row,slot)
   const near=around(row,slot).sort((a,b)=>a-b)
   const sources=near.filter(k=>builds(id,row[k],vertical(row,slot,k)))
   const boosters=near.filter(k=>doubles(row[k],id,vertical(row,slot,k)))
   const echo=echoes(row,slot)
-  const own=rail(id,slot)?'+'+add+' in the left column':
-   card?.meal>add?'+1 per teammate eaten':
-   card?.meal?'+'+add+' from '+card.power:
-   growth(id)?'+'+growth(id)+' from mowing':id===stillId?'+'+STILL+' for holding the pose':''
+  const own=rail(id,slot)?'+'+add+' in the left column':getCard(id)?.meal?'+'+add+' from '+getCard(id).power:growth(id)?'+'+growth(id)+' from mowing':id===stillId?'+'+STILL+' for holding the pose':''
   const double=boosters.length>0||echo
   return {slot,base,add,double,sources,boosters,...(echo?{echo}:{}),...(id===CONCERT&&add?{sideBonus:true}:{}),...(own?{own}:{}),points:(base+add)*(double?2:1)}
  })

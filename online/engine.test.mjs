@@ -439,7 +439,7 @@ for(const [seed,attack,opening,refill] of [
  [168,1,[4,18,9,17,13],4],
  [433,8,[4,17,9,17,13],6]
 ]){
- for(const rules of [13,14,17])test('Rules '+rules+' · Dining arrives empty after '+({12:'Due Diligence',1:'Remix',8:'Rally'})[attack]+' and eats again on a fresh play',()=>{
+ for(const rules of [13,14])test('Rules '+rules+' · Dining arrives empty after '+({12:'Due Diligence',1:'Remix',8:'Rally'})[attack]+' and eats again on a fresh play',()=>{
   const deal={seed,names:['Rose','Kai'],rules,peaceful:true}
   const t=table(deal),moves=[]
   function take(type,match){
@@ -486,22 +486,6 @@ for(const [seed,attack,opening,refill] of [
   }
  })
 }
-
-test('both seats see the same whole Chef stack consumed with the bonus from their deal',()=>{
- const deal={seed:122,names:['Rose','Kai'],peaceful:true,moves:[0,0,1,3,1,0,0,2,1,0]}
- for(const [rules,bonus] of [[16,2],[17,1]]){
-  const t=table({...deal,rules})
-  assert.deepEqual(t.g.tucked[0][1],[13,13])
-  for(const seat of [0,1]){
-   const {v}=wire(t,seat)
-   const card=v.players[seat].slots[1]
-   const event=v.log.find(e=>e.eat===1)
-   assert.deepEqual([card.meal,card.mealBonus],[2,bonus])
-   assert.deepEqual([event.food,event.meal,event.mealBonus],[[0],2,bonus])
-   assert.equal(parseInt(v.players[seat].score),2+bonus)
-  }
- }
-})
 
 test('the choice of two Dining neighbors stays private and all seats replay the same pair',()=>{
  const deal={seed:17,names:['Rose','Kai'],rules:14,peaceful:true}

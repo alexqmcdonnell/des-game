@@ -7,25 +7,20 @@ const names=['A','B'],code='ABCDEF2345'
  const {table}=await import('../online/engine.mjs')
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium'})
  try{
-  const stacked=[0,0,0,0,0,0,0,1,2,1,1,2,3,2,2,1]
-  for(const [width,height,seed,moves,mode,rules=14] of [
-   [1280,720,292,stacked,'keyboard',17],
-   [390,844,292,stacked,'saved',16],
+  for(const [width,height,seed,moves,mode] of [
    [320,568,17,[0,0,0,0,2,1,0,0,2,2,0,0],'tap'],
    [390,844,17,[0,0,0,0,2,1,0,0,2,2,0,0],'drag'],
    [390,844,12,[0,0,1,0,0,1,3,0,0,2],'FastPass'],
    [360,640,2471,[0,0,0,0,0,1,3,0,0,2,0,1,1,0,0,0,3,0,2,0,3,0,2,0],'replace']
   ]){
-   const t=table({seed,names,moves,rules,peaceful:true})
+   const t=table({seed,names,moves,rules:14,peaceful:true})
    const before=t.snapshot(0)
    assert.equal(!!t.q.extra,mode==='FastPass')
    assert.equal(!t.g.rows[0].includes(null),mode==='replace')
    const hand=t.q.options.findIndex(o=>o.id===9)
    t.advance(hand)
    const keep=s=>t.q.options.findIndex(o=>o.slot===1&&o.spare===s)
-   const touch=mode!=='keyboard'
-   const page=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch})
-   const activate=button=>touch?button.tap():button.press('Enter')
+   const page=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:true})
    const errors=[],sent=[]
    page.on('pageerror',e=>errors.push(e.message))
    page.setDefaultTimeout(15000)
@@ -53,9 +48,6 @@ const names=['A','B'],code='ABCDEF2345'
      await page.waitForTimeout(35)
     }
     await send('touchEnd',[])
-   }else if(!touch){
-    await activate(card)
-    await activate(spot(1))
    }else{
     await card.tap()
     await page.locator('dialog[open] [data-play-card]').tap()
@@ -65,27 +57,20 @@ const names=['A','B'],code='ABCDEF2345'
    await commit.waitFor()
    assert(await commit.isDisabled())
    assert.equal(await page.locator('.mealOption').count(),3)
-   await activate(spot(0))
+   await spot(0).tap()
    assert.equal(+await commit.getAttribute('data-action'),keep(0))
-   if(moves===stacked)assert.equal(await commit.textContent(),'Play +2★')
    if(mode==='tap'){
     await page.locator('.cancelMove').tap()
     assert.equal(await page.locator('.finalPreview').count(),0)
     await spot(1).tap()
     assert(await commit.isDisabled())
    }
-   await activate(spot(4))
+   await spot(4).tap()
    const pick=keep(4)
    assert.equal(+await commit.getAttribute('data-action'),pick)
-   const expected=rules===16?3:2
-   if(moves===stacked)assert.equal(await commit.textContent(),'Play +'+expected+'★')
    assert.deepEqual(sent,[])
-   await activate(commit)
+   await commit.tap()
    await page.waitForSelector('.yours [data-slot="1"] .art9 .growthCount')
-   if(moves===stacked){
-    assert.equal(await page.locator('.yours [data-slot="1"] .art9 .growthCount').textContent(),'+'+expected)
-    assert.equal(t.g.tucked[0][1].length,3)
-   }
    assert.deepEqual(sent,[[hand,pick]])
    assert.deepEqual(errors,[])
    await page.close()

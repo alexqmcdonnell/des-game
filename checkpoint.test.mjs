@@ -377,24 +377,3 @@ test('Rules 15 · a saved first-turn Jockey keeps Photo Finish when the next new
   assert.equal(parseInt(player.score),stars)
  }
 })
-
-test('a saved rule 16 meal keeps both Chef stars while a new deal scores their spot once',t=>{
- const storage=memory(t),time=1730000000000
- t.mock.method(Date,'now',()=>time)
- // Recorded on a00d4b2 just after Dining ate two Chefs in one spot.
- const moves=[0,0,1,3,1,0,0,2,1,0]
- storage.raw=JSON.stringify({v:2,time,seed:122,players:2,first:0,six:false,
-  moves,policy:2,peaceful:true,rules:16,check:274567591})
- const saved=resumeGame(M)
- assert.equal(saved.g.rules,16)
- const current=newGame(M,{players:2,seed:122})
- for(const k of moves)current.advance(k)
- assert.deepEqual(snapshot(resumeGame(M)),snapshot(current))
- for(const [game,stars] of [[saved,4],[current,3]]){
-  assert.deepEqual(game.g.tucked[0][1],[13,13])
-  const team=M.view(game.g,0).players[0]
-  assert.equal(team.slots[1].meal,2)
-  assert.equal(team.slots[1].mealBonus,stars-2)
-  assert.equal(parseInt(team.score),stars)
- }
-})

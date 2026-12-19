@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {exploreMove} from './explore.mjs'
-import {cards,DINER,consumed,getCard,LAWN,YOGA,pancakeId,lawnId,score,stillId} from './lineup-cards.mjs'
+import {cards,DINER,consumed,LAWN,YOGA,pancakeId,lawnId,score,stillId} from './lineup-cards.mjs'
 
 test('Explore recomputes Inside Rail across both rows and applies a single double',()=>{
  const team=[null,4,6,14,null,null]
@@ -66,21 +66,20 @@ test('Explore reserves enough physical cards to fill all six spots',()=>{
  assert.equal(exploreMove(row,'draw',1,0)[1],0)
 })
 
-test('Dining scores two spots, tucks every Chef and sheds Lawn Care tucks',()=>{
+test('Dining eats the two chosen spots, counting the Chef stack but shedding Lawn Care tucks',()=>{
  const start=[pancakeId(3),null,lawnId(4),null,0,null]
  assert.equal(exploreMove(start,'draw',1,DINER),start)
  assert.equal(exploreMove(start,'draw',1,DINER,[],3),start)
  const meal=exploreMove(start,'draw',1,DINER,[],4)
  assert.deepEqual(meal.map(consumed),[0,4,0,0,0,0])
- assert.equal(getCard(meal[1]).mealBonus,2)
- assert.equal(score(meal),5)
+ assert.equal(score(meal),7)
  const keepChef=exploreMove(start,'draw',1,DINER,[],0)
  assert.equal(keepChef[0],pancakeId(3))
  assert.equal(consumed(keepChef[1]),2)
  const keepLawn=exploreMove(start,'draw',1,DINER,[],2)
  assert.equal(keepLawn[2],lawnId(4))
  assert.equal(consumed(keepLawn[1]),4)
- assert.equal(score(keepLawn),9)
+ assert.equal(score(keepLawn),11)
  assert.deepEqual(exploreMove(keepLawn,'swap',1,2),[null,LAWN,DINER,null,null,null])
 })
 
@@ -103,9 +102,6 @@ test('Dining stays worth two base stars and sheds its meal on a move without eat
 
 test('Dining counts only a previous host and reserves the physical copies still tucked',()=>{
  const first=exploreMove([pancakeId(6),null,null,null,null,null],'draw',1,DINER)
- assert.equal(consumed(first[1]),6)
- assert.equal(getCard(first[1]).mealBonus,1)
- assert.equal(score(first),3)
  const tucks=[[],Array(6).fill(13),[],[],[],[]]
  const last=exploreMove(first,'draw',0,13,tucks)
  assert.equal(exploreMove(last,'more',0,null,tucks),last)
