@@ -1,4 +1,3 @@
-import {trackDeal} from './game-stats.mjs'
 import {offerReview} from './final-review.mjs'
 import {diningPreview} from './dining-preview.mjs'
 import {tableChat} from './table-chat.mjs'
@@ -39,6 +38,10 @@ import {reveal,markLanding} from './reveal.mjs?v=87'
 import * as game from './lineup.mjs?v=83'
 const $=s=>document.querySelector(s),root=$('#board'),modal=$('#modal')
 const key='lineup'
+// Clear the retired device ID and offline queue even on an offline launch.
+try{
+ for(const part of ['device','pending','deal','off'])localStorage.removeItem('des.stats.'+part)
+}catch{}
 if(location.protocol.startsWith('http')){
  const route=new URL(location.href)
  if(route.searchParams.has('game')){route.searchParams.delete('game');history.replaceState(null,'',route)}
@@ -165,7 +168,6 @@ function launch(M){
    dealOpening(root,sound,'Normal',3,v,who)
   }
  }
- let finishStats
  function start(){
   clearTimeout(readyTimer)
   readyInfo=null
@@ -181,7 +183,7 @@ function launch(M){
   showingIntro=true
   const saved=session?null:resumeGame(M,{six,players:requested>=2&&requested<=6?requested:undefined})
   if(saved)players=saved.g.seats.length
-  intro(key,(n,keep,sharing)=>{
+  intro(key,(n,keep)=>{
    const resuming=keep&&saved
    const first=g&&n===players?(g.starter+1)%players:0
    players=resuming?saved.g.seats.length:n
@@ -194,7 +196,6 @@ function launch(M){
    if(!resuming)clearGame()
    session=resuming?saved:newGame(M,{players,first,six,mixed:true})
    if(!resuming)session.saveDeal()
-   finishStats=trackDeal(session.seed,players,!!resuming,!!state?.winners.length,sharing)
    playerFaces=dealFaces(session.seed,players)
    myName=M.names[me]
    try{myName=localStorage.getItem('des.online.name')?.trim()||myName}catch{}
@@ -441,7 +442,6 @@ function launch(M){
   const apply=(wait=false)=>{
    const old=state
    if(!online&&v.winners.length&&!old?.winners?.length){
-    finishStats?.()
     readyInfo={ready:[],me,done:conclude}
     v.countOrder=v.players.map((_,k)=>(g.first+k)%players)
    }

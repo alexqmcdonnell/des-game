@@ -11,8 +11,7 @@
     "build": "node online/build.cjs",
     "check:worker": "node online/check-worker.mjs",
     "predeploy": "npm test",
-    "deploy": "npx --yes wrangler@4 deploy && npx --yes wrangler@4 d1 migrations apply DB --remote",
-    "analytics": "node online/report.mjs"
+    "deploy": "npx --yes wrangler@4 deploy && npx --yes wrangler@4 d1 migrations apply DB --remote"
   },
   "devDependencies": {
     "esbuild": "0.25.12"

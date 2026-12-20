@@ -1,4 +1,3 @@
-import {deviceId,statsOption} from '../game-stats.mjs'
 import {tableChat} from '../table-chat.mjs'
 import {face,faceCount,freeFace} from '../faces.mjs'
 import {artWall,menuCover,backArrow,arrow} from '../intro.mjs?v=69'
@@ -104,7 +103,7 @@ export function connect({endpoint,onState,cover}){
  }
  function show(msg='',recover=false){
   if(!data||data.status==='lobby'||menu.open){
-   const note=$('#roomNote')
+   const note=$('#renameSeat[open] [role=status]')||$('#roomNote')
    if(note)note.textContent=msg
   }
   // A non-modal banner leaves the board readable during an interruption.
@@ -165,7 +164,6 @@ export function connect({endpoint,onState,cover}){
    ${resume&&!invited?`<button class="roomMinor" id="roomResume">Return to ${get(lobbyKey)===last?'lobby':'your game'}</button>`:''}`)
   const name=$('#roomName'),input=$('#roomCode'),submit=$('#roomSubmit span')
   const create=$('#roomCreateTab'),join=$('#roomJoinTab')
-  const preference=statsOption($('#roomSubmit'),true)
   name.value=get(savedName)||''
   input.value=valid(code)?format(code):''
   function mode(joining){
@@ -217,11 +215,13 @@ export function connect({endpoint,onState,cover}){
     draft={action,code:joining?entered:newCode(),token:saved||newKey()}
    }
    auth={code:draft.code,token:draft.token}
-   send(action,{name:n,stats:deviceId(),...preference()})
+   send(action,{name:n})
   }
  }
  function busy(value){
   const form=$('#roomForm')
+  const input=$('#seatName')
+  if(input)input.readOnly=value
   if(form){
    for(const el of form.elements)el.disabled=value
    const joining=$('#roomCode').required
@@ -280,6 +280,14 @@ export function connect({endpoint,onState,cover}){
       <form method="dialog"><button>Done</button></form>
      </dialog>
     </div>`:`<p>Game ${data.game} · Code: ${format(code)}</p>`}
+   ${lobby?`<dialog id="renameSeat" aria-labelledby="renameTitle">
+    <form novalidate>
+     <label id="renameTitle" for="seatName">Your name</label>
+     <input id="seatName" autocomplete="nickname" maxlength="20" enterkeyhint="done" spellcheck="false" aria-describedby="nameError">
+     <div id="nameError" role="status"></div>
+     <div class="renameActions"><button type="button" data-command>Cancel</button><button type="submit" class="ui-primary" data-command>Save</button></div>
+    </form>
+   </dialog>`:''}
    <div class="roomRoster">
     <h3>Players <span id="roomCount" aria-live="polite">${names.length} / 6</span></h3>
     ${lobby&&host?'<button type="button" id="roomAddBot" data-command="addBot"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14M10 3v14"/></svg>Add AI</button>':''}
@@ -326,7 +334,24 @@ export function connect({endpoint,onState,cover}){
    }
    if(seat===me)li.className='ownSeat'
    if(bot)li.classList.add('botSeat')
-   label.textContent=name
+   if(editable){
+    const edit=document.createElement('button')
+    edit.className='editSeatName'
+    edit.type='button'
+    edit.dataset.command='rename'
+    edit.textContent=name
+    edit.setAttribute('aria-label','Change your name, '+name)
+    edit.onclick=()=>{
+     const dialog=$('#renameSeat'),input=$('#seatName')
+     show()
+     $('#nameError').textContent=''
+     input.value=data.names[data.me]
+     dialog.showModal()
+     input.focus()
+     input.select()
+    }
+    label.append(edit)
+   }else label.textContent=name
    detail.textContent=bot?'AI':seat===me?(host?'You · Host':'You'):seat===0?'Host':''
    if(updating&&seat>=previousCount)li.classList.add('roomArrived')
    li.append(label,detail)
@@ -346,6 +371,18 @@ export function connect({endpoint,onState,cover}){
    const url=invite(code)
    if(!updating){
     setupQR(url)
+    const dialog=$('#renameSeat'),input=$('#seatName')
+    dialog.querySelector('[type=button]').onclick=()=>dialog.close()
+    dialog.onkeydown=e=>e.stopPropagation()
+    dialog.oncancel=e=>{if(request?.action==='rename')e.preventDefault()}
+    input.oninput=()=>{$('#nameError').textContent=''}
+    dialog.querySelector('form').onsubmit=e=>{
+     e.preventDefault()
+     const name=input.value.normalize('NFC').trim()
+     if(name===data.names[data.me])return dialog.close()
+     if(!name){show('Enter your name.');input.focus();return}
+     send('rename',{name})
+    }
     $('#roomRules').onclick=()=>teach()
    }
    const copy=$('#roomCopy')
@@ -412,6 +449,10 @@ export function connect({endpoint,onState,cover}){
     history.replaceState(history.state,'',invite(auth.code))
    }
    if(data&&next.rev<data.rev)return
+   if(action==='rename'||data&&data.names[data.me]!==next.names[next.me]){
+    save(savedName,next.names[next.me])
+    $('#renameSeat[open]')?.close()
+   }
   }
   // A friend may be back in the lobby while we're reading our results.
   // Keep our own view until we tap Play Again or the host deals.
@@ -457,6 +498,7 @@ export function connect({endpoint,onState,cover}){
    if(!previous)teach({firstOnly:true})
   }else{
    if(previous?.status==='lobby'){
+    $('#renameSeat[open]')?.close()
     $('#roomScan[open]')?.close()
     $('.desTour[open]')?.close()
    }

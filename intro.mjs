@@ -1,4 +1,3 @@
-import {statsOption} from './game-stats.mjs'
 import {openExplore} from './explore.mjs'
 import {cards as lineup} from './lineup-cards.mjs?v=83'
 import {dreamArt} from './dream-face.mjs?v=83'
@@ -218,7 +217,6 @@ export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound
    panel.animate([{opacity:.35,transform:'translateX('+(open?18:-18)+'px)'},{opacity:1,transform:'none'}],
     {duration:205,easing:'cubic-bezier(.18,.78,.25,1)'})
  }
- let sharing
  if(options){
   start.onclick=()=>showSetup(true)
   options.addEventListener('keydown',e=>{
@@ -228,9 +226,7 @@ export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound
    }
   })
   options.querySelector('.aiBack').onclick=()=>showSetup(false)
-  const preference=statsOption(options.querySelector('.aiDone'))
   options.querySelector('.aiDone').onclick=async()=>{
-   sharing=preference()
    await teach({firstOnly:true})
    if(dlg.open)dlg.close('new')
   }
@@ -389,7 +385,7 @@ export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound
   wall.remove()
   dlg.remove()
   if(dlg.returnValue==='online')return
-  done(count,Boolean(resumeRound)&&dlg.returnValue!=='new',sharing)
+  done(count,Boolean(resumeRound)&&dlg.returnValue!=='new')
  },{once:true})
  dlg.querySelector('.qsTeach').onclick=()=>teach()
  const back=dlg.querySelector('button.resumeTable')

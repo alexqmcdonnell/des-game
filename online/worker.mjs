@@ -1,19 +1,16 @@
-import {soloStats,purge} from './stats.mjs'
 // The release serves both playable pages and every gameplay asset locally.
 // No room credentials or visitor data are included in the asset manifest.
 import table from './server.mjs'
 import files from 'des-assets'
 export default {
- scheduled(event,env,ctx){ctx.waitUntil(purge(env.DB))},
- fetch(req,env,ctx){
+ fetch(req,env){
   const url=new URL(req.url),{pathname}=url
   if(url.hostname==='www.desgame.ca'||(url.hostname==='desgame.ca'&&url.protocol==='http:')){
    url.protocol='https:'
    url.hostname='desgame.ca'
    return Response.redirect(url.href,308)
   }
-  if(pathname==='/api/solo-stats')return soloStats(req,env.DB)
-  if(pathname==='/api/table')return table.fetch(req,env,ctx)
+  if(pathname==='/api/table')return table.fetch(req,env)
   const home=url.hostname==='desgame.ca'?'/index.html':'/online.html'
   const path=pathname==='/'?home:pathname
   if(!Object.hasOwn(files,path))return new Response('Not found',{status:404})

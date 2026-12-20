@@ -105,5 +105,3 @@ See the [build instructions](packaging/README.md) to regenerate the physical gam
 Use Node.js 24 and `npm ci`, then run `npm test` and `npm run build && npm run check:worker`. For solo and gallery checks, run `python3 -m http.server 4180 --bind 127.0.0.1`. For local multiplayer, run `node online/local.mjs` on port 4193 and restart it after source edits. See the [browser playtests](qa/README.md) and [handoff](HANDOFF.md) for focused checks. To make a portable offline copy, run `python3 build-lineup.py ../Des-of-All-Trades.html`.
 
 The [art notes](ART-NOTES.md) document the approved assets. Historical reports and archived exports are for reference.
-
-[Private game analytics](ANALYTICS.md) · Reporting, exclusions and retention.
