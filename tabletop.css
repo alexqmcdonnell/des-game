@@ -643,10 +643,10 @@ body:has(#board.lineup .mat) header .bar .roundInfo{margin-inline:auto}
   --ready-gap:clamp(5px,1dvh,9px);
   --ready-card:min(calc((100cqw - 2 * var(--ready-gap) - 6px)/3),
    calc((100cqh - var(--ready-height) - var(--ready-space) - var(--ready-gap) - 6px)/2.8));
-  display:flex;flex-direction:column-reverse;justify-content:center;align-items:center;gap:var(--ready-space);container-type:size
+  display:flex;flex-direction:column-reverse;justify-content:flex-end;align-items:center;gap:var(--ready-space);container-type:size
  }
- #board.lineup[data-phase=countReady] .mat .personal .cue[data-signal]{padding:0;border:none}
- #board.lineup[data-phase=countReady] .mat .personal .cue .readyGate{width:calc(3 * var(--ready-card) + 2 * var(--ready-gap))}
+ #board.lineup[data-phase=countReady] .mat .personal .cue[data-signal]{padding:0;border:none;margin-top:3px}
+ #board.lineup[data-phase=countReady] .mat .personal .cue .readyGate{width:calc(100cqw - 6px)}
  #board.lineup[data-phase=countReady] .mat .personal .pitch .lineupHome{height:auto;container-type:normal}
  #board.lineup[data-phase=countReady] .mat .personal:has(.readyGate) .pitch .lineupHome .formation.public{--w:var(--ready-card);--gap:var(--ready-gap)}
 }

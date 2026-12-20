@@ -12,7 +12,7 @@ async function checkpoint(players,tie){
   setItem:(key,value)=>storage.set(key,value),
   removeItem:key=>storage.delete(key)
  }})
- const table=newGame(game,{seed:tie?83:players===6?4:1,players})
+ const table=newGame(game,{seed:tie?157:players===6?4:1,players})
  while(table.q&&(table.q.i!==0||table.q.type!=='finalSwap'))table.advance(table.pending??0)
  assert.equal(table.q?.finalIndex,players-1)
  assert.equal(storage.size,1)
@@ -94,6 +94,14 @@ async function run(browser,players,width,height,first,reduce,tie=false){
    const r=el.getBoundingClientRect()
    return r.top>=0&&r.left>=0&&r.bottom<=innerHeight+1&&r.right<=innerWidth+1
   }),'Ready controls must fit on screen')
+  if(width<height)await page.waitForFunction(()=>{
+   const gate=document.querySelector('.readyGate'),panel=gate.closest('.personal')
+   const r=gate.getBoundingClientRect(),box=panel.getBoundingClientRect()
+   const team=panel.querySelector('.formation').getBoundingClientRect()
+   const top=r.top-box.top
+   return Math.abs(top-(r.left-box.left))<1&&Math.abs(top-(box.right-r.right))<1&&
+    team.top>r.bottom&&team.bottom<=box.bottom
+  },null,{timeout:2500})
   if(!first)await ready.tap()
   if(!reduce){
    await page.waitForSelector('.scoreShow[open]')
