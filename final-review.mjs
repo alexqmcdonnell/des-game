@@ -9,34 +9,44 @@ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms))
 const reviews=new WeakMap()
 
 // Five linemen plus six skill players. Gold depicts protection and backfield
-// action, white the complementary routes and teal the deepest pass after the draw.
+// action, white the complementary routes and teal one of the two deepest passes after the draw.
 const gun=[[10,52],[46,60],[154,60],[190,52],[100,79],[119,79]]
 const protection='M76 58l-9 5m-2-3 4 6M88 58l-5 6m-3-2 6 4M100 58v6h-4 8M112 58l5 6m-3 2 6-4M124 58l9 5m-2 3 4-6'
 const plays=[
  ['Power Y Cross',[[10,52],[136,52],[186,60],[100,63],[100,75],[100,87]],
   'M76 46l-7-6m-3 3 6-6M100 46l-8-6m-3 3 6-6M112 46l-6-6m-3 3 6-6M124 46l-6-6m-3 3 6-6M88 58Q88 70 118 60Q130 57 130 44h-4 8M106 75Q149 66 150 49h-4 8M106 86Q127 76 125 62M106 64Q121 72 84 82l6 2-6-2 3-6',
-  'M136 46V36Q136 29 118 27L32 19l7-5-7 5 6 6M186 54V12l-5 6 5-6 5 6',
+  'M136 46V36Q136 29 118 27L32 19l7-5-7 5 6 6',
+  'M186 54V12l-5 6 5-6 5 6',
   'M10 46V26L58 4l-8-1 8 1-4 7'],
  // Shallow receivers brush past each other. The back wheels up the sideline.
  ['Mesh Rail',gun,protection,
-  'M10 46V24L38 13l-7 1 7-1-3 7M190 46L162 23H99l5 7M46 54Q46 36 62 36H159l-6-5 6 5-6 5M154 54Q154 44 138 44H39l6-5-6 5 6 5',
+  'M190 46L162 23H99l5 7M46 54Q46 36 62 36H159l-6-5 6 5-6 5M154 54Q154 44 138 44H39l6-5-6 5 6 5',
+  'M10 46V24L38 13l-7 1 7-1-3 7',
   'M125 79Q183 79 183 44V7l-5 6 5-6 5 6'],
  // Both corners high with hitches underneath.
  ['Double Smash',gun,protection+'M119 73l19-6v-4 8',
-  'M10 46V34l8 6v-5 5-6 1M190 46V34l-8 6v-5 5 6 1M46 54V26L16 12l7 1-7-1 3 7',
+  'M10 46V34l8 6v-5 5-6 1M190 46V34l-8 6v-5 5 6 1',
+  'M46 54V26L16 12l7 1-7-1 3 7',
   'M154 54V26L184 5l-7 1 7-1-3 7'],
  // Slot seam clears the dig with a shallow drag underneath.
  ['Dagger',gun,protection+'M119 73l19-6v-4 8',
-  'M190 46V13l-5 6 5-6 5 6M10 46V19H132l-6-5 6 5-6 5M154 54Q154 40 138 40H46l6-5-6 5 6 5',
+  'M10 46V19H132l-6-5 6 5-6 5M154 54Q154 40 138 40H46l6-5-6 5 6 5',
+  'M190 46V13l-5 6 5-6 5 6',
   'M46 54L65 5l-7 4 7-4 2 7'],
  // Trips flood stretches the sideline at three depths.
  ['Sail',[[10,52],[125,64],[154,60],[190,52],[100,82],[80,82]],
   'M76 58l-9 5m-2-3 4 6M88 58v7h-4 8M100 58v7h-4 8M112 58v7h-4 8M124 47l7-6m-2-3 4 6M80 76l-18-7v-4 8',
-  'M10 46V24H97l-6-5 6 5-6 5M154 54V26L183 17l-7-3 7 3-4 7M131 64L190 41l-7-2 7 2-4 7',
+  'M10 46V24H97l-6-5 6 5-6 5M131 64L190 41l-7-2 7 2-4 7',
+  'M154 54V26L183 17l-7-3 7 3-4 7',
   'M190 46V5l-5 6 5-6 5 6']
 ]
 let nextPlay=Math.floor(Math.random()*plays.length)
-function playbook([name,skill,blocks,routes,deepest],animate){
+function pickPlay(){
+ const [name,skill,blocks,underneath,second,first]=plays[nextPlay]
+ const [other,highlight]=Math.random()<.5?[second,first]:[first,second]
+ return [name,skill,blocks,underneath,other,highlight]
+}
+function playbook([name,skill,blocks,underneath,other,highlight],animate){
  const offense=[[76,52],[88,52],[112,52],[124,52],...skill]
  const template=document.createElement('template')
  template.innerHTML=`<svg class="playbook${animate?' drawing':''}" data-play="${name}" aria-hidden="true" viewBox="0 0 200 94" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -44,8 +54,9 @@ function playbook([name,skill,blocks,routes,deepest],animate){
     <rect x="96" y="48" width="8" height="8"/>
     ${offense.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.8"/>`).join('')}
     <path pathLength="1" stroke="#ffd076" d="${blocks}"/>
-    <path pathLength="1" stroke="white" d="${routes}"/>
-    <path pathLength="1" stroke="var(--ui-accent)" stroke-width="3.4" d="${deepest}"/>
+    <path pathLength="1" stroke="white" d="${underneath}"/>
+    <path pathLength="1" stroke="white" d="${other}"/>
+    <path pathLength="1" stroke="var(--ui-accent)" stroke-width="3.4" d="${highlight}"/>
    </svg>`
  return template.content.firstChild
 }
@@ -64,7 +75,7 @@ export async function offerReview(root,position,rules,review){
  anchor.after(host)
  const cached=reviews.get(position)
  let result=cached?.result
- const play=cached?.play??plays[nextPlay]
+ const play=cached?.play??pickPlay()
  if(!result){
   await wait(1000)
   if(!host.isConnected)return

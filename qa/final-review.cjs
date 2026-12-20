@@ -40,7 +40,9 @@ const names=['Alex','Ruby','Miles','Vera','Zoe','Kai'],code='ABCDEF2345'
    assert.equal(await p.locator('.playbook circle').count(),10)
    const routeStyle=()=>diagram.evaluate(el=>{
     const deep=el.lastElementChild
-    if(deep.getBBox().y>=deep.previousElementSibling.getBBox().y)throw Error('Highlight must be deepest')
+    const other=deep.previousElementSibling
+    const underneath=other.previousElementSibling
+    if(Math.max(deep.getBBox().y,other.getBBox().y)>=underneath.getBBox().y)throw Error('Highlight must be one of the two deepest routes')
     return getComputedStyle(deep).stroke===getComputedStyle(deep.previousElementSibling).stroke
    })
    assert.equal(await routeStyle(),width!==320)
@@ -51,6 +53,7 @@ const names=['Alex','Ruby','Miles','Vera','Zoe','Kai'],code='ABCDEF2345'
    assert(await diagram.evaluate(el=>el.isConnected&&el.getBoundingClientRect().top>=el.previousElementSibling.getBoundingClientRect().bottom-1))
    await p.locator('.foNotice').scrollIntoViewIfNeeded()
    assert.equal(await routeStyle(),false)
+   assert.equal(await diagram.evaluate(el=>el.lastElementChild.getBBox().y<el.lastElementChild.previousElementSibling.getBBox().y),plays.size<=2)
    await shot('feedback')
    assert.equal(await p.innerText('.foNotice b'),'Coach Des')
    assert(await p.locator('.foNotice').evaluate(el=>{
