@@ -50,7 +50,7 @@ export async function offerReview(root,position,rules,review){
    <path d="M9 16l5 5 9-10" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" pathLength="1"/>
   </svg>`)
  }else{
-  call.innerHTML='<button type="button" aria-haspopup="dialog"><span>Better final move was possible!</span>'+arrow+'</button>'
+  call.innerHTML='<button type="button" aria-haspopup="dialog"><span>Better final move available!</span>'+arrow+'</button>'
   call.firstChild.onclick=()=>showReview(root,position,rules,result)
  }
 }

@@ -615,7 +615,7 @@ body header #tableSettings:has(#sound[aria-pressed=false]) #testSound{display:no
 #board .matchFinal #playOfGame{padding:0;cursor:pointer}
 #board .matchFinal :is(#playOfGame>span,.foNotice>div){
  display:flex;flex-direction:column;justify-content:center;box-sizing:border-box;
- min-width:0;width:100%;min-height:var(--panel-height);padding:9px var(--rail) 9px var(--detail-start)
+ min-width:0;width:100%;min-height:var(--panel-height);padding:9px var(--rail) 9px calc(var(--detail-start) + 5px)
 }
 #playOfGame>img{object-position:center 24%}
 #playOfGame>img[src*="/18.webp"]{object-position:center 5%}

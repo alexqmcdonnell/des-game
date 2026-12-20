@@ -93,7 +93,7 @@ const names=['Alex','Ruby','Miles','Vera','Zoe','Kai'],code='ABCDEF2345'
     const row=p.locator('.teamSelect[data-team="1"]')
     await row.tap()
     const open=p.locator('.foNotice button')
-    assert.equal(await open.textContent(),'Better final move was possible!')
+    assert.equal(await open.textContent(),'Better final move available!')
     assert.equal(await open.locator('svg').count(),1)
     await open.evaluate(el=>el.scrollIntoView({block:'center'}))
     const icon=open.locator('svg')
