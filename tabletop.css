@@ -223,7 +223,7 @@ body:not(.atLobby) main#board.lineup:has(.mat){
 }
 #board.lineup .mat .pitch .formation .vacant{border:1.4px dashed #abb8c6;background:#edf0f1;color:#516985;box-shadow:none;border-radius:8%;padding:0}
 #board.lineup .mat .pitch .formation .available .vacant{border:2px solid #618bb0;background:#e1eff9;color:#163c63;font-size:21px}
-#board.lineup .mat .pitch .formation .available:is(:hover,.dragTarget) .vacant{background:#1a3959;color:white}
+#board.lineup .mat .pitch .formation .available.dragTarget .vacant{background:#1a3959;color:white}
 #board.lineup .mat .pitch .position.available .playing{outline:2px solid #5087b0;outline-offset:1px}
 #board.lineup .mat .personal .cue[data-signal]{
  grid-area:1/1;display:flex;position:static;flex-direction:row;flex-wrap:wrap;align-items:center;align-self:center;

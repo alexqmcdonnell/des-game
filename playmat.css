@@ -9,7 +9,7 @@ body:has(.lineup) .issue{display:none}
 body:has(.lineup) header nav button:hover,body:has(.lineup) header nav a:hover{color:#153a5e;background:#e9f3ff}
 .lineup :is(.headline b,.profile h3,.myrow h3,.section h2,.handHeading h2){font-family:var(--ui-sans);font-weight:700}
 .lineup .seat .formation .vacant{border-color:#9eacbd;background:#e9eff56b}
-.lineup .position.available:hover{box-shadow:0 0 0 3px #78bdfa72}
+@media(hover:hover) and (pointer:fine){.lineup .position.available:hover{box-shadow:0 0 0 3px #78bdfa72}}
 .lineup .formation .position.available button:not(.vacant){outline:2px solid var(--sky)}
 .lineup .pitch .formation .position.dragTarget button{outline:3px solid white}
 main.lineup:not(.shelf){width:min(96%,1280px);padding:10px 0 12px;column-gap:16px}

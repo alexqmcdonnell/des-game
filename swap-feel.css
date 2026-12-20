@@ -22,7 +22,7 @@
 #board.lineup:is([data-phase=remix],[data-phase=finalSwap]):not(.draggingCard) .mat .personal .pitch .yours .lifted .playing{
  box-shadow:var(--swap-edge),1px 10px 11px #071c3273
 }
-#board.lineup[data-phase=remix] .mat .personal .pitch .yours .available:not(.selected,:hover,.dragTarget) .vacant{
+#board.lineup[data-phase=remix] .mat .personal .pitch .yours .available:not(.selected,.dragTarget) .vacant{
  border:2px dashed #5783a7;background:var(--ui-quiet);
  box-shadow:inset 0 2px 4px #10243b1c
 }

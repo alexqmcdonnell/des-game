@@ -519,7 +519,7 @@ body header #tableSettings:has(#sound[aria-pressed=false]) #testSound{display:no
 #board.lineup .mat .personal .pitch .formation .available .vacant{
  background:var(--ui-tint);border:2px solid var(--ui-teal);color:var(--ui-teal)
 }
-#board.lineup .mat .personal .pitch .formation .available:is(:hover,.dragTarget) .vacant{
+#board.lineup .mat .personal .pitch .formation .available.dragTarget .vacant{
  background:var(--ui-ink);color:white;border-color:var(--ui-accent)
 }
 #board.lineup:not(.pickingTeam,[data-phase=finished]) .mat .personal{

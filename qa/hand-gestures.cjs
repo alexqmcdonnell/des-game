@@ -63,6 +63,11 @@ async function play(browser){
   assert.equal(await phase(),'play','Previewing a card should not select a spot')
   assert.equal(await reader.locator('[data-play-card]').innerText(),'Play')
  }
+ async function confirmPlacement(){
+  // Let the post-drop layout settle before measuring the touch coordinates.
+  await p.waitForTimeout(550)
+  await tap(p.locator('.commitMove'))
+ }
  async function bulk(slot,size){
   await focusCard(hand.locator('.art2').first())
   assert.equal(await reader.locator('.art2').count(),1)
@@ -77,7 +82,7 @@ async function play(browser){
    await p.waitForSelector('#board[data-phase=place]')
    await tap(target)
   }
-  await tap(p.locator('.commitMove'))
+  await confirmPlacement()
   await p.waitForFunction(()=>['play','endTurn','waiting'].includes(document.querySelector('#board').dataset.phase))
   if(await phase()==='endTurn')await tap(p.locator('#passTurn'))
   await p.waitForFunction(size=>document.querySelector('#board').dataset.phase==='play'
@@ -150,7 +155,7 @@ async function play(browser){
  await hold(cards.last())
  const destination=p.locator('.yours [data-slot="3"] button')
  await swipe(await center(cards.last()),await center(destination))
- await tap(p.locator('.commitMove'))
+ await confirmPlacement()
  // Rival selection shifts focus to the other seat. The committed card
  // must be in its slot, even while the player's zone is out of view.
  await p.locator('#board[data-phase=rival] .yours [data-slot="3"] .art7').waitFor({state:'attached',timeout:10000})

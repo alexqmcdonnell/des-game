@@ -134,7 +134,7 @@ body:has(.lineup) .spot>b{color:#b1f8de}
 }
 .lineup .formation.public .position .playing{width:100%;height:auto;margin:0}
 .lineup .hand .playing{max-width:166px}
-.lineup .position.available:hover{box-shadow:0 0 0 4px #257f6944;border-radius:7%}
+@media(hover:hover) and (pointer:fine){.lineup .position.available:hover{box-shadow:0 0 0 4px #257f6944;border-radius:7%}}
 .lineup .handarea{min-width:0}
 .results{width:100%;border-collapse:collapse;font-size:14px;text-align:right}
 .results caption{text-align:left;font-weight:650}

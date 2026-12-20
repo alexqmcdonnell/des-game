@@ -55,7 +55,7 @@ body:has(#board.lineup):not(.atLobby) header :is(button,.nav):hover{background:#
 #board.lineup .personal .cue[data-signal=turn] .turnTag:before{color:#fffaf1}
 #board.lineup .personal .handarea{border-top-color:#0c243423}
 #board.lineup .personal .pitch .available .vacant{background:#ffffff0e;border:1px dashed #fff9;box-shadow:none;color:#fff}
-#board.lineup .personal .pitch .available:is(:hover,.dragTarget) .vacant{background:#fffcf0;color:#152a43}
+#board.lineup .personal .pitch .available.dragTarget .vacant{background:#fffcf0;color:#152a43}
 #board.lineup aside .section{border-bottom-color:var(--thread)}
 #board.lineup aside .section h2{color:#fffaf1}
 #board.lineup .feed,#board.lineup .feed .feedEntry{color:#d8e1ec;--seat:#e1e6ee;border-color:#ffffff1a}
