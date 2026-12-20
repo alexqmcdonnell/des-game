@@ -86,7 +86,7 @@ How to play, step 3, shows two real power panels so players can find the instruc
 
 ### Final Optimization review
 
-Coach Des appears only on results. Keep the navy cap, celebratory grin and color-coded call sheet. The avatar has an open blue sky and a ring-free sheet. Leave the finished play under the verdict. Keep it stable on replay and row changes. Check both verdicts at phone size.
+Coach Des appears only on results. Keep the navy cap, celebratory grin and color-coded call sheet. The avatar has an open blue sky and a ring-free sheet. Keep the review focused on the ticker and verdict. The football theme stays in the portrait. Only a better move makes the panel tappable. Check both verdicts at phone size.
 
 A finished seat gets its own pre-decision row, hand and actual score. The client checks that position once using the same ordered options as live play. Preserve this ordering for saves and keep private hands out of shared history. Run `node --test final-review.test.mjs` and, with the site served on port 4180, `node qa/final-review.cjs`. Browser fixtures use intercepted table requests.
 

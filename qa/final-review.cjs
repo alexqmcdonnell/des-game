@@ -7,7 +7,6 @@ const names=['Alex','Ruby','Miles','Vera','Zoe','Kai'],code='ABCDEF2345'
  const {reviewFinal}=await import('../lineup.mjs')
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium'})
  try{
-  const plays=new Set()
   for(const [width,height,seed,me,kind] of [[390,844,1,1,'replace'],[320,568,18,3,'stack'],[844,390,1,3,'swap'],[1280,760,1,4,'perfect'],[390,660,1,0,'keep']]){
    const game=table({seed,names})
    for(let i=0;game.q&&i<500;i++)game.advance(game.q.type==='rps'&&game.q.i!==game.g.turn?1:
@@ -27,7 +26,6 @@ const names=['Alex','Ruby','Miles','Vera','Zoe','Kai'],code='ABCDEF2345'
    })
    await p.addInitScript(code=>localStorage.setItem('des.online.seat.'+code,'1'.repeat(64)),code)
    const shot=async label=>{if(process.env.ARTIFACTS)await p.screenshot({path:process.env.ARTIFACTS+'/'+kind+label+'.jpg'})}
-   await p.addInitScript(i=>{Math.random=()=>(i+.5)/5},plays.size)
    // Measure the UI itself, independent of the browser driver's polling interval.
    await p.addInitScript(()=>{
     new MutationObserver(()=>{
@@ -39,27 +37,17 @@ const names=['Alex','Ruby','Miles','Vera','Zoe','Kai'],code='ABCDEF2345'
    await p.waitForSelector('.foNotice',{state:'attached'})
    await p.waitForSelector('.foNotice .thinking',{state:'attached'})
    assert.equal(await p.locator('.foNotice .thinking').evaluate(el=>getComputedStyle(el).animationName),width===320?'none':'desThinkingSweep')
-   await p.waitForTimeout(450)
-   assert.equal(await p.locator('.playbook path[pathLength]').first().evaluate(el=>getComputedStyle(el).animationName),width===320?'none':'drawRoute')
-   const diagram=await p.locator('.playbook').elementHandle()
-   plays.add(await diagram.getAttribute('data-play'))
-   assert.equal(await p.locator('.playbook circle').count(),10)
-   const routeStyle=()=>diagram.evaluate(el=>{
-    const deep=el.lastElementChild
-    const other=deep.previousElementSibling
-    const underneath=other.previousElementSibling
-    if(Math.max(deep.getBBox().y,other.getBBox().y)>=underneath.getBBox().y)throw Error('Highlight must be one of the two deepest routes')
-    return getComputedStyle(deep).stroke===getComputedStyle(deep.previousElementSibling).stroke
-   })
-   assert.equal(await routeStyle(),width!==320)
+   await p.waitForTimeout(550)
+   const panel=p.locator('.foNotice')
+   const checkingHeight=await panel.evaluate(el=>el.offsetHeight)
+   assert.equal(await panel.locator('svg,button').count(),0)
    await shot('checking')
    await p.waitForSelector('.foNotice .thinking',{state:'detached'})
    assert(await p.evaluate(()=>window.checkDuration>=1950))
    await p.waitForTimeout(530)
-   assert(await diagram.evaluate(el=>el.isConnected&&el.getBoundingClientRect().top>=el.previousElementSibling.getBoundingClientRect().bottom-1))
    await p.locator('.foNotice').scrollIntoViewIfNeeded()
-   assert.equal(await routeStyle(),false)
-   assert.equal(await diagram.evaluate(el=>el.lastElementChild.getBBox().y<el.lastElementChild.previousElementSibling.getBBox().y),plays.size<=2)
+   assert.equal(await panel.locator('svg:not(button svg)').count(),0)
+   assert.equal(await panel.evaluate(el=>el.offsetHeight),checkingHeight)
    await shot('feedback')
    assert.equal(await p.locator('.lineupTitle h3:visible').innerText(),'Your team')
    assert.equal(await p.innerText('.foNotice b'),'Coach Des')
@@ -89,7 +77,11 @@ const names=['Alex','Ruby','Miles','Vera','Zoe','Kai'],code='ABCDEF2345'
      const titles=await p.locator('#playOfGame b,.foNotice b').evaluateAll(nodes=>nodes.map(el=>el.getBoundingClientRect().left))
      assert(Math.abs(titles[0]-titles[1])<1)
     }
-    await icon.tap()
+    if(kind==='replace')await p.touchscreen.tap(...await panel.evaluate(el=>{
+     const r=el.getBoundingClientRect()
+     return [r.left+30,r.top+r.height/2]
+    }))
+    else await icon.tap()
     const dialog=p.locator('.foReview[open]')
     await dialog.waitFor()
     if(width===390)await shot('start')
@@ -109,6 +101,5 @@ const names=['Alex','Ruby','Miles','Vera','Zoe','Kai'],code='ABCDEF2345'
    console.log('PASS',width,kind,best)
    await p.close()
   }
-  assert.deepEqual([...plays],['Power Y Cross','Mesh Rail','Double Smash','Dagger','Sail'])
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})
