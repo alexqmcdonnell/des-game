@@ -82,13 +82,13 @@ dialog.scoreShow{
 }
 
 .lineup #matchReplay{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#122f51;color:#fff;border:0;border-radius:0;padding:14px 16px;line-height:1.25;font:700 16px var(--ui-sans)}
-.lineup #matchReplay span{font:600 13px system-ui;color:#b8deff}
+.lineup #matchReplay span{font:600 13px var(--ui-sans, system-ui);color:#b8deff}
 .lineup #matchReplay:hover{background:#1c4a7b}
 .lineup #matchReplay:focus-visible{outline-offset:-4px;outline-color:#9af6ff}
 #modal[data-kind=replay]{width:min(95vw,690px);max-width:96vw;padding:22px;background:#faf9f5;max-height:96dvh;color:#102139}
 #modal[data-kind=replay] h2{font:400 23px Bungee,sans-serif;letter-spacing:0;text-align:left;margin:0 35px 16px 0}
 #modal[data-kind=replay] button:focus-visible{outline:3px solid #0092c7;outline-offset:2px}
-.replay{font:15px/1.4 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.replay{font:15px/1.4 var(--ui-sans, system-ui);font-variant-numeric:tabular-nums}
 .replay button{line-height:1.2;color:#123251;background:#fff;border:1px solid #ccd6e1;border-radius:9px;padding:9px 11px}
 .replay button:hover{background:#e7effb}
 .replay :is(.jumpTurns,.scrub,.replayHead,.replayHead>div){display:flex;align-items:center;gap:6px}
@@ -211,13 +211,8 @@ dialog.scoreShow{
 #board.lineup .matchFinal .lineupColumn{background:linear-gradient(155deg,#163659,var(--ui-ink) 80%);color:var(--ui-paper)}
 #board.lineup .matchFinal .lineupTitle{width:min(100%,max(335px,55svh))}
 #board.lineup .matchFinal .lineupTitle strong{color:var(--ui-accent)}
-#board.lineup .matchFinal .finalHighlight{
- background:var(--ui-tint);border-radius:var(--ui-radius);gap:12px;color:var(--ui-ink)
-}
-#board.lineup .matchFinal .finalHighlight :is(small,strong){color:var(--ui-accent-ink)}
-#board.lineup .matchFinal .finalHighlight h3{margin:0}
 #board.lineup .matchFinal #matchReplay{background:var(--ui-ink);color:var(--ui-paper);font:var(--ui-font);min-height:42px}
-#board.lineup .matchFinal #matchReplay span{font:700 21px/1 system-ui;color:var(--ui-accent)}
+#board.lineup .matchFinal #matchReplay span{font:700 21px/1 var(--ui-sans, system-ui);color:var(--ui-accent)}
 #board.lineup .matchFinal #matchReplay:hover{background:var(--ui-ink-hover)}
 #board.lineup .matchFinal .score{font:16px/1 Bungee;text-decoration:none}
 #board.lineup .finalSlot .topline b,#board.lineup .finalSlot .chefCount{display:none}
@@ -266,7 +261,6 @@ dialog.scoreShow{
   animation:settleScore .5s ease-in-out backwards;
   transition:translate .15s ease
  }
- #board.lineup .matchFinal .finalHighlight{animation:settleScore .5s ease-in-out backwards}
  #board.lineup .matchFinal tbody tr{transition:background .14s ease}
  @keyframes settleScore{from{opacity:0;transform:translateY(6px) scale(.98)}}
 }
@@ -303,7 +297,7 @@ dialog.attackIntro{
 .attackIntro span svg{width:1em;height:1em}
 .attackIntro .attackBolt{color:var(--ui-accent)}
 .attackIntro b{font:400 min(8.4cqw,17cqh,50px)/1.1 Bungee,sans-serif;text-align:center;text-shadow:0 .09em 0 #03182d}
-.attackIntro button.ui-primary{min-height:44px;height:min(23cqh,52px);padding:0 28px;border-radius:13px;font:700 17px/1 system-ui;width:min(60%,210px);background:var(--ui-accent);color:var(--ui-ink);box-shadow:0 4px 0 #057c75;border:0}
+.attackIntro button.ui-primary{min-height:44px;height:min(23cqh,52px);padding:0 28px;border-radius:13px;font:700 17px/1 var(--ui-sans, system-ui);width:min(60%,210px);background:var(--ui-accent);color:var(--ui-ink);box-shadow:0 4px 0 #057c75;border:0}
 .attackIntro button:active{translate:0 3px;box-shadow:0 1px 0 #057c75}
 @container (height < 155px){
  .attackIntro>div{flex-direction:row;flex-wrap:wrap;align-content:center;gap:10px}
@@ -327,7 +321,7 @@ dialog.attackIntro button.ui-primary{min-height:44px!important}
 .optimizationIntro>div{flex-flow:column nowrap;gap:min(4cqh,12px)}
 .optimizationIntro span{position:relative;width:min(17cqh,14cqw,54px);aspect-ratio:5/7;display:block}
 .optimizationIntro b{font-size:min(7cqw,13cqh,44px)}
-.optimizationIntro p{color:var(--ui-paper);margin:0;font:500 min(4.5cqw,10cqh,18px)/1.25 system-ui,sans-serif;text-align:center}
+.optimizationIntro p{color:var(--ui-paper);margin:0;font:500 min(4.5cqw,10cqh,18px)/1.25 var(--ui-sans, system-ui);text-align:center}
 @container (height < 190px){
  .optimizationIntro span{display:none}
 }

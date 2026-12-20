@@ -8,7 +8,7 @@ dialog.dreamWelcome[open],.roomSpread{
  color:var(--ink);background:var(--paper);display:grid;grid-template-columns:44% minmax(0,1fr);
  width:min(912px,95vw);padding:0;border:0;border-radius:26px;overflow:hidden;
  box-shadow:0 20px 72px #020e2099;
- font:500 16px/1.35 system-ui,sans-serif;text-align:left
+ font:500 16px/1.35 var(--ui-sans, system-ui);text-align:left
 }
 dialog.dreamWelcome[open]{max-width:none;margin:auto;max-height:97dvh;overflow:auto}
 dialog.dreamWelcome::backdrop,body.atLobby:has(#board.lineup){
@@ -43,7 +43,7 @@ dialog.dreamWelcome::backdrop,body.atLobby:has(#board.lineup){
 .dreamWelcome .playModes .withFriends,.dreamWelcome .playModes .qsStart,.dreamWelcome .resumeTable,.aiOptions .aiDone{
  display:flex;align-items:center;gap:14px;padding:12px 20px;border:0;border-radius:15px;text-decoration:none;
  background:var(--ink);color:#fffaf1;width:100%;min-height:60px;justify-content:flex-start;
- font:750 18px/1.2 system-ui,sans-serif;letter-spacing:-.02em;box-shadow:0 3px 0 #020d1c;
+ font:750 18px/1.2 var(--ui-sans, system-ui);letter-spacing:-.02em;box-shadow:0 3px 0 #020d1c;
  transition:background .14s,translate .14s
 }
 .dreamWelcome .playModes .withFriends,.dreamWelcome .playModes .qsStart:only-child,.aiOptions .aiDone{
@@ -65,7 +65,7 @@ dialog.dreamWelcome::backdrop,body.atLobby:has(#board.lineup){
 .dreamWelcome .learnRow button{
  display:inline-flex;align-items:center;justify-content:center;gap:7px;
  padding:5px 2px;background:transparent;border:none;color:var(--ui-ink);box-shadow:none;
- font:650 15px/1.2 system-ui,sans-serif;min-height:44px;text-decoration:none
+ font:650 15px/1.2 var(--ui-sans, system-ui);min-height:44px;text-decoration:none
 }
 .dreamWelcome .learnRow button:hover{color:var(--ink);text-decoration:underline}
 .dreamWelcome :is(button,a):focus-visible{outline:3px solid #256ab0;outline-offset:3px}
@@ -81,7 +81,7 @@ dialog.dreamWelcome::backdrop,body.atLobby:has(#board.lineup){
 }
 .aiOptions svg{height:22px;width:22px}
 .aiOptions .tableSize{display:block;min-width:0;width:100%;padding:0;margin:clamp(8px,2dvh,20px) 0}
-.aiOptions .tableSize legend{float:none;font:650 15px system-ui;margin:0 0 8px;padding:0;text-align:left}
+.aiOptions .tableSize legend{float:none;font:650 15px var(--ui-sans, system-ui);margin:0 0 8px;padding:0;text-align:left}
 .aiOptions .tableSize div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .aiOptions .tableSize label{width:auto}
 .aiOptions .tableSize span{
@@ -211,7 +211,7 @@ dialog.dreamWelcome .coverMenu nav{
 }
 .coverMenu nav :is(a,button){
  display:flex;align-items:center;justify-content:flex-start;text-align:left;min-height:46px;padding:0 15px;color:var(--ink);
- font:650 15px system-ui,sans-serif;text-decoration:none;border-radius:10px;border:0;background:transparent
+ font:650 15px var(--ui-sans, system-ui);text-decoration:none;border-radius:10px;border:0;background:transparent
 }
 .coverMenu nav :is(a,button):is(:focus-visible,:active){background:var(--ui-quiet)}
 @media(hover:hover){.coverMenu nav :is(a,button):hover{background:var(--ui-quiet)}}
@@ -243,5 +243,5 @@ dialog.dreamWelcome.roomSpread>.teach{display:none}
  dialog.dreamWelcome.roomSpread[open]:has(.roomInviteBar){grid-template-columns:100%}
 }
 
-.coverMenu .offlineStatus{padding:9px 15px;color:var(--ink);font:400 13px/1.3 system-ui,sans-serif}
+.coverMenu .offlineStatus{padding:9px 15px;color:var(--ink);font:400 13px/1.3 var(--ui-sans, system-ui)}
 .dreamWelcome a[aria-disabled="true"]{opacity:.5;cursor:default}

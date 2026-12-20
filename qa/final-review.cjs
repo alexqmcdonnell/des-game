@@ -39,7 +39,10 @@ const names=['Alex','Ruby','Miles','Vera','Zoe','Kai'],code='ABCDEF2345'
    assert.equal(await p.locator('.foNotice .thinking').evaluate(el=>getComputedStyle(el).animationName),width===320?'none':'desThinkingSweep')
    await p.waitForTimeout(550)
    const panel=p.locator('.foNotice')
-   const checkingHeight=await panel.evaluate(el=>el.offsetHeight)
+   const checkingHeight=await panel.evaluate(async el=>{
+    await Promise.allSettled(el.getAnimations().map(a=>a.finished))
+    return el.offsetHeight
+   })
    assert.equal(await panel.locator('svg,button').count(),0)
    await shot('checking')
    await p.waitForSelector('.foNotice .thinking',{state:'detached'})
@@ -51,6 +54,10 @@ const names=['Alex','Ruby','Miles','Vera','Zoe','Kai'],code='ABCDEF2345'
    await shot('feedback')
    assert.equal(await p.locator('.lineupTitle h3:visible').innerText(),'Your team')
    assert.equal(await p.innerText('.foNotice b'),'Coach Des')
+   assert.equal(await p.locator('.finalHighlight').count(),0)
+   assert(await p.evaluate(()=>document.fonts.check('550 14px Inter')&&
+    getComputedStyle(document.querySelector('.coachCall')).fontFamily.startsWith('Inter')))
+   assert.equal(await panel.locator('img').evaluate(el=>getComputedStyle(el).objectPosition),'45% 0%')
    assert(await p.locator('.foNotice').evaluate(el=>{
     const img=el.querySelector('img')
     return img.naturalWidth>0&&img.offsetLeft===0&&img.offsetTop===0&&img.offsetHeight===el.offsetHeight&&el.scrollWidth<=el.clientWidth+1&&el.scrollHeight<=el.clientHeight+1
@@ -70,6 +77,12 @@ const names=['Alex','Ruby','Miles','Vera','Zoe','Kai'],code='ABCDEF2345'
     assert.equal(arrowBox.width,30)
     const film=p.locator('#playOfGame>svg')
     if(await film.count()){
+     const features=await p.locator('#playOfGame,.foNotice').evaluateAll(nodes=>nodes.map(el=>{
+      const title=getComputedStyle(el.querySelector('b'))
+      const sub=getComputedStyle(el.querySelector('small,.coachCall'))
+      return [el.offsetHeight,title.fontFamily,title.fontSize,title.color,sub.fontFamily,sub.fontSize,sub.color]
+     }))
+     assert.deepEqual(features[0],features[1])
      const masks=await p.locator('#playOfGame>img,.foNotice>img').evaluateAll(images=>images.map(el=>getComputedStyle(el).maskImage))
      assert(masks[0].includes('linear-gradient')&&masks[0]===masks[1])
      const playBox=await film.boundingBox()

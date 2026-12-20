@@ -27,14 +27,14 @@
 .spotlight,.spotlight.good{background:#102626bc;backdrop-filter:blur(6px)}
 .spotlight:before{display:none}
 .spotlight .spot{box-shadow:none}
-.spot>b,.spot>small,.danger .spot>b{font:600 clamp(21px,3vw,32px)/1.2 system-ui;letter-spacing:-.02em;color:#fff;text-shadow:none;text-transform:none;transform:none}
+.spot>b,.spot>small,.danger .spot>b{font:600 clamp(21px,3vw,32px)/1.2 var(--ui-sans, system-ui);letter-spacing:-.02em;color:#fff;text-shadow:none;text-transform:none;transform:none}
 .spot>small{font-size:14px;font-weight:400;color:#dae8e6}
 #modal.danger{border:none;background:white}
 #modal.danger h2,.discarding .cue h2{color:#ad1c2b}
 .discarding .cue{background:#ffefe9;border:1px solid var(--ui-accent,#20e1d2);border-radius:12px;padding:10px}
 #modal.danger .action,#modal.danger .gold{border:none}
-.discarding .hand .playing:after{top:auto;bottom:0;font:600 14px system-ui;left:0;border-radius:0 0 6px 6px}
-#modal .pickcard strong,.destination strong{font:600 14px system-ui;letter-spacing:0}
+.discarding .hand .playing:after{top:auto;bottom:0;font:600 14px var(--ui-sans, system-ui);left:0;border-radius:0 0 6px 6px}
+#modal .pickcard strong,.destination strong{font:600 14px var(--ui-sans, system-ui);letter-spacing:0}
 
 /* Dream Team keeps each face visible while the table and labels fade apart. */
 .spotlight.teamReveal{background:none;backdrop-filter:none;isolation:isolate}
@@ -43,7 +43,7 @@
 }
 .teamReveal .spot{padding:8px;gap:clamp(8px,1.7vh,16px);max-width:96vw}
 .teamReveal .spot>b,.teamReveal.danger .spot>b{
- background:none;padding:0;font:700 clamp(18px,2.7vw,28px)/1.16 system-ui;
+ background:none;padding:0;font:700 clamp(18px,2.7vw,28px)/1.16 var(--ui-sans, system-ui);
  letter-spacing:-.025em;color:#c1ffed;text-wrap:balance
 }
 .teamReveal .spot>small{color:#c5d6d7;font-size:13px;letter-spacing:0}

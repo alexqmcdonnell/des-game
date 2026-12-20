@@ -58,7 +58,7 @@ const players=['Alex','Gaspare','Mia','Dave'],faces=[7,3,0,8]
     const base=getComputedStyle(ticker)
     return [...ticker.querySelectorAll('strong,small,b,span:not(.playerIcon)')].every(el=>{
      const style=getComputedStyle(el)
-     return style.fontWeight==='400'&&style.fontFamily.includes('system-ui')&&
+     return style.fontWeight==='400'&&style.fontFamily.startsWith('Inter')&&
       style.fontSize===base.fontSize&&style.lineHeight===base.lineHeight
     })
    })
@@ -95,7 +95,7 @@ const players=['Alex','Gaspare','Mia','Dave'],faces=[7,3,0,8]
     const action=getComputedStyle(document.querySelector('.cue h2'))
     return [status.fontFamily,action.fontFamily,parseFloat(status.fontSize)<parseFloat(action.fontSize)]
    })
-   assert.match(type[0],/system-ui/)
+   assert.match(type[0],/^Inter/)
    assert.match(type[1],/Bitter/)
    assert(type[2],'The action should be larger than the status')
    await load(1,rev,1)

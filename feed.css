@@ -19,7 +19,7 @@
  display:grid;grid-template-columns:var(--initial) minmax(0,1fr) auto;
  align-items:start;gap:0 9px;position:relative;margin:0;
  padding:13px 0 0;border:0;text-align:left;color:#1e344d;
- font:400 14px/1.44 system-ui,sans-serif;letter-spacing:-.008em
+ font:400 14px/1.44 var(--ui-sans, system-ui);letter-spacing:-.008em
 }
 .feedEntry+.feedEntry{margin-top:13px;border-top:1px solid #e3e8ee}
 .feedEntry .feedMark{
@@ -67,7 +67,7 @@
 
 /* One useful headline at handoff. The full history stays in chronological
    groups behind the recap and remains available through the main log. */
-#modal .newsList{margin:8px 0;padding:0;list-style:none;font:15px/1.45 system-ui;text-align:left}
+#modal .newsList{margin:8px 0;padding:0;list-style:none;font:15px/1.45 var(--ui-sans, system-ui);text-align:left}
 #modal .newsList li{padding:9px 12px;border-bottom:1px solid #dde5ed}
 #modal .newsList .yourNews,#modal .latestDraw{text-align:left;color:#102e49;background:#e1f1ff;border-radius:8px;font-weight:700}
 #modal .latestDraw{padding:12px;font-size:16px}

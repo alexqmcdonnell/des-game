@@ -23,7 +23,7 @@ body.atLobby main#board{
 .roomSpread{margin-block:12px}
 .roomPanel,dialog#roomMenu{
  color:#0b1d36;background:#fffaf1;text-align:left;min-width:0;
- font:500 16px/1.4 system-ui,sans-serif;align-self:center;padding:clamp(22px,3vw,38px)
+ font:500 16px/1.4 var(--ui-sans, system-ui);align-self:center;padding:clamp(22px,3vw,38px)
 }
 .dreamWelcome :is(h2,h3,legend,label,button),.roomPanel :is(h2,h3,label,button){-webkit-user-select:none;user-select:none}
 .roomPanel input{-webkit-user-select:text;user-select:text}
@@ -34,7 +34,7 @@ body.atLobby main#board{
 }
 .roomPanel button,.roomPanel input,#roomBanner button{
  appearance:none;background:#fff;color:#0b1d36;box-shadow:none;
- border-radius:12px;border:1px solid #ccd2d7;font:650 16px/1.2 system-ui,sans-serif;
+ border-radius:12px;border:1px solid #ccd2d7;font:650 16px/1.2 var(--ui-sans, system-ui);
  min-height:44px;padding:9px 13px
 }
 .roomPanel input{margin:0;width:100%;min-width:0;font-weight:500;min-height:52px;cursor:text}
@@ -69,7 +69,7 @@ body.atLobby main#board{
 .roomLinks>:last-child{order:2}
 .roomPanel .roomFoot,.roomPanel button.roomFoot{
  display:inline-flex;align-items:center;justify-content:center;text-decoration:none;
- min-height:44px;border:0;background:none;color:#284e69;font:650 15px/1.2 system-ui,sans-serif;padding:6px
+ min-height:44px;border:0;background:none;color:#284e69;font:650 15px/1.2 var(--ui-sans, system-ui);padding:6px
 }
 .roomPanel .roomFoot:hover{text-decoration:underline}
 #roomNote:not(:empty),.roomWarn{font-size:14px;font-weight:600;color:#903524;margin:10px 0 0}
@@ -108,12 +108,12 @@ body.atLobby main#board{
  color:var(--ui-ink);background:var(--ui-tint)
 }
 #roomSeats .botSeat [data-remove]{margin-left:auto}
-#roomSeats button{padding:0;min-width:42px;min-height:42px;background:none;color:#54667c;font:500 24px system-ui;border:0}
+#roomSeats button{padding:0;min-width:42px;min-height:42px;background:none;color:#54667c;font:500 24px var(--ui-sans, system-ui);border:0}
 #roomSeats button[data-remove]:hover{background:#fce2dc;color:#992214}
 .roomPanel #roomStart,.roomPanel p.roomWait{margin:14px 0 0}
 .roomPanel #roomStart:disabled,.roomPanel .roomWait{
  display:flex;align-items:center;justify-content:center;gap:10px;text-align:center;background:#e3eeed;
- font:650 15px/1.3 system-ui;color:#184d51;box-shadow:none;border-radius:12px;padding:10px;min-height:48px;opacity:1
+ font:650 15px/1.3 var(--ui-sans, system-ui);color:#184d51;box-shadow:none;border-radius:12px;padding:10px;min-height:48px;opacity:1
 }
 #roomStart:disabled::before,.roomWait::before{content:"";display:block;flex:none;width:8px;height:8px;border-radius:50%;background:#28726f}
 #roomMenu{width:min(425px,94vw);max-height:92dvh;overflow:auto}
@@ -128,7 +128,7 @@ body.atLobby main#board{
 #roomMenu>.roomFoot{display:flex;width:fit-content;margin:10px auto -8px}
 #roomBanner{position:fixed;bottom:max(14px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
  z-index:90;width:max-content;max-width:94vw;display:flex;align-items:center;gap:10px;
- font:600 15px/1.35 system-ui;padding:10px 14px;border-radius:12px;background:#0a1a2f;color:#fff;box-shadow:0 4px 15px #0a1a2f4f}
+ font:600 15px/1.35 var(--ui-sans, system-ui);padding:10px 14px;border-radius:12px;background:#0a1a2f;color:#fff;box-shadow:0 4px 15px #0a1a2f4f}
 @media(prefers-reduced-motion:no-preference){
  .roomArrived,.roomPanel:has(#roomForm){animation:roomSeatIn .32s ease-out}
  #roomStart:disabled::before,.roomWait::before{animation:roomWait 2s infinite}
@@ -214,7 +214,7 @@ body.atLobby main#board{
 }
 #roomInvite #roomToggleQR[hidden]{display:none}
 #roomToggleQR svg{display:block;width:100%;height:auto;stroke:none;shape-rendering:crispEdges}
-.manualCode{margin-top:10px;font:500 13px/1.25 system-ui;color:#c3d1e1}
+.manualCode{margin-top:10px;font:500 13px/1.25 var(--ui-sans, system-ui);color:#c3d1e1}
 .manualCode b{-webkit-user-select:all;user-select:all;font:600 14px/1 monospace;letter-spacing:.05em}
 @media(max-height:520px),(max-width:355px){
  #roomInvite{gap:7px}
@@ -260,4 +260,4 @@ body.atLobby main#board{
 #renameSeat::backdrop{background:#06152dcc;backdrop-filter:blur(4px)}
 #renameSeat label{font:700 22px/1.2 Bitter,serif;margin:0 0 12px;text-align:left}
 #renameSeat .renameActions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
-#nameError:not(:empty){margin-top:10px;text-align:left;font:500 14px/1.3 system-ui;color:#903524}
+#nameError:not(:empty){margin-top:10px;text-align:left;font:500 14px/1.3 var(--ui-sans, system-ui);color:#903524}

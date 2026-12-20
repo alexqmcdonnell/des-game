@@ -3,14 +3,14 @@ body dialog.desTour[open]{
  width:min(92vw,432px);max-height:96dvh;margin:auto;padding:0;overflow:auto;
  border:0;border-radius:24px;color:var(--navy);background:var(--cream);
  box-shadow:0 2px 0 #fff5 inset,0 20px 90px #020a18a6;
- font:500 16px/1.45 system-ui,sans-serif;touch-action:pan-y;
+ font:500 16px/1.45 var(--ui-sans, system-ui);touch-action:pan-y;
 }
 dialog.desTour::backdrop{background:#041020cb;backdrop-filter:blur(7px)}
 .desTour .tourTop,.desTour .tourControls{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .desTour .tourTop{padding:10px 16px 0 23px;height:54px;background:var(--navy);color:#fff}
-.desTour .tourCount{display:flex;align-items:center;gap:12px;font:600 13px/1 system-ui;color:#b6c8dd}
+.desTour .tourCount{display:flex;align-items:center;gap:12px;font:600 13px/1 var(--ui-sans, system-ui);color:#b6c8dd}
 .desTour .tourCount span{color:#fffaf1;font:400 14px/1 Bungee,sans-serif}
-.desTour button{min-height:44px;padding:0 12px;background:none;font:650 15px/1 system-ui;border:0;box-shadow:none;color:inherit;cursor:pointer;border-radius:11px;transition:background .16s}
+.desTour button{min-height:44px;padding:0 12px;background:none;font:650 15px/1 var(--ui-sans, system-ui);border:0;box-shadow:none;color:inherit;cursor:pointer;border-radius:11px;transition:background .16s}
 .desTour .tourClose{display:grid;place-items:center;width:44px;padding:0;color:var(--cream)}
 .desTour .tourSkip:hover,.desTour .tourClose:is(:hover,:active){background:#ffffff17}
 .desTour button:focus-visible{outline:3px solid #4994dd;outline-offset:1px}
@@ -27,7 +27,7 @@ dialog.desTour::backdrop{background:#041020cb;backdrop-filter:blur(7px)}
 .tourFan .tourCard:nth-child(1){--angle:-15deg;margin-right:calc(-4 * var(--u))}
 .tourFan .tourCard:nth-child(2):not(:last-child){z-index:2;margin-top:calc(-7 * var(--u))}
 .tourFan .tourCard:last-child{--angle:15deg;margin-left:calc(-4 * var(--u))}
-.tourSetup{display:flex;gap:calc(9 * var(--u));color:#fffaf1;font:650 clamp(12px,calc(3.5 * var(--u)),16px)/1.2 system-ui}
+.tourSetup{display:flex;gap:calc(9 * var(--u));color:#fffaf1;font:650 clamp(12px,calc(3.5 * var(--u)),16px)/1.2 var(--ui-sans, system-ui)}
 .tourSetup>div{display:grid;grid-template-rows:calc(37 * var(--u)) auto;place-items:center;gap:calc(3 * var(--u))}
 .tourSetup .tourFan{--u:calc(var(--unit)*.46);width:calc(70 * var(--u))}
 .tourSetup .tourTeam{--u:calc(var(--unit)*.71)}
@@ -67,7 +67,7 @@ dialog.desTour::backdrop{background:#041020cb;backdrop-filter:blur(7px)}
 }
 .desTour .tourCopy{padding:24px 25px 10px;text-align:center;min-height:160px}
 .desTour #tourTitle{color:var(--navy);font:750 clamp(21px,6vw,27px)/1.16 Bitter,serif;letter-spacing:-.035em;margin:0 0 10px;text-transform:none}
-.desTour #tourText{text-wrap:balance;color:#37475b;font:500 clamp(15px,4vw,17px)/1.45 system-ui;margin:0 auto;max-width:35ch}
+.desTour #tourText{text-wrap:balance;color:#37475b;font:500 clamp(15px,4vw,17px)/1.45 var(--ui-sans, system-ui);margin:0 auto;max-width:35ch}
 .desTour .tourControls{padding:6px 22px 22px}
 .desTour .tourNext{flex:1;background:var(--navy);color:white;min-height:50px;font-size:17px}
 .desTour .tourNext:hover{background:#203f62}

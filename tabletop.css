@@ -28,7 +28,7 @@ body:has(#board.lineup .mat) header .bar>a svg{height:23px;width:23px}
 body:has(#board.lineup .mat) header .bar>a h1{font:400 13px/.99 Bungee,sans-serif;margin:0;white-space:nowrap}
 body:has(#board.lineup .mat) header .bar h1 em{display:block;font:inherit;font-size:10px}
 body:has(#board.lineup .mat) header nav{display:flex;align-items:center;flex-wrap:nowrap;gap:4px}
-.roundInfo{display:flex;gap:8px;align-items:center;color:#f5f5f2;font:600 13px/1.05 system-ui;text-align:center}
+.roundInfo{display:flex;gap:8px;align-items:center;color:#f5f5f2;font:600 13px/1.05 var(--ui-sans, system-ui);text-align:center}
 .roundInfo span{font-size:12px;color:#c5d3e0}
 @media(max-width:480px){.roundInfo{flex-direction:column;gap:2px}.roundInfo span{font-size:10px}}
 body:has(#board.lineup .mat) #reset,body:has(#board.lineup .mat) #tableMenu{
@@ -44,14 +44,14 @@ body:has(#board.lineup .mat) #tableMenu:is(:hover,[aria-expanded=true]){backgrou
 }
 body:has(#board.lineup) header #tableSettings :is(button,.nav){
  display:flex;align-items:center;justify-content:center;gap:6px;
- color:#1b2e46;font:600 14px/1.2 system-ui;padding:8px 3px;margin:0;min-height:40px;
+ color:#1b2e46;font:600 14px/1.2 var(--ui-sans, system-ui);padding:8px 3px;margin:0;min-height:40px;
  border:none;background:#edf1f5;box-shadow:none;border-radius:9px;text-decoration:none
 }
 body:has(#board.lineup) header #tableSettings :is(button,.nav):hover{background:#dfeaf5}
 #tableSettings #sound:after{content:'Sound off'}
 #tableSettings #sound[aria-pressed=true]:after{content:'Sound on'}
 #tableSettings .viewSettings{grid-column:1/-1;display:flex;gap:8px;border-top:1px solid #c9d3dd;margin-top:5px;padding-top:8px}
-#tableSettings label{flex:1;display:grid;gap:4px;text-align:left;font:600 13px system-ui}
+#tableSettings label{flex:1;display:grid;gap:4px;text-align:left;font:600 13px var(--ui-sans, system-ui)}
 #tableSettings select{font-size:16px;color:#182738;border-color:#b9c5cf;padding:5px}
 body:not(.atLobby) main#board.lineup:has(.mat){
  width:100%;max-width:var(--table-width);margin:auto;display:block;min-height:0;
@@ -81,7 +81,7 @@ body:not(.atLobby) main#board.lineup:has(.mat){
 #board.lineup .mat .rivals .profile .teamCount,#board.lineup .mat .rivals .rivalName:after{display:none}
 #board.lineup .mat .rivals .profile h3{margin:0 auto 0 0;min-width:0;max-width:100%;padding:0}
 #board.lineup .mat .rivals .profile .rivalName{
- padding:2px 0;min-height:22px;min-width:0;max-width:100%;display:flex;justify-content:flex-start;font:650 13px/1.15 system-ui;
+ padding:2px 0;min-height:22px;min-width:0;max-width:100%;display:flex;justify-content:flex-start;font:650 13px/1.15 var(--ui-sans, system-ui);
  color:#f1f5fc;text-decoration:none;box-shadow:none;border:0;background:transparent
 }
 #board .mat .rivalName span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -214,7 +214,7 @@ body:not(.atLobby) main#board.lineup:has(.mat){
 #board.lineup .mat .personal .pitch:before{display:none}
 #board.lineup .mat .personal .lineupHome{height:100%;width:100%;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr);align-items:center;container-type:size;gap:3px}
 #board.lineup .mat .personal .pitch .myrow{margin:0;display:flex;justify-content:center;align-items:center;height:20px;min-height:0;gap:0}
-#board.lineup .mat .personal .pitch .myrow h3{font:650 13px/1 system-ui;color:#53627a;justify-content:center;gap:6px;margin:0}
+#board.lineup .mat .personal .pitch .myrow h3{font:650 13px/1 var(--ui-sans, system-ui);color:#53627a;justify-content:center;gap:6px;margin:0}
 #board.lineup .mat .personal .pitch .myrow h3 small{display:none}
 #board.lineup .mat .personal .pitch .myrow h3 .score{color:#163557;background:#dde7ef;border:0;padding:3px 6px}
 #board.lineup .mat .personal .pitch .formation.public{
@@ -233,7 +233,7 @@ body:not(.atLobby) main#board.lineup:has(.mat){
 #board.lineup .mat .personal .cue[data-signal] h2{font:var(--move-title);letter-spacing:-.035em;max-width:none;flex:0 1 auto;margin:0}
 #board.lineup .mat .personal .cue[data-signal] .turnTag{font:400 11px/1 Bungee,sans-serif;padding:6px 8px;border-radius:6px}
 #board.lineup .mat .personal .cue .turnTag:before{display:none}
-#board.lineup .mat .personal .cue[data-signal]>span{max-width:50ch;text-wrap:pretty;font:500 13px/1.3 system-ui}
+#board.lineup .mat .personal .cue[data-signal]>span{max-width:50ch;text-wrap:pretty;font:500 13px/1.3 var(--ui-sans, system-ui)}
 #board.lineup .mat .personal .cue[data-signal] .abilitySource{display:none}
 #board.lineup .mat .personal .cue[data-signal] #changeDes{background:transparent;box-shadow:none;color:#465b71;border:0;font-size:13px;padding:4px}
 #board.lineup .mat .personal .options{grid-area:3/1;display:flex;min-height:0;align-items:center;justify-content:center;gap:6px;padding:0;margin:0;align-self:center}
@@ -244,7 +244,7 @@ body:not(.atLobby) main#board.lineup:has(.mat){
 }
 #board.lineup .mat .personal .handarea .rail{display:none}
 #board.lineup .mat .handarea .handHeading{gap:6px;margin:0 0 3px;padding:0;min-height:17px;line-height:1.1;font-size:12px}
-#board.lineup .mat .handarea .handHeading h2{font:650 13px/1 system-ui;color:#53627a}
+#board.lineup .mat .handarea .handHeading h2{font:650 13px/1 var(--ui-sans, system-ui);color:#53627a}
 #board.lineup .mat .handarea .handHeading small{color:inherit;font-size:.95em}
 #board.lineup .mat .handarea .handHeading .touchHint{display:none}
 #board.lineup .mat .handarea .handHeading:not(.chooseHand)>span:first-of-type{display:none}
@@ -276,7 +276,7 @@ body:not(.atLobby) main#board.lineup:has(.mat){
 }
 #board.lineup .mat .targetBrief img{flex:none;width:36px;aspect-ratio:5/7;border-radius:4px;transform:rotate(-4deg)}
 #board.lineup .mat .targetBrief b{display:block;font:var(--move-title);text-wrap:balance}
-#board.lineup .mat .targetBrief span{display:block;font:500 13px/1.35 system-ui;color:#405771}
+#board.lineup .mat .targetBrief span{display:block;font:500 13px/1.35 var(--ui-sans, system-ui);color:#405771}
 #board.lineup[data-phase=rival] .mat .rivals .seat.unavailable,
 #board.lineup[data-phase=target] .mat .rivals .seat:not(:has(.available)){opacity:.35}
 /* Dim only the team, leaving the reason legible over its empty spots. */
@@ -301,7 +301,7 @@ body:not(.atLobby) main#board.lineup:has(.mat){
 #board.lineup .mat .rivals .position>.playing.previewSource{
  outline:2px solid #fffaf1;outline-offset:0;box-shadow:0 0 0 3px #102139
 }
-#board.lineup .mat .targetBrief button{font:600 13px/1.2 system-ui;background:#e5edf6;color:#14263c;border:none;padding:8px}
+#board.lineup .mat .targetBrief button{font:600 13px/1.2 var(--ui-sans, system-ui);background:#e5edf6;color:#14263c;border:none;padding:8px}
 @media(min-width:681px),(orientation:landscape){
  body:has(#board.lineup .mat){--head:54px}
  body:has(#board.lineup .mat) header .bar>a h1,body:has(#board.lineup .mat) header .bar h1 em{display:inline;font-size:18px}
@@ -591,10 +591,10 @@ body:has(#board.lineup .mat) header .bar .roundInfo{margin-inline:auto}
 }
 #board .moveChoice>div{min-width:0;text-align:left}
 #board.lineup .mat .moveChoice b{display:block;font:var(--move-title);overflow-wrap:anywhere}
-#board .moveChoice small{font:500 13px/1.3 system-ui;color:#39546c}
+#board .moveChoice small{font:500 13px/1.3 var(--ui-sans, system-ui);color:#39546c}
 #board.lineup .mat .moveChoice button{
  flex:none;padding:0 12px;min-height:42px;border-radius:10px;border:0;
- background:#e6edf3;color:#102139;font:750 14px/1.2 system-ui;box-shadow:none
+ background:#e6edf3;color:#102139;font:750 14px/1.2 var(--ui-sans, system-ui);box-shadow:none
 }
 #board.lineup .mat .moveChoice .commitMove{background:var(--ui-accent,#20e1d2);box-shadow:0 2px 0 #30658d}
 #board.lineup .mat .moveChoice .commitMove:active{translate:0 2px;box-shadow:none}

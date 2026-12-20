@@ -9,7 +9,7 @@ The Cloudflare lobby runs the 90-card edition. Cloudflare builds and deploys fro
 1. **Host** — Choose **Host**, enter a nickname and tap **Create**. Tap **Copy link** and send it privately to your friends, or show the QR code for players nearby.
 2. **Guests** — Open the invite or scan the QR code, enter a nickname and tap **Join**. If you only have the ten-character code, choose **Join** in the lobby and enter it there.
 3. **Deal** — Anyone with the invite link or code can join a waiting game. The host can use **Add AI** to fill open seats. Check the names and remove unexpected guests before tapping **Start game**. That locks the seats.
-4. **Play** — Drag a Des from your hand onto your team. To look first, tap a card, then tap **Play** and choose a spot. You can also drag from the close-up or tap **×** to cancel. Watch for reactions between turns. After scoring, tap any row to view that lineup and its top scorer. Tap **Play Again** to return to the lobby with the same code and players. The host can change seats before dealing. The opening player rotates.
+4. **Play** — Drag a Des from your hand onto your team. To look first, tap a card, then tap **Play** and choose a spot. You can also drag from the close-up or tap **×** to cancel. Watch for reactions between turns. After scoring, tap any row to view that team. Tap **Play Again** to return to the lobby with the same code and players. The host can change seats before dealing. The opening player rotates.
 
 ## Get back to your seat
 

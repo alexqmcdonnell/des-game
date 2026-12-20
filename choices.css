@@ -36,7 +36,7 @@
  padding:11px 18px;
  border:0;
  border-radius:11px;
- font:700 15px/1.22 system-ui,sans-serif;
+ font:700 15px/1.22 var(--ui-sans, system-ui);
  box-shadow:0 2px 0 #081328,0 4px 8px #0a1a2f18;
 }
 .lineup .options #guessForm.auditChoice .action:hover,
@@ -68,7 +68,7 @@
 .options .auditProgress .now {background:var(--ink-choice);width:16px}
 .lineup .options .auditNumber button {box-shadow:none}
 .lineup .options .auditNumber button:enabled:hover {background:#e2f9f6;box-shadow:none}
-.lineup .options #guessForm.auditChoice input {font-family:Bungee,system-ui;font-weight:400}
+.lineup .options #guessForm.auditChoice input {font-family:Bungee,var(--ui-sans, system-ui);font-weight:400}
 @media(max-width:560px){
  .lineup .options .rivalChoice button {min-width:84px;max-width:168px}
  .lineup .options .rivalChoice b {flex-wrap:wrap}

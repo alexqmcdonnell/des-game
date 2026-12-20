@@ -1,6 +1,6 @@
-import {countSteps,scoreFormula,scoreReason} from './score-count.mjs?v=55'
+import {countSteps,scoreReason} from './score-count.mjs?v=55'
 import {scoringFor,vertical} from './lineup-cards.mjs?v=60'
-import {dreamArt,dreamFace} from './dream-face.mjs?v=83'
+import {dreamFace} from './dream-face.mjs?v=83'
 
 // An explicit swap can even exchange two copies of the same Des. For a
 // whole Remix only the final layout is public. Keep unchanged copies still
@@ -133,8 +133,6 @@ export function scoredCells(slots,rules,i,cardButton){
   return cells+(cardButton?scoreEdges(steps,slots,rules):'')
 }
 
-// The results panel summarizes committed cards only. Bonuses include any
-// multiplier, so the featured card and the full score sheet always agree.
 export function finalTable(v,who,total,cardButton=null,avatar=()=>'',playButton=''){
  const {getCard}=scoringFor(v.rules)
  const rows=v.players.map((player,i)=>{
@@ -153,12 +151,6 @@ export function finalTable(v,who,total,cardButton=null,avatar=()=>'',playButton=
  }).sort((a,b)=>b.points-a.points||Number(v.winners.includes(b.i))-Number(v.winners.includes(a.i)))
 
  // Every client presents its own seat at index zero.
- const teams=rows.map(({i,points})=>{
-  const {slots,bonuses=slots.map(()=>0)}=v.players[i]
-  const best=slots.flatMap((card,s)=>card?[{i,s,card,bonus:bonuses[s],stars:card.stars+bonuses[s]}]:[])
-   .sort((a,b)=>b.stars-a.stars||b.bonus-a.bonus)[0]
-  return {i,points,slots,best}
- })
  const selected=0
  const hidden=i=>i===selected?'':' hidden'
  const owner=i=>i?escapeName(who(i))+'’s':'Your'
@@ -173,7 +165,8 @@ export function finalTable(v,who,total,cardButton=null,avatar=()=>'',playButton=
    <td><span class="score" data-points="${i}">${points} ★</span></td>
   </tr>`
  }).join('')
- const lineups=teams.map(({i,points,slots,best})=>{
+ const lineups=rows.map(({i,points})=>{
+  const {slots}=v.players[i]
   const cells=scoredCells(slots,v.rules,i,cardButton)
   return `<section id="lineup-${i}" data-show-team="${i}"${hidden(i)}>
     <div class="lineupTitle"><h3>${owner(i)} team</h3><strong>${points} ★</strong></div>
@@ -188,7 +181,6 @@ export function finalTable(v,who,total,cardButton=null,avatar=()=>'',playButton=
     <tbody>${standings}</tbody>
    </table>
    ${playButton}
-   ${teams.map(({i,best,slots})=>best?`<div data-show-team="${i}"${hidden(i)}>${highlight(best,who,slots,v.rules)}</div>`:'').join('')}
    <div class="resultActions">
     <button type="button" id="matchReplay" class="ui-secondary">Match replay</button>
     <button type="button" id="replayCount" class="ui-secondary">Replay count</button>
@@ -201,22 +193,6 @@ export function finalTable(v,who,total,cardButton=null,avatar=()=>'',playButton=
 export function selectFinalTeam(root,index){
  for(const button of root.querySelectorAll('[data-team]'))button.setAttribute('aria-pressed',String(button.dataset.team===index))
  for(const panel of root.querySelectorAll('[data-show-team]'))panel.hidden=panel.dataset.showTeam!==index
-}
-
-function highlight({i,s,card,stars},who,slots,rules){
- const label=card.height>1?card.height+' Chefs':card.name
- const steps=countSteps(slots,rules),step=steps[s]
- const explanation=scoreReason(step,steps,slots)
- const image=dreamArt(card.id)
- return `<div class="finalHighlight">
-  <img src="${image}" alt="" draggable="false">
-  <div><small>${i?escapeName(who(i))+'’s':'Your'} top scorer</small>
-   <h3>${label}</h3>
-   <strong>${stars} ★</strong>
-   ${step.add||step.double?'<span>'+scoreFormula(step)+'</span>':''}
-   ${explanation==='Printed stars'?'':'<span class="scoreReason">'+explanation+'</span>'}
-  </div>
- </div>`
 }
 
 export function removalLoss(card){

@@ -42,7 +42,7 @@
  background:var(--accent);
  border-radius:7px;
  color:white;
- font:700 13px/1.1 system-ui,sans-serif;
+ font:700 13px/1.1 var(--ui-sans, system-ui);
  box-shadow:0 2px 6px #102f3426;
  animation:teamChange var(--count-time) ease-out both;
 }
@@ -64,7 +64,7 @@
  display:flex;align-items:center;gap:5px;padding:3px 7px;
  color:#fff;background:#102139;border:1px solid #95c6ee;
  border-radius:7px;box-shadow:0 2px 5px #1021393d;
- font:700 12px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums
+ font:700 12px/1 var(--ui-sans, system-ui);font-variant-numeric:tabular-nums
 }
 .lineup .handHeading .motionNote::before{
  content:"";display:block;width:7px;height:10px;

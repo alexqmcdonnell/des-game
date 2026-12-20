@@ -40,7 +40,7 @@
 .desDragGhost.overSlot{filter:drop-shadow(0 3px 3px #0a1a2f55)}
 .dropHint{
  position:fixed;pointer-events:none;z-index:1101;white-space:nowrap;
- font:700 12px/1.2 system-ui,sans-serif;color:#0a1a2f;background:#72e0cf;
+ font:700 12px/1.2 var(--ui-sans, system-ui);color:#0a1a2f;background:#72e0cf;
  box-shadow:0 0 0 2px #0a1a2f,0 4px 10px #0a1a2f55;
  border-radius:7px;padding:5px 9px
 }
@@ -70,7 +70,7 @@ body:has(#board.lineup) .teamReveal.danger .spot>b{color:var(--lift-blue)}
 }
 .teamReveal .focusCards>.zoom:only-child{width:min(41dvh,74vw,342px)}
 .teamReveal .spot>small{
- padding:6px 14px;letter-spacing:0;font:600 13px/1.2 system-ui,sans-serif;
+ padding:6px 14px;letter-spacing:0;font:600 13px/1.2 var(--ui-sans, system-ui);
  border-radius:8px;color:#e4effb;background:#ffffff0d;border:1px solid #ffffff38
 }
 .teamReveal.paused .spot>small{color:var(--lift-ink);background:var(--lift-mint);border-color:transparent}
@@ -113,7 +113,7 @@ body:has(#board.lineup) .teamReveal.danger .spot>b{color:var(--lift-blue)}
  text-wrap:balance;overflow-wrap:anywhere
 }
 .teamReveal .focusCards .transferCard>b::first-letter{
- font-family:system-ui,sans-serif;font-size:1.15em;line-height:0
+ font-family:var(--ui-sans, system-ui);font-size:1.15em;line-height:0
 }
 /* A block is a single impact. Keep the board in view behind the shield. */
 .spotlight.teamReveal.guarded::before{

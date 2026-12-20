@@ -4,7 +4,7 @@ body:has(.lineup) header{background:white;border-bottom-color:#d7dce1}
 body:has(.lineup) .bar{min-height:52px;width:min(96%,1280px)}
 body:has(.lineup) .bar h1{font:20px/1 Bungee,sans-serif;letter-spacing:-.35px;display:flex;white-space:nowrap;align-items:center;gap:5px}
 .bar .brandCards{display:grid;place-items:center;margin:0 6px 0 4px;color:#102139;background:var(--sky);border:1.6px solid white;
- border-radius:4px;font:13px system-ui;width:21px;height:28px;transform:rotate(9deg);box-shadow:-4px 1px 0 #112744}
+ border-radius:4px;font:13px var(--ui-sans, system-ui);width:21px;height:28px;transform:rotate(9deg);box-shadow:-4px 1px 0 #112744}
 body:has(.lineup) .issue{display:none}
 body:has(.lineup) header nav button:hover,body:has(.lineup) header nav a:hover{color:#153a5e;background:#e9f3ff}
 .lineup :is(.headline b,.profile h3,.myrow h3,.section h2,.handHeading h2){font-family:var(--ui-sans);font-weight:700}
@@ -21,7 +21,7 @@ main.lineup:not(.shelf){width:min(96%,1280px);padding:10px 0 12px;column-gap:16p
 .lineup .p1{--accent:#af3957}.lineup .p2{--accent:#385caa}.lineup .p3{--accent:#75499b}
 .lineup .seat{padding:7px 11px 10px;border-color:#d5dce2;box-shadow:0 2px 3px #14263606}
 .lineup .profile h3{display:flex;align-items:center;gap:7px;font-size:15px;letter-spacing:-.3px}
-.lineup .profile i{display:grid;place-items:center;background:var(--accent);color:white;width:23px;height:23px;border-radius:50%;font:700 12px/1 system-ui}
+.lineup .profile i{display:grid;place-items:center;background:var(--accent);color:white;width:23px;height:23px;border-radius:50%;font:700 12px/1 var(--ui-sans, system-ui)}
 .lineup .profile .teamCount{margin-right:auto;padding-left:6px;font-size:12px;color:#566a82;font-variant-numeric:tabular-nums}
 .lineup .profile button.score,.lineup .myrow button.score{background:#eaf2fa;color:#204f80;text-decoration:none;padding:3px 9px;border-radius:7px;line-height:1.22;font-weight:700;letter-spacing:0;font-size:15px}
 .lineup .profile button.score:hover,.lineup .myrow button.score:hover{box-shadow:0 0 0 2px #559acc}
@@ -64,7 +64,7 @@ main.lineup:not(.shelf){width:min(96%,1280px);padding:10px 0 12px;column-gap:16p
 .lineup .formation .playing{box-shadow:0 2px 4px #00101c40}
 .lineup .position:not(.available) .vacant{pointer-events:none}
 .lineup .myrow .scoreCount{font-size:inherit}
-.peekMath{position:absolute;top:102%;width:100%;padding:8px;background:#102139f5;color:white;border-radius:9px;font:14px/1.3 system-ui;text-align:center}
+.peekMath{position:absolute;top:102%;width:100%;padding:8px;background:#102139f5;color:white;border-radius:9px;font:14px/1.3 var(--ui-sans, system-ui);text-align:center}
 .peekMath b{font-size:17px;color:#bae2ff}
 @media(pointer:coarse){.lineup .touchHint{display:inline}}
 @media(min-width:971px){
@@ -119,7 +119,7 @@ main.lineup:not(.shelf){width:min(96%,1280px);padding:10px 0 12px;column-gap:16p
  .lineup .rivals:has(.available) .seat .profile{display:grid;justify-items:center;gap:6px}
 }
 @media(max-width:360px){.lineup .profile i{display:none}body:has(.lineup) header nav button,body:has(.lineup) header nav .nav{padding-inline:2px}}
-.lineup .limitFlag{font:650 11px/1.2 system-ui;background:#d8ebff;color:#214365;padding:3px 6px;border-radius:5px;margin-left:6px;white-space:nowrap}
+.lineup .limitFlag{font:650 11px/1.2 var(--ui-sans, system-ui);background:#d8ebff;color:#214365;padding:3px 6px;border-radius:5px;margin-left:6px;white-space:nowrap}
 .lineup.discarding .cue[data-signal]{background:#822733;color:white;border:none}
 .lineup.discarding .cue[data-signal] .turnTag{background:#e1f1fc;color:#752635}
 .lineup.discarding .cue[data-signal] span{color:#fff6f5}
@@ -151,7 +151,7 @@ main.lineup:not(.shelf){width:min(96%,1280px);padding:10px 0 12px;column-gap:16p
  .lineup:not(.draggingCard) .hand .playing:hover{rotate:0deg;translate:0 -5px;box-shadow:0 2px #fdfcf4,0 3px #061c39,0 10px 16px #05262b47}
 }
 .lineup .pitch .formation.public .playing{box-shadow:0 1px 0 #e2dbce,0 2px 0 #071426,0 4px 5px #00142466}
-.lineup .feed .auditSlip,#modal .auditSlip{margin:5px 0 8px;padding:9px 12px;border:1px solid #d3dde6;border-radius:9px;background:#f3f7fb;color:#1b3654;font:14px/1.45 system-ui;text-align:left}
+.lineup .feed .auditSlip,#modal .auditSlip{margin:5px 0 8px;padding:9px 12px;border:1px solid #d3dde6;border-radius:9px;background:#f3f7fb;color:#1b3654;font:14px/1.45 var(--ui-sans, system-ui);text-align:left}
 .auditSlip>span{float:right}
 .auditSlip>div{display:grid;grid-template-columns:1.5fr 1fr 1fr;margin-top:4px}
 .auditSlip strong{color:#536884;font-size:12px}
@@ -202,7 +202,7 @@ main.lineup:not(.shelf){width:min(96%,1280px);padding:10px 0 12px;column-gap:16p
 
 /* Keep the game masthead and reveal titles distinct from reading text.
    Rules are injected on demand, so scope their typography to this table. */
-body:has(#board.lineup) :is(button,select,input,.nav) {font-family:system-ui,sans-serif}
+body:has(#board.lineup) :is(button,select,input,.nav) {font-family:var(--ui-sans, system-ui)}
 body:has(#board.lineup) :is(#board,#modal) :where(h2,h3,.mathTotal,.mathKey b,.localScore li>b,.lessonMath strong,.auditSlip>b){
  font-family:var(--ui-sans);font-weight:700;letter-spacing:-.015em
 }
@@ -223,7 +223,7 @@ body:has(#board.lineup) #modal .tableGuide :is(li>div>b,details>b) {color:var(--
 body:has(#board.lineup) #modal .tableGuide details>summary {color:var(--green)}
 body:has(#board.lineup) #modal .tableGuide li>span {background:var(--pale);color:var(--green)}
 body:has(#board.lineup) .teamReveal .spot>b {
- font-family:Bungee,system-ui,sans-serif;font-weight:400;letter-spacing:-.01em;
+ font-family:Bungee,var(--ui-sans, system-ui);font-weight:400;letter-spacing:-.01em;
  color:#b9e4fb;max-width:90vw;text-wrap:balance
 }
 body:has(#board.lineup) .transferCard>b {font-family:var(--ui-sans);font-weight:700}
@@ -308,13 +308,13 @@ body:has(#board.lineup) .transferCard>b {font-family:var(--ui-sans);font-weight:
 .peekProtection{
  position:absolute;top:0;left:50%;transform:translate(-50%,-50%);white-space:nowrap;
  padding:4px 9px;border:1px solid white;background:#124579;color:white;
- font:600 13px/1.2 system-ui,sans-serif;border-radius:7px
+ font:600 13px/1.2 var(--ui-sans, system-ui);border-radius:7px
 }
 
 /* One step and the optional jump share a single row during rival moves. */
 .lineup .botMoves{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
 .lineup .personal .cue[data-signal=bot] .botMoves button{
- min-height:36px;padding:7px 10px;white-space:nowrap;font:650 14px/1.1 system-ui,sans-serif
+ min-height:36px;padding:7px 10px;white-space:nowrap;font:650 14px/1.1 var(--ui-sans, system-ui)
 }
 .lineup .personal .cue #jump{background:#f7fbff;border:1px solid #8ca8c0;color:#173654}
 .lineup .personal .cue #jump:hover{filter:none;background:#cce6ff}

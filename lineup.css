@@ -1,5 +1,3 @@
-@font-face{font-family:DesTitle;src:url(anton.ttf) format("truetype");font-style:normal;font-weight:400}
-@font-face{font-family:DesText;src:url(BarlowCondensed-SemiBold.ttf) format("truetype");font-style:normal;font-weight:600}
 @font-face{font-family:Bungee;src:url(fonts/samples/title/bungee.woff2) format('woff2');font-weight:400}
 @font-face{font-family:Bitter;src:url(fonts/samples/body/bitter.woff2) format('woff2');font-weight:400}
 @font-face{font-family:Bitter;src:url(fonts/samples/body/bitter-bold.woff2) format('woff2');font-weight:700}
@@ -191,7 +189,7 @@ body:has(.lineup) .spot>b{color:#b1f8de}
 .transferCards{display:flex;justify-content:center;gap:14px;margin-bottom:13px}
 .transferCard{width:min(38vw,27vh,190px);display:grid;gap:10px;align-content:start}
 .transferCard .zoom{margin:0;width:100%}
-.transferCard>b{font:700 15px/1.25 system-ui;letter-spacing:0;color:#075d50;background:#e1f4e9;border-radius:7px;padding:6px 2px;text-align:center}
+.transferCard>b{font:700 15px/1.25 var(--ui-sans, system-ui);letter-spacing:0;color:#075d50;background:#e1f4e9;border-radius:7px;padding:6px 2px;text-align:center}
 .transferCard.discard>b{color:#9a2634;background:#ffe8e9}
 .transferCard.take>b{color:#154c82;background:#e5f2ff}
 .transferCards .transferCard:only-child{width:min(55vw,32vh,225px)}

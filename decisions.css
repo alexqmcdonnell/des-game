@@ -48,7 +48,7 @@
 .lineup :is(.auditChoice,.defendChoice,.tradeChoice,.rivalChoice){
  --move-ink:#102139;--move-mute:#3c5671;--move-accent:#1a5082;
  color:var(--move-ink);line-height:1.25;min-width:0;text-align:center;
- width:min(100%,620px);font:14px/1.25 system-ui,sans-serif
+ width:min(100%,620px);font:14px/1.25 var(--ui-sans, system-ui)
 }
 .lineup :is(.auditChoice,.defendChoice,.tradeChoice,.rivalChoice) button{
  min-height:44px;color:var(--move-ink);background:#fff;border:1px solid #a4b8cd;
@@ -81,7 +81,7 @@
 #guessForm.auditChoice input{
  appearance:textfield;border:0;border-radius:0;border-inline:1px solid #d9e1eb;
  text-align:center;padding:0;margin:0;width:48px;height:34px;color:var(--move-ink);
- font:700 21px/1 system-ui;font-variant-numeric:tabular-nums
+ font:700 21px/1 var(--ui-sans, system-ui);font-variant-numeric:tabular-nums
 }
 #guessForm.auditChoice .auditNumber :focus-visible{outline:2px solid #165b97;outline-offset:-3px}
 .auditNumber input::-webkit-inner-spin-button,.auditNumber input::-webkit-outer-spin-button{appearance:none;margin:0}
@@ -93,7 +93,7 @@
 .lineup .rivalChoice button{padding:7px 8px;flex:1 1 88px;max-width:156px}
 .rivalChoice i{
  display:grid;place-items:center;border-radius:50%;background:var(--accent);color:white;
- font:700 11px/1 system-ui;width:20px;height:20px
+ font:700 11px/1 var(--ui-sans, system-ui);width:20px;height:20px
 }
 .rivalChoice b{gap:5px}
 .rivalChoice small{margin-top:3px}
@@ -133,7 +133,7 @@
 }
 
 /* Quick access by name in long hands, the discard pile and Diner's menu. */
-#modal .fanJump{max-width:128px;min-height:44px;border-color:#adbdcc;font:600 14px system-ui;padding:8px;color:#193b60}
+#modal .fanJump{max-width:128px;min-height:44px;border-color:#adbdcc;font:600 14px var(--ui-sans, system-ui);padding:8px;color:#193b60}
 #modal .fanJump:focus-visible{outline:2px solid #245982;outline-offset:2px}
 #modal .fanFoot .fanReadout{position:absolute;inset:auto;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #modal .fanFoot .fanConfirm{min-height:44px}

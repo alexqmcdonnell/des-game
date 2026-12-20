@@ -76,17 +76,17 @@
  display:flex;gap:12px;align-items:center;justify-content:center;
  padding-top:12px;margin-top:15px;border-top:1px solid #0a1a2f24
 }
-.rvSummary{min-width:0;color:#2e4761;font:500 15px/1.4 system-ui}
+.rvSummary{min-width:0;color:#2e4761;font:500 15px/1.4 var(--ui-sans, system-ui)}
 .rvReader:has(.rvChoice:not([hidden])){justify-content:space-between;text-align:left}
 .rvPower{
- color:var(--attack);background:var(--attack-ink);font:700 13px/1.3 system-ui;
+ color:var(--attack);background:var(--attack-ink);font:700 13px/1.3 var(--ui-sans, system-ui);
  display:inline-flex;padding:3px 7px;gap:4px;align-items:center;border-radius:6px;margin-right:4px
 }
 .rvPower svg,.rvHint svg{width:1.2em;height:1.2em;vertical-align:middle}
 .rvHint svg{margin-right:4px}
 .rvReader .rvChoice{
  min-height:46px;padding:12px 20px;border:0;border-radius:11px;flex:none;background:#0a1a2f;color:#fffaf1;
- font:700 15px/1.2 system-ui;box-shadow:0 2px 0 #081328,0 4px 8px #0a1a2f18
+ font:700 15px/1.2 var(--ui-sans, system-ui);box-shadow:0 2px 0 #081328,0 4px 8px #0a1a2f18
 }
 .rvReader .rvChoice:disabled{background:#e5e8e7;color:#485669;box-shadow:none;cursor:not-allowed}
 .rvReader .rvChoice:enabled:active{box-shadow:none;transform:translateY(2px)}

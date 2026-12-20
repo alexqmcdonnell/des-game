@@ -2,7 +2,7 @@
 
 **One man, twenty roles.** Cover the lettering. Players should recognize Des by his face and his role by the action.
 
-**Coach Des** is a square results portrait only. Keep his glasses, sideline headset and blue sky and numbered situational call lists legible at avatar size. Keep him out of the deck, gallery and print masters.
+**Coach Des** is a landscape results portrait only. Anchor the crop at the top to show the full navy cap and headset. He looks down at the call sheet in his hand, with no raised fist. Keep him out of the deck, gallery and print masters.
 
 [![Twenty finished card faces](design/lineup/card-lineup.png)](design/lineup/card-lineup.png)
 

@@ -14,7 +14,7 @@ export async function offerReview(root,position,rules,review){
  const column=root.querySelector('.scoreColumn')
  const host=document.createElement('div')
  host.className='foNotice'
- host.innerHTML=`<img src="coach.webp" alt=""><div><b>Coach<small> Des</small></b><div class="coachCall"></div></div>`
+ host.innerHTML=`<img src="coach.webp?v=2" alt=""><div><b>Coach Des</b><div class="coachCall"></div></div>`
  const call=host.querySelector('.coachCall')
  host.setAttribute('aria-live','polite')
  host.setAttribute('aria-atomic','true')

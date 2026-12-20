@@ -242,7 +242,7 @@ async function checkHover(page,phase){
       if(icon&&!style.content.includes('×'))issues.push('missing close icon')
       const size=parseFloat(style.fontSize)
       const name=el.id||el.innerText.slice(0,32)
-      if(!style.fontFamily.startsWith(heading?'Bitter':'system-ui')||size<(heading?16:13)||
+      if(!style.fontFamily.startsWith(heading?'Bitter':'Inter')||size<(heading?16:13)||
          (heading?style.fontWeight!=='700':Number(style.fontWeight)<600))
        issues.push([name,style.fontFamily,style.fontWeight,size])
       if(el.scrollWidth>el.clientWidth+2||el.scrollHeight>el.clientHeight+2)

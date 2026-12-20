@@ -1,5 +1,5 @@
 /* Interactive scorepad in the rules panel. */
-.scoreLesson{--spruce:#08695e;--mint:#c9f3e6;--ink:#122944;color:var(--ink);font:400 14px/1.4 system-ui,sans-serif;margin:14px auto 6px;max-width:430px}
+.scoreLesson{--spruce:#08695e;--mint:#c9f3e6;--ink:#122944;color:var(--ink);font:400 14px/1.4 var(--ui-sans, system-ui);margin:14px auto 6px;max-width:430px}
 .scoreLesson .lessonHint{margin-bottom:10px;text-align:center}
 .scoreLesson .lessonHint strong,.scoreLesson .lessonSum b{background:var(--mint);padding:1px 4px;border-radius:4px}
 .scoreLesson .lessonGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}

@@ -60,7 +60,7 @@ test('final standings distinguish hand changes, swaps and keeping the team',()=>
  assert.deepEqual(slots.map(c=>c.id),[4,8,0,1,3,9])
 })
 
-test('a tie keeps both trophies and features the highest local score with exact math',t=>{
+test('a tie keeps both trophies without a separate top scorer panel',t=>{
  globalThis.window={}
  t.after(()=>{delete globalThis.window})
  const slots=[6,4,15,14,8,pancakeId(3)].map(getCard)
@@ -69,20 +69,17 @@ test('a tie keeps both trophies and features the highest local score with exact 
  const html=finalTable(v,i=>i?'Ruby':'You',row=>score(row.map(c=>c.id)))
  assert.equal(html.match(/class="finalCup"/g).length,2)
  assert.equal(html.match(/class="finalRank">1</g).length,2)
- assert.match(html,/Your top scorer/)
- assert.match(html,/Jockey Des/)
- assert.match(html,/\(1 \+ 2\) × 2 = 6 ★/)
+ assert.doesNotMatch(html,/top scorer|finalHighlight/i)
 })
 
-test('a winning stack explains its layers and the Captain multiplier',t=>{
+test('the team grid explains Chef layers and the Captain multiplier',t=>{
  globalThis.window={}
  t.after(()=>{delete globalThis.window})
  const slots=[pancakeId(3),0,4,14,1,2].map(getCard)
  const player={slots,bonuses:[10,0,0,0,0,0]}
  const v={players:[player],winners:[0],log:[]}
- const html=finalTable(v,()=>'You',row=>score(row.map(c=>c.id)))
- assert.match(html,/3 Chefs/)
- assert.match(html,/\(2 \+ 4\) × 2 = 12 ★/)
+ const html=finalTable(v,()=>'You',row=>score(row.map(c=>c.id)),()=>'<button></button>')
+ assert.match(html,/id="result-0-0"><b>12 ★/)
  assert.match(html,/2 extra Chefs · Captain doubles it/)
  assert.equal(html.match(/class="finalCup"/g).length,1)
 })

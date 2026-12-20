@@ -64,7 +64,7 @@ Lost your connection? Reopen the invite in the same browser on the same device. 
 
 Watch each rival’s cards fan out on their turn. Count the backs before they fold to plan an Investor steal.
 
-Open **Menu → History** to see what happened while you waited. Results open on your lineup. Tap any standings row to view that team and its top scorer. The trophy stays with the winner. Open **Match replay** and tap a card to see how it scored on any turn. A resumed game keeps its original bot behaviour.
+Open **Menu → History** to see what happened while you waited. Results open on your team. Tap any standings row to view that team. The trophy stays with the winner. Open **Match replay** and tap a card to see how it scored on any turn. A resumed game keeps its original bot behaviour.
 
 ## Around the table
 
