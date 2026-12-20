@@ -20,9 +20,12 @@ assert(['127.0.0.1','localhost'].includes(url.hostname))
     for(const k of ['device','pending','deal','off'])localStorage.setItem('des.stats.'+k,'test')
    })
    await p.goto(invite||url.href)
+   assert.equal(await p.locator('#roomHeading').evaluate(el=>getComputedStyle(el).userSelect),'none')
+   assert.equal(await p.locator('#roomName').evaluate(el=>getComputedStyle(el).userSelect),'text')
    await p.fill('#roomName',name)
    await p.tap('#roomSubmit')
    await p.waitForSelector('.ownSeat .editSeatName')
+   assert.equal(await p.locator('.manualCode b').evaluate(el=>getComputedStyle(el).userSelect),'all')
    assert.equal(await p.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith('des.stats.')).length),0)
    return p
   }
