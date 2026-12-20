@@ -30,25 +30,32 @@ const names=['Alex','Ruby','Miles','Vera','Zoe','Kai'],code='ABCDEF2345'
    await p.addInitScript(i=>{Math.random=()=>(i+.5)/5},plays.size)
    await p.goto(new URL('online.html#'+code,process.argv[2]||'http://127.0.0.1:4180/').href,{waitUntil:'domcontentloaded'})
    await p.waitForSelector('.foNotice',{state:'attached'})
-   await p.waitForSelector('.foNotice .thinking')
+   await p.waitForSelector('.foNotice .thinking',{state:'attached'})
    const started=Date.now()
    assert.equal(await p.locator('.foNotice .thinking').evaluate(el=>getComputedStyle(el).animationName),width===320?'none':'desThinkingSweep')
-   await p.waitForTimeout(1150)
+   await p.waitForTimeout(450)
    assert.equal(await p.locator('.playbook path[pathLength]').first().evaluate(el=>getComputedStyle(el).animationName),width===320?'none':'drawRoute')
    const diagram=await p.locator('.playbook').elementHandle()
    plays.add(await diagram.getAttribute('data-play'))
    assert.equal(await p.locator('.playbook circle').count(),10)
+   const routeStyle=()=>diagram.evaluate(el=>{
+    const deep=el.lastElementChild
+    if(deep.getBBox().y>=deep.previousElementSibling.getBBox().y)throw Error('Highlight must be deepest')
+    return getComputedStyle(deep).stroke===getComputedStyle(deep.previousElementSibling).stroke
+   })
+   assert.equal(await routeStyle(),width!==320)
    await shot('checking')
    await p.waitForSelector('.foNotice .thinking',{state:'detached'})
    assert(Date.now()-started>=1750)
    await p.waitForTimeout(530)
    assert(await diagram.evaluate(el=>el.isConnected&&el.getBoundingClientRect().top>=el.previousElementSibling.getBoundingClientRect().bottom-1))
    await p.locator('.foNotice').scrollIntoViewIfNeeded()
+   assert.equal(await routeStyle(),false)
    await shot('feedback')
    assert.equal(await p.innerText('.foNotice b'),'Coach Des')
    assert(await p.locator('.foNotice').evaluate(el=>{
     const img=el.querySelector('img')
-    return img.naturalWidth>0&&img.width===img.height&&el.scrollWidth<=el.clientWidth+1&&el.scrollHeight<=el.clientHeight+1
+    return img.naturalWidth>0&&img.offsetLeft===0&&img.offsetTop===0&&img.offsetHeight===el.offsetHeight&&el.scrollWidth<=el.clientWidth+1&&el.scrollHeight<=el.clientHeight+1
    }),'Coach layout '+width)
    if(perfect){
     assert.equal(await p.innerText('.coachCall'),'✅ Your final move was perfect')

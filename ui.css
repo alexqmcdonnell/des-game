@@ -785,14 +785,14 @@ body:has(#board.lineup .mat) .bar .roundInfo span{font-size:11px;color:var(--ui-
 
 /* Private post-game coaching. Grow below the standings, leaving the winner and rows still. */
 #board .foNotice{
- --portrait:clamp(100px,30vw,128px);
+ --portrait:clamp(104px,33vw,136px);
  position:relative;display:flex;align-items:center;gap:12px;flex:none;
  border-radius:14px;background:var(--ui-ink);color:var(--ui-paper);
  max-height:0;opacity:0;overflow:hidden;
  transition:max-height .5s ease-in-out,opacity .35s ease-in-out,margin .5s ease-in-out
 }
 #board .foNotice.arrived{max-height:160px;opacity:1}
-#board .foNotice img{width:var(--portrait);aspect-ratio:1;object-fit:cover;flex:none}
+#board .foNotice img{width:var(--portrait);align-self:stretch;object-fit:cover;flex:none}
 #board .foNotice>div{flex:1;padding:7px 10px 7px 0;min-width:0}
 #board .foNotice b{font:400 clamp(17px,4.9vw,20px)/1 Bungee,Impact,sans-serif;color:white;letter-spacing:-.013em;
  -webkit-text-stroke:.11em #071524;paint-order:stroke fill;text-shadow:0 .065em .055em #051422de}
@@ -816,7 +816,10 @@ body:has(#board.lineup .mat) .bar .roundInfo span{font-size:11px;color:var(--ui-
 @media(prefers-reduced-motion:no-preference){
  #board .playbook.drawing path[pathLength]{stroke-dasharray:1;animation:drawRoute .65s ease-in-out .3s backwards}
  #board .playbook.drawing>path:nth-last-child(2){animation-delay:.65s}
- #board .playbook.drawing>path:last-child{animation-delay:1s}
+ #board .playbook.drawing>path:last-child{
+  animation:drawRoute .75s ease-in-out .65s backwards,coachRead .28s ease-out 1.45s backwards
+ }
+ @keyframes coachRead{from{stroke:white;stroke-width:2}}
  @keyframes drawRoute{from{stroke-dashoffset:1}}
  #board .foNotice.arrived .coachCall>*{animation:foTickIn .4s ease-in-out}
  #board .foNotice.arrived .coachCall>.leaving{animation:foTickOut .26s ease-in-out forwards}
@@ -868,7 +871,7 @@ body:has(.foReview[open]){overflow:hidden}
 @media(min-width:791px) and (max-height:765px){
  #board.lineup[data-phase=finished][data-players="6"] .mat .personal .cue[data-signal]{padding-block:6px}
  #board[data-players="6"] .matchFinal .scoreColumn{gap:5px;padding-block:6px}
- #board[data-players="6"] .matchFinal .foNotice.arrived{--portrait:94px}
+ #board[data-players="6"] .matchFinal .foNotice.arrived{--portrait:125px}
  #board[data-players="6"] .matchFinal .finalHighlight{padding-block:5px}
  #board[data-players="6"] .matchFinal .finalHighlight img{max-width:44px}
  #board[data-players="6"] .matchFinal .finalHighlight :is(h3,span){line-height:1.2}
