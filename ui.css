@@ -51,7 +51,7 @@
 
 /* ---------- Shared button shape ---------- */
 :is(.ui-primary,.ui-secondary,.ui-quiet,.ui-danger,
-  #board.lineup :is(button.action,#lockMix,#browseChoices,.openRally,#again,#undoMix,#changeOffer,#changeDes,#passTurn,#replayCount,#newsHistory,.skipAction),
+  #board.lineup :is(button.action,#lockMix,#browseChoices,.openRally,#again,#undoMix,#changeOffer,#changeDes,#passTurn,#newsHistory,.skipAction),
   #modal :is(button.action,.gold,.skipAction,#skipBack,.fanConfirm,.rvChoice),
   dialog :is([data-play-card],[data-return-card],.tourNext,.tourSkip)){
  font:var(--ui-font)!important;
@@ -94,14 +94,14 @@
 
 /* ---------- Secondary ---------- */
 :is(.ui-secondary,
-  #board.lineup :is(#undoMix,#changeOffer,#changeDes,#replayCount,#newsHistory,.defendChoice>button:not(.ui-primary),.tradeChoice>button:not(.skipAction))){
+  #board.lineup :is(#undoMix,#changeOffer,#changeDes,#newsHistory,.defendChoice>button:not(.ui-primary),.tradeChoice>button:not(.skipAction))){
  --button-shadow:none;
  background:#fff!important;
  color:var(--ui-ink)!important;
  border:1px solid var(--ui-line)!important;
 }
 :is(.ui-secondary,
-  #board.lineup :is(#undoMix,#changeOffer,#changeDes,#replayCount,#newsHistory,.defendChoice>button:not(.ui-primary),.tradeChoice>button:not(.skipAction))):hover{
+  #board.lineup :is(#undoMix,#changeOffer,#changeDes,#newsHistory,.defendChoice>button:not(.ui-primary),.tradeChoice>button:not(.skipAction))):hover{
  background:#f1f5f9!important;
  border-color:var(--ui-ink)!important;
 }
@@ -164,7 +164,7 @@
 
 @media (max-width:480px){
  :is(.ui-primary,.ui-secondary,
-  #board.lineup :is(button.action,#lockMix,#browseChoices,.openRally,#again,#undoMix,#changeOffer,#changeDes,#replayCount,#newsHistory),
+  #board.lineup :is(button.action,#lockMix,#browseChoices,.openRally,#again,#undoMix,#changeOffer,#changeDes,#newsHistory),
   #modal :is(button.action,.gold,#skipBack,.fanConfirm,.rvChoice),
   dialog :is([data-play-card]:not(.commitMove),.tourNext)){font-size:14px!important;min-height:38px!important;padding:8px 13px!important}
 }
@@ -289,9 +289,6 @@
 .matchFinal .swapDelta{font-size:14px;color:#506479;white-space:nowrap}
 #board .matchFinal .score{display:flex;justify-content:end;align-items:center;gap:9px;margin-left:auto;
  font:18px/1 Bungee;color:#132e44;letter-spacing:0;min-height:44px;padding:4px;background:none;white-space:nowrap;border:none;box-shadow:none}
-#board .matchFinal .resultActions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:auto}
-#board.lineup .matchFinal .resultActions button{display:block;min-height:44px;text-align:center;padding:6px;border-radius:10px;font:650 14px var(--ui-sans, system-ui)}
-#board.lineup .matchFinal .resultActions #matchReplay{grid-column:auto;background:var(--ui-paper);color:var(--ui-ink);border:1px solid #b9ccdb}
 #board .matchFinal .lineupColumn{min-width:0;display:grid;align-content:center;background:radial-gradient(ellipse at top,#254767,#0c2039);padding:22px;border-radius:0 0 20px 0;color:white}
 .matchFinal .lineupTitle{margin:0 auto 16px}
 .matchFinal .lineupTitle strong{font:22px Bungee;color:var(--ui-accent);white-space:nowrap}
@@ -316,12 +313,19 @@
  #board .matchFinal .lineupColumn{order:1;border-radius:0;padding:14px}
  #board .matchFinal .lineupTitle{margin-bottom:10px}
  #board .matchFinal .lineupTitle h3,.matchFinal .standingsHead h3{font-size:18px}
- #board .matchFinal .resultActions{order:3;margin:0 12px 12px}
  /* Size once against the small viewport. Hiding the browser bars must not grow the cards as the results scroll. */
  #board .matchFinal .lineupColumn{
   --lineup-fit:clamp(261px,100svh - var(--head) - var(--again-space) - 150px - (var(--rivals) + 1)*45px,360px)
  }
  #board .matchFinal :is(.finalTeam,.lineupTitle){max-width:var(--lineup-fit)}
+}
+/* Keep the entire selected team in view at the bottom on short screens. */
+@media(max-height:540px){
+ #board .matchFinal .lineupColumn{align-content:end;padding-block:10px}
+ #board.lineup .matchFinal .lineupColumn :is(.finalTeam,.lineupTitle){
+  max-width:calc(100svh - var(--again-space) - 78px)
+ }
+ #board.lineup .matchFinal .lineupTitle{margin-bottom:10px}
 }
 .openingChoice{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
 #modal #undoOpening{min-height:44px;padding:8px 14px;border-radius:10px;background:#e6edf3;color:#112842}
@@ -338,7 +342,6 @@
 @media(min-width:791px) and (max-height:850px){
  #board .matchFinal .scoreColumn{padding:14px 18px;gap:8px}
  #board .matchFinal .teamSelect{min-height:44px}
- #board .matchFinal #matchReplay{padding:8px}
 }
 .directPlay{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:1000}
 body header #tableSettings:has(#sound[aria-pressed=false]) #testSound{display:none}
@@ -617,7 +620,7 @@ body header #tableSettings:has(#sound[aria-pressed=false]) #testSound{display:no
 #playOfGame>img[src*="/18.webp"]{object-position:center 5%}
 #board .matchFinal .foNotice>img{object-position:45% top}
 #board .matchFinal :is(#playOfGame small,.coachCall){
- font:550 clamp(13px,3.55vw,15px)/1.24 var(--ui-sans);letter-spacing:normal;color:var(--ui-accent)
+ font:550 clamp(13px,3.55vw,15px)/1.24 var(--ui-sans);letter-spacing:normal;color:white
 }
 #playOfGame small{display:flex;align-items:center;gap:4px;white-space:nowrap}
 #playOfGame small>span:last-child{overflow:hidden;text-overflow:ellipsis}
@@ -626,7 +629,7 @@ body header #tableSettings:has(#sound[aria-pressed=false]) #testSound{display:no
 .foNotice>.perfectMark{pointer-events:none}
 #playOfGame:active>svg,#board .foNotice button:active svg{transform:scale(.9)}
 @media(max-width:790px){
- #board .matchFinal :is(#playOfGame,.foNotice.arrived){margin:0 10px 12px}
+ #board .matchFinal :is(#playOfGame,.foNotice){margin:12px 10px 0}
 }
 @media(min-width:791px) and (max-height:820px){
  #board .matchFinal .standingsHead{display:none}
@@ -795,13 +798,16 @@ body:has(#board.lineup .mat) .bar .roundInfo span{font-size:11px;color:var(--ui-
  border-right:1px solid #ffffff47;color:var(--ui-accent)
 }
 
-/* Private post-game coaching. Grow below the standings, leaving the winner and rows still. */
-#board .foNotice{
+/* Reveal the two highlights above the table without moving the page scroll anchor. */
+#board .matchFinal{overflow-anchor:none}
+#board .matchFinal :is(#playOfGame,.foNotice){
  flex:none;
- max-height:0;opacity:0;overflow:hidden;
+ max-height:var(--panel-height);opacity:1;overflow:hidden;
  transition:max-height .5s ease-in-out,opacity .35s ease-in-out,margin .5s ease-in-out
 }
-#board .foNotice.arrived{max-height:160px;opacity:1}
+#board .matchFinal :is(#playOfGame.waiting,.foNotice:not(.arrived)){
+ max-height:0;min-height:0;opacity:0;visibility:hidden;margin-block:0
+}
 #board .foNotice .coachCall{overflow:hidden}
 #board .matchFinal .coachCall>:is(button,span){
  display:block;width:100%;position:static;min-height:0;
@@ -815,7 +821,7 @@ body:has(#board.lineup .mat) .bar .roundInfo span{font-size:11px;color:var(--ui-
  stroke-width:2.7;color:var(--ui-ink)
 }
 #board .foNotice button:focus-visible{outline-offset:-3px}
-#board .foNotice .thinking{--clock:0s;--base:var(--ui-accent);--glint:white}
+#board .foNotice .thinking{--clock:0s;--base:#ffffffb3;--glint:white}
 @media(prefers-reduced-motion:no-preference){
  #board .foNotice.arrived .coachCall span:not(.thinking){animation:foTickIn .4s ease-in-out}
  #board .foNotice.arrived .coachCall>.leaving{animation:foTickOut .26s ease-in-out forwards}
@@ -826,7 +832,7 @@ body:has(#board.lineup .mat) .bar .roundInfo span{font-size:11px;color:var(--ui-
  @keyframes foTickIn{from{opacity:0;transform:translateY(75%)}}
  @keyframes foTickOut{to{opacity:0;transform:translateY(-75%)}}
 }
-@media(prefers-reduced-motion:reduce){#board .foNotice{transition:none}}
+@media(prefers-reduced-motion:reduce){#board .matchFinal :is(#playOfGame,.foNotice){transition:none}}
 body:has(.foReview[open]){overflow:hidden}
 #board dialog.foReview{
  width:min(94vw,460px);max-height:96dvh;padding:10px 16px 14px;

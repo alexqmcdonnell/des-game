@@ -183,7 +183,7 @@ async function checkHover(page,phase){
    if(phase==='yoga')assert.equal(await page.locator('.poseTag').count(),state.snapshot.v.players[0].slots.filter(c=>c?.id===18).length)
    await page.mouse.move(1,1)
    const sizes=[]
-   for(const [width,height] of [[320,568],[375,667],[390,844],[460,710],[844,390],[1280,720]]){
+   for(const [width,height] of [...(phase==="finished"?[[667,375],[568,320],[1024,550]]:[]),[320,568],[375,667],[390,844],[460,710],[844,390],[1280,720]]){
     await page.setViewportSize({width,height})
     await page.waitForTimeout(85)
     const result=await page.evaluate(()=>{
@@ -200,7 +200,7 @@ async function checkHover(page,phase){
      const overflow=document.scrollingElement.scrollHeight-innerHeight
      const issues=[]
      if((!scrollReport&&overflow>1)||scrollY>0||document.scrollingElement.scrollWidth>innerWidth+1)issues.push('scroll '+overflow)
-     for(const el of document.querySelectorAll('.seat,.hand .playing,.position.available,.cue button,.options button,#matchReplay,.results,.targetBrief')){
+     for(const el of document.querySelectorAll('.seat,.hand .playing,.position.available,.cue button,.options button,.results,.targetBrief')){
       const b=el.getBoundingClientRect()
       if(b.height===0)continue
       if(b.left< -1||b.right>innerWidth+1||b.top< -1||b.bottom>bottom+1)
@@ -252,7 +252,7 @@ async function checkHover(page,phase){
        return
       }
       const primary=el.matches('.ui-primary,.action,#lockMix,#again,.swapAttack')
-      const secondary=el.matches('.ui-secondary,#changeTarget,#changeOffer,#undoMix,#replayCount,.defendChoice>button')
+      const secondary=el.matches('.ui-secondary,#changeTarget,#changeOffer,#undoMix,.defendChoice>button')
       if((primary||secondary)&&!el.matches(':hover')&&
          (style.color!==ink||style.backgroundColor!==(primary?accent:white)))
        issues.push([name,style.color,style.backgroundColor])
@@ -280,20 +280,22 @@ async function checkHover(page,phase){
      return {issues,hand:size('.hand .playing'),spot:size('.yours .position')}
     })
     if(phase==='finished'){
+     if(await page.locator('.foNotice').count())await page.waitForSelector('.foNotice.arrived')
      const again=page.locator('#again')
      const pinned=await again.boundingBox()
      assert.equal((await again.innerText()).trim(),'Play Again')
      assert(pinned.height>=48&&pinned.y+pinned.height<=height&&height-pinned.y-pinned.height<32)
      await page.evaluate(()=>window.scrollTo({top:document.scrollingElement.scrollHeight,behavior:'instant'}))
-     const controls=await page.locator('.resultActions').boundingBox()
-     assert(controls.y+controls.height<=pinned.y,'Play Again covers replay controls at '+width)
-     if(width<=680)assert(pinned.y-controls.y-controls.height<40,'Empty space below replay controls at '+width)
+     assert.equal(await page.locator('#matchReplay,#replayCount,.resultActions').count(),0)
+     const team=await page.locator('.lineupColumn .finalTeam:visible').boundingBox()
+     const gap=pinned.y-team.y-team.height
+     const title=await page.locator('.lineupColumn .lineupTitle:visible').boundingBox()
+     assert(title.y>=0,'Team title clipped at '+width+' top '+title.y)
+     assert(gap>=12,'Play Again covers team at '+width+' gap '+gap)
+     if(width<=680)assert(gap<50,'Empty space below team at '+width+' gap '+gap)
      assert.deepEqual(await again.boundingBox(),pinned)
      await again.click({trial:true})
      if(process.env.ARTIFACTS)await page.screenshot({path:path.join(process.env.ARTIFACTS,'pinned'+width+'.jpg')})
-     const replay=page.locator('#matchReplay')
-     await replay.scrollIntoViewIfNeeded()
-     await replay.click({trial:true})
      await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}))
     }
     if(result.issues.length)failures.push({phase,width,...result})

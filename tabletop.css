@@ -373,7 +373,6 @@ body:has(#board.lineup .mat) header .bar .roundInfo{margin-inline:auto}
 #board.lineup[data-phase=finished] .mat .personal .cue{grid-area:1/1}
 #board.lineup[data-phase=finished] .mat .personal .cue>span{display:none}
 #board.lineup[data-phase=finished] .mat .personal .cue button{background:#14273c;color:white;min-height:34px}
-#board.lineup[data-phase=finished] .mat .personal .cue #replayCount{background:#e2e8f0;color:#14273c}
 #board.lineup[data-phase=finished] .mat .personal .handarea{grid-area:2/1;container-type:inline-size;display:block}
 /* Keep the player's team in place during a hand-only decision. */
 #board.lineup:is([data-phase=gift],[data-phase=offer],[data-phase=trim]) .mat .personal .pitch{opacity:.48}

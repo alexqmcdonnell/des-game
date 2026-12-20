@@ -32,7 +32,7 @@ export function setupNavigation(root) {
    const type=question?.type
    const selectors=[]
    if(previousId==='scoring'||previousId==='speed')selectors.push('#'+previousId)
-   if(winners.length)selectors.push('#replayCount')
+   if(winners.length)selectors.push('#again')
    if(!question)selectors.push('#step')
    if(type==='inspect')selectors.push('[data-inspect] button')
    if(type==='target')selectors.push('[data-focus-rival]','.cardTarget [data-pick] button')

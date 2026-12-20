@@ -175,16 +175,12 @@ export function finalTable(v,who,total,cardButton=null,avatar=()=>'',playButton=
  }).join('')
  return `<section class="matchFinal results" aria-label="Final standings">
   <div class="scoreColumn">
+   ${playButton}
    <div class="standingsHead"><h3>Standings</h3><span>${v.players.length} players</span></div>
    <table aria-label="Final scores">
     <thead><tr><th scope="col">Player</th><th scope="col">Final move</th><th scope="col">Total</th></tr></thead>
     <tbody>${standings}</tbody>
    </table>
-   ${playButton}
-   <div class="resultActions">
-    <button type="button" id="matchReplay" class="ui-secondary">Match replay</button>
-    <button type="button" id="replayCount" class="ui-secondary">Replay count</button>
-   </div>
   </div>
   <div class="lineupColumn" aria-live="polite">${lineups}</div>
  </section>`

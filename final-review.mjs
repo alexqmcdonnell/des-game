@@ -18,11 +18,17 @@ export async function offerReview(root,position,rules,review){
  const call=host.querySelector('.coachCall')
  host.setAttribute('aria-live','polite')
  host.setAttribute('aria-atomic','true')
- const anchor=column.querySelector('#playOfGame')||column.querySelector('table')
- anchor.after(host)
+ const play=column.querySelector('#playOfGame')
+ column.querySelector('.standingsHead').before(host)
  let result=reviews.get(position)
  if(!result){
-  await wait(1000)
+  if(play){
+   play.classList.add('waiting')
+   await wait(650)
+   if(!host.isConnected)return
+   play.classList.remove('waiting')
+  }
+  await wait(play?350:1000)
   if(!host.isConnected)return
   call.innerHTML='<span><span class="thinking">Checking your final move…</span></span>'
   host.classList.add('arrived')

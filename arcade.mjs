@@ -14,7 +14,6 @@ import {teach} from './teach.mjs?v=83'
 import {warmCards,warmDetail} from './warm.mjs?v=55'
 import {takeout,guardPulse} from './impact.mjs?v=86'
 import {rallyTable} from './rally.mjs?v=57'
-import {showReplay} from './match-replay.mjs?v=55'
 import {recap} from './recap.mjs?v=83'
 import {openRival} from './rival.mjs?v=83'
 import {setupNavigation} from './navigation.mjs?v=49'
@@ -1636,10 +1635,6 @@ function launch(M){
    room.ready()
   })
   $('#playOfGame')?.addEventListener('click',()=>playFilm(session.highlight,i=>i===me?myName:who(i),avatar,sound,state.rules))
-  $('#matchReplay')?.addEventListener('click',()=>{
-   if(state.winners.length)showReplay({frames:session.frames,modal,open,who,rules:state.rules})
-  })
-  $('#replayCount')?.addEventListener('click',()=>showCount(v,who,sound,()=>sound?.play(v.winners.includes(me)?'win':'finish')))
   $('#history').onclick=recent?()=>{
    const rows=recent.rows.map(({text,priority})=>'<li'+(priority>=3?' class="yourNews"':'')+'>'+txt(text)+'</li>').join('')
    open('Since your last play','<ol class="newsList">'+rows+'</ol>'+(recent.draw?'<p class="latestDraw">'+txt(recent.draw)+'</p>':'')+'<button id="newsHistory">Full play log</button>')
