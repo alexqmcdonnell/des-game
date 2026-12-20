@@ -255,7 +255,7 @@ body:has(.lineup) .spot>b{color:#b1f8de}
 .fullArt.art19 .ability{grid-template-rows:10.5cqw auto}
 .fullArt.art19 .ability span{font-size:5.2cqw;line-height:1.15;padding:.6cqw 2.1cqw 1.9cqw}
 .fullArt:is(.art9,.art19) .ability span>small{font-size:4.6cqw;line-height:1.15;margin-top:1cqw}
-.fullArt.art9 .ability span>small{font-size:4.2cqw}
+.fullArt.art9 .ability span>small{font-size:4cqw}
 .fullArt.art17{background:#1a0a2a}
 .fullArt.art17 .portrait{transform-origin:50% 0;transform:translateY(0) scale(.924);mask-image:linear-gradient(#000 85%,transparent)}
 

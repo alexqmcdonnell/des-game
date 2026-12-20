@@ -19,6 +19,8 @@ export const sword='<svg class="attackSword" viewBox="0 0 24 24" aria-hidden="tr
 export const bolt='<svg class="attackBolt" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M14 1 3 14h7l-1 9 12-14h-8l2-8Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>'
 export function ruleHTML(c){
  const text=esc(c.condition).replace(/ (\([^()]+\))$/, ' <small>$1</small>')
+ if(baseId(c.id)===9&&text.startsWith('Eat cards from two adjacent slots.'))
+  return text.replace('two adjacent','two<br>adjacent').replace('Des. Can’t','Des.<br>Can’t')
  if(c.attack){
   const label=c.blockable?'Attack:':'Special Attack:'
   const [normal,attack]=text.split(label+' ')
