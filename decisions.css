@@ -106,7 +106,6 @@
 .lineup[data-phase=block] .personal .pitch .available .vacant{
  color:#102139;background:#e6f3ff;border:2px solid #7cbafa;align-content:center;gap:0
 }
-.lineup[data-phase=block] .personal .pitch .available .vacant::after{content:"Block";font:700 11px/1.1 system-ui}
 .lineup[data-phase=block] .personal .pitch .available .vacant:hover{background:#e1f1fc;border-color:var(--ui-accent,#a8dcff)}
 .lineup[data-phase=remix] .personal #lockMix{background:#173654;color:white;padding:11px 16px}
 .lineup[data-phase=remix] .personal #lockMix:hover{background:#28577f}

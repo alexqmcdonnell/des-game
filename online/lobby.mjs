@@ -1,3 +1,4 @@
+import {deviceId,statsOption} from '../game-stats.mjs'
 import {tableChat} from '../table-chat.mjs'
 import {face,faceCount,freeFace} from '../faces.mjs'
 import {artWall,menuCover,backArrow,arrow} from '../intro.mjs?v=69'
@@ -164,6 +165,7 @@ export function connect({endpoint,onState,cover}){
    ${resume&&!invited?`<button class="roomMinor" id="roomResume">Return to ${get(lobbyKey)===last?'lobby':'your game'}</button>`:''}`)
   const name=$('#roomName'),input=$('#roomCode'),submit=$('#roomSubmit span')
   const create=$('#roomCreateTab'),join=$('#roomJoinTab')
+  statsOption($('#roomSubmit'),true)
   name.value=get(savedName)||''
   input.value=valid(code)?format(code):''
   function mode(joining){
@@ -215,7 +217,7 @@ export function connect({endpoint,onState,cover}){
     draft={action,code:joining?entered:newCode(),token:saved||newKey()}
    }
    auth={code:draft.code,token:draft.token}
-   send(action,{name:n})
+   send(action,{name:n,stats:deviceId()})
   }
  }
  function busy(value){

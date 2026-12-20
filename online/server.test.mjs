@@ -17,6 +17,7 @@ function setup(t,onRead){
  const db=new DatabaseSync(':memory:')
  t.after(()=>db.close())
  db.exec(readFileSync(new URL('./drizzle/0000_rooms.sql',import.meta.url),'utf8'))
+ db.exec(readFileSync(new URL('./drizzle/0001_game_stats.sql',import.meta.url),'utf8'))
  const DB={
   prepare(sql){return {bind(...args){
    const stmt=db.prepare(sql)
@@ -35,12 +36,14 @@ function setup(t,onRead){
   const request=new Request(endpoint,{
    method:'POST',headers:{'Content-Type':'application/json',Origin:site},body:JSON.stringify(body),...options
   })
-  const answer=await server.fetch(request,{DB})
+  const tasks=[]
+  const answer=await server.fetch(request,{DB},{waitUntil:p=>tasks.push(p)})
+  await Promise.all(tasks)
   assert.equal(answer.headers.get('Cache-Control'),'no-store')
   return answer
  }
  async function act(i,action,extra={},status=200){
-  const response=await send({action,code,token:token(i),name:names[i],...extra})
+  const response=await send({action,code,token:token(i),name:names[i],stats:(i+1).toString().repeat(32),...extra})
   const data=await response.json()
   assert.equal(response.status,status,action+' '+(data.error||''))
   assert(!/"(seed|moves|keys|token|hands|deck)":/.test(JSON.stringify(data)))
@@ -223,7 +226,7 @@ test('a finished legacy replay keeps its scores and receives the new rule only o
 })
 
 for(const n of [2,4,6])test(n+' devices can play all the way to a fresh rematch',async t=>{
- const {act,start}=setup(t)
+ const {db,act,start}=setup(t)
  // Keep a post-opening Audit, Rally, block and inspection at every size.
  let current=await start(n,n===6?2:n===4?0:35)
  const phases=new Set()
@@ -266,6 +269,14 @@ for(const n of [2,4,6])test(n+' devices can play all the way to a fresh rematch'
  assert.equal(current.snapshot.v.winners.length,1)
  await act(1,'rematch',{rev:current.rev},403)
  const next=await act(0,'rematch',{rev:current.rev})
+ const matches=db.prepare('SELECT * FROM game_history ORDER BY rematch').all()
+ assert.equal(matches.length,2)
+ assert.equal(matches[0].completed,1)
+ assert.equal(matches[0].host,names[0])
+ assert.equal(matches[0].guests,names.slice(1,n).join(', '))
+ assert.equal(matches[1].completed,0)
+ assert.equal(matches[1].rematch,1)
+ assert.equal(db.prepare('SELECT devices FROM game_daily').get().devices,n)
  assert.equal(next.game,2)
  assert.equal(next.status,'playing')
  assert.equal(next.snapshot.v.peaceful,true)
@@ -515,4 +526,28 @@ test('table chat is seat-only, bounded and never consumes a game revision',async
  assert.equal(chat.length,8)
  assert.equal(chat[0].id,2)
  assert.equal(chat.at(-1).id,9)
+})
+
+test('private stats exclude bots, removed seats and opted-out names',async t=>{
+ const {act,db}=setup(t)
+ await act(0,'create')
+ await act(1,'join')
+ await act(2,'join',{stats:null})
+ await act(3,'join')
+ await act(0,'remove',{seat:1,rev:4})
+ await act(0,'addBot',{rev:5})
+ const view=await act(0,'start',{rev:6})
+ assert(!JSON.stringify(view).includes('1'.repeat(32)))
+ const row=db.prepare('SELECT * FROM game_history').get()
+ assert.equal(row.host,'Ari')
+ assert.equal(row.guests,'Des')
+ assert.equal(row.humans,3)
+ assert.equal(row.bots,1)
+})
+test('excluded host can play without adding a match',async t=>{
+ const {act,db}=setup(t)
+ await act(0,'create',{stats:null})
+ await act(1,'join')
+ await act(0,'start',{rev:2})
+ assert.equal(db.prepare('SELECT count(*) n FROM game_stats').get().n,0)
 })

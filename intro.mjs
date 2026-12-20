@@ -1,3 +1,4 @@
+import {statsOption} from './game-stats.mjs'
 import {openExplore} from './explore.mjs'
 import {cards as lineup} from './lineup-cards.mjs?v=83'
 import {dreamArt} from './dream-face.mjs?v=83'
@@ -226,6 +227,7 @@ export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound
    }
   })
   options.querySelector('.aiBack').onclick=()=>showSetup(false)
+  statsOption(options.querySelector('.aiDone'))
   options.querySelector('.aiDone').onclick=async()=>{
    await teach({firstOnly:true})
    if(dlg.open)dlg.close('new')

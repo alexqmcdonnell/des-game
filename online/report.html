@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Des · Game activity</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:clamp(14px,4vw,48px);max-width:1140px;background:#0b1d36;color:#fffbf3;font:15px/1.5 system-ui;font-variant-numeric:tabular-nums}
+header,.controls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+small{letter-spacing:.11em;color:#24dfd0;font-weight:700;text-transform:uppercase}
+h1,h2{font-family:Georgia,serif;margin:.2em 0 .6em}h1{font-size:clamp(32px,5vw,54px)}p{color:#c1cfdc}
+input,select{background:#fffbf3;color:#0b1d36;border:0;padding:12px;border-radius:10px;font:inherit;max-width:100%}
+#metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:16px;margin:24px 0}
+strong{display:block;font-size:30px;color:#24dfd0}section{border-top:1px solid #38506a;padding:20px 0}
+#chart{height:170px;display:flex;align-items:end;gap:4px;border-bottom:1px solid #45617f}
+.bar{flex:1;background:#516885;display:flex;align-items:end;border-radius:4px 4px 0 0;min-width:0}
+.bar i{display:block;width:100%;background:#24dfd0;border-radius:4px 4px 0 0}
+#axis{display:flex;justify-content:space-between;font-size:13px;color:#c1cfdc}
+table{border-collapse:collapse;width:100%;text-align:left;white-space:nowrap}td,th{padding:12px 16px 12px 0;border-bottom:1px solid #28415c}th{color:#24dfd0}#scroll{overflow:auto;max-height:60vh}
+</style>
+<header><div><small>Des of All Trades · Private</small><h1>Game activity</h1></div>
+<div class="controls"><select id="period" aria-label="Time range"><option value="30">30 days</option><option value="7">7 days</option><option value="1">Today</option></select>
+<select id="mode" aria-label="Mode"><option value="">All games</option><option value="solo">Solo</option><option value="friends">Friends</option></select></div></header>
+<div id="metrics"></div>
+<section><h2>Starts and finishes</h2><div id="chart"></div><div id="axis"></div><p id="summary"></p></section>
+<section><div class="controls"><h2>Multiplayer history</h2><input type="search" placeholder="Find host or guest" aria-label="Find host or guest" id="search"></div>
+<div id="scroll"><table><thead><tr><th>Start · UTC</th><th>Host</th><th>Guests</th><th>Humans</th><th>AI</th><th>Deal</th><th>Minutes</th></tr></thead><tbody></tbody></table></div>
+<p id="empty"></p></section>
+<footer>Private snapshot · UTC calendar days · Up to 10,000 recent games. Duration includes pauses until final teams are set. A dash means no finish was recorded. Devices count participating browsers. Names can be withheld.</footer>
+<script>
+const data=/*ROWS*/
+const $=s=>document.querySelector(s)
+const day=n=>new Date(Date.now()-86400000*n).toISOString().slice(0,10)
+function draw(){
+ const days=Array.from({length:+$('#period').value},(_,i)=>day(i)).reverse()
+ const mode=$('#mode').value
+ const rows=data.filter(r=>(!mode||mode===r.mode)&&r.start_utc.slice(0,10)>=days[0])
+ const done=rows.filter(r=>r.completed)
+ const sum=(list,key)=>list.reduce((a,r)=>a+r[key],0)
+ $('#metrics').replaceChildren()
+ for(const [name,value] of [['Started',rows.length],['Finished',done.length],['Completion',rows.length?Math.round(100*done.length/rows.length)+'%':'—'],['Rematches',sum(rows,'rematch')],['Devices',new Set(rows.flatMap(r=>r.devices)).size],['Human seats',sum(rows,'humans')],['Avg. minutes',done.length?(sum(done,'minutes')/done.length).toFixed(1):'—']]){
+  const el=document.createElement('div'),n=document.createElement('strong')
+  n.textContent=value;el.append(name,n);$('#metrics').append(el)
+ }
+ const series=days.map(d=>rows.filter(r=>r.start_utc.startsWith(d)))
+ const max=Math.max(1,...series.map(rs=>rs.length))
+ $('#chart').replaceChildren()
+ series.forEach((rs,i)=>{
+  const bar=document.createElement('div'),part=document.createElement('i'),n=sum(rs,'completed')
+  bar.className='bar';bar.style.height=100*rs.length/max+'%';part.style.height=100*n/(rs.length||1)+'%'
+  bar.title=days[i]+' · '+rs.length+' started · '+n+' finished';bar.tabIndex=0;bar.setAttribute('aria-label',bar.title)
+  bar.append(part);$('#chart').append(bar)
+ })
+ $('#axis').replaceChildren(...[...new Set([days[0],days.at(-1)])].map(d=>{const s=document.createElement('span');s.textContent=d;return s}))
+ $('#summary').textContent=rows.length?'Teal shows finishes within each day’s starts. Peak volume was '+max+' games in a day.':'No games recorded in this period.'
+ const q=$('#search').value.trim().toLowerCase()
+ const matches=rows.filter(r=>r.mode==='friends'&&[r.host,r.guests].some(s=>(s||'').toLowerCase().includes(q)))
+ const body=$('tbody');body.replaceChildren()
+ for(const r of matches){
+  const row=body.insertRow()
+  for(const v of [r.start_utc.slice(0,16),r.host,r.guests,r.humans,r.bots,r.rematch?'Rematch':'First',r.minutes])row.insertCell().textContent=v??'—'
+ }
+ $('#empty').textContent=matches.length?matches.length+' multiplayer games':'No matching multiplayer games'
+}
+document.addEventListener('input',draw);draw()
+</script></html>

@@ -1,3 +1,4 @@
+import {device,multiplayer,save} from './stats.mjs'
 import {startTie,throwTie,tieView} from '../tiebreak.mjs'
 import {faceCount,freeFace,randomFace} from '../faces.mjs'
 import {table} from './engine.mjs'
@@ -128,12 +129,12 @@ const pollSQL=`SELECT rev,CASE WHEN rev=? AND (json_extract(payload,'$.botAt') I
  THEN json_extract(payload,'$.chat') END AS messages
  FROM des_rooms WHERE room_key=? AND expires>?`
 
-async function serve(db,body){
+async function serve(db,body,ctx){
  const {action,code,token,index,seat}=body
  const [key,credential]=await Promise.all([digest(code),digest(code+':'+token)])
  const now=Date.now(),expires=now+DAY
  if(action==='create'){
-  const room={status:'lobby',game:0,faces:[randomFace([])],names:[playerName(body.name)],keys:[credential]}
+  const room={status:'lobby',game:0,stats:[device(body.stats)],faces:[randomFace([])],names:[playerName(body.name)],keys:[credential]}
   // Each new table also clears a bounded number of abandoned ones. Expired
   // rows never grant access, even if physical cleanup hasn't reached them.
   const [,insert]=await db.batch([
@@ -157,6 +158,7 @@ async function serve(db,body){
    return row.messages?{unchanged:true,chat:JSON.parse(row.messages)}:{unchanged:true}
   }
   const room=JSON.parse(payload)
+  const previous=room.status
   // Older tables guaranteed only distinct IDs. Resolve any shared traits
   // once in seat order so every viewer sees the same faces before a write.
   const faces=[]
@@ -184,6 +186,7 @@ async function serve(db,body){
    const name=playerName(body.name)
    if(room.names.some(n=>n.toLowerCase()===name.toLowerCase()))fail(409,'That name is taken. Pick another one.')
    me=room.names.length
+   room.stats?.push(device(body.stats))
    room.keys.push(credential)
    room.names.push(name)
    room.faces.push(randomFace(room.faces))
@@ -234,6 +237,7 @@ async function serve(db,body){
     if(room.status!=='lobby')fail(409,'Seats are locked once play begins.')
     if(room.names.length>=6)fail(409,'All six seats are taken.')
     const name=[...defaultNames.slice(1),'Ivy'].find(n=>!room.names.some(other=>other.toLowerCase()===n.toLowerCase()))
+    room.stats?.push(null)
     room.keys.push(null)
     room.names.push(name)
     room.faces.push(randomFace(room.faces))
@@ -257,6 +261,7 @@ async function serve(db,body){
     const remove=action==='leave'?me:seat
     room.faces.splice(remove,1)
     room.names.splice(remove,1)
+    room.stats?.splice(remove,1)
     room.keys.splice(remove,1)
    }else if(action==='start'||action==='rematch'){
     if(me!==0)fail(403,'Only the host can deal.')
@@ -269,6 +274,7 @@ async function serve(db,body){
     room.seed=crypto.getRandomValues(new Uint32Array(1))[0]
     room.first=room.game%room.names.length
     room.game++
+    if(room.stats?.[0])room.dealStats={id:crypto.randomUUID(),started:now}
     room.moves=[]
     delete room.ready
     // Pin the rule at deal time so old move indices retain their meaning.
@@ -311,7 +317,14 @@ async function serve(db,body){
   // a replacement room that reused this code and revision.
   const changed=await db.prepare('UPDATE des_rooms SET rev=rev+1,expires=?,payload=? WHERE room_key=? AND rev=? AND payload=?')
    .bind(expires,JSON.stringify(room),key,rev,payload).run()
-  if(changed.meta.changes)return action==='leave'?{left:true}:result(code,rev+1,room,me,engine)
+  if(changed.meta.changes){
+   // Only the successful writer records a transition, including a bot's last move.
+   if(ctx&&previous!==room.status&&room.status!=='lobby'){
+    const event=multiplayer(room,room.status==='finished'?now:null)
+    if(event)ctx.waitUntil(Promise.resolve().then(()=>save(db,event)).catch(()=>console.warn('Game stats unavailable')))
+   }
+   return action==='leave'?{left:true}:result(code,rev+1,room,me,engine)
+  }
   // A simultaneous chat write leaves rev unchanged. Retry against its
   // updated payload. The revision guard above still rejects stale moves.
  }
@@ -319,7 +332,7 @@ async function serve(db,body){
 }
 
 export default {
- async fetch(request,env){
+ async fetch(request,env,ctx){
   const headers=new Headers({'Cache-Control':'no-store','Vary':'Origin','X-Content-Type-Options':'nosniff'})
   const reply=(body,status=200)=>Response.json(body,{status,headers})
   const url=new URL(request.url),origin=request.headers.get('Origin')
@@ -333,7 +346,7 @@ export default {
    return new Response(null,{status:204,headers})
   }
   if(request.method!=='POST')return reply({error:'Use POST.'},405)
-  try{return reply(await serve(env.DB,await readBody(request)))}
+  try{return reply(await serve(env.DB,await readBody(request),ctx))}
   catch(error){
    if(error instanceof TableError)return reply({error:error.message},error.status)
    return reply({error:'The game is unavailable. Please reconnect.'},503)
