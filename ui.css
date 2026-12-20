@@ -211,7 +211,7 @@
  }
  @keyframes readyShine{0%{transform:translateX(-80%)}55%,100%{transform:translateX(80%)}}
 }
-#board.lineup .readyGate .readyWait{font:600 16px/1.3 var(--ui-sans);color:var(--ui-teal)}
+#board.lineup .readyGate .readyWait{font:600 16px/1.3 var(--ui-sans);color:var(--ui-ink)}
 #board.lineup .seatStatus{
  display:inline-flex;align-items:center;justify-content:center;gap:4px;flex:none;
  font:500 clamp(12px,1.4vw,14px)/1.25 var(--ui-sans);color:#c3cfdd
