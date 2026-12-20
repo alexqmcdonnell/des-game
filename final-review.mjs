@@ -44,13 +44,13 @@ export async function offerReview(root,position,rules,review){
  }
  host.classList.add('arrived')
  if(result.perfect){
-  call.innerHTML='<span>Your final move was perfect</span>'
+  call.innerHTML='<span>Perfect final move!</span>'
   host.insertAdjacentHTML('beforeend', `<svg class="perfectMark" aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="white" stroke-width="2">
    <circle cx="16" cy="16" r="14"/>
    <path d="M9 16l5 5 9-10" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" pathLength="1"/>
   </svg>`)
  }else{
-  call.innerHTML='<button type="button" aria-haspopup="dialog"><span>You had a better final move available</span>'+arrow+'</button>'
+  call.innerHTML='<button type="button" aria-haspopup="dialog"><span>Better final move was possible!</span>'+arrow+'</button>'
   call.firstChild.onclick=()=>showReview(root,position,rules,result)
  }
 }

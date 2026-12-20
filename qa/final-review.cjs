@@ -54,12 +54,20 @@ const names=['Alex','Ruby','Miles','Vera','Zoe','Kai'],code='ABCDEF2345'
    const order=await p.locator('.matchFinal').evaluate(el=>Array.from(el.querySelectorAll('#playOfGame,.foNotice,table,.lineupColumn'),n=>n.id||n.classList[0]||n.tagName))
    assert.deepEqual(order,['playOfGame','foNotice','TABLE','lineupColumn'])
    await shot('feedback')
+   for(const label of await p.locator('#playOfGame small,.coachCall').all()){
+    const metrics=await label.evaluate(el=>{
+     const style=getComputedStyle(el)
+     return [style.fontWeight,el.clientHeight,parseFloat(style.lineHeight),el.scrollWidth-el.clientWidth]
+    })
+    assert.equal(metrics[0],'400')
+    assert(metrics[1]<=metrics[2]+5&&metrics[3]<=1,'Detail must fit one line at '+width+' '+metrics)
+   }
    for(const label of await p.locator('#playOfGame small,.coachCall span').all())
     assert.equal(await label.evaluate(el=>getComputedStyle(el).color),'rgb(255, 255, 255)')
    assert.equal(await p.locator('.lineupTitle h3:visible').innerText(),'Your team')
    assert.equal(await p.innerText('.foNotice b'),'Coach Des')
    assert.equal(await p.locator('.finalHighlight').count(),0)
-   assert(await p.evaluate(()=>document.fonts.check('550 14px Inter')&&
+   assert(await p.evaluate(()=>document.fonts.check('400 14px Inter')&&
     getComputedStyle(document.querySelector('.coachCall')).fontFamily.startsWith('Inter')))
    assert.equal(await panel.locator('img').evaluate(el=>getComputedStyle(el).objectPosition),'45% 0%')
    assert(await p.locator('.foNotice').evaluate(el=>{
@@ -67,7 +75,7 @@ const names=['Alex','Ruby','Miles','Vera','Zoe','Kai'],code='ABCDEF2345'
     return img.naturalWidth>0&&img.offsetLeft===0&&img.offsetTop===0&&img.offsetHeight===el.offsetHeight&&el.scrollWidth<=el.clientWidth+1&&el.scrollHeight<=el.clientHeight+1
    }),'Coach layout '+width)
    if(perfect){
-    assert.equal(await p.innerText('.coachCall'),'Your final move was perfect')
+    assert.equal(await p.innerText('.coachCall'),'Perfect final move!')
     assert.equal(await p.locator('.foNotice button').count(),0)
     const mark=panel.locator('.perfectMark')
     assert.deepEqual(await mark.evaluate(el=>{
@@ -85,7 +93,7 @@ const names=['Alex','Ruby','Miles','Vera','Zoe','Kai'],code='ABCDEF2345'
     const row=p.locator('.teamSelect[data-team="1"]')
     await row.tap()
     const open=p.locator('.foNotice button')
-    assert.equal(await open.textContent(),'You had a better final move available')
+    assert.equal(await open.textContent(),'Better final move was possible!')
     assert.equal(await open.locator('svg').count(),1)
     await open.evaluate(el=>el.scrollIntoView({block:'center'}))
     const icon=open.locator('svg')
