@@ -31,8 +31,7 @@ dialog.desTour::backdrop{background:#041020cb;backdrop-filter:blur(7px)}
 .tourSetup>div{display:grid;grid-template-rows:calc(37 * var(--u)) auto;place-items:center;gap:calc(3 * var(--u))}
 .tourSetup .tourFan{--u:calc(var(--unit)*.46);width:calc(70 * var(--u))}
 .tourSetup .tourTeam{--u:calc(var(--unit)*.71)}
-.tourDuo{gap:calc(3 * var(--u));padding-bottom:calc(11 * var(--u))}
-.tourDuo .tourCard{width:calc(26 * var(--u))}
+.tourDuo{gap:calc(3 * var(--u))}
 /* Keep printed values on the cards and the earned bonus below the pair. */
 .tourStage .tourCard:has(.tourStars) b{
  inset:0 0 auto;padding:7% 0 18%;background:linear-gradient(#061325ef,transparent);
@@ -45,7 +44,6 @@ dialog.desTour::backdrop{background:#041020cb;backdrop-filter:blur(7px)}
 }
 .tourStage .tourStars svg{width:.82em;height:.82em}
 .tourDuo .tourCard:nth-child(2){animation:tourFan .45s both,tourDouble .6s .5s}
-.tourDuo .tourBoost{position:absolute;bottom:0;background:#e1f1fc;color:var(--navy);font:700 calc(var(--u)*4.7)/1.1 Bitter,serif;box-shadow:0 5px 15px #06132575;border-radius:30px;padding:calc(2 * var(--u)) calc(4 * var(--u));animation:tourScore .42s .59s cubic-bezier(.2,.9,.25,1.25) backwards}
 .tourTeam{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(2 * var(--u))}
 .tourSlot{position:relative;width:calc(15 * var(--u));aspect-ratio:5/7;background:#00162e55;border-radius:8%;outline:1px dashed #c3ddeb79}
 .tourSlot .tourCard{position:absolute;inset:0}

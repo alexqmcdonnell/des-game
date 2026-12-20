@@ -44,7 +44,18 @@ const base=process.argv[2]||'http://127.0.0.1:4180/'
        parseFloat(getComputedStyle(panel.querySelector('span')).fontSize)>=12
      })),'Power text must fit at '+width)
     }
-    if(i===4)assert.equal(await tour.locator('#tourText').textContent(),'Starting in round 3, some cards can attack. Some attacks can be blocked.')
+    if(i===4){
+     const duo=tour.locator('.tourDuo')
+     assert.deepEqual(await duo.locator('.tourCard b').allTextContents(),['Skipper','Security'])
+     assert.equal(await duo.locator(':scope > *').count(),2)
+     assert(await duo.evaluate(async el=>{
+      await Promise.allSettled(el.getAnimations({subtree:true}).map(a=>a.finished))
+      const center=node=>{const r=node.getBoundingClientRect();return r.top+r.height/2}
+      const mid=center(el.closest('.tourStage'))
+      return [...el.children].every(card=>Math.abs(center(card)-mid)<1)
+     }),'Center both attack cards at '+width)
+     assert.equal(await tour.locator('#tourText').textContent(),'Starting in round 3, some cards can attack. Some attacks can be blocked.')
+    }
     if(i===6){
      if(width!==320){
       assert.equal(await tour.locator('.scoreMark').count(),1)
