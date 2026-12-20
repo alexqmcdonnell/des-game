@@ -8,7 +8,7 @@ This is the implementation guide. [Game design](GAME-DESIGN.md) records the reas
 
 | What happened | Where it belongs | How it behaves |
 | --- | --- | --- |
-| A public action, chat or another player thinking | [Ticker](turn.mjs) | White regular sans on navy. Use “Miles took a card from you” as the reference. One line, stable height, no spinner or new box. Name the responder with the shield or bolt while the turn stays with the actor. |
+| A public action, chat or another player thinking | [Ticker](turn.mjs) | White regular sans on navy. Share this type style with the caption above a spotlighted card, including Santa gifts. Reserve title lettering for the game and card names, and teal for actions and warnings. Use “Miles took a card from you” as the reference. One line, stable height, no spinner or new box. Name the responder with the shield or bolt while the turn stays with the actor. |
 | Local decision | [Prompt](prompts.mjs) in the ivory play area | One short Bitter instruction. Add a helper only for a cost, consequence or exception. “Your team is full” with “Replace a teammate or pass.” Use the button to name the action. |
 | Irreversible cost | In-place preview and paired buttons | Show the destination and what will be lost before committing. Cancel restores the exact prior state. Keep a warning beside the choice in regular Bitter. Quantify stack loss, including during the final swap. |
 | A card lands or leaves | The actual card and its slot | Allow time to see what moved, especially for a loss. A takeover shows the played card without a second caption. The ticker tells the story. |

@@ -149,7 +149,10 @@ body:not(.atLobby) main#board.lineup:has(.mat){
    Give up name width before changing the size of any part of the line. */
 #board .ticker{
  width:100%;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:1fr;height:100%;overflow:hidden;
- --face-size:21px;font:400 clamp(14px,3.85vw,16px)/25px var(--ui-sans);letter-spacing:normal
+ --face-size:21px
+}
+#board .ticker,body:has(#board.lineup) .teamReveal:not(.guarded) .spot>b{
+ font:400 clamp(14px,3.85vw,16px)/25px var(--ui-sans);letter-spacing:normal
 }
 #board .ticker :is(strong,small,b){font:inherit}
 #board .ticker :is(strong,small){
@@ -193,7 +196,8 @@ body:not(.atLobby) main#board.lineup:has(.mat){
 @media(max-height:690px),(max-width:360px){
  #board.lineup .mat .shared{height:40px;margin:4px 0}
  #board .ticker :is(strong,small){padding-inline:9px}
- #board .ticker{--face-size:19px;font-size:14px;line-height:22px}
+ #board .ticker{--face-size:19px}
+ #board .ticker,body:has(#board.lineup) .teamReveal:not(.guarded) .spot>b{font-size:14px;line-height:22px}
  #board.lineup .mat .rivals .profile .rivalName .playerIcon{height:16px;width:16px}
 }
 @media(min-width:731px){

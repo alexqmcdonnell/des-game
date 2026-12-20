@@ -6,7 +6,7 @@ const assert=require('node:assert/strict')
  const {newGame}=await import('../checkpoint.mjs')
  const store=new Map()
  global.localStorage={getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)}
- const s=newGame(M,{players:2,seed:1})
+ const s=newGame(M,{players:2,seed:7})
  s.saveDeal()
  for(let i=0;i<130&&s.q&&(s.q.i||s.q.type!=='block');i++)s.advance(s.q.i?s.pending:0)
  assert.equal(s.q.type,'block')

@@ -61,10 +61,6 @@
  backdrop-filter:blur(5px)
 }
 .teamReveal .originEdge{box-shadow:0 0 0 2px var(--lift-mint),0 0 15px #72e0cf73}
-body:has(#board.lineup) .teamReveal .spot>b{
- color:var(--lift-mint);font-size:clamp(16px,2.2vw,23px);letter-spacing:.01em
-}
-body:has(#board.lineup) .teamReveal.danger .spot>b{color:var(--lift-blue)}
 .teamReveal .focusCards .zoom{
  box-shadow:0 0 0 1px #fffbef91,0 2px 0 #e1d8bf,0 4px 1px #071324,0 18px 24px #0005
 }
@@ -78,7 +74,6 @@ body:has(#board.lineup) .teamReveal.danger .spot>b{color:var(--lift-blue)}
 .teamReveal .focusCards .transferCard.discard>b{background:var(--lift-blue)}
 .teamReveal .focusCards .transferCard.take>b{background:var(--lift-ivory)}
 @media(max-height:610px){
- body:has(#board.lineup) .teamReveal .spot>b{font-size:15px}
  .teamReveal .focusCards>.zoom:only-child{width:min(31dvh,62vw)}
  .teamReveal .spot>small{font-size:12px;padding:3px 8px}
 }

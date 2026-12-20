@@ -43,8 +43,7 @@
 }
 .teamReveal .spot{padding:8px;gap:clamp(8px,1.7vh,16px);max-width:96vw}
 .teamReveal .spot>b,.teamReveal.danger .spot>b{
- background:none;padding:0;font:700 clamp(18px,2.7vw,28px)/1.16 var(--ui-sans, system-ui);
- letter-spacing:-.025em;color:#c1ffed;text-wrap:balance
+ background:none;padding:0;max-width:90vw;color:white;text-wrap:balance;overflow-wrap:anywhere
 }
 .teamReveal .spot>small{color:#c5d6d7;font-size:13px;letter-spacing:0}
 .teamReveal .focusCards{gap:clamp(10px,2vw,24px);filter:none}
@@ -58,7 +57,6 @@
 }
 @media(max-height:540px){
  .teamReveal .spot{gap:6px;padding:4px}
- .teamReveal .spot>b,.teamReveal.danger .spot>b{font-size:16px}
  .teamReveal .spot>small{font-size:12px}
  .teamReveal .focusCards>.zoom{width:min(34dvh,52vw)}
  .teamReveal.spotlight .focusCards .transferCard{width:min(31vw,29dvh)}

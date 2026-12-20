@@ -222,10 +222,6 @@ body:has(#board.lineup) #modal .tableGuide details>b+p {
 body:has(#board.lineup) #modal .tableGuide :is(li>div>b,details>b) {color:var(--ink)}
 body:has(#board.lineup) #modal .tableGuide details>summary {color:var(--green)}
 body:has(#board.lineup) #modal .tableGuide li>span {background:var(--pale);color:var(--green)}
-body:has(#board.lineup) .teamReveal .spot>b {
- font-family:Bungee,var(--ui-sans, system-ui);font-weight:400;letter-spacing:-.01em;
- color:#b9e4fb;max-width:90vw;text-wrap:balance
-}
 body:has(#board.lineup) .transferCard>b {font-family:var(--ui-sans);font-weight:700}
 
 /* Game status, player mat and hand. */

@@ -45,7 +45,6 @@
 .fullArt:is(.art5,.art12) .topline span{transform:scaleX(.95)}
 .fullArt.art11 .topline span{transform:scaleX(.87)}
 .fullArt.art19 .topline span{transform:scaleX(.8)}
-body:has(.lineup) .spot>b{color:#b1f8de}
 /* Keep the cart wheels clear of the short Buy in Bulk panel. */
 .fullArt.art2{background:#162539}
 .fullArt.art2 .portrait{transform:translateY(-6cqw)}

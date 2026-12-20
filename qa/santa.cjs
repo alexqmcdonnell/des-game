@@ -6,13 +6,13 @@ const names=['Alex','Jo','Ren','Max','Ruby','Mia'],code='ABCDEF2345'
  const {table}=await import('../online/engine.mjs')
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium'})
  try{
-  for(const me of [0,2]){
+  for(const [me,width,height] of [[0,320,568],[2,390,844],[0,1280,720]]){
    const g=table({names,seed:7})
    g.advance(g.q.options.findIndex(o=>o.id===16))
    g.advance(0)
    g.advance(0)
    assert.equal(g.q.type,'offer')
-   const p=await browser.newPage({viewport:{width:320,height:568},hasTouch:true,isMobile:true})
+   const p=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:width<900,ignoreHTTPSErrors:!!process.env.QA_INSECURE})
    p.setDefaultTimeout(10000)
    let sent=false
    await p.route('**/api/table*',route=>route.fulfill({json:{
@@ -25,7 +25,21 @@ const names=['Alex','Jo','Ren','Max','Ruby','Mia'],code='ABCDEF2345'
    sent=true
    const title=await p.locator('.spotlight .spot > b').textContent()
    assert.equal(title,'Christmas Spirit → '+(me?'Alex’s':'Your')+' hand')
-   console.log('PASS',title)
+   const style=await p.locator('.spotlight .spot > b').evaluate(el=>{
+    const type=node=>{
+     const s=getComputedStyle(node)
+     return [s.fontFamily,s.fontSize,s.fontWeight,s.lineHeight,s.letterSpacing]
+    }
+    return {caption:type(el),ticker:type(document.querySelector('#board .ticker')),color:getComputedStyle(el).color}
+   })
+   assert.deepEqual(style.caption,style.ticker)
+   assert.equal(style.caption[2],'400')
+   assert.equal(style.color,'rgb(255, 255, 255)')
+   if(process.env.ARTIFACTS){
+    await p.waitForTimeout(450)
+    await p.screenshot({path:process.env.ARTIFACTS+'/Santa-'+width+'.png'})
+   }
+   console.log('PASS',width,title)
    await p.close()
   }
  }finally{await browser.close()}
