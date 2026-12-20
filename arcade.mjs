@@ -1084,7 +1084,7 @@ function launch(M){
   }
   if(p?.type==='place'&&p.c===M.DINER&&state.rules>=14&&!state.closing&&chooseMeal(k,origin))return
   if(p?.type==='place'&&!state.players[0].slots[p.options[k].slot]){
-   const hint=openingHint(state.played,state)
+   const hint=doctorHint(state.played,state)||openingHint(state.played,state)
    const slot=root.querySelector('.yours [data-pick="'+k+'"] button')
    return stageChoice(slot,k,'Play '+state.played.name+'?','Play',hint,hint?'openingChoice':'',origin)
   }
@@ -1134,6 +1134,11 @@ function launch(M){
   }
   return parts.join(' · ')
  }
+ function doctorHint(c,v){
+  // Replacing a teammate creates a discard before Doctor resolves.
+  return !v.closing&&c?.id===0&&!v.center.length&&v.players[0].slots.includes(null)
+   ?'No cards to recover from the discard pile. Doctor can still join your team.':''
+ }
  function openingHint(c,v){
   if(!v.closing&&c?.id===M.DINER&&M.diningFull(v.players[0].slots,v.players[0].slots.indexOf(null),v.rules))
    return 'Dining won’t eat because your team will be full.'
@@ -1147,10 +1152,10 @@ function launch(M){
  }
  const smallTeamNotice='No attacks on teams of less than 2.'
  function placementHint(c,v){
+  if(c.id===0)return doctorHint(c,v)
   if(openingHint(c,v))return ''
-  if(c.id===0&&!v.center.length)return 'The discard pile is empty. Doctor will just join your team.'
   if(c.id===3&&!v.hand.some((h,k)=>k!==v.question.hand&&(v.rules>=2||h.id!==5)))
-   return 'No other Des to play. You won’t draw for FastPass.'
+   return v.rules>=19?'No extra play. You still draw 1 card.':'No other Des to play. You won’t draw for FastPass.'
   if(c.attack&&v.players.slice(1).every(r=>!M.attackableTeam(r.slots,v.rules)))return smallTeamNotice
   const targets=v.players.slice(1).some(r=>r.slots.some(Boolean))
   if(!targets){
@@ -1207,7 +1212,7 @@ function launch(M){
  }
  function effectText(c,i,extra=false){
   if(openingHint(c,state))return ''
-  if(c.id===3&&extra)return 'Another FastPass! Draw 1 for each completed extra play.'
+  if(c.id===3&&extra)return state.rules>=19?'Another FastPass!':'Another FastPass! Draw 1 for each completed extra play.'
   if(c.timing==='score')return ''
   if(state.closing)return 'Deck empty. Only scoring powers apply.'
   if(c.id===5)return 'Security guards adjacent teammates. He and other Security cards can still be targeted.'

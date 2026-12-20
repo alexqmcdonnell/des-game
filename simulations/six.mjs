@@ -20,7 +20,7 @@ ${turn}
   }
   if(!g.closing)g.track()`)
  const M=await import(uri(patched))
- assert.equal(M.RULES,18)
+ assert.equal(M.RULES,19)
  assert.equal(M.PEACE_ROUNDS,peace)
  return M
 }

@@ -1,5 +1,6 @@
 /* Only playable cards reserve touch gestures. The gaps, rail and rest of the
    table remain available for vertical scrolling and pinch zoom. */
+.lineup[data-phase=place]:not(.eating) .yours [data-pick]:has(.finalPreview) button,
 .lineup .hand .playing.selectable,
 .lineup .hand .playing[data-tuck],
 .lineup[data-phase=endTurn]:has([data-mow]) .hand .playing,

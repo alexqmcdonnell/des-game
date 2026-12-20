@@ -54,7 +54,7 @@ export function installDrag(root,{getState,canSelectHand,selectDes,placement,mow
  function targetAt(d){
   const hit=document.elementFromPoint(d.x,d.y)
   if(!d.team.contains(hit))return null
-  const valid=cell=>d.remix?cell.matches('[data-mix]')&&+cell.dataset.mix!==d.index:
+  const valid=cell=>d.preview?.parentElement===cell?false:d.remix?cell.matches('[data-mix]')&&+cell.dataset.mix!==d.index:
    d.tuckSlots?.has(+cell.dataset.slot)||!d.tuckOnly&&cell.matches('[data-pick]')
   const cell=hit.closest('.position')
   if(cell)return valid(cell)?cell:null
@@ -201,13 +201,15 @@ export function installDrag(root,{getState,canSelectHand,selectDes,placement,mow
   if(d.remix||d.width<180||getComputedStyle(d.source.querySelector('.ability')).display==='none')ghost.dataset.compact=''
   ghost.style.width=d.width+'px'
   // Include the layered paper and count when lifting a Chef stack.
-  for(const layer of d.source.querySelectorAll(':scope > .fullArt,:scope > .chefLayer'))ghost.append(layer.cloneNode(true))
+  // Lift just the incoming card, even when previewing a combined Chef stack.
+  const face=d.preview?root.querySelector('.hand .inPreview')||d.source:d.source
+  for(const layer of face.querySelectorAll(':scope > .fullArt,:scope > .chefLayer'))ghost.append(layer.cloneNode(true))
   if(d.remix)swap(d.index,true)
-  else if(!d.block&&!d.tuckOnly)selectDes(d.index,true)
+  else if(!d.preview&&!d.block&&!d.tuckOnly)selectDes(d.index,true)
   d.state=getState()
   if(busy()||d.state.question?.type!==(d.tuckOnly||d.remix||d.type==='finalSwap'?d.type:d.block?'block':'place'))return cancel()
   d.team=root.querySelector('.lineupHome .formation')
-  d.origin=root.querySelector(d.remix?'[data-mix="'+d.index+'"] .playing':'.hand [data-hand="'+d.index+'"]')
+  d.origin=d.preview||root.querySelector(d.remix?'[data-mix="'+d.index+'"] .playing':'.hand [data-hand="'+d.index+'"]')
   d.origin?.classList.add('dragOrigin')
   root.classList.add('draggingCard')
   d.ghost=ghost
@@ -219,9 +221,11 @@ export function installDrag(root,{getState,canSelectHand,selectDes,placement,mow
   const type=getState()?.question?.type,block=type==='block'
   const remix=type==='remix'||(type==='finalSwap'&&!target.closest('.hand'))
   if(!remix&&!block&&type!=='endTurn'&&type!=='finalSwap'&&type!=='play'&&type!=='place')return
-  const source=target.closest(remix?'.lineupHome [data-mix] .playing':'.hand .playing[data-hand]')
+  // Preview art is pointer-transparent. Keep the real slot button for taps.
+  const preview=type==='place'?target.closest('.yours [data-pick]')?.querySelector('.finalPreview'):null
+  const source=preview||target.closest(remix?'.lineupHome [data-mix] .playing':'.hand .playing[data-hand]')
   if(!source?.offsetWidth)return
-  const index=remix?+source.closest('[data-mix]').dataset.mix:+source.dataset.hand
+  const index=preview?getState().question.hand:remix?+source.closest('[data-mix]').dataset.mix:+source.dataset.hand
   if(block&&(getState().hand[index]?.id!==5||!root.querySelector('.yours [data-pick]')))return
   // Prefer a legal mow even when the same spot accepts a replacement.
   const state=getState(),mowing=root.classList.contains('mowing')
@@ -232,7 +236,7 @@ export function installDrag(root,{getState,canSelectHand,selectDes,placement,mow
    new Set(mowingOptions().filter(o=>o.reserve===index&&o.mow!=null&&
     (!mowing||root.querySelector('.mowDestination')?.dataset.slot===String(o.mow))).map(o=>o.mow)):null
   if(tuckOnly?!tuckSlots.size:!remix&&!block&&!canSelectHand(index))return
-  return {source,index,type,remix,block,state,tuckSlots,tuckOnly,pointer:e.pointerId,touch:e.pointerType==='touch',
+  return {source,preview,index,type,remix,block,state,tuckSlots,tuckOnly,pointer:e.pointerId,touch:e.pointerType==='touch',
    startX:e.clientX,startY:e.clientY}
  }
  window.addEventListener('pointerdown',e=>{
@@ -251,7 +255,7 @@ export function installDrag(root,{getState,canSelectHand,selectDes,placement,mow
    if(Math.hypot(dx,dy)<(d.touch?9:4))return
    // Decide before capturing the pointer or replacing the hand DOM.
    // A horizontal swipe stays with the native scroller, even at its ends.
-   if(d.touch&&!d.remix&&dx>dy){
+   if(d.touch&&!d.remix&&!d.preview&&dx>dy){
     const hand=d.source.closest('.hand')
     if(hand.scrollWidth>hand.clientWidth){
      suppressClick=true

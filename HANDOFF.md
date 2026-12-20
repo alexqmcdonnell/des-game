@@ -10,6 +10,8 @@ Read this first. The [design bible](GAME-DESIGN.md) describes the experience, th
 
 ## Where we left off
 
+**Rules 19 · FastPass.** Playing Disney from an otherwise empty hand still earns the draw. Do not offer the drawn card as an extra play. Voluntarily skipping an available play still forfeits its draw. Keep older games on their original rules.
+
 **Rules 18 · Dining and the endgame.** Count occupied slots immediately after placement, before eating. At six, keep Dining at 2★ and skip the meal permanently for that play, including replacements and FastPass. Otherwise eat from up to two adjacent occupied slots. A stack of three Chefs uses one slot and gives +3★, leaving the other pick free. A team that fills later keeps existing meals. Use ordinary confirmation with a warning for skipped meals. Preserve earlier rules on resume and start rematches on the current rules.
 
 The aim is to prevent late Dining from opening two holes while keeping the pancake combo. In 2,400 paired six-player bot deals, average turns before Final Optimization fell from 55.66 to 50.62. Games lasting more than ten rounds fell from 29.8% to 12.1%. Watch whether people still make time for pancakes. Verify the final slot, a full-team replacement, cancel and prior rules with `node qa/dining-choice.cjs`.

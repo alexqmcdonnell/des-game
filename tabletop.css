@@ -381,8 +381,12 @@ body:has(#board.lineup .mat) header .bar .roundInfo{margin-inline:auto}
 #board.lineup .mat .personal .handarea .stack.hand.twoRows{--space:7px}
 #board.lineup .mat .personal .handarea .stack.hand .playing:only-child{max-width:200px}
 @media(max-width:680px) and (orientation:portrait){
- #board.lineup .mat .personal .cue[data-signal] #changeDes{font-size:0!important;padding:0!important;min-width:38px;min-height:38px;display:grid;place-items:center}
- #board.lineup .mat .personal .cue[data-signal] #changeDes:before{content:'×';font:600 20px/1 system-ui}
+ #board.lineup .mat .personal .cue[data-signal] #changeDes{font-size:0!important;padding:0!important;min-width:38px;min-height:38px;position:relative}
+ #board.lineup .mat .personal .cue[data-signal] #changeDes::before{
+  content:"";position:absolute;inset:0;margin:auto;width:12px;height:12px;transform:rotate(45deg);
+  background:linear-gradient(currentColor,currentColor) center/100% 2px no-repeat,
+             linear-gradient(currentColor,currentColor) center/2px 100% no-repeat
+ }
  #board.lineup .mat .personal .cue[data-signal] #changeDes{order:2}
  #board.lineup .mat .personal .cue[data-signal]>span{flex-basis:100%;order:3}
  #board.lineup .mat .personal .cue[data-signal] h2{font-size:clamp(16px,4.6vw,21px)}

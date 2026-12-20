@@ -1908,8 +1908,24 @@ test('FastPass cannot recycle discards after Costco takes the last available car
  assert(s.g.log.some(e=>e.i===0&&e.msg.startsWith('could not draw')&&e.delta===0))
 })
 
-test('Disney played with an otherwise empty hand grants neither extra play nor bonus draw',()=>{
- const s=setup([],{draws:[disney,hiker]})
+test('Last-card Disney draws once without offering the new card as an extra play',()=>{
+ const s=setup([],{rules:RULES,draws:[disney,hiker,ref]})
+ s.place()
+ s.next()
+ assert.deepEqual(s.g.hands[0],[hiker])
+ assert.equal(s.g.hands[1].at(-1),ref)
+})
+
+test('Last-card Disney in a chain draws once for each FastPass',()=>{
+ const s=setup([disney],{rules:RULES,draws:[disney,hiker,ref,skipper]})
+ s.place()
+ s.place(1)
+ s.next()
+ assert.deepEqual(s.g.hands[0],[hiker,ref])
+})
+
+test('Rules 18: Disney played with an otherwise empty hand grants neither extra play nor bonus draw',()=>{
+ const s=setup([],{rules:18,draws:[disney,hiker]})
  s.place()
  s.next()
  assert.deepEqual(s.g.hands[0],[])

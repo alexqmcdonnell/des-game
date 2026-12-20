@@ -137,7 +137,7 @@ One Ref can double several eligible Deses. Two Captains in the same column can e
 
 **Resuscitate.** Take one discard, even the teammate you just replaced. Choose your hand or an empty spot on your team. If the team is full, you can replace any teammate, including Doctor. Discard the outgoing teammate and any cards underneath. A direct placement scores normally without using the play power. A Chef placed this way starts alone. Security protects adjacent teammates immediately. If there are no discards, Doctor gives you nothing.
 
-**FastPass.** You may play another Des from hand using normal placement rules. Resolve the extra play completely before drawing one. If the extra Des is Disney, you may play another, and so on. Each Disney draws one after his extra play resolves. If you stop or have no playable card, skip only that Disney’s draw.
+**FastPass.** You may play another Des from hand using normal placement rules. Resolve the extra play completely before drawing one. If the extra Des is Disney, you may play another, and so on. Each Disney draws one after his extra play resolves. If Disney is your last card, draw one immediately and end that FastPass. If you choose to skip an available extra play, skip that Disney’s draw.
 
 For example, start with four cards after your opening draw. Play Disney, Disney and Costco. You have one card left. Draw two for Costco, then one for the second Disney and one for the first. You finish with five.
 
