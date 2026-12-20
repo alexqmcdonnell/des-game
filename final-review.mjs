@@ -97,9 +97,9 @@ export async function offerReview(root,position,rules,review){
  }
  host.classList.add('arrived')
  if(result.perfect){
-  call.innerHTML='<span>✅ Your final move was perfect</span>'
+  call.innerHTML='<span>Your final move was perfect</span>'
  }else{
-  call.innerHTML='<button type="button" aria-haspopup="dialog">👀 You had a better final move available'+arrow+'</button>'
+  call.innerHTML='<button type="button" aria-haspopup="dialog"><span>You had a better final move available</span>'+arrow+'</button>'
   call.firstChild.onclick=()=>showReview(root,position,rules,result)
  }
 }

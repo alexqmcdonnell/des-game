@@ -562,7 +562,7 @@ export function* play(g,labels=names){
     })
     rows[i]=clone(remix.row)
    }
-   log(i,remix.pass?'kept the lineup.':'rearranged the team ('+sign(score(rows[i])-score(placed))+').')
+   log(i,remix.pass?'kept the team.':'rearranged the team ('+sign(score(rows[i])-score(placed))+').')
    if(!opening)yield* trade(i)
   }
   if(c===2)draw(i,2)

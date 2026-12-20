@@ -376,7 +376,7 @@ export function audioControls(nav){
   else if(messages.some(s=>s.startsWith('threw ')))play('rally')
   else if(events.some(e=>e.old!=null||e.msg.startsWith('discarded ')))play('discard')
   else if(messages.some(s=>/^(recovered |inspected |asked for |received a card )/.test(s)))play('pickup')
-  else if(messages.some(s=>/^(passed |skipped |kept the lineup)/.test(s)))play('pass')
+  else if(messages.some(s=>/^(passed |skipped |kept the (?:lineup|team))/.test(s)))play('pass')
   else if(events.some(e=>e.swap||e.msg.startsWith('rearranged ')))play('card')
   else if(events.some(e=>e.card))play('card')
  }}

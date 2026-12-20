@@ -600,21 +600,32 @@ body header #tableSettings:has(#sound[aria-pressed=false]) #testSound{display:no
  @keyframes lastThrow{from{transform:rotate(-20deg) scale(.45)}}
 }
 
-/* The featured play sits immediately beneath the score table. */
-#board .matchFinal #playOfGame{
- display:flex;align-items:center;gap:10px;position:relative;isolation:isolate;overflow:hidden;
- padding:10px 12px 10px clamp(70px,20vw,92px);border:0;border-radius:14px;
- background:var(--ui-ink);color:var(--ui-paper);min-height:68px;text-align:left;cursor:pointer
+/* Shared artwork column and action rail on the two results features. */
+#board .matchFinal :is(#playOfGame,.foNotice){
+ --portrait:clamp(90px,29vw,124px);--rail:54px;
+ display:flex;align-items:center;gap:10px;position:relative;overflow:hidden;
+ border:0;border-radius:14px;background:var(--ui-ink);color:var(--ui-paper);text-align:left
 }
-#playOfGame>img{position:absolute;inset:0 auto 0 0;height:100%;width:32%;object-fit:cover;object-position:center 24%;mask-image:linear-gradient(90deg,#000 43%,transparent);z-index:-1}
+#board .matchFinal :is(#playOfGame,.foNotice)>img{
+ width:var(--portrait);object-fit:cover;
+ -webkit-mask-image:linear-gradient(90deg,#000 64%,transparent);
+ mask-image:linear-gradient(90deg,#000 64%,transparent)
+}
+#board .matchFinal :is(#playOfGame,.foNotice) b{
+ font:400 clamp(14px,4vw,17px)/1.1 Bungee,sans-serif;color:white;letter-spacing:-.013em
+}
+#board .matchFinal #playOfGame{
+ padding:10px 12px 10px calc(var(--portrait) + 10px);min-height:68px;cursor:pointer
+}
+#playOfGame>img{position:absolute;inset:0 auto 0 0;height:100%;object-position:center 24%}
+#playOfGame>img[src*="/18.webp"]{object-position:center 5%}
 #playOfGame>span{min-width:0}
-#playOfGame b{font:400 clamp(14px,4.3vw,17px)/1.2 Bungee,sans-serif}
 #playOfGame small{display:flex;align-items:center;gap:4px;white-space:nowrap;font:var(--ui-font-small);margin-top:3px;color:var(--ui-accent)}
 #playOfGame small>span:last-child{overflow:hidden;text-overflow:ellipsis}
 #playOfGame>svg{margin-left:auto;flex:0 0 32px;width:32px;color:var(--ui-accent)}
-#playOfGame:active>svg{transform:scale(.9)}
+#playOfGame:active>svg,#board .foNotice button:active svg{transform:scale(.9)}
 @media(max-width:790px){
- #board .matchFinal #playOfGame{margin:0 10px 12px}
+ #board .matchFinal :is(#playOfGame,.foNotice.arrived){margin:0 10px 12px}
 }
 @media(min-width:791px) and (max-height:820px){
  #board .matchFinal .standingsHead{display:none}
@@ -785,16 +796,14 @@ body:has(#board.lineup .mat) .bar .roundInfo span{font-size:11px;color:var(--ui-
 
 /* Private post-game coaching. Grow below the standings, leaving the winner and rows still. */
 #board .foNotice{
- --portrait:clamp(104px,33vw,136px);
- position:relative;display:flex;align-items:center;gap:12px;flex:none;
- border-radius:14px;background:var(--ui-ink);color:var(--ui-paper);
+ flex:none;
  max-height:0;opacity:0;overflow:hidden;
  transition:max-height .5s ease-in-out,opacity .35s ease-in-out,margin .5s ease-in-out
 }
 #board .foNotice.arrived{max-height:160px;opacity:1}
-#board .foNotice img{width:var(--portrait);align-self:stretch;object-fit:cover;flex:none}
-#board .foNotice>div{flex:1;padding:7px 10px 7px 0;min-width:0}
-#board .foNotice b{font:400 clamp(17px,4.9vw,20px)/1 Bungee,Impact,sans-serif;color:white;letter-spacing:-.013em;
+#board .foNotice img{align-self:stretch;flex:none}
+#board .foNotice>div{flex:1;padding:7px var(--rail) 7px 0;min-width:0}
+#board .foNotice b{display:block;
  -webkit-text-stroke:.11em #071524;paint-order:stroke fill;text-shadow:0 .065em .055em #051422de}
 #board .foNotice b small{font:inherit;font-size:.8em;color:#b7d3ea}
 #board .foNotice .coachCall{display:grid;align-items:center;min-height:44px;overflow:hidden}
@@ -806,13 +815,14 @@ body:has(#board.lineup .mat) .bar .roundInfo span{font-size:11px;color:var(--ui-
 }
 #board .matchFinal .coachCall>span{flex-direction:column;align-items:start;justify-content:center;gap:1px}
 #board .foNotice button::after{content:"";position:absolute;inset:0}
-#board .foNotice button svg{width:20px;flex:none;color:var(--ui-accent)}
+#board .foNotice button svg{
+ position:absolute;right:13px;top:calc(50% - 15px);width:30px;height:30px;
+ box-sizing:border-box;padding:4px;background:var(--ui-accent);border-radius:50%;
+ stroke-width:2.7;color:var(--ui-ink)
+}
 #board .foNotice button:focus-visible{outline-offset:-3px}
 #board .foNotice .thinking{--clock:0s;--base:#c4d8e9;--glint:white;font-size:clamp(12px,3.55vw,14px)}
 #board .playbook{width:100%;display:block;height:clamp(44px,13vw,56px);pointer-events:none}
-@media(max-width:790px){
- #board .foNotice.arrived{margin:0 10px 12px}
-}
 @media(prefers-reduced-motion:no-preference){
  #board .playbook.drawing path[pathLength]{stroke-dasharray:1;animation:drawRoute .65s ease-in-out .3s backwards}
  #board .playbook.drawing>path[stroke="white"]{animation-delay:.65s}
@@ -821,7 +831,7 @@ body:has(#board.lineup .mat) .bar .roundInfo span{font-size:11px;color:var(--ui-
  }
  @keyframes coachRead{from{stroke:white;stroke-width:2}}
  @keyframes drawRoute{from{stroke-dashoffset:1}}
- #board .foNotice.arrived .coachCall>*{animation:foTickIn .4s ease-in-out}
+ #board .foNotice.arrived .coachCall span:not(.thinking){animation:foTickIn .4s ease-in-out}
  #board .foNotice.arrived .coachCall>.leaving{animation:foTickOut .26s ease-in-out forwards}
  @keyframes foTickIn{from{opacity:0;transform:translateY(75%)}}
  @keyframes foTickOut{to{opacity:0;transform:translateY(-75%)}}
@@ -871,7 +881,6 @@ body:has(.foReview[open]){overflow:hidden}
 @media(min-width:791px) and (max-height:765px){
  #board.lineup[data-phase=finished][data-players="6"] .mat .personal .cue[data-signal]{padding-block:6px}
  #board[data-players="6"] .matchFinal .scoreColumn{gap:5px;padding-block:6px}
- #board[data-players="6"] .matchFinal .foNotice.arrived{--portrait:125px}
  #board[data-players="6"] .matchFinal .finalHighlight{padding-block:5px}
  #board[data-players="6"] .matchFinal .finalHighlight img{max-width:44px}
  #board[data-players="6"] .matchFinal .finalHighlight :is(h3,span){line-height:1.2}

@@ -28,10 +28,16 @@ const names=['Alex','Ruby','Miles','Vera','Zoe','Kai'],code='ABCDEF2345'
    await p.addInitScript(code=>localStorage.setItem('des.online.seat.'+code,'1'.repeat(64)),code)
    const shot=async label=>{if(process.env.ARTIFACTS)await p.screenshot({path:process.env.ARTIFACTS+'/'+kind+label+'.jpg'})}
    await p.addInitScript(i=>{Math.random=()=>(i+.5)/5},plays.size)
+   // Measure the UI itself, independent of the browser driver's polling interval.
+   await p.addInitScript(()=>{
+    new MutationObserver(()=>{
+     if(document.querySelector('.foNotice .thinking'))window.checkStart??=performance.now()
+     else if(window.checkStart)window.checkDuration??=performance.now()-window.checkStart
+    }).observe(document,{subtree:true,childList:true})
+   })
    await p.goto(new URL('online.html#'+code,process.argv[2]||'http://127.0.0.1:4180/').href,{waitUntil:'domcontentloaded'})
    await p.waitForSelector('.foNotice',{state:'attached'})
    await p.waitForSelector('.foNotice .thinking',{state:'attached'})
-   const started=Date.now()
    assert.equal(await p.locator('.foNotice .thinking').evaluate(el=>getComputedStyle(el).animationName),width===320?'none':'desThinkingSweep')
    await p.waitForTimeout(450)
    assert.equal(await p.locator('.playbook path[pathLength]').first().evaluate(el=>getComputedStyle(el).animationName),width===320?'none':'drawRoute')
@@ -48,29 +54,42 @@ const names=['Alex','Ruby','Miles','Vera','Zoe','Kai'],code='ABCDEF2345'
    assert.equal(await routeStyle(),width!==320)
    await shot('checking')
    await p.waitForSelector('.foNotice .thinking',{state:'detached'})
-   assert(Date.now()-started>=1750)
+   assert(await p.evaluate(()=>window.checkDuration>=1950))
    await p.waitForTimeout(530)
    assert(await diagram.evaluate(el=>el.isConnected&&el.getBoundingClientRect().top>=el.previousElementSibling.getBoundingClientRect().bottom-1))
    await p.locator('.foNotice').scrollIntoViewIfNeeded()
    assert.equal(await routeStyle(),false)
    assert.equal(await diagram.evaluate(el=>el.lastElementChild.getBBox().y<el.lastElementChild.previousElementSibling.getBBox().y),plays.size<=2)
    await shot('feedback')
+   assert.equal(await p.locator('.lineupTitle h3:visible').innerText(),'Your team')
    assert.equal(await p.innerText('.foNotice b'),'Coach Des')
    assert(await p.locator('.foNotice').evaluate(el=>{
     const img=el.querySelector('img')
     return img.naturalWidth>0&&img.offsetLeft===0&&img.offsetTop===0&&img.offsetHeight===el.offsetHeight&&el.scrollWidth<=el.clientWidth+1&&el.scrollHeight<=el.clientHeight+1
    }),'Coach layout '+width)
    if(perfect){
-    assert.equal(await p.innerText('.coachCall'),'✅ Your final move was perfect')
+    assert.equal(await p.innerText('.coachCall'),'Your final move was perfect')
     assert.equal(await p.locator('.foNotice button').count(),0)
    }else{
     const row=p.locator('.teamSelect[data-team="1"]')
     await row.tap()
     const open=p.locator('.foNotice button')
-    assert.equal(await open.textContent(),'👀 You had a better final move available')
+    assert.equal(await open.textContent(),'You had a better final move available')
     assert.equal(await open.locator('svg').count(),1)
     await open.evaluate(el=>el.scrollIntoView({block:'center'}))
-    await open.tap()
+    const icon=open.locator('svg')
+    const arrowBox=await icon.boundingBox()
+    assert.equal(arrowBox.width,30)
+    const film=p.locator('#playOfGame>svg')
+    if(await film.count()){
+     const masks=await p.locator('#playOfGame>img,.foNotice>img').evaluateAll(images=>images.map(el=>getComputedStyle(el).maskImage))
+     assert(masks[0].includes('linear-gradient')&&masks[0]===masks[1])
+     const playBox=await film.boundingBox()
+     assert(Math.abs(arrowBox.x+15-playBox.x-playBox.width/2)<1)
+     const titles=await p.locator('#playOfGame b,.foNotice b').evaluateAll(nodes=>nodes.map(el=>el.getBoundingClientRect().left))
+     assert(Math.abs(titles[0]-titles[1])<1)
+    }
+    await icon.tap()
     const dialog=p.locator('.foReview[open]')
     await dialog.waitFor()
     if(width===390)await shot('start')

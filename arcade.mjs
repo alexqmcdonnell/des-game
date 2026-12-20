@@ -748,7 +748,7 @@ function launch(M){
   const k=Number(trigger.dataset.skip)
   const label=state.question?.options[k]?.label
   const hint={
-   'Skip attack':'Keep your lineup and hand.',
+   'Skip attack':'Keep your team and hand.',
    'Skip extra play':'No extra card or draw.',
    'Skip mowing':'Lawn Care loses 1★.'
   }[label]

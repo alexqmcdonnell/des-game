@@ -176,7 +176,7 @@ export function finalTable(v,who,total,cardButton=null,avatar=()=>'',playButton=
  const lineups=teams.map(({i,points,slots,best})=>{
   const cells=scoredCells(slots,v.rules,i,cardButton)
   return `<section id="lineup-${i}" data-show-team="${i}"${hidden(i)}>
-    <div class="lineupTitle"><h3>${owner(i)} lineup</h3><strong>${points} ★</strong></div>
+    <div class="lineupTitle"><h3>${owner(i)} team</h3><strong>${points} ★</strong></div>
     <div class="finalTeam" aria-label="${owner(i).replaceAll('"','&quot;')} final team">${cells}</div>
    </section>`
  }).join('')
