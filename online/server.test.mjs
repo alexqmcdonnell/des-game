@@ -225,7 +225,7 @@ test('a finished legacy replay keeps its scores and receives the new rule only o
 for(const n of [2,4,6])test(n+' devices can play all the way to a fresh rematch',async t=>{
  const {act,start}=setup(t)
  // Keep a post-opening Audit, Rally, block and inspection at every size.
- let current=await start(n,n===6?2:n===4?0:35)
+ let current=await start(n,n===6?3:n===4?0:35)
  const phases=new Set()
  for(let count=0;current.status==='playing';count++){
   assert(count<350)
@@ -413,7 +413,7 @@ test('DJ keeps the provisional pick private, cancels only step two and replays b
   if(status===200)state=result
  }
  const prompt=()=>state.snapshot.v.question
- assert.equal(state.snapshot.v.rules,19)
+ assert.equal(state.snapshot.v.rules,20)
  assert.equal(prompt().type,'target')
  assert.equal(prompt().options.at(-1).pass,true)
  await move(-1,400)

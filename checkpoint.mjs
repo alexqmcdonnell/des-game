@@ -78,12 +78,10 @@ function table(M,config,saved=null){
  // Preserve the policy of pre-upgrade saves. Their checksums depend on
  // the same opponent making the same move on every step of the replay.
  const {seed,first,players,six,mixed=false,policy=1,peaceful=false,rules=0}=config
- const g=M.create(random(seed),first,players)
+ const g=M.create(random(seed),first,players,undefined,rules)
  // Untagged saves can include an attack or a block before the player's first
  // turn. Keep their original rules for replay and all subsequent checkpoints.
  g.peaceful=peaceful
- // Rule level 2: Defender plays normally and a final Chef may stack.
- g.rules=rules
  g.starter=first
  // Assign styles without drawing from the game RNG. Rebuilding the same
  // mixed table restores both the seats and their exact decision sequence.

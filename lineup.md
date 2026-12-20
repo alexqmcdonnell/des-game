@@ -130,9 +130,9 @@ One Ref can double several eligible Deses. Two Captains in the same column can e
 | --- | ---: | ---: | --- | --- |
 | Dining | 5 | 2 | 🍽️ Gluten-Free Menu | Eat cards from two adjacent slots. +1★ per card. (Place eaten cards under Dining Des. Can’t eat if team is full. Loses meal if moved.) |
 | Doctor | 3 | 1 | Resuscitate | Add any card from the Discard pile to your hand or team. |
-| Costco | 3 | 1 | Buy in Bulk | Draw 2 cards. |
+| Costco | 4 | 1 | Buy in Bulk | Draw 2 cards. |
 | DJ | 4 | 2 | Remix | Rearrange your team however you wish. Then 🗡️ **Attack:** Swap 1 card from a rival team with one from your hand. |
-| Disney | 4 | 2 | FastPass | Play another Des, then draw 1 card. |
+| Disney | 3 | 2 | FastPass | Play another Des, then draw 1 card. |
 | Santa | 4 | 2 | Christmas Spirit | A player of your choice gives you any card from their hand. They choose which. Not an attack, so it works from round 1 and can’t be blocked. |
 
 **Resuscitate.** Take one discard, even the teammate you just replaced. Choose your hand or an empty spot on your team. If the team is full, you can replace any teammate, including Doctor. Discard the outgoing teammate and any cards underneath. A direct placement scores normally without using the play power. A Chef placed this way starts alone. Security protects adjacent teammates immediately. If there are no discards, Doctor gives you nothing.

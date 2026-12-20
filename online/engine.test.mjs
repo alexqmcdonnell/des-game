@@ -177,7 +177,7 @@ test('rules 7 rooms keep all guesses before the first target',()=>{
 
 test('Each seat can finish and replay the same match from its own perspective',()=>{
  const phases=new Set()
- for(const rules of [0,11,12,13,14,15,16,17,18,19])for(const n of [2,3,4,5,6]){
+ for(const rules of [0,11,12,13,14,15,16,17,18,19,20])for(const n of [2,3,4,5,6]){
   const moves=[]
   const roster=['J','Des','Ana','Pat','Jo','Ji'].slice(0,n)
   const config={seed:187+n,names:roster,first:n-1,moves,peaceful:true,rules}
@@ -342,7 +342,7 @@ test('A fifth tuck survives multiplayer replay while a saved four-tuck deal keep
 
 test('Weekly Mowing offers only hand cards in a new online game',()=>{
  const t=table({seed:6,names:['A','B']})
- assert.equal(t.g.rules,19)
+ assert.equal(t.g.rules,20)
  play(t,19)
  pick(t,'endTurn',o=>o.pass)
  play(t,0)
@@ -535,4 +535,17 @@ test('the choice of two Dining neighbors stays private and all seats replay the 
    assert.equal(event.mealBonus,2)
   }
  }
+})
+
+test('new decks swap slot 11 only and old seeds keep their original deal',()=>{
+ const deal=rules=>{
+  const {g}=table({seed:2026,names:['Alex','Sam'],rules})
+  return [...g.deck,...g.hands.flat()]
+ }
+ const old=deal(19),fresh=deal()
+ assert.equal(fresh.length,90)
+ assert.deepEqual(fresh.filter((id,i)=>id!==old[i]),[2])
+ assert.deepEqual(old.filter((id,i)=>id!==fresh[i]),[3])
+ assert.equal(fresh.filter(id=>id===2).length,4)
+ assert.equal(fresh.filter(id=>id===3).length,3)
 })

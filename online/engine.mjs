@@ -71,9 +71,8 @@ export function table({seed,first=0,names,moves,peaceful=moves===undefined,rules
  if(!Array.isArray(names)||names.length<2||names.length>6||
     names.some(n=>typeof n!=='string'||!/^[\p{L}\p{N}]{1,10}$/u.test(n)||/^(you|host)$/i.test(n))||
     new Set(names.map(n=>n.toLowerCase())).size!==names.length)throw new RangeError('Invalid players')
- const g=create(random(seed),first,names.length)
+ const g=create(random(seed),first,names.length,undefined,Number.isInteger(rules)?rules:0)
  g.peaceful=peaceful===true
- g.rules=Number.isInteger(rules)?rules:0
  const stream=play(g,g.seats.map(token))
  const history=historyRecorder()
  let q=stream.next().value,closingCount=null

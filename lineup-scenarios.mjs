@@ -1021,7 +1021,7 @@ function keepTeams(s,last){
 
 test('the normal draw precedes the final swaps and passing preserves shared victories',()=>{
  for(const leaders of [[2],[0,3]]){
-  const base=[contractor,skipper,ref,disney,defender]
+  const base=[contractor,skipper,ref,chef,defender]
   const g=create(()=>.5)
   g.rows=[pad(base),...Array.from({length:3},()=>[...base,hiker])]
   for(const i of leaders)g.rows[i][0]=pickle

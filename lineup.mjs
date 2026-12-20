@@ -2,7 +2,7 @@ import {moved,buffet,diningFull,consumed,DINER,SPENT_DINER,recoverySlots,attacka
 import {bot} from './lineup-ai.mjs?v=83'
 export {buffet,diningFull,consumed,DINER,attackableTeam,disturbed,YOGA,STILL,stillId,variants,SANTA,LAWN,LAWN_CAP,PEACE_ROUNDS,lawnId,growth,scoringFor,gain,echoes,cards,getCard,baseId,stackSize,pancakeId,unwrap,places,pile,score,localScore,bonuses,seats,names,slots,edges,neighbors,isProtected,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical,bot}
 
-export const RULES=19
+export const RULES=20
 // Only an uncommitted second choice can be undone. Earlier saves pick
 // the outgoing hand card before choosing a rival teammate.
 export function canCancel(q){
@@ -38,16 +38,16 @@ function shuffle(a,rand){
  }
  return a
 }
-export function create(rand=Math.random,first=0,playerCount=4,copies=cards.map(c=>c.count)){
+export function create(rand=Math.random,first=0,playerCount=4,copies,rules=RULES){
  if(!Number.isInteger(playerCount)||playerCount<2||playerCount>6)throw new RangeError('Choose 2 to 6 players.')
  if(!Number.isInteger(first)||first<0||first>=playerCount)throw new RangeError('Choose a first player at this table.')
  const seats=Array.from({length:playerCount},(_,i)=>i)
- const deck=shuffle(cards.flatMap(c=>Array(copies[c.id]).fill(c.id)),rand)
+ const deck=shuffle(scoringFor(rules).cards.flatMap(c=>Array(copies?copies[c.id]:c.count).fill(c.id)),rand)
  const hands=seats.map(()=>[])
  for(let round=0;round<3;round++){
   for(const offset of seats)hands[(first+offset)%playerCount].push(deck.pop())
  }
- return {peaceful:true,rules:RULES,tucked:seats.map(()=>Array.from({length:6},()=>[])),rand,first,seats,deck,hands,trash:[],tray:[],
+ return {peaceful:true,rules,tucked:seats.map(()=>Array.from({length:6},()=>[])),rand,first,seats,deck,hands,trash:[],tray:[],
   rows:seats.map(()=>Object.assign(Array(6).fill(null),{spots:[0,1,2,100,101,102]})),log:[],winners:[],round:1,turn:first,played:null,closing:false}
 }
 const sign=x=>(x>0?'+':'')+x+' ★'

@@ -2,6 +2,8 @@
 
 **Final edition · maintenance only**
 
+**Rules 20 · Deck mix.** Slot 11 changes from Disney to Costco in both formats. Four Costco cards occupy 08–11 and three Disney cards occupy 12–14. Keep older deals on their original counts before shuffling, so replays and active rooms retain their hands. Check both counts and saved seeds when rebuilding.
+
 The artwork, mechanics and card wording are approved. The [release baseline](https://github.com/alexqmcdonnell/des-game/tree/d43e8ba) includes the nighttime Security art and in-place results selection. Future work is bug fixes and UI polish. Keep existing saves and older game replays working. The [Minuteman PDFs](print/README.md) are the production masters. Run `sha256sum -c print/SHA256SUMS` from the root to verify both without rebuilding.
 
 Use the [design system](DESIGN-SYSTEM.md) for UI decisions. Attack pickers now keep team selection local and expand the chosen six slots. Rally leaves the board still and offers a return control only after dismissal.

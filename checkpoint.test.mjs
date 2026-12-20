@@ -74,7 +74,7 @@ test('reload in private choices, Rally, trade cancellation, hand limits and fina
   if(q.type==='block'&&q.options[choice].block==='pass')passes.push(choice)
   return choice
  }}
- for(const [players,seed,six] of [[2,0,false],[2,1,false],[2,3,false],[2,4,false],[4,23,true],[4,0,false],[6,0,false],[2,5,true],[4,3,true],[4,7,true],[6,3,true],[6,7,true]]){
+ for(const [players,seed,six] of [[2,0,false],[2,1,false],[2,3,false],[2,4,false],[4,23,true],[4,47,true],[4,0,false],[6,0,false],[2,5,true],[4,3,true],[4,7,true],[6,3,true],[6,7,true]]){
   const first=seed%players
   let s=newGame(observed,{players,first,seed,six}),cancelled=false,turns=0
   const actions=[]
@@ -207,7 +207,7 @@ test('a pre-change save with three commentary lines resumes silently',t=>{
 test('private block passes are immediate and bot decisions never generate dialogue',t=>{
  memory(t)
  let combined=false
- for(const seed of [0,1,13,22]){
+ for(const seed of [0,1,13,22,25]){
   const s=newGame(M,{players:4,seed})
   while(s.q){
    const {q,pending,g}=s
@@ -368,7 +368,7 @@ test('Rules 15 · a saved first-turn Jockey keeps Photo Finish when the next new
  const saved=resumeGame(M)
  assert.equal(saved.g.rules,15)
  const current=newGame(M,{players:2,seed:2,first:0})
- assert.equal(current.g.rules,19)
+ assert.equal(current.g.rules,20)
  current.advance(1)
  current.advance(0)
  for(const [session,power,stars] of [[current,'Inside Rail',3],[saved,'Photo Finish',0]]){
