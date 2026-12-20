@@ -78,6 +78,7 @@ const names=['A','B'],code='ABCDEF2345'
      await spot(3).tap()
      const forced=page.locator('.diningChoice .commitMove')
      assert.equal(await forced.innerText(),'Eat +2★')
+     assert.equal(await page.locator('.diningChoice b').first().innerText(),'Eat 2 cards?')
      assert.equal(await page.locator('.mealOption [aria-pressed=true]').count(),2)
      assert.deepEqual(sent,[])
      await page.locator('.cancelMove').tap()

@@ -18,7 +18,8 @@ export function diningPreview(team,slot,rules){
   get meal(){return manual&&picked.length!==2?null:buffet(row,slot,this.keep,rules)},
   get title(){
    if(manual&&picked.length<2)return picked.length?'Choose one more':'Choose two to eat'
-   return picked.length===1?'Eat this teammate?':manual?'Eat these two?':'Eat both teammates?'
+   const count=this.meal?.meal
+   return count?`Eat ${count} card${count===1?'':'s'}?`:''
   }
  }
 }

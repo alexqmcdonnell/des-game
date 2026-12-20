@@ -6,8 +6,11 @@ import {DINER,lawnId,pancakeId,places} from './lineup-cards.mjs'
 test('Dining ignores diagonals and automatically selects every available neighbor up to two',()=>{
  const team=[null,null,null,5,null,8]
  assert.equal(diningPreview(team,1).meal,null)
+ team[0]=5
+ assert.equal(diningPreview(team,1).title,'Eat 1 card?')
  team[0]=pancakeId(3)
  const one=diningPreview(team,1)
+ assert.equal(one.title,'Eat 3 cards?')
  one.toggle(0)
  assert.deepEqual(one.meal.food,[0])
  assert.equal(one.meal.mealBonus,3)
@@ -30,6 +33,7 @@ test('each selected pair maps to exactly one legal Dining placement before the t
   preview.toggle(a)
   assert.equal(preview.meal,null)
   preview.toggle(b)
+  assert.equal(preview.title,spare===4?'Eat 2 cards?':'Eat 4 cards?')
   assert.equal(preview.keep,spare)
   assert.deepEqual(preview.meal.food,[a,b])
   assert.equal(preview.meal.row[spare],row[spare])
