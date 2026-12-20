@@ -20,8 +20,8 @@ test('Dining ignores diagonals and automatically selects every available neighbo
  assert.equal(team[4],lawnId(4))
 })
 
-test('each selected pair maps to exactly one legal Dining placement, even on a full team',()=>{
- const row=[0,3,5,8,pancakeId(3),18]
+test('each selected pair maps to exactly one legal Dining placement before the team fills',()=>{
+ const row=[0,null,5,null,pancakeId(3),18]
  const moves=places(row,DINER).filter(o=>o.slot===1)
  for(const {spare} of moves){
   const preview=diningPreview(row,1)

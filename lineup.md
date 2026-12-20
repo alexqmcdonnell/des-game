@@ -42,7 +42,7 @@ Play clockwise. Each player takes one turn per round. There’s no round limit.
 3. **Play or pass.** Mowing leaves your normal play available. If you tucked your last hand card, you have no card left to play. Any Des can be played, including Security. If you hold only Security cards after the draw check, you may pass to keep them for blocking. Otherwise, fill an empty spot. If your team is full, replace a teammate or pass and keep your hand and team intact. You may instead add one Chef to an existing stack, even with empty spots.
 4. **Use his power.** A play power triggers once, only when you play a Des from your hand onto your own team. Skip it if there’s no legal target. Disney’s extra play, DJ’s swap and DJ’s rearrangement are optional. Name the target of a sword Attack and pause for a possible Security before moving any cards. Resolve the entire play before continuing.
 
-**Dining’s Gluten-Free Menu.** When you play Dining, eat two adjacent teammates. If you have three neighbors, choose two. If there’s only one, eat that one. Place them under Dining. A whole Chef stack uses one of the two picks. Dining starts at 2★ and gains 1★ per card. Eating three Chefs and one other teammate gives 2 + 3 + 1 = 6★. If he eats another Dining or Lawn Care, discard their tucks first. A meal is lost whenever Dining changes spots or leaves the team. Steal him and you get just the 2★ card in hand. Play him from hand to eat again. Moving him, filling gaps or adding neighbors later never triggers a meal.
+**Dining’s Gluten-Free Menu.** If your team is full after placing Dining, skip the meal. Otherwise eat cards from two adjacent slots. If you have three neighbors, choose two. If there’s only one, eat that one. Place them under Dining. A whole Chef stack uses one of the two picks. Dining starts at 2★ and gains 1★ per card. Eating three Chefs and one other teammate gives 2 + 3 + 1 = 6★. If he eats another Dining or Lawn Care, discard their tucks first. A meal is lost whenever Dining changes spots or leaves the team. Steal him and you get just the 2★ card in hand. Play him from hand to eat again. Moving him, filling gaps or adding neighbors later never triggers a meal.
 
 There’s no automatic draw at the end of a turn. Disney’s FastPass draw is part of his power. Keep any extra cards from powers. The standard game has no hand limit.
 
@@ -128,7 +128,7 @@ One Ref can double several eligible Deses. Two Captains in the same column can e
 
 | Des | Copies | Stars | Power | What happens |
 | --- | ---: | ---: | --- | --- |
-| Dining | 5 | 2 | 🍽️ Gluten-Free Menu | Eat two adjacent cards. Place them under this card. +1★ per card. A stack counts as one pick. (discard stack if this card moves) |
+| Dining | 5 | 2 | 🍽️ Gluten-Free Menu | Eat cards from two adjacent slots. +1★ per card. (Place eaten cards under Dining Des. Can’t eat if team is full. Loses meal if moved.) |
 | Doctor | 3 | 1 | Resuscitate | Add any card from the Discard pile to your hand or team. |
 | Costco | 3 | 1 | Buy in Bulk | Draw 2 cards. |
 | DJ | 4 | 2 | Remix | Rearrange your team however you wish. Then 🗡️ **Attack:** Swap 1 card from a rival team with one from your hand. |

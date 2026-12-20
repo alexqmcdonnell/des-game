@@ -1,5 +1,5 @@
 import {cardSounds,soundFor} from './sound.mjs?v=86'
-import {cards as printOrder,byCardName} from './lineup-cards.mjs?v=101'
+import {cards as printOrder,byCardName} from './lineup-cards.mjs?v=102'
 import {dreamArt,dreamFace} from './dream-face.mjs?v=101'
 
 const cards=printOrder.slice().sort(byCardName)

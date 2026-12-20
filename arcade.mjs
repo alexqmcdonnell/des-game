@@ -809,7 +809,7 @@ function launch(M){
   if(sent||showingIntro||cancelReveal)return true
   const {options}=state.question,{slot}=options[k]
   const team=state.players[0].slots,old=team[slot]
-  const preview=diningPreview(ids(team),slot)
+  const preview=diningPreview(ids(team),slot,state.rules)
   if(!preview.choices.length)return false
   const target=root.querySelector('.yours [data-pick="'+k+'"] button')
   const hint=removalLoss(old)||(old?'Replace '+(old.height>1?old.height+' Chefs':old.name)+'.':'')
@@ -1135,6 +1135,8 @@ function launch(M){
   return parts.join(' · ')
  }
  function openingHint(c,v){
+  if(!v.closing&&c?.id===M.DINER&&M.diningFull(v.players[0].slots,v.players[0].slots.indexOf(null),v.rules))
+   return 'Dining won’t eat because your team will be full.'
   if(v.closing||!c?.attack)return ''
   if(!v.peaceful||v.round>M.PEACE_ROUNDS){
    return c.id===11&&v.hand.length===1?'Bartender won’t attack. You have no other card to give.':''

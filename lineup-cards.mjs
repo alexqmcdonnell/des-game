@@ -16,7 +16,7 @@ const data=[
  ['Jockey',1,'Inside Rail','+2★ in the left column.'],
  ['Contractor',1,'Home Inspection','Attack: See a rival’s full hand. Take any 1 card.'],
  ['Pickle',3,'Rally','Attack: Challenge a rival to rock paper scissors. Winner takes 1 card from loser’s team and adds to their hand.'],
- ['Dining',2,'Gluten-Free Menu','Eat two adjacent cards. Place them under this card. +1★ per card. A stack counts as one pick. (discard stack if this card moves)'],
+ ['Dining',2,'Gluten-Free Menu','Eat cards from two adjacent slots. +1★ per card. (Place eaten cards under Dining Des. Can’t eat if team is full. Loses meal if moved.)'],
  ['Skipper',2,'Takeout','Attack: Discard 1 Des from a rival’s team.'],
  ['Bartender',2,'On the House','Attack: Discard 1 rival card. Replace it with a card from your hand.'],
  ['Investor',1,'Due Diligence','Special Attack: Guess each rival’s hand size. For each correct guess, take 1 card from their team into your hand. (Cannot be blocked by Security)'],
@@ -130,9 +130,12 @@ export function put(row,slot,id){
 const cells=rectangle.map((point,slot)=>({slot,point}))
 export const positions=()=>cells
 export const legalSpots=row=>row.includes(null)?cells.filter(c=>row[c.slot]==null):cells
-export function places(row,id,closing=false,rules=14){
+// Test occupancy after placement. A Chef stack occupies exactly one slot.
+export const diningFull=(row,slot,rules=18)=>rules>=18&&!row.some((id,s)=>s!==slot&&id==null)
+export function places(row,id,closing=false,rules=18){
  // One accepted index commits both the position and the chosen pair.
  if(!closing&&id===DINER&&rules>=14)return legalSpots(row).flatMap(cell=>{
+  if(diningFull(row,cell.slot,rules))return cell
   const adjacent=around(row,cell.slot)
   return adjacent.length===3?adjacent.map(spare=>({...cell,spare})):cell
  })
@@ -143,8 +146,8 @@ export function places(row,id,closing=false,rules=14){
 export const around=(row,s)=>neighbors[s].filter(k=>row[k]!=null)
 // A Chef stack fills one spot but contributes each physical card. A moved
 // Dining or Lawn Care sheds its tucks before the host card goes underneath.
-export function buffet(row,eat,spare,rules=14){
- if(row[eat]!==DINER)return null
+export function buffet(row,eat,spare,rules=18){
+ if(row[eat]!==DINER||diningFull(row,eat,rules))return null
  const adjacent=around(row,eat)
  const food=rules>=14&&adjacent.length===3?adjacent.filter(s=>s!==(spare??adjacent[2])):adjacent
  if(rules>=14&&food.length>2)throw new RangeError('Choose a neighbor to keep')
@@ -167,7 +170,8 @@ export function doubles(a,b,vertical){
 // scores. Bind the rules once, without changing other games on this worker.
 function makeScoring(rules){
  const legacy=rules<11
- const deck=rules<16?cards.slice():cards
+ const deck=rules<18?cards.slice():cards
+ if(rules>=14&&rules<18)deck[DINER]={...cards[DINER],condition:'Eat two adjacent cards. Place them under this card. +1★ per card. A stack counts as one pick. (discard stack if this card moves)'}
  if(rules<16)deck[6]={...cards[6],stars:0,badge:'★0',power:'Photo Finish',text:'Photo Finish',condition:'+1★ per adjacent card.'}
  if(rules===14)deck[LAWN]={...cards[LAWN],condition:'Once per turn, you may place one card from your hand under this card. +1★ for each. (discard stack if this card moves)'}
  if(rules<14)deck[LAWN]={...cards[LAWN],condition:'Once per turn, you may place 1 card from your hand under this card. +1★ for each card. (cards are discarded if Lawn Care moves)'}
@@ -177,7 +181,7 @@ function makeScoring(rules){
  if(rules<12)deck[DINER]={...cards[DINER],name:'Diner Des',stars:3,badge:'★3',attack:true,blockable:true,timing:'play',
   power:'Gluten-free Menu',text:'Gluten-free Menu',condition:'Attack: Ask a specific rival for a specific Des. If it’s in their hand, you take it. If not, they choose a card to give you.'}
  const savedStacks=new Map()
- const card=rules<16?id=>{
+ const card=rules<18?id=>{
   if(deck[id])return deck[id]
   if(id==null)return null
   if(!savedStacks.has(id)){
@@ -233,6 +237,6 @@ function makeScoring(rules){
  }
  return {cards:deck,getCard:card,rail,gain,builds,echoes,doubled,plus,tally,localScore,bonuses,score}
 }
-const current=makeScoring(16),photoFinish=makeScoring(15),uncappedLawn=makeScoring(14),unlimited=makeScoring(13),optional=makeScoring(12),concert=makeScoring(11),original=makeScoring(10)
-export const scoringFor=rules=>rules<11?original:rules<12?concert:rules===12?optional:rules===13?unlimited:rules===14?uncappedLawn:rules===15?photoFinish:current
+const current=makeScoring(18),beforeFull=makeScoring(17),photoFinish=makeScoring(15),uncappedLawn=makeScoring(14),unlimited=makeScoring(13),optional=makeScoring(12),concert=makeScoring(11),original=makeScoring(10)
+export const scoringFor=rules=>rules<11?original:rules<12?concert:rules===12?optional:rules===13?unlimited:rules===14?uncappedLawn:rules===15?photoFinish:rules<18?beforeFull:current
 export const {gain,builds,echoes,doubled,plus,tally,localScore,bonuses,score}=current

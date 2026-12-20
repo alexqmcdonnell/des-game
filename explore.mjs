@@ -1,6 +1,6 @@
 import {diningPreview} from './dining-preview.mjs'
 import {scoringPreview} from './scoring-preview.mjs'
-import {cards,getCard,baseId,stackSize,pancakeId,pile,LAWN,LAWN_CAP,lawnId,growth,YOGA,stillId,score,DINER,buffet,consumed,unwrap,around,put,moved} from './lineup-cards.mjs?v=83'
+import {cards,getCard,baseId,stackSize,pancakeId,pile,LAWN,LAWN_CAP,lawnId,growth,YOGA,stillId,score,DINER,buffet,diningFull,consumed,unwrap,around,put,moved} from './lineup-cards.mjs?v=83'
 import {dreamArt} from './dream-face.mjs?v=83'
 import {countSteps,scoreFormula,scoreReason} from './score-count.mjs?v=55'
 import {scoreEdges} from './final.mjs?v=84'
@@ -28,7 +28,7 @@ export function exploreMove(row,action,s,value,tucks=[],keep){
  if(action==='draw'){
   if(!cards[value]||remaining(row,value,tucks)<=0)return row
   if(stackSize(id)&&value===chef&&!spare(row))return row
-  if(value===DINER){
+  if(value===DINER&&!diningFull(row,s)){
    const neighbors=around(row,s)
    if(neighbors.length===3&&!neighbors.includes(keep))return row
    const meal=buffet(put(row,s,DINER),s,keep)
@@ -263,7 +263,7 @@ export function openExplore(existing,back,onMow){
    if(!tuck)find('[data-do="cancel"]').focus({preventScroll:true})
    return
   }
-  if(drawn&&!tuck&&Number(origin.dataset.draw)===DINER&&around(row,s).length){
+  if(drawn&&!tuck&&Number(origin.dataset.draw)===DINER&&!diningFull(row,s)&&around(row,s).length){
    reset()
    const preview=diningPreview(row,s)
    menu={slot:s,preview}
@@ -315,6 +315,7 @@ export function openExplore(existing,back,onMow){
   if(stackSize(row[s])&&(draw!=null?Number(draw)===chef:stackSize(row[origin.dataset.spot])))return 'Stack'
   if(draw!=null&&baseId(row[s])===LAWN)return lawnFull(row[s])?lawnLimit:'Mow +1★'
   if(Number(draw)===DINER){
+   if(diningFull(row,s))return 'Full team · No meal'
    if(around(row,s).length===3)return 'Choose two to eat'
    const meal=buffet(put(row,s,DINER),s)
    return meal&&spare(meal.row)<0?'Return cards to the deck first':cards[DINER].power+' · +'+(meal?.mealBonus??0)+'★'

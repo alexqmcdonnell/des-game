@@ -8,15 +8,17 @@ const names=['A','B'],code='ABCDEF2345'
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium'})
  try{
   for(const [width,height,seed,moves,mode] of [
+   [320,568,11,[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0],'sixth'],
+   [390,844,18,[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,0,1,0,1,0,0],'full'],
    [320,568,17,[0,0,0,0,2,1,0,0,2,2,0,0],'tap'],
    [390,844,17,[0,0,0,0,2,1,0,0,2,2,0,0],'drag'],
    [390,844,12,[0,0,1,0,0,1,3,0,0,2],'FastPass'],
    [360,640,2471,[0,0,0,0,0,1,3,0,0,2,0,1,1,0,0,0,3,0,2,0,3,0,2,0],'replace']
   ]){
-   const t=table({seed,names,moves,rules:mode==='tap'?17:14,peaceful:true})
+   const t=table({seed,names,moves,rules:['sixth','full','tap'].includes(mode)?18:14,peaceful:true})
    const before=t.snapshot(0)
    assert.equal(!!t.q.extra,mode==='FastPass')
-   assert.equal(!t.g.rows[0].includes(null),mode==='replace')
+   assert.equal(!t.g.rows[0].includes(null),mode==='replace'||mode==='full')
    const hand=t.q.options.findIndex(o=>o.id===9)
    t.advance(hand)
    const keep=s=>t.q.options.findIndex(o=>o.slot===1&&o.spare===s)
@@ -51,6 +53,27 @@ const names=['A','B'],code='ABCDEF2345'
    }else{
     await card.tap()
     await page.locator('dialog[open] [data-play-card]').tap()
+    if(mode==='sixth'||mode==='full'){
+     const slot=mode==='sixth'?0:1
+     await spot(slot).tap()
+     const commit=page.locator('.openingChoice .commitMove')
+     await commit.waitFor()
+     assert.match(await page.locator('.openingChoice').innerText(),/Dining won’t eat/)
+     assert.equal(await page.locator('.mealOption').count(),0)
+     await page.locator('.cancelMove').tap()
+     assert.deepEqual(sent,[])
+     await spot(slot).tap()
+     if(process.env.ARTIFACTS)await page.screenshot({path:process.env.ARTIFACTS+'/meal-'+mode+'.png'})
+     await commit.tap()
+     await page.waitForSelector('.yours [data-slot="'+slot+'"] .art9')
+     assert.equal(sent.length,1)
+     assert(t.g.rows[0].every(id=>id!=null))
+     assert.deepEqual(t.g.tucked[0][slot],[])
+     assert.deepEqual(errors,[])
+     console.log('Dining no meal OK',mode,width)
+     await page.close()
+     continue
+    }
     if(mode==='tap'){
      await spot(3).tap()
      const forced=page.locator('.diningChoice .commitMove')

@@ -113,3 +113,10 @@ test('Dining counts only a previous host and reserves the physical copies still 
  const limited=[null,13,null,null,null,lawnId(max)]
  assert.equal(exploreMove(limited,'draw',0,DINER),limited)
 })
+
+test('Explore skips Dining’s meal on a last spot or full-team replacement',()=>{
+ for(const prior of [null,0]){
+  const row=[pancakeId(3),prior,5,8,4,6]
+  assert.deepEqual(exploreMove(row,'draw',1,DINER),[pancakeId(3),DINER,5,8,4,6])
+ }
+})

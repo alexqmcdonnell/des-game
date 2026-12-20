@@ -2579,7 +2579,8 @@ test('a bot places Dining beside Security to preserve the Ref and Pickle double'
 
 test('Dining and Lawn Care explain their shared movement cost',()=>{
  const fine=' (discard stack if this card moves)'
- assert.equal(cards[diner].condition,'Eat two adjacent cards. Place them under this card. +1★ per card. A stack counts as one pick.'+fine)
+ assert.equal(cards[diner].condition,'Eat cards from two adjacent slots. +1★ per card. (Place eaten cards under Dining Des. Can’t eat if team is full. Loses meal if moved.)')
+ assert.equal(scoringFor(17).getCard(diner).condition,'Eat two adjacent cards. Place them under this card. +1★ per card. A stack counts as one pick. (discard stack if this card moves)')
  const mow='Once per turn, you may place one card from your hand under this card. +1★ for each'
  assert.equal(scoringFor(14).getCard(lawn).condition,mow+'.'+fine)
  assert.equal(cards[lawn].condition,mow+', up to +4★.'+fine)
@@ -2738,5 +2739,30 @@ test('Moving Jockey in Final Optimization recalculates both the column and Ref, 
  s.pick('finalSwap',swap)
  assert.deepEqual(s.g.rows[0],preview)
  assert.equal(s.q,undefined)
+ intact(s.g)
+})
+
+test('Dining can finish the game without opening slots, including a full-team replacement',()=>{
+ for(const prior of [null,hiker]){
+  const team=[pancakeId(3),prior,defender,pickle,ref,jockey]
+  const s=setup([diner],{team,rules:RULES})
+  fillRivals(s.g)
+  s.pick('play',o=>o.id===diner)
+  assert.equal(s.q.options.filter(o=>o.slot===1).length,1)
+  s.pick('place',o=>o.slot===1)
+  assert.equal(s.q.type,'finalSwap')
+  assert.deepEqual([...s.g.rows[0]],[pancakeId(3),diner,defender,pickle,ref,jockey])
+  assert.deepEqual(s.g.tucked[0][1],[])
+  intact(s.g)
+ }
+})
+
+test('Rules 17 still offers the three saved meal choices on the last spot',()=>{
+ const s=setup([diner],{team:[pancakeId(3),null,defender,pickle,ref,jockey],rules:17})
+ s.pick('play',o=>o.id===diner)
+ assert.equal(s.q.options.length,3)
+ s.pick('place',o=>o.spare===4)
+ assert.equal(localScore(s.g.rows[0],1),6)
+ assert.deepEqual(s.g.tucked[0][1],[chef,chef,chef,defender])
  intact(s.g)
 })
