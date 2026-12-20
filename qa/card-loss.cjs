@@ -67,6 +67,13 @@ async function check(browser,table,steps,c,width,height,mode='victim'){
    assert(Math.abs(lift.x+lift.w/2-start.x-start.width/2)<start.width/2,'lost card moved too soon')
   }
   await page.waitForSelector(slot+(event.gift!=null?'.art'+event.gift:'.vacant'))
+  const receiver=(event.i-me+names.length)%names.length
+  if(receiver&&(event.trade||event.delta>0)){
+   const panel=page.locator('.seat.p'+receiver)
+   assert.equal(await panel.locator(':scope > .motionNote').first().textContent({timeout:1800}),'+1')
+  }
+  assert.equal(await page.locator('.seat .profile h3').evaluateAll(names=>names.some(el=>
+   el.getAnimations().some(a=>a.effect.getKeyframes().some(k=>k.boxShadow||k.backgroundColor)))),false)
   await page.locator('.directPlay').waitFor({state:'detached'})
   const losses=await page.evaluate(()=>losses)
   assert.equal(losses.length,mode==='victim'?1:0)

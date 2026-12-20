@@ -11,6 +11,10 @@ function landingFaces(destinations,count){
  return targets.map(el=>{
   if(el?.matches('.position'))return el.querySelector('.playing')||el
   // The hand backs disappear as the rival grid grows during targeting.
+  if(el?.matches('.profile')){
+   const fan=el.querySelector('.hiddenCards')
+   if(fan?.offsetWidth)return fan
+  }
   if(el?.matches('.hiddenCards')&&!el.offsetWidth)return el.closest('.seat')?.querySelector('.profile')
   return el
  })
@@ -22,9 +26,10 @@ function cardBounds(el){
  if(!box?.width||!hiddenHand(el))return box
  const tip=el.querySelector('i:last-child')?.getBoundingClientRect()
  if(el.matches('.hiddenCards')&&tip?.width)return tip
- const anchor=el.querySelector('h3')?.getBoundingClientRect()||box
+ const profile=el.matches('.profile')
+ const anchor=profile?box:el.querySelector('h3')?.getBoundingClientRect()||box
  const height=Math.min(anchor.height,anchor.width*1.4,64),width=height*5/7
- return {left:anchor.left+(anchor.width-width)/2,top:anchor.top+(anchor.height-height)/2,width,height}
+ return {left:profile?box.right-width:anchor.left+(anchor.width-width)/2,top:anchor.top+(anchor.height-height)/2,width,height}
 }
 
 // Compact prompts sometimes replace the entire hand, team or pile. Save
@@ -189,10 +194,7 @@ function landCards(veil,destinations,starts,speed,slot,fromRival=false,miniature
     const edge={left:to.left+(to.width-w)/2,top:to.top+(to.height-h)/2,width:w,height:h}
     frames.push({transform:fit(from,edge)+' scaleX(.045)',opacity:1,offset:.84},
      {transform:end,opacity:1,offset:.96})
-    face.closest('.seat')?.querySelector('.profile h3')?.animate([
-     {backgroundColor:'#72e0cf',color:'#0a1a2f',boxShadow:'0 0 0 3px #72e0cf'},{}
-    ],{delay:duration*.9,duration:450*speed,easing:'ease-out'})
-   }else if(!hidden){
+   }else{
     frames.push({transform:end+' scale(1.042) rotate(1deg)',offset:.85})
     markLanding(face,delay+duration*.88,speed<1)
    }
@@ -204,7 +206,7 @@ function landCards(veil,destinations,starts,speed,slot,fromRival=false,miniature
    const stack=face?.closest('.position')&&face.querySelector('.chefCount:not(.growthCount)')
    const arrival=stack||face
    if(!hidden)arrival?.animate([{opacity:0},{opacity:1}],{delay:delay+duration*.78,duration:duration*.22,fill:'backwards'})
-   face?.animate([{filter:'brightness(1.14)'},{filter:'brightness(1)'}],
+   if(!hidden)face?.animate([{filter:'brightness(1.14)'},{filter:'brightness(1)'}],
     {delay:travel,duration:230*speed,easing:'ease-out'})
   }else frames.push({transform:'translateY(28px) scale(.6)',opacity:0})
   return card.animate(frames,{delay,duration,easing,fill:'both'})

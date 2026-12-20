@@ -129,12 +129,21 @@ export function animateTable(root,oldState,v,events,sound,live,who){
  if(gain)cue('score')
  if(!reduce&&delay)spreadStack(root,oldState.hand.length,events,delay,speed)
  const flights=backFlights(events,v.hand.length)
- if(!flights.length||!mat)return
+ if(!mat)return
  const start=delay+(gain?100:0)*speed
  if(flights.some(f=>f.from==null))cue('draw',gain?100:0)
  // Stagger the next turn's draw behind a transfer or a multi-card power.
  let wait=start
  const notes=new Map()
+ // Public transfers already fly in the reveal. Count only the incoming
+ // cards here. A DJ trade logs the net change after giving one away.
+ for(const e of events){
+  if(!e.i||isDraw(e)||!(e.trade||e.card&&e.delta>0))continue
+  const count=(e.trade?1:0)+e.delta
+  const note=notes.get(e.i)??{count:0,anchor:root.querySelector('.p'+e.i),when:delay*.9,received:true}
+  note.count+=count
+  notes.set(e.i,note)
+ }
  for(const [k,f] of flights.entries()){
   if(k)wait+=(f.i===flights[k-1].i?78:165)*speed
   const {i,index,from}=f
@@ -146,7 +155,7 @@ export function animateTable(root,oldState,v,events,sound,live,who){
   note.count++
   notes.set(i,note)
   if(reduce||!target)continue
-  const source=transfer?recipient(root,from,null)?.getBoundingClientRect():dealOrigin(mat)
+  const source=transfer?handBounds(recipient(root,from,null)):dealOrigin(mat)
   const origin=from===0?departures.get(events):null
   const visible=origin&&origin.right>0&&origin.left<innerWidth
   // Deal into distinct slots at the end of a visible fan, including a
@@ -155,8 +164,8 @@ export function animateTable(root,oldState,v,events,sound,live,who){
   deal(root,visible?origin:source,target,wait,duration,from,-tail)
   if(from===0)wait+=duration*.65
  }
- for(const [i,{count,anchor,when,from}] of notes){
-  const label=from==null?who(i)+' drew '+count:
+ for(const [i,{count,anchor,when,from,received}] of notes){
+  const label=received?who(i)+' received '+count+(count===1?' card':' cards'):from==null?who(i)+' drew '+count:
    who(i)+' received a card from '+who(from)+(count>1?' and drew '+(count-1):'')
   arrivalCount(anchor,count,label,v.pace==='Fast',when)
  }
@@ -238,7 +247,7 @@ function recipient(root,i,index){
   root.querySelector('.handHeading h2')||root.querySelector('.myrow')
  const seat=root.querySelector('.p'+i)
  const hidden=seat?.querySelector('.hiddenCards')
- return hidden?.offsetWidth?hidden:seat?.querySelector('.profile h3')
+ return hidden?.offsetWidth?hidden:seat?.querySelector('.profile')
 }
 
 // Hide the entire card, including any Defender badge, until its back
@@ -283,6 +292,14 @@ function dealOrigin(mat){
  return {left:-36,top:y,width:30,height:42}
 }
 
+// Keep both ends of a face-down transfer clear of the player name.
+function handBounds(target){
+ const box=target?.getBoundingClientRect()
+ if(!target?.matches('.profile'))return box
+ const width=Math.min(box.width,box.height/1.4)
+ return {left:box.right-width,top:box.top,width,height:box.height}
+}
+
 function deal(root,origin,target,delay,duration,from,fanIndex=-1){
  if(!origin?.width||!target?.offsetWidth)return
  const personal=target.matches('.hand [data-hand]')
@@ -291,7 +308,7 @@ function deal(root,origin,target,delay,duration,from,fanIndex=-1){
  // animation frame. The arriving back replaces the placeholder on landing.
  const sample=slot&&slot.cloneNode(false)
  if(sample)target.append(sample)
- const to=(sample||target).getBoundingClientRect()
+ const to=handBounds(sample||target)
  const tilt=sample?sample.style.getPropertyValue('--tilt'):'0deg'
  if(sample){
   sample.remove()

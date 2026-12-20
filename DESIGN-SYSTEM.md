@@ -50,6 +50,7 @@ Use the existing decision strip and native buttons. Prefer a single verb when th
 ### Card handling
 
 - Reuse [the card face](dream-face.mjs) and [miniature rules](rival.css) in flight, at rest, in Explore and in scoring. Keep the same crop and printed value. Hold or hover reveals full ability text. Inspecting has no gameplay cost.
+- When a card changes hands, land it at the fan and show the incoming count once. Keep both names still so the card carries the action. Check steals and swaps with `node qa/card-loss.cjs`.
 - Keep the game viewport steady during pinches and double taps. Preserve one-finger scrolling, dragging, hold-to-inspect and browser zoom on reading pages.
 - A resting hand has no selection. Gate hover outlines, lifts and stacking changes with `@media (hover:hover) and (pointer:fine)`. Touch browsers can retain hover across turns. Keep open placement slots teal until an active drag targets one. Preserve visible keyboard focus and intentional previews.
 - Keep the hand at the bottom on phones, ordered by arrival with duplicates together. Preserve actual hand indices. Tap and drag lead to the same preview. A drop or slot tap previews the proposed play in place. Ask once before committing, even on an empty spot. Name both cards on replacements and show any lost bonus. If a full team can mow, make Mow the primary confirmation and Replace… a secondary path to its own preview.
