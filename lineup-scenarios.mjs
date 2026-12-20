@@ -132,9 +132,9 @@ test('an empty hand draws just once and playing that Bartender cannot force an e
  assert.equal(s.g.hands[1].at(-1),doctor)
 })
 
-test('all 720 scoring orders give 16 stars with Inside Rail',()=>{
+test('all 720 scoring orders give 22 stars with Inside Rail',()=>{
  const row=Object.freeze([jockey,ref,skipper,captain,chef,hiker])
- const expected=[6,1,4,2,2,1]
+ const expected=[12,1,4,2,2,1]
  let orders=0
  function visit(order,remaining){
   if(remaining.length){
@@ -147,16 +147,16 @@ test('all 720 scoring orders give 16 stars with Inside Rail',()=>{
    assert.equal(stars,expected[s])
    total+=stars
   }
-  assert.equal(total,16)
+  assert.equal(total,22)
   orders++
  }
  visit([],[0,1,2,3,4,5])
  assert.equal(orders,720)
- assert.equal(score(row),16)
+ assert.equal(score(row),22)
  const g=create(()=>.5)
  g.rows[0]=row
- assert.equal(parseInt(view(g,0).players[0].score),16)
- assert.equal(score(row),16)
+ assert.equal(parseInt(view(g,0).players[0].score),22)
+ assert.equal(score(row),22)
 })
 
 test('Hiker counts a boosted Jockey but excludes a Chef by printed stars',()=>{
@@ -189,8 +189,8 @@ test('Captain doubles the whole local bonus on Chef stacks and Hiker',()=>{
  assert.equal(localScore(uphill,3),6)
 })
 
-test('Captain doubles vertical neighbors, and never stacks with Ref',()=>{
- assert.deepEqual(bonuses([doctor,pickle,ref,captain,captain,diner]),[1,3,0,0,0,0])
+test('Captain doubles vertical neighbors, and stacks with Ref',()=>{
+ assert.deepEqual(bonuses([doctor,pickle,ref,captain,captain,diner]),[1,9,0,0,0,0])
  assert.deepEqual(bonuses(pad([captain,captain])),[0,0,0,0,0,0])
  assert.deepEqual(bonuses(pad([captain,null,null,captain])),[2,0,0,2,0,0])
 })

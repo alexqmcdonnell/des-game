@@ -3,11 +3,11 @@ import assert from 'node:assert/strict'
 import {exploreMove} from './explore.mjs'
 import {cards,DINER,consumed,LAWN,YOGA,pancakeId,lawnId,score,stillId} from './lineup-cards.mjs'
 
-test('Explore recomputes Inside Rail across both rows and applies a single double',()=>{
+test('Explore recomputes Inside Rail across both rows and stacks Ref with Captain',()=>{
  const team=[null,4,6,14,null,null]
  assert.equal(score(team),5)
  const left=exploreMove(team,'swap',0,2)
- assert.equal(score(left),9)
+ assert.equal(score(left),15)
  const bottom=exploreMove(left,'swap',3,0)
  assert.equal(score(bottom),9)
  const elsewhere=exploreMove(bottom,'swap',4,3)

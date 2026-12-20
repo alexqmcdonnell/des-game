@@ -34,7 +34,7 @@ export function guide(id, fullHtml, example, six=false) {
       ${id==='lineup'?`<details><summary>How do I score my team?</summary>
       <p>Final Optimization also applies if the deck runs out and you fill the last gaps. Move each stack as one. No draws or play powers during Final Optimization. Score after everyone finishes.</p>
       <p>Score one Des at a time in any order. Start with his printed stars. Add his position, neighbor or stack bonus. Check printed stars only. Diagonals don’t count.</p>
-      <p>Double that subtotal once if Ref or Captain applies. Then move on to the next Des. Add the six scores at the end. Switch to Live during a game to see the running totals.</p>
+      <p>Double that subtotal for each qualifying Ref and Captain. Then move on to the next Des. Add the six scores at the end. Switch to Live during a game to see the running totals.</p>
       ${example}</details>`:''}
       <details><summary>Full rules</summary>${rules}</details>
       ${gallery}

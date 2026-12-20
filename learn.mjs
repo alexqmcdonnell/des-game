@@ -6,7 +6,7 @@ export function scoringExample(cards,dreamArt,rules){
  const row=[6,4,8,14,13,15]
  const steps=countSteps(row.map(id=>id===13?{id:pancakeId(2)}:cards[id]),rules)
  const reasons=[
-  (cards[6].stars?'Inside Rail adds 2★ in the left column.':'Jockey gets 1★ for each of two adjacent cards.')+' Ref and Captain both qualify, so double just once.',
+  (cards[6].stars?'Inside Rail adds 2★ in the left column.':'Jockey gets 1★ for each of two adjacent cards.')+(steps[0].count>1?' Ref doubles it to 6★ and Captain doubles it again to 12★.':' Ref and Captain both qualify, so double just once.'),
   'Ref doubles Jockey and Pickle. Ref keeps his own star.',
   'Ref is directly left of Pickle, so double Pickle’s printed 3.',
   'Captain doubles Jockey above him. Captain keeps his own 2.',

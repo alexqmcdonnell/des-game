@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {countSteps,bonusReason,doubleReason,countFrames,scoreFormula,scoreReason} from './score-count.mjs'
-import {create,view} from './lineup.mjs?v=43'
-import {getCard,localScore,pancakeId,score,tally,isProtected} from './lineup-cards.mjs?v=43'
+import {create,view,reviewFinal} from './lineup.mjs?v=43'
+import {scoringFor,getCard,localScore,pancakeId,score,tally,isProtected} from './lineup-cards.mjs?v=43'
 
 const disney=3,ref=4,defender=5,jockey=6,pickle=8,skipper=10,captain=14,hiker=15
 const steps=row=>countSteps(row.map(getCard))
@@ -68,7 +68,7 @@ test('view snapshots match per-card, team and phase totals across 4096 boards',(
   const sum=f=>result.reduce((a,x)=>a+f(x),0)
   assert.equal(sum(x=>x.base),phases.base)
   assert.equal(sum(x=>x.add),phases.addition)
-  assert.equal(sum(x=>x.double?x.base+x.add:0),phases.boost)
+  assert.equal(sum(x=>x.points-x.base-x.add),phases.boost)
   assert.equal(sum(x=>x.points),score(row))
   assert.equal(sum(x=>x.points),parseInt(player.score))
   for(const x of result)assert.equal(x.points,localScore(row,x.slot))
@@ -106,12 +106,12 @@ test('traded Chef stacks use the new team’s Captain and preserve their own lay
  assert.deepEqual([steps(left)[0].boosters,steps(right)[0].boosters],[[3],[]])
 })
 
-test('the count explains printed-value bonuses, stacks, and non-stacking doubles',()=>{
+test('the count explains printed-value bonuses, stacks, and stacking doubles',()=>{
  const team=[ref,jockey,hiker,pancakeId(3),captain,disney].map(getCard)
  const board=countSteps(team)
  assert.equal(bonusReason(board[1]),'')
  assert.equal(bonusReason(countSteps(team,15)[1]),'+1 per adjacent card')
- assert.equal(doubleReason(board[1],team),'Doubles only once')
+ assert.equal(doubleReason(board[1],team),'Ref × Captain')
  assert.equal(bonusReason(board[2]),'+2 per 0–1 star adjacent card')
  assert.equal(bonusReason(board[3]),'2 extra Chefs')
  assert.equal(doubleReason(steps([ref,pickle,disney])[1],[getCard(ref)]),'Ref doubles it')
@@ -125,7 +125,7 @@ test('seeking across cards reconstructs the same running score, including zero',
  assert.equal(timeline[0].total,0)
  assert.equal(timeline.at(-1).total,score(row))
  assert.deepEqual(timeline.filter(x=>x.slot===0).map(x=>[x.phase,x.total]),[
-  ['base',0],['add',0],['double',0],['bank',6]
+  ['base',0],['add',0],['double',0],['bank',12]
  ])
  const checkpoints=timeline.filter(x=>x.phase==='bank')
  assert.equal(checkpoints.length,6)
@@ -140,8 +140,8 @@ test('the count shows every additive and doubling operation in order',()=>{
  const data=countSteps(team)
  assert.equal(scoreFormula(data[0]),'1 ★')
  assert.equal(scoreReason(data[0],data,team),'Doubles 1 teammate')
- assert.equal(scoreFormula(data[1]),'1 × 2 = 2 ★')
- assert.equal(scoreReason(data[1],data,team),'Outside the left column · Doubles only once')
+ assert.equal(scoreFormula(data[1]),'1 × 2 × 2 = 4 ★')
+ assert.equal(scoreReason(data[1],data,team),'Outside the left column · Ref × Captain')
  const old=countSteps(team,15)
  assert.equal(scoreFormula(old[1]),'(0 + 3) × 2 = 6 ★')
  assert.equal(scoreReason(old[1],old,team),'+1 per adjacent card · Doubles only once')
@@ -184,7 +184,7 @@ test('Deja Vu uses horizontal sources before Captain, with the original double o
  assert.equal(doubleReason(saved[2],slots),'Deja Vu doubles it')
 })
 
-test('Inside Rail counts as its own bonus before a single double in either row',()=>{
+test('Inside Rail counts as its own bonus before stacked doubles in either row',()=>{
  for(const slot of [0,3]){
   const row=[null,hiker,disney,null,hiker,disney]
   row[slot]=jockey
@@ -193,8 +193,33 @@ test('Inside Rail counts as its own bonus before a single double in either row',
   const team=row.map(getCard),steps=countSteps(team)
   assert.deepEqual(steps[slot].sources,[])
   assert.equal(bonusReason(steps[slot]),'+2 in the left column')
-  assert.equal(scoreFormula(steps[slot]),'(1 + 2) × 2 = 6 ★')
-  assert.equal(doubleReason(steps[slot],team),'Doubles only once')
+  assert.equal(scoreFormula(steps[slot]),'(1 + 2) × 2 × 2 = 12 ★')
+  assert.equal(doubleReason(steps[slot],team),slot===0?'Ref × Captain':'Captain × Ref')
   assert.equal(countFrames(steps).at(-1).total,score(row))
+ }
+})
+
+test('three Refs turn Pickle into 24 stars in scoring, the count and Coach Des',()=>{
+ const row=[ref,pickle,ref,7,ref,18]
+ const team=row.map(getCard)
+ const data=countSteps(team)
+ assert.deepEqual(data.map(s=>s.points),[1,24,1,1,1,1])
+ assert.equal(score(row),29)
+ assert.deepEqual(tally(row),{base:8,addition:0,boost:21})
+ assert.equal(scoreFormula(data[1]),'3 × 2 × 2 × 2 = 24 ★')
+ assert.equal(countFrames(data).at(-1).total,29)
+ const review=reviewFinal({row:[pickle,ref,ref,7,ref,18],hand:[],actual:29})
+ assert.equal(review.perfect,true)
+ assert.deepEqual([...review.move.row],row)
+ assert.equal(scoringFor(22).score(row),11)
+ assert.equal(scoreFormula(countSteps(team,22)[1]),'3 × 2 = 6 ★')
+})
+
+test('Captain above Pickle and a Ref alongside give 12, while a sideways Captain adds nothing',()=>{
+ for(const [id,stars] of [[pickle,3],[skipper,2],[jockey,1]]){
+  const row=[ref,captain,null,ref,id,captain]
+  assert.equal(localScore(row,4),stars*4)
+  row[5]=ref
+  assert.equal(localScore(row,4),stars*8)
  }
 })

@@ -2,6 +2,8 @@
 
 **Final edition · maintenance only**
 
+**Rules 23 · Multipliers stack.** Reward the setup of surrounding one eligible teammate. Add personal bonuses first, then apply every qualifying Ref and vertical Captain independently. Recheck Ref–Pickle–Ref above Contractor–Ref–Yoga after a change. Pickle scores 24★, the team scores 29★ and three ×2 markers point inward. Rules 22 and earlier keep their original single double for deterministic replays.
+
 **Contractor · Home Inspection.** Keep the opponent’s private hand in a horizontal scroll area. A swipe only browses. A tap lifts that exact card for review. Closing keeps the scroll position and only Take sends a move. Check a five-card hand with `node qa/attack-picker.cjs`.
 
 **Rules 22 · Optimize your team.** Finishing early earns more chances to improve. Draw on every regular turn. With six teammates, swap two positions or play a replacement with its power. Only Final Optimization silences play powers and stops draws. Preserve the old draw and choice order for saves through v21.
@@ -52,7 +54,7 @@ On step 4, center Skipper and Security together. Let the cards and existing expl
 
 **Who is playing.** Keep the owner’s name and face anchored at the top left of the play area. The teal turn pill needs only the words. Animate the face in place. On phones a decision that needs the full row takes priority. Opponents’ names stay left and their hand fans stay right so the art remains visible.
 
-**Rules 16 · Inside Rail.** Jockey competes for the two left spots. That makes his racing theme matter and leaves the middle for Concert. Jockey starts at 1★, scores 3★ on the left and can double once to 6★. Hiker counts his 1★ base everywhere. Left +2 appeared on 38.6% of simulated winners, close to the old 38.8%. The +3 alternative reached 48.8%. Look for interesting choices when both left spots are taken. Saved games through rules 15 retain Photo Finish.
+**Rules 16 · Inside Rail.** Jockey competes for the two left spots. That makes his racing theme matter and leaves the middle for Concert. Jockey starts at 1★, scores 3★ on the left and reaches 6★ with one double or 12★ with two. Hiker counts his 1★ base everywhere. Left +2 appeared on 38.6% of simulated winners, close to the old 38.8%. The +3 alternative reached 48.8%. Look for interesting choices when both left spots are taken. Saved games through rules 15 retain Photo Finish.
 
 **Rules 15 · Lawn Care.** A player one spot short of finishing could keep feeding their only draw to Lawn Care. The deck eventually forced a finish, but the table could stall. Stop the action at four cards under each Lawn Care. The 1★ base plus 4★ can still become 10★ with Captain. Each team may mow only once per turn. Replays keep their original limits. During the round-three handoff, show a private acknowledgement over the rivals and let local bots wait until Got it. Preserve a silent experience when sound is off.
 

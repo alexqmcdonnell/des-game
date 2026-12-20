@@ -92,7 +92,7 @@ The highest score wins. Tied leaders play **One last rally**. Play Rock, Paper, 
 
 1. Start with this Des’s **printed stars**.
 2. **Add this spot’s bonus.** Add 2★ for Jockey in either left spot. Count qualifying adjacent cards for Hiker. Concert adds 2★ per 2★ teammate immediately to the left or right. Count extra cards in a Chef stack, Dining’s meal, Lawn Care’s growth and Yoga’s pose.
-3. **Double last.** If Ref or Captain doubles this Des, multiply the whole subtotal by two. Do this only once, even if more than one applies.
+3. **Double last.** Multiply the subtotal by two for every eligible adjacent Ref and every Captain directly above or below. Three Refs around Pickle give 3 × 2 × 2 × 2 = 24★.
 
 **Your team score is the sum of the six spot scores.** Only cards on your team count.
 
@@ -111,16 +111,16 @@ The highest score wins. Tied leaders play **One last rally**. Play Rock, Paper, 
 
 | Left | Center | Right |
 | --- | --- | --- |
-| Jockey **6** | Ref **1** | Pickle **6** |
+| Jockey **12** | Ref **1** | Pickle **6** |
 | Captain **2** | Chef ×2 **4** | Hiker **1** |
 
-- **Jockey** earns 2★ in the left column. Ref and Captain both reach him, so he doubles once for **(1 + 2) × 2 = 6**.
+- **Jockey** earns 2★ in the left column. Ref and Captain both reach him, so he scores **(1 + 2) × 2 × 2 = 12**.
 - **Chef** has one extra card in the stack and earns **2 + 2 = 4**.
 - **Pickle** sits beside Ref and scores **3 × 2 = 6**.
 - **Hiker** keeps his **1** printed star. Chef shows 2 and Pickle shows 3, so neither qualifies.
 - **Ref and Captain** score their printed values.
 
-The top row gives **6 + 1 + 6 = 13**. The bottom row gives **2 + 4 + 1 = 7**. Add the rows for **20 stars**. All 720 orders of scoring these six spots give the same total.
+The top row gives **12 + 1 + 6 = 19**. The bottom row gives **2 + 4 + 1 = 7**. Add the rows for **26 stars**. All 720 orders of scoring these six spots give the same total.
 
 One Ref can double several eligible Deses. Two Captains in the same column can each double the other.
 

@@ -101,9 +101,9 @@ export function scoreEdges(steps,slots,rules){
   if(reciprocal)reciprocal.direction='both'
   else marks.push({direction,value})
  }
- for(const {slot,sources,boosters,echo} of steps){
+ for(const {slot,sources,boosters,echo,count} of steps){
   for(const source of sources)mark(source,slot,'+'+gain(slots[slot].id,slots[source].id,vertical(slots,slot,source)))
-  // Several teammates can qualify, but a subtotal only doubles once.
+  if(count>1){for(const k of boosters)mark(k,slot,'×2');continue}
   // Prefer an unoccupied edge. Legacy Concert doubles appear on the card.
   if(!echo&&boosters.length)mark(boosters.find(k=>!sources.includes(k))??boosters[0],slot,'×2')
  }

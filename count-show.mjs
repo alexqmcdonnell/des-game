@@ -124,8 +124,7 @@ export function showCount(v,who,sound,onFinish){
   tiles.forEach((tile,k)=>{
    const s=steps[k],active=k===slot
    const counted=done||k<slot
-   // A second eligible multiplier never doubles the score again.
-   const boost=doubled&&step.boosters[0]===k
+   const boost=doubled&&(step.count>1?step.boosters.includes(k):step.boosters[0]===k)
    const source=added&&!doubled&&step.sources.includes(k)
    tile.className='countTile'+(active?' countActive':'')+(counted?' counted':'')+(source||boost?' countLink':'')+(active&&doubled?' countX':'')
    if(source)tile.dataset.plus='+'+step.add/step.sources.length
@@ -152,7 +151,7 @@ export function showCount(v,who,sound,onFinish){
     sound?.play('count'+slot)
    }else if(phase==='bank')bank(tiles[slot],step.points)
    else{
-    if(doubled)gather(step.boosters.slice(0,1),badge,'×2')
+    if(doubled)gather(step.boosters.slice(0,step.count??1),badge,'×2')
     else if(step.sources.length)gather(step.sources,badge,'+'+step.add/step.sources.length)
     pulse(badge,doubled?1.3:1.14)
     sound?.play(doubled?'countDouble':'countBonus')

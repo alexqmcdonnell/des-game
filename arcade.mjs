@@ -759,16 +759,16 @@ function launch(M){
  const total=row=>scoring().score(ids(row))
  function cardMath(row,s){
   const r=ids(row), neighbors=M.around(r,s)
-  const {builds,plus,echoes,localScore,rail}=scoring()
+  const {builds,plus,echoes,localScore,rail,doubleCount}=scoring()
   const supporters=neighbors.filter(k=>builds(r[s],r[k],M.vertical(r,s,k)))
   const boosts=neighbors.filter(k=>M.doubles(r[k],r[s],M.vertical(r,s,k)))
   const names=spots=>spots.map(k=>row[k].name.replace(' Des','')).join(' + ')
   const added=plus(r,s)
   const subtotal=row[s].stars+(added?' + '+added:'')
   const echo=echoes(r,s)
-  const math=boosts.length||echo?(added?'('+subtotal+')':subtotal)+' × 2':subtotal
+  const math=boosts.length||echo?(added?'('+subtotal+')':subtotal)+' × 2'.repeat(doubleCount(boosts.length+Number(echo))):subtotal
   return {n:localScore(r,s),math,addedBy:rail(r[s],s)?'+'+added+' in the left column':added?'+'+added+' from '+(row[s].height>1?'extra Chefs':row[s].meal?row[s].power:row[s].growth?'mowing':row[s].still?'holding the pose':names(supporters)):'',
-   source:echo?'×2 from another Concert':boosts.length?'×2 from '+names(boosts)+(boosts.length>1?' · one double':''):''}
+   source:echo?'×2 from another Concert':doubleCount(boosts.length)>1?boosts.map(k=>'×2 from '+names([k])).join(' · '):boosts.length?'×2 from '+names(boosts)+(boosts.length>1?' · one double':''):''}
  }
  function breakdown(row){
   const r=ids(row)
@@ -781,7 +781,7 @@ function launch(M){
   return '<div class="localScore"><p>Score in any order. Diagonals never count.</p><ol>'+tiles+'</ol>'+
    '<div class="mathTotal"><strong>Total '+sum+' ★</strong></div>'+
    '<div class="mathKey"><p><b>Add first</b> Count position, neighbor and stack bonuses. Check printed stars only.</p>'+
-   '<p><b>Double last</b> Double this Des’s subtotal once, even with both Ref and Captain.</p></div></div>'
+   '<p><b>Double last</b> Double the subtotal for each qualifying Ref and Captain.</p></div></div>'
  }
  function scoreButton(i){
   if(!showScores()||!i&&mix)return ''

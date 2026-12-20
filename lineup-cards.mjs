@@ -209,6 +209,7 @@ function makeScoring(rules){
   return (rules<16&&a===6?1:0)+(a===15&&card(b).stars<2?2:0)+(side?2:0)+(variants.yoga==='support'&&baseId(b)===YOGA?1:0)
  }
  function builds(a,b,isVertical){return gain(a,b,isVertical)>0}
+ const doubleCount=n=>rules>=23?n:Math.min(n,1)
  function doubled(row,s){
   return echoes(row,s)||around(row,s).some(k=>doubles(row[k],row[s],vertical(row,s,k)))
  }
@@ -220,23 +221,22 @@ function makeScoring(rules){
  }
  function tally(row){
   const base=row.reduce((n,id)=>n+(card(id)?.stars||0),0)
-  const boost=row.reduce((n,id,s)=>n+(id!=null&&doubled(row,s)?card(id).stars+plus(row,s):0),0)
   const addition=row.reduce((n,id,s)=>n+plus(row,s),0)
-  return {base,boost,addition}
+  return {base,boost:score(row)-base-addition,addition}
  }
  // Pairwise, directed. A flat bonus accrues to the source, a multiplier to the
- // receiver. Double the local subtotal once. Never read another card’s total.
+ // receiver. Each qualifying edge doubles the running subtotal. Never read another card’s total.
  function localScore(row,s){
   const id=row[s]
   if(id==null)return 0
-  let n=ownBonus(id,s),boost=echoes(row,s)
+  let n=ownBonus(id,s),boost=echoes(row,s)?1:0
   for(const k of neighbors[s]){
    const other=row[k]
    if(other==null)continue
    n+=gain(id,other,vertical(row,s,k))
-   if(doubles(other,id,vertical(row,s,k)))boost=true
+   if(doubles(other,id,vertical(row,s,k)))boost++
   }
-  return (card(id).stars+n)*(boost?2:1)
+  return (card(id).stars+n)*(1<<doubleCount(boost))
  }
  const bonuses=row=>row.map((id,s)=>id==null?0:localScore(row,s)-card(id).stars)
  function score(row){
@@ -244,8 +244,8 @@ function makeScoring(rules){
   for(let s=0;s<6;s++)n+=localScore(row,s)
   return n
  }
- return {cards:deck,getCard:card,rail,gain,builds,echoes,doubled,plus,tally,localScore,bonuses,score}
+ return {cards:deck,getCard:card,doubleCount,rail,gain,builds,echoes,doubled,plus,tally,localScore,bonuses,score}
 }
-const current=makeScoring(21),bulkDeck=makeScoring(20),previousDeck=makeScoring(19),beforeFull=makeScoring(17),photoFinish=makeScoring(15),uncappedLawn=makeScoring(14),unlimited=makeScoring(13),optional=makeScoring(12),concert=makeScoring(11),original=makeScoring(10)
-export const scoringFor=rules=>rules<11?original:rules<12?concert:rules===12?optional:rules===13?unlimited:rules===14?uncappedLawn:rules===15?photoFinish:rules<18?beforeFull:rules<20?previousDeck:rules===20?bulkDeck:current
+const current=makeScoring(23),single=makeScoring(22),bulkDeck=makeScoring(20),previousDeck=makeScoring(19),beforeFull=makeScoring(17),photoFinish=makeScoring(15),uncappedLawn=makeScoring(14),unlimited=makeScoring(13),optional=makeScoring(12),concert=makeScoring(11),original=makeScoring(10)
+export const scoringFor=rules=>rules<11?original:rules<12?concert:rules===12?optional:rules===13?unlimited:rules===14?uncappedLawn:rules===15?photoFinish:rules<18?beforeFull:rules<20?previousDeck:rules===20?bulkDeck:rules<23?single:current
 export const {gain,builds,echoes,doubled,plus,tally,localScore,bonuses,score}=current

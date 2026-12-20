@@ -3,7 +3,7 @@ import {slots as cells, around, scoringFor, CONCERT, doubles, vertical, growth, 
 // Keep one step per board spot, including empty spots. A stack’s extra layers
 // contribute to add, while sources identifies only neighboring cards.
 export function countSteps(slots,rules){
- const {plus,builds,echoes,getCard,rail}=scoringFor(rules)
+ const {plus,builds,echoes,getCard,rail,doubleCount,localScore}=scoringFor(rules)
  const row=cells.map((_,slot)=>slots[slot]?.id??null)
  return row.map((id,slot)=>{
   const base=getCard(id)?.stars??0
@@ -13,13 +13,13 @@ export function countSteps(slots,rules){
   const boosters=near.filter(k=>doubles(row[k],id,vertical(row,slot,k)))
   const echo=echoes(row,slot)
   const own=rail(id,slot)?'+'+add+' in the left column':getCard(id)?.meal?'+'+add+' from '+getCard(id).power:growth(id)?'+'+growth(id)+' from mowing':id===stillId?'+'+STILL+' for holding the pose':''
-  const double=boosters.length>0||echo
-  return {slot,base,add,double,sources,boosters,...(echo?{echo}:{}),...(id===CONCERT&&add?{sideBonus:true}:{}),...(own?{own}:{}),points:(base+add)*(double?2:1)}
+  const count=doubleCount(boosters.length+Number(echo))
+  return {slot,base,add,double:count>0,sources,boosters,...(count>1?{count}:{}),...(echo?{echo}:{}),...(id===CONCERT&&add?{sideBonus:true}:{}),...(own?{own}:{}),points:localScore(row,slot)}
  })
 }
 
 // Keep the explanation alongside the scoring breakdown. In particular,
-// Hiker checks printed values and multiple eligible doubles never stack.
+// Hiker checks printed values before any multipliers.
 export function bonusReason(step){
  if(!step.add)return ''
  if(step.sideBonus)return '+2 per 2★ teammate directly left or right'
@@ -32,16 +32,17 @@ export function bonusReason(step){
 
 export function doubleReason(step,slots){
  if(!step.double)return ''
+ if(step.count>1)return step.boosters.map(k=>slots[k].name.replace(/ Des$/,'')).join(' × ')
  if(step.echo&&!step.boosters.length)return 'Deja Vu doubles it'
  if(step.boosters.length+(step.echo?1:0)>1)return 'Doubles only once'
  return slots[step.boosters[0]].name.replace(/ Des$/,'')+' doubles it'
 }
 
 // One canonical calculation for the count, manual inspection and the results.
-export function scoreFormula({base,add,double,points}){
+export function scoreFormula({base,add,double,count=1,points}){
  const subtotal=add?base+' + '+add:String(base)
  if(!double&&!add)return points+' ★'
- const equation=double?(add?'('+subtotal+')':subtotal)+' × 2':subtotal
+ const equation=double?(add?'('+subtotal+')':subtotal)+' × 2'.repeat(count):subtotal
  return equation+' = '+points+' ★'
 }
 
