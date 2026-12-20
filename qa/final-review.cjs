@@ -46,7 +46,7 @@ const names=['Alex','Ruby','Miles','Vera','Zoe','Kai'],code='ABCDEF2345'
    assert.equal(await panel.locator('svg,button').count(),0)
    await shot('checking')
    await p.waitForSelector('.foNotice .thinking',{state:'detached'})
-   assert(await p.evaluate(()=>window.checkDuration>=1950))
+   assert(await p.evaluate(()=>window.checkDuration>=2950))
    await p.waitForTimeout(530)
    await p.locator('.foNotice').scrollIntoViewIfNeeded()
    assert.equal(await panel.locator('svg:not(button svg)').count(),perfect?1:0)

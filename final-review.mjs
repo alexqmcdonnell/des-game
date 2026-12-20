@@ -32,7 +32,7 @@ export async function offerReview(root,position,rules,review){
   if(!host.isConnected)return
   call.innerHTML='<span><span class="thinking">Checking your final move…</span></span>'
   host.classList.add('arrived')
-  await wait(2000)
+  await wait(3000)
   if(!host.isConnected)return
   if(!reduced()){
    call.firstChild.classList.add('leaving')
