@@ -40,7 +40,7 @@ function perspective(names,me){
    entry.msg=entry.msg.replace(/ (\d)–(\d)\.$/,' $2–$1.')
   }
   for(const k of ['delta','card','old','slot','targetSlot','blocked','count','placed','trade',
-    'removed','gift','swap','final','recovered','offer','eligible','prior','stacked','eat','meal','food','mealBonus']){
+    'removed','gift','swap','optimize','final','recovered','offer','eligible','prior','stacked','eat','meal','food','mealBonus']){
    if(e[k]!==undefined)entry[k]=e[k]
   }
   if(e.target!=null)entry.target=seat(e.target)

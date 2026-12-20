@@ -140,7 +140,7 @@ export function finalTable(v,who,total,cardButton=null,avatar=()=>'',playButton=
  const rows=v.players.map((player,i)=>{
   const team=total(player.slots)
   // Reconstruct the whole team so neighboring bonuses change with the move.
-  const move=v.log.find(e=>e.i===i&&(e.swap||e.final))
+  const move=v.log.find(e=>e.i===i&&!e.optimize&&(e.swap||e.final))
   if(!move)return {i,points:team,change:'Kept'}
   const before=player.slots.slice()
   if(move.final)before[move.slot]=getCard(move.stacked?move.prior:move.old)

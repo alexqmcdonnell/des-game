@@ -79,6 +79,8 @@ node qa/card-gallery.cjs ../Des-of-All-Trades-Gallery.html
 node qa/review-kit.cjs ../Des-of-All-Trades.zip
 ```
 
+For the separate Easy Flip order, run `python3 packaging/check-mpc.py` from the repository root. See the [MPC archive](../print/mpc-v21/README.md) for print details.
+
 Preflight checks the ordered deck, print book, family guide, box models in `boxes.html` and all seven wraps. The offline checks open the standalone gallery and test the recipient’s journey from `Start here.html` through a first play, guide, report, gallery, boxes and backs.
 
 

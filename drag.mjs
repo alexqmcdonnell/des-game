@@ -219,7 +219,7 @@ export function installDrag(root,{getState,canSelectHand,selectDes,placement,mow
  function prepare(e,target){
   if(!root.contains(target)||busy())return
   const type=getState()?.question?.type,block=type==='block'
-  const remix=type==='remix'||(type==='finalSwap'&&!target.closest('.hand'))
+  const remix=type==='remix'||((type==='finalSwap'||getState()?.question?.optimize)&&!target.closest('.hand'))
   if(!remix&&!block&&type!=='endTurn'&&type!=='finalSwap'&&type!=='play'&&type!=='place')return
   // Preview art is pointer-transparent. Keep the real slot button for taps.
   const preview=type==='place'?target.closest('.yours [data-pick]')?.querySelector('.finalPreview'):null
@@ -232,7 +232,7 @@ export function installDrag(root,{getState,canSelectHand,selectDes,placement,mow
   if(root.classList.contains('eating'))return
   const tuckOnly=mowing||type==='endTurn'
   if(mowing&&!source.hasAttribute('data-tuck'))return
-  const tuckSlots=tuckOnly||type==='play'||type==='place'?
+  const tuckSlots=!remix&&(tuckOnly||type==='play'||type==='place')?
    new Set(mowingOptions().filter(o=>o.reserve===index&&o.mow!=null&&
     (!mowing||root.querySelector('.mowDestination')?.dataset.slot===String(o.mow))).map(o=>o.mow)):null
   if(tuckOnly?!tuckSlots.size:!remix&&!block&&!canSelectHand(index))return

@@ -28,7 +28,7 @@ async function checkFocus(panel,card,caption){
  try{
   for(const [width,height,reduced,meal] of [[320,568,true,false],[390,844,false,true],[844,390,false,false],[1280,800,false,false]]){
    const g=table({seed:meal?2:26,names})
-   for(let i=0;i<(meal?41:36);i++)g.advance(0)
+   for(let i=0;i<36;i++)g.advance(0)
    assert.equal(g.q.type,'target')
    assert.equal(g.q.c,10)
    const {i:me,options}=g.q

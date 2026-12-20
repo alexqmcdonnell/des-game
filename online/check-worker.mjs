@@ -1,6 +1,6 @@
 // Test the release itself, including all generated routes, without a DB or a network.
 import assert from 'node:assert/strict'
-import {readFile} from 'node:fs/promises'
+import {readFile,readdir} from 'node:fs/promises'
 import {gzipSync} from 'node:zlib'
 import {gameAssets} from './node-assets.mjs'
 import worker from '../dist/worker/index.js'
@@ -108,6 +108,9 @@ for(const path of ['/design/lineup/review-20.pdf','/print/Des-Minuteman-90-Cards
 assert.deepEqual(await readFile(new URL('../dist/public/des-hero.jpg',import.meta.url)),
  await readFile(new URL('../des-hero.jpg',import.meta.url)))
 
+// The MPC order includes large files and printer sources. Keep it out of the public library.
+const publicFiles=await readdir(new URL("../dist/public/",import.meta.url),{recursive:true})
+assert.deepEqual(publicFiles.filter(name=>/mpc-v21|easy-flip|des-mpc-|des-box-3d/i.test(name)),[])
 const box='print/Des-Minuteman-Tuck-Box.pdf'
 assert.deepEqual(await readFile(new URL('../dist/public/'+box,import.meta.url)),
                  await readFile(new URL('../'+box,import.meta.url)))

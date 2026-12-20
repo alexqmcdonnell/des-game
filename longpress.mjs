@@ -117,17 +117,17 @@ export function readCard(modal,source,name,html,actions,reuse=false){
   '<div class="focusActions"><button type="button" data-return-card aria-label="Put card back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.5" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>'+
   '<button type="button" data-play-card autofocus aria-describedby="readingFace">Play</button></div></div>':
   '<button type="button" class="close" aria-label="Put card back" aria-describedby="readingFace" autofocus><span class="zoom" id="readingFace">'+html+'</span></button>'
- if(actions?.takeout){
+ if(actions?.owner){
   const panel=layer.querySelector('.playFocus')
   panel.classList.add('takeoutFocus')
   const owner=document.createElement('div')
   owner.className='takeoutOwner'
-  owner.textContent=actions.takeout
+  owner.textContent=actions.owner
   panel.prepend(owner)
   const confirm=panel.querySelector('[data-play-card]')
-  confirm.textContent='Take out'
+  confirm.textContent=actions.confirm
   confirm.classList.add('commitMove')
-  panel.querySelector('[data-return-card]').setAttribute('aria-label','Cancel takeout')
+  panel.querySelector('[data-return-card]').setAttribute('aria-label',actions.cancel)
  }
  if(!reuse)layer.showModal()
  if(actions?.slots?.length)placeBesideTeam(layer,source,actions.slots)

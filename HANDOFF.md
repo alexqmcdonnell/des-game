@@ -2,6 +2,12 @@
 
 **Final edition · maintenance only**
 
+**Contractor · Home Inspection.** Keep the opponent’s private hand in a horizontal scroll area. A swipe only browses. A tap lifts that exact card for review. Closing keeps the scroll position and only Take sends a move. Check a five-card hand with `node qa/attack-picker.cjs`.
+
+**Rules 22 · Optimize your team.** Finishing early earns more chances to improve. Draw on every regular turn. With six teammates, swap two positions or play a replacement with its power. Only Final Optimization silences play powers and stops draws. Preserve the old draw and choice order for saves through v21.
+
+Run `node simulations/optimize.mjs 1000` for matched seeds at two, four and six players. At six, mean turns rose from 52.1 to 53.7. In 1,000 new games the deck emptied 110 times, 102 games needed a discard reshuffle and two needed the scoring-only fallback. Every team finished full. Neither smaller format ran out. Watch six-player pacing in human games.
+
 **Rules 21 · Deck mix.** Slot 47 changes from Dining to Skipper. Four Dining cards occupy 43–46 and six Skippers occupy 47–52. Rules 20 saves retain five of each.
 
 **Rules 20 · Deck mix.** Slot 11 changes from Disney to Costco in both formats. Four Costco cards occupy 08–11 and three Disney cards occupy 12–14. Keep older deals on their original counts before shuffling, so replays and active rooms retain their hands. Check both counts and saved seeds when rebuilding.

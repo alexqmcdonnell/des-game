@@ -71,7 +71,7 @@ Open **Menu → History** to see what happened while you waited. Results open on
 Start with the [instruction booklet](https://desgame.ca/guide.html). Keep the [full rules](lineup.md) handy for card powers and attack timing.
 
 1. **[Setup](lineup.md#set-up-the-table)** · Shuffle all 90 cards. Deal three each and leave room for two rows of three per player.
-2. **[Main gameplay](lineup.md#take-a-turn)** · Draw one unless your team is full and you hold at least two cards. Play a Des into a gap and use his power. Play Security normally or play him into any empty spot when attacked to block a sword Attack.
+2. **[Main gameplay](lineup.md#take-a-turn)** · Draw one every regular turn. Fill a gap or stack a Chef. With six teammates, optimize by swapping two positions or playing a replacement from hand. A new card uses its power. You may also pass with a full team. Play Security normally or play him into any empty spot when attacked to block a sword Attack.
 3. **[Final Optimization](lineup.md#final-optimization)** · When a turn ends with all teams full, each player can swap two teammates, replace one, stack a Chef or keep their team, then [score the six spots](lineup.md#scoring).
 
 To try a round on screen, choose a table size. Hover over a played card or tap it to read the power. Scores stay hidden until the end by default. Turn on live scoring to see how each placement changes your team.

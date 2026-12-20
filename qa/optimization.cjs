@@ -10,7 +10,7 @@ async function checkJump(browser){
  Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{
   getItem:key=>storage.get(key)??null,setItem:(key,v)=>storage.set(key,v),removeItem:key=>storage.delete(key)
  }})
- const session=newGame(game,{seed:11,players:6})
+ const session=newGame(game,{seed:12,players:6})
  let before,previous
  while(session.q&&session.q.type!=='finalSwap'){
   before=[...storage]
@@ -67,7 +67,7 @@ async function checkJump(browser){
     window.notes=[]
     const set=AudioParam.prototype.setValueAtTime
     AudioParam.prototype.setValueAtTime=function(hz,t){
-     if([493.88,1174.66].includes(hz))notes.push(hz)
+     if([98,493.88,1567.98,1174.66].includes(hz))notes.push(hz)
      return set.call(this,hz,t)
     }
    },{code,mute})
@@ -84,7 +84,7 @@ async function checkJump(browser){
    }))
    if(process.env.ARTIFACTS)await p.screenshot({path:process.env.ARTIFACTS+'/intro'+width+'.png'})
    if(reduce)assert.equal(await popup.evaluate(el=>el.getAnimations({subtree:true}).length),0)
-   assert.deepEqual(await p.evaluate(()=>notes),mute?[]:[493.88])
+   assert.deepEqual(await p.evaluate(()=>notes),mute?[]:[98,493.88,1567.98])
    assert.equal(await popup.locator('p').innerText(),'No more powers will activate.')
    if(width===390){
     await popup.locator('b').tap()
@@ -99,7 +99,7 @@ async function checkJump(browser){
     assert.equal(await p.locator('.cue>span').innerText(),'Last chance to make a change.')
     await p.waitForSelector('.ticker .yourTurn')
    }
-   assert.deepEqual(await p.evaluate(()=>notes),mute?[]:me===first?[493.88,1174.66]:[493.88])
+   assert.deepEqual(await p.evaluate(()=>notes),mute?[]:me===first?[98,493.88,1567.98,1174.66]:[98,493.88,1567.98])
    state={...state,rev:rev+1,snapshot:g.snapshot(me)}
    const active=(g.q.i-me+names.length)%names.length
    await p.waitForSelector('.rivals .seat.p'+active+'.lit')

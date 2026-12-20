@@ -103,7 +103,7 @@ function table(M,config,saved=null){
   const before=g.log.length
   // An ordinary commitment starts a fresh recap. Reconstruct the same
   // boundary during replay without storing identities or logs.
-  if(!q.i&&!q.extra&&!cancel&&(q.type==='place'||q.type==='play'&&q.options[index].pass))
+  if(!q.i&&!q.extra&&!cancel&&(q.type==='place'||q.type==='play'&&(q.options[index].pass||q.options[index].a!=null)))
    session.lastStart=before
   const {turn,round}=g
   const next=stream.next(index)

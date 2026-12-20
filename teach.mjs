@@ -77,7 +77,7 @@ const scenes=[
   ()=>'<div class="tourPowers">'+[2,3].map(id=>'<div class="tourPower">'+dreamFace(cards[id])+'</div>').join('')+'</div>'],
  ['Watch out for attacks','Starting in round 3, some cards can attack. Some attacks can be blocked.',
   ()=>'<div class="tourDuo">'+card(10,0)+card(5,1)+'<span class="tourBoost">Blocked!</span></div>'],
- ['Final Optimization','When all teams are full, make one last move to perfect your team.',
+ ['Final Optimization','At six, swap two teammates or play a replacement with its power. Once all teams are full, make one last move without play powers.',
   ()=>team(example,true)],
  ['Make every star count.','Find the best way to position your team for maximum score. May the best Des win!',
   ()=>'<div class="tourFinish">'+team(example,true)+'<div class="tourTotal"></div></div>']

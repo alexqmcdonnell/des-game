@@ -6,9 +6,9 @@ const names=['Alex','Jo','Ren','Dave','Mia','Zoe'],code='ABCDEF2345'
  const {table}=await import('../online/engine.mjs')
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium'})
  try{
-  for(const [width,height] of [[320,568],[390,844],[1280,760]]){
-   const game=table({seed:2,names})
-   for(let n=0;n<131;n++)game.advance(game.q.type==='rps'&&game.q.i!==game.g.turn?1:0)
+  for(const [width,height] of [[320,568],[390,844],[1280,760],[375,760],[1024,768]]){
+   const game=table({seed:121,names})
+   for(let n=0;n<97;n++)game.advance(game.q.type==='rps'&&game.q.i!==game.g.turn?1:0)
    const me=game.q.i,hand=0,slot=3,sent=[]
    const mow=game.q.options.findIndex(o=>o.reserve===hand&&o.mow===slot)
    assert(mow>=0&&game.g.rows[me].every(c=>c!==null))
@@ -23,7 +23,7 @@ const names=['Alex','Jo','Ren','Dave','Mia','Zoe'],code='ABCDEF2345'
      sent.push(index)
      for(const i of [index].flat())game.advance(i)
     }
-    return r.fulfill({json:{code,names,me,game:1,status:'playing',rev:132+sent.length,snapshot:game.snapshot(me)}})
+    return r.fulfill({json:{code,names,me,game:1,status:'playing',rev:98+sent.length,snapshot:game.snapshot(me)}})
    })
    await p.addInitScript(code=>localStorage.setItem('des.online.seat.'+code,'1'.repeat(64)),code)
    await p.goto(new URL('online.html#'+code,process.argv[2]||'http://127.0.0.1:4180/').href,{waitUntil:'domcontentloaded'})
@@ -31,7 +31,21 @@ const names=['Alex','Jo','Ren','Dave','Mia','Zoe'],code='ABCDEF2345'
    const card='.hand [data-hand="0"]',lawn='.yours [data-slot="3"]'
    await p.waitForSelector('[data-mow="3"]')
    await p.evaluate(()=>document.fonts.ready)
-   const a=await p.locator(card).boundingBox(),b=await p.locator(lawn).boundingBox()
+   assert.equal(await p.innerText('.cue h2'),'Optimize your team')
+   const spot=n=>'.yours [data-slot="'+n+'"] button'
+   const shot=async name=>{if(process.env.ARTIFACTS)await p.screenshot({path:process.env.ARTIFACTS+'/'+name+width+'.jpg'})}
+   await shot('opt')
+   await hit('#startSwap')
+   await hit(spot(0))
+   await hit(spot(3))
+   await shot('confirm')
+   assert.equal(await p.innerText('#lockMix'),'Confirm swap')
+   await hit('#undoMix')
+   await hit(spot(2))
+   await hit('#undoMix')
+   assert.deepEqual(sent,[])
+   const swapping=width===375||width===1024
+   const a=await p.locator(swapping?spot(0):card).boundingBox(),b=await p.locator(lawn).boundingBox()
    const point=t=>({x:(a.x+a.width*.3)*(1-t)+(b.x+b.width/2)*t,y:(a.y+a.height/2)*(1-t)+(b.y+b.height/2)*t})
    if(touch){
     const cd=await p.context().newCDPSession(p)
@@ -45,6 +59,22 @@ const names=['Alex','Jo','Ren','Dave','Mia','Zoe'],code='ABCDEF2345'
     await p.mouse.move(point(1).x,point(1).y,{steps:12})
     await p.mouse.up()
     await p.mouse.move(1,1)
+   }
+   if(swapping){
+    await p.waitForSelector('#lockMix')
+    assert.deepEqual(sent,[])
+    const swap=game.q.options.findIndex(o=>o.a===0&&o.b===3)
+    const prior=game.g.hands[me].slice()
+    await hit('#lockMix')
+    await p.waitForSelector('#lockMix',{state:'detached'})
+    assert.deepEqual(sent,[swap])
+    assert.deepEqual(game.g.hands[me],prior)
+    assert.equal(game.g.rows[me][0],19)
+    assert.equal(game.g.rows[me][3],6)
+    assert.deepEqual(errors,[])
+    console.log('PASS drag to swap, explicit confirmation and unchanged hand',width)
+    await p.close()
+    continue
    }
    await p.waitForSelector('.tuckChoice .replaceLawn')
    assert.equal(await p.innerText('.commitMove'),'Mow +1★')
@@ -71,6 +101,11 @@ const names=['Alex','Jo','Ren','Dave','Mia','Zoe'],code='ABCDEF2345'
    await p.waitForSelector('[data-mow]',{state:'detached'})
    assert.deepEqual(sent,[mow])
    assert.deepEqual(game.g.tucked[me][slot],[1])
+   await hit(spot(0))
+   await hit(spot(3))
+   assert.match(await p.innerText('.cue'),/Lawn Care loses 1★/)
+   assert.deepEqual(sent,[mow])
+   await hit('#undoMix')
    await hit(card)
    await hit('[data-play-card]')
    await hit(lawn+' button')

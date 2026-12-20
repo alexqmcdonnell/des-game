@@ -230,7 +230,7 @@ async function choose({p,hit,shown,data}){
    await hit(selector)
    break
   }
-  case 'inspect':await hit('[data-inspect] button');await hit('.takeInspected');break
+  case 'inspect':await hit('[data-inspect] button');await hit('dialog[open] [data-play-card]');break
     case 'recover':case 'request':
    if(!await shown('#modal[open] .fanConfirm'))await hit('#browseChoices')
    await hit('#modal[open] .fanConfirm');break

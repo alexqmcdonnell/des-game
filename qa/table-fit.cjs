@@ -172,15 +172,13 @@ async function checkHover(page,phase){
     }
    }
    if(phase==='inspect'){
-    assert.equal(await page.locator('.rivals .seat[inert]:visible').count(),5)
-    assert(await page.locator('.seat.inspected .rivalMat').isVisible())
+    assert.equal(await page.locator('.rivals .seat:visible').count(),0)
+    assert(await page.locator('.inspectHand').isVisible())
     const last=page.locator('[data-inspect] button').last()
     await last.click()
-    await last.click()
-    assert(await page.locator('.targetBrief .takeInspected').isDisabled())
-    await last.click()
-    assert.equal(await page.locator('.takeInspected').getAttribute('data-action'),String(state.snapshot.v.question.options.length-1))
-    assert.equal(await page.locator('dialog[open]').count(),0)
+    assert.equal(await page.locator('dialog[open] [data-play-card]').innerText(),'Take')
+    await page.locator('dialog[open] [data-return-card]').click()
+    await page.waitForSelector('dialog[open]',{state:'detached'})
    }
    if(phase==='yoga')assert.equal(await page.locator('.poseTag').count(),state.snapshot.v.players[0].slots.filter(c=>c?.id===18).length)
    await page.mouse.move(1,1)
@@ -253,7 +251,7 @@ async function checkHover(page,phase){
        if(style.color!==ink)issues.push([name,'heading color',style.color])
        return
       }
-      const primary=el.matches('.ui-primary,.action,#lockMix,#again,.swapAttack,.takeInspected')
+      const primary=el.matches('.ui-primary,.action,#lockMix,#again,.swapAttack')
       const secondary=el.matches('.ui-secondary,#changeTarget,#changeOffer,#undoMix,#replayCount,.defendChoice>button')
       if((primary||secondary)&&!el.matches(':hover')&&
          (style.color!==ink||style.backgroundColor!==(primary?accent:white)))

@@ -2,7 +2,7 @@ import {moved,buffet,diningFull,consumed,DINER,SPENT_DINER,recoverySlots,attacka
 import {bot} from './lineup-ai.mjs?v=83'
 export {buffet,diningFull,consumed,DINER,attackableTeam,disturbed,YOGA,STILL,stillId,variants,SANTA,LAWN,LAWN_CAP,PEACE_ROUNDS,lawnId,growth,scoringFor,gain,echoes,cards,getCard,baseId,stackSize,pancakeId,unwrap,places,pile,score,localScore,bonuses,seats,names,slots,edges,neighbors,isProtected,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical,bot}
 
-export const RULES=21
+export const RULES=22
 // Only an uncommitted second choice can be undone. Earlier saves pick
 // the outgoing hand card before choosing a rival teammate.
 export function canCancel(q){
@@ -13,10 +13,10 @@ export const meta={
  title:'Des of All Trades',inspiration:'Family card game',
  goal:'Fill every team, then make one optional swap each. Highest score wins.',
  rules:[
- 'For 2–6 players, use all 90 cards: seven each of Chef and Security, six Pickles and Contractors, five each of Jockey, Dining, Skipper and Concert, four each of DJ, Disney, Ref, Bartender, Captain, Hiker, Santa, Yoga and Lawn Care, three each of Doctor and Costco, and two Investors. Shuffle all 90 together. Deal one at a time clockwise, starting with the first player, until everyone has three. Leave the rest face down as the draw pile.',
+ 'For 2–6 players, use all 90 cards: seven each of Chef and Security, six each of Pickle, Contractor and Skipper, five each of Jockey and Concert, four each of DJ, Costco, Ref, Dining, Bartender, Captain, Hiker, Santa, Yoga and Lawn Care, three each of Doctor and Disney, and two Investors. Shuffle all 90 together. Deal one at a time clockwise, starting with the first player, until everyone has three. Leave the rest face down as the draw pile.',
  'Rounds 1 and 2 are for building. Any Des can be played, but neither Attacks nor Special Attacks trigger, even on extra plays. DJ can rearrange his team. Both start in round 3 against teams with at least two occupied spots.',
- 'Take turns clockwise. Start your turn by drawing one card. Skip this draw only if your team is full and you already hold at least two cards. Play one Des if you can and resolve his power. Once on your turn, before or after a play, you may tuck one card from your hand face down under Lawn Care. Each adds exactly 1★ regardless of printed stars. Each Lawn Care holds up to four cards. Tucked powers do nothing. Discard the tucked cards if Lawn Care changes spots or leaves the team. Keep all extras. There is no end draw.',
- 'Your team has two rows of three. Fill an empty spot whenever you can, even on an extra play, unless adding to a Chef stack. With six Deses, replace a teammate or pass. To replace, discard the outgoing Des first. To pass, keep your team and end your turn. Bartender can replace a rival teammate even if that team has empty spots.',
+ 'Take turns clockwise. Draw one card every regular turn, even with a full team. Play one Des and resolve his power, or use a full-team option below. Once on your turn, before or after a play, you may tuck one card from your hand face down under Lawn Care. Each adds exactly 1★ regardless of printed stars. Each Lawn Care holds up to four cards. Tucked powers do nothing. Discard the tucked cards if Lawn Care changes spots or leaves the team. Keep all extras. There is no end draw.',
+ 'Your team has two rows of three. Fill an empty spot whenever you can, even on an extra play, unless adding to a Chef stack. With six Deses, you can optimize. Swap two positions instead of playing, replace a teammate from hand and use the new power, stack a Chef or pass. To replace, discard the outgoing Des first. To pass, keep your team and end your turn. Bartender can replace a rival teammate even if that team has empty spots.',
  'During a regular turn a play power fires once when you play a Des from your hand onto your own team, including a FastPass play. Moving or receiving a Des never fires his play power. After all powers and blocks resolve, check the teams. If all teams are full, move to Final Optimization.',
  'Starting with the next player clockwise, each player may swap two teammates, replace one teammate from hand, add one Chef from hand to a Chef stack, or pass. Discard the teammate you replace, including any stack. No draws or play powers during Final Optimization. Scoring abilities still count. Then score every team. Highest score wins. Tied leaders play One last rally. Win two throws of Rock, Paper, Scissors to advance. Draws replay. With three or more leaders, play in turn order, sending each winner to the back of the line until one remains.',
  'Score each occupied spot separately, in any order. Always read printed stars, never a teammate’s total. Ref’s Official Ruling doubles adjacent Jockey, Pickle and Skipper. Captain doubles the teammate directly above or below. Apply one double at most, even with several doublers.',
@@ -73,11 +73,8 @@ function arrangements(row){
 }
 // Keep the exact ordering of the played choices, including each duplicate
 // hand index. Replays and existing online tables depend on this order.
-function finalChoices(team,held,rules){
- // Stillness: keeping the team unchanged lets every Yoga hold the pose.
- const kept=clone(team)
- if(variants.yoga==='still')kept.forEach((id,s)=>{if(id===YOGA)kept[s]=stillId})
- const options=[{pass:true,row:kept,label:'Keep my team'}]
+function swapChoices(team,rules){
+ const options=[]
  for(let a=0;a<team.length;a++)for(let b=a+1;b<team.length;b++){
   const row=clone(team)
   // An explicit swap moves both cards, even with equal growth.
@@ -85,6 +82,15 @@ function finalChoices(team,held,rules){
   row[b]=moved(team[a],rules)
   options.push({a,b,row,label:'Swap '+name(team[a])+' and '+name(team[b])})
  }
+ return options
+}
+
+function finalChoices(team,held,rules){
+ // Stillness: keeping the team unchanged lets every Yoga hold the pose.
+ const kept=clone(team)
+ if(variants.yoga==='still')kept.forEach((id,s)=>{if(id===YOGA)kept[s]=stillId})
+ const options=[{pass:true,row:kept,label:'Keep my team'}]
+ options.push(...swapChoices(team,rules))
  // Score only. No play power can reopen a gap after everyone has filled.
  // A Chef from hand may join a Chef stack instead. That is the final play.
  const stackable=old=>baseId(old)===13&&stackSize(old)<cards[13].count
@@ -440,9 +446,17 @@ export function* play(g,labels=names){
   log(i,'guessed '+correct.length+' of '+rivals.length+' hand sizes correctly. Guesses vs actuals — '+report+'.',undefined,0,{audit:{rivals,guess,actual},eligible:targets.length})
   for(const j of targets)yield* raid(i,12,j)
  }
+ function swapTeammates(i,{a,b,row},optimize=false){
+  const team=rows[i],t=g.tucked[i]
+  for(const s of [a,b])if(moved(team[s],g.rules)!==team[s])release(i,s)
+  ;[t[a],t[b]]=[t[b],t[a]]
+  rows[i]=clone(row)
+  log(i,'swapped '+name(team[a])+' and '+name(team[b])+'.',undefined,0,{swap:[a,b],...(optimize?{optimize:true}:{})})
+ }
  function* playOne(i,extra=false,skippedDraw=false){
   const h=hands[i]
-  if(!h.length)return
+  const optimize=g.rules>=22&&!extra&&!g.closing&&!rows[i].includes(null)
+  if(!h.length&&!optimize)return
   // Security plays like any Des. A hand of only Security cards may still pass
   // and keep them for blocking.
   const open=g.rules>=2
@@ -451,19 +465,21 @@ export function* play(g,labels=names){
   const canPass=!extra&&!g.closing&&(guardsOnly||!row.includes(null))
   if(extra)options.push({pass:true,label:'Skip extra play'})
   if(canPass)options.push({pass:true,label:'Pass'})
+  if(optimize)options.push(...swapChoices(row,g.rules))
   options.push(...optionalActions(i))
   let c,hand,chosen
   // A -1 response cancels the preview without changing the hand.
   do{
    g.played=null
-   const title=g.closing?'Fill one empty spot':extra?'FastPass · Extra play':!row.includes(null)&&canPass?'Team full':guardsOnly?'Only Security cards':'Add a Des to your team'
-   const prompt=g.closing?'Only scoring applies. Skip play powers and stacking.':
+   const title=optimize?'Optimize your team':g.closing?'Fill one empty spot':extra?'FastPass · Extra play':!row.includes(null)&&canPass?'Team full':guardsOnly?'Only Security cards':'Add a Des to your team'
+   const prompt=optimize?'Swap two or play from hand.':g.closing?'Only scoring applies. Skip play powers and stacking.':
     extra?'Play a Des and use his power, then draw 1. Or skip both.':
     guardsOnly&&!open?'Security can only block an attack. Pass this turn.':
     guardsOnly&&row.includes(null)?'Play Security now, or pass and keep him to block an attack.':
     skippedDraw&&canPass?'You already had 2+ cards, so you skipped the draw. Replace a teammate or pass.':
     canPass?'You drew 1 card. Replace a teammate or pass.':''
-   const pick=yield* ask(i,'play',title,prompt,options,{extra,skippedDraw,mowed,...(ate?{ate}:{})})
+   const pick=yield* ask(i,'play',title,prompt,options,{extra,skippedDraw,mowed,...(optimize?{optimize}:{}),...(ate?{ate}:{})})
+   if(pick.a!=null)return swapTeammates(i,pick,true)
    if(pick.mow!=null||pick.eat!=null){
     takeAction(i,pick)
     return yield* playOne(i,extra,skippedDraw)
@@ -584,10 +600,9 @@ export function* play(g,labels=names){
   g.turn=i
   g.turnNumber=(g.turnNumber??0)+1
   g.round=1+Math.floor(turn/seats.length)
-  // The normal draw can bring a full team up to two cards. Remember the
-  // decision before drawing so a cancelled placement keeps the right hint.
+  // Up through v21 a full team with two cards skipped the draw.
   let skippedDraw=false
-  if(!hands[i].length||(!g.closing&&(rows[i].includes(null)||hands[i].length<2)))draw(i,1)
+  if(!hands[i].length||(!g.closing&&(g.rules>=22||rows[i].includes(null)||hands[i].length<2)))draw(i,1)
   else skippedDraw=!g.closing
   if(!g.closing&&g.rules<4)yield* legacyMow(i)
   ate=mowed=false
@@ -644,13 +659,7 @@ export function* play(g,labels=names){
    rows[i]=clone(pick.row)
    log(i,'replaced '+name(old)+' with '+name(id)+'. '+name(old)+' went to discard. Scoring only.',id,-1,{old,slot,hand,placed:id,final:true})
   }
-  else{
-   const {a,b}=pick,t=g.tucked[i]
-   for(const s of [a,b])if(moved(team[s],g.rules)!==team[s])release(i,s)
-   ;[t[a],t[b]]=[t[b],t[a]]
-   rows[i]=clone(pick.row)
-   log(i,'swapped '+name(team[a])+' and '+name(team[b])+'.',undefined,0,{swap:[a,b]})
-  }
+  else swapTeammates(i,pick)
  }
  const scores=seats.map(i=>total(g,i))
  // Keep this private data out of logs and shared history. Replaying the

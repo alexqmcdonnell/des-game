@@ -272,13 +272,22 @@ export function audioControls(nav){
     note(987.77,.195,.41,.098)
     break
    case 'optimization':
-    // A quick fan of cards and a bright major chord on the title hit.
-    for(const t of [0,.06,.12])brush(1200,5900,.13,.14,t)
-    note(196,.16,.36,.24,74)
-    note(392,.16,.68,.16)
-    note(493.88,.19,.64,.13)
-    note(783.99,.23,.77,.15)
-    note(1567.98,.23,.42,.043)
+    // Two drum strokes, a rising fifth, then a broad G major title hit.
+    // Double the bass an octave up so the impact carries on phone speakers.
+    for(const t of [0,.18]){
+     note(188,t,.31,.22,67)
+     brush(1300,330,.12,.09,t)
+    }
+    for(const [k,hz] of [196,293.66,392].entries()){
+     brush(1050,6200,.15,.08,k*.115)
+     note(hz,k*.115,.42,.095,hz,'triangle')
+    }
+    brush(6900,1800,.16,.13,.42)
+    note(220,.42,.54,.27,61)
+    for(const [k,hz] of [98,196,293.66,392,493.88,587.33,783.99].entries()){
+     note(hz,.42+k*.014,1.6-k*.08,.145-k*.013,hz,k<3?'triangle':'sine')
+    }
+    note(1567.98,.56,1.06,.043)
     break
    case 'shuffle':
     for(const t of [0,.065,.128,.194,.255,.32])brush(1950,5400,.07,.08,t)

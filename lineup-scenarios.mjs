@@ -211,7 +211,7 @@ test('one to eight Chefs count as a single neighbor and score two per extra copy
  }
 })
 
-test('Doctor on a full team skips the opening draw but can recover a deep discard or the replaced card',()=>{
+test('legacy rules: Doctor on a full team skips the opening draw but can recover a deep discard or the replaced card',()=>{
  for(const id of [jockey,captain]){
   const s=setup([doctor,dj],{trash:[jockey,sheet],team:[captain,costco,hiker,diner,contractor,chef]})
   s.place()
@@ -363,7 +363,7 @@ test('a full team with two cards may still use Costco and draw exactly two from 
  assert.equal(s.g.hands[1].at(-1),defender)
 })
 
-test('only a full team with at least two cards skips its regular draw',()=>{
+test('legacy rules: only a full team with at least two cards skips its regular draw',()=>{
  for(const full of [false,true])for(const held of [0,1,2,3,6]){
   const hand=[disney,diner,contractor,pickle,ref,chef].slice(0,held)
   const team=[ref,jockey,skipper,chef,captain,hiker].slice(0,full?6:5)
@@ -2781,4 +2781,52 @@ test('Rules 17 still offers the three saved meal choices on the last spot',()=>{
  assert.equal(localScore(s.g.rows[0],1),6)
  assert.deepEqual(s.g.tucked[0][1],[chef,chef,chef,defender])
  intact(s.g)
+})
+
+const earlySix=[ref,jockey,skipper,chef,captain,hiker]
+test('Optimize draws even with cards in hand and commits one of 15 swaps without spending a card',()=>{
+ const s=setup([doctor,costco],{team:earlySix,rules:RULES,draws:[dj,diner]})
+ assert.equal(s.q.optimize,true)
+ assert.equal(s.q.options.filter(o=>o.a!=null).length,15)
+ assert.deepEqual(s.g.hands[0],[doctor,costco,dj])
+ s.pick('play',o=>o.hand===0)
+ s.cancel()
+ assert.equal(s.q.optimize,true)
+ s.pick('play',o=>o.a===0&&o.b===5)
+ s.next()
+ assert.deepEqual([...s.g.rows[0]],[hiker,jockey,skipper,chef,captain,ref])
+ assert.deepEqual(s.g.hands[0],[doctor,costco,dj])
+ assert.equal(s.g.log.filter(e=>e.optimize).length,1)
+ assert(!s.q.optimize)
+})
+
+test('Optimize replacements still trigger Costco, and FastPass cannot start another Optimize',()=>{
+ const s=setup([costco,doctor],{team:earlySix,rules:RULES,draws:[dj,diner,pickle]})
+ s.place(1)
+ s.next()
+ assert.deepEqual(s.g.hands[0],[doctor,dj,diner,pickle])
+ assert.deepEqual(s.g.trash,[jockey])
+ const extra=setup([disney,ref],{team:earlySix,rules:RULES})
+ extra.place(1)
+ assert(extra.q.extra)
+ assert(!extra.q.optimize)
+ assert(!extra.q.options.some(o=>o.a!=null))
+})
+
+test('mowing the last hand card still permits a swap, and moving the lawn discards its growth',()=>{
+ const s=setup([],{team:[19,...earlySix.slice(1)],rules:RULES,draws:[doctor]})
+ s.pick('play',o=>o.mow===0)
+ assert.deepEqual(s.g.hands[0],[])
+ assert.equal(s.q.optimize,true)
+ s.pick('play',o=>o.a===0&&o.b===1)
+ s.next()
+ assert.equal(s.g.rows[0][1],19)
+ assert.deepEqual(s.g.trash,[doctor])
+})
+
+test('rules 21 keeps full-team draw restrictions and the old move list',()=>{
+ const s=setup([doctor,costco],{team:earlySix,rules:21})
+ assert.equal(s.q.skippedDraw,true)
+ assert.deepEqual(s.q.options.map(o=>o.hand??o.pass),[0,1,true])
+ assert.deepEqual(s.g.hands[0],[doctor,costco])
 })

@@ -229,7 +229,7 @@ async function test(browser,scenario){
     case 'guess':await hit('#guessForm button[type=submit]');break
     case 'recoverTo':await hit(state.vacant?'[data-pick] button.vacant':'.options [data-action]');break
     case 'rival':await hit('.seat button[data-choose-rival]');break
-    case 'inspect':await hit('[data-inspect] button');await hit('.takeInspected');break
+    case 'inspect':await hit('[data-inspect] button');await hit('dialog[open] [data-play-card]');break
     case 'recover':
     case 'request':
      if(!await loc('#modal[open] .fanConfirm').isVisible())await hit('#browseChoices')

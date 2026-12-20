@@ -416,6 +416,7 @@ export function bot(g,q,style='balanced',policy=2){
   }
   const ratings=new Map()
   return pick(o=>{
+   if(o.a!=null)return score(o.row)+ahead*nextGain(o.row,hand)+(remaining?cover(o.row):0)
    if(o.pass&&!q.extra)return score(r)+ahead*nextGain(r,hand)+(remaining?cover(r):0)+.05
    if(o.pass)return score(r)+(allFull?(total(i)>lead?100:total(i)===lead?35:-60):0)+.05
    if(!ratings.has(o.id))ratings.set(o.id,Math.max(...places(r,o.id,g.closing,g.rules).map(s=>place(o.id,s))))

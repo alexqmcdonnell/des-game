@@ -275,7 +275,7 @@ for(const n of [2,4,6])test(n+' devices can play all the way to a fresh rematch'
 
 test('a finished table waits until every player presses Ready for the final count',async t=>{
  const {db,act,start}=setup(t)
- await start(3,0) // A single winner, so Ready leads directly to rematch.
+ await start(3,4) // A single winner, so Ready leads directly to rematch.
  await act(1,'ready',{},409)
  // Finish the deal by playing it out with the engine's own choices.
  for(let k=0;k<600;k++){
@@ -413,7 +413,7 @@ test('DJ keeps the provisional pick private, cancels only step two and replays b
   if(status===200)state=result
  }
  const prompt=()=>state.snapshot.v.question
- assert.equal(state.snapshot.v.rules,21)
+ assert.equal(state.snapshot.v.rules,22)
  assert.equal(prompt().type,'target')
  assert.equal(prompt().options.at(-1).pass,true)
  await move(-1,400)

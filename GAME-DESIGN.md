@@ -13,7 +13,7 @@ These are 390 × 844 browser captures with sample players. Use them as visual re
 
 ## The game players are learning
 
-- **2–6 players, 90 cards, 20 roles.** Deal three each. Draw one at the start of a regular turn unless your team is full and you already have two or more cards. Fill a spot or stack a Chef. A full team can replace or pass. Holding only Security cards also permits a pass.
+- **2–6 players, 90 cards, 20 roles.** Deal three each. Draw one at the start of every regular turn. Fill a spot or stack a Chef. Reaching six early earns more chances to optimize. Swap two teammates once, play a replacement with its power, stack a Chef or pass. Holding only Security cards also permits a pass.
 - **Read the grid.** Two rows of three in stable row-major order. Neighbors share an edge. A Captain helps the opposite row in the same column. Preserve those relationships through inspection, motion and scoring.
 - **Fort Knox has two independent abilities.** The placement decision is about who to guard next.
   1. **React from hand.** When a sword attack comes in, you may play Security in any empty space to cancel it. Even the far corner saves a targeted teammate. A full team has no room for this reaction.

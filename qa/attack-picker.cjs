@@ -4,8 +4,8 @@ const assert=require('node:assert/strict')
 const names=['Alex','Jo','Ren','Mia','Zoe','Dave'],code='ABCDEF2345'
 ;(async()=>{
  const {table}=await import('../online/engine.mjs')
- function deal(seed,steps){
-  const g=table({seed,names})
+ function deal(seed,steps,players=names.length){
+  const g=table({seed,names:names.slice(0,players)})
   for(let i=0;i<steps;i++)g.advance(g.q.type==='rps'&&g.q.i!==g.g.turn?1:0)
   return g
  }
@@ -23,18 +23,18 @@ const names=['Alex','Jo','Ren','Mia','Zoe','Dave'],code='ABCDEF2345'
    await p.route('**/api/table*',async route=>{
     const {action,index}=route.request().postDataJSON()
     if(action==='move'){for(const i of [index].flat())g.advance(i);rev++}
-    await route.fulfill({json:{code,me,names,rev,game:1,status:'playing',snapshot:g.snapshot(me)}})
+    await route.fulfill({json:{code,me,names:names.slice(0,g.g.seats.length),rev,game:1,status:'playing',snapshot:g.snapshot(me)}})
    })
    await p.addInitScript(code=>localStorage.setItem('des.online.seat.'+code,'1'.repeat(64)),code)
-   async function load(seed,n){
-    g=deal(seed,n)
+   async function load(seed,n,players){
+    g=deal(seed,n,players)
     me=g.q.i
     rev++
     await p.goto(new URL('online.html?step='+n+'#'+code,process.argv[2]||'http://127.0.0.1:4180/').href)
     await p.waitForSelector('#board[data-phase="'+g.q.type+'"]')
     await p.evaluate(()=>document.fonts.ready)
    }
-   for(const [seed,n] of [[9,42],[3,32]]){
+   for(const [seed,n] of [[12,35],[3,32]]){
     await load(seed,n)
     const seat=p.locator('.seat.belowMinimum')
     assert.equal(await seat.count(),1)
@@ -53,49 +53,74 @@ const names=['Alex','Jo','Ren','Mia','Zoe','Dave'],code='ABCDEF2345'
     assert(await p.locator('.seat [data-pick],.seat [data-choose-rival]').count())
     if(n===32)await shot('minimum')
    }
-   await load(39,130)
-   const cards=p.locator('[data-inspect]')
-   assert.equal(await cards.count(),6)
-   await cards.evaluateAll(els=>Promise.all(els.flatMap(el=>el.getAnimations().map(animation=>animation.finished))))
-   assert(await cards.evaluateAll(els=>{
-    const boxes=els.map(e=>e.getBoundingClientRect())
-    return boxes.every((b,i)=>!i||b.x>boxes[i-1].x&&b.x<boxes[i-1].right&&Math.abs(b.top-boxes[0].top)<b.height*.25)
-   }))
-   await shot('fan')
-   const hand=p.locator('.inspectHand')
-   if(touch&&await hand.evaluate(el=>el.scrollWidth>el.clientWidth+5)){
-    const session=await p.context().newCDPSession(p)
-    const b=await hand.boundingBox()
-    const swipe=(type,x)=>session.send('Input.dispatchTouchEvent',{type,touchPoints:x?[{x:b.x+b.width*x,y:b.y+b.height/2}]:[]})
-    await swipe('touchStart',.8)
-    for(let x=.75;x>.15;x-=.05){
-     await swipe('touchMove',x)
-     await p.waitForTimeout(20)
+   for(const [seed,n,count,players] of [[5,120,1],[1,29,5],[21,92,5,4],[26,189,9],[36,177,6]]){
+    await load(seed,n,players)
+    const cards=p.locator('[data-inspect]')
+    assert.equal(await cards.count(),count)
+    assert.equal(await p.locator('.rivals .seat:visible').count(),0)
+    const first=await cards.first().boundingBox()
+    assert(first.width>=Math.min(width*.65,height*.31)&&first.x>=0&&first.y>=0)
+    assert.equal(await p.locator('.inspectStep').count(),count===1?0:2)
+    if(count>1){
+     await hit('[aria-label="Next card"].inspectStep')
+     await p.waitForFunction(()=>document.querySelector('.targetBrief span').textContent.startsWith('2 of'))
+     await p.waitForTimeout(450)
+     assert.equal(await p.locator('dialog[open]').count(),0)
+     await hit('[aria-label="Previous card"].inspectStep')
+     await p.waitForTimeout(500)
     }
-    await swipe('touchEnd')
-    await p.waitForTimeout(400)
-    assert(await hand.evaluate(el=>el.scrollLeft>60),'Swipe the hand horizontally')
-    assert(await p.locator('.takeInspected').isDisabled(),'Swiping must not pick a card')
-    await session.detach()
-    await hand.evaluate(el=>el.scrollLeft=0)
+    assert.equal(await p.locator('dialog[open]').count(),0)
+    await shot('inspect'+count+'-')
+    if(players===4&&width===390){
+     const client=await p.context().newCDPSession(p),y=first.y+first.height/2
+     const touch=(type,x)=>client.send('Input.dispatchTouchEvent',{type,touchPoints:x?[{x,y}]:[]})
+     await touch('touchStart',315)
+     for(let x=295;x>=75;x-=20){
+      await touch('touchMove',x)
+      await p.waitForTimeout(22)
+     }
+     await touch('touchEnd')
+     await p.waitForTimeout(600)
+     const position=await p.locator('.targetBrief span').innerText()
+     assert(!position.startsWith('1 of'))
+     assert.equal(await p.locator('dialog[open]').count(),0)
+     await shot('scroll-')
+     const at=parseInt(position)-1
+     await hit('[data-inspect="'+at+'"] button')
+     await hit('dialog[open] [data-return-card]')
+     await p.waitForSelector('dialog[open]',{state:'detached'})
+     assert.equal(await p.locator('.targetBrief span').innerText(),position)
+    }
    }
    const select=i=>hit('[data-inspect="'+i+'"] button')
-   await select(0)
-   const take=p.locator('.takeInspected')
-   assert.equal(await take.getAttribute('data-action'),'0')
-   await select(0)
-   assert(await take.isDisabled())
-   await select(1)
-   await select(5)
-   assert.equal(await take.getAttribute('data-action'),'5')
-   await p.waitForTimeout(250)
+   const panel=p.locator('dialog[open] .takeoutFocus'),before=rev
+   for(const i of [0,5]){
+    if(i){
+     await p.locator('.inspectHand').evaluate(el=>el.scrollLeft=el.scrollWidth)
+     await p.waitForFunction(()=>document.querySelector('.targetBrief span').textContent.startsWith('6 of'))
+    }
+    await select(i)
+    await panel.waitFor()
+    await panel.evaluate(el=>Promise.all(el.getAnimations({subtree:true}).filter(a=>a.effect.getTiming().iterations!==Infinity).map(a=>a.finished)))
+    assert.equal(await panel.locator('#readingFace .topline span').textContent(),g.q.options[i].card.name)
+    assert.equal(await panel.locator('[data-play-card]').innerText(),'Take')
+    assert.equal(rev,before)
+    const face=await panel.locator('#readingFace').boundingBox()
+    assert(face.width>(await p.locator('[data-inspect="'+i+'"] button').boundingBox()).width)
+    assert(face.y>=0&&face.y+face.height<=height)
+    if(i===0){
+     await hit('dialog[open] [data-return-card]')
+     await p.waitForSelector('dialog[open]',{state:'detached'})
+     assert.equal(rev,before)
+    }
+   }
    await shot('take')
    const card=g.q.options[5].id
-   await hit('.takeInspected')
+   await hit('dialog[open] [data-play-card]')
    await p.waitForSelector('[data-phase=inspect]',{state:'detached'})
    assert.equal(g.g.hands[me].at(-1),card)
    assert.deepEqual(errors,[])
-   console.log('PASS small-team targets and Contractor fan',width)
+   console.log('PASS small-team targets and Contractor scrolling',width)
    await p.close()
   }
  }finally{await browser.close()}

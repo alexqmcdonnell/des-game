@@ -267,8 +267,8 @@ body:not(.atLobby) main#board.lineup:has(.mat){
 #board.lineup .mat .personal .cue .swapActions{gap:6px}
 #board.lineup .mat .personal .cue .swapActions button{padding:6px 12px;min-height:34px}
 /* Aiming at a card uses the same seat order and columns as choosing its team.
-   The separate inspection fan still needs room to spread. */
-#board.lineup[data-phase=inspect] .mat{grid-template-rows:minmax(0,1fr) auto 23%}
+   Give the revealed hand extra space while keeping the local team in view. */
+#board.lineup[data-phase=inspect] .mat{grid-template-rows:minmax(0,1fr) auto 22%}
 #board.lineup.pickingTeam .mat .targetBand{grid-area:2/1;display:block;min-height:0;margin:8px 0 0}
 #board.lineup.pickingTeam .mat .targetBrief{
  display:flex;position:static;align-items:center;justify-content:center;gap:10px;text-align:left;
@@ -446,37 +446,30 @@ body:has(#board.lineup .mat) header .bar .roundInfo{margin-inline:auto}
 
 
 #board.lineup[data-phase=inspect] .mat .rivals{position:relative;isolation:isolate}
-#board.lineup[data-phase=inspect] .mat .rivals .seat{opacity:.22}
-#board.lineup[data-phase=inspect] .mat .rivals .seat.inspected{opacity:.55;border-color:var(--ui-accent,#20e1d2)}
-.inspectSpread{
- position:absolute;inset:0;z-index:3;display:grid;grid-template-rows:minmax(0,1fr);
- justify-items:center;padding:8px 0;
- background:radial-gradient(ellipse,#07182ccc,transparent 74%)
-}
+#board.lineup[data-phase=inspect] .mat .rivals .seat{display:none}
+.inspectSpread{position:absolute;inset:0;container-type:size}
 .inspectHand{
- display:flex;align-items:center;justify-content:safe center;box-sizing:border-box;width:100%;min-width:0;
- padding-inline:18px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;
- container-type:size;scroll-padding-inline:18px;scrollbar-width:thin
+ --face:min(74cqw,65cqh,295px);display:flex;gap:12px;align-items:center;height:100%;
+ padding-inline:calc((100% - var(--face))/2);overflow-x:auto;overflow-y:hidden;
+ scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none
 }
-#board .inspectHand [data-inspect]{
- --size:min(204px,48cqw,51cqh,max(122px,calc(100cqw / (1 + .69 * (var(--cards) - 1)))));
- flex:none;width:var(--size);position:relative;rotate:var(--tilt);translate:0 var(--arc);transform-origin:50% 85%
-}
-#board .inspectHand [data-inspect]+[data-inspect]{margin-left:calc(-.31 * var(--size))}
-#board .inspectHand [data-inspect]:has(:focus-visible,[aria-pressed=true]){z-index:5}
-@media(hover:hover) and (pointer:fine){
- #board .inspectHand [data-inspect]:hover{z-index:6}
-}
+.inspectHand::-webkit-scrollbar{display:none}
+#board .inspectHand [data-inspect]{flex:0 0 var(--face);aspect-ratio:5/7;position:relative;scroll-snap-align:center}
 #board .inspectHand .playing{
- display:block;width:100%;height:auto;padding:0;margin:0;outline:1px solid #fffaf17a;
- box-shadow:0 5px 12px #030d20a6;touch-action:pan-x pinch-zoom
+ display:block;width:100%;height:100%;padding:0;margin:0;outline:1px solid #fffaf17a;
+ box-shadow:0 5px 14px #030d20a6;touch-action:pan-x
 }
-#board .inspectHand .playing[aria-pressed=true]{translate:0 -8%;rotate:calc(-1 * var(--tilt));scale:1.035}
+#board.lineup[data-phase=inspect] .mat .targetBrief{text-align:center;gap:6px}
+#board.lineup[data-phase=inspect] .mat .targetBrief>div{min-width:0;flex:1;overflow-wrap:anywhere}
+#board.lineup[data-phase=inspect] .mat .targetBrief .inspectStep{
+ display:grid;place-items:center;background:#10223c0d;color:#10223c;
+ width:44px;height:44px;padding:0!important;border-radius:50%
+}
+#board.lineup[data-phase=inspect] .inspectStep:disabled{opacity:.3}
 #board.lineup .mat .personal .pitch .position.lifted{z-index:5;translate:0 -6%;rotate:-4deg;scale:1.035;filter:drop-shadow(0 6px 4px #071c3266)}
-#board .inspectHand .playing[aria-pressed=true],
 #board.lineup .mat .personal .pitch .position.lifted .playing{outline:3px solid var(--ui-accent,#20e1d2);outline-offset:1px}
 @media(prefers-reduced-motion:no-preference){
- #board .position.lifted,#board .inspectHand .playing[aria-pressed=true]{animation:pickUpDes .16s ease-out}
+ #board .position.lifted{animation:pickUpDes .16s ease-out}
  @keyframes pickUpDes{from{translate:0 0;rotate:0deg;scale:1}}
 }
 /* One edge cue for an optional bonus. Leave the card as the tap target. */
