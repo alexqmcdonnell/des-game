@@ -127,7 +127,7 @@ async function prepareSolo(status){
    })
   }
   await sw.ready
-  status.textContent='AI ready offline'
+  status.innerHTML='<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>Offline ready'
  }catch{
   status.textContent='Offline play unavailable'
  }

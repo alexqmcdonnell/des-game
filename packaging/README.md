@@ -64,3 +64,7 @@ Once the tag is published, download the link in the review page. GitHub gives th
 python3 packaging/kit-tree.py ../Des-of-All-Trades.zip --verify /tmp/download.zip
 node qa/review-kit.cjs /tmp/download.zip
 ```
+
+### Printable instructions
+
+Run `python3 packaging/booklet.py` with PyMuPDF and the archived MPC booklet PNGs present. This builds the one-sheet Letter Z-fold, the six-panel reading PDF and the cover thumbnail under `design/lineup`. The web guide keeps its extended card reference. Verify the folded size is 2½ × 3½ inches and the reading order is cover, then steps 1–5. Leave the MPC originals unchanged.

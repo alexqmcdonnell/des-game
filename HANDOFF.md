@@ -26,7 +26,7 @@ Read this first. The [design bible](GAME-DESIGN.md) describes the experience, th
 
 The aim is to prevent late Dining from opening two holes while keeping the pancake combo. In 2,400 paired six-player bot deals, average turns before Final Optimization fell from 55.66 to 50.62. Games lasting more than ten rounds fell from 29.8% to 12.1%. Watch whether people still make time for pancakes. Verify the final slot, a full-team replacement, cancel and prior rules with `node qa/dining-choice.cjs`.
 
-Hosted solo play installs a versioned offline copy. Keep the cache list limited to playable assets in `online/build.cjs` before the library gets added. The service worker in `online/solo-sw.js` leaves rooms and API requests on the network. Check a built release with `node qa/offline.cjs https://desgame.ca/` and verify a cold launch on iOS from the Home Screen after the menu says “AI ready offline”.
+Hosted solo play installs a versioned offline copy. Keep the cache list limited to playable assets in `online/build.cjs` before the library gets added. The service worker in `online/solo-sw.js` leaves rooms and API requests on the network. Check a built release with `node qa/offline.cjs https://desgame.ca/` and verify a cold launch on iOS from the Home Screen after the menu says “Offline ready”.
 
 How to play, step 2, opens with Jockey in the top-left slot for Inside Rail. Save DJ for a team with cards to rearrange. Check the landing with normal and reduced motion in `node qa/onboarding.cjs`.
 
