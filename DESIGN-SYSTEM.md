@@ -87,7 +87,7 @@ For release, build and check the worker. Compare live asset versions with the te
 
 ### Results coaching
 
-Let the standings settle for a second, then ease one regular-weight sans ticker line directly on the background into the gap after Play of the Game and before the lineup. The checking message shimmers for two seconds and ticks up into personal feedback. Only a better option gets a right arrow and opens a replay. Keep this tied to the viewer even when they inspect another row. Reuse the scoring markers, respect reduced motion and preserve the selected row on close.
+Let the standings settle for a second, then ease Coach Des in after Play of the Game and before the lineup. Keep the square portrait and heading fixed on a taller navy panel. Use the card name treatment with a smaller blue Des. Draw one of five plays beneath the shimmering check for two seconds. Keep the finished diagram in place while the text rolls into the ✅ or 👀 verdict. Rotate through Power Y Cross, Mesh Rail, Double Smash, Dagger and Sail independently of the score. Only a better option gets a right arrow and opens a replay. Keep this tied to the viewer even when they inspect another row. Reuse the scoring markers, respect reduced motion and preserve the selected row on close.
 
 ### Security reaction
 

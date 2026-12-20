@@ -7,10 +7,11 @@ const names=['Alex','Ruby','Miles','Vera','Zoe','Kai'],code='ABCDEF2345'
  const {reviewFinal}=await import('../lineup.mjs')
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium'})
  try{
-  for(const [width,height,seed,me,kind] of [[390,844,1,0,'replace'],[320,568,27,4,'stack'],[844,390,1,3,'swap'],[1280,760,1,1,'perfect'],[390,660,2,1,'keep']]){
+  const plays=new Set()
+  for(const [width,height,seed,me,kind] of [[390,844,1,1,'replace'],[320,568,18,3,'stack'],[844,390,1,3,'swap'],[1280,760,1,4,'perfect'],[390,660,1,0,'keep']]){
    const game=table({seed,names})
    for(let i=0;game.q&&i<500;i++)game.advance(game.q.type==='rps'&&game.q.i!==game.g.turn?1:
-    kind==='keep'&&game.q.type==='finalSwap'&&game.q.i===me?1:0)
+    game.q.type==='finalSwap'&&game.q.i===me?1:0)
    const snapshot=game.snapshot(me)
    const {finalPosition,rules}=snapshot.v
    const {perfect,best,move}=reviewFinal(finalPosition,rules)
@@ -26,22 +27,31 @@ const names=['Alex','Ruby','Miles','Vera','Zoe','Kai'],code='ABCDEF2345'
    })
    await p.addInitScript(code=>localStorage.setItem('des.online.seat.'+code,'1'.repeat(64)),code)
    const shot=async label=>{if(process.env.ARTIFACTS)await p.screenshot({path:process.env.ARTIFACTS+'/'+kind+label+'.jpg'})}
+   await p.addInitScript(i=>{Math.random=()=>(i+.5)/5},plays.size)
    await p.goto(new URL('online.html#'+code,process.argv[2]||'http://127.0.0.1:4180/').href,{waitUntil:'domcontentloaded'})
    await p.waitForSelector('.foNotice',{state:'attached'})
    await p.waitForSelector('.foNotice .thinking')
    const started=Date.now()
    assert.equal(await p.locator('.foNotice .thinking').evaluate(el=>getComputedStyle(el).animationName),width===320?'none':'desThinkingSweep')
+   await p.waitForTimeout(1150)
+   assert.equal(await p.locator('.playbook path[pathLength]').first().evaluate(el=>getComputedStyle(el).animationName),width===320?'none':'drawRoute')
+   const diagram=await p.locator('.playbook').elementHandle()
+   plays.add(await diagram.getAttribute('data-play'))
+   assert.equal(await p.locator('.playbook circle').count(),10)
+   await shot('checking')
    await p.waitForSelector('.foNotice .thinking',{state:'detached'})
    assert(Date.now()-started>=1750)
    await p.waitForTimeout(530)
+   assert(await diagram.evaluate(el=>el.isConnected&&el.getBoundingClientRect().top>=el.previousElementSibling.getBoundingClientRect().bottom-1))
+   await p.locator('.foNotice').scrollIntoViewIfNeeded()
    await shot('feedback')
-   const style=await p.locator('.foNotice > *').evaluate(el=>{
-    const s=getComputedStyle(el)
-    return [s.fontWeight,s.fontFamily.split(',')[0],s.backgroundColor,el.offsetHeight]
-   })
-   assert.deepEqual(style,['400','system-ui','rgba(0, 0, 0, 0)',44])
+   assert.equal(await p.innerText('.foNotice b'),'Coach Des')
+   assert(await p.locator('.foNotice').evaluate(el=>{
+    const img=el.querySelector('img')
+    return img.naturalWidth>0&&img.width===img.height&&el.scrollWidth<=el.clientWidth+1&&el.scrollHeight<=el.clientHeight+1
+   }),'Coach layout '+width)
    if(perfect){
-    assert.equal(await p.innerText('.foNotice'),'✅ Your final move was perfect')
+    assert.equal(await p.innerText('.coachCall'),'✅ Your final move was perfect')
     assert.equal(await p.locator('.foNotice button').count(),0)
    }else{
     const row=p.locator('.teamSelect[data-team="1"]')
@@ -70,5 +80,6 @@ const names=['Alex','Ruby','Miles','Vera','Zoe','Kai'],code='ABCDEF2345'
    console.log('PASS',width,kind,best)
    await p.close()
   }
+  assert.deepEqual([...plays],['Power Y Cross','Mesh Rail','Double Smash','Dagger','Sail'])
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

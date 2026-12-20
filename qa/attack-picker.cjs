@@ -62,10 +62,15 @@ const names=['Alex','Jo','Ren','Mia','Zoe','Dave'],code='ABCDEF2345'
     assert(first.width>=Math.min(width*.65,height*.31)&&first.x>=0&&first.y>=0)
     assert.equal(await p.locator('.inspectStep').count(),count===1?0:2)
     if(count>1){
+     const previous=p.locator('.inspectStep[aria-label="Previous card"]')
+     assert(await previous.isDisabled())
+     // A malformed negative delta can leave only the upper stroke visible.
+     assert.deepEqual(await p.locator('.inspectStep path').evaluateAll(paths=>paths.map(path=>path.getBBox().height)),[14,14])
      await hit('[aria-label="Next card"].inspectStep')
      await p.waitForFunction(()=>document.querySelector('.targetBrief span').textContent.startsWith('2 of'))
      await p.waitForTimeout(450)
      assert.equal(await p.locator('dialog[open]').count(),0)
+     assert(await previous.isEnabled())
      await hit('[aria-label="Previous card"].inspectStep')
      await p.waitForTimeout(500)
     }

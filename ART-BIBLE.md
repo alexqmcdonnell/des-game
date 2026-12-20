@@ -2,6 +2,8 @@
 
 **One man, twenty roles.** Cover the lettering. Players should recognize Des by his face and his role by the action.
 
+**Coach Des** is a square results portrait only. Keep his glasses, sideline headset and blue sky and numbered situational call lists legible at avatar size. Keep him out of the deck, gallery and print masters.
+
 [![Twenty finished card faces](design/lineup/card-lineup.png)](design/lineup/card-lineup.png)
 
 The 36 monochrome [player icons](faces.mjs) combine 12 silhouettes, 12 eye styles and 12 mouths. No two seats at a table share any of these features. Keep a fixed silhouette for each expression. Animate the active face with small tilts and glances in the ticker. Use the same drawing in the lobby, at each seat, in the ticker and in results. Check each at 16 px on the board and 40 px in the lobby. Keep the ink dark against a light surface through taps, hover and shimmer. Reserve the colourful illustrated portraits for Des cards and packaging.

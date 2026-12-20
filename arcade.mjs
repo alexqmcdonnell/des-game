@@ -1539,7 +1539,7 @@ function launch(M){
     for(const button of hand.querySelectorAll('button'))button.setAttribute('aria-haspopup','dialog')
     if(n>1){
      const nav=root.querySelector('.targetBrief'),detail=nav.querySelector('span')
-     const arrow=(dir,label)=>`<button type="button" aria-label="${label} card" class="inspectStep"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M${12-dir*4} 5l${dir*7} 7 -${dir*7} 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`
+     const arrow=(dir,label)=>`<button type="button" aria-label="${label} card" class="inspectStep"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M${12-dir*4} 5l${dir*7} 7 ${-dir*7} 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`
      nav.insertAdjacentHTML('afterbegin',arrow(-1,'Previous'))
      nav.insertAdjacentHTML('beforeend',arrow(1,'Next'))
      const [prev,next]=nav.querySelectorAll('button')

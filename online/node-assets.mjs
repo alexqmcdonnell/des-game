@@ -37,6 +37,7 @@ export function gameAssets({localLibrary=false}={}){
  add('index.html')
  add('online.html')
  add('apple-touch-icon.png')
+ add('coach.webp')
  add('des.webmanifest')
  for(const icon of JSON.parse(assets.get('/des.webmanifest').body).icons)add(icon.src)
  add('packaging/posters/headliner.webp')
