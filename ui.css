@@ -162,7 +162,7 @@
  :is(.ui-primary,.ui-secondary,
   #board.lineup :is(button.action,#lockMix,#browseChoices,.openRally,#again,#undoMix,#changeOffer,#changeDes,#replayCount,#newsHistory),
   #modal :is(button.action,.gold,#skipBack,.fanConfirm,.rvChoice),
-  dialog :is([data-play-card],.tourNext)){font-size:14px!important;min-height:38px!important;padding:8px 13px!important}
+  dialog :is([data-play-card]:not(.commitMove),.tourNext)){font-size:14px!important;min-height:38px!important;padding:8px 13px!important}
 }
 
 /* The standings grow with the team cards; the page scrolls instead of clipping. */
@@ -204,6 +204,7 @@
 }
 #board.lineup[data-phase=countReady] .mat .personal .cue #readyCount:active{translate:0 2px;box-shadow:0 1px 0 var(--ui-teal)!important}
 @media(prefers-reduced-motion:no-preference){
+ #modal[data-kind=read] .takeoutFocus .commitMove:enabled::before,
  #board.lineup .cue #readyCount:enabled::before{
   content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
   background:linear-gradient(112deg,transparent 31%,#ffffff38 43%,#fff9 48%,#ffffff38 51%,transparent 65%);

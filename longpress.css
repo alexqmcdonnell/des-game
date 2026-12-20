@@ -143,3 +143,9 @@ dialog[data-kind=read] .takeoutFocus .zoom{
  .takeoutFocus .focusActions{grid-area:2/2;align-self:start}
  #modal[data-kind=read] .takeoutFocus .focusActions [data-play-card]{width:min(25vw,161px)}
 }
+
+#modal[data-kind=read] .takeoutFocus .focusActions .commitMove{
+ position:relative;isolation:isolate;overflow:hidden;
+ --ui-font:800 clamp(20px,5.5vw,24px)/1.1 var(--ui-sans)
+}
+#readingFace .fullArt .chefCount.growthCount{font-size:8cqw;padding-inline:0}

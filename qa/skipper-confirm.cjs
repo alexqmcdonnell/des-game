@@ -84,6 +84,9 @@ async function checkFocus(panel,card,caption){
    if(process.env.ARTIFACTS)await p.screenshot({path:process.env.ARTIFACTS+'/skipper-confirm-'+width+'.png'})
    assert.deepEqual(moves,[])
    const confirm=panel.locator('.commitMove')
+   assert(await confirm.evaluate(el=>parseFloat(getComputedStyle(el).fontSize)>=20))
+   assert.equal(await confirm.evaluate(el=>getComputedStyle(el,'::before').animationName),reduced?'none':'readyShine')
+   if(meal)assert(await panel.locator('.chefCount').evaluate(el=>parseFloat(getComputedStyle(el).fontSize)>=el.offsetWidth*.39))
    if(touch)await confirm.tap()
    else{
     assert(await confirm.evaluate(el=>el===document.activeElement))
