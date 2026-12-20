@@ -7,7 +7,7 @@ const names=['Alex','Ruby','Miles','Vera','Zoe','Kai'],code='ABCDEF2345'
  const {reviewFinal}=await import('../lineup.mjs')
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium'})
  try{
-  for(const [width,height,seed,me,kind] of [[390,844,1,1,'replace'],[320,568,18,3,'stack'],[844,390,1,3,'swap'],[1280,760,1,4,'perfect'],[390,660,1,0,'keep']]){
+  for(const [width,height,seed,me,kind] of [[390,844,1,4,'perfect'],[320,568,1,4,'perfect'],[390,844,1,1,'replace'],[320,568,18,3,'stack'],[844,390,1,3,'swap'],[1280,760,1,4,'perfect'],[390,660,1,0,'keep']]){
    const game=table({seed,names})
    for(let i=0;game.q&&i<500;i++)game.advance(game.q.type==='rps'&&game.q.i!==game.g.turn?1:
     game.q.type==='finalSwap'&&game.q.i===me?1:0)
@@ -49,7 +49,7 @@ const names=['Alex','Ruby','Miles','Vera','Zoe','Kai'],code='ABCDEF2345'
    assert(await p.evaluate(()=>window.checkDuration>=1950))
    await p.waitForTimeout(530)
    await p.locator('.foNotice').scrollIntoViewIfNeeded()
-   assert.equal(await panel.locator('svg:not(button svg)').count(),0)
+   assert.equal(await panel.locator('svg:not(button svg)').count(),perfect?1:0)
    assert.equal(await panel.evaluate(el=>el.offsetHeight),checkingHeight)
    await shot('feedback')
    assert.equal(await p.locator('.lineupTitle h3:visible').innerText(),'Your team')
@@ -65,6 +65,18 @@ const names=['Alex','Ruby','Miles','Vera','Zoe','Kai'],code='ABCDEF2345'
    if(perfect){
     assert.equal(await p.innerText('.coachCall'),'Your final move was perfect')
     assert.equal(await p.locator('.foNotice button').count(),0)
+    const mark=panel.locator('.perfectMark')
+    assert.deepEqual(await mark.evaluate(el=>{
+     const style=getComputedStyle(el)
+     return [style.stroke,style.fill,style.pointerEvents,style.animationName]
+    }),['rgb(255, 255, 255)','none','none',width===320?'none':'foSealIn'])
+    const bounds=await p.locator('#playOfGame>svg,.perfectMark').evaluateAll(nodes=>nodes.map(el=>{
+     const box=el.getBoundingClientRect(),parent=el.parentElement.getBoundingClientRect()
+     return [box.width,box.height,parent.right-box.right,box.top-parent.top]
+    }))
+    assert.deepEqual(bounds[0],bounds[1])
+    await panel.tap()
+    assert.equal(await p.locator('.foReview[open]').count(),0)
    }else{
     const row=p.locator('.teamSelect[data-team="1"]')
     await row.tap()

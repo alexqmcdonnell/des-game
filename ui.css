@@ -621,7 +621,9 @@ body header #tableSettings:has(#sound[aria-pressed=false]) #testSound{display:no
 }
 #playOfGame small{display:flex;align-items:center;gap:4px;white-space:nowrap}
 #playOfGame small>span:last-child{overflow:hidden;text-overflow:ellipsis}
-#playOfGame>svg{position:absolute;right:12px;top:calc(50% - 16px);width:32px;color:var(--ui-accent)}
+#playOfGame>svg,.foNotice>.perfectMark{position:absolute;right:12px;top:calc(50% - 16px);width:32px;height:32px}
+#playOfGame>svg{color:var(--ui-accent)}
+.foNotice>.perfectMark{pointer-events:none}
 #playOfGame:active>svg,#board .foNotice button:active svg{transform:scale(.9)}
 @media(max-width:790px){
  #board .matchFinal :is(#playOfGame,.foNotice.arrived){margin:0 10px 12px}
@@ -817,6 +819,10 @@ body:has(#board.lineup .mat) .bar .roundInfo span{font-size:11px;color:var(--ui-
 @media(prefers-reduced-motion:no-preference){
  #board .foNotice.arrived .coachCall span:not(.thinking){animation:foTickIn .4s ease-in-out}
  #board .foNotice.arrived .coachCall>.leaving{animation:foTickOut .26s ease-in-out forwards}
+ .foNotice>.perfectMark{animation:foSealIn .4s ease-in-out}
+ .foNotice>.perfectMark path{stroke-dasharray:1;animation:foCheck .3s .2s ease-in-out backwards}
+ @keyframes foSealIn{from{opacity:0;transform:scale(.7)}}
+ @keyframes foCheck{from{stroke-dashoffset:1}}
  @keyframes foTickIn{from{opacity:0;transform:translateY(75%)}}
  @keyframes foTickOut{to{opacity:0;transform:translateY(-75%)}}
 }

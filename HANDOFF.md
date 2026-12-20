@@ -86,7 +86,7 @@ How to play, step 3, shows two real power panels so players can find the instruc
 
 ### Final Optimization review
 
-Coach Des appears only on results. Show the entire navy cap as he looks down to call a play, holding the sheet. The selected team already shows card scores, so skip the separate top scorer summary. Use bundled Inter across devices for consistent text metrics. The avatar has an open blue sky and a ring-free sheet. Keep the review focused on the ticker and verdict. The football theme stays in the portrait. Only a better move makes the panel tappable. Check both verdicts at phone size.
+Coach Des appears only on results. Show the entire navy cap as he looks down to call a play, holding the sheet. The selected team already shows card scores, so skip the separate top scorer summary. Use bundled Inter across devices for consistent text metrics. The avatar has an open blue sky and a ring-free sheet. Keep the review focused on the ticker and verdict. The football theme stays in the portrait. For a perfect move, draw a noninteractive white circled check in the same spot and size as the Play button. Only a better move makes the panel tappable. Check both verdicts at phone size.
 
 A finished seat gets its own pre-decision row, hand and actual score. The client checks that position once using the same ordered options as live play. Preserve this ordering for saves and keep private hands out of shared history. Run `node --test final-review.test.mjs` and, with the site served on port 4180, `node qa/final-review.cjs`. Browser fixtures use intercepted table requests.
 
