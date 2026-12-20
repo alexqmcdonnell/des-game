@@ -11,7 +11,7 @@ function card(id,i,showStars=false){
  return `<div class="tourCard" style="--i:${i}"><img class="tourArt" alt="" draggable="false" src="${dreamArt(id)}"><b>${c.name.replace(' Des','')}</b>${value}</div>`
 }
 function hand(){
- return '<div class="tourFan">'+[4,1,8].map((id,i)=>card(id,i)).join('')+'</div>'
+ return '<div class="tourFan">'+[4,6,8].map((id,i)=>card(id,i)).join('')+'</div>'
 }
 function team(ids=[],showStars=false){
  return '<div class="tourTeam">'+Array.from({length:6},(_,i)=>

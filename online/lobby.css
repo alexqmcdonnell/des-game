@@ -250,6 +250,11 @@ body.atLobby main#board{
  box-sizing:border-box;width:min(90vw,340px);margin:auto;padding:18px;border:0;
  border-radius:20px;background:var(--ui-paper,#fffaf1);color:var(--ui-ink)
 }
+/* Leave the lower half free for the keyboard and iOS AutoFill bar. */
+@media (pointer:coarse), (max-width:600px){
+ #renameSeat{inset:max(12px,env(safe-area-inset-top),min(15svh,50svh - 230px)) 0 auto;margin:0 auto}
+ #seatName{font-size:16px}
+}
 #renameSeat::backdrop{background:#06152dcc;backdrop-filter:blur(4px)}
 #renameSeat label{font:700 22px/1.2 Bitter,serif;margin:0 0 12px;text-align:left}
 #renameSeat .renameActions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}

@@ -6,6 +6,10 @@ assert(['127.0.0.1','localhost'].includes(url.hostname))
  const browser=await chromium.launch({executablePath:'/usr/bin/chromium'})
  try{
   const errors=[]
+  async function checkKeyboardSpace(page){
+   const box=await page.locator("#renameSeat").boundingBox()
+   assert(box.y>=10 && box.y+box.height<=page.viewportSize().height/2,"Keep name controls above the keyboard")
+  }
   async function enter(width,height,name,invite){
    const p=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:true,reducedMotion:width===320?'reduce':'no-preference'})
    p.setDefaultTimeout(10000)
@@ -29,6 +33,7 @@ assert(['127.0.0.1','localhost'].includes(url.hostname))
   await guest.fill('#seatName','alex')
   await guest.press('#seatName','Enter')
   await guest.waitForSelector('#nameError:not(:empty)')
+  await checkKeyboardSpace(guest)
   await guest.fill('#seatName','Casey7')
   await host.tap('#roomAddBot')
   await guest.waitForSelector('#roomSeats li:nth-child(3)')
@@ -38,6 +43,7 @@ assert(['127.0.0.1','localhost'].includes(url.hostname))
   await host.getByText('Casey7',{exact:true}).waitFor()
   assert.equal(await guest.evaluate(()=>localStorage.getItem('des.online.name')),'Casey7')
   await host.tap('.editSeatName')
+  await checkKeyboardSpace(host)
   await host.fill('#seatName','Test')
   await host.tap('#renameSeat [type=button]')
   assert.equal(await host.locator('.editSeatName').innerText(),'Alex')

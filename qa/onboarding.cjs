@@ -68,7 +68,8 @@ const base=process.argv[2]||'http://127.0.0.1:4180/'
      const played=tour.locator('.tourSlot .tourCard')
      await played.waitFor()
      await played.evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished)))
-     assert.equal(await played.locator('b').textContent(),'DJ')
+     assert.equal(await played.locator('b').textContent(),'Jockey')
+     assert.equal(await tour.locator('.tourSlot:first-child .tourCard').count(),1)
      assert.equal(await hand.count(),2)
      assert.equal(await tour.locator('.tourSlot:empty').count(),5)
     }
