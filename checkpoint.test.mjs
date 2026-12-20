@@ -326,7 +326,7 @@ test('an accepted deal resumes before the first placement, including a pending c
 
 test('resuming either side of a Dining placement consumes the same neighbor exactly once',t=>{
  memory(t)
- const s=newGame(M,{seed:17,players:2})
+ const s=newGame(M,{seed:3,players:2})
  const choose=(game,id)=>game.advance(game.q.options.findIndex(o=>o.id===id))
  choose(s,13)
  s.advance(0)
@@ -368,7 +368,7 @@ test('Rules 15 · a saved first-turn Jockey keeps Photo Finish when the next new
  const saved=resumeGame(M)
  assert.equal(saved.g.rules,15)
  const current=newGame(M,{players:2,seed:2,first:0})
- assert.equal(current.g.rules,20)
+ assert.equal(current.g.rules,21)
  current.advance(1)
  current.advance(0)
  for(const [session,power,stars] of [[current,'Inside Rail',3],[saved,'Photo Finish',0]]){

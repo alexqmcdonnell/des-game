@@ -2,7 +2,7 @@ import {moved,buffet,diningFull,consumed,DINER,SPENT_DINER,recoverySlots,attacka
 import {bot} from './lineup-ai.mjs?v=83'
 export {buffet,diningFull,consumed,DINER,attackableTeam,disturbed,YOGA,STILL,stillId,variants,SANTA,LAWN,LAWN_CAP,PEACE_ROUNDS,lawnId,growth,scoringFor,gain,echoes,cards,getCard,baseId,stackSize,pancakeId,unwrap,places,pile,score,localScore,bonuses,seats,names,slots,edges,neighbors,isProtected,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical,bot}
 
-export const RULES=20
+export const RULES=21
 // Only an uncommitted second choice can be undone. Earlier saves pick
 // the outgoing hand card before choosing a rival teammate.
 export function canCancel(q){

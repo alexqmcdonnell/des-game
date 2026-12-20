@@ -128,7 +128,7 @@ One Ref can double several eligible Deses. Two Captains in the same column can e
 
 | Des | Copies | Stars | Power | What happens |
 | --- | ---: | ---: | --- | --- |
-| Dining | 5 | 2 | 🍽️ Gluten-Free Menu | Eat cards from two adjacent slots. +1★ per card. (Place eaten cards under Dining Des. Can’t eat if team is full. Loses meal if moved.) |
+| Dining | 4 | 2 | 🍽️ Gluten-Free Menu | Eat cards from two adjacent slots. +1★ per card. (Place eaten cards under Dining Des. Can’t eat if team is full. Loses meal if moved.) |
 | Doctor | 3 | 1 | Resuscitate | Add any card from the Discard pile to your hand or team. |
 | Costco | 4 | 1 | Buy in Bulk | Draw 2 cards. |
 | DJ | 4 | 2 | Remix | Rearrange your team however you wish. Then 🗡️ **Attack:** Swap 1 card from a rival team with one from your hand. |
@@ -150,7 +150,7 @@ For example, start with four cards after your opening draw. Play Disney, Disney 
 | Des | Copies | Stars | Power | What happens |
 | --- | ---: | ---: | --- | --- |
 | Contractor | 6 | 1 | Home Inspection | 🗡️ **Attack** See a rival’s full hand. Take any 1 card. |
-| Skipper | 5 | 2 | Takeout | 🗡️ **Attack** Discard 1 Des from a rival’s team. |
+| Skipper | 6 | 2 | Takeout | 🗡️ **Attack** Discard 1 Des from a rival’s team. |
 | Bartender | 4 | 2 | On the House | 🗡️ **Attack** Discard 1 rival card. Replace it with a card from your hand. |
 | Pickle | 6 | 3 | Rally | 🗡️ **Attack** Challenge a rival to rock paper scissors. Winner takes 1 card from loser’s team and adds to their hand. |
 | Investor | 2 | 1 | Due Diligence | ⚡ **Special Attack** Guess each rival’s hand size. For each correct guess, take 1 card from their team into your hand. (Cannot be blocked by Security) |

@@ -3,7 +3,7 @@
 Use the [design system](DESIGN-SYSTEM.md) to translate this intent into shared components and browser checks.
 
 **Build the best team of six.** A satisfying turn starts with noticing a possible combination, lifting a card and seeing exactly where it will land. Protect that sequence. A player returning after a distraction should recognize whose turn it is, what changed and what they can touch.
-The 90-card deck includes four Costco and three Disney. Slot 11 trades one extra play for another draw power.
+The 90-card deck includes four Costco and three Disney. Slot 11 trades one extra play for another draw power. Slot 47 now goes to Skipper, bringing Dining to four copies and Skipper to six.
 
 | Replace or pass | Read and place | Choose a rival card |
 | --- | --- | --- |

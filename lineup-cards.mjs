@@ -4,8 +4,8 @@ export const slots=['A1','A2','A3','B1','B2','B3']
 export const edges=[[0,1],[1,2],[3,4],[4,5],[0,3],[1,4],[2,5]]
 export const neighbors=slots.map((_,s)=>edges.flatMap(([a,b])=>s===a?[b]:s===b?[a]:[]))
 const colors=['#ad1633','#7822a9','#9b3921','#3d51af','#282b34','#006b62','#aa4700','#61447c','#507100','#731836','#0c5486','#b12b71','#08703f','#864016','#00717f','#465f27','#a3122a','#6b2fb3','#2f7d6b','#3f7f1a']
-// Copies per role, in role order: 90 cards. Rules 20 moved slot 11 from Disney to Costco.
-const copies=[3,4,4,3,4,7,5,6,6,5,5,4,2,7,4,4,4,5,4,4]
+// Copies per role, in role order: 90 cards. Rules 21 moves slot 47 from Dining to Skipper.
+const copies=[3,4,4,3,4,7,5,6,6,4,6,4,2,7,4,4,4,5,4,4]
 const data=[
  ['Doctor',1,'Resuscitate','Add any card from the Discard pile to your hand or team.'],
  ['DJ',2,'Remix',"Rearrange your team however you wish. Then Attack: Swap 1 card from a rival team with one from your hand."],
@@ -170,11 +170,7 @@ export function doubles(a,b,vertical){
 // scores. Bind the rules once, without changing other games on this worker.
 function makeScoring(rules){
  const legacy=rules<11
- const deck=rules<20?cards.slice():cards
- if(rules<20){
-  deck[2]={...cards[2],count:3}
-  deck[3]={...cards[3],count:4}
- }
+ const deck=rules<21?cards.slice():cards
  if(rules>=14&&rules<18)deck[DINER]={...cards[DINER],condition:'Eat two adjacent cards. Place them under this card. +1★ per card. A stack counts as one pick. (discard stack if this card moves)'}
  if(rules<16)deck[6]={...cards[6],stars:0,badge:'★0',power:'Photo Finish',text:'Photo Finish',condition:'+1★ per adjacent card.'}
  if(rules===14)deck[LAWN]={...cards[LAWN],condition:'Once per turn, you may place one card from your hand under this card. +1★ for each. (discard stack if this card moves)'}
@@ -184,8 +180,17 @@ function makeScoring(rules){
  if(legacy)deck[CONCERT]={...cards[CONCERT],condition:'Double ★ if you have another Concert on your team'}
  if(rules<12)deck[DINER]={...cards[DINER],name:'Diner Des',stars:3,badge:'★3',attack:true,blockable:true,timing:'play',
   power:'Gluten-free Menu',text:'Gluten-free Menu',condition:'Attack: Ask a specific rival for a specific Des. If it’s in their hand, you take it. If not, they choose a card to give you.'}
+ // Apply historical counts after restoring earlier versions of each role.
+ if(rules<21){
+  deck[9]={...deck[9],count:5}
+  deck[10]={...deck[10],count:5}
+ }
+ if(rules<20){
+  deck[2]={...deck[2],count:3}
+  deck[3]={...deck[3],count:4}
+ }
  const savedStacks=new Map()
- const card=rules<20?id=>{
+ const card=rules<21?id=>{
   if(deck[id])return deck[id]
   if(id==null)return null
   if(!savedStacks.has(id)){
@@ -241,6 +246,6 @@ function makeScoring(rules){
  }
  return {cards:deck,getCard:card,rail,gain,builds,echoes,doubled,plus,tally,localScore,bonuses,score}
 }
-const current=makeScoring(20),previousDeck=makeScoring(19),beforeFull=makeScoring(17),photoFinish=makeScoring(15),uncappedLawn=makeScoring(14),unlimited=makeScoring(13),optional=makeScoring(12),concert=makeScoring(11),original=makeScoring(10)
-export const scoringFor=rules=>rules<11?original:rules<12?concert:rules===12?optional:rules===13?unlimited:rules===14?uncappedLawn:rules===15?photoFinish:rules<18?beforeFull:rules<20?previousDeck:current
+const current=makeScoring(21),bulkDeck=makeScoring(20),previousDeck=makeScoring(19),beforeFull=makeScoring(17),photoFinish=makeScoring(15),uncappedLawn=makeScoring(14),unlimited=makeScoring(13),optional=makeScoring(12),concert=makeScoring(11),original=makeScoring(10)
+export const scoringFor=rules=>rules<11?original:rules<12?concert:rules===12?optional:rules===13?unlimited:rules===14?uncappedLawn:rules===15?photoFinish:rules<18?beforeFull:rules<20?previousDeck:rules===20?bulkDeck:current
 export const {gain,builds,echoes,doubled,plus,tally,localScore,bonuses,score}=current

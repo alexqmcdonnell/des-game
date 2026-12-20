@@ -197,7 +197,7 @@ for(const onlyBots of [false,true])test(onlyBots?'two tied bots can resolve the 
 
  // Replay a known tied deal up to the host's final choice. Let the handler
  // calculate the scores and create its own tie, including the bot schedule.
- const deal=onlyBots?6:86
+ const deal=onlyBots?169:86
  const game=table({names:state.names,seed:deal})
  const moves=[]
  while(game.q&&!(game.q.type==='finalSwap'&&game.q.i===0)){
@@ -243,7 +243,7 @@ for(const onlyBots of [false,true])test(onlyBots?'two tied bots can resolve the 
 test('a human Rally against a bot returns both signs without another poll',async t=>{
  const {act,start,seed,read}=setup(t)
  const {rev}=await start()
- seed(0,Array(21).fill(0))
+ seed(64,Array(43).fill(0))
  const q=table(read()).q
  assert.equal(q.type,'rps')
  assert.equal(q.i,0)
@@ -251,6 +251,6 @@ test('a human Rally against a bot returns both signs without another poll',async
  const result=await act(0,'move',{rev,index:0})
  assert.equal(result.rev,rev+1)
  assert.equal(result.snapshot.v.log[0].point.throws[0],0)
- assert.equal(read().moves.length,23)
+ assert.equal(read().moves.length,45)
  assert.equal(result.snapshot.v.question.type,'rps')
 })
