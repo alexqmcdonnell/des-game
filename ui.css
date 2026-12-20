@@ -598,14 +598,14 @@ body header #tableSettings:has(#sound[aria-pressed=false]) #testSound{display:no
 
 /* Shared artwork column and action rail on the two results features. */
 #board .matchFinal :is(#playOfGame,.foNotice){
- --portrait:clamp(88px,29vw,124px);--rail:48px;
- container-type:inline-size;--detail-start:clamp(67px,33cqw - 28px,124px);--panel-height:clamp(86px,22vw,94px);
+ --portrait:clamp(88px,29vw,134px);--rail:48px;
+ container-type:inline-size;--detail-start:clamp(77px,33cqw - 18px,var(--portrait));--panel-height:clamp(86px,22vw,94px);
  display:flex;align-items:center;position:relative;overflow:hidden;flex:none;
  box-sizing:border-box;border:0;border-radius:14px;background:var(--ui-ink);color:var(--ui-paper);text-align:left
 }
 #board .matchFinal :is(#playOfGame,.foNotice)>img{
  position:absolute;inset:0 auto 0 0;height:100%;width:var(--portrait);object-fit:cover;
- --fade:linear-gradient(90deg,#000 calc(var(--detail-start) * .62),transparent var(--detail-start));
+ --fade:linear-gradient(90deg,#000 calc(var(--detail-start) * .66),transparent var(--detail-start));
  -webkit-mask-image:var(--fade);mask-image:var(--fade)
 }
 #board .matchFinal :is(#playOfGame,.foNotice) b{
