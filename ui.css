@@ -860,11 +860,14 @@ body:has(.foReview[open]){overflow:hidden}
  #board[data-players="6"] .matchFinal .finalHighlight :is(h3,span){line-height:1.2}
 }
 
-:is(#roomForm,.aiOptions) label.statsPreference{
+:is(#roomForm,.aiOptions) label:is(.statsPreference,.connectionPreference){
  display:flex;align-items:center;gap:8px;grid-column:1/-1;width:100%;min-height:32px;
- margin:4px 0 7px;text-align:left;color:var(--ui-ink);font:400 13px/1.25 var(--ui-sans);cursor:pointer
+ margin:0;text-align:left;color:var(--ui-ink);font:400 13px/1.25 var(--ui-sans);cursor:pointer
 }
-:is(#roomForm,.aiOptions) label.statsPreference input{
+:is(#roomForm,.aiOptions) label:is(.statsPreference,.connectionPreference) input{
  position:static;appearance:auto;opacity:1;flex:none;width:17px;height:17px;min-height:0;
  margin:0;padding:0;accent-color:var(--ui-ink)
 }
+
+:is(#roomForm,.aiOptions) label.connectionPreference[hidden]{display:none}
+:is(#roomForm,.aiOptions) label.connectionPreference{margin-bottom:6px}

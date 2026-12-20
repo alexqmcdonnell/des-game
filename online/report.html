@@ -14,16 +14,17 @@ strong{display:block;font-size:30px;color:#24dfd0}section{border-top:1px solid #
 .bar i{display:block;width:100%;background:#24dfd0;border-radius:4px 4px 0 0}
 #axis{display:flex;justify-content:space-between;font-size:13px;color:#c1cfdc}
 table{border-collapse:collapse;width:100%;text-align:left;white-space:nowrap}td,th{padding:12px 16px 12px 0;border-bottom:1px solid #28415c}th{color:#24dfd0}#scroll{overflow:auto;max-height:60vh}
+td:nth-child(3){white-space:pre-line;min-width:200px}
 </style>
 <header><div><small>Des of All Trades · Private</small><h1>Game activity</h1></div>
 <div class="controls"><select id="period" aria-label="Time range"><option value="30">30 days</option><option value="7">7 days</option><option value="1">Today</option></select>
 <select id="mode" aria-label="Mode"><option value="">All games</option><option value="solo">Solo</option><option value="friends">Friends</option></select></div></header>
 <div id="metrics"></div>
 <section><h2>Starts and finishes</h2><div id="chart"></div><div id="axis"></div><p id="summary"></p></section>
-<section><div class="controls"><h2>Multiplayer history</h2><input type="search" placeholder="Find host or guest" aria-label="Find host or guest" id="search"></div>
-<div id="scroll"><table><thead><tr><th>Start · UTC</th><th>Host</th><th>Guests</th><th>Humans</th><th>AI</th><th>Deal</th><th>Minutes</th></tr></thead><tbody></tbody></table></div>
+<section><div class="controls"><h2>Game history</h2><input type="search" placeholder="Find name or IP" aria-label="Find name or IP" id="search"></div>
+<div id="scroll"><table><thead><tr><th>Start · UTC</th><th>Mode</th><th>Players · shared IPs</th><th>Humans</th><th>AI</th><th>Deal</th><th>Minutes</th></tr></thead><tbody></tbody></table></div>
 <p id="empty"></p></section>
-<footer>Private snapshot · UTC calendar days · Up to 10,000 recent games. Duration includes pauses until final teams are set. A dash means no finish was recorded. Devices count participating browsers. Names can be withheld.</footer>
+<footer>Private snapshot · UTC calendar days · Up to 10,000 recent games. Duration includes pauses until final teams are set. A dash means no finish was recorded. Devices count participating browsers. Names can be withheld. IPs are optional and shown for 24 hours.</footer>
 <script>
 const data=/*ROWS*/
 const $=s=>document.querySelector(s)
@@ -51,13 +52,17 @@ function draw(){
  $('#axis').replaceChildren(...[...new Set([days[0],days.at(-1)])].map(d=>{const s=document.createElement('span');s.textContent=d;return s}))
  $('#summary').textContent=rows.length?'Teal shows finishes within each day’s starts. Peak volume was '+max+' games in a day.':'No games recorded in this period.'
  const q=$('#search').value.trim().toLowerCase()
- const matches=rows.filter(r=>r.mode==='friends'&&[r.host,r.guests].some(s=>(s||'').toLowerCase().includes(q)))
+ const players=r=>r.people.map(p=>{
+  const show=p.ip&&p.expires>Date.now()
+  return p.role+' · '+(p.role==='Solo'&&!show?'—':p.name||'—')+(show?' · '+p.ip:'')
+ }).join('\n')
+ const matches=rows.filter(r=>!q||players(r).toLowerCase().includes(q))
  const body=$('tbody');body.replaceChildren()
  for(const r of matches){
   const row=body.insertRow()
-  for(const v of [r.start_utc.slice(0,16),r.host,r.guests,r.humans,r.bots,r.rematch?'Rematch':'First',r.minutes])row.insertCell().textContent=v??'—'
+  for(const v of [r.start_utc.slice(0,16),r.mode,players(r),r.humans,r.bots,r.rematch?'Rematch':'First',r.minutes])row.insertCell().textContent=v??'—'
  }
- $('#empty').textContent=matches.length?matches.length+' multiplayer games':'No matching multiplayer games'
+ $('#empty').textContent=matches.length?matches.length+' games':'No matching games'
 }
-document.addEventListener('input',draw);draw()
+document.addEventListener('input',draw);setInterval(draw,60000);draw()
 </script></html>

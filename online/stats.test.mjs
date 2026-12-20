@@ -8,11 +8,12 @@ test('solo reports are write-only, bounded, idempotent and expire',async t=>{
  const db=new DatabaseSync(':memory:')
  t.after(()=>db.close())
  db.exec(readFileSync(new URL('./drizzle/0001_game_stats.sql',import.meta.url),'utf8'))
+ db.exec(readFileSync(new URL('./drizzle/0002_player_connections.sql',import.meta.url),'utf8'))
  const DB={prepare:sql=>({bind:(...args)=>({run:()=>db.prepare(sql).run(...args)})})}
  const origin='https://desgame.ca',started=Date.now()-120000
  const initial={id:'a'.repeat(32),device:'b'.repeat(32),started,seats:4,rematch:false,finished:null}
  const post=(extra={},site=origin)=>soloStats(new Request(origin+'/api/solo-stats',{method:'POST',
-   headers:{Origin:site,'Content-Type':'application/json','Content-Length':'300'},
+   headers:{Origin:site,'Content-Type':'application/json','Content-Length':'300','CF-Connecting-IP':'2001:db8::1'},
    body:JSON.stringify({...initial,...extra})}),DB)
  assert.equal((await post({},'https://example.org')).status,403)
  assert.equal((await post({seats:7})).status,400)
@@ -24,8 +25,16 @@ test('solo reports are write-only, bounded, idempotent and expire',async t=>{
  const stats=db.prepare('SELECT * FROM game_daily').get()
  assert.deepEqual([stats.starts,stats.completions,stats.devices,stats.rematches,stats.avg_minutes],[2,1,1,1,2])
  assert(!JSON.stringify(db.prepare('SELECT * FROM game_stats').all()).includes('secret'))
+ assert.equal(db.prepare('SELECT count(*) n FROM player_connections').get().n,0)
+ await post({id:'d'.repeat(32),started:Date.now(),shareIP:true,name:'Example',ip:'invalid'})
+ const player=db.prepare('SELECT * FROM game_players WHERE ip IS NOT NULL').get()
+ assert.equal(player.ip,'2001:db8::1')
+ assert.equal(player.display_name,'Example')
+ db.exec('UPDATE player_connections SET expires=0')
+ assert.equal(db.prepare('SELECT count(*) n FROM game_players WHERE ip IS NOT NULL').get().n,0)
  db.exec('UPDATE game_stats SET started=0')
  await purge(DB)
+ assert.equal(db.prepare('SELECT count(*) n FROM player_connections').get().n,0)
  assert.equal(db.prepare('SELECT count(*) n FROM game_stats').get().n,0)
 })
 

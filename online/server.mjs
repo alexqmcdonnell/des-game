@@ -1,4 +1,4 @@
-import {device,multiplayer,save} from './stats.mjs'
+import {device,multiplayer,save,connection,recordConnection} from './stats.mjs'
 import {startTie,throwTie,tieView} from '../tiebreak.mjs'
 import {faceCount,freeFace,randomFace} from '../faces.mjs'
 import {table} from './engine.mjs'
@@ -129,12 +129,16 @@ const pollSQL=`SELECT rev,CASE WHEN rev=? AND (json_extract(payload,'$.botAt') I
  THEN json_extract(payload,'$.chat') END AS messages
  FROM des_rooms WHERE room_key=? AND expires>?`
 
-async function serve(db,body,ctx){
+async function serve(db,body,ctx,request){
+ const entry=ctx&&['create','join'].includes(body.action)?connection(request,body):null
+ function remember(){
+  if(entry)ctx.waitUntil(Promise.resolve().then(()=>recordConnection(db,entry)).catch(()=>console.warn('Connection stats unavailable')))
+ }
  const {action,code,token,index,seat}=body
  const [key,credential]=await Promise.all([digest(code),digest(code+':'+token)])
  const now=Date.now(),expires=now+DAY
  if(action==='create'){
-  const room={status:'lobby',game:0,stats:[device(body.stats)],faces:[randomFace([])],names:[playerName(body.name)],keys:[credential]}
+  const room={status:'lobby',game:0,stats:[device(body.stats)],connections:[entry?.ref||null],faces:[randomFace([])],names:[playerName(body.name)],keys:[credential]}
   // Each new table also clears a bounded number of abandoned ones. Expired
   // rows never grant access, even if physical cleanup hasn't reached them.
   const [,insert]=await db.batch([
@@ -142,7 +146,7 @@ async function serve(db,body,ctx){
    db.prepare('INSERT INTO des_rooms(room_key,rev,expires,payload) VALUES(?,1,?,?) ON CONFLICT(room_key) DO NOTHING')
     .bind(key,expires,JSON.stringify(room))
   ])
-  if(insert.meta.changes)return result(code,1,room,0)
+  if(insert.meta.changes){remember();return result(code,1,room,0)}
  }
  // Concurrent lobby joins can be retried against the latest roster. A move
  // may only ever apply to the exact prompt its player saw.
@@ -187,6 +191,8 @@ async function serve(db,body,ctx){
    if(room.names.some(n=>n.toLowerCase()===name.toLowerCase()))fail(409,'That name is taken. Pick another one.')
    me=room.names.length
    room.stats?.push(device(body.stats))
+   room.connections??=room.names.map(()=>null)
+   room.connections.push(entry?.ref||null)
    room.keys.push(credential)
    room.names.push(name)
    room.faces.push(randomFace(room.faces))
@@ -238,6 +244,7 @@ async function serve(db,body,ctx){
     if(room.names.length>=6)fail(409,'All six seats are taken.')
     const name=[...defaultNames.slice(1),'Ivy'].find(n=>!room.names.some(other=>other.toLowerCase()===n.toLowerCase()))
     room.stats?.push(null)
+    room.connections?.push(null)
     room.keys.push(null)
     room.names.push(name)
     room.faces.push(randomFace(room.faces))
@@ -262,6 +269,7 @@ async function serve(db,body,ctx){
     room.faces.splice(remove,1)
     room.names.splice(remove,1)
     room.stats?.splice(remove,1)
+    room.connections?.splice(remove,1)
     room.keys.splice(remove,1)
    }else if(action==='start'||action==='rematch'){
     if(me!==0)fail(403,'Only the host can deal.')
@@ -318,6 +326,7 @@ async function serve(db,body,ctx){
   const changed=await db.prepare('UPDATE des_rooms SET rev=rev+1,expires=?,payload=? WHERE room_key=? AND rev=? AND payload=?')
    .bind(expires,JSON.stringify(room),key,rev,payload).run()
   if(changed.meta.changes){
+   if(action==='join'&&room.stats?.[0])remember()
    // Only the successful writer records a transition, including a bot's last move.
    if(ctx&&previous!==room.status&&room.status!=='lobby'){
     const event=multiplayer(room,room.status==='finished'?now:null)
@@ -346,7 +355,7 @@ export default {
    return new Response(null,{status:204,headers})
   }
   if(request.method!=='POST')return reply({error:'Use POST.'},405)
-  try{return reply(await serve(env.DB,await readBody(request),ctx))}
+  try{return reply(await serve(env.DB,await readBody(request),ctx,request))}
   catch(error){
    if(error instanceof TableError)return reply({error:error.message},error.status)
    return reply({error:'The game is unavailable. Please reconnect.'},503)

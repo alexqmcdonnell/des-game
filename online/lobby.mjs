@@ -165,7 +165,7 @@ export function connect({endpoint,onState,cover}){
    ${resume&&!invited?`<button class="roomMinor" id="roomResume">Return to ${get(lobbyKey)===last?'lobby':'your game'}</button>`:''}`)
   const name=$('#roomName'),input=$('#roomCode'),submit=$('#roomSubmit span')
   const create=$('#roomCreateTab'),join=$('#roomJoinTab')
-  statsOption($('#roomSubmit'),true)
+  const preference=statsOption($('#roomSubmit'),true)
   name.value=get(savedName)||''
   input.value=valid(code)?format(code):''
   function mode(joining){
@@ -217,7 +217,7 @@ export function connect({endpoint,onState,cover}){
     draft={action,code:joining?entered:newCode(),token:saved||newKey()}
    }
    auth={code:draft.code,token:draft.token}
-   send(action,{name:n,stats:deviceId()})
+   send(action,{name:n,stats:deviceId(),...preference()})
   }
  }
  function busy(value){

@@ -18,6 +18,7 @@ function setup(t,onRead){
  t.after(()=>db.close())
  db.exec(readFileSync(new URL('./drizzle/0000_rooms.sql',import.meta.url),'utf8'))
  db.exec(readFileSync(new URL('./drizzle/0001_game_stats.sql',import.meta.url),'utf8'))
+ db.exec(readFileSync(new URL('./drizzle/0002_player_connections.sql',import.meta.url),'utf8'))
  const DB={
   prepare(sql){return {bind(...args){
    const stmt=db.prepare(sql)
@@ -34,7 +35,7 @@ function setup(t,onRead){
  }
  async function send(body,options={}){
   const request=new Request(endpoint,{
-   method:'POST',headers:{'Content-Type':'application/json',Origin:site},body:JSON.stringify(body),...options
+   method:'POST',headers:{'Content-Type':'application/json',Origin:site,'CF-Connecting-IP':'192.0.2.'+(names.indexOf(body.name)+1)},body:JSON.stringify(body),...options
   })
   const tasks=[]
   const answer=await server.fetch(request,{DB},{waitUntil:p=>tasks.push(p)})
@@ -550,4 +551,19 @@ test('excluded host can play without adding a match',async t=>{
  await act(1,'join')
  await act(0,'start',{rev:2})
  assert.equal(db.prepare('SELECT count(*) n FROM game_stats').get().n,0)
+})
+
+test('connection sharing stays private and follows each consenting player through seat changes',async t=>{
+ const {act,db}=setup(t)
+ await act(0,'create',{shareIP:true})
+ await act(1,'join')
+ await act(2,'join',{shareIP:true})
+ await act(3,'join',{shareIP:false})
+ await act(0,'remove',{rev:4,seat:1})
+ await act(0,'addBot',{rev:5})
+ const view=await act(0,'start',{rev:6})
+ assert(!JSON.stringify(view).includes('192.0.2.'))
+ assert(!db.prepare('SELECT payload FROM des_rooms').get().payload.includes('192.0.2.'))
+ assert.deepEqual(db.prepare('SELECT role,display_name,ip FROM game_players ORDER BY player_index').all().map(r=>[...Object.values(r)]),
+  [['Host','Ari','192.0.2.1'],['Guest','Cam','192.0.2.3'],['Guest','Des',null]])
 })

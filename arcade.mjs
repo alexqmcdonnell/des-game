@@ -181,7 +181,7 @@ function launch(M){
   showingIntro=true
   const saved=session?null:resumeGame(M,{six,players:requested>=2&&requested<=6?requested:undefined})
   if(saved)players=saved.g.seats.length
-  intro(key,(n,keep)=>{
+  intro(key,(n,keep,sharing)=>{
    const resuming=keep&&saved
    const first=g&&n===players?(g.starter+1)%players:0
    players=resuming?saved.g.seats.length:n
@@ -194,7 +194,7 @@ function launch(M){
    if(!resuming)clearGame()
    session=resuming?saved:newGame(M,{players,first,six,mixed:true})
    if(!resuming)session.saveDeal()
-   finishStats=trackDeal(session.seed,players,!!resuming,!!state?.winners.length)
+   finishStats=trackDeal(session.seed,players,!!resuming,!!state?.winners.length,sharing)
    playerFaces=dealFaces(session.seed,players)
    myName=M.names[me]
    try{myName=localStorage.getItem('des.online.name')?.trim()||myName}catch{}
