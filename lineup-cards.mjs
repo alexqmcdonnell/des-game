@@ -115,6 +115,13 @@ export function moved(id,rules=14){
  if(rules>=14&&consumed(id))return DINER
  return rules>=6&&growth(id)?LAWN:id
 }
+// An explicit swap moves both cards, even with equal growth.
+export function swapped(team,a,b,rules){
+ const row=clone(team)
+ row[a]=moved(team[b],rules)
+ row[b]=moved(team[a],rules)
+ return row
+}
 // Remix commits a layout, not a series of taps. Equal stacks that can
 // stay in their original spots keep their own face-down cards.
 export function disturbed(row,original,rules=14){

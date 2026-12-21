@@ -1097,7 +1097,7 @@ function launch(M){
  // still excludes Security, even when the deck ran out.
  function canSelectHand(k){
   const p=state.question
-  if(p?.optimize&&mix)return false
+  if(p?.optimize&&(mix||p.extra))return false
   if(p?.type==='finalSwap')return !finalPair&&p.options.some(o=>o.hand===k)
   return state.closing||state.rules>=2||state.hand[k]?.id!==5
  }
@@ -1158,6 +1158,8 @@ function launch(M){
  function placementHint(c,v){
   if(c.id===0)return doctorHint(c,v)
   if(openingHint(c,v))return ''
+  if(c.id===3&&v.rules>=24&&!v.closing&&v.players[0].slots.filter(Boolean).length===5)
+   return 'Swap two teammates or keep. Then draw 1.'
   if(c.id===3&&!v.hand.some((h,k)=>k!==v.question.hand&&(v.rules>=2||h.id!==5)))
    return v.rules>=19?'No extra play. You still draw 1 card.':'No other Des to play. You won’t draw for FastPass.'
   if(c.attack&&v.players.slice(1).every(r=>!M.attackableTeam(r.slots,v.rules)))return smallTeamNotice
@@ -1174,7 +1176,7 @@ function launch(M){
   if(finalPair)return 'Swap these cards?'
   if(finalHand!=null)return 'Place '+state.hand[finalHand].name
   if(swapFrom!=null)return mix[swapFrom]?'Swap with '+mix[swapFrom].name:'Choose a teammate'
-  return state.question.optimize?mix?'Swap two teammates':'Optimize your team':'Final Optimization'
+  return state.question.optimize?mix?'Swap two teammates':state.question.title:'Final Optimization'
  }
  function cornerHint(){
   const p=state.question
@@ -1217,6 +1219,7 @@ function launch(M){
  }
  function effectText(c,i,extra=false){
   if(openingHint(c,state))return ''
+  if(c.id===3&&extra&&state.question?.optimize)return 'Swap two teammates or keep. Then draw 1.'
   if(c.id===3&&extra)return state.rules>=19?'Another FastPass!':'Another FastPass! Draw 1 for each completed extra play.'
   if(c.timing==='score')return ''
   if(state.closing)return 'Deck empty. Only scoring powers apply.'
@@ -1331,7 +1334,7 @@ function launch(M){
    if(p.type==='offer'||p.type==='rival')return ''
    if(p.type==='endTurn')return ''
    if(p.type==='mow')return skip(opts.findIndex(o=>o.pass),'Skip mowing')
-   if(p.type==='trim'||p.type==='play'&&!p.extra)return ''
+   if(p.type==='trim'||p.optimize||p.type==='play'&&!p.extra)return ''
    if(p.type==='remix'){
     const k=mixIndex()
     return '<button id="undoMix">Reset</button><button class="action" id="lockMix" data-action="'+k+'">Confirm</button>'
@@ -1409,7 +1412,7 @@ function launch(M){
   if(!p?.optimize&&p?.type!=='finalSwap')return ''
   if(p.optimize&&!mix){
    const pass=p.options.findIndex(o=>o.pass)
-   return '<div class="swapActions"><button id="passTurn" data-action="'+pass+'">Pass</button><button class="ui-secondary" id="startSwap">Swap</button></div>'
+   return '<div class="swapActions"><button id="passTurn" data-action="'+pass+'">'+(p.extra?'Keep':'Pass')+'</button><button class="ui-secondary" id="startSwap">Swap</button></div>'
   }
   const k=finalPair?p.options.findIndex(o=>o.a===finalPair[0]&&o.b===finalPair[1]):0
   const undo=p.optimize||finalPair||swapFrom!=null||finalHand!=null?'<button id="undoMix">'+(finalPair?'Undo':'Cancel')+'</button>':''

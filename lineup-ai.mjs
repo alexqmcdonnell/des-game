@@ -1,5 +1,5 @@
 // Evaluate the fixed 3×2 team layout using the same geometry as the rules.
-import {baseId,buffet,consumed,DINER,recoverySlots,attackableTeam,cards,scoringFor,blockSpots,isProtected,places,put,pile,stackSize,pancakeId,unwrap,growth,lawnId,disturbed,PEACE_ROUNDS} from './lineup-cards.mjs?v=83'
+import {swapped,baseId,buffet,consumed,DINER,recoverySlots,attackableTeam,cards,scoringFor,blockSpots,isProtected,places,put,pile,stackSize,pancakeId,unwrap,growth,lawnId,disturbed,PEACE_ROUNDS} from './lineup-cards.mjs?v=83'
 const slots=[0,1,2,3,4,5]
 // Duel Rally preferences, measured in bot rating points only (RALLY.md).
 // A stronger tactical play can still win, and printed scores never change.
@@ -327,6 +327,12 @@ export function bot(g,q,style='balanced',policy=2){
   // newly open spots, lost position bonuses and the next possible play.
   if(id===DINER&&g.rules>=13)row=buffet(row,slot,spare,g.rules)?.row??row
   let val=id===1?remixScore(row,g.rules,score):score(row)
+  if(id===3&&g.rules>=24&&r[slot]==null&&!row.includes(null)){
+   // The sixth spot earns a swap, even with no hand left.
+   for(let a=0;a<5;a++)for(let b=a+1;b<6;b++)val=Math.max(val,score(swapped(row,a,b,g.rules)))
+   if(!close)return val+.3
+   return val+(val>lead?100:val===lead?35:-30)
+  }
   if(id===DINER&&g.rules===12){
    const meal=buffet(row,slot,spare,g.rules)
    if(meal)val=Math.max(val,score(meal.row)+meal.food.length)
@@ -417,7 +423,7 @@ export function bot(g,q,style='balanced',policy=2){
   const ratings=new Map()
   return pick(o=>{
    if(o.a!=null)return score(o.row)+ahead*nextGain(o.row,hand)+(remaining?cover(o.row):0)
-   if(o.pass&&!q.extra)return score(r)+ahead*nextGain(r,hand)+(remaining?cover(r):0)+.05
+   if(o.pass&&(!q.extra||q.optimize))return score(r)+ahead*nextGain(r,hand)+(remaining?cover(r):0)+.05
    if(o.pass)return score(r)+(allFull?(total(i)>lead?100:total(i)===lead?35:-60):0)+.05
    if(!ratings.has(o.id))ratings.set(o.id,Math.max(...places(r,o.id,g.closing,g.rules).map(s=>place(o.id,s))))
    // In a duel also remember our own last play. At a larger table

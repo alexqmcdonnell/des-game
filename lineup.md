@@ -137,7 +137,7 @@ One Ref can double several eligible Deses. Two Captains in the same column can e
 
 **Resuscitate.** Take one discard, even the teammate you just replaced. Choose your hand or an empty spot on your team. If the team is full, you can replace any teammate, including Doctor. Discard the outgoing teammate and any cards underneath. A direct placement scores normally without using the play power. A Chef placed this way starts alone. Security protects adjacent teammates immediately. If there are no discards, Doctor gives you nothing.
 
-**FastPass.** You may play another Des from hand using normal placement rules. Resolve the extra play completely before drawing one. If the extra Des is Disney, you may play another, and so on. Each Disney draws one after his extra play resolves. If Disney is your last card, draw one immediately and end that FastPass. If you choose to skip an available extra play, skip that Disney’s draw.
+**FastPass.** If Disney fills your last empty spot, you may swap two teammates or keep your team. Draw one either way, even with an empty hand. Resolve this before checking for Final Optimization. Otherwise you may play another Des from hand using normal placement rules. Resolve the extra play completely before drawing one. If the extra Des is Disney, you may play another, and so on. Each Disney draws one after his extra play resolves. If Disney is your last card, draw one immediately and end that FastPass. If you choose to skip an available extra play, skip that Disney’s draw.
 
 For example, start with four cards after your opening draw. Play Disney, Disney and Costco. You have one card left. Draw two for Costco, then one for the second Disney and one for the first. You finish with five.
 
@@ -202,4 +202,4 @@ The [gallery](https://desgame.ca/cards.html) shows all 20 Deses. Tap a card to r
 
 In [the game](https://desgame.ca/), tap a card, tap **Play** and choose a highlighted spot. You can also drag from your hand or the enlarged card.
 
-When your team is full, tap **Swap** and choose two teammates or drag one teammate onto another. Check the preview before **Confirm swap**. To replace instead, play from hand as usual. **Pass** keeps your team intact. If you hold only Security cards, you may pass even with open spots. **Skip extra play** declines FastPass, even if you have an empty spot. Neither choice gives another draw.
+When your team is full, tap **Swap** and choose two teammates or drag one teammate onto another. Check the preview before **Confirm swap**. To replace instead, play from hand as usual. **Pass** keeps your team intact. If you hold only Security cards, you may pass even with open spots. **Skip extra play** declines an extra hand play, even if you have an empty spot. Neither choice gives another draw.

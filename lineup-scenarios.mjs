@@ -2830,3 +2830,59 @@ test('rules 21 keeps full-team draw restrictions and the old move list',()=>{
  assert.deepEqual(s.q.options.map(o=>o.hand??o.pass),[0,1,true])
  assert.deepEqual(s.g.hands[0],[doctor,costco])
 })
+
+test('FastPass in the last spot offers only a swap or keep, then draws once',()=>{
+ for(const keep of [false,true]){
+  const s=setup([disney,costco],{team:earlySix.slice(0,5),rules:RULES})
+  s.place(5)
+  assert(s.q.extra&&s.q.optimize)
+  assert.equal(s.q.options.length,16)
+  assert(s.q.options.every(o=>o.pass||o.a<o.b))
+  assert.deepEqual(s.g.hands[0],[costco,hiker])
+  s.pick('play',o=>keep?o.pass:o.a===0&&o.b===5)
+  s.next()
+  assert.deepEqual([...s.g.rows[0]],keep?[ref,jockey,skipper,chef,captain,disney]:[disney,jockey,skipper,chef,captain,ref])
+  assert.deepEqual(s.g.hands[0],[costco,hiker,chef])
+  assert.equal(s.g.log.filter(e=>e.optimize).length,keep?0:1)
+ }
+})
+
+test('a last-card Disney still swaps before drawing and entering Final Optimization',()=>{
+ const g=create(()=>.4,0,2)
+ g.rows=[earlySix.slice(0,5).concat(null),earlySix.slice()]
+ g.hands=[[],[]]
+ g.deck=[costco,disney]
+ const it=play(g)
+ assert.equal(it.next().value.type,'play')
+ assert.equal(it.next(0).value.type,'place')
+ const q=it.next(0).value
+ assert(q.optimize&&q.extra)
+ assert.deepEqual(g.hands[0],[])
+ const final=it.next(q.options.findIndex(o=>o.a===0&&o.b===1)).value
+ assert.equal(final.type,'finalSwap')
+ assert.equal(final.i,1)
+ assert.deepEqual(g.hands[0],[costco])
+ assert.equal(g.rows[0][0],jockey)
+ assert.equal(it.next(0).value.type,'finalSwap')
+ it.next(0)
+ assert.equal(g.finalPositions[0].row[0],jockey)
+})
+
+test('chained Disney filling spot six finishes the swap before both draws',()=>{
+ const s=setup([disney,disney],{team:earlySix.slice(0,4),rules:RULES,draws:[dj,hiker,chef]})
+ s.place(4)
+ assert(s.q.extra&&!s.q.optimize)
+ s.place(5)
+ assert(s.q.extra&&s.q.optimize)
+ assert.deepEqual(s.g.hands[0],[dj])
+ s.pick('play',o=>o.pass)
+ s.next()
+ assert.deepEqual(s.g.hands[0],[dj,hiker,chef])
+})
+
+test('saved rules 23 still offer replacement after sixth-slot Disney',()=>{
+ const s=setup([disney,costco],{team:earlySix.slice(0,5),rules:23})
+ s.place(5)
+ assert(s.q.extra&&!s.q.optimize)
+ assert(s.q.options.some(o=>o.id===costco))
+})

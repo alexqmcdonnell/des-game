@@ -21,7 +21,7 @@ export function prompt(q,state,who,swapping){
  let title,hint,hand
  switch(type){
   case 'play':
-   if(!extra||q.options.every(o=>o.pass))return
+   if(q.optimize||!extra||q.options.every(o=>o.pass))return
    title='Play another Des'
    hint='Then draw 1.'
    hand='Choose your extra Des'

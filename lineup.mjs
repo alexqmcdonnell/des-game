@@ -1,8 +1,8 @@
-import {moved,buffet,diningFull,consumed,DINER,SPENT_DINER,recoverySlots,attackableTeam,disturbed,YOGA,STILL,stillId,variants,SANTA,LAWN,LAWN_CAP,PEACE_ROUNDS,lawnId,growth,scoringFor,gain,echoes,cards,getCard,baseId,stackSize,pancakeId,unwrap,places,pile,score,localScore,bonuses,seats,names,slots,edges,neighbors,isProtected,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical} from './lineup-cards.mjs?v=83'
+import {swapped,moved,buffet,diningFull,consumed,DINER,SPENT_DINER,recoverySlots,attackableTeam,disturbed,YOGA,STILL,stillId,variants,SANTA,LAWN,LAWN_CAP,PEACE_ROUNDS,lawnId,growth,scoringFor,gain,echoes,cards,getCard,baseId,stackSize,pancakeId,unwrap,places,pile,score,localScore,bonuses,seats,names,slots,edges,neighbors,isProtected,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical} from './lineup-cards.mjs?v=83'
 import {bot} from './lineup-ai.mjs?v=83'
 export {buffet,diningFull,consumed,DINER,attackableTeam,disturbed,YOGA,STILL,stillId,variants,SANTA,LAWN,LAWN_CAP,PEACE_ROUNDS,lawnId,growth,scoringFor,gain,echoes,cards,getCard,baseId,stackSize,pancakeId,unwrap,places,pile,score,localScore,bonuses,seats,names,slots,edges,neighbors,isProtected,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical,bot}
 
-export const RULES=23
+export const RULES=24
 // Only an uncommitted second choice can be undone. Earlier saves pick
 // the outgoing hand card before choosing a rival teammate.
 export function canCancel(q){
@@ -22,7 +22,7 @@ export const meta={
  'Score each occupied spot separately, in any order. Always read printed stars, never a teammate’s total. Ref’s Official Ruling doubles adjacent Jockey, Pickle and Skipper. Captain doubles the teammate directly above or below. After adding bonuses, double the subtotal for every qualifying Ref and Captain.',
  'Start with printed stars and add every matching adjacent card bonus. Adjacent means sharing an edge. Diagonals never count. Jockey gets 2 extra stars in the left column. Hiker gets 2 per adjacent card with 0 or 1 printed star. A Chef stack counts as an adjacent card with 2 printed stars. These bonuses stack. Double this subtotal last if Ref or Captain applies. Recount when the team changes.',
  'Play one Chef to start a Pancake Stack worth 2 stars. On a later turn, you may add one Chef to a stack instead of filling a spot. Even with FastPass, play only one Chef per turn. Each extra Chef adds 2 stars. Captain doubles the whole stack. A stack fills one spot and moves together. If stolen or discarded, all its Chefs go to the same destination as individual cards.',
- 'Doctor adds any discard to your hand or an empty spot on your team. If your team is full, you can replace a teammate instead. A recovered teammate joins without a play power or stacking. Skip recovery if the pile is empty. Costco draws two cards. Disney lets you play another Des, resolve his power, then draw one card. If Disney is your last card, still draw one. Choosing to skip an available extra play forfeits its draw. A second Disney can grant another extra play.',
+ 'Doctor adds any discard to your hand or an empty spot on your team. If your team is full, you can replace a teammate instead. A recovered teammate joins without a play power or stacking. Skip recovery if the pile is empty. Costco draws two cards. Disney lets you play another Des, resolve his power, then draw one card. If Disney fills your last empty spot, instead swap two teammates or keep your team, then draw one either way. Otherwise, if Disney is your last card, still draw one. Choosing to skip an available extra play forfeits its draw. A second Disney can grant another extra play.',
  'A sword marks a blockable Attack. A lightning bolt marks a Special Attack, which Security cannot block. DJ rearranges his own team first, including empty spots. He can then swap one card from his hand with an unprotected rival teammate. The teammate goes into his hand, including every Chef in a stack. The card from hand takes that spot without activating its play power. Blocking stops only the swap.',
  'Contractor privately sees one rival’s hand and takes a card. If your team is full after placing Dining, skip the meal. Otherwise eat cards from two adjacent slots. Choose which two if there are three. If there is only one, eat that one. Place them under Dining for +1★ per card. A stack uses one pick and every Chef scores. Discard any cards under Dining or Lawn Care when either moves or leaves the team, including when eaten. Investor’s Special Attack is Due Diligence. Guess one rival’s hand size at a time. Reveal their count immediately. On a hit, take one Des from their team into your hand before guessing again. Skip teams with fewer than two teammates. Due Diligence can take protected teammates.',
  'Skipper discards a rival teammate. For Bartender, choose a rival teammate first, then choose his replacement from your hand. The rival may block after seeing the gift. If unblocked, discard the target and put the gift in his spot. Gifts score normally but never activate a play power. A gifted Disney grants no extra play. Pickle challenges a rival to Rock, Paper, Scissors. Ties replay. The first to two wins chooses one Des from the loser’s team to steal into hand.',
@@ -76,10 +76,7 @@ function arrangements(row){
 function swapChoices(team,rules){
  const options=[]
  for(let a=0;a<team.length;a++)for(let b=a+1;b<team.length;b++){
-  const row=clone(team)
-  // An explicit swap moves both cards, even with equal growth.
-  row[a]=moved(team[b],rules)
-  row[b]=moved(team[a],rules)
+  const row=swapped(team,a,b,rules)
   options.push({a,b,row,label:'Swap '+name(team[a])+' and '+name(team[b])})
  }
  return options
@@ -504,10 +501,10 @@ export function* play(g,labels=names){
   const menu=c===DINER&&g.rules>=13&&!g.closing?buffet(placed,slot,chosen.spare,g.rules):null
   log(i,'played '+action+(old!=null?', replacing '+name(old):'')+' ('+sign(score(menu?.row??placed)-before)+').',c,-1,{old,slot,hand,count:1,placed:id})
   if(menu)consume(i,menu)
-  else if(!g.closing)yield* resolve(i,c)
+  else if(!g.closing)yield* resolve(i,c,old==null&&!placed.includes(null))
   if(extra)draw(i,1)
  }
- function* resolve(i,c){
+ function* resolve(i,c,filledTeam){
   const opening=g.peaceful&&g.round<=PEACE_ROUNDS
   if(opening&&c!==1&&card(c).attack){log(i,'played '+name(c)+' for the stars only. No attack from this play.');return}
   if(c===0){
@@ -572,7 +569,13 @@ export function* play(g,labels=names){
   if(c===12)yield* audit(i)
   if(c===SANTA)yield* christmas(i)
   if(c===3){
-   if(g.rules>=19&&!hands[i].length)draw(i,1)
+   if(g.rules>=24&&filledTeam){
+    // Still part of Disney's turn, even if this completes the last team.
+    const options=[{pass:true,label:'Keep'},...swapChoices(rows[i],g.rules)]
+    const pick=yield* ask(i,'play','FastPass','Swap two teammates or keep. Then draw 1.',options,{extra:true,optimize:true})
+    if(!pick.pass)swapTeammates(i,pick,true)
+    draw(i,1)
+   }else if(g.rules>=19&&!hands[i].length)draw(i,1)
    else yield* playOne(i,true)
   }
  }
