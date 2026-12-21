@@ -2831,9 +2831,9 @@ test('rules 21 keeps full-team draw restrictions and the old move list',()=>{
  assert.deepEqual(s.g.hands[0],[doctor,costco])
 })
 
-test('FastPass in the last spot offers only a swap or keep, then draws once',()=>{
+test('Rules 24 replay · FastPass in the last spot offers only a swap or keep, then draws once',()=>{
  for(const keep of [false,true]){
-  const s=setup([disney,costco],{team:earlySix.slice(0,5),rules:RULES})
+  const s=setup([disney,costco],{team:earlySix.slice(0,5),rules:24})
   s.place(5)
   assert(s.q.extra&&s.q.optimize)
   assert.equal(s.q.options.length,16)
@@ -2847,8 +2847,8 @@ test('FastPass in the last spot offers only a swap or keep, then draws once',()=
  }
 })
 
-test('a last-card Disney still swaps before drawing and entering Final Optimization',()=>{
- const g=create(()=>.4,0,2)
+test('Rules 24 replay · a last-card Disney still swaps before drawing and entering Final Optimization',()=>{
+ const g=create(()=>.4,0,2,undefined,24)
  g.rows=[earlySix.slice(0,5).concat(null),earlySix.slice()]
  g.hands=[[],[]]
  g.deck=[costco,disney]
@@ -2868,8 +2868,8 @@ test('a last-card Disney still swaps before drawing and entering Final Optimizat
  assert.equal(g.finalPositions[0].row[0],jockey)
 })
 
-test('chained Disney filling spot six finishes the swap before both draws',()=>{
- const s=setup([disney,disney],{team:earlySix.slice(0,4),rules:RULES,draws:[dj,hiker,chef]})
+test('Rules 24 replay · chained Disney filling spot six finishes the swap before both draws',()=>{
+ const s=setup([disney,disney],{team:earlySix.slice(0,4),rules:24,draws:[dj,hiker,chef]})
  s.place(4)
  assert(s.q.extra&&!s.q.optimize)
  s.place(5)
@@ -2885,4 +2885,33 @@ test('saved rules 23 still offer replacement after sixth-slot Disney',()=>{
  s.place(5)
  assert(s.q.extra&&!s.q.optimize)
  assert(s.q.options.some(o=>o.id===costco))
+})
+
+test('sixth Disney offers a hand replacement with its power, then draws before Final Optimization',()=>{
+ const g=create(()=>.4,0,2)
+ g.rows=[earlySix.slice(0,5).concat(null),earlySix.slice()]
+ g.hands=[[disney],[]]
+ g.deck=[dj,hiker,chef,costco]
+ const it=play(g)
+ assert.equal(it.next().value.type,'play')
+ assert.equal(it.next(0).value.type,'place')
+ const q=it.next(0).value
+ assert(q.extra&&!q.optimize)
+ assert.deepEqual(q.options.map(o=>o.id),[costco,undefined])
+ const place=it.next(0).value
+ assert.equal(place.type,'place')
+ assert.equal(place.options.length,6)
+ assert.equal(it.next(0).value.type,'finalSwap')
+ assert.equal(g.rows[0][0],costco)
+ assert.deepEqual(g.trash,[ref])
+ assert.deepEqual(g.hands[0],[chef,hiker,dj])
+})
+test('sixth Disney draws when alone but skipping an available replacement skips the draw',()=>{
+ for(const skip of [false,true]){
+  const s=setup(skip?[disney]:[],{team:earlySix.slice(0,5),rules:RULES,draws:[skip?costco:disney,hiker]})
+  s.place(5)
+  if(skip)s.pick('play',o=>o.pass)
+  s.next()
+  assert.deepEqual(s.g.hands[0],[skip?costco:hiker])
+ }
 })

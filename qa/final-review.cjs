@@ -53,6 +53,14 @@ const names=['Alex','Ruby','Miles','Vera','Zoe','Kai'],code='ABCDEF2345'
    assert.equal(await panel.evaluate(el=>el.offsetHeight),checkingHeight)
    const order=await p.locator('.matchFinal').evaluate(el=>Array.from(el.querySelectorAll('#playOfGame,.foNotice,table,.lineupColumn'),n=>n.id||n.classList[0]||n.tagName))
    assert.deepEqual(order,['playOfGame','foNotice','TABLE','lineupColumn'])
+   assert.equal(await p.locator('.personal .cue:visible').count(),0)
+   const insets=await p.locator('#playOfGame').evaluate(el=>{
+    const panel=el.getBoundingClientRect()
+    const column=el.closest('.scoreColumn')
+    const parent=(column.offsetWidth?column:el.closest('.matchFinal')).getBoundingClientRect()
+    return [panel.left-parent.left,panel.top-parent.top,parent.right-panel.right]
+   })
+   assert(insets[0]>0&&Math.max(...insets)-Math.min(...insets)<1,JSON.stringify(insets))
    await shot('feedback')
    for(const label of await p.locator('#playOfGame small,.coachCall').all()){
     const metrics=await label.evaluate(el=>{
@@ -128,6 +136,10 @@ const names=['Alex','Ruby','Miles','Vera','Zoe','Kai'],code='ABCDEF2345'
     assert.equal(await dialog.locator('.finalSlot .scoreStamp b').evaluateAll(a=>a.reduce((n,el)=>n+parseInt(el.innerText),0)),best)
     assert.equal(await dialog.locator('.foHand .finalSlot').count(),finalPosition.hand.length-Number(move.hand!=null))
     assert(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.scrollHeight<=el.clientHeight+1),'fit '+width)
+    assert(await dialog.locator('.foBar button').evaluate(el=>{
+     const button=el.getBoundingClientRect(),icon=el.querySelector('svg').getBoundingClientRect()
+     return Math.abs(button.left+button.right-icon.left-icon.right)<1&&Math.abs(button.top+button.bottom-icon.top-icon.bottom)<1
+    }))
     await dialog.locator('.foAgain').tap()
     await dialog.locator('.foBar button').tap()
     assert.equal(await row.getAttribute('aria-pressed'),'true')

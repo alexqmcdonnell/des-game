@@ -251,18 +251,11 @@
  width:min(100%,980px);padding:0;gap:0;background:var(--ui-paper);border-radius:20px;
  box-shadow:0 16px 48px #04102044;align-content:start
 }
-#board.lineup[data-phase=finished] .mat .personal .cue[data-signal]{
- display:flex;align-items:center;justify-content:flex-start;gap:12px;padding:18px 22px;
- flex-wrap:wrap;border:0;border-bottom:1px solid #10213920;height:auto;max-height:none;margin:0
-}
-#board.lineup[data-phase=finished] .mat .personal .cue h2{
- font:700 clamp(21px,2.1vw,30px)/1.2 var(--ui-sans);letter-spacing:-.035em;
- text-align:center;flex:1 1 100%;overflow-wrap:anywhere;margin:0
-}
+#board.lineup[data-phase=finished] .mat .personal .cue[data-signal]{display:none}
 #board.lineup[data-phase=finished] .mat .personal .handarea{margin:0;padding:0;min-width:0}
 #board .matchFinal.results{
  display:grid;grid-template-columns:48% minmax(0,1fr);color:#11263d;background:var(--ui-paper);
- border-radius:0 0 20px 20px;text-align:left;font:500 15px/1.35 var(--ui-sans, system-ui);font-variant-numeric:tabular-nums
+ border-radius:20px;text-align:left;font:500 15px/1.35 var(--ui-sans, system-ui);font-variant-numeric:tabular-nums
 }
 .matchFinal [hidden]{display:none!important}
 .matchFinal .scoreColumn{display:flex;flex-direction:column;min-width:0;padding:22px;gap:14px}
@@ -289,7 +282,7 @@
 .matchFinal .swapDelta{font-size:14px;color:#506479;white-space:nowrap}
 #board .matchFinal .score{display:flex;justify-content:end;align-items:center;gap:9px;margin-left:auto;
  font:18px/1 Bungee;color:#132e44;letter-spacing:0;min-height:44px;padding:4px;background:none;white-space:nowrap;border:none;box-shadow:none}
-#board .matchFinal .lineupColumn{min-width:0;display:grid;align-content:center;background:radial-gradient(ellipse at top,#254767,#0c2039);padding:22px;border-radius:0 0 20px 0;color:white}
+#board .matchFinal .lineupColumn{min-width:0;display:grid;align-content:center;background:radial-gradient(ellipse at top,#254767,#0c2039);padding:22px;border-radius:0 20px 20px 0;color:white}
 .matchFinal .lineupTitle{margin:0 auto 16px}
 .matchFinal .lineupTitle strong{font:22px Bungee;color:var(--ui-accent);white-space:nowrap}
 #board .finalTeam{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));position:relative;isolation:isolate;gap:var(--row-gap) var(--col-gap);--row-gap:clamp(20px,3.2vw,26px);--col-gap:clamp(10px,1.7vw,15px);width:min(100%,max(335px,55svh));margin:auto}
@@ -299,8 +292,6 @@
 #board .finalSlot .boosted .topline b{color:white}
 #board .matchFinal button:focus-visible{outline:3px solid #269f97;outline-offset:2px}
 @media(max-width:790px){
- #board.lineup[data-phase=finished] .mat .personal .cue[data-signal]{padding:14px;gap:10px;justify-content:center}
- #board.lineup[data-phase=finished] .mat .personal .cue h2{flex-basis:70%;font-size:20px}
  #board .matchFinal.results{grid-template-columns:100%}
  #board .matchFinal .scoreColumn{display:contents}
  #board .matchFinal .standingsHead{display:none}
@@ -310,7 +301,7 @@
  #board .matchFinal :is(th,td):nth-child(2){width:75px}
  #board .matchFinal :is(th,td):last-child{width:72px}
  #board .matchFinal .score{font-size:15px}
- #board .matchFinal .lineupColumn{order:1;border-radius:0;padding:14px}
+ #board .matchFinal .lineupColumn{order:1;border-radius:0 0 20px 20px;padding:14px}
  #board .matchFinal .lineupTitle{margin-bottom:10px}
  #board .matchFinal .lineupTitle h3,.matchFinal .standingsHead h3{font-size:18px}
  /* Size once against the small viewport. Hiding the browser bars must not grow the cards as the results scroll. */
@@ -340,7 +331,7 @@
 }
 #board .scoreStamp b{font:18cqw/1 Bungee;text-shadow:0 1px 3px #07162b}
 @media(min-width:791px) and (max-height:850px){
- #board .matchFinal .scoreColumn{padding:14px 18px;gap:8px}
+ #board .matchFinal .scoreColumn{padding:16px;gap:8px}
  #board .matchFinal .teamSelect{min-height:44px}
 }
 .directPlay{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:1000}
@@ -630,7 +621,7 @@ body header #tableSettings:has(#sound[aria-pressed=false]) #testSound{display:no
 .foNotice>.perfectMark{pointer-events:none}
 #playOfGame:active>svg,#board .foNotice button:active svg{transform:scale(.9)}
 @media(max-width:790px){
- #board .matchFinal :is(#playOfGame,.foNotice){margin:12px 10px 0}
+ #board .matchFinal :is(#playOfGame,.foNotice){margin:12px 12px 0}
 }
 @media(min-width:791px) and (max-height:820px){
  #board .matchFinal .standingsHead{display:none}
@@ -710,8 +701,6 @@ body dialog.playFilm footer .ui-primary{min-height:44px;min-width:94px;padding:8
 }
 
 @media(min-width:791px) and (max-height:760px){
- #board.lineup[data-phase=finished] .mat .personal .cue[data-signal]{padding-block:10px}
- #board .matchFinal .scoreColumn{padding-block:8px}
  #board .matchFinal :is(#playOfGame,.foNotice){--panel-height:80px}
 }
 #board .teamSelect .playerIcon{--face-edge:currentColor}
@@ -844,7 +833,7 @@ body:has(.foReview[open]){overflow:hidden}
 .foReview::backdrop{background:#021127db;backdrop-filter:blur(8px)}
 #board .foReview .foBar{display:flex;align-items:center;justify-content:space-between;font:600 14px var(--ui-sans);color:#c6d6e5}
 #board .foReview button{background:none;color:var(--ui-paper);border:none;box-shadow:none;padding:0;min-height:44px}
-#board .foReview .foBar button{width:44px;font:400 28px/1 var(--ui-sans);margin-right:-8px}
+#board .foReview .foBar button{display:grid;place-items:center;width:44px;height:44px;margin-right:-8px}
 #board .foReview h2{font:700 clamp(18px,5.2vw,23px)/1.2 var(--ui-instruction);margin:3px 0 18px;color:inherit;text-wrap:balance}
 #board .foReview .finalTeam{width:min(100%,max(202px,calc((100dvh - 242px)*.8)));isolation:auto}
 #board .foReview .finalSlot{animation:none;transform-origin:top left;pointer-events:none}
@@ -876,6 +865,5 @@ body:has(.foReview[open]){overflow:hidden}
 
 /* Keep the six-seat report clear of Play Again on short desktop screens. */
 @media(min-width:791px) and (max-height:765px){
- #board.lineup[data-phase=finished][data-players="6"] .mat .personal .cue[data-signal]{padding-block:6px}
- #board[data-players="6"] .matchFinal .scoreColumn{gap:5px;padding-block:6px}
+ #board[data-players="6"] .matchFinal .scoreColumn{gap:5px;padding:12px}
 }

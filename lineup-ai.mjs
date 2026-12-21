@@ -327,7 +327,7 @@ export function bot(g,q,style='balanced',policy=2){
   // newly open spots, lost position bonuses and the next possible play.
   if(id===DINER&&g.rules>=13)row=buffet(row,slot,spare,g.rules)?.row??row
   let val=id===1?remixScore(row,g.rules,score):score(row)
-  if(id===3&&g.rules>=24&&r[slot]==null&&!row.includes(null)){
+  if(id===3&&g.rules===24&&r[slot]==null&&!row.includes(null)){
    // The sixth spot earns a swap, even with no hand left.
    for(let a=0;a<5;a++)for(let b=a+1;b<6;b++)val=Math.max(val,score(swapped(row,a,b,g.rules)))
    if(!close)return val+.3

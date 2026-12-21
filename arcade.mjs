@@ -426,7 +426,7 @@ function launch(M){
      countDone=true
      render()
      announce()
-     $('.cue').scrollIntoView({block:'nearest'})
+     $('.matchFinal').scrollIntoView({block:'start'})
     }
     const counted=()=>{
      if(state!==v)return
@@ -1158,7 +1158,7 @@ function launch(M){
  function placementHint(c,v){
   if(c.id===0)return doctorHint(c,v)
   if(openingHint(c,v))return ''
-  if(c.id===3&&v.rules>=24&&!v.closing&&v.players[0].slots.filter(Boolean).length===5)
+  if(c.id===3&&v.rules===24&&!v.closing&&v.players[0].slots.filter(Boolean).length===5)
    return 'Swap two teammates or keep. Then draw 1.'
   if(c.id===3&&!v.hand.some((h,k)=>k!==v.question.hand&&(v.rules>=2||h.id!==5)))
    return v.rules>=19?'No extra play. You still draw 1 card.':'No other Des to play. You won’t draw for FastPass.'
@@ -1446,7 +1446,7 @@ function launch(M){
   const playTitle=pass<0?'Play a card':my.slots.includes(null)?'Play Security':'Your team is full'
   const endTitle=p?.options.some(o=>o.eat!=null)?
    p.options.some(o=>o.mow!=null)?'Eat or mow?':'Eat at the Buffet?':'Mow for +1★?'
-  const title=readyGate()?'Ready for final scoring?':countPending?'Final count':won?v.winners.map(who).join(' & ')+(v.winners.length>1?' tie for first!':v.winners[0]!==me?' wins!':' win!'):action?esc(action.title):p?finale||p.optimize?esc(swapCommand()):p.type==='endTurn'?endTitle:p.type==='play'&&!v.closing&&p.options.length>1?playTitle:txt(p.title):v.responder!=null?who(v.responder)+' is thinking...':a===0?'Waiting for a response':who(a)+'’s turn'
+  const title=readyGate()?'Ready for final scoring?':countPending?'Final count':won?'':action?esc(action.title):p?finale||p.optimize?esc(swapCommand()):p.type==='endTurn'?endTitle:p.type==='play'&&!v.closing&&p.options.length>1?playTitle:txt(p.title):v.responder!=null?who(v.responder)+' is thinking...':a===0?'Waiting for a response':who(a)+'’s turn'
   const opts=p?.options||[], handOpts=!finalPair&&opts.some(o=>Number.isInteger(o.hand))
   if((p?.type==='remix'||p?.type==='finalSwap')&&!mix)mix=M.clone(my.slots)
   const inspecting=p?.type==='inspect'

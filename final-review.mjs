@@ -61,7 +61,7 @@ function showReview(root,{row,hand},rules,{actual,best,move}){
  dialog.className='foReview'
  dialog.setAttribute('aria-labelledby','foMove')
  dialog.innerHTML=`<div class="foBar"><span>Final Optimization</span>
-  <button aria-label="Close replay" type="button">×</button></div>
+  <button aria-label="Close replay" type="button"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 5l14 14M5 19 19 5"/></svg></button></div>
   <h2 id="foMove"></h2>
   <div class="finalTeam" aria-label="Your team"></div>
   <div class="foHand" aria-label="Your hand"></div>
