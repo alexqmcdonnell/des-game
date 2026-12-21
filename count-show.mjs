@@ -37,7 +37,7 @@ export function showCount(v,who,sound,onFinish){
  })
  let team=0,frame=0,loaded=-1,ended=false,timer
  const clearPreview=scoringPreview(dialog,'.countTile',el=>teams[team].slots[tiles.indexOf(el)])
- function finish(celebrate=false){
+ function finish(){
   if(ended)return
   ended=true
   clearTimeout(timer)
@@ -45,13 +45,12 @@ export function showCount(v,who,sound,onFinish){
   dialog.close()
   dialog.remove()
   onFinish()
-  if(celebrate&&!reduce)celebrateResults()
  }
  function schedule(delay){
   if(ended)return
   timer=setTimeout(()=>{
    if(++frame===teams[team].frames.length){
-    if(++team===teams.length){finish(true);return}
+    if(++team===teams.length){finish();return}
     frame=0
    }
    show()
@@ -171,25 +170,52 @@ export function showCount(v,who,sound,onFinish){
  return finish
 }
 
-
-// A short burst from the winning row when the count finishes naturally.
-function celebrateResults(){
- const target=document.querySelector('.matchFinal .victor .finalCup')
- if(!target)return
- const rect=target.getBoundingClientRect()
- for(let k=0;k<20;k++){
-  const piece=document.createElement('i')
-  piece.className='finalRibbon'
-  piece.setAttribute('aria-hidden','true')
-  piece.style.left=rect.left+rect.width/2+'px'
-  piece.style.top=rect.top+'px'
-  document.body.append(piece)
-  const angle=Math.PI*(.06+.88*k/19)
-  const radius=65+37*(k%4),x=radius*Math.cos(angle),y=-radius*Math.sin(angle)
-  piece.animate([
-   {transform:'scale(.25)'},
-   {transform:'translate('+x+'px,'+y+'px) rotate('+(k*61)+'deg)',offset:.43,opacity:1},
-   {transform:'translate('+x*1.5+'px,'+(y+135)+'px) rotate('+(k*61+180)+'deg)',opacity:0}
-  ],{duration:785+k%5*65,easing:'ease-out'}).onfinish=()=>piece.remove()
+// Only the settled winner gets this beat. Keep the results timers behind it.
+export function showWinner(v,winner,name,avatar,results){
+ const slots=v.players[winner].slots
+ const steps=countSteps(slots,v.rules)
+ const dialog=document.createElement('dialog')
+ dialog.className='winnerShow'
+ dialog.setAttribute('aria-labelledby','winnerName winnerTotal')
+ dialog.innerHTML=`<div class="winnerBurst" aria-hidden="true"></div>
+  <div class="winnerIntro">${avatar}<h2 id="winnerName"></h2>
+  <strong id="winnerTotal">${steps.reduce((sum,s)=>sum+s.points,0)} ★</strong></div>
+  <div class="countMat">${slots.map((c,k)=>`<div class="countTile counted">
+   <img alt="" src="${dreamArt(c.id)}"><span>${c.height>1?c.height+' Chefs':c.name.slice(0,-4)}</span>
+   <b>${steps[k].points} ★</b></div>`).join('')}</div>`
+ dialog.querySelector('h2').textContent=name==='You'?'You win!':name+' wins!'
+ document.body.append(dialog)
+ dialog.showModal()
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
+ if(!reduce){
+  const burst=dialog.querySelector('.winnerBurst')
+  for(let i=0;i<80;i++){
+   const piece=document.createElement('i')
+   const side=i%2?-1:1,reach=(i*37%73)+3,peak=15+i*17%60
+   piece.style.left=side===1?'0':'100%'
+   burst.append(piece)
+   piece.animate(Array.from({length:21},(_,k)=>{
+    const t=k/20,x=side*reach*t,y=55-peak*4*t*(1-t)+60*t*t
+    return {transform:`translate(${x}vw,${y}dvh) rotate(${i*43+t*640}deg) rotateX(${t*1040}deg)`}
+   }),{delay:i%7*43,duration:1820+i*61%1150,fill:'both'})
+  }
  }
+ let timer=setTimeout(leave,2800),leaving=false
+ function close(){
+  clearTimeout(timer)
+  dialog.close()
+  dialog.remove()
+ }
+ function leave(){
+  if(leaving)return
+  leaving=true
+  clearTimeout(timer)
+  results()
+  if(reduce)return close()
+  dialog.classList.add('winnerExit')
+  timer=setTimeout(close,500)
+ }
+ dialog.oncancel=e=>{e.preventDefault();leave()}
+ dialog.onclick=leave
+ return close
 }

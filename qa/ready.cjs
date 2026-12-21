@@ -12,7 +12,7 @@ async function checkpoint(players,tie){
   setItem:(key,value)=>storage.set(key,value),
   removeItem:key=>storage.delete(key)
  }})
- const table=newGame(game,{seed:tie?157:players===6?4:1,players})
+ const table=newGame(game,{seed:tie?128:players===6?3:123,players})
  while(table.q&&(table.q.i!==0||table.q.type!=='finalSwap'))table.advance(table.pending??0)
  assert.equal(table.q?.finalIndex,players-1)
  assert.equal(storage.size,1)
@@ -20,7 +20,7 @@ async function checkpoint(players,tie){
 }
 
 async function run(browser,players,width,height,first,reduce,tie=false){
- const page=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:true,
+ const page=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:true,ignoreHTTPSErrors:true,
   reducedMotion:reduce?'reduce':'no-preference'})
  const errors=[]
  page.on('pageerror',e=>errors.push(e.message))
@@ -123,15 +123,32 @@ async function run(browser,players,width,height,first,reduce,tie=false){
    assert.deepEqual(await page.locator('.lastRally .rallyThrows button').allTextContents(),['','',''])
    await capture('last-rally')
    for(let i=0;i<25;i++){
-    const target=page.locator('.lastRally button:enabled,.matchFinal').first()
+    const target=page.locator('.lastRally button:enabled,.winnerShow').first()
     await target.waitFor()
-    if(await page.locator('.matchFinal').count())break
+    if(await page.locator('.winnerShow').count())break
     await target.tap()
     await page.waitForSelector('.lastRally[data-stage=result]')
    }
-   assert.equal(await page.locator('.victor').count(),1)
+
   }
+  await page.waitForSelector('.winnerShow[open]')
+  assert.equal(await page.locator('.winnerShow .countTile').count(),6)
+  assert.equal(await page.locator('.winnerBurst i').count(),reduce?0:80)
+  assert.equal(await page.locator('.matchFinal,.lastRally').count(),0)
+  const total=await page.innerText('#winnerTotal')
+  const title=await page.innerText('#winnerName')
+  await page.waitForTimeout(940)
+  await capture('winner')
+  assert(await page.locator('.winnerShow .countTile').evaluateAll(cards=>cards.every(card=>{
+   const r=card.getBoundingClientRect()
+   return r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth
+  })))
+  await page.waitForSelector('.winnerShow',{state:'detached'})
   await page.waitForSelector('#board[data-phase=finished] .matchFinal')
+  assert.equal(await page.locator('.victor').count(),1)
+  assert.equal(await page.innerText('.victor .score'),total)
+  const name=await page.innerText('.victor .teamSelect span:nth-child(2)')
+  assert.equal(title,name==='You'?'You win!':name+' wins!')
   assert.equal(await page.locator('.scoreShow,.readyGate').count(),0)
   assert.equal(await page.locator('.matchFinal tbody tr').count(),players)
   assert(await page.evaluate(()=>getComputedStyle(document.body).position!=='fixed'&&

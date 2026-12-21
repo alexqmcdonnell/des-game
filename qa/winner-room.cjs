@@ -1,0 +1,50 @@
+// A completed room from a guest's perspective. Only the transport is mocked.
+const assert=require('node:assert/strict')
+const {chromium}=require('playwright')
+const code='ABCDEF2345',me=2
+;(async()=>{
+ const {table}=await import('../online/engine.mjs')
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium'})
+ try{
+  for(const [n,width,height] of [[6,320,568],[4,390,680],[6,844,390]]){
+   const names=['Alexandria','Christophe','Wilhelmina','Anastasiya','Alessandro','Maximilian'].slice(0,n)
+   const g=table({names,seed:5})
+   for(let k=0;g.q&&k<400;k++)g.advance(g.q.type==='rps'&&g.q.i!==g.g.turn?1:0)
+   assert(!g.q)
+   const snapshot=g.snapshot(me)
+   const p=await browser.newPage({viewport:{width,height},ignoreHTTPSErrors:true,isMobile:true,hasTouch:true,reducedMotion:'reduce'})
+   const errors=[]
+   p.on('pageerror',e=>errors.push(e.message))
+   p.setDefaultTimeout(10000)
+   const ready=[0]
+   let rev=123
+   await p.route('**/api/table*',r=>{
+    if(r.request().postDataJSON().action==='ready'){
+     ready.splice(0,1,...names.map((_,i)=>i))
+     rev++
+    }
+    return r.fulfill({json:{code,me,names,snapshot,rev,game:1,status:'finished',ready}})
+   })
+   await p.addInitScript(code=>localStorage.setItem('des.online.seat.'+code,'1'.repeat(64)),code)
+   await p.goto(new URL('online.html#'+code,process.argv[2]||'http://127.0.0.1:4180/').href)
+   const button=p.locator('#readyCount')
+   await button.waitFor()
+
+   await button.tap()
+   await p.waitForSelector('.winnerShow')
+   const title=await p.innerText('#winnerName')
+   const winner=(snapshot.v.winners[0]+me)%n
+   assert.equal(title,names[winner]+' wins!')
+   const total=await p.innerText('#winnerTotal')
+   assert.equal(await p.locator('.winnerShow .countTile').count(),6)
+   assert.equal(await p.locator('.winnerBurst i').count(),0)
+   if(process.env.ARTIFACTS)await p.screenshot({path:process.env.ARTIFACTS+'/guest'+width+'.png'})
+   await p.tap('.winnerShow')
+   await p.waitForSelector('.matchFinal')
+   assert.equal(await p.innerText('.victor .score'),total)
+   assert.deepEqual(errors,[])
+   console.log('Guest PASS',width,title,total)
+   await p.close()
+  }
+ }finally{await browser.close()}
+})()

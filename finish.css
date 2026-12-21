@@ -39,15 +39,52 @@ dialog.scoreShow{
 @media(prefers-reduced-motion:no-preference){
  .scoreShow .countTile{transition:background .18s ease,opacity .2s ease,transform .16s ease,box-shadow .16s ease}
 }
-.finalRibbon{
- position:fixed;pointer-events:none;z-index:1000;background:var(--ui-accent,#20e1d2);
- height:9px;width:5px;border-radius:1px;
-}
-.finalRibbon:nth-child(3n+1){background:#28b8aa}
-.finalRibbon:nth-child(3n+2){background:#6297c8}
-
 .scoreShow .countBooster span::before{inset:auto 5% 130% auto}
 /* Keep the winner alone in the turn strip. */
 .lineup[data-phase=finished] .personal .cue[data-signal]>span:not(.turnTag){display:none}
 .lineup[data-phase=finished] .personal .cue .turnTag{background:#e1f1fc;color:#633516}
 .lineup[data-phase=finished] .personal .cue .turnTag::before{color:#633516}
+
+/* The winning six, between the last tally or Rally and the standings. */
+body:has(.winnerShow[open]){overflow:hidden}
+dialog.winnerShow[open]{
+ --gap:clamp(6px,1.2dvh,12px);--tile:min(27vw,19dvh,144px);
+ position:fixed;inset:0;margin:0;width:100%;height:100dvh;max-width:none;max-height:none;
+ display:grid;place-content:center;justify-items:center;gap:3.5dvh;
+ padding:0;border:0;border-radius:0;overflow:hidden;isolation:isolate;
+ background:radial-gradient(ellipse at 50% 34%,#174969,#0a203b 54%,#051428);
+ color:var(--ui-paper);text-align:center;box-shadow:none;
+}
+.winnerShow::backdrop{background:transparent}
+.winnerBurst{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.winnerBurst i{position:absolute;top:0;width:7px;height:14px;border-radius:1px;background:#20e1d2}
+.winnerBurst i:nth-child(3n){background:#ffca59}
+.winnerBurst i:nth-child(4n){background:#fffaf1}
+.winnerBurst i:nth-child(5n){background:#ff8592}
+.winnerIntro{display:grid;justify-items:center;align-content:center;gap:1.6dvh;width:min(94vw,760px)}
+.winnerIntro .playerIcon{display:block;width:min(12dvh,24vw,108px);color:var(--ui-ink);filter:drop-shadow(0 6px 12px #04132a66)}
+.winnerIntro svg{display:block;width:100%}
+.winnerIntro h2{margin:0;font:800 min(10vw,6dvh,62px)/1.08 Bitter,serif;letter-spacing:-.035em;color:inherit;overflow-wrap:anywhere;text-wrap:balance}
+.winnerIntro strong{font:400 min(14vw,7dvh,72px)/1.1 Bungee,sans-serif;color:var(--ui-accent)}
+.winnerShow .countMat{grid-area:auto;margin:0}
+.winnerShow .countTile b{font-size:16cqw}
+.winnerShow .countTile span{font-size:11cqw}
+@media (min-aspect-ratio: 6/5){
+ dialog.winnerShow[open]{--tile:min(15vw,28dvh,160px);grid-template-columns:min(40vw,520px) auto;align-items:center;gap:4vw}
+ .winnerIntro{width:100%;gap:3dvh}
+ .winnerIntro .playerIcon{width:min(22dvh,136px)}
+ .winnerIntro h2{font-size:min(5vw,9dvh,60px)}
+ .winnerIntro strong{font-size:min(8vw,12dvh,82px)}
+}
+@media(prefers-reduced-motion:no-preference){
+ dialog.winnerShow[open]{animation:winnerFade .5s ease-in-out}
+ dialog.winnerShow.winnerExit[open]{animation:winnerOut .5s ease-in-out both}
+ .winnerIntro .playerIcon{animation:winnerCheer .85s ease-in-out 3}
+ .winnerIntro h2,.winnerIntro strong,.winnerShow .countMat{animation:winnerLand .5s ease-in-out backwards}
+ .winnerIntro strong{animation-delay:.12s}
+ .winnerShow .countMat{animation-delay:.24s}
+ @keyframes winnerFade{from{opacity:0}}
+ @keyframes winnerOut{to{opacity:0}}
+ @keyframes winnerLand{from{opacity:0;transform:translateY(16px) scale(.86)}70%{transform:scale(1.04)}}
+ @keyframes winnerCheer{25%{transform:translateY(-9%) rotate(-12deg)}50%{transform:translateY(3%) scale(1.08,.94)}75%{transform:translateY(-12%) rotate(12deg)}}
+}

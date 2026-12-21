@@ -20,7 +20,7 @@ import {setupNavigation} from './navigation.mjs?v=49'
 import {newGame,resumeGame,clearGame} from './checkpoint.mjs?v=83'
 import {icon} from './icons.mjs?v=43'
 import {browseCards} from './fan.mjs?v=83'
-import {showCount} from './count-show.mjs?v=84'
+import {showCount,showWinner} from './count-show.mjs?v=85'
 import {scoringExample} from './learn.mjs?v=43'
 import {specialDecision,bindGuess} from './decisions.mjs?v=84'
 import {feedLine} from './feed.mjs?v=43'
@@ -422,11 +422,17 @@ function launch(M){
     const settle=champion=>{
      if(state!==v)return
      if(champion!=null)v.winners=[champion]
-     countPending=false
-     countDone=true
-     render()
-     announce()
-     $('.matchFinal').scrollIntoView({block:'start'})
+     const results=()=>{
+      if(state!==v)return
+      countPending=false
+      countDone=true
+      render()
+      $('.matchFinal').scrollIntoView({block:'start'})
+     }
+     if(v.winners.length!==1){results();announce();return}
+     const winner=v.winners[0]
+     sound?.play(winner===me?'win':'finish')
+     finishCount=showWinner(v,winner,winner===me?myName:who(winner),avatar(winner),results)
     }
     const counted=()=>{
      if(state!==v)return
@@ -445,7 +451,7 @@ function launch(M){
     v.countOrder=v.players.map((_,k)=>(g.first+k)%players)
    }
    // Motion preferences only change the reveal. Every seat still votes.
-   countPending=!!(v.winners.length&&!countDone&&(motion||v.winners.length>1||readyInfo?.ready.length<players))
+   countPending=!!(v.winners.length&&!countDone)
    const origins=old?handPositions(root,old.hand):null
    // A local preview is already in the new order. If confirmed quickly,
    // continue any unfinished movement instead of playing it all over again.
