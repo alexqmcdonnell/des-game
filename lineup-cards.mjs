@@ -20,7 +20,7 @@ const data=[
  ['Skipper',2,'Takeout','Attack: Discard 1 Des from a rival’s team.'],
  ['Bartender',2,'On the House','Attack: Discard 1 rival card. Replace it with a card from your hand.'],
  ['Investor',1,'Due Diligence','Special Attack: Guess each rival’s hand size. For each correct guess, take 1 card from their team into your hand. (Cannot be blocked by Security)'],
- ['Chef',2,'Pancake Stack','+2★ for each extra Chef stacked here. Stacking doesn’t count as a move.'],
+ ['Chef',2,'Pancake Stack','Stack Chefs in this slot for +2★ each. Stacking doesn’t count as a move.'],
  ['Captain',2,'All Aboard','Double ★ for the card directly above or below. (Apply multiplication last.)'],
  ['Hiker',1,'Summit','+2★ per adjacent card with 0★ or 1★.'],
  // Expansion roles. See ART-BIBLE.md for the approved portraits.
@@ -104,6 +104,7 @@ export function getCard(id){
 export const stackSize=id=>getCard(id)?.height??0
 export const growth=id=>getCard(id)?.growth??0
 export const baseId=id=>id===SPENT_DINER||consumed(id)?DINER:stackSize(id)?pancake:growth(id)?LAWN:id===stillId?YOGA:id
+// A Chef stack moves as one teammate on the board. Hands and discard hold individual cards.
 export const unwrap=id=>id==null?[]:stackSize(id)?Array(stackSize(id)).fill(pancake):[baseId(id)]
 // Only a play from hand can build a stack. A gift uses normal replacement.
 export function pile(row,slot,id){

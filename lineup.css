@@ -66,6 +66,9 @@
 .fullArt.art9 .portrait{transform:translateY(3cqw);mask-image:linear-gradient(transparent,#000 5cqw)}
 /* Leave the chef’s hat below the lettering. Fade the sunburst into the header. */
 .fullArt.art13{background:#cc6310}
+.fullArt.art13 .ability{grid-template-rows:11.5cqw auto}
+.fullArt.art13 .ability>span{padding:.5cqw 2.2cqw 2.5cqw;line-height:1.17}
+.fullArt.art13 .ability>span>small{font-size:4.25cqw;line-height:1.16;margin-top:1.1cqw}
 .fullArt.art13 .portrait{transform:translateY(9cqw);mask-image:linear-gradient(transparent,#000 8cqw)}
 /* Each extra Chef sits behind the top card. The numeral counts cards. */
 .chefLayer,.chefLayer~.fullArt{

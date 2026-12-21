@@ -99,7 +99,7 @@ The highest score wins. Tied leaders play **One last rally**. Play Rock, Paper, 
 | --- | ---: | ---: | --- | --- |
 | Jockey | 5 | 1 | Inside Rail | +2★ in the left column. |
 | Ref | 4 | 1 | Official Ruling | Double ★ for adjacent Pickle, Skipper, and Jockey.<br><small>(Apply multiplication last.)</small> |
-| Chef | 7 | 2 | Pancake Stack | +2★ for each extra Chef stacked here. Stacking doesn’t count as a move. |
+| Chef | 7 | 2 | Pancake Stack | Stack Chefs in this slot for +2★ each. Stacking doesn’t count as a move. |
 | Captain | 4 | 2 | All Aboard | Double ★ for the Des directly above or below.<br><small>(Apply multiplication last.)</small> |
 | Hiker | 4 | 1 | Summit | +2★ per adjacent card with 0★ or 1★. |
 | Concert | 5 | 2 | 🎵 Deja Vu | +2★ for each teammate directly to the left or right with 2★ on the card. |

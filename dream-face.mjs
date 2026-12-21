@@ -27,7 +27,7 @@ export function ruleHTML(c){
   const effect='<strong class="attackTerm">'+(c.blockable?sword:bolt)+label+'</strong> '+attack
   return normal.endsWith('Then ')?normal.slice(0,-5)+'<span class="ruleFollowup">Then '+effect+'</span>':normal+effect
  }
- if(baseId(c.id)===13)return text.replace(/\. (Stacking .+)$/,'. <span class="ruleFollowup">$1</span>')
+ if(baseId(c.id)===13)return text.replace('in this slot','in&nbsp;this&nbsp;slot').replace(/\. (Stacking .+)$/,'. <small>$1</small>')
  if(c.timing==='guard')return text.replace(/\battacked\b/,'<em class="attackRef">'+sword+'$&</em>')
   .replace(/\. (Adjacent .+)$/,'. <span class="ruleFollowup">$1</span>')
  return text

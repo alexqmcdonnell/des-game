@@ -42,6 +42,9 @@ const code='ABCDEF2345',names=['Alex','Des','Vera','Eli','Ruby','Kim']
      await p.mouse.up()
     }
     await chef.waitFor()
+    const copy=chef.locator('.ability>span')
+    assert.equal((await copy.textContent()).replaceAll('\u00a0',' '),'Stack Chefs in this slot for +2★ each. Stacking doesn’t count as a move.')
+    assert.equal(await copy.locator('small').textContent(),'Stacking doesn’t count as a move.')
     await p.evaluate(()=>document.fonts.ready)
     await drag()
     await p.tap('.commitMove')

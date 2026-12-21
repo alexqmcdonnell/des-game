@@ -3022,3 +3022,30 @@ test('An empty hand can draw across a reshuffle but cannot force a second refill
   assert.deepEqual(g.trash,[chef])
  }
 })
+
+test('One Takeout discards the whole Chef stack, then Doctor recovers only one card',()=>{
+ const s=setup([skipper],{rules:RULES,rival:[pancakeId(3),jockey],other:[doctor],draws:[hiker,ref]})
+ s.place()
+ s.pick('target',o=>o.target===1&&o.slot===0)
+ s.next()
+ assert.equal(s.g.rows[1][0],null)
+ assert.deepEqual(s.g.trash,[chef,chef,chef])
+ s.place(0)
+ s.pick('recover',o=>o.id===chef)
+ s.pick('recoverTo',o=>o.hand===true)
+ assert.deepEqual(s.g.hands[1],[ref,chef])
+ assert.deepEqual(s.g.trash,[chef,chef])
+ intact(s.g)
+})
+
+test('One successful Investor steal puts every layer of a Chef stack into hand separately',()=>{
+ const s=setup([sheet],{rules:RULES,rival:[defender,pancakeId(3)],other:[defender,doctor],draws:[hiker,ref]})
+ s.place()
+ s.pick('guess',o=>o.n===2)
+ s.pick('target',o=>o.slot===1&&o.target===1)
+ s.next()
+ assert.deepEqual(s.g.hands[0],[hiker,chef,chef,chef])
+ assert.equal(s.g.rows[1][1],null)
+ assert.deepEqual(s.g.trash,[])
+ intact(s.g)
+})
