@@ -1,10 +1,10 @@
-import {getCard} from './lineup-cards.mjs?v=83'
+import {chefStack,getCard} from './lineup-cards.mjs?v=107'
 
 // Numbers are viewer-relative seats. Keep names out of the prose so a
 // player named “Chef” can never be mistaken for a card or another seat.
 function role(id){
  const card=getCard(id)
- return card?.height>1?card.height+' Chefs':card?.name.replace(/ Des$/,'')
+ return card?.height>1?chefStack(card.height):card?.name.replace(/ Des$/,'')
 }
 const owned=(seat,what)=>[seat,(seat?'’s ':' ')+what]
 

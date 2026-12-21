@@ -1,6 +1,6 @@
 import {scoringPreview} from './scoring-preview.mjs'
-import {countSteps,countFrames,bonusReason,scoreFormula,scoreReason} from './score-count.mjs?v=55'
-import {dreamArt,dreamFace} from './dream-face.mjs?v=104'
+import {countSteps,countFrames,bonusReason,scoreFormula,scoreReason} from './score-count.mjs?v=107'
+import {dreamArt,dreamFace} from './dream-face.mjs?v=107'
 import {baseId} from './lineup-cards.mjs?v=55'
 
 // Play only after all final swaps are committed. This viewer never advances the game.
@@ -109,7 +109,7 @@ export function showCount(v,who,sound,onFinish){
      tile.animate([{translate:'0 12px',opacity:0,rotate:'-3deg'},{translate:'0 0',opacity:1,rotate:'0deg'}],
       {duration:270,delay:k*39,fill:'backwards',easing:'ease-out'})
     }
-    tile.querySelector('span').textContent=c.height>1?c.height+' Chefs':c.name.slice(0,-4)
+    tile.querySelector('span').textContent=c.name.slice(0,-4)
    })
   }
   dialog.classList.toggle('teamTallied',done)
@@ -141,7 +141,7 @@ export function showCount(v,who,sound,onFinish){
    pulse(el('.countTotal'))
   }else if(step){
    const card=slots[slot],badge=tiles[slot].querySelector('b')
-   const label=card.height>1?card.height+' Chefs':card.name
+   const label=card.name
    const math=doubled||phase==='bank'?scoreFormula(step):added?step.base+' + '+step.add+' = '+(step.base+step.add)+' ★':step.base+' ★'
    const explain=phase==='bank'||doubled||(!step.add&&!step.double)
    say(label,math,explain?scoreReason(step,steps,slots):added?bonusReason(step):'Printed stars')

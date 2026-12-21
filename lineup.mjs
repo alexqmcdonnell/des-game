@@ -1,4 +1,4 @@
-import {swapped,moved,buffet,diningFull,consumed,DINER,SPENT_DINER,recoverySlots,attackableTeam,disturbed,YOGA,STILL,stillId,variants,SANTA,LAWN,LAWN_CAP,PEACE_ROUNDS,lawnId,growth,scoringFor,gain,echoes,cards,getCard,baseId,stackSize,pancakeId,unwrap,places,pile,score,localScore,bonuses,seats,names,slots,edges,neighbors,isProtected,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical} from './lineup-cards.mjs?v=104'
+import {chefStack,swapped,moved,buffet,diningFull,consumed,DINER,SPENT_DINER,recoverySlots,attackableTeam,disturbed,YOGA,STILL,stillId,variants,SANTA,LAWN,LAWN_CAP,PEACE_ROUNDS,lawnId,growth,scoringFor,gain,echoes,cards,getCard,baseId,stackSize,pancakeId,unwrap,places,pile,score,localScore,bonuses,seats,names,slots,edges,neighbors,isProtected,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical} from './lineup-cards.mjs?v=107'
 import {bot} from './lineup-ai.mjs?v=104'
 export {buffet,diningFull,consumed,DINER,attackableTeam,disturbed,YOGA,STILL,stillId,variants,SANTA,LAWN,LAWN_CAP,PEACE_ROUNDS,lawnId,growth,scoringFor,gain,echoes,cards,getCard,baseId,stackSize,pancakeId,unwrap,places,pile,score,localScore,bonuses,seats,names,slots,edges,neighbors,isProtected,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical,bot}
 
@@ -51,7 +51,7 @@ export function create(rand=Math.random,first=0,playerCount=4,copies,rules=RULES
   rows:seats.map(()=>Object.assign(Array(6).fill(null),{spots:[0,1,2,100,101,102]})),log:[],winners:[],round:1,turn:first,played:null,closing:false}
 }
 const sign=x=>(x>0?'+':'')+x+' ★'
-const name=id=>id==null?'an empty spot':stackSize(id)>1?'stack of '+stackSize(id)+' Chefs':getCard(id).name+(growth(id)?' (+'+growth(id)+'★)':'')
+const name=id=>id==null?'an empty spot':stackSize(id)>1?chefStack(stackSize(id)):getCard(id).name+(growth(id)?' (+'+growth(id)+'★)':'')
 const total=(g,i)=>scoringFor(g.rules).score(g.rows[i])
 
 // Enumerate distinct arrangements once. The original layout is always first.
@@ -458,7 +458,7 @@ export function* play(g,labels=names){
   rows[i][slot]=placed
   g.played=null
   stacked=true
-  log(i,'played Chef Des on the stack ('+stackSize(placed)+' Chefs).',13,-1,{hand,slot,placed,count:1})
+  log(i,'played Chef Des (stack of '+stackSize(placed)+').',13,-1,{hand,slot,placed,count:1})
  }
  function* playOne(i,extra=false,skippedDraw=false){
   const h=hands[i]
@@ -509,7 +509,7 @@ export function* play(g,labels=names){
   h.splice(hand,1)
   const placed=rows[i]=put(row,slot,id,point)
   g.played=null
-  const action=adding?'Chef Des on the stack ('+stackSize(id)+' Chefs)':name(c)
+  const action=adding?'Chef Des (stack of '+stackSize(id)+')':name(c)
   // Resolve from this exact slot after replacement, before any FastPass
   // draw or end-of-turn check. Moving or recovering a card skips this path.
   const menu=c===DINER&&g.rules>=13&&!g.closing?buffet(placed,slot,chosen.spare,g.rules):null
@@ -680,7 +680,7 @@ export function* play(g,labels=names){
    const {prior,slot,hand,id}=pick
    hands[i].splice(hand,1)
    rows[i]=clone(pick.row)
-   log(i,'played Chef Des on the stack ('+stackSize(pick.row[slot])+' Chefs). Scoring only.',id,-1,{prior,slot,hand,placed:pick.row[slot],final:true,stacked:true})
+   log(i,'played Chef Des (stack of '+stackSize(pick.row[slot])+'). Scoring only.',id,-1,{prior,slot,hand,placed:pick.row[slot],final:true,stacked:true})
   }
   else if(pick.hand!=null){
    const {old,slot,hand,id}=pick

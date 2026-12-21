@@ -1,4 +1,4 @@
-import {getCard} from './lineup-cards.mjs?v=83'
+import {chefStack,getCard} from './lineup-cards.mjs?v=107'
 import {dreamArt} from './dream-face.mjs?v=83'
 
 // Team choice is a local view of a target question. A known opponent
@@ -60,7 +60,7 @@ export function prompt(q,state,who,swapping){
   case 'block':{
    title='Deny with Security?'
    const target=state.players[0].slots[q.slot]
-   const lost=target?.height>1?target.height+' Chefs':target?.name.replace(/ Des$/,'')
+   const lost=target?.height>1?chefStack(target.height):target?.name.replace(/ Des$/,'')
    const incoming=getCard(q.gift)?.name.replace(/ Des$/,'')
    hint=c===1?'Your '+lost+' for their '+incoming:
     c===7?'They’ll see your hand and take 1 card.':

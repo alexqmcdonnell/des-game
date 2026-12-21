@@ -80,7 +80,7 @@ test('the team grid explains Chef layers and the Captain multiplier',t=>{
  const v={players:[player],winners:[0],log:[]}
  const html=finalTable(v,()=>'You',row=>score(row.map(c=>c.id)),()=>'<button></button>')
  assert.match(html,/id="result-0-0"><b>12 ★/)
- assert.match(html,/2 extra Chefs · Captain doubles it/)
+ assert.match(html,/Stack of 3 · Captain doubles it/)
  assert.equal(html.match(/class="finalCup"/g).length,1)
 })
 

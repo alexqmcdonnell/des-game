@@ -10,7 +10,7 @@ export function scoringExample(cards,dreamArt,rules){
   'Ref doubles Jockey and Pickle. Ref keeps his own star.',
   'Ref is directly left of Pickle, so double Pickle’s printed 3.',
   'Captain doubles Jockey above him. Captain keeps his own 2.',
-  'Two Chefs share this spot. The first scores 2 and the extra adds 2.',
+  'Chef has a stack of 2. The extra card adds 2 stars.',
   'Hiker gets 2 for each adjacent card with 0 or 1 printed star. Chef and Pickle both have more.'
  ]
  const example=row.map((id,s)=>[id,steps[s].points,scoreFormula(steps[s]),reasons[s]])

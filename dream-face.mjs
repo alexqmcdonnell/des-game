@@ -46,7 +46,7 @@ export function dreamFace(c,points=c.stars,large=false,hint=''){
  return `${layers}<div class="fullArt art${art}" style="--tone:${c.color}${depth?`;--rise:${depth};--depth:${depth}`:''}">
     <img class="portrait" src="${dreamArt(c.id,large)}" decoding="async" alt="" draggable="false">
     <div class="topline"><span>${title}</span><b>${points}${star}</b></div>
-    ${c.height>1?`<span class="chefCount" aria-label="${c.height} Chefs">${c.height}</span>`:''}
+    ${c.height>1?`<span class="chefCount" aria-label="Stack of ${c.height} cards">${c.height}</span>`:''}
     ${c.growth?`<span class="chefCount growthCount" aria-label="${c.growth} face-down cards, 1 star each at final scoring">+${c.growth}</span>`:''}
     ${c.meal?`<span class="chefCount growthCount" aria-label="${c.meal} consumed, +${mealBonus} stars">+${mealBonus}</span>`:''}
     ${c.still?`<span class="chefCount growthCount" aria-label="Holding the pose, 3 stars">+3</span>`:''}

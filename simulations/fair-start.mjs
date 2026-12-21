@@ -49,7 +49,7 @@ function visibleDelta(msg){
  if(/^(inspected |asked for |received )/.test(msg))return 1
  if(msg.startsWith('recovered ')&&msg.includes(' into '))return 1
  if(/^(put |stole )/.test(msg)){
-  const count=Number(msg.match(/stack of (\d+) Chefs/)?.[1]??1)
+  const count=Number(msg.match(/stack of (\d+)/)?.[1]??1)
   return count-Number(msg.startsWith('put '))
  }
  return 0

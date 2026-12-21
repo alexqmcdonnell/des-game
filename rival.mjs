@@ -1,5 +1,5 @@
 import {dreamFace,sword} from './dream-face.mjs?v=83'
-import {attackableTeam,scoringFor,isProtected,slots} from './lineup-cards.mjs?v=83'
+import {chefStack,attackableTeam,scoringFor,isProtected,slots} from './lineup-cards.mjs?v=107'
 import {icon} from './icons.mjs?v=43'
 
 // The inspector takes only public rows. Neither a lock nor the possibility
@@ -55,7 +55,7 @@ export function openRival({index,rows,who,question,guards,smallTeamNotice,rules,
    if(action.id===9)return 'Name a Des. If they lack it, they choose what to give.'
    return c?'Win twice to steal a Des from this team.':'No teammates to steal. Only you can lose a card.'
   }
-  const subject=c.height>1?'All '+c.height+' Chefs':c.name
+  const subject=c.height>1?chefStack(c.height):c.name
   if(question.targetFirst)return subject+' → your hand. Then choose a card to give.'
   if(question.trade)return subject+' → your hand. '+getCard(question.gift).name+' → their team.'
   if(action.id===10)return subject+' → discard pile. The spot stays empty.'
@@ -72,7 +72,7 @@ export function openRival({index,rows,who,question,guards,smallTeamNotice,rules,
   detail.innerHTML=c?`<button type="button" class="rvFace" aria-label="Enlarge ${c.name}" aria-expanded="false">
    ${dreamFace(c)}<span class="rvMagnify"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6M10 7v6"/></svg></span>
    </button><span class="accessibleLabel"></span>`:''
-  if(c)detail.querySelector('.accessibleLabel').textContent=c.name+'. '+c.stars+' printed stars. '+(c.height>1?c.height+' Chefs stacked. ':'')+c.power+'. '+c.condition
+  if(c)detail.querySelector('.accessibleLabel').textContent=c.name+'. '+c.stars+' printed stars. '+(c.height>1?'Stack of '+c.height+' cards. ':'')+c.power+'. '+c.condition
   hint.textContent=explain(c,allowed)
   if(c&&locked(slot)&&!rival)hint.insertAdjacentHTML('afterbegin',icon(5))
   // A lock disables the commit button, never the ability to read the card.
@@ -83,7 +83,7 @@ export function openRival({index,rows,who,question,guards,smallTeamNotice,rules,
    choice.textContent=c&&target&&locked(slot)?'Protected':'Unavailable'
    return
   }
-  const name=target?(c.height>1?c.height+' Chefs':c.name):who(index)
+  const name=target?(c.height>1?chefStack(c.height):c.name):who(index)
   const verb=target?(question.targetFirst?'Take ':question.trade?'Swap for ':action.id===11?'Replace ':action.id===10?'Discard ':'Take '):
    action.id===7?'Inspect ':action.id===9?'Ask ':'Challenge '
   choice.textContent=verb+name

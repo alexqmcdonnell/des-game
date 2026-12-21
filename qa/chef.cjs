@@ -51,6 +51,7 @@ const code='ABCDEF2345',names=['Alex','Des','Vera','Eli','Ruby','Kim']
     assert.equal(await badge.innerText(),'Stack?')
     await slot.tap()
     assert.equal(await p.innerText('.commitMove'),'Stack')
+    assert.equal(await p.innerText('.moveChoice b'),'Add to Chef’s stack?')
     assert.equal(await p.innerText('.moveChoice small'),'Stacking doesn’t count as a move.')
     assert(await p.locator('.moveChoice small').isVisible())
     if(process.env.ARTIFACTS){await p.waitForTimeout(600);await p.locator('.personal').screenshot({path:process.env.ARTIFACTS+'/confirm-stack'+width+'.png'})}
@@ -59,6 +60,7 @@ const code='ABCDEF2345',names=['Alex','Des','Vera','Eli','Ruby','Kim']
     if(!solo)assert.equal(moves.length,2)
     await drag()
     assert.equal(await p.innerText('.commitMove'),'Stack')
+    assert.equal(await p.innerText('.moveChoice b'),'Add to Chef’s stack?')
     assert.equal(await p.innerText('.moveChoice small'),'Stacking doesn’t count as a move.')
     await p.tap('.commitMove')
     await p.waitForSelector('#board[data-phase=endTurn] #passTurn')

@@ -1,3 +1,4 @@
+import {chefStack} from './lineup-cards.mjs?v=107'
 import {offerReview} from './final-review.mjs'
 import {diningPreview} from './dining-preview.mjs'
 import {tableChat} from './table-chat.mjs'
@@ -9,32 +10,32 @@ import {positionPreview} from './hover-position.mjs?v=65'
 import {dealFaces,playerIcon} from './faces.mjs'
 import {showHistory} from './logbook.mjs?v=43'
 import {tableMenu} from './table-menu.mjs?v=101'
-import {prompt as actionPrompt,showPrompt,targetPrompt} from './prompts.mjs?v=83'
+import {prompt as actionPrompt,showPrompt,targetPrompt} from './prompts.mjs?v=107'
 import {teach} from './teach.mjs?v=83'
 import {warmCards,warmDetail} from './warm.mjs?v=55'
 import {takeout,guardPulse} from './impact.mjs?v=86'
 import {rallyTable} from './rally.mjs?v=57'
-import {recap} from './recap.mjs?v=83'
-import {openRival} from './rival.mjs?v=83'
+import {recap} from './recap.mjs?v=107'
+import {openRival} from './rival.mjs?v=107'
 import {setupNavigation} from './navigation.mjs?v=49'
 import {newGame,resumeGame,clearGame} from './checkpoint.mjs?v=104'
 import {icon} from './icons.mjs?v=43'
 import {browseCards} from './fan.mjs?v=83'
-import {showCount,showWinner} from './count-show.mjs?v=106'
-import {scoringExample} from './learn.mjs?v=43'
-import {specialDecision,bindGuess} from './decisions.mjs?v=84'
+import {showCount,showWinner} from './count-show.mjs?v=107'
+import {scoringExample} from './learn.mjs?v=107'
+import {specialDecision,bindGuess} from './decisions.mjs?v=107'
 import {feedLine} from './feed.mjs?v=43'
 import {installReading,readCard} from './longpress.mjs?v=95'
-import {lawnLoss,removalLoss,swapHint,previewFinalPlay,previewPlacement,selectFinalTeam,finalTable,teamOrigins,slideTeam,teamSources} from './final.mjs?v=86'
+import {lawnLoss,removalLoss,swapHint,previewFinalPlay,previewPlacement,selectFinalTeam,finalTable,teamOrigins,slideTeam,teamSources} from './final.mjs?v=107'
 import {tuckFlight,focusTransition,cueChange,handOrder,drawGroups,renderFans,animateTable,dealOpening,fanHand,handPositions} from './table-motion.mjs?v=101'
 import {installDrag} from './drag.mjs?v=104'
-import {dreamFace,dreamArt,ruleHTML,sword,bolt} from './dream-face.mjs?v=104'
+import {dreamFace,dreamArt,ruleHTML,sword,bolt} from './dream-face.mjs?v=107'
 import {audioControls} from './sound.mjs?v=88'
 import {updateTurn,updateTicker} from './turn.mjs?v=83'
 import {guide} from './guide.mjs?v=104'
 import {intro} from './intro.mjs?v=104'
 import {reveal,markLanding} from './reveal.mjs?v=87'
-import * as game from './lineup.mjs?v=104'
+import * as game from './lineup.mjs?v=107'
 const $=s=>document.querySelector(s),root=$('#board'),modal=$('#modal')
 const key='lineup'
 // Clear the retired device ID and offline queue even on an offline launch.
@@ -614,11 +615,11 @@ function launch(M){
    if(event.stacked){
     title=who(i)+' · Final play'
     content=transfer(c,whose(i)+' stack','team')
-    result='Chef joins the stack ('+M.stackSize(event.placed)+' Chefs). Scoring only. No play power.'
+    result='Chef now has a stack of '+M.stackSize(event.placed)+'. Scoring only. No play power.'
    }else if(event.trade){
     title=who(i)+' · DJ swap'
     content=transfer(movingFace(out),whose(i)+' hand','take')+transfer(c,whose(hit)+' team','team')
-    result=(out.height>1?'All '+out.height+' Chefs go into '+(i?whose(i):'your')+' hand. ':'')+'No play powers fire.'
+    result=(out.height>1?'All '+out.height+' cards in the stack go into '+(i?whose(i):'your')+' hand. ':'')+'No play powers fire.'
     sound?.play('pass')
    }else if(discarded){
     title=whose(i)+' hand → Discard pile'
@@ -630,7 +631,7 @@ function launch(M){
    }else if(hit>=0){
     const steal=event.delta>0
     title=whose(hit)+' team → '+(steal?whose(i)+' hand':'Discard pile')
-    result=who(i)+' '+(steal?'took ':'discarded ')+(c.height>1?'all '+c.height+' Chefs':c.name)+'.'+(steal?' No power until played.':'')
+    result=who(i)+' '+(steal?'took ':'discarded ')+(c.height>1?chefStack(c.height):c.name)+'.'+(steal?' No power until played.':'')
    }else if(msg.startsWith('asked for ')){
     // Legacy requests can also carry the offer flag on a miss.
     title='Gluten-free Menu → '+whose(i)+' hand'
@@ -769,7 +770,7 @@ function launch(M){
   const subtotal=row[s].stars+(added?' + '+added:'')
   const echo=echoes(r,s)
   const math=boosts.length||echo?(added?'('+subtotal+')':subtotal)+' × 2'.repeat(doubleCount(boosts.length+Number(echo))):subtotal
-  return {n:localScore(r,s),math,addedBy:rail(r[s],s)?'+'+added+' in the left column':added?'+'+added+' from '+(row[s].height>1?'extra Chefs':row[s].meal?row[s].power:row[s].growth?'mowing':row[s].still?'holding the pose':names(supporters)):'',
+  return {n:localScore(r,s),math,addedBy:rail(r[s],s)?'+'+added+' in the left column':added?'+'+added+' from '+(row[s].height>1?'the Pancake Stack':row[s].meal?row[s].power:row[s].growth?'mowing':row[s].still?'holding the pose':names(supporters)):'',
    source:echo?'×2 from another Concert':doubleCount(boosts.length)>1?boosts.map(k=>'×2 from '+names([k])).join(' · '):boosts.length?'×2 from '+names(boosts)+(boosts.length>1?' · one double':''):''}
  }
  function breakdown(row){
@@ -817,7 +818,7 @@ function launch(M){
   const preview=diningPreview(ids(team),slot,state.rules)
   if(!preview.choices.length)return false
   const target=root.querySelector('.yours [data-pick="'+k+'"] button')
-  const hint=removalLoss(old)||(old?'Replace '+(old.height>1?old.height+' Chefs':old.name)+'.':'')
+  const hint=removalLoss(old)||(old?'Replace '+(old.height>1?chefStack(old.height):old.name)+'.':'')
   stageChoice(target,k,preview.title,'Confirm',hint,'diningChoice',origin)
   const cue=root.querySelector('.diningChoice'),commit=cue.querySelector('.commitMove')
   const detail=cue.querySelector('small')||cue.querySelector('div').appendChild(document.createElement('small'))
@@ -851,7 +852,7 @@ function launch(M){
    const b=cell.querySelector('button')
    cell.classList.add('mealOption')
    buttons.set(s,b)
-   b.setAttribute('aria-label','Eat '+(team[s].height>1?team[s].height+' Chefs':team[s].name))
+   b.setAttribute('aria-label','Eat '+(team[s].height>1?chefStack(team[s].height):team[s].name))
    if(!preview.manual)b.setAttribute('aria-disabled','true')
    b.onclick=e=>{
     e.stopPropagation()
@@ -1034,7 +1035,7 @@ function launch(M){
    const old=state.players[0].slots[slot]
    const cell=root.querySelector('.yours [data-pick="'+k+'"]')
    const incoming=scoring().getCard(id)
-   const name=old?.height>1?old.height+' Chefs':old?.name
+   const name=old?.height>1?chefStack(old.height):old?.name
    const warning=removalLoss(old)
    stageChoice(cell.querySelector('button'),k,old?'Replace '+name+' with '+incoming.name+'?':'Recover '+incoming.name+' here?',old?'Replace':'Recover',warning,warning?'openingChoice':'')
    previewPlacement(root,cell,null,incoming)
@@ -1066,7 +1067,7 @@ function launch(M){
     cell.querySelector('button').setAttribute('aria-pressed',String(chosen))
    }
    const brief=root.querySelector('.targetBrief')
-   brief.querySelector('b').textContent='Take '+(take.height>1?take.height+' Chefs':take.name)
+   brief.querySelector('b').textContent='Take '+(take.height>1?chefStack(take.height):take.name)
    if(!brief.querySelector('.swapAttack')){
     brief.classList.add('swapReady')
     brief.insertAdjacentHTML('beforeend','<button class="swapAttack ui-primary">Confirm</button>')
@@ -1272,7 +1273,7 @@ function launch(M){
  function stageRemix(el,k){
   const p=state.question
   const take=state.players[p.target].slots[p.slot]
-  const name=take.height>1?take.height+' Chefs':take.name.replace(/ Des$/,'')
+  const name=take.height>1?chefStack(take.height):take.name.replace(/ Des$/,'')
   const give=state.hand[+el.dataset.hand].name.replace(/ Des$/,'')
   stageChoice(el,k,'Take '+name,'Confirm','Give '+give+(take.meal?'. Meal discarded.':''))
   const cue=root.querySelector('.cue')
@@ -1289,13 +1290,13 @@ function launch(M){
   const outgoing=state.players[j].slots[o.slot]
   const incoming=placing?state.played:null,steal=(p.c===8||p.c===12)&&!placing
   const target=root.querySelector('[data-pick="'+k+'"] button')
-  const subject=outgoing.height>1?outgoing.height+' Chefs':outgoing.name
+  const subject=outgoing.height>1?chefStack(outgoing.height):outgoing.name
   if(p.type==='target'&&p.c===10){
    if(sent||cancelReveal||!target)return
    clearPeek()
    sound?.play('pickup')
    const spot=(o.slot<3?'Top ':'Bottom ')+['left','center','right'][o.slot%3]
-   const stack=outgoing.height>1?outgoing.height+' Chefs':outgoing.meal||outgoing.growth?
+   const stack=outgoing.height>1?'Stack of '+outgoing.height:outgoing.meal||outgoing.growth?
     'Stack of '+(1+(outgoing.meal||outgoing.growth)):''
    const owner=[who(j),spot,stack].filter(Boolean).join(' · ')
    readCard(modal,target,'Take out '+subject+'? '+owner,cardHTML(outgoing),{
@@ -1305,7 +1306,7 @@ function launch(M){
    return
   }
   if(!placing&&p.c===11)return stageChoice(target,k,'Replace '+subject+'?','Next','Choose a card from your hand.')
-  if(placing&&incoming.id===13&&outgoing.height)return stageChoice(target,k,'Stack '+(outgoing.height+1)+' Chefs?','Stack','Stacking doesn’t count as a move.','',origin)
+  if(placing&&incoming.id===13&&outgoing.height)return stageChoice(target,k,'Add to Chef’s stack?','Stack','Stacking doesn’t count as a move.','',origin)
   if(placing){
    const warning=[openingHint(incoming,state),removalLoss(outgoing)].filter(Boolean).join(' ')
    return stageChoice(target,k,'Replace '+subject+' with '+incoming.name+'?','Replace',
@@ -1600,7 +1601,7 @@ function launch(M){
     if(cell.hasAttribute('data-mix'))slot.setAttribute('aria-pressed',String(cell.classList.contains('selected')))
     const pose=cell.querySelector('.poseTag')?'Keep your entire team unchanged for '+M.STILL+' extra stars. ':''
     slot.setAttribute('aria-label',(cell.hasAttribute('data-eat')?'Eat? ':'')+pose+target+whose(owner)+' team, '+location+'. '+locked+c.name+'. '+
-     (c.height>1?c.height+' Chefs. ':c.meal?c.meal+' consumed. ':c.growth?c.growth+' face-down cards. ':'')+pts+c.stars+' printed stars. '+c.power+'. '+c.condition)
+     (c.height>1?'Stack of '+c.height+' cards. ':c.meal?c.meal+' consumed. ':c.growth?c.growth+' face-down cards. ':'')+pts+c.stars+' printed stars. '+c.power+'. '+c.condition)
    }
   }
   if($('#startSwap'))$('#startSwap').onclick=()=>{

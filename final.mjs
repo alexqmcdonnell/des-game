@@ -1,6 +1,6 @@
-import {countSteps,scoreReason} from './score-count.mjs?v=55'
-import {scoringFor,vertical} from './lineup-cards.mjs?v=60'
-import {dreamFace} from './dream-face.mjs?v=83'
+import {countSteps,scoreReason} from './score-count.mjs?v=107'
+import {chefStack,scoringFor,vertical} from './lineup-cards.mjs?v=107'
+import {dreamFace} from './dream-face.mjs?v=107'
 
 // An explicit swap can even exchange two copies of the same Des. For a
 // whole Remix only the final layout is public. Keep unchanged copies still
@@ -228,8 +228,8 @@ export function previewFinalPlay(root,option,k,origin,rules){
   cell.querySelector('button').setAttribute('aria-pressed',String(cell===dest))
  }
  const incoming=getCard(id),outgoing=stack?null:getCard(old)
- const removed=outgoing?.height>1?outgoing.height+' Chefs':outgoing?.name
- cue.querySelector('h2').textContent=stack?'Stack '+getCard(row[slot]).height+' Chefs?':'Replace '+removed+'?'
+ const removed=outgoing?.height>1?chefStack(outgoing.height):outgoing?.name
+ cue.querySelector('h2').textContent=stack?'Add to Chef’s stack?':'Replace '+removed+'?'
  let confirm=actions.querySelector('#lockMix')
  if(!confirm){
   confirm=document.createElement('button')

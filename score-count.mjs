@@ -25,7 +25,7 @@ export function bonusReason(step){
  if(step.sideBonus)return '+2 per 2★ teammate directly left or right'
  const n=step.sources.length
  if(!n&&step.own)return step.own
- if(!n)return (step.add/2)+' extra Chef'+(step.add===2?'':'s')
+ if(!n)return 'Stack of '+(1+step.add/2)
  const unit=step.add/n
  return '+'+unit+' per '+(unit===2?'0–1 star ':'')+'adjacent card'
 }

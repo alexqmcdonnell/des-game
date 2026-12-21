@@ -28,7 +28,7 @@ async function checkFocus(panel,card,caption){
  try{
   for(const [width,height,reduced,meal] of [[320,568,true,false],[390,844,false,true],[844,390,false,false],[1280,800,false,false]]){
    const g=table({seed:meal?2:26,names})
-   for(let i=0;i<36;i++)g.advance(0)
+   for(let i=0;i<(meal?37:39);i++)g.advance(0)
    assert.equal(g.q.type,'target')
    assert.equal(g.q.c,10)
    const {i:me,options}=g.q
@@ -79,7 +79,7 @@ async function checkFocus(panel,card,caption){
    assert.equal(await p.locator('.seat:visible').count(),5)
    await focus(index)
    await pick(index)
-   await checkFocus(panel,chosen.card,meal?'Tom · Top right · Stack of 2':'Maximilian · Top center · 2 Chefs')
+   await checkFocus(panel,chosen.card,meal?'Tom · Top right · Stack of 2':'Maximilian · Top center · Stack of 2')
    assert.equal(await panel.locator('#readingFace .chefCount').textContent(),meal?'+1':'2')
    if(process.env.ARTIFACTS)await p.screenshot({path:process.env.ARTIFACTS+'/skipper-confirm-'+width+'.png'})
    assert.deepEqual(moves,[])

@@ -1,4 +1,4 @@
-import {getCard} from './lineup-cards.mjs?v=55'
+import {chefStack,getCard} from './lineup-cards.mjs?v=107'
 import {dreamArt,sword} from './dream-face.mjs?v=55'
 // The game owns the choices. These controls send the same option indices as
 // the ordinary action buttons and the Investor form.
@@ -49,7 +49,7 @@ function audit(p,who,state){
 function defend(p,who,state){
   const pass=p.options.findIndex(o=>o.block==='pass')
   const name=who(p.attacker),victim=state.players[p.i].slots[p.slot]
-  const lost=victim?.height>1?victim.height+' Chefs':victim?.name
+  const lost=victim?.height>1?chefStack(victim.height):victim?.name
   const gift=p.gift!=null?getCard(p.gift):null
   let result=p.options[pass].desc
   if(p.c===1||p.c===11){

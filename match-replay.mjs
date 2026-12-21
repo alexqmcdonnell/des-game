@@ -1,7 +1,7 @@
 import {analyze} from './match-history.mjs?v=55'
 import {scoringFor} from './lineup-cards.mjs?v=55'
-import {countSteps,scoreFormula,scoreReason} from './score-count.mjs?v=55'
-import {dreamArt} from './dream-face.mjs?v=55'
+import {countSteps,scoreFormula,scoreReason} from './score-count.mjs?v=107'
+import {dreamArt} from './dream-face.mjs?v=107'
 
 const signed=d=>d>0?'+'+d:d<0?'−'+Math.abs(d):''
 const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
@@ -68,7 +68,7 @@ export function showReplay({frames,modal,open,who,rules}){
   get('.replayTeam').innerHTML=row.map((id,i)=>{
    const c=getCard(id),change=id!==other[i],now=localScore(row,i)
    const affected=!change&&now!==localScore(other,i)
-   const title=c&&(c.height>1?c.height+' Chefs':c.name.replace(/ Des$/,''))
+   const title=c?.name.replace(/ Des$/,'')
    const element=c?'button type="button" data-spot="'+i+'" aria-pressed="false"':'div'
    return '<'+element+' class="replayTile'+(change?' replaced':affected?' affected':'')+'">'+(c?
     '<img alt="" src="'+dreamArt(c.id)+'"><span>'+escape(title)+'</span><b>'+now+' ★</b>':

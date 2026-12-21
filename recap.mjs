@@ -1,8 +1,9 @@
+import {chefStack} from './lineup-cards.mjs?v=107'
 // Build a short recap from the same public entries used by History.
 // The only private information here is the local player's own last draw.
 // Never inspect a rival's cards, unplayed options, score or Defender pass.
 export function recap(entries,who,getCard,drawn){
- const name=c=>c?.height>1?c.height+' Chefs':c?.name?.replace(/ Des$/,'')
+ const name=c=>c?.height>1?chefStack(c.height):c?.name?.replace(/ Des$/,'')
  const rows=[]
  let power=null
  for(const e of [...entries].reverse()){

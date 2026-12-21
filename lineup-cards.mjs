@@ -58,6 +58,8 @@ export const byCardName=(a,b)=>a.name.localeCompare(b.name,'en')
 // rearrangement or an attack always moves the whole pile, then Lawn Care
 // with tucked cards. Keep Yoga at 31 for old saves and replays.
 const pancake=13,MAX_STACK=8
+// A stack occupies one teammate slot. Keep its size separate from the role.
+export const chefStack=n=>'Chef (stack of '+n+')'
 export function pancakeId(n){
  if(!Number.isInteger(n)||n<1||n>MAX_STACK)throw new RangeError('Invalid Pancake stack size')
  return n===1?pancake:cards.length+n-2
