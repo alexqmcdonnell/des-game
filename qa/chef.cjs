@@ -21,12 +21,14 @@ const code='ABCDEF2345',names=['Alex','Des','Vera','Eli','Ruby','Kim']
    await p.addInitScript(code=>localStorage.setItem('des.online.seat.'+code,'1'.repeat(64)),code)
    if(solo){
     await p.addInitScript(()=>{
-     const random=Math.random
-     Math.random=()=>{Math.random=random;return 365/4294967296}
      localStorage.setItem('des.tour.v1','done')
     })
     await p.goto(new URL('index.html?players=6',process.argv[2]||'http://127.0.0.1:4182/').href)
     await p.tap('.qsStart')
+    await p.evaluate(()=>{
+     const random=Math.random
+     Math.random=()=>{Math.random=random;return 365/4294967296}
+    })
     await p.tap('.aiDone')
    }else await p.goto(new URL('online.html#'+code,process.argv[2]||'http://127.0.0.1:4182/').href)
    try{
@@ -45,8 +47,10 @@ const code='ABCDEF2345',names=['Alex','Des','Vera','Eli','Ruby','Kim']
     await p.tap('.commitMove')
     await p.waitForSelector('#board[data-phase=endTurn] #passTurn')
     await p.waitForTimeout(700)
-    await chef.tap()
+    const badge=p.locator('.yours [data-stack-hand] .mowTag')
+    assert.equal(await badge.innerText(),'Stack?')
     await slot.tap()
+    assert.equal(await p.innerText('.commitMove'),'Stack')
     await p.tap('.cancelMove')
     await p.tap('#changeDes')
     if(!solo)assert.equal(moves.length,2)
@@ -55,10 +59,14 @@ const code='ABCDEF2345',names=['Alex','Des','Vera','Eli','Ruby','Kim']
     await p.tap('.commitMove')
     await p.waitForSelector('#board[data-phase=endTurn] #passTurn')
     await p.waitForTimeout(700)
-    await chef.tap()
+    const labelBox=await badge.boundingBox(),countBox=await slot.locator('.chefCount').boundingBox()
+    assert(labelBox.y+labelBox.height<=countBox.y,'Stack prompt overlaps the count')
+    if(process.env.ARTIFACTS)await p.locator('.personal').screenshot({path:process.env.ARTIFACTS+'/stack'+width+'.png'})
+    assert.equal(await badge.innerText(),'Stack?')
     await slot.tap()
     await p.tap('.commitMove')
     await p.waitForSelector('#board[data-phase=waiting]')
+    assert.equal(await badge.count(),0)
     if(solo){
      assert.equal(await slot.locator('.chefCount').innerText(),'3')
     }else{

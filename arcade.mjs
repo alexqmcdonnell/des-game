@@ -997,6 +997,8 @@ function launch(M){
  function team(i){
   const row=!i&&mix?mix:state.players[i].slots,p=state.question,r=ids(row),extra=scoring().bonuses(r)
   const remix=!i&&!!mix,placing=!i&&p?.type==='place',blocking=!i&&p?.type==='block'&&deniedQuestion===p
+  const stackOption=!i&&!mix&&state.rules>=26&&!state.closing&&(p?.type==='play'||p?.type==='endTurn')?
+   p.options.find(o=>o.id===13&&o.hand!=null):null
   return '<div data-owner="'+i+'" class="formation public '+(i?'':'yours')+'">'+M.positions(r).map(({slot:s,point})=>{
    const c=row[s]
    const lock=!(p?.type==='target'&&!M.cards[p.c].blockable)&&!state.winners.length&&state.phase!=='finalSwap'&&!state.closing&&M.isProtected(r,s)
@@ -1012,7 +1014,8 @@ function launch(M){
    const ready=!i&&!mix&&p?.options.some(o=>o.mow===s)
    const capped=!i&&!mix&&(state.rules>=15||state.rules===4)&&c?.growth>=M.LAWN_CAP&&
     (p?.type==='play'||p?.type==='endTurn'||placing&&pick<0)
-   const ability=capped?'data-perfect-lawn ':eat>=0?'data-eat="'+eat+'" ':ready?'data-mow="'+s+'" ':''
+   const stackHere=stackOption&&c?.height
+   const ability=stackHere?'data-stack-hand="'+stackOption.hand+'" ':capped?'data-perfect-lawn ':eat>=0?'data-eat="'+eat+'" ':ready?'data-mow="'+s+'" ':''
    const pose=!i&&p?.type==='finalSwap'&&c?.id===M.YOGA&&!finalPair&&swapFrom==null&&
     finalHand==null&&p.options[0].row.includes(M.stillId)
    const action=pick>=0?'data-pick="'+pick+'"':!i&&(remix||p?.optimize)&&finalHand==null&&!finalPair?'data-mix="'+s+'"':''
@@ -1021,7 +1024,7 @@ function launch(M){
    const location='grid-column:'+(s%3+1)+';grid-row:'+(Math.floor(s/3)+1)
    const label=(blocking&&pick>=0?'Place Security here':p?.type==='recoverTo'&&pick>=0?'Recover here':placing&&pick>=0?'Play here':remix?'Swap here':'Empty spot')+' · '+(s<3?'top ':'bottom ')+['left','center','right'][s%3]
    return '<div '+ability+'data-slot="'+s+'" data-point="'+point+'" style="'+location+'" class="position'+(action?' available':'')+(remix&&(swapFrom===s||finalPair?.includes(s))?' selected':'')+(taking||swapFrom===s&&remix&&c?' lifted':'')+(remix&&losesGrowth(s)?' growthLost':'')+(threat?' underAttack':'')+'" '+action+'>'+
-    (c?card(c,showScores()&&!remix&&extra[s]?'boosted':'',-1,c.stars+(remix||!showScores()?0:extra[s])):'<button class="vacant" '+(action?'':'tabindex="-1"')+' aria-label="'+label+'">'+(action?'+':'')+'</button>')+lock+(pose?'<span class="poseTag">+'+M.STILL+'★ if no change</span>':'')+(ready||eat>=0?'<span class="mowTag" aria-hidden="true">'+(ready?'Mow?':'Eat?')+'</span>':'')+'</div>'
+    (c?card(c,showScores()&&!remix&&extra[s]?'boosted':'',-1,c.stars+(remix||!showScores()?0:extra[s])):'<button class="vacant" '+(action?'':'tabindex="-1"')+' aria-label="'+label+'">'+(action?'+':'')+'</button>')+lock+(pose?'<span class="poseTag">+'+M.STILL+'★ if no change</span>':'')+(stackHere||ready||eat>=0?'<span class="mowTag" aria-hidden="true">'+(stackHere?'Stack?':ready?'Mow?':'Eat?')+'</span>':'')+'</div>'
   }).join('')+'</div>'
  }
  function placement(k,origin=null,replaceLawn=false){
@@ -1636,6 +1639,7 @@ function launch(M){
    $('#newsHistory').onclick=historyLog
   }:historyLog
   {
+   root.querySelectorAll('[data-stack-hand] button').forEach(b=>b.setAttribute('aria-label','Stack a Chef for free. '+b.getAttribute('aria-label')))
    root.querySelectorAll('[data-mow] button').forEach(b=>b.setAttribute('aria-label','Mow for +1 star. '+b.getAttribute('aria-label')))
    if(p?.type==='remix'){
     const actions=root.querySelector('.personal .options')
@@ -1759,6 +1763,18 @@ function launch(M){
   if(diner){chooseEat(b,+diner.dataset.eat);return}
   if(b.id==='startSwap'||b.id==='undoMix')return
   if(!mix&&b.closest('[data-perfect-lawn]')){perfectLawn();return}
+  const chef=b.closest('[data-stack-hand]')
+  if(chef&&!mix){
+   if(sent||cancelReveal||showingIntro)return
+   // All hand Chefs are equivalent. Reuse the drag preview and confirmation.
+   selectDes(+chef.dataset.stackHand)
+   const q=state.question
+   if(q?.type==='place'&&q.c===13){
+    const k=q.options.findIndex(o=>o.slot===+chef.dataset.slot)
+    if(k>=0)placement(k)
+   }
+   return
+  }
   const lawn=b.closest('[data-mow]')
   if(!mix&&lawn){chooseMow(+lawn.dataset.mow);return}
   if(b.dataset.rival!=null){
