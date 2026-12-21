@@ -243,8 +243,8 @@
  #board.lineup[data-phase=countReady]:not(.pickingTeam) .mat{--rival-h:max(88px,30%)}
 }
 
-/* Lawn Care growth and Yoga's pose sit where a Chef stack shows its count. */
-.chefCount.growthCount{background:#2f8a3a;color:#fff;font-size:.8em}
+/* Lawn Care growth, Dining meals and Yoga's pose sit where a Chef stack shows its count. */
+.chefCount.growthCount{background:#000;color:#fff;font-size:.8em}
 
 /* Results: keep the full ranking in view while inspecting a single lineup. */
 #board.lineup[data-phase=finished] .mat .personal{

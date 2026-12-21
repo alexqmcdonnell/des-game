@@ -24,6 +24,7 @@ This is the implementation guide. [Game design](GAME-DESIGN.md) records the reas
 | Role | Use |
 | --- | --- |
 | Table, ink, neutral | `--ui-ink` for deep navy and `--ui-paper` for warm ivory. Keep the navy backing at narrow widths and through safe areas. Leave the hand directly on the paper. |
+| Card bonuses | Use white numbers on black for the shared Lawn Care, Dining and Yoga bonus circles at every card size. |
 | Attention | `--ui-accent` is the DJ shirt turquoise. Use navy text and icons on it. Reserve it for the next action, active turn and meaningful selection. Use `--ui-teal` for readable dark teal on paper. |
 | Selection | `--ui-tint` with a check, outline or lift. In results, tint the local row and give the winner the trophy. Support color with shape or text. |
 | Type | Bitter for player instructions, 17–22 px bold, and thin serif warnings. Locally hosted Inter for names, buttons, counts, helpers and commentary. Keep thinking at the same weight and size as other calls. Bungee belongs to card names, stars and display moments. |
