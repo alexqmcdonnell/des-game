@@ -1,4 +1,4 @@
-"""Render Dining's two crunchy bites with NumPy, SciPy and FFmpeg."""
+"""Render the previous version of Dining's two crunchy bites with NumPy, SciPy and FFmpeg."""
 from pathlib import Path
 import subprocess
 import numpy as np
@@ -33,5 +33,5 @@ def crunch(offset, pitch, level):
 crunch(.01, 1.09, .82)
 crunch(.277, .90, .93)
 subprocess.run(['ffmpeg','-loglevel','error','-y','-f','f32le','-ar',str(rate),
-                '-ac','1','-i','-','-b:a','128k',str(Path(__file__).with_name('9.mp3'))],
+                '-ac','1','-i','-','-b:a','128k',str(Path(__file__).with_name('alternate-chomp.mp3'))],
                input=mix.astype('<f4').tobytes(), check=True)

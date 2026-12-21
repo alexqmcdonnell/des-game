@@ -27,7 +27,7 @@ const names=['A','B'],code='ABCDEF2345'
    page.on('pageerror',e=>errors.push(e.message))
    page.setDefaultTimeout(15000)
    await page.addInitScript(()=>{
-    // Count the decoded two-bite clip, not downloads or generic taps.
+    // Count the decoded Dining clip, not downloads or generic taps.
     window.chomps=0
     const bytes=new WeakSet(),clips=new WeakSet()
     const read=Response.prototype.arrayBuffer,decode=AudioContext.prototype.decodeAudioData

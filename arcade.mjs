@@ -29,7 +29,7 @@ import {lawnLoss,removalLoss,swapHint,previewFinalPlay,previewPlacement,selectFi
 import {tuckFlight,focusTransition,cueChange,handOrder,drawGroups,renderFans,animateTable,dealOpening,fanHand,handPositions} from './table-motion.mjs?v=86'
 import {installDrag} from './drag.mjs?v=57'
 import {dreamFace,dreamArt,ruleHTML,sword,bolt} from './dream-face.mjs?v=83'
-import {audioControls} from './sound.mjs?v=87'
+import {audioControls} from './sound.mjs?v=88'
 import {updateTurn,updateTicker} from './turn.mjs?v=83'
 import {guide} from './guide.mjs?v=83'
 import {intro} from './intro.mjs?v=84'
