@@ -230,9 +230,9 @@ export function installDrag(root,{getState,canSelectHand,selectDes,placement,mow
   // Prefer a legal mow even when the same spot accepts a replacement.
   const state=getState(),mowing=root.classList.contains('mowing')
   if(root.classList.contains('eating'))return
-  const tuckOnly=mowing||type==='endTurn'
+  const tuckOnly=mowing||type==='endTurn'&&!canSelectHand(index)
   if(mowing&&!source.hasAttribute('data-tuck'))return
-  const tuckSlots=!remix&&(tuckOnly||type==='play'||type==='place')?
+  const tuckSlots=!remix&&(tuckOnly||type==='endTurn'||type==='play'||type==='place')?
    new Set(mowingOptions().filter(o=>o.reserve===index&&o.mow!=null&&
     (!mowing||root.querySelector('.mowDestination')?.dataset.slot===String(o.mow))).map(o=>o.mow)):null
   if(tuckOnly?!tuckSlots.size:!remix&&!block&&!canSelectHand(index))return

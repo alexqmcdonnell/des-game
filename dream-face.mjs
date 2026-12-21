@@ -1,6 +1,6 @@
 // All card lettering, emblems and frames stay separate from the art.
 import {icon} from './icons.mjs?v=86'
-import {baseId} from './lineup-cards.mjs?v=90'
+import {baseId} from './lineup-cards.mjs?v=104'
 export function dreamArt(id,large=false){
  const art=baseId(id),path='dream/'+art+'.webp'
  if(typeof window!=='undefined'&&window.artURL)return window.artURL(path)
@@ -27,6 +27,7 @@ export function ruleHTML(c){
   const effect='<strong class="attackTerm">'+(c.blockable?sword:bolt)+label+'</strong> '+attack
   return normal.endsWith('Then ')?normal.slice(0,-5)+'<span class="ruleFollowup">Then '+effect+'</span>':normal+effect
  }
+ if(baseId(c.id)===13)return text.replace(/\. (Stacking .+)$/,'. <span class="ruleFollowup">$1</span>')
  if(c.timing==='guard')return text.replace(/\battacked\b/,'<em class="attackRef">'+sword+'$&</em>')
   .replace(/\. (Adjacent .+)$/,'. <span class="ruleFollowup">$1</span>')
  return text

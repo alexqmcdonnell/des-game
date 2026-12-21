@@ -1,0 +1,75 @@
+// Actual six-seat game. Only the network transport is simulated.
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+const code='ABCDEF2345',names=['Alex','Des','Vera','Eli','Ruby','Kim']
+;(async()=>{
+ const {table}=await import('../online/engine.mjs')
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium'})
+ try{
+  for(const [width,height,solo] of [[390,844],[320,568],[1280,800],[390,844,true]]){
+   const game=table({seed:365,names}),errors=[],moves=[]
+   const p=await browser.newPage({viewport:{width,height},isMobile:width<900,hasTouch:true,ignoreHTTPSErrors:true,reducedMotion:width===390?'no-preference':'reduce'})
+   p.setDefaultTimeout(6000)
+   p.on('pageerror',e=>errors.push(e.message))
+   await p.route('**/api/table*',async r=>{
+    const {action,index}=r.request().postDataJSON()
+    if(action==='move'){
+     for(const i of index){game.advance(i);moves.push(i)}
+    }
+    await r.fulfill({json:{code,names,me:0,game:1,status:'playing',rev:100+moves.length,snapshot:game.snapshot(0)}})
+   })
+   await p.addInitScript(code=>localStorage.setItem('des.online.seat.'+code,'1'.repeat(64)),code)
+   if(solo){
+    await p.addInitScript(()=>{
+     const random=Math.random
+     Math.random=()=>{Math.random=random;return 365/4294967296}
+     localStorage.setItem('des.tour.v1','done')
+    })
+    await p.goto(new URL('index.html?players=6',process.argv[2]||'http://127.0.0.1:4182/').href)
+    await p.tap('.qsStart')
+    await p.tap('.aiDone')
+   }else await p.goto(new URL('online.html#'+code,process.argv[2]||'http://127.0.0.1:4182/').href)
+   try{
+    const chef=p.locator('.hand .playing:has(.art13)').first()
+    const slot=p.locator('.yours [data-slot="0"] button')
+    async function drag(){
+     const a=await chef.boundingBox(),b=await slot.boundingBox()
+     await p.mouse.move(a.x+a.width/2,a.y+a.height/2)
+     await p.mouse.down()
+     await p.mouse.move(b.x+b.width/2,b.y+b.height/2,{steps:12})
+     await p.mouse.up()
+    }
+    await chef.waitFor()
+    await p.evaluate(()=>document.fonts.ready)
+    await drag()
+    await p.tap('.commitMove')
+    await p.waitForSelector('#board[data-phase=endTurn] #passTurn')
+    await p.waitForTimeout(700)
+    await chef.tap()
+    await slot.tap()
+    await p.tap('.cancelMove')
+    await p.tap('#changeDes')
+    if(!solo)assert.equal(moves.length,2)
+    await drag()
+    assert.equal(await p.innerText('.commitMove'),'Stack')
+    await p.tap('.commitMove')
+    await p.waitForSelector('#board[data-phase=endTurn] #passTurn')
+    await p.waitForTimeout(700)
+    await chef.tap()
+    await slot.tap()
+    await p.tap('.commitMove')
+    await p.waitForSelector('#board[data-phase=waiting]')
+    if(solo){
+     assert.equal(await slot.locator('.chefCount').innerText(),'3')
+    }else{
+     assert.equal(moves.length,6)
+     assert.equal(game.snapshot(0).v.players[0].slots[0].height,3)
+     assert.equal(game.g.turn,1)
+    }
+    assert.deepEqual(errors,[])
+    console.log('PASS three chefs',width,solo?'solo':'online')
+   }catch(e){console.error(errors,await p.locator('#board').getAttribute('data-phase'),await p.locator('.cue').allTextContents(),moves);throw e}
+   await p.close()
+  }
+ }finally{await browser.close()}
+})()

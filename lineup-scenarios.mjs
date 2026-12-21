@@ -1379,8 +1379,8 @@ test('starting a Chef stack consumes only the selected copy and ends the turn',(
  assert.equal(played.delta,-1)
 })
 
-test('a Chef stack can reach the whole supply only one layer per play across successive turns',()=>{
- const g=create(()=>.36,0,2)
+test('rules 25 build a Chef stack only one layer per play across successive turns',()=>{
+ const g=create(()=>.36,0,2,undefined,25)
  g.deck=pack()
  function take(id){
   const k=g.deck.indexOf(id)
@@ -2028,8 +2028,8 @@ test('a nested FastPass draws the last card and uses the reserve once before clo
  assert(s.g.closing)
 })
 
-test('a final Chef from hand can join a Chef stack as the final play',()=>{
- const g=create(()=>.42,0,2)
+test('rules 25 allow a Chef stack as the final play',()=>{
+ const g=create(()=>.42,0,2,undefined,25)
  const tower=pancakeId(3)
  g.rows=[pad([pickle,pickle,pickle,skipper,pickle]),[tower,doctor,dj,disney,ref,costco]]
  g.hands=[[chef],[chef,jockey]]
@@ -2813,8 +2813,8 @@ test('Optimize replacements still trigger Costco, and FastPass cannot start anot
  assert(!extra.q.options.some(o=>o.a!=null))
 })
 
-test('mowing the last hand card still permits a swap, and moving the lawn discards its growth',()=>{
- const s=setup([],{team:[19,...earlySix.slice(1)],rules:RULES,draws:[doctor]})
+test('rules 25 allow a swap after mowing the last hand card',()=>{
+ const s=setup([],{team:[19,...earlySix.slice(1)],rules:25,draws:[doctor]})
  s.pick('play',o=>o.mow===0)
  assert.deepEqual(s.g.hands[0],[])
  assert.equal(s.q.optimize,true)
@@ -2901,6 +2901,7 @@ test('sixth Disney offers a hand replacement with its power, then draws before F
  const place=it.next(0).value
  assert.equal(place.type,'place')
  assert.equal(place.options.length,6)
+ assert.equal(it.next(0).value.type,'endTurn')
  assert.equal(it.next(0).value.type,'finalSwap')
  assert.equal(g.rows[0][0],costco)
  assert.deepEqual(g.trash,[ref])
@@ -2914,4 +2915,67 @@ test('sixth Disney draws when alone but skipping an available replacement skips 
   s.next()
   assert.deepEqual(s.g.hands[0],[skip?costco:hiker])
  }
+})
+
+test('free Chefs stack repeatedly before a play and mowing remains independent',()=>{
+ const s=setup([chef,chef,ref],{team:[chef,19],draws:[hiker],rules:RULES})
+ s.place(0)
+ s.place(0)
+ assert.equal(s.g.rows[0][0],pancakeId(3))
+ assert.equal(s.g.turnNumber,1)
+ assert.deepEqual(s.g.hands[0],[ref,hiker])
+ s.pick('play',o=>o.mow===1&&o.reserve===0)
+ s.place(2)
+ s.next()
+ assert.equal(s.g.rows[0][2],hiker)
+})
+
+test('a free stack or a mow using the last card ends even a full-team turn',()=>{
+ for(const [first,draw] of [[chef,chef],[19,hiker]]){
+  const s=setup([],{team:[first,hiker,captain,jockey,ref,defender],draws:[draw],rules:RULES})
+  if(first===chef)s.place(0)
+  else s.pick('play',o=>o.mow===0)
+  s.next()
+  assert.equal(s.g.hands[0].length,0)
+ }
+})
+
+test('the final slot allows free stacking before the finale, never during it',()=>{
+ const g=create(()=>.4,0,2)
+ g.rows=[pad([captain,ref,doctor,jockey,hiker]),[chef,ref,hiker,dj,captain,jockey]]
+ g.hands=[[chef,chef],[chef]]
+ g.deck=[hiker,chef]
+ const it=play(g)
+ assert.equal(it.next().value.type,'play')
+ assert.equal(it.next(0).value.type,'place')
+ let q=it.next(0).value
+ for(const height of [2,3]){
+  assert.equal(q.type,'endTurn')
+  const k=q.options.findIndex(o=>o.hand===0)
+  const p=it.next(k).value
+  assert.deepEqual(p.options.map(o=>o.slot),[5])
+  assert.equal(it.next(-1).value.type,'endTurn')
+  it.next(k)
+  q=it.next(0).value
+  assert.equal(g.rows[0][5],pancakeId(height))
+ }
+ assert.equal(g.turnNumber,1)
+ assert.equal(q.type,'finalSwap')
+ assert(!q.options.some(o=>o.stack||o.hand===0&&o.slot===0))
+ assert(q.options.some(o=>o.hand===0&&o.slot===1))
+ assert.equal(it.next(0).value.type,'finalSwap')
+ assert(it.next(0).done)
+ assert.equal(g.rows[0][5],pancakeId(3))
+})
+
+test('free stacking during FastPass preserves the extra play and draws only for a real play',()=>{
+ const s=setup([disney,chef],{team:[chef],draws:[hiker,ref],rules:RULES})
+ s.place(1)
+ assert(s.q.extra)
+ s.place(0)
+ assert(s.q.extra)
+ assert.deepEqual(s.g.hands[0],[hiker])
+ s.place(2)
+ s.next()
+ assert.deepEqual(s.g.hands[0],[ref])
 })

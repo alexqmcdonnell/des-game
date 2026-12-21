@@ -1,5 +1,5 @@
 // Evaluate the fixed 3×2 team layout using the same geometry as the rules.
-import {swapped,baseId,buffet,consumed,DINER,recoverySlots,attackableTeam,cards,scoringFor,blockSpots,isProtected,places,put,pile,stackSize,pancakeId,unwrap,growth,lawnId,disturbed,PEACE_ROUNDS} from './lineup-cards.mjs?v=83'
+import {swapped,baseId,buffet,consumed,DINER,recoverySlots,attackableTeam,cards,scoringFor,blockSpots,isProtected,places,put,pile,stackSize,pancakeId,unwrap,growth,lawnId,disturbed,PEACE_ROUNDS} from './lineup-cards.mjs?v=104'
 const slots=[0,1,2,3,4,5]
 // Duel Rally preferences, measured in bot rating points only (RALLY.md).
 // A stronger tactical play can still win, and printed scores never change.
@@ -396,6 +396,15 @@ export function bot(g,q,style='balanced',policy=2){
   }
   if(remaining&&id===2)val+=.57
   return val
+ }
+ if(g.rules>=26&&r.some(stackSize)){
+  // Stack first so the next decision sees the new board and remaining hand.
+  if(q.type==='play'||q.type==='endTurn'){
+   const chef=options.findIndex(o=>o.id===13&&o.hand!=null)
+   if(chef>=0)return chef
+  }
+  if(q.type==='place'&&q.c===13&&!g.closing)
+   return pick(o=>stackSize(r[o.slot])?score(put(r,o.slot,pile(r,o.slot,13))):-Infinity)
  }
  if(q.type==='place')return pick(o=>place(o.id??q.c,o))
  if(q.type==='play'||q.type==='endTurn'){

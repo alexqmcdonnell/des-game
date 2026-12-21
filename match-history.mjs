@@ -71,7 +71,7 @@ export function historyRecorder(){
    previous=g.rows.map(row=>row.slice())
    marker=g.log.length
   }
-  if(next?.type==='play'&&next.i===owner&&(next.ate||next.mowed||answered==='mow'))return
+  if(next?.type==='play'&&next.i===owner&&(next.ate||next.mowed||next.stacked||answered==='mow'))return
   if(cancel||next&&!(next.type==='play'&&!next.extra||next.type==='mow'||next.type==='finalSwap'))return
   const events=g.log.slice(0,g.log.length-start).reverse().flatMap(e=>{
    if(e.msg==='let the attack through.')return []

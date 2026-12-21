@@ -11,7 +11,7 @@ test('public match replay tracks every turn, including blocks, jumps and finales
   const actions=[]
   while(session.q){
    const {q,g}=session
-   const start=(q.type==='play'&&!q.extra&&!q.mowed&&!q.ate&&upkeep!==q.i)||q.type==='mow'||q.type==='finalSwap'
+   const start=(q.type==='play'&&!q.extra&&!q.mowed&&!q.ate&&!q.stacked&&upkeep!==q.i)||q.type==='mow'||q.type==='finalSwap'
    upkeep=q.type==='mow'?q.i:null
    if(start){
     if(turns){

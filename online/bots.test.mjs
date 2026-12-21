@@ -243,7 +243,7 @@ for(const onlyBots of [false,true])test(onlyBots?'two tied bots can resolve the 
 test('a human Rally against a bot returns both signs without another poll',async t=>{
  const {act,start,seed,read}=setup(t)
  const {rev}=await start()
- seed(64,Array(43).fill(0))
+ seed(64,Array(44).fill(0))
  const q=table(read()).q
  assert.equal(q.type,'rps')
  assert.equal(q.i,0)
@@ -251,6 +251,6 @@ test('a human Rally against a bot returns both signs without another poll',async
  const result=await act(0,'move',{rev,index:0})
  assert.equal(result.rev,rev+1)
  assert.equal(result.snapshot.v.log[0].point.throws[0],0)
- assert.equal(read().moves.length,45)
+ assert.equal(read().moves.length,46)
  assert.equal(result.snapshot.v.question.type,'rps')
 })

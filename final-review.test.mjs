@@ -23,8 +23,9 @@ test('Final review treats every top-scoring choice as perfect and keeps Yoga onl
  assert.equal(score(result.move.row),actual)
 })
 
-test('A Chef can stack, a replacement can trigger adjacency, and only a stationary lawn or meal keeps its bonus',()=>{
- const stack=review([1,13,3,11,14,1],[5,13,13])
+test('Rules 25 allowed a final Chef stack, a replacement can trigger adjacency, and only a stationary lawn or meal keeps its bonus',()=>{
+ const team=[1,13,3,11,14,1]
+ const stack=reviewFinal({row:team,hand:[5,13,13],actual:score(team)},25)
  assert.equal(stack.move.stack,true)
  assert.equal(stack.move.hand,1)
  assert.equal(stack.move.row[1],pancakeId(2))
@@ -95,4 +96,11 @@ test('Each seat sees only its own pre-move position after scoring, including a r
    assert.equal(result.perfect,result.actual===result.best)
   }
  }
+})
+
+test('Coach Des never recommends adding to a stack under the new final rules',()=>{
+ const row=[1,13,3,11,14,1]
+ const current=review(row,[5,13,13])
+ assert(!current.move.stack)
+ assert(current.best<reviewFinal({row,hand:[5,13,13],actual:score(row)},25).best)
 })

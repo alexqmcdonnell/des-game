@@ -3,7 +3,7 @@
 .lineup[data-phase=place]:not(.eating) .yours [data-pick]:has(.finalPreview) button,
 .lineup .hand .playing.selectable,
 .lineup .hand .playing[data-tuck],
-.lineup[data-phase=endTurn]:has([data-mow]) .hand .playing,
+.lineup[data-phase=endTurn] .hand .playing,
 .lineup:has(#changeDes) .hand .playing,
 .lineup .lineupHome [data-mix] .playing{
  touch-action:var(--card-gesture,none);cursor:grab;user-select:none;-webkit-user-select:none;

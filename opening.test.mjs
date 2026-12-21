@@ -29,6 +29,7 @@ function deal(n,plans,discard=[]){
  function place(id,slot=0){
   choose('play',o=>o.id===id)
   choose('place',o=>o.slot===slot)
+  if(q?.type==='endTurn')choose('endTurn',o=>o.pass)
  }
  return {g,order,choose,place,get q(){return q}}
 }

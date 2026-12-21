@@ -20,7 +20,7 @@ const data=[
  ['Skipper',2,'Takeout','Attack: Discard 1 Des from a rival’s team.'],
  ['Bartender',2,'On the House','Attack: Discard 1 rival card. Replace it with a card from your hand.'],
  ['Investor',1,'Due Diligence','Special Attack: Guess each rival’s hand size. For each correct guess, take 1 card from their team into your hand. (Cannot be blocked by Security)'],
- ['Chef',2,'Pancake Stack','+2★ for each extra Chef stacked in this spot. Stack stays together.'],
+ ['Chef',2,'Pancake Stack','+2★ for each extra Chef stacked here. Stacking doesn’t count as a move.'],
  ['Captain',2,'All Aboard','Double ★ for the card directly above or below. (Apply multiplication last.)'],
  ['Hiker',1,'Summit','+2★ per adjacent card with 0★ or 1★.'],
  // Expansion roles. See ART-BIBLE.md for the approved portraits.

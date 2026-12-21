@@ -8,7 +8,7 @@ DJ, diagnose, and dance your way to total optimization.
 
 ## Read aloud
 
-> We’re each building two rows of three Deses. In rounds 1 and 2 you can play any Des, but Attacks and Special Attacks don’t trigger, even on extra plays. DJ can still rearrange your team. Draw one at the start of your turn. Then fill an empty spot or add to a Chef stack and use your Des’s power. Play Security like any Des, or keep him to block. He needs an empty spot to block. If you have only Security cards, you may pass. Once your team is full, swap two positions, play a replacement, stack or pass. Adjacent cards share an edge. When a turn ends with every team full, each of us can swap two teammates, replace one from hand, stack a Chef or keep our team. Then score each spot in any order. Add its bonuses before doubling. Add those six spot scores. Highest score wins!
+> We’re each building two rows of three Deses. In rounds 1 and 2 you can play any Des, but Attacks and Special Attacks don’t trigger, even on extra plays. DJ can still rearrange your team. Draw one at the start of your turn. Fill an empty spot and use your Des’s power. Stack extra Chefs for free before or after your play. Play Security like any Des, or keep him to block. He needs an empty spot to block. If you have only Security cards, you may pass. Once your team is full, swap two positions, play a replacement or pass. Adjacent cards share an edge. When a turn ends with every team full, each of us can swap two teammates, replace one from hand or keep our team. Then score each spot in any order. Add its bonuses before doubling. Add those six spot scores. Highest score wins!
 
 ## Set up the table
 
@@ -39,7 +39,7 @@ Play clockwise. Each player takes one turn per round. There’s no round limit.
 
 1. **Draw one.** Draw at the start of every regular turn, even with a full team and cards in hand.
 2. **Weekly Mowing (optional).** Once during your turn, before or after a play (including the play that adds Lawn Care), you may place one card from your hand face down under one Lawn Care. Leave an edge showing for each tucked card. Each Lawn Care holds up to four cards. Each adds 1★ at final scoring, regardless of its printed stars or power. If Lawn Care changes spots or leaves your team, put all cards under it in Discard. Moving other teammates leaves its growth intact.
-3. **Play or pass.** Mowing leaves your normal play available. If you tucked your last hand card, you have no card left to play. Any Des can be played, including Security. If you hold only Security cards after the draw check, you may pass to keep them for blocking. Otherwise, fill an empty spot. With a full team, you can **optimize**. Swap two teammates once instead of playing a card, or discard one teammate and play a replacement from hand. A replacement activates its normal power. A position swap uses your play without activating either power. Chef stacks move together. Moving Dining or Lawn Care discards its tucked cards. You can also pass. You may instead add one Chef to an existing stack, even with empty spots.
+3. **Play or pass.** Mowing and stacking leave your regular play available. If your hand empties, resolve pending powers and end your turn. Any Des can be played, including Security. If you hold only Security cards after the draw check, you may pass to keep them for blocking. Otherwise, fill an empty spot. With a full team, you can **optimize**. Swap two teammates once instead of playing a card, or discard one teammate and play a replacement from hand. A replacement activates its normal power. A position swap uses your play without activating either power. Chef stacks move together. Moving Dining or Lawn Care discards its tucked cards. You can also pass.
 4. **Use his power.** A play power triggers once, only when you play a Des from your hand onto your own team. Skip it if there’s no legal target. Disney’s extra play, DJ’s swap and DJ’s rearrangement are optional. Name the target of a sword Attack and pause for a possible Security before moving any cards. Resolve the entire play before continuing.
 
 **Dining’s Gluten-Free Menu.** If your team is full after placing Dining, skip the meal. Otherwise eat cards from two adjacent slots. If you have three neighbors, choose two. If there’s only one, eat that one. Place them under Dining. A whole Chef stack uses one of the two picks. Dining starts at 2★ and gains 1★ per card. Eating three Chefs and one other teammate gives 2 + 3 + 1 = 6★. If he eats another Dining or Lawn Care, discard their tucks first. A meal is lost whenever Dining changes spots or leaves the team. Steal him and you get just the 2★ card in hand. Play him from hand to eat again. Moving him, filling gaps or adding neighbors later never triggers a meal.
@@ -58,8 +58,8 @@ There’s no automatic draw at the end of a turn. Disney’s FastPass draw is pa
 
 ### Chef’s Pancake Stack
 
-- **Start a stack.** Play **one Chef** into an empty spot, or replace another Des on a full team. Even if you have several Chefs, play only one this turn.
-- **Build later.** On a later turn, you can use your play to add **one** Chef from hand to an existing stack, even if you have empty spots. Leave the edges visible so everyone can count the cards. During the scoring-only finish, play just one card into an empty spot.
+- **Start a stack.** Play **one Chef** into an empty spot, or replace another Des on a full team.
+- **Stack for free.** Before or after your regular play, add as many Chefs from your hand as you like to a Chef on your team, including one you just played. There is no extra draw. Finish stacking before Final Optimization begins. Leave the edges visible so everyone can count the cards. During the scoring-only finish, play just one card into an empty spot.
 - **Move together.** The entire stack occupies one spot. DJ swaps or moves it as one. A theft takes the whole stack and a replacement or Takeout discards the whole stack. Separate the cards once in hand or in the discard pile. Doctor recovers only one. Bartender gives just one card, even when replacing a stack.
 - **Score once.** One Chef scores 2. Two score 4. Three score 6, or 12 across from Captain. A stack still occupies one spot. Its 2 printed stars give Hiker no bonus.
 
@@ -79,10 +79,9 @@ Choose **one** option for your own team.
 
 - **Swap** any two teammates. Move each Chef stack together. Discard any cards tucked under Dining or Lawn Care if they move.
 - **Replace** one teammate with one Des from your hand. Discard everything in the chosen spot, even a whole Chef stack. Put the new Des there by himself.
-- **Stack** one Chef from your hand onto one of your Chef stacks. This counts as your final play. Nothing is discarded.
 - **Keep** your team as it is. Every Yoga on a kept team holds the pose for +3★.
 
-No draws, mowing, eating or play powers. For example, replacing a teammate with Costco gives you his printed star without drawing two cards. Scoring effects still count. Tally the teams after everyone decides.
+No draws, stacking, mowing, eating or play powers. For example, replacing a teammate with Costco gives you his printed star without drawing two cards. Scoring effects still count. Tally the teams after everyone decides.
 
 ## Scoring
 
@@ -100,7 +99,7 @@ The highest score wins. Tied leaders play **One last rally**. Play Rock, Paper, 
 | --- | ---: | ---: | --- | --- |
 | Jockey | 5 | 1 | Inside Rail | +2★ in the left column. |
 | Ref | 4 | 1 | Official Ruling | Double ★ for adjacent Pickle, Skipper, and Jockey.<br><small>(Apply multiplication last.)</small> |
-| Chef | 7 | 2 | Pancake Stack | +2★ for each extra Chef stacked in this spot. Stays together. |
+| Chef | 7 | 2 | Pancake Stack | +2★ for each extra Chef stacked here. Stacking doesn’t count as a move. |
 | Captain | 4 | 2 | All Aboard | Double ★ for the Des directly above or below.<br><small>(Apply multiplication last.)</small> |
 | Hiker | 4 | 1 | Summit | +2★ per adjacent card with 0★ or 1★. |
 | Concert | 5 | 2 | 🎵 Deja Vu | +2★ for each teammate directly to the left or right with 2★ on the card. |

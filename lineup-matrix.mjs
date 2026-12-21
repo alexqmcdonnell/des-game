@@ -155,7 +155,7 @@ const cases=[
  example('Ref at the hub',center(null,6,8,10),center(4,6,8,10),'One new body feeds Jockey. Ref doubles three local subtotals.'),
  example('Second whistle',[4,6,null,null,null,null],[4,6,4,null,null,null],'Another occupied adjacent card matters to Jockey. Another multiplier does not.'),
  example('Two Captains',center(14),center(14,null,null,14),'Facing Captains double one another. Put them side by side instead and both stay at two.'),
- example('Chef stack',center(13,15,null,14),center(pancakeId(2),15,null,14),'On a later turn, add one Chef for two more stars, doubled by Captain. Chef has two printed stars, so Hiker gets no bonus.'),
+ example('Chef stack',center(13,15,null,14),center(pancakeId(2),15,null,14),'Stack an extra Chef for two more stars, doubled by Captain. Chef has two printed stars, so Hiker gets no bonus.'),
  example('Doctor fills a gap',[0,4,null,null,null,null],[0,4,8,null,null,null],'Recover Pickle from discard into the spot beside Ref. Pickle scores six without starting a Rally.'),
  example('Hiker threshold',center(15,13,null,14),center(15,13,5,14),'Block an attack beside Hiker to give him +2. Captain doubles Hiker’s whole subtotal.'),
  example('Remix trade',[4,8,null,null,null,null],[4,2,null,null,null,null],'After rearranging your team, take the rival’s Pickle into hand. Put Costco from your hand in his spot. Nobody draws or starts a Rally.'),
@@ -279,7 +279,7 @@ The deck has **${n} types and ${copies} cards**. The pair tables use one card pe
 | Ref · Official Ruling | Each adjacent Jockey, Pickle or Skipper doubles its own subtotal. One Ref may help all three. |
 | Captain · All Aboard | Double ★ for the Des directly above or below. If Ref already doubles that Des, Captain adds nothing. Two Refs also give only one double. |
 | Jockey · Photo Finish | +1 to this Jockey per occupied edge. Two adjacent Jockeys each gain one. |
-| Chef · Pancake Stack | +2 per extra Chef in this spot. Start with one Chef. On a later turn, add one Chef as your play, even with open spots. |
+| Chef · Pancake Stack | +2 per extra Chef in this spot. Start with one Chef. Stack any number of extra Chefs for free on your regular turn. |
 | Hiker · Summit | +2 to this Hiker per adjacent card with zero or one printed star. Check printed stars even when an adjacent card has been doubled. |
 
 ### The same total in every scoring order
@@ -309,7 +309,7 @@ The generator checks all **${orders}** scoring orders for this layout. Every ord
 
 **Refill once during regular play.** When a draw needs another card and the deck is empty, shuffle the discards into a new draw pile, even between Costco’s two draws. Finish the turn with whatever cards are available. If all teams are full at turn end, go straight to Final swap. Otherwise, use the refill at turn end if the deck is empty and the refill is still available. If the deck remains empty, fill remaining gaps with any card, even Defender, without stacking or play powers.
 
-**Final swap.** When a turn ends with every team full, start to the left of the player whose turn just ended. Go clockwise once. Each player can swap two of their teammates, replace one with a card from hand, add one Chef from hand to a Chef stack, or keep their layout. Swap stacks intact. A replacement discards the entire outgoing spot. Stacking a Chef counts as the final play. No draws or play powers. Apply scoring effects after everyone decides.
+**Final swap.** When a turn ends with every team full, start to the left of the player whose turn just ended. Go clockwise once. Each player can swap two of their teammates, replace one with a card from hand or keep their layout. Swap stacks intact. A replacement discards the entire outgoing spot. No stacking, draws or play powers. Apply scoring effects after everyone decides.
 
 ## How to use the 3 × 2 layout
 

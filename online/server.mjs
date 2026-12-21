@@ -66,7 +66,7 @@ function advanceBot(room,engine){
  }
  const {i,type}=engine.q
  choose()
- if(type==='play'&&engine.q?.type==='place'&&engine.q.i===i)choose()
+ if((type==='play'||type==='endTurn')&&engine.q?.type==='place'&&engine.q.i===i)choose()
 }
 
 function openLobby(room){
@@ -294,7 +294,7 @@ async function serve(db,body){
     for(const [k,choice] of choices.entries()){
      const q=engine.q
      if(!q||q.i!==me)fail(403,'Wait for your turn or a reaction.')
-     if(paired&&q.type!==['play','place'][k])fail(400,'Select a card and a spot.')
+     if(paired&&(k?q.type!=='place':q.type!=='play'&&!(q.type==='endTurn'&&q.options[choice]?.hand!=null)))fail(400,'Select a card and a spot.')
      const cancel=!paired&&choice===-1&&canCancel(q)
      if(!cancel&&(!Number.isInteger(choice)||choice<0||choice>=q.options.length))fail(400,'Choose a valid move.')
      engine.advance(choice)

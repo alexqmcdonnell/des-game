@@ -17,7 +17,7 @@ import {rallyTable} from './rally.mjs?v=57'
 import {recap} from './recap.mjs?v=83'
 import {openRival} from './rival.mjs?v=83'
 import {setupNavigation} from './navigation.mjs?v=49'
-import {newGame,resumeGame,clearGame} from './checkpoint.mjs?v=83'
+import {newGame,resumeGame,clearGame} from './checkpoint.mjs?v=104'
 import {icon} from './icons.mjs?v=43'
 import {browseCards} from './fan.mjs?v=83'
 import {showCount,showWinner} from './count-show.mjs?v=85'
@@ -27,14 +27,14 @@ import {feedLine} from './feed.mjs?v=43'
 import {installReading,readCard} from './longpress.mjs?v=95'
 import {lawnLoss,removalLoss,swapHint,previewFinalPlay,previewPlacement,selectFinalTeam,finalTable,teamOrigins,slideTeam,teamSources} from './final.mjs?v=86'
 import {tuckFlight,focusTransition,cueChange,handOrder,drawGroups,renderFans,animateTable,dealOpening,fanHand,handPositions} from './table-motion.mjs?v=101'
-import {installDrag} from './drag.mjs?v=57'
-import {dreamFace,dreamArt,ruleHTML,sword,bolt} from './dream-face.mjs?v=83'
+import {installDrag} from './drag.mjs?v=104'
+import {dreamFace,dreamArt,ruleHTML,sword,bolt} from './dream-face.mjs?v=104'
 import {audioControls} from './sound.mjs?v=88'
 import {updateTurn,updateTicker} from './turn.mjs?v=83'
-import {guide} from './guide.mjs?v=101'
-import {intro} from './intro.mjs?v=84'
+import {guide} from './guide.mjs?v=104'
+import {intro} from './intro.mjs?v=104'
 import {reveal,markLanding} from './reveal.mjs?v=87'
-import * as game from './lineup.mjs?v=83'
+import * as game from './lineup.mjs?v=104'
 const $=s=>document.querySelector(s),root=$('#board'),modal=$('#modal')
 const key='lineup'
 // Clear the retired device ID and offline queue even on an offline launch.
@@ -100,9 +100,9 @@ function launch(M){
    render()
    return
   }
-  if(p.type==='play'&&p.options[idx]?.hand!=null){
+  if((p.type==='play'||p.type==='endTurn')&&p.options[idx]?.hand!=null){
    const {id,hand}=p.options[idx]
-   const question=M.placePrompt(ids(state.players[0].slots),id,state.closing,p.extra,hand,state.rules)
+   const question=M.placePrompt(ids(state.players[0].slots),id,state.closing,p.extra,hand,state.rules,p.type==='endTurn')
    selection={view:state,index:idx}
    state={...state,phase:'place',question,played:state.hand[hand]}
    sent=false
@@ -792,7 +792,7 @@ function launch(M){
  }
  function openHandCard(b,reuse=false){
   const k=+b.dataset.hand,c=state.hand[k],request=state.question
-  const options=M.placePrompt(ids(state.players[0].slots),c.id,state.closing,request.extra,k,state.rules).options
+  const options=M.placePrompt(ids(state.players[0].slots),c.id,state.closing,request.extra,k,state.rules,request.type==='endTurn'||request.stackOnly).options
   const hint=c.attack&&!c.blockable&&openingHint(c,state)?'Unlocks in round '+(M.PEACE_ROUNDS+1):''
   readCard(modal,b,c.name,cardHTML(c,hint),{
    switchCard:next=>openHandCard(next,true),
@@ -1015,7 +1015,7 @@ function launch(M){
    const ability=capped?'data-perfect-lawn ':eat>=0?'data-eat="'+eat+'" ':ready?'data-mow="'+s+'" ':''
    const pose=!i&&p?.type==='finalSwap'&&c?.id===M.YOGA&&!finalPair&&swapFrom==null&&
     finalHand==null&&p.options[0].row.includes(M.stillId)
-   const action=pick>=0?'data-pick="'+pick+'"':!i&&(remix||p?.optimize)&&!finalPair?'data-mix="'+s+'"':''
+   const action=pick>=0?'data-pick="'+pick+'"':!i&&(remix||p?.optimize)&&finalHand==null&&!finalPair?'data-mix="'+s+'"':''
    const taking=p?.targetFirst&&p.type==='tradeOut'&&p.target===i&&p.slot===s
    const threat=p?.slot===s&&(!i&&p.type==='block'&&!blocking||p.type==='gift'&&p.j===i)
    const location='grid-column:'+(s%3+1)+';grid-row:'+(Math.floor(s/3)+1)
@@ -1099,6 +1099,8 @@ function launch(M){
  // still excludes Security, even when the deck ran out.
  function canSelectHand(k){
   const p=state.question
+  if(p?.stackOnly)return state.hand[k]?.id===13
+  if(p?.type==='endTurn')return p.options.some(o=>o.hand===k)
   if(p?.optimize&&(mix||p.extra))return false
   if(p?.type==='finalSwap')return !finalPair&&p.options.some(o=>o.hand===k)
   return state.closing||state.rules>=2||state.hand[k]?.id!==5
@@ -1114,12 +1116,13 @@ function launch(M){
     const slot=swapFrom
     swapFrom=null
     render()
-    placement(state.question.options.findIndex(o=>o.hand===k&&o.slot===slot))
+    const pick=state.question.options.findIndex(o=>o.hand===k&&o.slot===slot)
+    if(pick>=0)placement(pick)
    }else render()
    return
   }
   if(state.question?.type==='place')advance(-1)
-  if(state.question?.type!=='play')return
+  if(!['play','endTurn'].includes(state.question?.type))return
   const play=state.question
   const j=play.options.findIndex(o=>o.hand===k)
   if(j>=0){
@@ -1426,7 +1429,7 @@ function launch(M){
   const finale=v.phase==='finalSwap'
   const rallying=p?.type==='rps'||(!p&&q?.type==='rps'&&q.j===me)
   const lastTurn=online?v.log.findIndex(e=>e.i===0&&(e.count===1||e.msg.startsWith('passed '))):-1
-  const recent=p&&(p.type==='play'&&!p.extra&&!p.mowed&&!p.ate||p.type==='finalSwap')?
+  const recent=p&&(p.type==='play'&&!p.extra&&!p.mowed&&!p.ate&&!p.stacked||p.type==='finalSwap')?
    recap(g.log.slice(0,online?(lastTurn<0?g.log.length:lastTurn):g.log.length-session.lastStart),who,M.getCard,
     !g.log[0]?.i&&g.log[0]?.msg==='drew 1 card.'?v.hand.at(-1):null):null
   const placingSecurity=p?.type==='block'&&p===deniedQuestion
@@ -1434,7 +1437,8 @@ function launch(M){
   const pass=p?.type==='play'&&!p.extra?p.options.findIndex(o=>o.pass):-1
   // Passing can also mean the only cards left are Security cards.
   const playTitle=pass<0?'Play a card':my.slots.includes(null)?'Play Security':'Your team is full'
-  const endTitle=p?.options.some(o=>o.eat!=null)?
+  const endTitle=p?.type==='endTurn'&&p.options.some(o=>o.hand!=null)?
+   (p.options.some(o=>o.mow!=null)?'Stack or mow?':'Stack a Chef?'):p?.options.some(o=>o.eat!=null)?
    p.options.some(o=>o.mow!=null)?'Eat or mow?':'Eat at the Buffet?':'Mow for +1★?'
   const title=readyGate()?'Ready for final scoring?':countPending?'Final count':won?'':action?esc(action.title):p?finale||p.optimize?esc(swapCommand()):p.type==='endTurn'?endTitle:p.type==='play'&&!v.closing&&p.options.length>1?playTitle:txt(p.title):v.responder!=null?who(v.responder)+' is thinking...':a===0?'Waiting for a response':who(a)+'’s turn'
   const opts=p?.options||[], handOpts=!finalPair&&opts.some(o=>Number.isInteger(o.hand))
@@ -1504,7 +1508,7 @@ function launch(M){
   ${rallying?'<button type="button" class="openRally" hidden>Return to Rally</button>':''}
   ${next?'<div class="options">'+next+'</div>':''}
   <div class="handarea" aria-label="Your hand" ${p?.type==='rival'?'inert':''}><div class="handHeading"><h2>Your hand <small>${v.hand.length}</small></h2><span>${tip}</span><span class="touchHint">${'Hold to read'}</span></div><div class="rail"><h2>Your hand</h2><p>${discarding()?'Pick a card to discard, then confirm.':p?.type==='place'?'Tap another card to switch.':handOpts?'Choose a highlighted card.':'Tap a card to read it.'}</p></div>
-  <div class="stack hand">${order.map(k=>card(v.hand[k],finalHand===k?'held':p?.type==='block'?(v.hand[k].id===5?'selectable':'dim'):['play','place','finalSwap'].includes(p?.type)&&!canSelectHand(k)?'dim':(p?.type==='place'||p?.type==='target'&&p.trade)&&p.hand===k?'held':opts.some(o=>o.hand===k)?'selectable':handOpts?'dim':'',k)).join('')}</div></div>
+  <div class="stack hand">${order.map(k=>card(v.hand[k],finalHand===k?'held':p?.type==='block'?(v.hand[k].id===5?'selectable':'dim'):['play','place','finalSwap','endTurn'].includes(p?.type)&&!canSelectHand(k)?'dim':(p?.type==='place'||p?.type==='target'&&p.trade)&&p.hand===k?'held':opts.some(o=>o.hand===k)?'selectable':handOpts?'dim':'',k)).join('')}</div></div>
   </section></div>
   </div>
   ${won?`<button type="button" id="again" class="ui-primary">
@@ -1786,10 +1790,10 @@ function launch(M){
    if(idx>=0&&state.question.targetFirst)return stageRemix(b,idx)
    if(idx>=0){sound?.play('pickup');submit(idx);return}
   }
-  if(+b.dataset.hand>=0&&['play','place','finalSwap'].includes(state.question?.type)){
+  if(+b.dataset.hand>=0&&['play','place','finalSwap','endTurn'].includes(state.question?.type)){
    if(!canSelectHand(+b.dataset.hand)){inspect(refs[b.dataset.ref],+b.dataset.hand,b);return}
    const k=+b.dataset.hand
-   if(e.detail===0||state.question.type==='finalSwap'){selectDes(k);return}
+   if(e.detail===0||state.question.type==='finalSwap'||state.question.type==='endTurn'){selectDes(k);return}
    if(cancelReveal||sent||showingIntro||modal.open)return
    clearPeek()
    openHandCard(b)

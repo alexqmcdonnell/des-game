@@ -413,7 +413,7 @@ test('DJ keeps the provisional pick private, cancels only step two and replays b
   if(status===200)state=result
  }
  const prompt=()=>state.snapshot.v.question
- assert.equal(state.snapshot.v.rules,25)
+ assert.equal(state.snapshot.v.rules,26)
  assert.equal(prompt().type,'target')
  assert.equal(prompt().options.at(-1).pass,true)
  await move(-1,400)
@@ -546,4 +546,24 @@ test('retiring analytics preserves room state and seat access',async t=>{
  db.exec(migration)
  assert.deepEqual(await act(0,'poll'),before)
  assert(!/stats|connections|dealStats/.test(db.prepare('SELECT payload FROM des_rooms').get().payload))
+})
+
+test('six seats can stack after placement, reject an invalid slot and resume the whole stack',async t=>{
+ const {start,act}=setup(t)
+ let state=await start(6,365)
+ for(const height of [1,2,3]){
+  const {rev,snapshot:{v}}=state
+  const k=v.question.options.findIndex(o=>o.hand!=null&&o.id===13)
+  assert(k>=0)
+  if(height>1){
+   assert.equal(v.question.type,'endTurn')
+   await act(0,'move',{rev,index:[k,1]},400)
+   assert.equal((await act(0,'poll')).rev,rev)
+  }
+  state=await act(0,'move',{rev,index:[k,0]})
+  assert.equal(state.snapshot.v.players[0].slots[0].height,height)
+ }
+ const rival=await act(1,'poll')
+ assert.equal(rival.snapshot.v.players[5].slots[0].height,3)
+ assert.equal(rival.snapshot.v.turnNumber,2)
 })
