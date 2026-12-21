@@ -74,7 +74,7 @@ Start with the [instruction booklet](https://desgame.ca/guide.html). Keep the [f
 2. **[Main gameplay](lineup.md#take-a-turn)** · Draw one every regular turn. Fill a gap or stack a Chef. With six teammates, optimize by swapping two positions or playing a replacement from hand. A new card uses its power. You may also pass with a full team. Play Security normally or play him into any empty spot when attacked to block a sword Attack.
 3. **[Final Optimization](lineup.md#final-optimization)** · When a turn ends with all teams full, each player can swap two teammates, replace one, stack a Chef or keep their team, then [score the six spots](lineup.md#scoring).
 
-To try a round on screen, choose a table size. Hover over a played card or tap it to read the power. Scores stay hidden until the end by default. Turn on live scoring to see how each placement changes your team.
+To try a round on screen, choose a table size. Hover over a played card or tap it to read the power. Team totals stay hidden through Final Optimization. The final count reveals each team’s score.
 
 ## Printing with Minuteman
 

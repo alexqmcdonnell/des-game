@@ -63,7 +63,6 @@ main.lineup:not(.shelf){width:min(96%,1280px);padding:10px 0 12px;column-gap:16p
 .lineup .hand:has(:nth-child(7)) .playing{width:min(15.3dvh,12%)}
 .lineup .formation .playing{box-shadow:0 2px 4px #00101c40}
 .lineup .position:not(.available) .vacant{pointer-events:none}
-.lineup .myrow .scoreCount{font-size:inherit}
 .peekMath{position:absolute;top:102%;width:100%;padding:8px;background:#102139f5;color:white;border-radius:9px;font:14px/1.3 var(--ui-sans, system-ui);text-align:center}
 .peekMath b{font-size:17px;color:#bae2ff}
 @media(pointer:coarse){.lineup .touchHint{display:inline}}

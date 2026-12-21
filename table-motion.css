@@ -9,54 +9,6 @@
  pointer-events:none;
  user-select:none;
 }
-.lineup .scoreCount {
- --accent:#086551;
- --wash:#bcf5d9;
- position:relative;
- display:inline-block;
- color:transparent;
- white-space:nowrap;
- pointer-events:none;
- font-variant-numeric:tabular-nums;
-}
-.lineup .scoreCount.loss {--accent:#a32d24;--wash:#ffdcd5}
-.lineup .scoreCount.windfall {--accent:#764800;--wash:#e1f1fc}
-.lineup .scoreCount::before {
- content:attr(data-value);
- position:absolute;
- inset:0 -3px;
- text-align:center;
- color:var(--accent);
- border-radius:5px;
-}
-.lineup .scoreCount.ticking::before {
- animation:teamFlash var(--count-time) ease-out;
-}
-.lineup .scoreCount.ticking::after {
- content:attr(data-change);
- position:absolute;
- left:50%;
- bottom:100%;
- z-index:6;
- padding:3px 6px;
- background:var(--accent);
- border-radius:7px;
- color:white;
- font:700 13px/1.1 var(--ui-sans, system-ui);
- box-shadow:0 2px 6px #102f3426;
- animation:teamChange var(--count-time) ease-out both;
-}
-.lineup .scoreCount.windfall::after {content:attr(data-change) ' ★';color:#e1f1fc}
-@keyframes teamFlash {
- 20% {transform:scale(1.16);background:var(--wash);box-shadow:0 0 0 3px var(--wash)}
- 65% {transform:none;background:var(--wash)}
-}
-@keyframes teamChange {
- from {opacity:0;transform:translate(-50%,6px) scale(.82)}
- 22%,62% {opacity:1;transform:translate(-50%,-3px)}
- to {opacity:0;transform:translate(-50%,-12px)}
-}
-
 /* Announce a draw where the card lands, leaving the printed deck count clear. */
 .lineup .seat,.lineup .handHeading h2{position:relative}
 .lineup .motionNote{
@@ -73,7 +25,6 @@
 }
 .lineup .seat>.motionNote{right:3px;top:-8px}
 .lineup .handHeading .motionNote{right:calc(100% + 7px);top:50%;translate:0 -50%}
-.lineup[data-scoring=live] .seat>.motionNote{right:auto;left:2px}
 .lineup .tableDeal.tableTransfer{outline:2px solid #e1f1fc;outline-offset:1px}
 @media(max-width:680px){
  .lineup .motionNote{font-size:11px;padding:2px 5px}

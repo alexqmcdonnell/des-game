@@ -144,15 +144,15 @@ async function test(browser){
   // Restoring a seat must also restore its settings and Table controls.
   const menu=c.p.locator('#tableMenu')
   const toggle=()=>menu[c===guest?'tap':'click']()
-  assert(!await c.p.locator('#scoring').isVisible(),'Settings opened on reconnect')
+  assert(!await c.p.locator('#tableSettings').isVisible(),'Settings opened on reconnect')
   await toggle()
   assert.equal(await menu.getAttribute('aria-expanded'),'true')
   assert.equal(await c.p.locator('#speed').count(),0,'Bot pacing in a human game')
-  for(const selector of ['#reset','#scoring','#rules','#welcome','#history','#sound'])
+  for(const selector of ['#reset','#rules','#welcome','#history','#sound'])
    await c.p.locator(selector).waitFor({state:'visible'})
   if(c===guest)await toggle()
   else await c.p.keyboard.press('Escape')
-  await c.p.locator('#scoring').waitFor({state:'hidden'})
+  await c.p.locator('#tableSettings').waitFor({state:'hidden'})
   assert.equal(await menu.getAttribute('aria-expanded'),'false')
   assert.equal(c.data.rev,before.rev,'Opening settings should not commit a move')
  }

@@ -1,7 +1,7 @@
 // Serve the repository using python3 -m http.server 4180. Requires Playwright + Chromium.
 // node qa/family-e2e.cjs [base URL] [mouse:2 touch:6 keyboard:4 ...]
 // Other profiles: small:2, landscape:5, tablet:3. Screenshots on failure go to the system temp folder.
-// Reproduce deals via SEED=0. Set REDUCE=1 for reduced motion, LIVE=1 to test live scoring.
+// Reproduce deals via SEED=0. Set REDUCE=1 for reduced motion.
 // PACE=Fast (default), Normal or Learn. TRACE=1 logs every choice.
 // No app hooks. Actions and assertions use the same visible controls as players.
 const assert=require('node:assert/strict')
@@ -10,7 +10,7 @@ const path=require('node:path')
 const os=require('node:os')
 const {chromium,devices}=require('playwright')
 const [base='http://127.0.0.1:4180/',...cases]=process.argv.slice(2)
-const reduce=process.env.REDUCE==='1',live=process.env.LIVE==='1'
+const reduce=process.env.REDUCE==='1'
 const checkRecap=process.env.RECAP==='1'
 const pace=process.env.PACE||'Fast'
 assert(['Fast','Normal','Learn'].includes(pace),'PACE must be Fast, Normal or Learn')
@@ -59,9 +59,9 @@ async function test(browser,scenario){
   await hit('#tableMenu')
   await loc('#speed').waitFor()
   assert.equal(await loc('#speed').inputValue(),pace)
-  if(live)await page.selectOption('#scoring','live')
-  if(await loc('#scoring').isVisible())await hit('#tableMenu')
-  await loc('#scoring').waitFor({state:'hidden'})
+  assert.equal(await page.locator('#scoring').count(),0)
+  await hit('#tableMenu')
+  await loc('#tableSettings').waitFor({state:'hidden'})
  }
  const ready=async()=>{
   await page.waitForFunction(()=>{
@@ -150,11 +150,10 @@ async function test(browser,scenario){
       await hit('#history')
       assert.equal(await loc('.newsList').innerText(),headline,'Recap changed after resume')
       await hit('#modal .close')
-      if(live)await settings()
      }
     }else await hit('#modal .close')
    }
-   if(!live)assert.equal(state.scores,0,'Hidden score revealed')
+   assert.equal(state.scores,0,'Hidden score revealed')
    if(device==='mouse'&&!hovered&&phase==='play'&&await loc('.yours .playing').isVisible()&&await loc('.rivals .playing').isVisible()){
     for(const area of ['.yours','.rivals']){
      const card=loc(area+' .playing')
@@ -162,7 +161,7 @@ async function test(browser,scenario){
      const reader=loc('.zoom.preview')
      await reader.waitFor()
      assert.equal(await reader.locator('.topline span').textContent(),await card.locator('.topline span').textContent())
-     if(!live)assert.equal(await reader.locator('.peekMath').count(),0)
+     assert.equal(await reader.locator('.peekMath').count(),0)
      await page.mouse.move(1,1)
      await reader.waitFor({state:'detached'})
     }

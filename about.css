@@ -32,7 +32,6 @@ h1,h2,h3,.signature,blockquote{font:700 clamp(32px,3.45vw,48px)/1.09 Bitter,Geor
 h1{font-size:clamp(46px,5.8vw,78px);margin:.34em 0;line-height:1.02}
 h1 em{display:block;color:var(--mint);font-style:normal}
 .intro p{max-width:45ch;margin:.78em 0;color:#f4f8fd;font-size:clamp(17px,1.45vw,20px);line-height:1.52}
-.intro p:nth-of-type(2){font-weight:750}
 .action{width:fit-content;min-height:46px;background:var(--mint);color:var(--ink);text-decoration:none;border-radius:13px;box-shadow:0 4px 0 #057a76;font:700 16px/1.2 Inter,sans-serif;padding:12px 19px;gap:12px;transition:transform .2s}
 .action span{font-size:20px;line-height:1}
 .action:active{transform:translateY(3px);box-shadow:0 1px 0 var(--deep)}

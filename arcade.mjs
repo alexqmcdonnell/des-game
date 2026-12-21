@@ -8,7 +8,7 @@ import {decisionTime} from './pace.mjs?v=65'
 import {positionPreview} from './hover-position.mjs?v=65'
 import {dealFaces,playerIcon} from './faces.mjs'
 import {showHistory} from './logbook.mjs?v=43'
-import {tableMenu} from './table-menu.mjs?v=55'
+import {tableMenu} from './table-menu.mjs?v=101'
 import {prompt as actionPrompt,showPrompt,targetPrompt} from './prompts.mjs?v=83'
 import {teach} from './teach.mjs?v=83'
 import {warmCards,warmDetail} from './warm.mjs?v=55'
@@ -26,12 +26,12 @@ import {specialDecision,bindGuess} from './decisions.mjs?v=84'
 import {feedLine} from './feed.mjs?v=43'
 import {installReading,readCard} from './longpress.mjs?v=95'
 import {lawnLoss,removalLoss,swapHint,previewFinalPlay,previewPlacement,selectFinalTeam,finalTable,teamOrigins,slideTeam,teamSources} from './final.mjs?v=86'
-import {tuckFlight,focusTransition,cueChange,handOrder,drawGroups,renderFans,animateTable,dealOpening,fanHand,handPositions} from './table-motion.mjs?v=86'
+import {tuckFlight,focusTransition,cueChange,handOrder,drawGroups,renderFans,animateTable,dealOpening,fanHand,handPositions} from './table-motion.mjs?v=101'
 import {installDrag} from './drag.mjs?v=57'
 import {dreamFace,dreamArt,ruleHTML,sword,bolt} from './dream-face.mjs?v=83'
 import {audioControls} from './sound.mjs?v=88'
 import {updateTurn,updateTicker} from './turn.mjs?v=83'
-import {guide} from './guide.mjs?v=83'
+import {guide} from './guide.mjs?v=101'
 import {intro} from './intro.mjs?v=84'
 import {reveal,markLanding} from './reveal.mjs?v=87'
 import * as game from './lineup.mjs?v=83'
@@ -57,14 +57,13 @@ function launch(M){
  const six=!online&&new URLSearchParams(location.search).get('limit')==='6'
  const rules=six?meta.rules.map(line=>line.replace('Keep all extras.',
   'If all teams are full, go straight to Final Optimization. Otherwise everyone with more than six cards chooses which extras to discard face up. Start with the active player and go clockwise. Discards do not use powers.')):meta.rules
- let live=new URLSearchParams(location.search).get('scores')==='live'
  // While the final count is still to come, keep the table looking unfinished:
  // no results card and no revealed scores until the count dialog opens.
  let countPending=false,countDone=false,finishCount
  // Ready votes use table order, while cards and avatars use viewer-relative seats.
  let readyInfo=null,readyTimer,remoteTie,tiebreak
  const readyGate=()=>countPending&&readyInfo&&readyInfo.ready.length<players
- const showScores=(v=state)=>live||!!v?.winners.length&&!countPending
+ const showScores=()=>!!state?.winners.length&&!countPending
  const sound=audioControls($('nav'))
  const roundInfo=tableMenu($('header nav'),online)
  document.title=meta.title
@@ -481,7 +480,7 @@ function launch(M){
    }
    for(const tuck of tucks)tuck?.()
    if(origins)fanHand(root,v,origins,events)
-   if(!showingIntro)animateTable(root,old,v,events,sound,live,who)
+   if(!showingIntro)animateTable(root,old,v,events,sound,who)
    for(const [i,{start,pair}] of teams)shifts.push(...slideTeam(root,start,v.players[i].slots,v.pace,pair))
    if(!wait){
     // The local preview already showed this move. Let the player skip
@@ -631,7 +630,7 @@ function launch(M){
    }else if(hit>=0){
     const steal=event.delta>0
     title=whose(hit)+' team → '+(steal?whose(i)+' hand':'Discard pile')
-    result=who(i)+' '+(steal?'took ':'discarded ')+(c.height>1?'all '+c.height+' Chefs':c.name)+'. '+(steal?'No power until played. ':'')+(live?who(hit)+' · '+state.players[hit].score+' → '+v.players[hit].score:'')
+    result=who(i)+' '+(steal?'took ':'discarded ')+(c.height>1?'all '+c.height+' Chefs':c.name)+'.'+(steal?' No power until played.':'')
    }else if(msg.startsWith('asked for ')){
     // Legacy requests can also carry the offer flag on a miss.
     title='Gluten-free Menu → '+whose(i)+' hand'
@@ -647,11 +646,8 @@ function launch(M){
     result=c.name+' can be played later.'
    }else if(msg.startsWith('played ')){
     if(played.height>1)content='<div class="zoom">'+cardHTML(played)+'</div>'
-    const old=state.players[i],now=v.players[i]
-    const detail=changes(old.slots,now.slots)
-    title=live?whose(i)+' team · '+old.score+' → '+now.score:whose(i)+' team · '+c.name
-    result=live?[detail,drawn?'Draw '+drawn:''].filter(Boolean).join(' · ')||txt(msg):effectText(c,i,state.question?.extra)
-    if(!live&&drawn>1)result=who(i)+' drew '+drawn+' cards.'
+    title=whose(i)+' team · '+c.name
+    result=drawn>1?who(i)+' drew '+drawn+' cards.':effectText(c,i,state.question?.extra)
    }
   }
   // Move only public cards with known origins. The Skipper collision
@@ -1132,18 +1128,6 @@ function launch(M){
    if(state.question?.type==='place')playPrompts.set(state.question,play)
   }
  }
- function changes(before,after){
-  const parts=[]
-  const x=scoring().bonuses(ids(before)),y=scoring().bonuses(ids(after))
-  for(let i=0;i<6;i++){
-   const old=before[i],next=after[i],a=(old?.stars||0)+x[i],b=(next?.stars||0)+y[i]
-   if(old?.id!==next?.id){
-    if(old&&a)parts.push(old.name.replace(' Des','')+' −'+a)
-    if(next&&b)parts.push(next.name.replace(' Des','')+' +'+b)
-   }else if(a!==b)parts.push(next.name.replace(' Des','')+(b>a?' +':' −')+Math.abs(b-a))
-  }
-  return parts.join(' · ')
- }
  function doctorHint(c,v){
   // Replacing a teammate creates a discard before Doctor resolves.
   return !v.closing&&c?.id===0&&!v.center.length&&v.players[0].slots.includes(null)
@@ -1381,7 +1365,7 @@ function launch(M){
     '<div><strong>Rival</strong><strong>Guess</strong><strong>Hand</strong>'+
     rivals.map((j,k)=>'<span>'+who(j)+'</span><span>'+guess[k]+'</span><span class="'+(actual[k]===guess[k]?'right':'wrong')+'">'+actual[k]+(actual[k]===guess[k]?' ✓':' ×')+'</span>').join('')+'</div></div>'
   }
-  return feedLine(live?e:{...e,msg:e.msg.replace(/ [(][+−-]?\d+ ★[)]\.$/,'.')},who,txt,card)
+  return feedLine({...e,msg:e.msg.replace(/ [(][+−-]?\d+ ★[)]\.$/,'.')},who,txt,card)
  }
  // Mirrors the room's Ready updates without touching the deal or bot RNG.
  function waitForRivals(){
@@ -1485,7 +1469,6 @@ function launch(M){
    six&&p?.type==='trim'?'Tap a card to discard':p?.type==='place'?'Tap to switch cards':''
   const showRule=p?.type==='place'&&!state.closing&&p.c!==13&&!my.slots.every(Boolean)
   const hint=action?esc(action.hint):showRule?placementHint(v.played,v):p?txt(cornerHint()):''
-  root.dataset.scoring=showScores()?'live':'end'
   root.classList.toggle('closingRound',!!v.closing&&!won&&!finale)
   root.classList.toggle('finalSwap',finale)
   root.classList.toggle('optimizing',!!p?.optimize)
@@ -1509,7 +1492,7 @@ function launch(M){
    <div class="ticker" role="status" aria-atomic="true"></div>
   </section>
   <section class="personal" aria-label="Your play area"><div class="arena pitch" aria-label="Your team" ${p?.type==='rival'?'inert':''}>
-   <div class="lineupHome"><div class="myrow"><h3>Your team <small>${my.slots.filter(Boolean).length}/6</small> ${scoreButton(0)}</h3><span>${mix&&live&&p?.type==='remix'?'Score after Remix':''}</span></div>${team(0)}</div>
+   <div class="lineupHome"><div class="myrow"><h3>Your team <small>${my.slots.filter(Boolean).length}/6</small> ${scoreButton(0)}</h3></div>${team(0)}</div>
    </div>
   <div class="cue ${p||won?'yours':''}"><h2>${title}</h2>${hint||finale||p?.optimize||p?.type==='remix'?'<span>'+hint+'</span>':''}
   ${p?.type==='tradeOut'?p.targetFirst?'<button class="ui-secondary" id="changeTarget">Change target</button>':skip(opts.findIndex(o=>o.pass),'Skip attack'):''}
@@ -1628,8 +1611,6 @@ function launch(M){
   if($('#changeDes'))$('#changeDes').onclick=()=>{if(!cancelReveal)advance(-1)}
   root.querySelector('#changeOffer,#changeTarget')?.addEventListener('click',changeTarget)
   $('#browseChoices')?.addEventListener('click',()=>{if(!cancelReveal)showFan(p)})
-  $('#scoring').value=live?'live':'end'
-  $('#scoring').onchange=e=>{live=e.target.value==='live';render();schedule()}
   if(!online){
    $('#speed').value=speed
    $('#speed').onchange=e=>{speed=e.target.value;try{localStorage.setItem('des.pace',speed)}catch{}render();schedule()}
@@ -1994,7 +1975,7 @@ function launch(M){
     showingIntro=false
     speed='Normal'
     document.documentElement.setAttribute('data-online','')
-    $('#speed')?.closest('label').remove()
+    $('#speed')?.closest('.viewSettings').remove()
     $('#reset').textContent='Game'
     cover.close('online')
     cover=null

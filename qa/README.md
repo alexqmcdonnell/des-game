@@ -64,10 +64,10 @@ node qa/closing.cjs "$base" 390
 node qa/family-e2e.cjs "$base" small:2 tablet:3 landscape:5
 PACE=Normal TRACE=1 SEED=0 node qa/family-e2e.cjs "$base" mouse:2
 RECAP=1 node qa/family-e2e.cjs "$base" touch:4
-LIVE=1 REDUCE=1 node qa/family-e2e.cjs "$base" keyboard:6
+REDUCE=1 node qa/family-e2e.cjs "$base" keyboard:6
 ```
 
-Full games default to Fast and use varied rivals. Use Normal or Learn for pacing, `TRACE` for choices, `RECAP` for turn summaries, `LIVE` for live scoring and `REDUCE` for reduced motion. Failure screenshots go to the system temporary directory. Set `ARTIFACTS` to an existing directory for full-game and review screenshots.
+Full games default to Fast and use varied rivals. Use Normal or Learn for pacing, `TRACE` for choices, `RECAP` for turn summaries and `REDUCE` for reduced motion. Failure screenshots go to the system temporary directory. Set `ARTIFACTS` to an existing directory for full-game and review screenshots.
 
 ## Print and offline delivery
 

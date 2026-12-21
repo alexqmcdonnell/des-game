@@ -15,8 +15,9 @@ const code='ABCDEF2345'
    const p=await browser.newPage({viewport:{width,height},isMobile:width<900,hasTouch:true,ignoreHTTPSErrors:true,reducedMotion:'reduce'})
    await p.route('**/api/table*',r=>r.fulfill({json:{code,names,me,game:1,status:'playing',rev:100,snapshot}}))
    await p.addInitScript(code=>localStorage.setItem('des.online.seat.'+code,'1'.repeat(64)),code)
-   await p.goto(new URL('online.html#'+code,process.argv[2]||'http://127.0.0.1:4180/').href)
+   await p.goto(new URL('online.html?scores=live#'+code,process.argv[2]||'http://127.0.0.1:4180/').href)
    await p.waitForSelector('#startSwap')
+   assert.equal(await p.locator('#scoring,[data-points],.scoreCount,.peekMath,#tableSettings .viewSettings').count(),0)
    await p.evaluate(()=>document.fonts.ready)
    if(process.env.ARTIFACTS)await p.screenshot({path:process.env.ARTIFACTS+'/fan'+width+'.jpg'})
    const cards=await p.locator('.hand .playing').evaluateAll(els=>els.map(el=>{

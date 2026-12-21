@@ -11,11 +11,13 @@ export function tableMenu(nav,online){
  button.setAttribute('aria-controls',menu.id)
  button.setAttribute('aria-label','Game menu')
  button.innerHTML='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>'
- const view=document.createElement('div')
- view.className='viewSettings'
- view.innerHTML='<label>Scores <select aria-label="When to show scores" id="scoring"><option value="end">At end</option><option value="live">Live</option></select></label>'+
- (online?'':'<label>Pace <select aria-label="Pace" id="speed"><option>Normal</option><option>Learn</option><option>Fast</option></select></label>')
- menu.append(...nav.children,view)
+ menu.append(...nav.children)
+ if(!online){
+  const view=document.createElement('div')
+  view.className='viewSettings'
+  view.innerHTML='<label>Pace <select aria-label="Pace" id="speed"><option>Normal</option><option>Learn</option><option>Fast</option></select></label>'
+  menu.append(view)
+ }
  nav.append(button,menu)
  const set=open=>{
   menu.hidden=!open

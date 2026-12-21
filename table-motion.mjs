@@ -91,49 +91,24 @@ function arrivalCount(anchor,count,label,fast,delay){
 
 // All motion is attached to this render. A new decision can replace it at
 // any time, without waiting for a transition or changing the game state.
-export function animateTable(root,oldState,v,events,sound,live,who){
+export function animateTable(root,oldState,v,events,sound,who){
  if(!oldState||!events.length||document.hidden)return
  const reduce=reduced()
  const speed=v.pace==='Fast'?.32:1
  const delay=landingTime(root,speed)
  const mat=root.querySelector('.mat')
- const cue=(name,offset=0)=>{
+ const cue=name=>{
   if(!sound||v.winners?.length)return
-  const wait=reduce?0:delay+offset*speed
+  const wait=reduce?0:delay
   if(wait)setTimeout(()=>{if(mat?.isConnected)sound.play(name)},wait)
   else sound.play(name)
  }
- let gain=false
- if(live)v.players.forEach((p,i)=>{
-  const old=oldState.players[i]
-  const from=parseInt(old.score,10),to=parseInt(p.score,10)
-  if(to>from)gain=true
-  if(reduce)return
-  const area=root.querySelector(i?'.p'+i:'.pitch')
-  if(!area)return
-  if(from!==to)countScore(area.querySelector('[data-points]'),from,to,delay,speed)
-  // Compare local totals independently. Removing a multiplier can lower
-  // a neighbor's value even when the whole team went up.
-  p.slots.forEach((card,s)=>{
-   const change=points(p,s)-points(old,s)
-   if(!change)return
-   const slot=area.querySelector('[data-slot="'+s+'"]')
-   const color=change>0?'#62c2ff':'#df6854'
-   slot?.animate([
-    {boxShadow:'0 0 0 0 transparent'},
-    {boxShadow:'0 0 0 3px '+color+', 0 0 15px '+color+'77',offset:.28},
-    {boxShadow:'0 0 0 6px transparent'}
-   ],{delay,duration:710*speed,easing:'ease-out'})
-  })
- })
- if(gain)cue('score')
  if(!reduce&&delay)spreadStack(root,oldState.hand.length,events,delay,speed)
  const flights=backFlights(events,v.hand.length)
  if(!mat)return
- const start=delay+(gain?100:0)*speed
- if(flights.some(f=>f.from==null))cue('draw',gain?100:0)
+ if(flights.some(f=>f.from==null))cue('draw')
  // Stagger the next turn's draw behind a transfer or a multi-card power.
- let wait=start
+ let wait=delay
  const notes=new Map()
  // Public transfers already fly in the reveal. Count only the incoming
  // cards here. A DJ trade logs the net change after giving one away.
@@ -192,42 +167,6 @@ function spreadStack(root,oldSize,events,delay,speed){
   const split=card.animate(frames,{delay,duration:255*speed,fill:'backwards',easing:'ease-out'})
   finishOnInput(card,split,()=>split.finish())
  }
-}
-
-function points(player,s){
- const card=player.slots[s]
- return card?card.stars+player.bonuses[s]:0
-}
-
-function countScore(button,from,to,delay,speed){
- if(!button||!Number.isFinite(from+to))return
- const delta=to-from
- const counter=document.createElement('span')
- counter.className='scoreCount'+(delta<0?' loss':delta>=5?' windfall':'')
- counter.dataset.change=(delta<0?'−':'+')+Math.abs(delta)
- counter.dataset.value=from+' ★'
- // Keep the actual total in the document for assistive technology and
- // reserve its final width as the visual number changes.
- counter.append(...button.childNodes)
- button.append(counter)
- const run=()=>{
-  if(!counter.isConnected)return
-  counter.classList.add('ticking')
-  const start=performance.now()
-  function frame(now){
-   if(!counter.isConnected)return
-   const progress=Math.min(1,Math.max(0,(now-start)/(430*speed)))
-   counter.dataset.value=Math.round(from+delta*(1-(1-progress)**2))+' ★'
-   if(progress<1)requestAnimationFrame(frame)
-  }
-  requestAnimationFrame(frame)
- }
- counter.style.setProperty('--count-time',850*speed+'ms')
- counter.addEventListener('animationend',e=>{
-  if(e.animationName==='teamChange')counter.replaceWith(...counter.childNodes)
- })
- if(delay)setTimeout(run,delay)
- else run()
 }
 
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches
