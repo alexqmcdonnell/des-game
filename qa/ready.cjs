@@ -12,7 +12,7 @@ async function checkpoint(players,tie){
   setItem:(key,value)=>storage.set(key,value),
   removeItem:key=>storage.delete(key)
  }})
- const table=newGame(game,{seed:tie?128:players===6?1:123,players})
+ const table=newGame(game,{seed:tie?157:players===6?1:123,players})
  while(table.q&&(table.q.i!==0||table.q.type!=='finalSwap'))table.advance(table.pending??0)
  assert.equal(table.q?.finalIndex,players-1)
  assert.equal(storage.size,1)
