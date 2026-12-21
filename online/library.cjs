@@ -6,6 +6,7 @@ const {createHash}=require('node:crypto')
 module.exports=async function library(root,dir,allowed,pages){
  const files=new Set([
   'fonts/inter-OFL.txt',
+  'faces.mjs','about.html','about.css','about.mjs','story/defender.webp','story/blinds.webp',
   'playtest.html','jockey.html','playtest.css','playtest.mjs','jockey.mjs','playtest-data.mjs','jockey-data.mjs','playtest-ui.mjs',
   'cards.html','boxes.html','guide.html','backs.html','review.html','report.html','swipe.html',
   'table.css','lineup.css','deck.css','boxes.css','review.css','deck.mjs','boxes.mjs',

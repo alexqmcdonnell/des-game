@@ -206,7 +206,7 @@ dialog.dreamWelcome::backdrop{background:transparent}
 .coverMenu summary:focus-visible{outline:3px solid var(--highlight);outline-offset:2px}
 .coverMenu[open] summary{color:var(--ink);background:var(--highlight)}
 dialog.dreamWelcome .coverMenu nav{
- display:grid;position:absolute;right:0;top:50px;margin:0;padding:6px;width:max-content;justify-content:stretch;gap:0;
+ display:grid;position:absolute;right:0;top:50px;margin:0;padding:6px;width:max-content;max-height:calc(100dvh - 88px);overflow:auto;overscroll-behavior:contain;justify-content:stretch;gap:0;
  background:var(--paper);border:1px solid #c9d3de;border-radius:15px;box-shadow:0 8px 30px #04132a70
 }
 .coverMenu nav :is(a,button){

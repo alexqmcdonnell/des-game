@@ -93,8 +93,8 @@ console.log({cloudBytes})
 const site=path=>cloud.fetch(new Request('https://desgame.ca'+path),{})
 assert.equal(await (await site('/')).text(),await (await cloudFetch('/index.html')).text())
 assert.equal(await (await site('/online.html')).text(),await (await cloudFetch('/')).text())
-assert.ok(code.includes('href="boxes.html"')&&code.includes('href="cards.html"'))
-for(const name of ['cards','boxes','guide','review','report','swipe','backs']){
+assert.ok(code.includes('href="about.html"')&&code.includes('href="boxes.html"')&&code.includes('href="cards.html"'))
+for(const name of ['about','cards','boxes','guide','review','report','swipe','backs']){
  const html=await readFile(new URL('../dist/public/'+name+'.html',import.meta.url),'utf8')
  assert.match(html,/<!doctype html>/i)
 }

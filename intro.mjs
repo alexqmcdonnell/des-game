@@ -181,6 +181,7 @@ export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound
    <a href="cards.html">Cards</a>
    <a href="boxes.html">3D boxes</a>
    <a href="guide.html">Instruction booklet</a>
+   <a href="about.html">About</a>
   </nav>
  </details>
  <section class="teach">

@@ -1,0 +1,137 @@
+import {face,faceCount} from './faces.mjs'
+import {cards,localScore,score,scoringFor} from './lineup-cards.mjs'
+
+const $=s=>document.querySelector(s)
+const motion=matchMedia('(prefers-reduced-motion: no-preference)')
+function enter(el){
+ if(motion.matches)el.animate([{opacity:.3,scale:'.86'},{opacity:1,scale:'1'}],{duration:440,easing:'ease-in-out'})
+}
+function portrait(id){
+ const img=new Image()
+ img.loading='lazy'
+ img.alt=cards[id].name
+ img.src='dream/web/'+id+'.webp'
+ return img
+}
+
+const menu=$('nav details')
+const observer=new IntersectionObserver(entries=>{
+ for(const {target,isIntersecting} of entries)if(isIntersecting){
+  target.classList.add('seen')
+  observer.unobserve(target)
+ }
+})
+for(const section of document.querySelectorAll('section')){
+ const a=document.createElement('a')
+ a.href='#'+section.id
+ a.textContent=section.dataset.nav
+ $('#chapters').append(a)
+ observer.observe(section)
+}
+document.addEventListener('click',e=>{
+ if(!e.target.closest('nav summary'))menu.open=false
+})
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&menu.open){
+  menu.open=false
+  menu.querySelector('summary').focus()
+ }
+})
+function progress(){
+ $('#progress').style.transform='scaleX('+Math.min(1,scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight))+')'
+}
+addEventListener('scroll',progress,{passive:true})
+addEventListener('resize',progress)
+progress()
+
+$('.reactions').innerHTML=Array.from({length:faceCount},(_,i)=>face(i)).join('')
+for(const {id} of cards){
+ const img=portrait(id)
+ img.style.setProperty('--delay',id*40+'ms')
+ $('#cast').append(img)
+}
+function toggle(id,off,on,change){
+ const button=$(id)
+ button.onclick=()=>{
+  const active=button.getAttribute('aria-pressed')!=='true'
+  button.setAttribute('aria-pressed',active)
+  button.textContent=active?on:off
+  change(active)
+ }
+}
+function deal(stacks){
+ const team=$('.miniTeam')
+ team.replaceChildren(...(stacks?[13,9,17,19,4,8]:[4,8,6,14,0,15]).map(portrait))
+ enter(team)
+}
+deal(false)
+toggle('#stacks','Count stacks too','Back to six cards',active=>{
+ $('#number').textContent=active?'701,241,745':'31,926,446'
+ $('#countLabel').textContent=active?'Layouts including stack sizes':'Ways to fill six spots'
+ deal(active)
+ enter($('#number'))
+})
+for(const button of document.querySelectorAll('.choices button')){
+ button.onclick=()=>{
+  for(const other of button.parentElement.children)other.setAttribute('aria-pressed',other===button)
+  const img=$('#portrait')
+  img.src=button.dataset.src
+  img.alt=button.dataset.alt
+  enter(img)
+ }
+}
+toggle('#eat','Eat 3 cards','+3★ · Reset',active=>$('.meal').classList.toggle('eaten',active))
+const mower=new Audio()
+const play=$('#mow')
+function stopped(){play.innerHTML='<span>▶︎</span> Hear the mower'}
+mower.onended=stopped
+mower.onpause=stopped
+play.onclick=async()=>{
+ if(!mower.paused){mower.pause();return}
+ if(!mower.src)mower.src='sounds/19.mp3'
+ mower.currentTime=0
+ try{
+  await mower.play()
+  play.innerHTML='<span>Ⅱ</span> Pause mower'
+  enter($('.sound img'))
+ }catch{play.textContent='Try playing again'}
+}
+addEventListener('pagehide',()=>mower.pause())
+
+for(const id of [1,15,17]){
+ const wrap=document.createElement('span')
+ wrap.append(portrait(id))
+ $('.private').append(wrap)
+}
+toggle('#inspect','Play Contractor','Hide the cards',active=>$('.private').classList.toggle('shown',active))
+
+// Recreate Alex's final team with the saved and current versions of the game engine.
+const row=[4,8,4,7,4,18]
+const old=scoringFor(22)
+function count(all){
+ const board=$('.board')
+ board.replaceChildren()
+ row.forEach((id,i)=>{
+  const slot=document.createElement('div'),points=document.createElement('b')
+  points.textContent=(all?localScore:old.localScore)(row,i)+'★'
+  slot.append(portrait(id),points)
+  if(id===4&&(all||i===0)){
+   const badge=document.createElement('i')
+   badge.textContent='×2'
+   slot.append(badge)
+   if(all)enter(badge)
+  }
+  board.append(slot)
+ })
+ $('output').textContent='Pickle '+(all?localScore:old.localScore)(row,1)+'★  ·  Team '+(all?score:old.score)(row)+'★'
+}
+count(false)
+toggle('#recount','Count all three Refs','Show original score',count)
+toggle('#turn','Turn the box','Show the front',active=>$('.package').classList.toggle('turned',active))
+$('#replay').onclick=()=>{
+ const film=$('.film')
+ film.classList.remove('saved')
+ void film.offsetWidth
+ film.classList.add('saved')
+ $('#replay').textContent='↻ Replay'
+}

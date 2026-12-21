@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About · Des of All Trades</title>
+<meta name="description" content="Every year Des makes games for our family gatherings. I wanted to make one he could actually play. A behind-the-scenes look at Des of All Trades, by Alex.">
+<link rel="stylesheet" href="about.css">
+<script type="module" src="about.mjs"></script>
+</head>
+<body id="top">
+<header><nav>
+<a href="index.html" class="back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path d="M21 12H3m8-8-8 8 8 8"/></svg> Main menu</a>
+<span class="brand">Des of All Trades</span>
+<details><summary>Chapters</summary><div id="chapters"></div></details>
+</nav><div id="progress"></div></header>
+<main>
+<div class="hero"><div class="wrap">
+<div class="intro">
+<div class="kicker">Behind the scenes <i></i> By Alex</div>
+<h1>A game for the <em>game master.</em></h1>
+<p>Every year, Des makes games for our family gatherings. And every year, there’s one person who never gets to play them.</p>
+<p>Des.</p>
+<p>He’s too busy running the whole thing. So I wanted to make a game just for him. One he could actually sit down and play.</p>
+<a class="action" href="#idea">How I made it <span>↓</span></a>
+</div>
+<div class="fan" aria-label="Chef, DJ and Pickle Des" role="img">
+<svg class="orbit" viewBox="0 0 500 480" aria-hidden="true"><g fill="none" stroke="currentColor"><circle cx="250" cy="240" r="204" stroke-dasharray="2 8" stroke-width="2"/><circle cx="250" cy="240" r="182"/></g><g fill="currentColor"><path d="m89 44 6 18 17 5-17 6-6 18-6-18-17-6 17-5zM428 98l4 12 12 4-12 4-4 12-4-12-12-4 12-4zM394 375l6 18 17 5-17 6-6 18-6-18-17-6 17-5z"/></g></svg>
+<img src="dream/web/large/13.webp" alt=""><img src="dream/web/large/8.webp" alt=""><img src="dream/web/large/1.webp" alt="">
+<div class="scribble">All the same guy.<svg width="62" height="48" viewBox="0 0 62 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 44Q54 44 51 5M42 16 51 4 60 16"/></svg></div>
+</div></div></div>
+
+<section id="idea" data-nav="The idea">
+<div class="copy">
+<h2>How many Deses do we need?</h2>
+<p>Des is my dad. I figured I had a pretty good starting point for a game about him. His talents, hobbies, obsessions, quirks, all our inside jokes, etc. I mean, I got an entire card out of Costco.</p>
+<p>The part I had to figure out was what you’d do with all these Deses once you’d seen the cards and had a laugh. What would make you want to play again?</p>
+<p>I landed on a question that ended up on the box. <strong>What is the optimal combination of his skills?</strong></p>
+<p>Draw one, play one. You get six spots. Two rows of three. Most stars wins. Now I’m looking at a handful of Deses trying to figure out where to put a jockey so he can benefit from being near a referee. Which, apparently, is a game I wanted to play.</p>
+</div>
+<figure><div id="cast" class="stage"></div><figcaption>20 different Deses. 90 cards in the deck. <a href="cards.html">See the cards ↗</a></figcaption></figure>
+</section>
+
+<section id="influences" data-nav="Games I love">
+<div class="copy">
+<h2>Dad loves escape rooms.</h2>
+<p>The only issue is you really only get to do each room once. Once you know the combination to the lock, you kind of know the combination to the lock.</p>
+<p>Replayability was a big deal to me. I wanted to make something we could pull out at the next family gathering. And the one after that. Minutes to learn, dead simple math, but enough depth that I’d still be figuring things out months later. And it had to work just as well with actual cards on a table as it did on a phone.</p>
+<p>There’s a bit of the Jokers from <em>Balatro</em> in there. I love getting a few of them working together and watching the math get ridiculous. <em>Party House</em> in <em>UFO 50</em> does so much with numbers you can add up in your head.</p>
+<p>I love the feeling in <em>Catan</em> when you know exactly where you want to build and somebody gets there first. I wanted that same fight for space on a tiny little board. And I love how distinctive the heroes in <em>Overwatch</em> are. I wanted you to have a favourite, which is a bit of a tall order when they’re all my dad.</p>
+<p>At one point I asked how many different teams you could actually end up with. Turns out once you factor in the stacks, you’re into the hundreds of millions. Six spots!</p>
+</div>
+<figure><div class="stage combinations">
+<div class="miniTeam"></div>
+<strong id="number" aria-live="polite">31,926,446</strong>
+<span id="countLabel">Ways to fill six spots</span>
+<button class="action" id="stacks" aria-pressed="false">Count stacks too</button>
+</div><figcaption>With stacks, about 701 million potential teams even if you count a top and bottom row swap as the same team.</figcaption>
+<details class="math"><summary>How we counted</summary><p>We respected the number of copies in the deck. Identical copies are interchangeable. Counting stacks adds Chef heights, Lawn Care bonuses and Dining meal sizes. A Chef that’s been eaten can’t also be on the team. We count a flip of the two rows just once, but left and right matter for Jockey.</p><p>This is a count of possible layouts on paper. We didn’t try to play our way to every one.</p></details></figure>
+</section>
+
+<section id="art" data-nav="Getting Des right">
+<div class="copy">
+<h2>That’s a good drawing. Is it Des though?</h2>
+<p>I started with three actual photos of Des. I used ChatGPT to generate the illustrations, and we kept a reference for the glasses, the beard, the grin, the lines around his eyes. I wanted you to be able to cover up the name on any card and still know who it was.</p>
+<p>I kept coming back to the first few guys, like Doctor, Ref, Skipper, Chef, DJ and Hiker. If a new one looked like a slightly different guy, I’d send it back.</p>
+<p>Security took a few tries. I loved the idea of him peeking through the blinds. Small issue. His head was the size of the front door.</p>
+<blockquote>“Again his face is huge compared to the window.”</blockquote>
+<p>We got the close-up working. Then I wanted to see him outside, arms crossed, black polo, at night. As soon as I saw the big red X of lasers behind him I was pretty much sold.</p>
+</div>
+<figure><div class="stage versions">
+<img id="portrait" loading="lazy" src="story/blinds.webp" alt="Des peeking through the blinds">
+<div class="choices" aria-label="Security illustrations" role="group">
+<button aria-pressed="false" data-src="story/defender.webp" data-alt="Defender with a flashlight">Defender</button>
+<button aria-pressed="true" data-src="story/blinds.webp" data-alt="Des peeking through the blinds">Blinds</button>
+<button aria-pressed="false" data-src="dream/web/large/5.webp" data-alt="Security with crossed red lasers">Final</button>
+</div></div><figcaption>Three actual versions of the same card. Pick one to compare.</figcaption></figure>
+</section>
+
+<section id="powers" data-nav="Pancakes and lawn care">
+<div class="copy">
+<h2>Obviously you have to be able to eat the pancakes.</h2>
+<p>I wanted the powers to feel like the guy on the card. Costco buys in bulk, so you draw two more cards. Yoga gets extra points if you hold the pose and do absolutely nothing on your final move.</p>
+<p>Chef makes a stack of pancakes. Play another Chef and he goes right on top. I specifically wanted you to be able to spend several turns building this ridiculous stack and then feed the entire thing to Dining Des.</p>
+<p>At one point I said “stacks count as one” and we lost the whole point of the combo. I meant one <em>spot</em>. If there are three pancakes there, he eats three pancakes. We started writing down why I wanted things to work a certain way alongside the rules.</p>
+<p>And mowing the lawn had to feel like a chore. It costs you a card every time, you have to keep doing it, and at +4 the game finally tells you “Your lawn is perfect!”</p>
+</div>
+<figure><div class="stage meal">
+<div class="pancakes"><img src="dream/web/large/13.webp" loading="lazy" alt=""><img src="dream/web/large/13.webp" loading="lazy" alt=""><img src="dream/web/large/13.webp" loading="lazy" alt="Three stacked Chefs"></div>
+<img class="dining" src="dream/web/large/9.webp" loading="lazy" alt="Dining Des">
+<button class="action" id="eat">Eat 3 cards</button></div>
+<figcaption>One spot. Three Chefs. Three extra stars for Dining.</figcaption></figure>
+</section>
+
+<div class="night">
+<section id="testing" data-nav="Playtesting">
+<div class="copy">
+<h2>OK, how often is that happening?</h2>
+<p>I had a game where Dining alone was worth 24 stars. My whole team scored 37. Pretty fun for me. I did wonder if we’d broken the game.</p>
+<p>By this point I was working with Codex, OpenAI’s coding agent. We’d built a digital version in JavaScript, so we could get the computer to play against itself with all the graphics turned off.</p>
+<p>I wanted to know which cards were on winning teams, whether it paid to fill your team first, how close the scores were and whether six players would take forever. I asked for graphs. Lots of graphs.</p>
+<p>For Dining we ran the same 12,000 shuffled deals twice. We gave him two stars to start, cut the bonus from two stars per card to one and limited him to eating from two spots. He could still eat a whole stack of pancakes. Very important.</p>
+</div>
+<figure><div class="chart stage">
+<h3>How often did Dining score 12★ or more?</h3>
+<div>Original rule <b>576 games</b></div><i></i>
+<div>Revised rule <b>1 game</b></div><i></i>
+<small>12,000 simulated games per version</small>
+</div><figcaption>From an earlier playtest. The biggest Dining we saw went from 36★ to 12★.</figcaption></figure>
+</section>
+</div>
+
+<section id="family" data-nav="The family playtest">
+<div class="copy">
+<h2>Did anybody laugh?</h2>
+<p>I’ve also been playtesting it with a few other family members. I can run 12,000 games and tell you exactly how often a card shows up on a winning team. I still have no idea if anybody’s going to have any fun playing it.</p>
+<p>So I’m watching for the stuff that gets the biggest reactions. Is it pulling off a big combo? Taking the one card somebody’s been building their whole team around? Or getting to play Security at the last possible second and telling them no?</p>
+<p>And then there’s the question I’m probably most interested in once we’ve finished a game. Does anybody want to play another one?</p>
+</div>
+<figure><div class="stage reactions" aria-label="The 36 player faces from the game"></div><figcaption>We even made 36 little faces for the lobby. I may have gotten a bit carried away.</figcaption></figure>
+</section>
+
+<section id="phone" data-nav="Playing on a phone">
+<div class="copy">
+<h2>“Ruining my lawn!”</h2>
+<p>I’d play on my phone, take a screenshot, circle something, send it to Codex and explain what I’d been trying to do. Then I’d play again.</p>
+<p>One time my team was full and I dragged a card onto Lawn Care to mow. The game very helpfully replaced Lawn Care with the card I’d dragged onto him. There went my lawn.</p>
+<p>Both moves were legal. So now we ask. Mow is the big button, Replace is still there if you want it, and you can back out. I’d much rather tap one extra time than lose a game thinking “I didn’t mean to do that!”</p>
+<p>I got pretty particular about the feel of it too. How the cards fan out. How duplicates slide in beside each other. How long a message stays up. And yes, every time somebody mows, I wanted to hear a lawnmower.</p>
+</div>
+<figure><div class="stage sound"><img loading="lazy" src="dream/web/large/19.webp" alt="Lawn Care Des"><button class="action" id="mow"><span>▶︎</span> Hear the mower</button></div>
+<figcaption>The actual sound from the game.</figcaption></figure>
+</section>
+
+<section id="online" data-nav="Behind the screen">
+<div class="copy">
+<h2>Who’s playing Ruby?</h2>
+<p>When you play against Ruby, Miles or Vera, there’s no ChatGPT conversation going on in the background. We wrote code that looks at the moves they’re allowed to make and works out which ones look good. We tried making some players rush to six, some chase combos and some go after everybody else.</p>
+<p>The same code can run on your phone in airplane mode once the game says “Offline ready”. I liked the idea that you could play a few hands anywhere.</p>
+<p>Playing with friends was a different project. You need everybody to see the same table, but you’d probably prefer I didn’t get a copy of your hand. Unless, of course, I’ve just played Contractor.</p>
+<p>We used Cloudflare Workers to check each move and send each player their own view. A database called D1 remembers the game so you can get back in if you lose your connection.</p>
+</div>
+<figure><div class="stage hand">
+<h3>Ruby’s hand</h3><div class="private"></div>
+<button class="action" id="inspect" aria-pressed="false">Play Contractor</button>
+</div><figcaption>Try Home Inspection on this sample hand.</figcaption></figure>
+</section>
+
+<section id="pickle" data-nav="The 24-star Pickle">
+<div class="copy">
+<h2>I came fourth. I should’ve won.</h2>
+<p>I’d somehow managed to get three Refs around a single Pickle. Each Ref doubles him. So I’m sitting there waiting for the game to give me 3 × 2 × 2 × 2.</p>
+<p>It gave me 6.</p>
+<blockquote>“These 2X multipliers MUST STACK!!!”</blockquote>
+<p>Turns out we’d told the game to check whether a card got doubled. What I wanted it to check was <em>how many times</em> it got doubled. A very important distinction when Vera’s sitting on 20 and I’ve just been given 11.</p>
+<p>We put my exact team into an automated test. We also checked Captain and Ref together, fixed the little arrows on the results screen and made sure the computer players valued the combo properly. I’m still counting that one as a win.</p>
+</div>
+<figure><div class="stage score">
+<div class="board"></div><output aria-live="polite"></output>
+<button class="action" id="recount">Count all three Refs</button>
+</div><figcaption>My actual team. Same six cards either way.</figcaption></figure>
+</section>
+
+<section id="coach" data-nav="Coach Des">
+<div class="copy">
+<h2>One more Des. Sorry.</h2>
+<p>I’d officially called “pencils down” on the artwork. Then I wanted an NFL offensive coordinator in a headset reading a very detailed play sheet.</p>
+<p>When you get to the results, Play of the Game lets you watch a big swing from the perspective of the person who made the move. I also wanted to know if I’d missed anything on my last turn.</p>
+<p>So we save your team and hand just before Final Optimization. Coach Des tries every legal final move, including doing nothing, and scores each one. If you could’ve done better, you can watch the move you missed. If you tied the best possible score, you get the checkmark.</p>
+<p>At one point he drew up an entire football play while he was thinking. I made us take it out.</p>
+</div>
+<figure><div class="coach"><img src="coach.webp" loading="lazy" alt="Coach reading his play sheet"><div><b>Coach Des</b><span>Perfect final move!</span></div><i>✓</i></div><figcaption>Des number 21. You won’t find him in the deck.</figcaption></figure>
+</section>
+
+<section id="print" data-nav="The physical game">
+<div class="copy">
+<h2>How much navy is going to get cut off?</h2>
+<p>I wanted to be able to hand Des an actual box. We did an earlier print run with Minuteman, then I tried MakePlayingCards. I had 20 different fronts to put into 90 slots. I was still trading a Disney for a Costco and a Dining for a Skipper.</p>
+<p>Then I saw the red dotted line in the printer’s preview and got very concerned about my little navy border.</p>
+<p>We made proofs showing the file I’d upload, where the blade should cut and how much border would be left. At 600 dpi each file was 1,644 × 2,244 pixels. The outside 72 pixels on each edge were there to get chopped off.</p>
+<p>We turned the phone tutorial into a little Z-fold booklet, built 3D models to look at the boxes from every angle and put three more Deses inside the lid of the flip box. Then I actually placed the order.</p>
+</div>
+<figure><div class="stage package"><div class="box"><img loading="lazy" src="design/boxes/headliner/front.jpg" alt="Headliner box design"><img loading="lazy" src="design/boxes/headliner/left.jpg" alt=""><img loading="lazy" src="design/boxes/headliner/back.jpg" alt="Back of the box"><img loading="lazy" src="design/boxes/headliner/right.jpg" alt=""><img loading="lazy" src="design/boxes/headliner/top.jpg" alt=""></div><button class="action" id="turn">Turn the box</button></div>
+<figcaption>One of our tuck box designs. <a href="boxes.html">See the 3D models ↗</a> · <a href="guide.html">Booklet ↗</a></figcaption></figure>
+</section>
+
+<div class="night">
+<section id="trailer" data-nav="The reveal">
+<div class="copy">
+<h2>It obviously needed a trailer.</h2>
+<p>I wanted Des to see three cards land on a table, then pull back and realize there’s a whole game here. Close-ups, swaps, music, sound effects, the cards flying into the box. Absolutely no title cards.</p>
+<p>We wrote code to move the cards and the camera in 3D and timed the action to the music. I kept asking for more physicality. Skipper needed to wind up and come flying across the table at the pancakes. Security had to get there at the very last second.</p>
+<p>I love that at some point during this project I was giving notes on the timing of a curling shot at a stack of pancakes.</p>
+</div>
+<figure><div class="stage film">
+<img loading="lazy" src="dream/web/large/13.webp" alt="Chef">
+<img loading="lazy" src="dream/web/large/10.webp" alt="Skipper">
+<img loading="lazy" src="dream/web/large/5.webp" alt="Security">
+<button class="action" id="replay">▶︎ Play the scene</button></div>
+<figcaption>A little re-creation of the save.</figcaption></figure>
+</section></div>
+
+<div class="end">
+<div class="copy">
+<h2>Des, it’s your turn.</h2>
+<p>Making this with AI was a lot like the conversation about the pancakes. I’d explain what I had in mind. We’d make a version I could actually play. I’d try it and realize there was some very specific thing I’d assumed was obvious that I’d never actually said out loud.</p>
+<p>Codex wrote code, ran simulations, opened browsers to test things, and helped me put together the print files. We kept a game design bible, an art bible and a running handoff so we could pick up where we left off. And I took a truly unreasonable number of screenshots.</p>
+<p>Anyway, Des, thanks for all the games you’ve made for us over the years. I thought it was about time somebody made one for you.</p>
+<p>Pull up a chair. I’ll deal.</p>
+<strong class="signature">Alex</strong>
+</div>
+<a class="action" href="index.html">Play Des of All Trades <span>→</span></a>
+</div>
+</main>
+</body></html>

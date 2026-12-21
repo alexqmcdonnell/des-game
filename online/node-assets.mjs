@@ -23,7 +23,7 @@ export function gameAssets({localLibrary=false}={}){
   assets.set('/'+file,asset)
   if(!['.css','.mjs','.html'].includes(ext))return
   let text=asset.body.toString('utf8')
-  if(!localLibrary)text=text.replace(/href="(cards|guide|review|boxes)\.html"/g,
+  if(!localLibrary)text=text.replace(/href="(cards|guide|review|boxes|about)\.html"/g,
    (_,page)=>'href="'+links+page+'.html"')
   if(file==='index.html')text=text.replace('href="./"','href="index.html"')
   asset.body=Buffer.from(text)
