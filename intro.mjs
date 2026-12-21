@@ -1,10 +1,10 @@
 import {openExplore} from './explore.mjs'
 import {cards as lineup} from './lineup-cards.mjs?v=83'
 import {dreamArt} from './dream-face.mjs?v=83'
-import {teach} from './teach.mjs?v=83'
+import {teach} from './teach.mjs?v=108'
 export const guides = {
   lineup: ['Des of All Trades', 6, 'Build the ultimate team of Deses. Highest score wins.',
-    ['Deal 3 cards to each hand', 'Draw 1 every regular turn, even with a full team. Play one Des and use his power. Keep extras.'],
+    ['Deal 3 cards to each hand', 'Draw 1 each turn, or 2 if your hand is empty. Even with a full team. Play one Des and use his power. Keep extras.'],
     ['Build two rows of three', 'Fill an empty spot. Stacking extra Chefs is free. Once full, swap two teammates, play a replacement with its power or pass. Moving teammates never replays powers.'],
     ['Final Optimization', 'When a turn ends with every team full, swap two teammates, replace one from hand or keep your team. No stacking. Only scoring abilities count.']],
 }

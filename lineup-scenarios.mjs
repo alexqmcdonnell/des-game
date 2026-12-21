@@ -1909,8 +1909,9 @@ test('FastPass cannot recycle discards after Costco takes the last available car
 })
 
 test('Last-card Disney draws once without offering the new card as an extra play',()=>{
- const s=setup([],{rules:RULES,draws:[disney,hiker,ref]})
- s.place()
+ const s=setup([disney],{rules:RULES,team:[chef],draws:[chef,hiker,ref]})
+ s.place(0,1)
+ s.place(1)
  s.next()
  assert.deepEqual(s.g.hands[0],[hiker])
  assert.equal(s.g.hands[1].at(-1),ref)
@@ -2909,7 +2910,8 @@ test('sixth Disney offers a hand replacement with its power, then draws before F
 })
 test('sixth Disney draws when alone but skipping an available replacement skips the draw',()=>{
  for(const skip of [false,true]){
-  const s=setup(skip?[disney]:[],{team:earlySix.slice(0,5),rules:RULES,draws:[skip?costco:disney,hiker]})
+  const s=setup([disney],{team:earlySix.slice(0,5),rules:RULES,draws:[skip?costco:chef,hiker]})
+  if(!skip)s.place(3,1)
   s.place(5)
   if(skip)s.pick('play',o=>o.pass)
   s.next()
@@ -2932,7 +2934,10 @@ test('free Chefs stack repeatedly before a play and mowing remains independent',
 
 test('a free stack or a mow using the last card ends even a full-team turn',()=>{
  for(const [first,draw] of [[chef,chef],[19,hiker]]){
-  const s=setup([],{team:[first,hiker,captain,jockey,ref,defender],draws:[draw],rules:RULES})
+  const s=setup([],{team:[first,hiker,captain,jockey,ref,chef],draws:[chef,draw],rules:RULES})
+  assert(s.q.optimize)
+  assert.deepEqual(s.g.hands[0],[chef,draw])
+  s.place(5)
   if(first===chef)s.place(0)
   else s.pick('play',o=>o.mow===0)
   s.next()
@@ -2978,4 +2983,42 @@ test('free stacking during FastPass preserves the extra play and draws only for 
  s.place(2)
  s.next()
  assert.deepEqual(s.g.hands[0],[ref])
+})
+
+test('Rules 27 offer a choice after depletion, even when the player mows first',()=>{
+ const s=setup([],{team:[19],draws:[jockey,hiker,ref],rules:RULES})
+ assert.deepEqual(s.g.hands[0],[jockey,hiker])
+ assert.equal(s.g.log[0].delta,2)
+ s.pick('play',o=>o.mow===0&&o.reserve===0)
+ assert.deepEqual(s.g.hands[0],[hiker])
+ s.place(1)
+ s.next()
+ assert.equal(s.g.hands[0].length,0)
+ assert.equal(s.g.hands[1].at(-1),ref)
+})
+
+test('Rules 26 keep the single draw on replay. A nonempty hand always draws one',()=>{
+ for(const [rules,hand] of [[26,[]],[RULES,[jockey]]]){
+  const s=setup(hand.slice(),{rules,draws:[ref,hiker]})
+  assert.deepEqual(s.g.hands[0],[...hand,ref])
+  assert.equal(s.g.deck.at(-1),hiker)
+ }
+})
+
+test('An empty hand can draw across a reshuffle but cannot force a second refill',()=>{
+ const s=setup([],{draws:[jockey],exhaust:true,rules:RULES})
+ assert(s.g.refilled)
+ assert.equal(s.g.hands[0].length,2)
+ intact(s.g)
+ for(const closing of [true,false]){
+  const g=create(()=>.4,0,2)
+  g.hands[0]=[]
+  g.closing=closing
+  g.refilled=1
+  g.trash=[chef]
+  g.deck=closing?[ref,hiker]:[hiker]
+  assert.equal(play(g).next().value.type,'play')
+  assert.deepEqual(g.hands[0],[hiker])
+  assert.deepEqual(g.trash,[chef])
+ }
 })

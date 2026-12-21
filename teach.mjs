@@ -71,7 +71,7 @@ function scoreSwap(stage){
 const scenes=[
  ['Build the optimal team','Arrange six Des cards to score the most ★ points.',
   ()=>team([4,8,6,13,1,2],true)],
- ['Fill six spots','Start with 3 cards in your hand and an empty team. Each turn, draw 1 card, then play 1 Des.',
+ ['Fill six spots','Start with 3 cards. Each turn, draw 1 card, or 2 if your hand is empty. Then play 1 Des.',
   ()=>`<div class="tourSetup"><div>${hand()}<span>Your hand</span></div><div>${team()}<span>Your team</span></div></div>`],
  ['Every Des has a power','Powers activate when the card is played.',
   ()=>'<div class="tourPowers">'+[2,3].map(id=>'<div class="tourPower">'+dreamFace(cards[id])+'</div>').join('')+'</div>'],

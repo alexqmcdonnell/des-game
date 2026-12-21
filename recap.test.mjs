@@ -11,6 +11,7 @@ test('a Due Diligence hit stays ahead of later plays, silent passes and draws',(
  const got=make([later,hit,{i:1,msg:'let the attack through.'},audit],M.getCard(13))
  assert.equal(got.headline,'Ruby took your Hiker with Due Diligence.')
  assert.equal(got.draw,'You drew Chef.')
+ assert.equal(make([later],[M.getCard(13),M.getCard(15)]).draw,'You drew Chef and Hiker.')
  assert.equal(got.rows.length,3)
 })
 test('a gift with role zero and a multi-Chef trade retain their directions',()=>{

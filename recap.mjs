@@ -41,6 +41,6 @@ export function recap(entries,who,getCard,drawn){
  if(!rows.length)return null
  // A recent direct hit leads, even if somebody drew, passed or played later.
  const headline=rows.reduce((a,b)=>a.priority>b.priority?a:b)
- const draw=drawn?'You drew '+name(drawn)+'.':''
+ const draw=drawn?'You drew '+[drawn].flat().map(name).join(' and ')+'.':''
  return {headline:headline.text,draw,rows}
 }

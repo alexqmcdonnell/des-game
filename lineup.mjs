@@ -2,7 +2,7 @@ import {chefStack,swapped,moved,buffet,diningFull,consumed,DINER,SPENT_DINER,rec
 import {bot} from './lineup-ai.mjs?v=104'
 export {buffet,diningFull,consumed,DINER,attackableTeam,disturbed,YOGA,STILL,stillId,variants,SANTA,LAWN,LAWN_CAP,PEACE_ROUNDS,lawnId,growth,scoringFor,gain,echoes,cards,getCard,baseId,stackSize,pancakeId,unwrap,places,pile,score,localScore,bonuses,seats,names,slots,edges,neighbors,isProtected,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical,bot}
 
-export const RULES=26
+export const RULES=27
 // Only an uncommitted second choice can be undone. Earlier saves pick
 // the outgoing hand card before choosing a rival teammate.
 export function canCancel(q){
@@ -15,7 +15,7 @@ export const meta={
  rules:[
  'For 2–6 players, use all 90 cards: seven each of Chef and Security, six each of Pickle, Contractor and Skipper, five each of Jockey and Concert, four each of DJ, Costco, Ref, Dining, Bartender, Captain, Hiker, Santa, Yoga and Lawn Care, three each of Doctor and Disney, and two Investors. Shuffle all 90 together. Deal one at a time clockwise, starting with the first player, until everyone has three. Leave the rest face down as the draw pile.',
  'Rounds 1 and 2 are for building. Any Des can be played, but neither Attacks nor Special Attacks trigger, even on extra plays. DJ can rearrange his team. Both start in round 3 against teams with at least two occupied spots.',
- 'Take turns clockwise. Draw one card every regular turn, even with a full team. Play one Des and resolve his power, or use a full-team option below. Once on your turn, before or after a play, you may tuck one card from your hand face down under Lawn Care. Each adds exactly 1★ regardless of printed stars. Each Lawn Care holds up to four cards. Tucked powers do nothing. Discard the tucked cards if Lawn Care changes spots or leaves the team. Keep all extras. There is no end draw.',
+ 'Take turns clockwise. At the start of each regular turn, draw 1 card, or 2 if your hand is empty. This applies even with a full team. Play one Des and resolve his power, or use a full-team option below. Once on your turn, before or after a play, you may tuck one card from your hand face down under Lawn Care. Each adds exactly 1★ regardless of printed stars. Each Lawn Care holds up to four cards. Tucked powers do nothing. Discard the tucked cards if Lawn Care changes spots or leaves the team. Keep all extras. There is no end draw.',
  'Your team has two rows of three. Fill an empty spot whenever you can, including on an extra play. With six Deses, you can optimize. Swap two positions instead of playing, replace a teammate from hand and use the new power, or pass. To replace, discard the outgoing Des first. To pass, keep your team and end your turn. Bartender can replace a rival teammate even if that team has empty spots.',
  'During a regular turn a play power fires once when you play a Des from your hand onto your own team, including a FastPass play. Moving or receiving a Des never fires his play power. After all powers and blocks resolve, check the teams. If all teams are full, move to Final Optimization.',
  'Starting with the next player clockwise, each player may swap two teammates, replace one teammate from hand or pass. Discard the teammate you replace, including any stack. No draws, stacking or play powers during Final Optimization. Scoring abilities still count. Then score every team. Highest score wins. Tied leaders play One last rally. Win two throws of Rock, Paper, Scissors to advance. Draws replay. With three or more leaders, play in turn order, sending each winner to the back of the line until one remains.',
@@ -620,8 +620,11 @@ export function* play(g,labels=names){
   g.round=1+Math.floor(turn/seats.length)
   // Up through v21 a full team with two cards skipped the draw.
   let skippedDraw=false
-  if(!hands[i].length||(!g.closing&&(g.rules>=22||rows[i].includes(null)||hands[i].length<2)))draw(i,1)
-  else skippedDraw=!g.closing
+  if(!hands[i].length||(!g.closing&&(g.rules>=22||rows[i].includes(null)||hands[i].length<2))){
+   // Restore a choice after a depleted turn. Never refill mid-turn or during gap filling.
+   const drawTwo=g.rules>=27&&!g.closing&&!hands[i].length
+   draw(i,drawTwo?2:1)
+  }else skippedDraw=!g.closing
   if(!g.closing&&g.rules<4)yield* legacyMow(i)
   ate=mowed=stacked=false
   yield* playOne(i,false,skippedDraw)

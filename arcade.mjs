@@ -11,11 +11,11 @@ import {dealFaces,playerIcon} from './faces.mjs'
 import {showHistory} from './logbook.mjs?v=43'
 import {tableMenu} from './table-menu.mjs?v=101'
 import {prompt as actionPrompt,showPrompt,targetPrompt} from './prompts.mjs?v=107'
-import {teach} from './teach.mjs?v=83'
+import {teach} from './teach.mjs?v=108'
 import {warmCards,warmDetail} from './warm.mjs?v=55'
 import {takeout,guardPulse} from './impact.mjs?v=86'
 import {rallyTable} from './rally.mjs?v=57'
-import {recap} from './recap.mjs?v=107'
+import {recap} from './recap.mjs?v=108'
 import {openRival} from './rival.mjs?v=107'
 import {setupNavigation} from './navigation.mjs?v=49'
 import {newGame,resumeGame,clearGame} from './checkpoint.mjs?v=104'
@@ -33,9 +33,9 @@ import {dreamFace,dreamArt,ruleHTML,sword,bolt} from './dream-face.mjs?v=107'
 import {audioControls} from './sound.mjs?v=88'
 import {updateTurn,updateTicker} from './turn.mjs?v=83'
 import {guide} from './guide.mjs?v=104'
-import {intro} from './intro.mjs?v=104'
+import {intro} from './intro.mjs?v=108'
 import {reveal,markLanding} from './reveal.mjs?v=87'
-import * as game from './lineup.mjs?v=107'
+import * as game from './lineup.mjs?v=108'
 const $=s=>document.querySelector(s),root=$('#board'),modal=$('#modal')
 const key='lineup'
 // Clear the retired device ID and offline queue even on an offline launch.
@@ -1435,7 +1435,7 @@ function launch(M){
   const lastTurn=online?v.log.findIndex(e=>e.i===0&&(e.count===1||e.msg.startsWith('passed '))):-1
   const recent=p&&(p.type==='play'&&!p.extra&&!p.mowed&&!p.ate&&!p.stacked||p.type==='finalSwap')?
    recap(g.log.slice(0,online?(lastTurn<0?g.log.length:lastTurn):g.log.length-session.lastStart),who,M.getCard,
-    !g.log[0]?.i&&g.log[0]?.msg==='drew 1 card.'?v.hand.at(-1):null):null
+    g.log[0]?.i===0&&g.log[0].msg.startsWith('drew ')&&g.log[0].delta>0?v.hand.slice(-g.log[0].delta):null):null
   const placingSecurity=p?.type==='block'&&p===deniedQuestion
   const action=placingSecurity?{title:'Place Security',hint:''}:actionPrompt(p,v,who,swapFrom==null?null:mix[swapFrom]||{})
   const pass=p?.type==='play'&&!p.extra?p.options.findIndex(o=>o.pass):-1
