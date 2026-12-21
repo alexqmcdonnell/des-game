@@ -71,7 +71,7 @@ export function prompt(q,state,who,swapping){
    break
   }
   case 'recoverTo':
-   title='Place or add to hand'
+   title='Place or keep in hand'
    hint=''
    if(q.options.length===1){title='Take '+getCard(q.id).name;hint='Team full.'}
    break

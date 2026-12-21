@@ -8,11 +8,11 @@ const base=process.argv[2]||'http://127.0.0.1:4180/'
  const {pancakeId,stillId,lawnId,unwrap}=await import('../lineup-cards.mjs')
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium'})
  try{
-  for(const [width,height] of [[390,844],[320,568],[844,390],[1280,760]]){
+  for(const [width,height,keep] of [[320,568,true],[390,844],[320,568],[844,390],[1280,760]]){
    const game=table({seed:2,names})
    for(let step=0;step<300;step++){
     const {i,type,options}=game.q
-    if(type==='recoverTo'&&options.length===7)break
+    if(type==='recoverTo'&&options.length===(keep?2:7))break
     const doc=type==='play'&&game.g.rows[i].filter(x=>x!=null).length>=5?options.findIndex(o=>o.id===0):-1
     game.advance(doc>=0?doc:type==='rps'&&i!==game.g.turn?1:0)
    }
@@ -20,7 +20,7 @@ const base=process.argv[2]||'http://127.0.0.1:4180/'
    assert.equal(type,'recoverTo')
    assert.equal(game.snapshot((me+1)%6).v.question,null)
    const touch=width<1000
-   const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:width===320?'reduce':'no-preference'})
+   const p=await browser.newPage({viewport:{width,height},ignoreHTTPSErrors:true,hasTouch:touch,isMobile:touch,reducedMotion:width===320?'reduce':'no-preference'})
    const errors=[]
    p.on('pageerror',e=>errors.push(e.message))
    p.setDefaultTimeout(8000)
@@ -39,9 +39,29 @@ const base=process.argv[2]||'http://127.0.0.1:4180/'
    await p.goto(url)
    await p.waitForSelector('#board[data-phase=recoverTo]')
    await p.evaluate(()=>document.fonts.ready)
-   assert.equal(await p.locator('.yours [data-pick]').count(),6)
-   assert.equal(await p.locator('.cue h2').innerText(),'Place or add to hand')
-   assert.equal(await p.locator('.alternative button').innerText(),'Add to hand')
+   assert.equal(await p.locator('.yours [data-pick]').count(),keep?1:6)
+   assert.equal(await p.locator('.cue h2').innerText(),'Place or keep in hand')
+   assert.equal(await p.locator('.alternative button').innerText(),'Keep in hand')
+   assert((await p.locator('#keepRecovered').boundingBox()).height>=44)
+   const recovered=p.locator('.hand .held.recoveredCard')
+   await recovered.waitFor()
+   assert.equal(await recovered.locator('.art'+id).count(),1)
+   assert.equal(await p.locator('.hand .playing').count(),game.g.hands[me].length+1)
+   assert.equal(await p.locator('.alternative button').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(236, 236, 232)')
+   assert.equal(await p.locator('.hand [data-hand]').count(),game.g.hands[me].length)
+   if(keep){
+    await shot('keep')
+    const before=game.g.hands[me].slice(),row=game.g.rows[me].slice()
+    await hit('.alternative button')
+    await p.waitForSelector('#board[data-phase=recoverTo]',{state:'detached'})
+    assert.deepEqual(game.g.hands[me],[...before,id])
+    assert.deepEqual(game.g.rows[me].slice(),row)
+    assert.equal(await recovered.count(),0)
+    assert.deepEqual(errors,[])
+    await p.close()
+    console.log('PASS keep recovered card in an eight-card hand',width)
+    continue
+   }
    await shot('choose')
    const slot=n=>'.yours [data-slot="'+n+'"] button'
    await hit(slot(2))
@@ -54,6 +74,7 @@ const base=process.argv[2]||'http://127.0.0.1:4180/'
    await shot('preview')
    await hit('.cancelMove')
    assert.equal(await preview.count(),0)
+   assert(await recovered.isVisible())
    assert.equal(rev,102)
    await hit(slot(2))
    const old=game.g.rows[me][2]

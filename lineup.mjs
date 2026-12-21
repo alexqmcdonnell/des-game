@@ -525,13 +525,13 @@ export function* play(g,labels=names){
    if(!trash.length){log(i,'found the discard pile empty.');return}
    const pool=[...new Set(trash.slice().reverse())]
    const {id}=yield* ask(i,'recover','Resuscitate','Choose a discard for your hand or team.',pool.map(choice),{c})
-   const destinations=[{id,hand:true,label:'Add to hand'}]
+   const destinations=[{id,hand:true,label:'Keep in hand'}]
    const row=rows[i]
    for(const slot of recoverySlots(row,g.rules)){
     destinations.push({id,slot,label:row[slot]==null?'Add to team':'Replace '+name(row[slot])})
    }
-   const hint=destinations.length===1?'Team full. Add this card to your hand.':
-    row.includes(null)?'Choose an empty spot or add to hand. No play power fires.':'Replace a teammate or add to hand.'
+   const hint=destinations.length===1?'Team full. Keep this card in your hand.':
+    row.includes(null)?'Choose an empty spot or keep in hand. No play power fires.':'Replace a teammate or keep in hand.'
    const {slot}=yield* ask(i,'recoverTo','Recover '+name(id),hint,destinations,{c,id})
    trash.splice(trash.lastIndexOf(id),1)
    if(slot==null){

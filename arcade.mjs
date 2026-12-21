@@ -10,7 +10,7 @@ import {positionPreview} from './hover-position.mjs?v=65'
 import {dealFaces,playerIcon} from './faces.mjs'
 import {showHistory} from './logbook.mjs?v=43'
 import {tableMenu} from './table-menu.mjs?v=101'
-import {prompt as actionPrompt,showPrompt,targetPrompt} from './prompts.mjs?v=107'
+import {prompt as actionPrompt,showPrompt,targetPrompt} from './prompts.mjs?v=110'
 import {teach} from './teach.mjs?v=108'
 import {warmCards,warmDetail} from './warm.mjs?v=55'
 import {takeout,guardPulse} from './impact.mjs?v=86'
@@ -35,7 +35,7 @@ import {updateTurn,updateTicker} from './turn.mjs?v=83'
 import {guide} from './guide.mjs?v=104'
 import {intro} from './intro.mjs?v=108'
 import {reveal,markLanding} from './reveal.mjs?v=87'
-import * as game from './lineup.mjs?v=108'
+import * as game from './lineup.mjs?v=110'
 const $=s=>document.querySelector(s),root=$('#board'),modal=$('#modal')
 const key='lineup'
 // Clear the retired device ID and offline queue even on an offline launch.
@@ -704,7 +704,9 @@ function launch(M){
  function cardHTML(c,hint=''){return dreamFace(c,c.stars,true,hint)}
  function card(c,cls='',hand=-1,points,result){
   const id=refs.push(c)-1
-  return `<button class="playing ${cls}" ${result?'aria-describedby="'+result+'" ':''}aria-label="${esc(c.name+(c.height>1?', stack of '+c.height+' cards':'')+' '+c.badge+' '+(c.suit||c.power)+' · '+c.condition)}" data-ref="${id}" data-hand="${hand}" draggable="${hand>=0}">${dreamFace(c,points)}</button>`
+  // A pending recovery is inspectable, but has no hand index for drags or flights.
+  const binding=hand===null?'aria-current="true" draggable="false"':`data-hand="${hand}" draggable="${hand>=0}"`
+  return `<button class="playing ${cls}" ${result?'aria-describedby="'+result+'" ':''}aria-label="${esc(c.name+(c.height>1?', stack of '+c.height+' cards':'')+' '+c.badge+' '+(c.suit||c.power)+' · '+c.condition)}" data-ref="${id}" ${binding}>${dreamFace(c,points)}</button>`
  }
  function stack(a,cls=''){return '<div class="stack '+cls+'">'+a.map(c=>card(c)).join('')+'</div>'}
  function open(title,html,kind='info'){
@@ -1038,7 +1040,7 @@ function launch(M){
    const name=old?.height>1?chefStack(old.height):old?.name
    const warning=removalLoss(old)
    stageChoice(cell.querySelector('button'),k,old?'Replace '+name+' with '+incoming.name+'?':'Recover '+incoming.name+' here?',old?'Replace':'Recover',warning,warning?'openingChoice':'')
-   previewPlacement(root,cell,null,incoming)
+   previewPlacement(root,cell,root.querySelector('.hand .recoveredCard'),incoming)
    return
   }
   if(p?.targetFirst&&p.type==='target'){
@@ -1327,7 +1329,7 @@ function launch(M){
   {
    if(p.type==='target'&&p.trade)return '<button id="changeOffer">Change card</button>'
    if(p.type==='tradeOut')return skip(opts.findIndex(o=>o.pass),'Skip attack')
-   if(p.type==='recoverTo')return '<button type="button" class="action" data-action="'+opts.findIndex(o=>o.hand===true)+'">Add to hand</button>'
+   if(p.type==='recoverTo')return '<button type="button" id="keepRecovered" class="ui-quiet" data-action="'+opts.findIndex(o=>o.hand===true)+'">Keep in hand</button>'
    if(p.type==='offer'||p.type==='rival')return ''
    if(p.type==='endTurn')return ''
    if(p.type==='mow')return skip(opts.findIndex(o=>o.pass),'Skip mowing')
@@ -1487,7 +1489,10 @@ function launch(M){
   root.classList.toggle('pickingTeam',!!target)
   root.classList.toggle('takingOffer',!!p?.trade)
   // One row calculation drives both the team split and the fan geometry.
-  const handRows=v.hand.length>7?Math.ceil(v.hand.length/6):1
+  // The discard remains pending until confirmed. Only the local fan previews it.
+  const recovered=p?.type==='recoverTo'?scoring().getCard(p.id):null
+  const fanSize=v.hand.length+(recovered?1:0)
+  const handRows=fanSize>7?Math.ceil(fanSize/6):1
   root.classList.toggle('fullHand',handRows>1)
   const noAttacks=v.peaceful&&!v.closing&&v.round<=M.PEACE_ROUNDS
   roundInfo.innerHTML=won?'Results':readyGate()?'Final scoring':finale?
@@ -1514,8 +1519,8 @@ function launch(M){
   ${readyGate()?'<div class="readyGate">'+readyAction()+'</div>':step}</div>
   ${rallying?'<button type="button" class="openRally" hidden>Return to Rally</button>':''}
   ${next?'<div class="options">'+next+'</div>':''}
-  <div class="handarea" aria-label="Your hand" ${p?.type==='rival'?'inert':''}><div class="handHeading"><h2>Your hand <small>${v.hand.length}</small></h2><span>${tip}</span><span class="touchHint">${'Hold to read'}</span></div><div class="rail"><h2>Your hand</h2><p>${discarding()?'Pick a card to discard, then confirm.':p?.type==='place'?'Tap another card to switch.':handOpts?'Choose a highlighted card.':'Tap a card to read it.'}</p></div>
-  <div class="stack hand">${order.map(k=>card(v.hand[k],finalHand===k?'held':p?.type==='block'?(v.hand[k].id===5?'selectable':'dim'):['play','place','finalSwap','endTurn'].includes(p?.type)&&!canSelectHand(k)?'dim':(p?.type==='place'||p?.type==='target'&&p.trade)&&p.hand===k?'held':opts.some(o=>o.hand===k)?'selectable':handOpts?'dim':'',k)).join('')}</div></div>
+  <div class="handarea" aria-label="Your hand" ${p?.type==='rival'?'inert':''}><div class="handHeading"><h2>Your hand <small>${fanSize}</small></h2><span>${tip}</span><span class="touchHint">${'Hold to read'}</span></div><div class="rail"><h2>Your hand</h2><p>${discarding()?'Pick a card to discard, then confirm.':p?.type==='place'?'Tap another card to switch.':handOpts?'Choose a highlighted card.':'Tap a card to read it.'}</p></div>
+  <div class="stack hand">${order.map(k=>card(v.hand[k],finalHand===k?'held':p?.type==='block'?(v.hand[k].id===5?'selectable':'dim'):['play','place','finalSwap','endTurn'].includes(p?.type)&&!canSelectHand(k)?'dim':(p?.type==='place'||p?.type==='target'&&p.trade)&&p.hand===k?'held':opts.some(o=>o.hand===k)?'selectable':handOpts?'dim':'',k)).join('')}${recovered?card(recovered,'held recoveredCard',null):''}</div></div>
   </section></div>
   </div>
   ${won?`<button type="button" id="again" class="ui-primary">
