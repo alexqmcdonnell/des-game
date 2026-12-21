@@ -1493,7 +1493,9 @@ function launch(M){
   root.dataset.phase=p?.type||(won?'finished':readyGate()?'countReady':'waiting')
   root.classList.toggle('pickingTeam',!!target)
   root.classList.toggle('takingOffer',!!p?.trade)
-  root.classList.toggle('fullHand',v.hand.length>5)
+  // One row calculation drives both the team split and the fan geometry.
+  const handRows=v.hand.length>7?Math.ceil(v.hand.length/6):1
+  root.classList.toggle('fullHand',handRows>1)
   const noAttacks=v.peaceful&&!v.closing&&v.round<=M.PEACE_ROUNDS
   roundInfo.innerHTML=won?'Results':readyGate()?'Final scoring':finale?
    '<b>Final Optimization</b>':
@@ -1584,11 +1586,9 @@ function launch(M){
    // A block always uses the first copy, even if the hand has several.
    if(p?.type==='block')strip.querySelector('.selectable')?.classList.add('defenderReady')
    const n=hand.length
-   // Keep seven cards in the full-width fan. Larger hands still use compact rows.
-   const rows=n>7?Math.ceil(n/6):1
-   strip.style.setProperty('--rows',rows)
-   strip.style.setProperty('--cols',Math.max(1,Math.ceil(n/rows)))
-   strip.classList.toggle('twoRows',rows>1)
+   strip.style.setProperty('--rows',handRows)
+   strip.style.setProperty('--cols',Math.max(1,Math.ceil(n/handRows)))
+   strip.classList.toggle('twoRows',handRows>1)
    hand.forEach((el,k)=>{
     const pos=(2*k-n+1)/Math.max(2,n-1) * (p&&!rallying?1:.4)
     el.style.setProperty('--lean',pos*3.3+'deg')

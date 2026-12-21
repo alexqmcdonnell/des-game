@@ -28,6 +28,10 @@ const code='ABCDEF2345'
    console.log(width,Math.round(cards[0].left),Math.round(width-cards[6].right),cards[0].angle,cards[6].angle)
    assert(cards.every(c=>c.hit&&c.left>=0&&c.right<=width&&c.bottom<=height))
    if(width<height){
+    const team=await p.locator(".pitch .formation").boundingBox()
+    const area=await p.locator(".handarea").boundingBox()
+    assert(team.height>area.height*1.35,"A single fan should leave most of the space for the team")
+    assert(team.y+team.height<Math.min(...cards.map(c=>c.top)))
     assert(cards[0].angle<0&&cards[6].angle>0)
     assert(cards[6].right-cards[0].left>width*.88)
    }

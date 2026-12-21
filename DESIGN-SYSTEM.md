@@ -50,7 +50,7 @@ Use the existing decision strip and native buttons. Prefer a single verb when th
 
 ### Card handling
 
-- Keep up to seven cards in the same angled fan, including during Optimize. Check both ends for clipping and touch access with `node qa/seven-card-hand.cjs`.
+- Keep up to seven cards in the same angled fan, including during Optimize. Share the row count with the team layout. Single fans keep a 1.9 to 1 team-to-hand split with a capped touch minimum on short phones. Check both ends for clipping and touch access with `node qa/seven-card-hand.cjs`.
 - Reuse [the card face](dream-face.mjs) and [miniature rules](rival.css) in flight, at rest, in Explore and in scoring. Keep the same crop and printed value. Hold or hover reveals full ability text. Inspecting has no gameplay cost.
 - When a card changes hands, land it at the fan and show the incoming count once. Keep both names still so the card carries the action. Check steals and swaps with `node qa/card-loss.cjs`.
 - Keep the game viewport steady during pinches and double taps. Preserve one-finger scrolling, dragging, hold-to-inspect and browser zoom on reading pages.
