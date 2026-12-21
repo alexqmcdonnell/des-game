@@ -24,11 +24,11 @@ export function ruleHTML(c){
  if(c.attack){
   const label=c.blockable?'Attack:':'Special Attack:'
   const [normal,attack]=text.split(label+' ')
-  const lead=normal.endsWith('Then ')?normal.slice(0,-5).trimEnd()+'<br>Then ':normal
-  return lead+'<strong class="attackTerm">'+(c.blockable?sword:bolt)+label+'</strong> '+attack
+  const effect='<strong class="attackTerm">'+(c.blockable?sword:bolt)+label+'</strong> '+attack
+  return normal.endsWith('Then ')?normal.slice(0,-5)+'<span class="ruleFollowup">Then '+effect+'</span>':normal+effect
  }
  if(c.timing==='guard')return text.replace(/\battacked\b/,'<em class="attackRef">'+sword+'$&</em>')
-  .replace(/\. (Adjacent .+)$/,'. <span class="ongoingGuard">$1</span>')
+  .replace(/\. (Adjacent .+)$/,'. <span class="ruleFollowup">$1</span>')
  return text
 }
 export function dreamFace(c,points=c.stars,large=false,hint=''){
