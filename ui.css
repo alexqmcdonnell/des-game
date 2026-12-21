@@ -740,9 +740,21 @@ body:has(#board.lineup .mat) .bar .roundInfo span{font-size:11px;color:var(--ui-
 #board .shared button#tableChat{grid-area:1/2;color:white}
 #board .shared #tableChat[hidden]{display:none}
 #board :is(.shared #tableChat,#chatEntry button):is(:focus-visible,:hover){background:#ffffff10}
+#board .emptyHandNote{
+ grid-area:1/1;place-self:center end;text-align:right;font:var(--move-detail);color:#42556b
+}
+#board .emptyHandNote strong{
+ display:block;color:var(--ui-ink);font:var(--move-title);letter-spacing:-.02em
+}
+@media(max-width:970px) and (orientation:portrait){
+ #board .personal:has(>.emptyHandNote) #tableIdentity{max-width:calc(100% - 12.5rem)}
+}
+@media(min-width:971px),(orientation:landscape){
+ #board .emptyHandNote{grid-column:2;align-self:start}
+}
 /* Keep the private prompt's footprint while composing below the live ticker. */
 #board .personal:has(> #chatEntry){position:relative}
-#board .personal:has(> #chatEntry)>:is(.cue,#tableIdentity){visibility:hidden;pointer-events:none}
+#board .personal:has(> #chatEntry)>:is(.cue,#tableIdentity,.emptyHandNote){visibility:hidden;pointer-events:none}
 #board #chatEntry{
  position:absolute;inset:6px 8px auto;z-index:20;display:grid;
  grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;

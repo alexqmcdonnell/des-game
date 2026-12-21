@@ -5,21 +5,41 @@ const code='ABCDEF2345',names=['Alex','Des','Vera','Eli','Ruby','Kim']
 ;(async()=>{
  const {table}=await import('../online/engine.mjs')
  const game=table({seed:2,names})
- for(let k=0;k<84;k++)game.advance(0)
+ for(let k=0;k<81;k++)game.advance(0)
+ const waiting=game.snapshot(0)
+ assert.equal(waiting.v.hand.length,0)
+ for(let k=81;k<84;k++)game.advance(0)
  const snapshot=game.snapshot(0)
  assert.deepEqual(snapshot.v.hand.map(c=>c.id),[5,4])
  assert.deepEqual(game.snapshot(1).v.log[0],{i:5,msg:'drew 2 cards.',delta:2})
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium'})
  try{
-  for(const [width,height] of [[320,568],[390,844],[1280,800]]){
+  for(const [width,height] of [[320,568],[390,844],[430,932],[844,390],[1280,800]]){
    const p=await browser.newPage({viewport:{width,height},isMobile:width<900,hasTouch:true,ignoreHTTPSErrors:true,reducedMotion:width===320?'reduce':'no-preference'})
    const errors=[]
    p.on('pageerror',e=>errors.push(e.message))
    p.setDefaultTimeout(9000)
-   await p.route('**/api/table*',r=>r.fulfill({json:{code,names,me:0,game:1,status:'playing',rev:100,snapshot}}))
+   let beforeDraw=true
+   await p.route('**/api/table*',r=>r.fulfill({json:{code,names:['Alexandria',...names.slice(1)],me:0,game:1,status:'playing',
+    rev:beforeDraw?97:100,snapshot:beforeDraw?waiting:snapshot}}))
    await p.addInitScript(code=>localStorage.setItem('des.online.seat.'+code,'1'.repeat(64)),code)
    await p.goto(new URL('online.html#'+code,process.argv[2]||'http://127.0.0.1:4182/').href)
+   const note=p.locator('.emptyHandNote')
+   await note.waitFor()
+   await p.evaluate(()=>document.fonts.ready)
+   assert.equal(await note.innerText(),'Empty hand\nYou’ll draw 2 cards next turn.')
+   if(process.env.ARTIFACTS)await p.screenshot({path:process.env.ARTIFACTS+'/empty-wait-'+width+'.png'})
+   const box=await note.boundingBox(),tag=await p.locator('#tableIdentity').boundingBox()
+   const area=await p.locator('.personal').boundingBox()
+   assert(box.y-area.y<=20&&area.x+area.width-box.x-box.width<=20,'Keep reminder in top right')
+   assert(box.x>=tag.x+tag.width,'Reminder overlaps player name')
+   await p.tap('#tableChat')
+   await note.waitFor({state:'hidden'})
+   await p.tap('#chatEntry button[type=button]')
+   await note.waitFor()
+   beforeDraw=false
    await p.waitForSelector('.hand .playing .art5')
+   assert.equal(await note.count(),0)
    await p.waitForSelector('.hand .playing .art4')
    assert.equal(await p.locator('.hand .playing').count(),2)
    await p.evaluate(()=>document.querySelector('#history').click())

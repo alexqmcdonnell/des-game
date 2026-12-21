@@ -1472,6 +1472,8 @@ function launch(M){
    <button id="step" title="Advance one move">Next move</button>
    <button id="jump" title="Skip ahead to your next decision, including reactions">To my move</button>
   </div>`:''
+  const emptyHand=v.rules>=27&&!p&&!v.hand.length&&v.turn!==me&&!v.closing&&!finale&&
+   !v.winners?.length&&!countPending&&!step&&v.players.some(player=>player.slots.includes(null))
   const tip=p?.type==='finalSwap'?(handOpts?'Tap or drag to replace':''):
    p?.type==='play'&&!v.closing&&v.rules<2&&v.hand.every(c=>c.id===5)?'Defend only':
    six&&p?.type==='trim'?'Tap a card to discard':p?.type==='place'?'Tap to switch cards':''
@@ -1502,6 +1504,7 @@ function launch(M){
   <section class="personal" aria-label="Your play area"><div class="arena pitch" aria-label="Your team" ${p?.type==='rival'?'inert':''}>
    <div class="lineupHome"><div class="myrow"><h3>Your team <small>${my.slots.filter(Boolean).length}/6</small> ${scoreButton(0)}</h3></div>${team(0)}</div>
    </div>
+  ${emptyHand?'<div class="emptyHandNote" role="status"><strong>Empty hand</strong>You’ll draw 2 cards next turn.</div>':''}
   <div class="cue ${p||won?'yours':''}"><h2>${title}</h2>${hint||finale||p?.optimize||p?.type==='remix'?'<span>'+hint+'</span>':''}
   ${p?.type==='tradeOut'?p.targetFirst?'<button class="ui-secondary" id="changeTarget">Change target</button>':skip(opts.findIndex(o=>o.pass),'Skip attack'):''}
   ${swapControls(p)}
