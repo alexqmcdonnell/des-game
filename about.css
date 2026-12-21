@@ -177,3 +177,14 @@ h3{font-size:clamp(25px,2.3vw,35px);line-height:1.18}
  .seen .reactions svg:nth-child(4n) .faceEyes{transform-origin:center;animation:blink .45s .7s ease-in-out 2}
  @keyframes blink{50%{transform:scaleY(.05)}}
 }
+.experiment{text-align:center;padding:7%;aspect-ratio:auto}
+.experiment>img{width:32%;aspect-ratio:5/7;object-fit:cover;rotate:-6deg;border:4px solid var(--ink);border-radius:10px;box-shadow:0 5px 20px #0006}
+.experiment h3{font-size:clamp(21px,2.2vw,30px);margin:5% 0 7%}
+.railChart{font-size:14px}
+.railChart>div{display:grid;align-items:center;grid-template-columns:48px 1fr 54px;gap:8px;text-align:left;margin-bottom:10px}
+.railChart b{text-align:right;font-variant-numeric:tabular-nums}
+.railChart i{background:#ffffff22;border-radius:5px;overflow:hidden}
+.railChart span{display:block;height:16px;background:var(--mint);transition:width .5s ease-in-out}
+.variants{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:7%}
+.variants button{border-radius:10px;background:#ffffff18;font-weight:600;min-height:44px;font-size:15px}
+.variants button[aria-pressed=true]{background:var(--mint);color:var(--ink)}

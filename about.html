@@ -36,7 +36,8 @@
 <p>Des is my dad. I figured I had a pretty good starting point for a game about him. His talents, hobbies, obsessions, quirks, all our inside jokes, etc. I mean, I got an entire card out of Costco.</p>
 <p>The part I had to figure out was what you’d do with all these Deses once you’d seen the cards and had a laugh. What would make you want to play again?</p>
 <p>I landed on a question that ended up on the box. <strong>What is the optimal combination of his skills?</strong></p>
-<p>Draw one, play one. You get six spots. Two rows of three. Most stars win. Now I’m looking at a handful of Deses trying to figure out where to put a jockey so he can benefit from being near a referee.</p>
+<p>I used ChatGPT to talk through ideas and make the art, and Codex to build the game with me. I could describe something in pretty much the same language I’m using here, try a version of it on my phone, and come back with a much better idea of what I wanted.</p>
+<p>Draw one, play one. You get six spots. Two rows of three. Whoever has the most stars wins. Now I’m looking at a handful of Deses trying to figure out where to put a jockey so he can benefit from being near a referee.</p>
 </div>
 <figure><div id="cast" class="stage"></div><figcaption>20 different Deses. 90 cards in the deck. <a href="cards.html">See the cards ↗</a></figcaption></figure>
 </section>
@@ -59,14 +60,12 @@
 <details class="math"><summary>How we counted</summary><p>We respected the number of copies in the deck. Identical copies are interchangeable. Counting stacks adds Chef heights, Lawn Care bonuses and Dining meal sizes. A Chef that’s been eaten can’t also be on the team. We count a flip of the two rows just once, but left and right matter for Jockey.</p><p>This is a count of possible layouts on paper. We didn’t try to play our way to every one.</p></details></figure>
 </section>
 
-<section id="art" data-nav="Getting Des right">
+<section id="art" data-nav="Art direction">
 <div class="copy">
 <h2>That’s a good drawing. Is it Des though?</h2>
-<p>I started with three actual photos of Des. I used ChatGPT to generate the illustrations, and we kept a reference for the glasses, the beard, the grin, the lines around his eyes. I wanted you to be able to cover up the name on any card and still know who it was.</p>
-<p>I kept coming back to the first few guys, like Doctor, Ref, Skipper, Chef, DJ and Hiker. If a new one looked like a slightly different guy, I’d send it back.</p>
-<p>Security took a few tries. I loved the idea of him peeking through the blinds. Small issue. His head was the size of the front door.</p>
-<blockquote>“Again his face is huge compared to the window.”</blockquote>
-<p>We got the close-up working. Then I wanted to see him outside, arms crossed, black polo, at night. As soon as I saw the big red X of lasers behind him I was pretty much sold.</p>
+<p>I gave ChatGPT three photos of Dad. Then I started putting him in all these different situations. Which, as you can imagine, was a pretty enjoyable way to spend an evening.</p>
+<p>Once I had Doctor, Ref, Skipper, Chef, DJ and Hiker, I had a little cast to compare everybody else to. How does the light hit his glasses? What happens around his eyes when he smiles? Could you tell which card was which from across the table?</p>
+<p>We kept an art bible with the references and decisions we liked. That made it a lot easier to try a completely different composition and still have it feel like it belonged in the same deck. Have a look at the different directions we went with Security.</p>
 </div>
 <figure><div class="stage versions">
 <img id="portrait" loading="lazy" src="story/blinds.webp" alt="Des peeking through the blinds">
@@ -77,13 +76,12 @@
 </div></div><figcaption>Three actual versions of the same card. Pick one to compare.</figcaption></figure>
 </section>
 
-<section id="powers" data-nav="Pancakes and lawn care">
+<section id="powers" data-nav="Designing together">
 <div class="copy">
-<h2>You have to be able to eat the pancakes.</h2>
-<p>I wanted the powers to feel like the guy on the card. Costco buys in bulk, so you draw two more cards. Yoga gets extra points if you hold the pose and do absolutely nothing on your final move.</p>
-<p>Chef makes a stack of pancakes. Play another Chef and he goes right on top. I specifically wanted you to be able to spend several turns building this ridiculous stack and then feed the entire thing to Dining Des.</p>
-<p>At one point I said “stacks count as one” and we lost the whole point of the combo. I meant one <em>spot</em>. If there are three pancakes there, he eats three pancakes. We started writing down why I wanted things to work a certain way alongside the rules.</p>
-<p>And mowing the lawn had to feel like a chore. It costs you a card every time, you have to keep doing it, and at +4 the game finally tells you “Your lawn is perfect!”</p>
+<h2>How do you explain a family joke to a computer?</h2>
+<p>I’d start by telling ChatGPT a bit about Dad. We’d go back and forth on what that version of Des might do in a game. Costco buys in bulk. Yoga gets rewarded for holding the pose. Mowing the lawn should feel like a bit of a chore.</p>
+<p>Then I’d try explaining the idea in the space we had at the bottom of a playing card. That was a pretty good test of how simple the idea actually was.</p>
+<p>We started keeping a game design bible too. I wanted to remember <em>why</em> we’d made each decision. For instance, whatever we did with the rules for stacking cards, it was very important to me that you could build a massive stack of pancakes and feed the whole thing to my dad.</p>
 </div>
 <figure><div class="stage meal">
 <div class="pancakes"><img src="dream/web/large/13.webp" loading="lazy" alt=""><img src="dream/web/large/13.webp" loading="lazy" alt=""><img src="dream/web/large/13.webp" loading="lazy" alt="Three stacked Chefs"></div>
@@ -92,21 +90,36 @@
 <figcaption>One spot. Three Chefs. Three extra stars for Dining.</figcaption></figure>
 </section>
 
-<div class="night">
-<section id="testing" data-nav="Playtesting">
+<section id="simulations" data-nav="The simulator">
 <div class="copy">
-<h2>OK, how often is that happening?</h2>
-<p>I had a game where Dining alone was worth 24 stars. My whole team scored 37. Pretty fun for me. I did wonder if we’d broken the game.</p>
-<p>By this point I was working with Codex, OpenAI’s coding agent. We’d built a digital version in JavaScript, so we could get the computer to play against itself with all the graphics turned off.</p>
-<p>I wanted to know which cards were on winning teams, whether it paid to fill your team first, how close the scores were and whether six players would take forever. I asked for graphs. Lots of graphs.</p>
-<p>For Dining we ran the same 12,000 shuffled deals twice. We gave him two stars to start, cut the bonus from two stars per card to one and limited him to eating from two spots. He could still eat a whole stack of pancakes. Very important.</p>
+<h2>Hang on. Can we just play it 6,000 times?</h2>
+<p>This was the part of working with AI that really blew me away. I’d have an idea for a new mechanic and almost immediately I could see what it did to the game.</p>
+<p>We’d built the rules separately from everything you see and hear when you play. So I could ask Codex to put a computer player in every seat, skip all the graphics and have them play thousands of games using those same rules.</p>
+<p>Then we could deal everybody <em>the exact same opening hands</em>, start with the same player and change one thing. We tried four different ways to score Jockey over the same 6,000 deals. You can play with the results here. The original rewarded him for having neighbours. Try giving him a bonus for being on the left.</p>
+</div>
+<figure><div class="stage experiment">
+<img src="dream/web/large/6.webp" loading="lazy" alt="Jockey Des">
+<h3>Where did Jockey finish?</h3>
+<div class="railChart" aria-live="polite"></div>
+<div class="variants" role="group" aria-label="Compare Jockey rules">
+<button aria-pressed="true">Original</button><button aria-pressed="false">3–2–1</button>
+<button aria-pressed="false">Left +2</button><button aria-pressed="false">Left +3</button>
+</div></div>
+<figcaption>Try all four versions. Each one played the same 6,000 deals across two to six players. <a href="jockey.html">See the original study ↗</a></figcaption></figure>
+</section>
+<section id="testing" data-nav="Reading the results">
+<div class="copy">
+<h2>I asked for graphs. Lots of graphs.</h2>
+<p>Which cards keep showing up on winning teams? How close are first and second? What’s everybody else doing while the sixth person finishes their team?</p>
+<p>We built interactive dashboards so I could go digging around in the results myself. I could look at the whole bell curve of scores, pick a player count, compare strategies and see how often something completely ridiculous happened.</p>
+<p>At one point we ran 290,736 games just looking at different quantities of cards in an early deck. I loved being able to follow a hunch that far, then come back to the family with an idea we could try in one game.</p>
 </div>
 <figure><div class="chart stage">
 <h3>How often did Dining score 12★ or more?</h3>
 <div>Original rule <b>576 games</b></div><i></i>
 <div>Revised rule <b>1 game</b></div><i></i>
 <small>12,000 simulated games per version</small>
-</div><figcaption>From an earlier playtest. The biggest Dining we saw went from 36★ to 12★.</figcaption></figure>
+</div><figcaption>One experiment with Dining. Same deals, two ways to score a meal. <a href="playtest.html">Explore the playtests ↗</a></figcaption></figure>
 </section>
 </div>
 
@@ -120,13 +133,12 @@
 <figure><div class="stage reactions" aria-label="The 36 player faces from the game"></div><figcaption>We even made 36 little faces for the lobby. I may have gotten a bit carried away.</figcaption></figure>
 </section>
 
-<section id="phone" data-nav="Playing on a phone">
+<section id="phone" data-nav="The feel of the game">
 <div class="copy">
-<h2>“Ruining my lawn!”</h2>
-<p>I’d play on my phone, take a screenshot, circle something, send it to Codex and explain what I’d been trying to do. Then I’d play again.</p>
-<p>One time my team was full and I dragged a card onto Lawn Care to mow. The game very helpfully replaced Lawn Care with the card I’d dragged onto him. There went my lawn.</p>
-<p>Both moves were legal. So now we ask. Mow is the big button, Replace is still there if you want it, and you can back out. I’d much rather tap one extra time than lose a game thinking “I didn’t mean to do that!”</p>
-<p>I got pretty particular about the feel of it too. How the cards fan out. How duplicates slide in beside each other. How long a message stays up. And yes, every time somebody mows, I wanted to hear a lawnmower.</p>
+<h2>I took a lot of screenshots.</h2>
+<p>I’d be playing on my phone, take a screenshot halfway through a turn and send it to Codex. Sometimes I’d draw on it. Sometimes the entire direction was “a touch more to the right.”</p>
+<p>We turned those conversations into a design system. Teal means there’s something you can do. Hold a card to get a closer look. If a move could cost you the game, you get a chance to confirm it. Once we’d figured out a good way to do something, we could use it everywhere.</p>
+<p>And then there was the fun stuff. Fanning out the cards. Getting them to slide in beside their duplicates. Figuring out exactly when to play the sound of a lawnmower.</p>
 </div>
 <figure><div class="stage sound"><img loading="lazy" src="dream/web/large/19.webp" alt="Lawn Care Des"><button class="action" id="mow"><span>▶︎</span> Hear the mower</button></div>
 <figcaption>The actual sound from the game.</figcaption></figure>
@@ -146,14 +158,12 @@
 </div><figcaption>Try Home Inspection on this sample hand.</figcaption></figure>
 </section>
 
-<section id="pickle" data-nav="The 24-star Pickle">
+<section id="pickle" data-nav="Testing the game">
 <div class="copy">
-<h2>I came fourth. I should’ve won.</h2>
-<p>I’d somehow managed to get three Refs around a single Pickle. Each Ref doubles him. So I’m sitting there waiting for the game to give me 3 × 2 × 2 × 2.</p>
-<p>It gave me 6.</p>
-<blockquote>“These 2X multipliers MUST STACK!!!”</blockquote>
-<p>Turns out we’d told the game to check whether a card got doubled. What I wanted it to check was <em>how many times</em> it got doubled. A very important distinction when Vera’s sitting on 20 and I’ve just been given 11.</p>
-<p>We put my exact team into an automated test. We also checked Captain and Ref together, fixed the little arrows on the results screen and made sure the computer players valued the combo properly. I’m still counting that one as a win.</p>
+<h2>My games became part of the test suite.</h2>
+<p>One of my favourite things about building this with Codex was that I could send it a screenshot of a game I’d played and we could recreate that exact situation in code.</p>
+<p>Here’s one of mine. I got three Refs around a Pickle. Each one doubles him. You can probably imagine my excitement, followed by my interest in having a very close look at the scoring code.</p>
+<p>That team is now an automated test. Every time we run the suite, we check that Pickle gets his 24 stars. We also had Codex open the game in a browser, tap through turns and check the layout on different screen sizes. We ended up with hundreds of checks we could run again as the game grew.</p>
 </div>
 <figure><div class="stage score">
 <div class="board"></div><output aria-live="polite"></output>
@@ -161,24 +171,22 @@
 </div><figcaption>My actual team. Same six cards either way.</figcaption></figure>
 </section>
 
-<section id="coach" data-nav="Coach Des">
+<section id="coach" data-nav="Replays and Coach Des">
 <div class="copy">
-<h2>One more Des. Sorry.</h2>
-<p>I’d officially called “pencils down” on the artwork. Then I wanted an NFL offensive coordinator in a headset reading a very detailed play sheet.</p>
-<p>When you get to the results, Play of the Game lets you watch a big swing from the perspective of the person who made the move. I also wanted to know if I’d missed anything on my last turn.</p>
-<p>So we save your team and hand just before Final Optimization. Coach Des tries every legal final move, including doing nothing, and scores each one. If you could’ve done better, you can watch the move you missed. If you tied the best possible score, you get the checkmark.</p>
-<p>At one point he drew up an entire football play while he was thinking. I made us take it out.</p>
+<h2>What if I’d played that other card?</h2>
+<p>Once we could recreate a turn, we could do some pretty fun things with it. For Play of the Game, we could go back to a big point swing and watch it unfold from the perspective of the person who pulled it off.</p>
+<p>I also wanted to know if I’d missed anything. So we save your team and hand just before Final Optimization, try every legal move including doing nothing, and score each one. If there was a better play, we can actually show you how it would’ve gone.</p>
+<p>And that’s how I ended up asking for an illustration of my dad as an NFL offensive coordinator after I’d officially called “pencils down” on the artwork.</p>
 </div>
 <figure><div class="coach"><img src="coach.webp" loading="lazy" alt="Coach reading his play sheet"><div><b>Coach Des</b><span>Perfect final move!</span></div><i>✓</i></div><figcaption>Des number 21. You won’t find him in the deck.</figcaption></figure>
 </section>
 
 <section id="print" data-nav="The physical game">
 <div class="copy">
-<h2>How much navy is going to get cut off?</h2>
-<p>I wanted to be able to hand Des an actual box. We did an earlier print run with Minuteman, then I tried MakePlayingCards. I had 20 different fronts to put into 90 slots. I was still trading a Disney for a Costco and a Dining for a Skipper.</p>
-<p>Then I saw the red dotted line in the printer’s preview and got very concerned about my little navy border.</p>
-<p>We made proofs showing the file I’d upload, where the blade should cut and how much border would be left. At 600 dpi each file was 1,644 × 2,244 pixels. The outside 72 pixels on each edge were there to get chopped off.</p>
-<p>We turned the phone tutorial into a little Z-fold booklet, built 3D models to look at the boxes from every angle and put three more Deses inside the lid of the flip box. Then I actually placed the order.</p>
+<h2>I wanted to hand Dad an actual box.</h2>
+<p>The whole time I was playing on my phone I was picturing us sitting around a table. Could you read the cards in your hand? Could you keep track of the score with just the cards in front of you? Could I fit everything you needed to know on a little folded piece of paper?</p>
+<p>We took the tutorial from the game and laid it out as a Z-fold booklet. We made high-resolution print files for the cards and built 3D models so I could spin the boxes around and see how the artwork lined up across the folds.</p>
+<p>We did an earlier run with Minuteman and then I tried MakePlayingCards. The flip box has three more Deses waiting for you when you open the lid. I’m pretty happy about that.</p>
 </div>
 <figure><div class="stage package"><div class="box"><img loading="lazy" src="design/boxes/headliner/front.jpg" alt="Headliner box design"><img loading="lazy" src="design/boxes/headliner/left.jpg" alt=""><img loading="lazy" src="design/boxes/headliner/back.jpg" alt="Back of the box"><img loading="lazy" src="design/boxes/headliner/right.jpg" alt=""><img loading="lazy" src="design/boxes/headliner/top.jpg" alt=""></div><button class="action" id="turn">Turn the box</button></div>
 <figcaption>One of our tuck box designs. <a href="boxes.html">See the 3D models ↗</a> · <a href="guide.html">Booklet ↗</a></figcaption></figure>
@@ -203,8 +211,8 @@
 <div class="end">
 <div class="copy">
 <h2>Des, it’s your turn.</h2>
-<p>Making this with AI was a lot like the conversation about the pancakes. I’d explain what I had in mind. We’d make a version I could actually play. I’d try it and realize I’d left out the one detail I really cared about.</p>
-<p>Codex wrote code, ran simulations, opened browsers to test things, and helped me put together the print files. We kept a game design bible, an art bible and a running handoff so we could pick up where we left off. And I took a truly unreasonable number of screenshots.</p>
+<p>I think my favourite part of making this with AI was how often one thing we’d built gave me an idea for something else. The computer players became playtesters. The scoring code became a coach. The pictures I’d made to get a laugh out of Dad ended up on a box I could actually order.</p>
+<p>We kept a running handoff as we went. I could leave off working on the box, spend a few days on the game and come back to the exact shade of navy I’d been agonizing over. Which is great, because there were quite a few of those conversations.</p>
 <p>Anyway, Des, thanks for all the games you’ve made for us over the years. I thought it was about time somebody made one for you.</p>
 <p>Pull up a chair. I’ll deal.</p>
 <strong class="signature">Alex</strong>

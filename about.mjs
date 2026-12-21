@@ -135,3 +135,22 @@ $('#replay').onclick=()=>{
  film.classList.add('saved')
  $('#replay').textContent='↻ Replay'
 }
+
+// Historical matched deals, independent of the rules used in current games.
+import jockey from './jockey-data.mjs'
+const variants=[...document.querySelectorAll('.variants button')]
+const bars=['Left','Middle','Right'].map(label=>{
+ const bar=document.createElement('div')
+ bar.innerHTML=label+'<i><span></span></i><b></b>'
+ $('.railChart').append(bar)
+ return bar
+})
+function showJockey(index){
+ variants.forEach((button,i)=>button.setAttribute('aria-pressed',i===index))
+ jockey.all[index].columns.forEach((percent,i)=>{
+  bars[i].querySelector('span').style.width=percent+'%'
+  bars[i].querySelector('b').textContent=percent.toFixed(1)+'%'
+ })
+}
+variants.forEach((button,i)=>button.onclick=()=>showJockey(i))
+showJockey(0)
