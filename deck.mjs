@@ -1,4 +1,4 @@
-import {cardSounds,soundFor} from './sound.mjs?v=86'
+import {cardSounds,soundFor} from './sound.mjs?v=87'
 import {cards as printOrder,byCardName} from './lineup-cards.mjs?v=102'
 import {dreamArt,dreamFace} from './dream-face.mjs?v=101'
 

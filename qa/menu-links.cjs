@@ -27,8 +27,10 @@ const safari=process.env.BROWSER==='webkit'
    assert(Math.abs(ring.x+ring.width/2-bars.x-bars.width/2)<0.5,'Menu bars centred horizontally')
    assert(Math.abs(ring.y+ring.height/2-bars.y-bars.height/2)<0.5,'Menu bars centred vertically')
   }
-  for(const name of ['about','cards','boxes','guide']){
+  for(const name of ['about','cards','boxes']){
    await page.waitForSelector('.coverMenu summary')
+   assert.equal(await page.locator('.coverMenu a[href="guide.html"]').count(),0)
+   assert.equal(await page.locator('.qsTeach').count(),1)
    await checkMenuIcon()
    await page.evaluate(()=>{window.dropClick=true})
    if(!await page.locator('.coverMenu[open]').count())await page.tap('.coverMenu summary')

@@ -1,7 +1,7 @@
-import {baseId,cards,getCard,SANTA,YOGA,LAWN} from './lineup-cards.mjs?v=55'
+import {baseId,cards,getCard,SANTA,YOGA,LAWN,DINER} from './lineup-cards.mjs?v=55'
 // Public card plays have their own recordings. The quieter table sounds
 // are synthesized independently and never touch the game's RNG.
-const clipVersions={3:'64',13:'38.2',14:'54',17:'60',[YOGA]:'80'}
+const clipVersions={[DINER]:'chomp1',3:'64',13:'38.2',14:'54',17:'60',[YOGA]:'80'}
 export const soundFor=baseId
 
 // Render once per context. Each shake scatters the clappers at slightly
@@ -369,7 +369,8 @@ export function audioControls(nav){
  return {play,playCard,mow,countCard,stopCount:()=>samples?.stopCount(),action(events){
   // A gift or stolen card never triggers the sound of its play power.
   const played=events.find(e=>e.card&&(e.msg.startsWith('played ')||e.blocked!=null))
-  if(played)return playCard(played.card.id)
+  if(events.some(e=>e.eat!=null&&e.meal>0))return playCard(DINER)
+  if(played)return soundFor(played.card.id)===DINER?play('card'):playCard(played.card.id)
   const messages=events.map(e=>e.msg)
   if(messages.some(s=>s.startsWith('blocked ')||s.includes(' to block ')))play('block')
   else if(messages.some(s=>/^(stole|removed|detained|replaced) /.test(s)))play('steal')

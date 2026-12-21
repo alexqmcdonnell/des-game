@@ -42,7 +42,7 @@ const base=process.argv[2]||'http://127.0.0.1:4180/'
   assert(target.width>=44&&target.height>=44)
   await button.tap()
   assert.equal(await menu.locator('a:visible').count(),3)
-  assert.deepEqual(await menu.locator('a').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),['cards.html','boxes.html','guide.html'])
+  assert.deepEqual(await menu.locator('a').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),['cards.html','boxes.html','about.html'])
   await page.waitForTimeout(220)
   await shot('menu')
   assert(await menu.locator('nav').evaluate(nav=>{

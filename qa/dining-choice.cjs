@@ -26,6 +26,27 @@ const names=['A','B'],code='ABCDEF2345'
    const errors=[],sent=[]
    page.on('pageerror',e=>errors.push(e.message))
    page.setDefaultTimeout(15000)
+   await page.addInitScript(()=>{
+    // Count the decoded two-bite clip, not downloads or generic taps.
+    window.chomps=0
+    const bytes=new WeakSet(),clips=new WeakSet()
+    const read=Response.prototype.arrayBuffer,decode=AudioContext.prototype.decodeAudioData
+    const start=AudioBufferSourceNode.prototype.start
+    Response.prototype.arrayBuffer=async function(){
+     const data=await read.call(this)
+     if(this.url.includes('/sounds/9.mp3'))bytes.add(data)
+     return data
+    }
+    AudioContext.prototype.decodeAudioData=async function(data){
+     const clip=await decode.call(this,data)
+     if(bytes.has(data))clips.add(clip)
+     return clip
+    }
+    AudioBufferSourceNode.prototype.start=function(...args){
+     if(clips.has(this.buffer))window.chomps++
+     return start.apply(this,args)
+    }
+   })
    await page.route('**/api/table*',r=>{
     const q=r.request().postDataJSON()
     if(q.action==='move'){
@@ -66,6 +87,7 @@ const names=['A','B'],code='ABCDEF2345'
      if(process.env.ARTIFACTS)await page.screenshot({path:process.env.ARTIFACTS+'/meal-'+mode+'.png'})
      await commit.tap()
      await page.waitForSelector('.yours [data-slot="'+slot+'"] .art9')
+     assert.equal(await page.evaluate(()=>window.chomps),0)
      assert.equal(sent.length,1)
      assert(t.g.rows[0].every(id=>id!=null))
      assert.deepEqual(t.g.tucked[0][slot],[])
@@ -107,7 +129,10 @@ const names=['A','B'],code='ABCDEF2345'
    assert.equal(+await commit.getAttribute('data-action'),pick)
    assert.deepEqual(sent,[])
    if(process.env.ARTIFACTS)await page.screenshot({path:process.env.ARTIFACTS+'/meal-'+mode+'.png'})
+   assert.equal(await page.evaluate(()=>window.chomps),0)
    await commit.tap()
+   await page.waitForFunction(()=>window.chomps>0)
+   assert.equal(await page.evaluate(()=>window.chomps),1)
    await page.waitForSelector('.yours [data-slot="1"] .art9 .growthCount')
    assert.deepEqual(sent,[[hand,pick]])
    assert.deepEqual(errors,[])

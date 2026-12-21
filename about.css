@@ -39,7 +39,7 @@ h1 em{display:block;color:var(--mint);font-style:normal}
 .intro .action{margin-top:28px}
 .fan{position:relative;aspect-ratio:1.04}
 .orbit{position:absolute;width:100%;color:var(--mint)}
-.orbit g:first-child{opacity:.35}
+.orbit g{opacity:.35}
 .fan img,.versions img,.meal img,.sound img,.film img,.private img{width:39%;border:5px solid #07192e;border-radius:7% / 5%;box-shadow:0 0 0 1px #b6d7dd99,0 13px 25px #0005;position:absolute;top:17%;left:30.5%;transform-origin:50% 90%;transform:translate(var(--x,0),var(--y,0)) rotate(var(--angle,0deg));aspect-ratio:5/7;object-fit:cover}
 .fan img:first-of-type{--angle:-20deg;--x:-48%;--y:11%}
 .fan img:nth-of-type(2){--angle:20deg;--x:48%;--y:11%}
