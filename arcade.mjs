@@ -1584,7 +1584,8 @@ function launch(M){
    // A block always uses the first copy, even if the hand has several.
    if(p?.type==='block')strip.querySelector('.selectable')?.classList.add('defenderReady')
    const n=hand.length
-   const rows=n>6?Math.ceil(n/6):1
+   // Keep seven cards in the full-width fan. Larger hands still use compact rows.
+   const rows=n>7?Math.ceil(n/6):1
    strip.style.setProperty('--rows',rows)
    strip.style.setProperty('--cols',Math.max(1,Math.ceil(n/rows)))
    strip.classList.toggle('twoRows',rows>1)
