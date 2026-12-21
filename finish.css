@@ -67,8 +67,7 @@ dialog.winnerShow[open]{
 .winnerIntro h2{margin:0;font:800 min(10vw,6dvh,62px)/1.08 Bitter,serif;letter-spacing:-.035em;color:inherit;overflow-wrap:anywhere;text-wrap:balance}
 .winnerIntro strong{font:400 min(14vw,7dvh,72px)/1.1 Bungee,sans-serif;color:var(--ui-accent)}
 .winnerShow .countMat{grid-area:auto;margin:0}
-.winnerShow .countTile b{font-size:16cqw}
-.winnerShow .countTile span{font-size:11cqw}
+.winnerCard{position:relative;container-type:inline-size;aspect-ratio:5/7}
 @media (min-aspect-ratio: 6/5){
  dialog.winnerShow[open]{--tile:min(15vw,28dvh,160px);grid-template-columns:min(40vw,520px) auto;align-items:center;gap:4vw}
  .winnerIntro{width:100%;gap:3dvh}

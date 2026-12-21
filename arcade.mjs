@@ -20,7 +20,7 @@ import {setupNavigation} from './navigation.mjs?v=49'
 import {newGame,resumeGame,clearGame} from './checkpoint.mjs?v=104'
 import {icon} from './icons.mjs?v=43'
 import {browseCards} from './fan.mjs?v=83'
-import {showCount,showWinner} from './count-show.mjs?v=85'
+import {showCount,showWinner} from './count-show.mjs?v=106'
 import {scoringExample} from './learn.mjs?v=43'
 import {specialDecision,bindGuess} from './decisions.mjs?v=84'
 import {feedLine} from './feed.mjs?v=43'
@@ -1305,7 +1305,7 @@ function launch(M){
    return
   }
   if(!placing&&p.c===11)return stageChoice(target,k,'Replace '+subject+'?','Next','Choose a card from your hand.')
-  if(placing&&incoming.id===13&&outgoing.height)return stageChoice(target,k,'Stack '+(outgoing.height+1)+' Chefs?','Stack','','',origin)
+  if(placing&&incoming.id===13&&outgoing.height)return stageChoice(target,k,'Stack '+(outgoing.height+1)+' Chefs?','Stack','Stacking doesn’t count as a move.','',origin)
   if(placing){
    const warning=[openingHint(incoming,state),removalLoss(outgoing)].filter(Boolean).join(' ')
    return stageChoice(target,k,'Replace '+subject+' with '+incoming.name+'?','Replace',

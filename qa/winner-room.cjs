@@ -36,7 +36,17 @@ const code='ABCDEF2345',me=2
    const winner=(snapshot.v.winners[0]+me)%n
    assert.equal(title,names[winner]+' wins!')
    const total=await p.innerText('#winnerTotal')
-   assert.equal(await p.locator('.winnerShow .countTile').count(),6)
+   const cards=p.locator('.winnerShow .winnerCard')
+   assert.equal(await cards.count(),6)
+   const points=await cards.evaluateAll(cards=>cards.map(card=>{
+    const face=card.querySelector('.fullArt'),box=face.getBoundingClientRect()
+    const title=face.querySelector('.topline span'),score=face.querySelector('.topline b')
+    if(!title.innerText.trim()||title.getBoundingClientRect().bottom>box.top+box.height*.25||
+       score.getBoundingClientRect().top<box.top+box.height*.7||!score.querySelector('svg').getClientRects().length||
+       face.querySelector('.ability').getClientRects().length)throw Error('Expected compact hand face')
+    return parseInt(score.innerText)
+   }))
+   assert.equal(points.reduce((a,b)=>a+b,0),parseInt(total))
    assert.equal(await p.locator('.winnerBurst i').count(),0)
    if(process.env.ARTIFACTS)await p.screenshot({path:process.env.ARTIFACTS+'/guest'+width+'.png'})
    await p.tap('.winnerShow')

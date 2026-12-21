@@ -12,7 +12,7 @@ async function checkpoint(players,tie){
   setItem:(key,value)=>storage.set(key,value),
   removeItem:key=>storage.delete(key)
  }})
- const table=newGame(game,{seed:tie?128:players===6?3:123,players})
+ const table=newGame(game,{seed:tie?128:players===6?1:123,players})
  while(table.q&&(table.q.i!==0||table.q.type!=='finalSwap'))table.advance(table.pending??0)
  assert.equal(table.q?.finalIndex,players-1)
  assert.equal(storage.size,1)
@@ -132,14 +132,14 @@ async function run(browser,players,width,height,first,reduce,tie=false){
 
   }
   await page.waitForSelector('.winnerShow[open]')
-  assert.equal(await page.locator('.winnerShow .countTile').count(),6)
+  assert.equal(await page.locator('.winnerShow .winnerCard').count(),6)
   assert.equal(await page.locator('.winnerBurst i').count(),reduce?0:80)
   assert.equal(await page.locator('.matchFinal,.lastRally').count(),0)
   const total=await page.innerText('#winnerTotal')
   const title=await page.innerText('#winnerName')
   await page.waitForTimeout(940)
   await capture('winner')
-  assert(await page.locator('.winnerShow .countTile').evaluateAll(cards=>cards.every(card=>{
+  assert(await page.locator('.winnerShow .winnerCard').evaluateAll(cards=>cards.every(card=>{
    const r=card.getBoundingClientRect()
    return r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth
   })))

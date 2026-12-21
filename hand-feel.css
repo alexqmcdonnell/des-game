@@ -22,21 +22,21 @@
 /* The hand always uses a compact face.
    Names and stars share the exposed left edge. Tap for the full rules. */
 
- #board .hand .fullArt :is(.ability,.topline small){display:none}
- #board .hand .fullArt:after{
+ :is(#board .hand,.winnerCard) .fullArt :is(.ability,.topline small){display:none}
+ :is(#board .hand,.winnerCard) .fullArt:after{
   background:linear-gradient(#051425f5,#0514258a 12%,transparent 23%,transparent 64%,#051425fa 90%)
  }
- #board .hand .playing .fullArt .topline span{
+ :is(#board .hand .playing,.winnerCard) .fullArt .topline span{
   font-size:13.5cqw;letter-spacing:-.2cqw;transform:none;text-shadow:0 .85cqw .8cqw #030e20
  }
- #board .hand .playing :is(.art5,.art7,.art10,.art11,.art12,.art14,.art19) .topline span{
+ :is(#board .hand .playing,.winnerCard) :is(.art5,.art7,.art10,.art11,.art12,.art14,.art19) .topline span{
   font-size:12cqw;transform:scaleX(.89)
  }
- #board .hand .playing .art7 .topline span{transform:scaleX(.74)}
- #board .hand .fullArt .topline b{
+ :is(#board .hand .playing,.winnerCard) .art7 .topline span{transform:scaleX(.74)}
+ :is(#board .hand,.winnerCard) .fullArt .topline b{
   position:absolute;left:2cqw;top:101cqw;font-size:21cqw;gap:2cqw
  }
- #board .hand .fullArt .topline b svg{width:16cqw;height:16cqw}
+ :is(#board .hand,.winnerCard) .fullArt .topline b svg{width:16cqw;height:16cqw}
 
 /* A single fan keeps the same split through draws, plays and turn handoffs.
    Protect finger room on short screens without snapping at a viewport breakpoint. */

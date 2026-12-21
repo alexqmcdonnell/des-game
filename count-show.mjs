@@ -1,6 +1,6 @@
 import {scoringPreview} from './scoring-preview.mjs'
 import {countSteps,countFrames,bonusReason,scoreFormula,scoreReason} from './score-count.mjs?v=55'
-import {dreamArt} from './dream-face.mjs?v=55'
+import {dreamArt,dreamFace} from './dream-face.mjs?v=104'
 import {baseId} from './lineup-cards.mjs?v=55'
 
 // Play only after all final swaps are committed. This viewer never advances the game.
@@ -180,9 +180,7 @@ export function showWinner(v,winner,name,avatar,results){
  dialog.innerHTML=`<div class="winnerBurst" aria-hidden="true"></div>
   <div class="winnerIntro">${avatar}<h2 id="winnerName"></h2>
   <strong id="winnerTotal">${steps.reduce((sum,s)=>sum+s.points,0)} ★</strong></div>
-  <div class="countMat">${slots.map((c,k)=>`<div class="countTile counted">
-   <img alt="" src="${dreamArt(c.id)}"><span>${c.height>1?c.height+' Chefs':c.name.slice(0,-4)}</span>
-   <b>${steps[k].points} ★</b></div>`).join('')}</div>`
+  <div class="countMat">${slots.map((c,k)=>`<div class="winnerCard">${dreamFace(c,steps[k].points)}</div>`).join('')}</div>`
  dialog.querySelector('h2').textContent=name==='You'?'You win!':name+' wins!'
  document.body.append(dialog)
  dialog.showModal()
