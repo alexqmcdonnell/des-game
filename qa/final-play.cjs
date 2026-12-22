@@ -6,7 +6,8 @@ const assert=require('node:assert/strict')
  const names=['Alex','Jo','Ren','Dave','Mia','Zoe'],code='ABCDEF2345'
  let state
  for(let seed=1;seed<80&&!state;seed++){
-  const g=table({seed,names,peaceful:true})
+  // Replay the last ruleset that allowed a stack during Final Optimization.
+  const g=table({seed,names,peaceful:true,rules:25})
   for(let rev=8;rev<290&&g.q;rev++){
    const {i,type}=g.q
    if(type==='finalSwap'&&g.q.options.some(o=>o.stack)){

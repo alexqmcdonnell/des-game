@@ -5,7 +5,8 @@ const names=['Alex','Jo','Ren','Mia','Zoe','Dave'],code='ABCDEF2345'
 ;(async()=>{
  const {table}=await import('../online/engine.mjs')
  function deal(seed,steps,players=names.length){
-  const g=table({seed,names:names.slice(0,players)})
+  // The move offsets below replay deals recorded under rules 22.
+  const g=table({seed,rules:22,names:names.slice(0,players)})
   for(let i=0;i<steps;i++)g.advance(g.q.type==='rps'&&g.q.i!==g.g.turn?1:0)
   return g
  }

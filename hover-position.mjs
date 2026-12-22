@@ -77,16 +77,15 @@ export function positionPreview(peek,el,root){
   if(full(best(clear)))return
   if(faceSize(viewport)>=180&&full(viewport))return
  }
- if(full(best(clear)))return
 
  // A shorter, wider reading panel can sit between the teams and the fan.
  // Use its actual wrapped height, including protection and scoring notes.
- const compact=list=>{
-  const capacity=r=>Math.min(width(r),550)*Math.min(height(r),165)
+ const compact=(list,maxWidth=550)=>{
+  const capacity=r=>Math.min(width(r),maxWidth)*Math.min(height(r),165)
   let fallback,scale=0
   peek.classList.add('rulePreview')
   for(const r of [...list].sort((a,b)=>capacity(b)-capacity(a)||distance(a)-distance(b))){
-   const w=Math.min(width(r),550)
+   const w=Math.min(width(r),maxWidth)
    if(w<170)continue
    peek.style.width=w+'px'
    const h=peek.offsetHeight
@@ -99,7 +98,19 @@ export function positionPreview(peek,el,root){
   peek.classList.remove('rulePreview')
   return fallback&&{...fallback,scale}
  }
- if(compact(clear)===true||full(best(rooms)))return
+ // Prefer a readable preview alongside the source to a marginally larger
+ // one across the table. The hand needs a consistent anchor as we sweep it.
+ if(innerWidth>innerHeight&&matchMedia('(hover:hover) and (pointer:fine)').matches){
+  const nearby=clear.filter(r=>distance(r)<=source.width/2)
+  if(hand&&el.closest('.hand')){
+   // Use a strip shared by the whole fan so moving to the next card
+   // doesn't switch between a portrait and a rule panel at a rival's edge.
+   const above=nearby.filter(r=>r.bottom<=hand.top&&r.left<=hand.left&&r.right>=hand.right)
+   if(full(best(above))||compact(above,450)===true)return
+  }
+  if(full(best(nearby))||compact(nearby)===true)return
+ }
+ if(full(best(clear))||compact(clear)===true||full(best(rooms)))return
  const fit=compact(rooms)
  if(fit===true)return
  if(fit){

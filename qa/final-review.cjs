@@ -7,8 +7,9 @@ const names=['Alex','Ruby','Miles','Vera','Zoe','Kai'],code='ABCDEF2345'
  const {reviewFinal}=await import('../lineup.mjs')
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium'})
  try{
-  for(const [width,height,seed,me,kind] of [[390,844,2,1,'perfect'],[320,568,2,1,'perfect'],[390,844,1,4,'replace'],[320,568,18,3,'stack'],[844,390,1,3,'swap'],[1280,760,2,1,'perfect'],[390,660,1,0,'keep']]){
-   const game=table({seed,names})
+  for(const [width,height,seed,me,kind] of [[390,844,2,1,'perfect'],[320,568,2,1,'perfect'],[390,844,1,4,'replace'],[320,568,18,3,'stack'],[844,390,3,3,'swap'],[1280,760,2,1,'perfect'],[390,660,1,0,'keep']]){
+   // Only archived matches allow a stack as a final move.
+   const game=table({seed,names,rules:kind==='stack'?25:undefined})
    for(let i=0;game.q&&i<500;i++)game.advance(game.q.type==='rps'&&game.q.i!==game.g.turn?1:
     game.q.type==='finalSwap'&&game.q.i===me?1:0)
    const snapshot=game.snapshot(me)

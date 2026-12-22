@@ -273,7 +273,7 @@ async function test(browser,scenario){
   const totals=(await scores.allTextContents()).map(Number.parseFloat)
   assert.deepEqual(totals,totals.slice().sort((a,b)=>b-a))
   for(let i=0;i<players;i++){
-   await hit('.results [data-points]',i)
+   await hit(keyboard?'.results [data-team]':'.results [data-points]',i)
    assert.equal(await page.locator('dialog[open]').count(),0)
    const points=(await page.locator('.lineupColumn section:not([hidden]) .scoreStamp b').allTextContents()).map(Number.parseFloat)
    assert.equal(points.length,6)
