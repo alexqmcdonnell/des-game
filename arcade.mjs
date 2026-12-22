@@ -1566,6 +1566,7 @@ function launch(M){
   <div class="stack hand">${order.map(k=>card(v.hand[k],finalHand===k?'held':p?.type==='block'?(v.hand[k].id===5?'selectable':'dim'):['play','place','finalSwap','endTurn'].includes(p?.type)&&!canSelectHand(k)?'dim':(p?.type==='place'||p?.type==='target'&&p.trade)&&p.hand===k?'held':opts.some(o=>o.hand===k)?'selectable':handOpts?'dim':'',k)).join('')}${recovered?card(recovered,'held recoveredCard',null):''}</div></div>
   </section></div>
   </div>
+  ${won&&online?`<div id="replayInterest" role="status">${esc(room.replayMessage())}</div>`:''}
   ${won?`<button type="button" id="again" class="ui-primary">
     <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10a9 9 0 1 1 1.5 7M3 4v6h6"/></svg>
     Play Again</button>`:''}`
@@ -2034,7 +2035,7 @@ function launch(M){
  for(const event of ['pointercancel','click','scroll','keydown'])document.addEventListener(event,clearPeek,true)
  window.addEventListener('blur',clearPeek)
  async function openFriends(cover,panel){
-  const {connect}=await import('./online/lobby.mjs?v=82')
+  const {connect}=await import('./online/lobby.mjs?v=83')
   if(cover){
    if(!panel.isConnected)return
    cover.classList.add('roomSpread')

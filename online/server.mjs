@@ -108,6 +108,7 @@ function result(code,rev,room,me,engine){
  const bots=botSeats(room)
  if(bots.length)out.bots=bots
  if(room.chat)out.chat=room.chat
+ if(room.replayReady)out.replayReady=room.replayReady.slice()
  if(game&&status!=='lobby')out.snapshot=(engine||table(room)).snapshot(me)
  // Seats that pressed Ready for the final count. Absent on older rooms.
  if(Array.isArray(room.ready))out.ready=room.ready.slice()
@@ -184,6 +185,8 @@ async function serve(db,body){
    const name=playerName(body.name)
    if(room.names.some(n=>n.toLowerCase()===name.toLowerCase()))fail(409,'That name is taken. Pick another one.')
    me=room.names.length
+   // A newcomer is ready to deal but was not part of the previous game.
+   room.replayReady?.push(null)
    room.keys.push(credential)
    room.names.push(name)
    room.faces.push(randomFace(room.faces))
@@ -193,7 +196,8 @@ async function serve(db,body){
    if(action==='resume')return {resume:!settled(room),lobby:room.status==='lobby'}
    // Everyone may return after scoring. A second tap from another seat
    // joins the same lobby without resetting it or dealing over a new game.
-   if(action==='reopen'&&(room.game!==body.game||room.status==='lobby'))return result(code,rev,room,me)
+   if(action==='reopen'&&(room.game!==body.game||
+     room.status==='lobby'&&room.replayReady?.[me]!==false))return result(code,rev,room,me)
    // Every connected human can drive a due move. The revision + payload
    // check below lets only one poll commit, even with simultaneous requests.
    if(action==='poll'){
@@ -225,10 +229,19 @@ async function serve(db,body){
     if(sent.meta.changes)return {game:room.game,chat}
     continue
    }
-   if(action!=='poll'&&action!=='rename'&&action!=='face'&&action!=='leave'&&action!=='ready'&&action!=='rally'&&body.rev!==rev)stale()
+   // Replay votes identify a game and a credential, never a mutable seat index.
+   // A concurrent vote alone is safe to ignore when dealing or removing a seat.
+   const sameRoster=(action==='start'||action==='remove')&&Number.isSafeInteger(body.rev)&&
+    body.rev>=room.replayRevision&&body.rev<=rev
+   if(!sameRoster&&action!=='reopen'&&action!=='poll'&&action!=='rename'&&action!=='face'&&action!=='leave'&&action!=='ready'&&action!=='rally'&&body.rev!==rev)stale()
    if(action==='reopen'){
-    if(!settled(room))fail(409,'Finish scoring before returning to the lobby.')
-    openLobby(room)
+    if(room.status!=='lobby'){
+     if(!settled(room))fail(409,'Finish scoring before returning to the lobby.')
+     openLobby(room)
+     room.replayReady=room.keys.map(key=>key===null)
+     room.replayRevision=rev+1
+    }
+    room.replayReady[me]=true
    }else if(action==='rename'){
     if(room.status!=='lobby')fail(409,'Names are locked once play begins.')
     // Resolve the seat from the credential on each retry, even after a removal.
@@ -243,6 +256,7 @@ async function serve(db,body){
     if(room.names.length>=6)fail(409,'All six seats are taken.')
     const name=[...defaultNames.slice(1),'Ivy'].find(n=>!room.names.some(other=>other.toLowerCase()===n.toLowerCase()))
     room.keys.push(null)
+    room.replayReady?.push(true)
     room.names.push(name)
     room.faces.push(randomFace(room.faces))
    }else if(action==='face'){
@@ -266,6 +280,7 @@ async function serve(db,body){
     room.faces.splice(remove,1)
     room.names.splice(remove,1)
     room.keys.splice(remove,1)
+    room.replayReady?.splice(remove,1)
    }else if(action==='start'||action==='rematch'){
     if(me!==0)fail(403,'Only the host can deal.')
     if(room.status!==(action==='start'?'lobby':'finished'))fail(409,'The game isn’t ready for a new deal.')
@@ -273,6 +288,8 @@ async function serve(db,body){
     if(room.tie?.queue.length>1)fail(409,'Finish the tiebreaker first.')
     delete room.tie
     delete room.chat
+    delete room.replayReady
+    delete room.replayRevision
     room.status='playing'
     room.seed=crypto.getRandomValues(new Uint32Array(1))[0]
     room.first=room.game%room.names.length
@@ -314,6 +331,7 @@ async function serve(db,body){
     room.ready.push(me)
    }
   }
+  if(room.replayReady&&action!=='reopen')room.replayRevision=rev+1
   if(engine||action==='ready'||action==='rally'||action==='poll')scheduleBots(room,engine,now)
   // Checking the previous payload too prevents an old request from updating
   // a replacement room that reused this code and revision.

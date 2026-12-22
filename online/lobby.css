@@ -261,3 +261,23 @@ body.atLobby main#board{
 #renameSeat label{font:700 22px/1.2 Bitter,serif;margin:0 0 12px;text-align:left}
 #renameSeat .renameActions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
 #nameError:not(:empty){margin-top:10px;text-align:left;font:500 14px/1.3 var(--ui-sans, system-ui);color:#903524}
+
+/* Keep the button under the same thumb as interest changes. */
+#board.lineup[data-phase=finished]:has(#replayInterest:not(:empty)){
+ --again-space:calc(var(--again-height) + var(--again-bottom) + 40px)
+}
+#replayInterest:not(:empty){
+ position:fixed;z-index:16;inset:auto 0 calc(var(--again-height) + var(--again-bottom) + 10px);
+ margin:auto;color:white;text-align:center;pointer-events:none;
+ font:400 clamp(14px,4vw,16px)/22px var(--ui-sans)
+}
+@media(prefers-reduced-motion:no-preference){
+ #replayInterest:not(:empty){animation:roomSeatIn .3s ease-out}
+}
+#roomSeats small:has(.replaySeat){
+ display:grid;text-align:right;margin-left:auto;color:#52637a;
+ font:500 12px/1.3 var(--ui-sans);padding:0;background:none
+}
+#roomSeats small .replaySeat{color:var(--ui-ink);font-weight:600}
+#roomSeats .botSeat small:has(.replaySeat)+[data-remove]{margin-left:0}
+#roomSeats li:has(.replaySeat){gap:6px}
