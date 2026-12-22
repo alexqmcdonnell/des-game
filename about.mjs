@@ -127,7 +127,39 @@ function count(all){
 }
 count(false)
 toggle('#recount','Count all three Refs','Show original score',count)
-toggle('#turn','Turn the box','Show the front',active=>$('.package').classList.toggle('turned',active))
+// Only the model captures touch. The margins still scroll the article.
+const box=$('.box')
+let yaw=24,pitch=-10,drag
+function orient(x,y){
+ yaw=x
+ pitch=Math.max(-90,Math.min(90,y))
+ box.style.transform='rotateX('+pitch+'deg) rotateY('+yaw+'deg)'
+}
+box.addEventListener('pointerdown',event=>{
+ if(!event.isPrimary||event.button!==0||drag)return
+ box.setPointerCapture(event.pointerId)
+ box.classList.add('turning')
+ drag={id:event.pointerId,x:event.clientX,y:event.clientY,yaw,pitch}
+})
+box.addEventListener('pointermove',event=>{
+ if(drag?.id!==event.pointerId)return
+ const scale=180/box.offsetWidth
+ orient(drag.yaw+(event.clientX-drag.x)*scale,drag.pitch-(event.clientY-drag.y)*scale)
+})
+box.addEventListener('lostpointercapture',()=>{
+ drag=null
+ box.classList.remove('turning')
+})
+box.addEventListener('keydown',event=>{
+ if(event.key==='ArrowRight')orient(yaw+15,pitch)
+ else if(event.key==='ArrowLeft')orient(yaw-15,pitch)
+ else if(event.key==='ArrowUp')orient(yaw,pitch+15)
+ else if(event.key==='ArrowDown')orient(yaw,pitch-15)
+ else if(event.key==='Home')orient(24,-10)
+ else return
+ event.preventDefault()
+})
+$('#turn').onclick=()=>orient(yaw+90,-10)
 $('#replay').onclick=()=>{
  const film=$('.film')
  film.classList.remove('saved')

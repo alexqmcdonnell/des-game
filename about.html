@@ -18,18 +18,21 @@
 <div class="byline">Behind the scenes <span>By Alex</span></div>
 <h1>How I made a game for the game master</h1>
 <p class="dear">Dad,</p>
-<p>Every year you make a game for us to play at a family gathering. There’s one thing about this arrangement that’s always bothered me. You do all the work, and then you’re the one person who can’t play.</p>
-<p>I wanted to take a turn being the game master. I also wanted to see what you’d do if I dealt you a hand full of yourself.</p>
+<p>Every year you make games for our family gatherings, but you never get to play them because you’re the game master. I wanted to make a game just for you that you could actually play.</p>
+<p>I knew I wanted to make a game all about optimization. Then I started thinking about how I could incorporate all your talents, hobbies, obsessions, quirks and our inside jokes into it.</p>
+<p>What if you had to build the optimal team of six Deses?</p>
 <figure class="proof"><div><img src="dream/web/large/0.webp" alt="Doctor Des"><img src="dream/web/large/4.webp" alt="Ref Des"><img src="dream/web/large/10.webp" alt="Skipper Des"><img src="dream/web/large/13.webp" alt="Chef Des"><img src="dream/web/large/1.webp" alt="DJ Des"><img src="dream/web/large/15.webp" alt="Hiker Des"></div><figcaption>The six portraits I kept coming back to when deciding whether a new illustration looked like you.</figcaption></figure>
-<p>I suspect you’ll be as interested in how I made the game as you are in playing it. So I’ve kept some of the early drawings, the experiments, and even a version of the scoring code that cost me a win.</p>
+<p>I figured you’d want to know how we made it, so I saved some of the early drawings, the playtest results and a few examples of the problems we had to work through.</p>
 
 <section id="idea" data-nav="The premise">
-<h2>What would a team of six of you be good at?</h2>
-<p>I started with your hobbies, talents, obsessions and the things we’ve been making fun of you for in the family for years. I had plenty of material. The part I had to figure out was what would still be interesting the second time we played, once everyone had seen the pictures and got the jokes.</p>
-<p>I kept coming back to how much you like escape rooms. I love that we can all look at the same set of clues and see different possibilities. The problem is that once we’ve solved a room, we can’t really do it again.</p>
-<p>So I gave you an optimization problem. The question ended up on the back of the box.</p>
+<h2>What makes us want to play again?</h2>
+<p>Think about how many years we both played <em>2048</em>. It takes about ten seconds to understand what you’re supposed to do. We spent years looking for little optimizations.</p>
+<p>You can get a pretty good score by taking the biggest merge you see. Eventually you start looking at where that leaves your biggest tile, which direction you’ll be able to slide next and what you’ll do if a 2 shows up in exactly the wrong spot.</p>
+<figure id="keep-going" class="reference tiles"><img loading="lazy" src="story/references/2048.png" alt="2048 win screen with the largest tile in the bottom right corner"><figcaption>My favourite detail here is the option to keep going after you’ve won. <a href="https://commons.wikimedia.org/wiki/File:2048_win.png">2048 by Gabriele Cirulli ↗</a> · <a href="story/references/2048-license.txt">MIT licence</a></figcaption></figure>
+<p>I know how much you love escape rooms. The one downside is that once you’ve figured one out, you can really only play it once. Replay value was important to me. The family would get the jokes the first time through the deck. What would make us want to deal again?</p>
+<p>I wanted the question on the back of the box to have a different answer every time we played.</p>
 <blockquote>What is the optimal combination of his skills?</blockquote>
-<p>Every deal changes the inputs. I wanted to be able to explain the rules at the table in a couple of minutes. Draw one, play one, build two rows of three. Most stars wins.</p>
+<p>Draw one, play one, build two rows of three. Most stars wins. I wanted it to take minutes to learn, work just as well with physical cards as on a phone and give us things to figure out for years. Where you put a card now has to matter several turns later.</p>
 <figure><div id="cast" class="stage"></div><figcaption>20 card types in a 90-card deck. <a href="cards.html">See the cards ↗</a></figcaption></figure>
 </section>
 
@@ -47,10 +50,19 @@
 <p>At full size I could spend a lot of time on the details. Then I’d look at the same card in a fan of seven on my phone. Sometimes all I could see was the left edge. The yellow hard hat, the blue ice and the red lasers had to do a lot of the work.</p>
 </section>
 
-<section id="influences" data-nav="Six slots and the math">
-<h2>How much game fits in six slots?</h2>
-<p>I borrowed the simple arithmetic of <em>Party House</em> in <em>UFO 50</em> and the way the Jokers in <em>Balatro</em> change the value of each other. I liked how the heroes in <em>Overwatch</em> have jobs you can recognize immediately. You can work out a lot about how Security and Skipper will get along just by looking at them.</p>
+<section id="influences" data-nav="Game influences">
+<h2>What I borrowed from other games</h2>
+<p>In <em>Party House</em>, one of the games in <em>UFO 50</em>, you’re deciding which guests to invite. I liked how much I had to think about a decision when the math itself was dead simple. A guest can earn you money, add popularity or cause trouble, and there’s only so much room in the house.</p>
+<figure class="reference"><img loading="lazy" src="story/references/party-house.png" alt="A full house of guests with popularity, money and remaining days alongside"><figcaption>Once the house is full, every guest has taken a place somebody else could have had. <a href="https://ufo50.miraheze.org/wiki/Party_House">Party House · Mossmouth, via UFO 50 Wiki ↗</a></figcaption></figure>
+<p>I kept thinking about the Jokers in <em>Balatro</em>. Take the Fibonacci Joker. A 2 suddenly becomes a card you might go out of your way to keep. I wanted you to have that same change of heart about a 1★ teammate when you drew Hiker. Put him beside Hiker and he’s worth another two stars to you.</p>
+<figure class="reference"><img loading="lazy" src="story/references/jokers.jpg" alt="Balatro’s Fibonacci Joker gives a multiplier to played aces, twos, threes, fives and eights"><figcaption>The Joker changes which cards you’re hoping to draw. <a href="https://store.steampowered.com/app/2379780/Balatro/">Balatro · LocalThunk ↗</a></figcaption></figure>
+<p>From <em>Overwatch</em> I took the idea of giving everyone a distinct job. I can picture what Reinhardt, Mercy and Tracer do just from seeing their faces. I wanted someone looking across a table at a team of six little portraits of you to recognize the threat of Skipper or the protection of Security just as quickly.</p>
+<figure class="reference heroes"><div><img loading="lazy" src="story/references/reinhardt.png" alt="Reinhardt"><img loading="lazy" src="story/references/mercy.png" alt="Mercy"><img loading="lazy" src="story/references/tracer.png" alt="Tracer"></div><figcaption>Reinhardt, Mercy and Tracer represent the tank, support and damage roles. <a href="https://overwatch.blizzard.com/en-us/heroes/">Overwatch · Blizzard Entertainment ↗</a></figcaption></figure>
 <p>I love the moments in <em>Catan</em> when you know exactly where someone wants to build and you get there first. In our game you have your own six spaces, so I needed a reason to care about yours. If I see you building a huge stack of pancakes next to Captain, I’m going to think twice about wasting Skipper on someone else.</p>
+<figure class="reference roads"><img loading="lazy" src="story/references/catan.jpg" alt="Red and blue roads and settlements on the edges of Catan’s terrain tiles"><figcaption>You can often work out where the other player wants to go by following their roads. <a href="https://www.catan.com/catan">CATAN · CATAN GmbH ↗</a></figcaption></figure>
+</section>
+<section id="layouts" data-nav="Counting teams">
+<h2>How much game fits in six slots?</h2>
 <p>I asked Codex to work out how many teams we could make. A quick estimate is 20 choices in each of six slots, or 20⁶ = 64 million. But that assumes I can draw six copies of any card. And if I exchange the entire top and bottom rows, I haven’t changed the scoring relationships.</p>
 <figure><div class="combinations">
 <div class="miniTeam"></div>
@@ -121,7 +133,7 @@
 <p>We made stacking free. Later I extended the same idea to Chefs already in separate slots on the team. You can combine them, but you’ll have to fill the space you’ve opened up.</p>
 <figure><div class="reactions" aria-label="The 36 player faces from the game"></div><figcaption>I gave everyone a choice of 36 expressions for their seat in the lobby.</figcaption></figure>
 <p>One of the most useful playtests was a game where I came second with 18 stars. I’d been mowing the lawn and getting attacked. I kept starting my turn with an empty hand, drawing one card and playing it. My score was fine. I was bored.</p>
-<p>That’s why you draw two if you start a regular turn empty. I wanted you to have a choice.</p>
+<p>That’s why you draw two if you start a regular turn empty. I wanted you to have a choice. If the fun is in looking for a better move, I have to give you more than one card to consider.</p>
 </section>
 
 <section id="phone" data-nav="Playing by touch">
@@ -151,26 +163,31 @@
 <p>When I play Contractor, I need to see Ruby’s hand. You need to know I’m inspecting it. The server builds a different view for each seat and leaves the private choices out of yours. If we both looked at the data our phones received, you still couldn’t see which three cards I had to choose from.</p>
 </section>
 
-<section id="pickle" data-nav="Reconstructing a scoring bug">
-<h2>The night I scored 11 instead of 29</h2>
-<p>I borrowed one more idea from <em>Balatro</em>. You can estimate the value of your hand, but you don’t see the whole calculation until you play it. I wanted to save that moment for the end of our game. I even took out the option to show running scores.</p>
-<p>That made this particular finish painful. I’d managed to surround Pickle with three Refs. The winning score was 20. Here’s what the game gave me.</p>
+<section id="pickle" data-nav="Testing the rules">
+<h2>Checking the order of operations</h2>
+<p>Part of playtesting was trying to catch things that didn’t work the way I intended. I’d work out a score myself while we played, then compare it with what the game calculated. Did a bonus get added before the card was doubled? If two different cards doubled the same teammate, did both multipliers apply?</p>
+<p>I borrowed the timing of the score reveal from <em>Balatro</em>. You have an idea of what your hand is worth, but you don’t know exactly how it’ll score until you play it. I wanted that moment to be the finale of the whole game, so I took out the option to show running scores.</p>
+<figure class="reference"><img loading="lazy" src="story/references/scoring.jpg" alt="Balatro resolving a hand with chips and a multiplier shown at the left"><figcaption>You get to watch the calculation happen, one effect at a time. <a href="https://store.steampowered.com/app/2379780/Balatro/">Balatro · LocalThunk ↗</a></figcaption></figure>
+<p>Here’s one we caught by playing. I had three Refs adjacent to Pickle. I’d worked out that Pickle alone should be worth 24 stars. The game gave my whole team 11.</p>
 <figure><div class="stage score">
 <div class="board"></div><output aria-live="polite"></output>
 <button class="action" id="recount">Count all three Refs</button>
 </div><figcaption>My actual team. Same six cards either way.</figcaption></figure>
 <p>Pickle’s three stars should have doubled to six, then twelve, then twenty-four. We had effectively asked “Does a Ref double this card?” when the question was “How many Refs double it?”</p>
-<p>I sent Codex the screenshot. We rebuilt those six positions and kept them as an automated test. The button above actually runs the team through two versions of the scoring code. We also test a Captain above Pickle with a Ref beside him. That has to give you twelve.</p>
+<p>I sent Codex the screenshot. We rebuilt those six positions and kept them as an automated test. You can run that team through both versions of the scoring code in the example above. We also test a Captain above Pickle with a Ref beside him. That has to give you twelve.</p>
 </section>
 
 <section id="coach" data-nav="The final move">
 <h2>How Coach Des checks your work</h2>
-<p>I knew what I’d want to ask after seeing the scores. With the cards I had, could I have done better?</p>
+<p>I wanted every player to have something to feel good about or learn from right after the game. You could finish fourth and still have made the best possible final move. I wanted you to know that. And if you won but left points on the table, I figured you’d want to see where.</p>
+<p>It’s the same thing that kept us playing <a href="#keep-going">2048</a>. I’d finish a game and immediately start thinking about what I could have done differently. With Coach Des I could give you an answer for at least one decision.</p>
 <p>At the beginning I told you there were hundreds of millions of possible teams. By the time you get to Final Optimization the interesting problem is tiny. With three cards in hand, you can work out an upper bound on the possibilities on the back of an envelope.</p>
 <figure class="equation"><div><span><b>1</b>Keep</span> + <span><b>15</b>Swap</span> + <span><b>18</b>Replace</span> = <span><b>34</b>Choices</span></div><figcaption>Six teammates give you 6 × 5 ÷ 2 distinct pairs. Each of three hand cards has six possible destinations before checking legality.</figcaption></figure>
-<p>We save your team and hand just before that decision. The engine rules out illegal moves, skips duplicate arrangements and scores every remaining one. If your score matches the best score, Coach gives you full credit even if he found a different way to get there.</p>
+<p>We save a copy of your team and your hand just before Final Optimization. Coach checks every legal move. He scores keeping your team exactly as it is, swapping every possible pair of teammates and replacing each teammate with each card in your hand.</p>
+<p>Keeping your team deserves its own calculation because of Yoga’s bonus. Stacking is off during Final Optimization, so Coach skips that option. If two identical cards lead to the same arrangement, he only has to score it once.</p>
+<p>He compares the highest score he found with yours. Any tie for best gets the checkmark. If he found a higher score, you can tap to replay the better move with the exact cards you had.</p>
 <figure><div class="coach"><img src="coach.webp" loading="lazy" alt="Coach reading his play sheet"><div><b>Coach Des</b><span>Perfect final move!</span></div><i>✓</i></div><figcaption>Coach Des appears only in the results.</figcaption></figure>
-<p>Play of the Game looks back through the match for a big swing and replays it from the seat of the player who made it. Coach answers a much narrower question about your own last move. I wanted you to be able to go back and check his math.</p>
+<p>I also wanted everyone to see the move that had a big impact on the game. That’s what Play of the Game replays. The bit I’m most curious about is whether, the next time you’re dealt those same two cards, you’ll remember the combination Coach showed you.</p>
 </section>
 
 <section id="print" data-nav="The print run">
@@ -180,8 +197,8 @@
 <figure class="trim"><div class="sheet"><div><img src="dream/web/large/7.webp" loading="lazy" alt="Contractor inside the navy border"></div></div><div class="key"><b>From the outside in</b><span>72 px of bleed</span><span>Expected cut</span><span>Safe area for type</span></div><figcaption>A simplified printer’s proof. The red dashes sit 72 pixels inside the expected cut. Neither guide prints.</figcaption></figure>
 <p>The printer takes 72 pixels off each edge. The red dashed line on the preview marks a second margin further in. If I put all the navy in the bleed, a perfect cut would remove it. We had to put the border I wanted to keep inside the cut and then extend the navy outwards.</p>
 <p>We used the same illustrations to make separate print files, folded the digital tutorial into a six-panel booklet and wrapped the box art around a 3D model so I could check which way up the lettering would be on each side.</p>
-<figure><div class="stage package"><div class="box"><img loading="lazy" src="design/boxes/headliner/front.jpg" alt="Headliner box design"><img loading="lazy" src="design/boxes/headliner/left.jpg" alt=""><img loading="lazy" src="design/boxes/headliner/back.jpg" alt="Back of the box"><img loading="lazy" src="design/boxes/headliner/right.jpg" alt=""><img loading="lazy" src="design/boxes/headliner/top.jpg" alt=""></div><button class="action" id="turn">Turn the box</button></div>
-<figcaption>One of our tuck box designs. <a href="boxes.html">See the 3D models ↗</a> · <a href="guide.html">Booklet ↗</a></figcaption></figure>
+<figure><div class="stage package"><div class="box" role="group" tabindex="0" aria-label="Rotate the box with the arrow keys. Home resets the view."><img loading="lazy" src="design/boxes/headliner/front.jpg" alt="Headliner box design"><img loading="lazy" src="design/boxes/headliner/left.jpg" alt=""><img loading="lazy" src="design/boxes/headliner/back.jpg" alt="Back of the box"><img loading="lazy" src="design/boxes/headliner/right.jpg" alt=""><img loading="lazy" src="design/boxes/headliner/top.jpg" alt=""><img loading="lazy" src="design/boxes/headliner/bottom.jpg" alt=""></div><button class="action" id="turn">Turn the box</button></div>
+<figcaption>Drag the box to turn it or tilt it. Use the arrow keys for smaller adjustments. <a href="boxes.html">See the 3D models ↗</a> · <a href="guide.html">Booklet ↗</a></figcaption></figure>
 </section>
 
 <section id="trailer" data-nav="The reveal">
@@ -195,7 +212,7 @@
 <button class="action" id="replay">▶︎ Play the scene</button></div>
 <figcaption>The timing of Security’s save.</figcaption></figure>
 <p>I started this thinking about how much work you put into making a game for us every year. I have a much better appreciation for it now. I had ChatGPT to help me work through the ideas and the illustrations, Codex to help me build and test them, and family willing to play version after version while I kept changing the rules.</p>
-<p>My favourite part is that I still don’t know the answer to the question on the box. I want to sit across the table from you and see what you come up with.</p>
+<p>I’d love for us to still be finding little optimizations in this game years from now. I’m especially curious to see what you figure out that I missed.</p>
 <p>Thanks for all the games, Dad. I made this one for you.</p>
 </section>
 <div class="end"><strong class="signature">Alex</strong><a href="index.html">← Main menu</a></div>

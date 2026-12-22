@@ -70,14 +70,22 @@ h3{font-size:clamp(25px,2.3vw,35px);line-height:1.18}
 .coach b{display:block;font:1.15em Bungee;margin-bottom:3%}
 .coach i{margin-left:auto;width:10%;border:2px solid white;border-radius:100%;font:1.35em/1 system-ui;aspect-ratio:1;display:grid;place-items:center}
 .package{perspective:900px}
-.box{position:absolute;width:44%;left:28%;top:10%;aspect-ratio:65/90;transform-style:preserve-3d;transform:rotateX(-10deg) rotateY(24deg);transition:transform 1.3s ease-in-out;container-type:inline-size}
+.box{position:absolute;width:44%;left:28%;top:10%;aspect-ratio:65/90;transform-style:preserve-3d;transform:rotateX(-10deg) rotateY(24deg);transition:transform .35s ease-out;container-type:inline-size;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 .box img{position:absolute;width:100%;height:100%;backface-visibility:hidden}
 .box img:nth-child(1){transform:translateZ(20cqw)}
 .box img:nth-child(2){width:40%;transform:translateX(-50%) rotateY(-90deg)}
 .box img:nth-child(3){transform:rotateY(180deg) translateZ(20cqw)}
 .box img:nth-child(4){left:100%;width:40%;transform:translateX(-50%) rotateY(90deg)}
 .box img:nth-child(5){height:40cqw;transform:translateY(-50%) rotateX(90deg)}
-.package.turned .box{transform:rotateX(-10deg) rotateY(204deg)}
+.box img:nth-child(6){bottom:0;height:40cqw;transform:translateY(50%) rotateX(-90deg)}
+.box img{-webkit-user-drag:none;-webkit-touch-callout:none}
+.box.turning{cursor:grabbing;transition:none}
+.reference{max-width:540px}
+.reference img{display:block;width:100%;border-radius:6px}
+.reference.tiles img{max-width:295px;margin:auto}
+.reference.roads img{max-width:370px;margin:auto}
+.heroes div{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.heroes img{background:linear-gradient(150deg,#172839,#68859a);aspect-ratio:1}
 .film img:nth-child(2){--angle:-18deg;left:8%}
 .film img:nth-child(3){left:34%;--angle:-5deg;top:10%;visibility:hidden}
 .film.saved img:nth-child(3){visibility:visible}
