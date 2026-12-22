@@ -59,7 +59,7 @@ There’s no automatic draw at the end of a turn. Disney’s FastPass draw is pa
 ### Chef’s Pancake Stack
 
 - **Start a stack.** Play **one Chef** into an empty spot, or replace another Des on a full team.
-- **Stack for free.** Before or after your regular play, add as many Chefs from your hand as you like to a Chef on your team, including one you just played. There is no extra draw. Finish stacking before Final Optimization begins. Leave the edges visible so everyone can count the cards. During the scoring-only finish, play just one card into an empty spot.
+- **Stack for free.** Before or after your regular play, add as many Chefs from your hand as you like to a Chef on your team, including one you just played. You can also move a Chef and its entire stack onto another Chef on your team, leaving the original spot empty. There is no extra draw. Finish stacking before Final Optimization begins. Leave the edges visible so everyone can count the cards. During the scoring-only finish, play just one card into an empty spot.
 - **Move together.** The entire stack occupies one spot. DJ swaps or moves it as one. A theft takes the whole stack and a replacement or Takeout discards the whole stack. Separate the cards once in hand or in the discard pile. Doctor recovers only one. Bartender gives just one card, even when replacing a stack.
 - **Score once.** One Chef scores 2. Two score 4. Three score 6, or 12 across from Captain. A stack still occupies one spot. Its 2 printed stars give Hiker no bonus.
 

@@ -106,7 +106,7 @@ export const growth=id=>getCard(id)?.growth??0
 export const baseId=id=>id===SPENT_DINER||consumed(id)?DINER:stackSize(id)?pancake:growth(id)?LAWN:id===stillId?YOGA:id
 // A Chef stack moves as one teammate on the board. Hands and discard hold individual cards.
 export const unwrap=id=>id==null?[]:stackSize(id)?Array(stackSize(id)).fill(pancake):[baseId(id)]
-// Only a play from hand can build a stack. A gift uses normal replacement.
+// A play from hand adds one layer. Team merges move whole stacks. Gifts replace normally.
 export function pile(row,slot,id){
  return id===pancake?pancakeId(stackSize(row[slot])+1):id
 }

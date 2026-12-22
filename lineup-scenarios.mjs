@@ -3049,3 +3049,44 @@ test('One successful Investor steal puts every layer of a Chef stack into hand s
  assert.deepEqual(s.g.trash,[])
  intact(s.g)
 })
+
+test('Free team stacking combines whole stacks in either direction and reopens normal placement',()=>{
+ const s=setup([ref],{rules:RULES,team:[pancakeId(2),jockey,doctor,captain,hiker,pancakeId(2)],draws:[hiker]})
+ assert(s.q.optimize)
+ assert.deepEqual(s.q.options.filter(o=>o.mergeFrom!=null).map(o=>[o.mergeFrom,o.mergeTo]),[[0,5],[5,0]])
+ s.pick('play',o=>o.mergeFrom===0&&o.mergeTo===5)
+ assert.equal(s.g.rows[0][5],pancakeId(4))
+ assert.equal(s.g.rows[0][0],null)
+ assert.deepEqual(s.g.hands[0],[ref,hiker])
+ assert(!s.q.optimize)
+ s.place(0)
+ s.next()
+})
+
+test('After playing Chef, combine team slots repeatedly for free without another regular play',()=>{
+ const s=setup([chef],{rules:RULES,team:[chef,chef],draws:[hiker]})
+ s.place(4)
+ s.pick('endTurn',o=>o.mergeFrom===0&&o.mergeTo===4)
+ s.pick('endTurn',o=>o.mergeFrom===4&&o.mergeTo===1)
+ assert.deepEqual(s.g.rows[0].slice(),pad([null,pancakeId(3)]).slice())
+ assert.deepEqual(s.g.hands[0],[hiker])
+ s.next()
+})
+
+test('Team stacking is unavailable on old replays and in Final Optimization',()=>{
+ const s=setup([ref],{rules:27,team:[chef,chef]})
+ assert(!s.q.options.some(o=>o.mergeFrom!=null))
+ const g=create(()=>.4,0,2)
+ g.rows=[[chef,chef,doctor,jockey,hiker,null],[chef,chef,hiker,dj,captain,jockey]]
+ g.hands=[[ref],[chef]]
+ g.deck=[hiker,chef]
+ const it=play(g)
+ it.next()
+ it.next(0)
+ const end=it.next(0).value
+ assert.equal(end.type,'endTurn')
+ assert(end.options.some(o=>o.mergeFrom===0))
+ const final=it.next(0).value
+ assert.equal(final.type,'finalSwap')
+ assert(!final.options.some(o=>o.mergeFrom!=null||o.stack))
+})

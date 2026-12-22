@@ -368,7 +368,7 @@ test('Rules 15 · a saved first-turn Jockey keeps Photo Finish when the next new
  const saved=resumeGame(M)
  assert.equal(saved.g.rules,15)
  const current=newGame(M,{players:2,seed:2,first:0})
- assert.equal(current.g.rules,27)
+ assert.equal(current.g.rules,28)
  current.advance(1)
  current.advance(0)
  for(const [session,power,stars] of [[current,'Inside Rail',3],[saved,'Photo Finish',0]]){

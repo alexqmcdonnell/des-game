@@ -28,14 +28,14 @@ import {feedLine} from './feed.mjs?v=43'
 import {installReading,readCard} from './longpress.mjs?v=95'
 import {lawnLoss,removalLoss,swapHint,previewFinalPlay,previewPlacement,selectFinalTeam,finalTable,teamOrigins,slideTeam,teamSources} from './final.mjs?v=107'
 import {tuckFlight,focusTransition,cueChange,handOrder,drawGroups,renderFans,animateTable,dealOpening,fanHand,handPositions} from './table-motion.mjs?v=101'
-import {installDrag} from './drag.mjs?v=104'
+import {installDrag} from './drag.mjs?v=112'
 import {dreamFace,dreamArt,ruleHTML,sword,bolt} from './dream-face.mjs?v=111'
 import {audioControls} from './sound.mjs?v=88'
 import {updateTurn,updateTicker} from './turn.mjs?v=83'
 import {guide} from './guide.mjs?v=104'
 import {intro} from './intro.mjs?v=108'
 import {reveal,markLanding} from './reveal.mjs?v=87'
-import * as game from './lineup.mjs?v=111'
+import * as game from './lineup.mjs?v=112'
 const $=s=>document.querySelector(s),root=$('#board'),modal=$('#modal')
 const key='lineup'
 // Clear the retired device ID and offline queue even on an offline launch.
@@ -867,6 +867,49 @@ function launch(M){
   update()
   return true
  }
+ function chooseChef(destination){
+  const to=+destination.dataset.slot,hand=destination.dataset.stackHand
+  const options=state.question.options
+  const sources=options.filter(o=>o.mergeTo===to)
+  function fromHand(){
+   selectDes(+hand)
+   const q=state.question
+   if(q?.type==='place'&&q.c===13){
+    const k=q.options.findIndex(o=>o.slot===to)
+    if(k>=0)placement(k)
+   }
+  }
+  if(!sources.length)return fromHand()
+  const cue=root.querySelector('.personal .cue')
+  const cancel=()=>{
+   if(sent)return
+   render()
+   root.querySelector('.yours [data-slot="'+to+'"] button')?.focus({preventScroll:true})
+  }
+  function confirmMerge(option){
+   if(sent||cue.querySelector('.commitMove'))return
+   const where=['top left','top center','top right','bottom left','bottom center','bottom right']
+   const k=options.indexOf(option)
+   stageChoice(destination.querySelector('button'),k,'Stack at '+where[to]+'?','Stack','Free move. Opens '+where[option.mergeFrom]+'.','mergeChoice')
+   root.querySelector('.yours [data-slot="'+option.mergeFrom+'"]').classList.add('onMenu')
+   cue.querySelector('.cancelMove').onclick=cancel
+  }
+  root.classList.add('merging')
+  if(sources.length===1&&!hand)return confirmMerge(sources[0])
+  cue.classList.add('moveChoice','mergeChoice')
+  cue.innerHTML='<div role="status"><b>Which Chef?</b><small>Tap another Chef to stack here.</small></div>'+
+   '<button class="cancelMove ui-secondary">Cancel</button>'+
+   (hand?'<button class="ui-primary" id="stackFromHand">From hand</button>':'')
+  cue.querySelector('.cancelMove').onclick=cancel
+  destination.querySelector('.mowTag').textContent='Here'
+  for(const option of sources){
+   const source=root.querySelector('.yours [data-slot="'+option.mergeFrom+'"]')
+   source.querySelector('.mowTag').textContent='Move'
+   source.querySelector('button').onclick=()=>confirmMerge(option)
+  }
+  cue.querySelector('.cancelMove').focus({preventScroll:true})
+  if(hand)cue.querySelector('#stackFromHand').onclick=()=>{render();fromHand()}
+ }
  function chooseEat(button,k){
   if(sent||showingIntro||cancelReveal)return
   const {meal,food,discarded,eat}=state.question.options[k]
@@ -1017,8 +1060,8 @@ function launch(M){
    const ready=!i&&!mix&&p?.options.some(o=>o.mow===s)
    const capped=!i&&!mix&&(state.rules>=15||state.rules===4)&&c?.growth>=M.LAWN_CAP&&
     (p?.type==='play'||p?.type==='endTurn'||placing&&pick<0)
-   const stackHere=stackOption&&c?.height
-   const ability=stackHere?'data-stack-hand="'+stackOption.hand+'" ':capped?'data-perfect-lawn ':eat>=0?'data-eat="'+eat+'" ':ready?'data-mow="'+s+'" ':''
+   const stackHere=!i&&!mix&&c?.height&&(stackOption||p?.options.some(o=>o.mergeTo===s))
+   const ability=stackHere?'data-stack-hand="'+(stackOption?.hand??'')+'" ':capped?'data-perfect-lawn ':eat>=0?'data-eat="'+eat+'" ':ready?'data-mow="'+s+'" ':''
    const pose=!i&&p?.type==='finalSwap'&&c?.id===M.YOGA&&!finalPair&&swapFrom==null&&
     finalHand==null&&p.options[0].row.includes(M.stillId)
    const action=pick>=0?'data-pick="'+pick+'"':!i&&(remix||p?.optimize)&&finalHand==null&&!finalPair?'data-mix="'+s+'"':''
@@ -1343,7 +1386,7 @@ function launch(M){
    }
    if(p.type==='target'||p.type==='place')return ''
   }
-  return opts.map((o,i)=>o.eat!=null||o.mow!=null||Number.isInteger(o.hand)?'':o.pass&&p.type==='play'&&p.extra?skip(i,'Skip'):button(o,i)).join('')
+  return opts.map((o,i)=>o.eat!=null||o.mow!=null||o.mergeFrom!=null||Number.isInteger(o.hand)?'':o.pass&&p.type==='play'&&p.extra?skip(i,'Skip'):button(o,i)).join('')
  }
  // Focusing a team is local. Only a legal slot can advance the attack.
  let targetQuestion,focusedRival,cardPicker
@@ -1421,7 +1464,7 @@ function launch(M){
  function render(previous=state,events=[]){
   // The controls rerender between a hand tap and a placement. Keep the
   // same group of cards in reach when the hand is wider than the table.
-  root.classList.remove('mowing','eating')
+  root.classList.remove('mowing','eating','merging')
   duel.clearSteps()
   const focusId=document.activeElement.id
   const oldHand=$('.personal .hand')
@@ -1443,7 +1486,7 @@ function launch(M){
   const pass=p?.type==='play'&&!p.extra?p.options.findIndex(o=>o.pass):-1
   // Passing can also mean the only cards left are Security cards.
   const playTitle=pass<0?'Play a card':my.slots.includes(null)?'Play Security':'Your team is full'
-  const endTitle=p?.type==='endTurn'&&p.options.some(o=>o.hand!=null)?
+  const endTitle=p?.type==='endTurn'&&p.options.some(o=>o.hand!=null||o.mergeFrom!=null)?
    (p.options.some(o=>o.mow!=null)?'Stack or mow?':'Stack a Chef?'):p?.options.some(o=>o.eat!=null)?
    p.options.some(o=>o.mow!=null)?'Eat or mow?':'Eat at the Buffet?':'Mow for +1★?'
   const title=readyGate()?'Ready for final scoring?':countPending?'Final count':won?'':action?esc(action.title):p?finale||p.optimize?esc(swapCommand()):p.type==='endTurn'?endTitle:p.type==='play'&&!v.closing&&p.options.length>1?playTitle:txt(p.title):v.responder!=null?who(v.responder)+' is thinking...':a===0?'Waiting for a response':who(a)+'’s turn'
@@ -1706,6 +1749,11 @@ function launch(M){
   const standing=e.target.closest('.matchFinal [data-standing]')
   if(standing){selectFinalTeam(root,standing.dataset.standing);return}
   const b=e.target.closest('button')
+  if(root.classList.contains('merging')&&root.contains(e.target)){
+   if(!b||sent)return
+   if(b.matches('.mergeChoice .commitMove'))submit(+b.dataset.action)
+   return
+  }
   if(root.classList.contains('eating')&&root.contains(e.target)){
    if(b?.matches('.buffetChoice .commitMove'))submit(+b.dataset.action)
    else if(b?.closest('[data-eat]'))root.querySelector('.cancelMove')?.click()
@@ -1775,13 +1823,7 @@ function launch(M){
   const chef=b.closest('[data-stack-hand]')
   if(chef&&!mix){
    if(sent||cancelReveal||showingIntro)return
-   // All hand Chefs are equivalent. Reuse the drag preview and confirmation.
-   selectDes(+chef.dataset.stackHand)
-   const q=state.question
-   if(q?.type==='place'&&q.c===13){
-    const k=q.options.findIndex(o=>o.slot===+chef.dataset.slot)
-    if(k>=0)placement(k)
-   }
+   chooseChef(chef)
    return
   }
   const lawn=b.closest('[data-mow]')

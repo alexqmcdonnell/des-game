@@ -408,12 +408,14 @@ export function bot(g,q,style='balanced',policy=2){
  }
  if(q.type==='place')return pick(o=>place(o.id??q.c,o))
  if(q.type==='play'||q.type==='endTurn'){
-  const start=options.findIndex(o=>o.mow!=null||o.eat!=null)
+  const start=options.findIndex(o=>o.mow!=null||o.eat!=null||o.mergeFrom!=null)
   if(start>=0){
    const before=score(r)+cover(r)
    const choices=options.slice(start)
    const best=maxIndex([...choices,{pass:true}],o=>{
     if(o.pass)return 0
+    // Only open a spot when the new arrangement already improves the team.
+    if(o.mergeFrom!=null)return score(o.row)+cover(o.row)-before-.1
     if(o.eat!=null){
      // Wait for a larger meal if there is room and time to build.
      if(o.meal===1&&r.includes(null)&&remaining)return -1

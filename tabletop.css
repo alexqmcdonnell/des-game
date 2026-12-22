@@ -490,9 +490,9 @@ body:has(#board.lineup .mat) header .bar .roundInfo{margin-inline:auto}
  font:650 clamp(9px,1.55vh,14px)/1.12 var(--ui-sans);letter-spacing:-.025em
 }
 #board .yours .position:is([data-eat],[data-stack-hand]) .protectedCard{bottom:56%}
-#board.eating .yours .onMenu .playing{outline:3px solid var(--ui-accent);outline-offset:1px}
-#board.eating .yours .mowTag{display:none}
-#board.eating .yours .position:not(.onMenu):not(:has(.stagedCard)){opacity:.45}
+#board:is(.eating,.merging:has(.mergeChoice .commitMove)) .yours .onMenu .playing{outline:3px solid var(--ui-accent);outline-offset:1px}
+#board:is(.eating,.merging:has(.mergeChoice .commitMove)) .yours .mowTag{display:none}
+#board:is(.eating,.merging:has(.mergeChoice .commitMove)) .yours .position:not(.onMenu):not(:has(.stagedCard)){opacity:.45}
 #board .yours .position:is([data-eat],[data-mow],[data-stack-hand]){container-type:inline-size}
 #board .yours .mowTag{
  inset:50% auto auto 50%;transform:translate(-50%,-50%);white-space:nowrap;
@@ -500,13 +500,13 @@ body:has(#board.lineup .mat) header .bar .roundInfo{margin-inline:auto}
 }
 #board .yours [data-stack-hand] .chefCount,
 #board .yours [data-mow] .growthCount{width:24cqw;height:24cqw;font-size:14cqw;bottom:28cqw}
-#board:not(.mowing,.eating,.draggingCard) :is(.yours .position:has(>.poseTag:not([hidden]),>.mowTag:not([hidden])),.hand .defenderReady)::before{
+#board:not(.mowing,.eating,.merging:has(.mergeChoice .commitMove),.draggingCard) :is(.yours .position:has(>.poseTag:not([hidden]),>.mowTag:not([hidden])),.hand .defenderReady)::before{
  content:"";position:absolute;inset:-2px;z-index:3;pointer-events:none;border-radius:7%;
  border:2px solid var(--ui-accent);box-shadow:0 0 7px #20e1d299
 }
 @media(prefers-reduced-motion:no-preference){
  @supports(offset-path:inset(-1px round 6%)){
-  #board:not(.mowing,.eating,.draggingCard) :is(.yours .position:has(>.poseTag:not([hidden]),>.mowTag:not([hidden])),.hand .defenderReady)::after{
+  #board:not(.mowing,.eating,.merging:has(.mergeChoice .commitMove),.draggingCard) :is(.yours .position:has(>.poseTag:not([hidden]),>.mowTag:not([hidden])),.hand .defenderReady)::after{
    content:"";position:absolute;left:0;top:0;z-index:4;pointer-events:none;
    width:6px;height:4px;border-radius:50%;background:white;
    box-shadow:0 0 4px 1px white,0 0 8px 3px var(--ui-accent),-6px 0 4px var(--ui-accent);

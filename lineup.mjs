@@ -1,8 +1,8 @@
 import {chefStack,swapped,moved,buffet,diningFull,consumed,DINER,SPENT_DINER,recoverySlots,attackableTeam,disturbed,YOGA,STILL,stillId,variants,SANTA,LAWN,LAWN_CAP,PEACE_ROUNDS,lawnId,growth,scoringFor,gain,echoes,cards,getCard,baseId,stackSize,pancakeId,unwrap,places,pile,score,localScore,bonuses,seats,names,slots,edges,neighbors,isProtected,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical} from './lineup-cards.mjs?v=111'
-import {bot} from './lineup-ai.mjs?v=104'
+import {bot} from './lineup-ai.mjs?v=112'
 export {buffet,diningFull,consumed,DINER,attackableTeam,disturbed,YOGA,STILL,stillId,variants,SANTA,LAWN,LAWN_CAP,PEACE_ROUNDS,lawnId,growth,scoringFor,gain,echoes,cards,getCard,baseId,stackSize,pancakeId,unwrap,places,pile,score,localScore,bonuses,seats,names,slots,edges,neighbors,isProtected,blockSpots,doubles,builds,doubled,plus,tally,layout,clone,positions,legalSpots,put,around,vertical,bot}
 
-export const RULES=27
+export const RULES=28
 // Only an uncommitted second choice can be undone. Earlier saves pick
 // the outgoing hand card before choosing a rival teammate.
 export function canCancel(q){
@@ -21,7 +21,7 @@ export const meta={
  'Starting with the next player clockwise, each player may swap two teammates, replace one teammate from hand or pass. Discard the teammate you replace, including any stack. No draws, stacking or play powers during Final Optimization. Scoring abilities still count. Then score every team. Highest score wins. Tied leaders play One last rally. Win two throws of Rock, Paper, Scissors to advance. Draws replay. With three or more leaders, play in turn order, sending each winner to the back of the line until one remains.',
  'Score each occupied spot separately, in any order. Always read printed stars, never a teammate’s total. Ref’s Official Ruling doubles adjacent Jockey, Pickle and Skipper. Captain doubles the teammate directly above or below. After adding bonuses, double the subtotal for every qualifying Ref and Captain.',
  'Start with printed stars and add every matching adjacent card bonus. Adjacent means sharing an edge. Diagonals never count. Jockey gets 2 extra stars in the left column. Hiker gets 2 per adjacent card with 0 or 1 printed star. A Chef stack counts as an adjacent card with 2 printed stars. These bonuses stack. Double this subtotal last if Ref or Captain applies. Recount when the team changes.',
- 'Play one Chef to start a Pancake Stack worth 2 stars. On your regular turn, add any number of Chefs from hand to a Chef before or after your play for free. If your hand runs out, finish resolving powers and end your turn. Each extra Chef adds 2 stars. Captain doubles the whole stack. A stack fills one spot. A steal or knockout takes the whole stack. Separate the cards in hand or in the discard pile. Doctor recovers only one card.',
+ 'Play one Chef to start a Pancake Stack worth 2 stars. On your regular turn, stack Chefs from your hand or team for free before or after your play. Move the whole stack onto another Chef, leaving its old spot empty. No stacking during Final Optimization. If your hand runs out, finish resolving powers and end your turn. Each extra Chef adds 2 stars. Captain doubles the whole stack. A stack fills one spot. A steal or knockout takes the whole stack. Separate the cards in hand or in the discard pile. Doctor recovers only one card.',
  'Doctor adds any discard to your hand or an empty spot on your team. If your team is full, you can replace a teammate instead. A recovered teammate joins without a play power or stacking. Skip recovery if the pile is empty. Costco draws two cards. Disney lets you play another Des, resolve his power, then draw one card. If Disney fills the last spot, play from hand to replace a teammate. You cannot swap positions with FastPass. If your hand is empty, still draw one. Choosing to skip an available extra play forfeits its draw. A second Disney can grant another extra play.',
  'A sword marks a blockable Attack. A lightning bolt marks a Special Attack, which Security cannot block. DJ rearranges his own team first, including empty spots. He can then swap one card from his hand with an unprotected rival teammate. The teammate goes into his hand, including every Chef in a stack. The card from hand takes that spot without activating its play power. Blocking stops only the swap.',
  'Contractor privately sees one rival’s hand and takes a card. If your team is full after placing Dining, skip the meal. Otherwise eat cards from two adjacent slots. Choose which two if there are three. If there is only one, eat that one. Place them under Dining for +1★ per card. A stack uses one pick and every Chef scores. Discard any cards under Dining or Lawn Care when either moves or leaves the team, including when eaten. Investor’s Special Attack is Due Diligence. Guess one rival’s hand size at a time. Reveal their count immediately. On a hit, take one Des from their team into your hand before guessing again. Skip teams with fewer than two teammates. Due Diligence can take protected teammates.',
@@ -346,6 +346,20 @@ export function* play(g,labels=names){
  // These are optional actions on a normal play, never a separate prompt.
  function optionalActions(i){
   const options=mowing(i)
+  // One directed choice per pair. A merge never splits a stack or spends a hand card.
+  if(g.rules>=28&&!g.closing&&hands[i].length){
+   const team=rows[i]
+   team.forEach((src,mergeFrom)=>{
+    if(!stackSize(src))return
+    team.forEach((dst,mergeTo)=>{
+     if(mergeFrom===mergeTo||!stackSize(dst))return
+     const row=clone(team)
+     row[mergeFrom]=null
+     row[mergeTo]=pancakeId(stackSize(src)+stackSize(dst))
+     options.push({mergeFrom,mergeTo,row,label:'Stack Chef '+slots[mergeFrom]+' onto '+slots[mergeTo]})
+    })
+   })
+  }
   if(g.rules===12&&!g.closing)rows[i].forEach((id,s)=>{
    const option=buffet(rows[i],s,undefined,g.rules)
    if(option)options.push(option)
@@ -353,6 +367,13 @@ export function* play(g,labels=names){
   return options
  }
  function takeAction(i,pick){
+  if(pick.mergeFrom!=null){
+   const {row,mergeTo:slot}=pick
+   rows[i]=row
+   stacked=true
+   log(i,'combined Chefs into a stack of '+stackSize(row[slot])+'.',undefined,0,{slot,placed:row[slot]})
+   return
+  }
   if(pick.mow!=null)return mow(i,pick)
   ate=true
   consume(i,pick)
@@ -487,7 +508,7 @@ export function* play(g,labels=names){
     canPass?'You drew 1 card. Replace a teammate or pass.':''
    const pick=yield* ask(i,'play',title,prompt,options,{extra,skippedDraw,mowed,...(stacked?{stacked}:{}),...(optimize?{optimize}:{}),...(ate?{ate}:{})})
    if(pick.a!=null)return swapTeammates(i,pick,true)
-   if(pick.mow!=null||pick.eat!=null){
+   if(pick.mow!=null||pick.eat!=null||pick.mergeFrom!=null){
     takeAction(i,pick)
     return yield* playOne(i,extra,skippedDraw)
    }

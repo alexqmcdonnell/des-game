@@ -6,15 +6,24 @@ const code='ABCDEF2345',names=['Alex','Des','Vera','Eli','Ruby','Kim']
  const {table}=await import('../online/engine.mjs')
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium'})
  try{
-  for(const [width,height,solo] of [[390,844],[320,568],[1280,800],[390,844,true]]){
+  for(const [width,height,solo,merge] of [[390,844,false,true],[320,568,false,true],[1280,800,false,true],[390,844],[320,568],[1280,800],[390,844,true]]){
    const game=table({seed:365,names}),errors=[],moves=[]
+   if(merge){
+    // Leave the first Chef unstacked. After a lap, play a second one across the board.
+    for(let seat=0;seat<7;seat++){
+     game.advance(0)
+     game.advance(game.q.options.findIndex(o=>o.slot===(seat===6?5:0)))
+     if(seat<6&&game.q.type==='endTurn')game.advance(0)
+    }
+    assert.equal(game.q.type,'endTurn')
+   }
    const p=await browser.newPage({viewport:{width,height},isMobile:width<900,hasTouch:true,ignoreHTTPSErrors:true,reducedMotion:width===390?'no-preference':'reduce'})
    p.setDefaultTimeout(6000)
    p.on('pageerror',e=>errors.push(e.message))
    await p.route('**/api/table*',async r=>{
     const {action,index}=r.request().postDataJSON()
     if(action==='move'){
-     for(const i of index){game.advance(i);moves.push(i)}
+     for(const i of [index].flat()){game.advance(i);moves.push(i)}
     }
     await r.fulfill({json:{code,names,me:0,game:1,status:'playing',rev:100+moves.length,snapshot:game.snapshot(0)}})
    })
@@ -34,6 +43,30 @@ const code='ABCDEF2345',names=['Alex','Des','Vera','Eli','Ruby','Kim']
    try{
     const chef=p.locator('.hand .playing:has(.art13)').first()
     const slot=p.locator('.yours [data-slot="0"] button')
+    if(merge){
+     const other=p.locator('.yours [data-slot="5"] button')
+     await slot.tap()
+     await p.waitForSelector('#stackFromHand')
+     await other.tap()
+     assert.equal(await p.innerText('.commitMove'),'Stack')
+     await p.tap('.cancelMove')
+     assert.deepEqual(moves,[])
+     await slot.tap()
+     if(width===320){
+      await p.tap('#stackFromHand')
+      await p.tap('.commitMove')
+      await p.waitForSelector('.yours [data-slot="0"] .chefCount')
+      await slot.tap()
+     }else await other.tap()
+     await p.tap('.commitMove')
+     await p.waitForSelector('.yours [data-slot="5"] .vacant')
+     assert.equal(game.snapshot(0).v.players[0].slots[0].height,width===320?3:2)
+     assert.equal(game.g.hands[0].length,width===320?2:3)
+     assert.deepEqual(errors,[])
+     console.log('PASS team stacking',width)
+     await p.close()
+     continue
+    }
     async function drag(){
      const a=await chef.boundingBox(),b=await slot.boundingBox()
      await p.mouse.move(a.x+a.width/2,a.y+a.height/2)
