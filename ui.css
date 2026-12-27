@@ -888,7 +888,10 @@ button.roomChatTicker,#board button.roomChatTicker{
  border-radius:30px;padding:0 14px 0 18px;font:400 16px/1.25 var(--ui-sans);cursor:pointer;
 }
 .roomChatTicker span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.roomChatTicker svg{flex:none}
+.roomChatTicker .chatRoll{display:grid;flex:1;min-width:0;text-align:center;margin-left:32px}
+.roomChatTicker .chatRoll>span{grid-area:1/1;min-width:0}
+.roomChatTicker svg{flex:none;width:23px;height:23px;stroke:currentColor}
+.roomPanel #roomSeats + button.roomChatTicker{margin-top:10px;background:var(--ui-ink);color:white}
 #board.lineup[data-phase=finished]:has(.roomChatTicker){
  --chat-rise-space:0px;
  --again-space:calc(var(--again-height) + var(--again-bottom) + 68px + var(--chat-rise-space))

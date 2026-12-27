@@ -90,7 +90,20 @@ export function tableChat(post){
  strip.type='button'
  strip.className='roomChatTicker'
  strip.setAttribute('aria-haspopup','dialog')
- strip.innerHTML='<span>Message the table</span>'+button.innerHTML
+ strip.innerHTML='<span class="chatRoll" aria-live="polite"><span>Message the table</span></span>'+button.innerHTML
+ const roll=strip.firstElementChild
+ function headline(text){
+  const previous=roll.lastElementChild
+  const next=document.createElement('span')
+  next.textContent=text
+  roll.replaceChildren(previous,next)
+  if(!strip.isConnected||dialog.open||matchMedia('(prefers-reduced-motion: reduce)').matches){
+   previous.remove()
+   return
+  }
+  previous.setAttribute('aria-hidden','true')
+  rollTicker(previous,next).onfinish=()=>previous.remove()
+ }
  const dialog=document.createElement('dialog')
  dialog.className='chatHistory'
  dialog.setAttribute('aria-label','Table chat')
@@ -164,7 +177,7 @@ export function tableChat(post){
   if(message.own)row.className='own'
   row.append(name,body)
   insert(row,(after??eventCount)+.5)
-  strip.firstElementChild.textContent=message.name+' · '+message.text
+  headline(message.name+' · '+message.text)
   if(pinned||message.own)log.scrollTop=log.scrollHeight
  }
  function close(){
@@ -224,7 +237,9 @@ export function tableChat(post){
    syncPlays(timeline)
    if(anchor){
     if(strip.nextElementSibling!==anchor)anchor.before(strip)
-    if(!last)strip.firstElementChild.textContent=anchor.id==='roomNote'?'Message the lobby':'Message the table'
+    const lobby=anchor.id==='roomNote'
+    strip.setAttribute('aria-label',lobby?'Open lobby chat':'Open table chat')
+    if(!last)roll.lastElementChild.textContent=lobby?'Message the lobby':'Message the table'
    }else strip.remove()
    shared=el
    historyTrigger(shared?.querySelector('.ticker'))
