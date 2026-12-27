@@ -1,14 +1,16 @@
-import {chefStack,getCard} from './lineup-cards.mjs?v=107'
+import {getCard} from './lineup-cards.mjs?v=107'
 
 // Numbers are viewer-relative seats. Keep names out of the prose so a
 // player named “Chef” can never be mistaken for a card or another seat.
+const stackName=n=>({2:'Double Stack',3:'Triple Stack',4:'Quad Stack'})[n]??n+'-stack'
 function role(id){
  const card=getCard(id)
- return card?.height>1?chefStack(card.height):card?.name.replace(/ Des$/,'')
+ return card?.height>1?stackName(card.height):card?.name.replace(/ Des$/,'')
 }
 const owned=(seat,what)=>[seat,(seat?'’s ':' ')+what]
 
-function call(e,previous,brief){
+export function tickerLine(e,previous,brief=false){
+ if(e.quote)return
  const {i,msg='',target,attacker,point,audit}=e
  if(e.blocked!=null&&attacker!=null)return [i,' blocked ',...owned(attacker,'attack!')]
  if(e.trade&&brief)return [i,' swapped with ',target]
@@ -31,8 +33,8 @@ function call(e,previous,brief){
   return [first?i:point.opponent,' won a point · '+(first?score:point.wins.slice().reverse().join('–'))]
  }
  if(e.swap)return [i,' swapped two teammates']
+ if(getCard(e.placed)?.height>1&&(e.count===1||e.final||msg.startsWith('combined Chefs')))return [i,' built a '+role(e.placed)+'!']
  if(e.count===1||e.final){
-  if(getCard(e.placed)?.height>1)return [i,' stacked '+role(e.placed)]
   const next=role(e.placed??e.card?.id)
   if(e.old!=null)return [i,brief?' put in '+next:' replaced '+role(e.old)+' with '+next]
   return [i,' played '+next]
@@ -61,8 +63,7 @@ function call(e,previous,brief){
 // bot dialogue, and bookkeeping without copying arbitrary log text.
 export function lastPlay(log,brief=false){
  for(const [k,e] of log.entries()){
-  if(e.quote)continue
-  const line=call(e,log[k+1],brief)
+  const line=tickerLine(e,log[k+1],brief)
   if(line)return line
  }
  return []

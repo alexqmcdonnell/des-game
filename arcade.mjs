@@ -1715,8 +1715,9 @@ function launch(M){
    if(mix)updateSwapHint(action?.hint??cornerHint())
    updateTurn(rallying?{...state,question:null}:state)
    const shared=won||target?null:root.querySelector('.shared')
-   if(online)room.mountChat(shared)
-   else soloChat?.mount(shared)
+   const timeline={log:v.log,who,details:$('#history').onclick}
+   if(online)room.mountChat(shared,won?$('#replayInterest'):null,timeline)
+   else soloChat?.mount(shared,null,timeline)
    const milestone=v.closing&&!previous?.closing&&!finale&&!won?'Deck empty · Scoring only':null
    updateTicker(root,oldTicker,events.slice().reverse(),who,playerFaces,v,announceTurn,q,milestone)
    showPrompt(root,action)
@@ -1876,6 +1877,20 @@ function launch(M){
    return
   }
   if(b.dataset.ref!=null)inspect(refs[b.dataset.ref],+b.dataset.hand,b)
+  if(b.id==='lockMix'&&mix&&finalHand==null&&mix.some((_,s)=>losesGrowth(s))){
+   const question=state.question,index=+b.dataset.action
+   const lost=mix.filter((_,s)=>losesGrowth(s))
+   const details=lost.map(c=>c.growth?'Lawn Care loses its stack (−'+c.growth+'★).':
+    'Dining loses its stack (−'+c.mealBonus+'★).')
+   open('Move and lose the stack?', '<p>'+details.join(' ')+'</p>'+
+    '<div class="stackDecision"><button class="ui-secondary">Cancel</button><button class="ui-danger">Move anyway</button></div>')
+   modal.querySelector('.stackDecision button').onclick=()=>modal.close()
+   modal.querySelector('.stackDecision .ui-danger').onclick=()=>{
+    modal.close()
+    if(state.question===question&&b.isConnected)submit(index)
+   }
+   return
+  }
   if(b.dataset.action!=null)submit(+b.dataset.action)
  })
 

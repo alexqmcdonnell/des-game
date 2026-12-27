@@ -1,4 +1,5 @@
 import {holdTicker,rollTicker} from './turn.mjs?v=83'
+import {tickerLine} from './narration.mjs?v=83'
 import {playerIcon} from './faces.mjs'
 
 const svg=path=>'<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="'+path+'"/></svg>'
@@ -84,8 +85,90 @@ export function tableChat(post){
   }
   timer=setTimeout(leave,duration)
  }
- bubble.onclick=leave
+ // Keep one transcript and one draft as the room moves between screens.
+ const strip=document.createElement('button')
+ strip.type='button'
+ strip.className='roomChatTicker'
+ strip.setAttribute('aria-haspopup','dialog')
+ strip.innerHTML='<span>Message the table</span>'+button.innerHTML
+ const dialog=document.createElement('dialog')
+ dialog.className='chatHistory'
+ dialog.setAttribute('aria-label','Table chat')
+ dialog.innerHTML='<header><h2>Table chat</h2><button type="button" aria-label="Close chat">'+svg('M6 6l12 12M18 6 6 18')+'</button></header>'+
+  '<div role="log" aria-live="polite"></div><small role="status"></small>'
+ const details=document.createElement('button')
+ details.className='chatDetails'
+ details.textContent='Play log'
+ dialog.querySelector('header h2').after(details)
+ details.hidden=true
+ const log=dialog.querySelector('[role=log]')
+ const error=dialog.querySelector('small')
+ function openHistory(){
+  if(dialog.open)return
+  if(current)leave()
+  editing=false
+  button.hidden=false
+  document.body.append(dialog)
+  dialog.append(form)
+  dialog.showModal()
+  log.scrollTop=log.scrollHeight
+  if(!log.childElementCount)input.focus()
+ }
+ function historyTrigger(el){
+  if(!el)return
+  el.tabIndex=0
+  el.setAttribute('role','button')
+  el.setAttribute('aria-haspopup','dialog')
+  el.setAttribute('aria-label','Open game history and chat')
+  el.onclick=openHistory
+  el.onkeydown=e=>{
+   if(e.key==='Enter'||e.key===' '){e.preventDefault();openHistory()}
+  }
+ }
+ strip.onclick=openHistory
+ historyTrigger(bubble)
+ dialog.querySelector('[aria-label="Close chat"]').onclick=()=>dialog.close()
+ dialog.onkeydown=e=>e.stopPropagation()
+ dialog.onclose=()=>{form.remove();dialog.remove();error.textContent='';show()}
+ let eventCount=0
+ function insert(row,order){
+  row.dataset.order=order
+  let next=null
+  for(let n=log.lastElementChild;n&&Number(n.dataset.order)>order;n=n.previousElementSibling)next=n
+  log.insertBefore(row,next)
+ }
+ function syncPlays(timeline){
+  details.hidden=!timeline
+  if(!timeline)return
+  details.onclick=()=>{dialog.close();timeline.details()}
+  dialog.querySelector('h2').textContent='Game history'
+  dialog.setAttribute('aria-label','Game history and chat')
+  const {log:events,who}=timeline
+  const pinned=log.scrollHeight-log.scrollTop-log.clientHeight<20
+  while(eventCount<events.length){
+   const index=events.length-1-eventCount++
+   const line=tickerLine(events[index],events[index+1])
+   if(!line)continue
+   const row=document.createElement('p')
+   row.textContent=line.map(part=>typeof part==='number'?who(part):part).join('')
+   insert(row,eventCount)
+  }
+  if(pinned)log.scrollTop=log.scrollHeight
+ }
+ function record(message,after){
+  const pinned=log.scrollHeight-log.scrollTop-log.clientHeight<20
+  const row=document.createElement('div'),name=document.createElement('b'),body=document.createElement('span')
+  name.textContent=message.name
+  body.textContent=message.text
+  body.dir='auto'
+  if(message.own)row.className='own'
+  row.append(name,body)
+  insert(row,(after??eventCount)+.5)
+  strip.firstElementChild.textContent=message.name+' · '+message.text
+  if(pinned||message.own)log.scrollTop=log.scrollHeight
+ }
  function close(){
+  if(dialog.open){dialog.close();return}
   editing=false
   form.remove()
   button.hidden=false
@@ -110,11 +193,13 @@ export function tableChat(post){
   const text=input.value.trim()
   sending=true
   validate()
-  close()
+  if(!dialog.open)close()
+  error.textContent=''
   try{
    await post(text)
    if(input.value.trim()===text)input.value=''
   }catch(e){
+   if(dialog.open){error.textContent=e.message;return}
    queue.unshift({name:'Chat',text:e.message,face:0})
    show()
   }finally{sending=false;validate()}
@@ -126,18 +211,27 @@ export function tableChat(post){
    for(const m of items){
     if(m.id<=last)continue
     last=m.id
-    if(initial)continue
-    queue.push({own:m.seat===room.me,name:m.seat===room.me?'You':room.names[m.seat],face:room.faces?.[m.seat]??m.seat,text:m.text})
+    const own=m.seat===room.me
+    const message={own,name:own?'You':m.author??room.names[m.seat],face:room.faces?.[m.seat]??0,text:m.text}
+    record(message,m.after)
+    if(initial||dialog.open||strip.isConnected||room.status==='lobby')continue
+    queue.push(message)
     if(queue.length>5)queue.shift()
    }
    show()
   },
-  mount(el){
+  mount(el,anchor,timeline){
+   syncPlays(timeline)
+   if(anchor){
+    if(strip.nextElementSibling!==anchor)anchor.before(strip)
+    if(!last)strip.firstElementChild.textContent=anchor.id==='roomNote'?'Message the lobby':'Message the table'
+   }else strip.remove()
    shared=el
+   historyTrigger(shared?.querySelector('.ticker'))
    if(!shared){
     if(current&&!exit)queue.unshift(current)
     dismiss()
-    close()
+    if(!dialog.open)close()
     return
    }
    shared.append(button)
@@ -155,6 +249,9 @@ export function tableChat(post){
    if(queue.length)queueMicrotask(show)
   },
   dispose(){
+   strip.remove()
+   dialog.close()
+   dialog.remove()
    queue.length=0
    dismiss()
    shared=null

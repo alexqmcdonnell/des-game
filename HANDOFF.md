@@ -1,6 +1,7 @@
 # Picking up Des of All Trades
 
 **Final edition · maintenance only**
+**Social play.** Tap the ticker for a chronological mix of public calls and chat. Thinking states and private choices stay out. Lobby and results share a chat thread through Play Again. A fresh rematch clears it. Check with `node qa/chat.cjs` and `node qa/winner-room.cjs`. Confirming a swap or Remix that loses Lawn Care or Dining tucks requires a second confirmation. Test with `node qa/lawn-warning.cjs`.
 
 **Rules 23 · Multipliers stack.** Reward the setup of surrounding one eligible teammate. Add personal bonuses first, then apply every qualifying Ref and vertical Captain independently. Recheck Ref–Pickle–Ref above Contractor–Ref–Yoga after a change. Pickle scores 24★, the team scores 29★ and three ×2 markers point inward. Rules 22 and earlier keep their original single double for deterministic replays.
 

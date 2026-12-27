@@ -93,10 +93,10 @@ export function connect({endpoint,onState,cover}){
   try{
    const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},
     credentials:'same-origin',cache:'no-store',referrerPolicy:'no-referrer',signal:controller.signal,
-    body:JSON.stringify({action:'chat',...auth,game,text})})
+    body:JSON.stringify({action:'chat',...auth,game,text,after:data.snapshot?.v.log.length??0})})
    const reply=await response.json()
    if(!response.ok)throw Error(reply.error||'Message not sent.')
-   if(chat===current&&reply.game===game)chat.update(data,reply.chat)
+   if(chat===current&&reply.game===game)chat.update(replayLobby??data,reply.chat)
   }catch(e){
    if(e instanceof TypeError||e.name==='AbortError')throw Error('Check your connection and try again.')
    throw e
@@ -332,6 +332,7 @@ export function connect({endpoint,onState,cover}){
     $('#roomStart span').textContent=startLabel
    }
   }
+  if(lobby)chat?.mount(null,$('#roomNote'))
   const list=$('#roomSeats')
   const previousCount=list.childElementCount
   const refocus=list.contains(document.activeElement)&&document.activeElement.matches('.seatPortrait')
@@ -481,6 +482,7 @@ export function connect({endpoint,onState,cover}){
   // Keep our own view until we tap Play Again or the host deals.
   if(action==='poll'&&next.status==='lobby'&&finishedGame(data)&&next.game===data.game){
    replayLobby=next
+   chat?.update(next,next.chat)
    const ticker=$('#replayInterest'),text=replayMessage()
    if(ticker&&ticker.textContent!==text)ticker.textContent=text
    if(offline)show()
@@ -490,7 +492,7 @@ export function connect({endpoint,onState,cover}){
   const changed=!next.unchanged&&next.rev!==data?.rev
   const previous=data
   if(changed){
-   if(previous?.game!==next.game||next.status==='lobby')clearChat()
+   if(previous?.game!==next.game)clearChat()
    data=next
    if(!previous)presence('room',{code:auth.code,token:auth.token})
    replayLobby=null
@@ -500,9 +502,9 @@ export function connect({endpoint,onState,cover}){
     save(lastKey,auth.code)
     save(lobbyKey,data.status==='lobby'?auth.code:null)
    }
-   if(data.status!=='lobby')chat??=tableChat(postMessage)
+   chat??=tableChat(postMessage)
   }
-  chat?.update(data,next.chat,!previous||previous.game!==data.game)
+  chat?.update(replayLobby??data,next.chat,!previous||previous.game!==data.game)
   if(offline||changed)show()
   offline=false
   const refresh=checkMove&&!changed
@@ -557,7 +559,8 @@ export function connect({endpoint,onState,cover}){
  }
  function sync(){
   if(request||!auth||(!data&&!offline))return
-  const poll=replayLobby?{rev:replayLobby.rev}:chat?{chatId:chat.last}:{}
+  const poll={chatId:chat?.last??0}
+  if(replayLobby)poll.rev=replayLobby.rev
   // Keep bot throws behind the score reveal, even when we're spectating.
   if(data?.tie&&data.tie.champion==null&&!$('.lastRally[open]'))poll.counting=true
   send('poll',poll)
@@ -655,5 +658,5 @@ export function connect({endpoint,onState,cover}){
   send('poll')
  }
  openSeat(clean(location.hash))
- return {dispose,playAgain,replayMessage,mountChat(el){chat?.mount(el)},rally(point,index){send('rally',{game:data.game,point,index})},move(index){if(data?.status==='playing')send('move',{index})},ready(){if(data?.status==='finished')send('ready')},room}
+ return {dispose,playAgain,replayMessage,mountChat(el,anchor,timeline){chat?.mount(el,anchor,timeline)},rally(point,index){send('rally',{game:data.game,point,index})},move(index){if(data?.status==='playing')send('move',{index})},ready(){if(data?.status==='finished')send('ready')},room}
 }

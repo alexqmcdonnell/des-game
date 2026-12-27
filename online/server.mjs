@@ -72,7 +72,7 @@ function advanceBot(room,engine){
 
 function openLobby(room){
  room.status='lobby'
- for(const k of ['seed','first','moves','peaceful','rules','ready','tie','chat','botAt'])delete room[k]
+ for(const k of ['seed','first','moves','peaceful','rules','ready','tie','botAt'])delete room[k]
 }
 function settled(room){
  return room.status==='finished'&&(!room.ready||room.ready.length===room.names.length)&&!(room.tie?.queue.length>1)
@@ -214,15 +214,18 @@ async function serve(db,body){
     }
    }
    if(action==='chat'){
-    if(!room.game||room.status==='lobby'||body.game!==room.game)stale()
+    if(body.game!==room.game)stale()
     const text=typeof body.text==='string'?body.text.normalize('NFC')
      .replace(/[\p{Cc}\u202a-\u202e\u2066-\u2069]/gu,' ').replace(/\s+/gu,' ').trim():''
     if(!text||text.length>60)fail(400,'Enter a message up to 60 characters.')
     const chat=room.chat??=[]
     const last=chat.findLast(m=>m.seat===me)
     if(last&&now-last.time<700)fail(429,'Wait a moment before sending again.')
-    chat.push({id:(chat.at(-1)?.id??0)+1,seat:me,time:now,text})
-    if(chat.length>8)chat.shift()
+    // Anchor messages to the sender's last visible public event. This is
+    // presentation metadata only. Never trust it to advance a game.
+    const after=Number.isSafeInteger(body.after)&&body.after>=0?Math.min(100000,body.after):0
+    chat.push({after,id:(chat.at(-1)?.id??0)+1,seat:me,author:room.names[me],time:now,text})
+    if(chat.length>256)chat.shift()
     // Keep the game revision intact. The payload check serializes chat with
     // simultaneous plays. No engine replay or hand data in a chat response.
     const sent=await db.prepare('UPDATE des_rooms SET payload=? WHERE room_key=? AND rev=? AND payload=?')
@@ -278,6 +281,12 @@ async function serve(db,body){
      continue
     }
     const remove=action==='leave'?me:seat
+    // A departing player's seat can be reused. Keep the original byline.
+    for(const m of room.chat??[]){
+     m.author??=room.names[m.seat]
+     if(m.seat===remove)m.seat=-1
+     else if(m.seat>remove)m.seat--
+    }
     room.faces.splice(remove,1)
     room.names.splice(remove,1)
     room.keys.splice(remove,1)
@@ -288,7 +297,7 @@ async function serve(db,body){
     if(room.names.length<2)fail(409,'Invite at least one other player first.')
     if(room.tie?.queue.length>1)fail(409,'Finish the tiebreaker first.')
     delete room.tie
-    delete room.chat
+    if(room.game)delete room.chat
     delete room.replayReady
     delete room.replayRevision
     room.status='playing'

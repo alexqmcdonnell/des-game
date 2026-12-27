@@ -15,15 +15,15 @@ test('Remix, replacements and theft call out both roles or the stolen stack',()=
  assert.deepEqual(lastPlay([attack],true),[1,' replaced ',0,' Lawn Care'])
  assert.deepEqual(lastPlay([attack]),[1,' replaced ',0,' Lawn Care with Doctor'])
  const take={i:0,target:1,slot:1,card:getCard(pancakeId(3))}
- assert.deepEqual(lastPlay([{...take,delta:3}]),[0,' stole ',1,'’s Chef (stack of 3)'])
- assert.deepEqual(lastPlay([{...take,delta:0}]),[0,' knocked out ',1,'’s Chef (stack of 3)'])
- assert.deepEqual(lastPlay([{...take,delta:0}],true),[0,' removed ',1,'’s Chef (stack of 3)'])
+ assert.deepEqual(lastPlay([{...take,delta:3}]),[0,' stole ',1,'’s Triple Stack'])
+ assert.deepEqual(lastPlay([{...take,delta:0}]),[0,' knocked out ',1,'’s Triple Stack'])
+ assert.deepEqual(lastPlay([{...take,delta:0}],true),[0,' removed ',1,'’s Triple Stack'])
 })
 test('normal and final plays handle a zero id, replacement and stacking',()=>{
  for(const kind of [{count:1},{final:true}]){
   assert.deepEqual(lastPlay([{i:0,...kind,placed:1,old:0}]),[0,' replaced Doctor with DJ'])
   assert.deepEqual(lastPlay([{i:1,...kind,placed:19,old:7}],true),[1,' put in Lawn Care'])
-  assert.deepEqual(lastPlay([{i:0,...kind,placed:pancakeId(2)}]),[0,' stacked Chef (stack of 2)'])
+  assert.deepEqual(lastPlay([{i:0,...kind,placed:pancakeId(2)}]),[0,' built a Double Stack!'])
  }
 })
 test('Due Diligence calls each guess for the player, rival and spectator',()=>{
@@ -55,4 +55,10 @@ test('no preview of plans, face-down identities or unfinished actions',()=>{
  const noise=[{i:1,msg:'targeted your Doctor Des with DJ Des.'},{i:1,quote:true,msg:'I’m playing DJ.'},{i:1,msg:'drew 1 card.'}]
  assert.deepEqual(lastPlay(noise),[])
  assert.deepEqual(lastPlay([...noise,{i:0,msg:'tucked a card face down under Lawn Care.',hand:1}]),[0,' mowed the lawn for +1★'])
+})
+
+test('ticker celebrates merges and large pancake stacks',()=>{
+ for(const [i,label] of ['Double Stack','Triple Stack','Quad Stack','5-stack','6-stack','7-stack','8-stack'].entries()){
+  assert.deepEqual(lastPlay([{i:1,msg:'combined Chefs into a stack',placed:pancakeId(i+2)}]),[1,' built a '+label+'!'])
+ }
 })

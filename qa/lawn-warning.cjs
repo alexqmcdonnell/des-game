@@ -17,6 +17,7 @@ const names=['Alex','Jo','Ren','Dave','Mia','Zoe'],code='ABCDEF2345'
    const lawn=options.findIndex(o=>o.id===19),dj=options.findIndex(o=>o.id===1)
    game.advance(mow>=0?mow:type==='play'&&lawn>=0?lawn:type==='play'&&dj>=0?dj:type==='rps'&&i!==game.g.turn?1:0)
   }
+  if(seed<100)return fixture(seed+1,phase)
   throw Error('No fixture for '+phase)
  }
  const cases=[fixture(3,'finalSwap'),fixture(2,'remix'),fixture(2,'place')]
@@ -72,6 +73,10 @@ const names=['Alex','Jo','Ren','Dave','Mia','Zoe'],code='ABCDEF2345'
      assert.equal(await p.locator('.cue .lawnWarning').innerText(),warning(stars))
      await hit(cell(0))
      await check(phase,stars)
+     await hit("#lockMix")
+     assert.match(await p.innerText(".stackDecision + p, dialog:has(.stackDecision) p"),/Lawn Care loses its stack/)
+     await hit(".stackDecision .ui-secondary")
+     assert.equal(moves,0)
      await hit('#undoMix')
      await settle()
      assert.equal(await p.locator('.cue .lawnWarning').count(),0)
