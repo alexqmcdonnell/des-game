@@ -30,8 +30,8 @@ body.podium{background:radial-gradient(ellipse at 50% 8%,#1d4164,#091d36 58%,#06
 .podium #board.lineup{display:block;max-width:1270px;width:100%;height:auto;min-height:0;margin:auto;padding:0 clamp(12px,3vw,40px) 32px;overflow:visible;color:inherit;background:none}
 .teamBox{border-radius:21px;border:1px solid #86d8fa38;background:linear-gradient(150deg,#193c5f,#0b1c33 80%);padding:clamp(14px,2vw,24px);box-shadow:0 15px 30px #0002;min-width:0;container-type:inline-size}
 .titleRow{margin:0 auto 21px;gap:10px}
-.podium .titleRow h2{font:700 clamp(17px,5.7cqw,23px)/1.2 var(--ui-sans);margin:0;color:white}
-.titleRow b{margin-left:auto;color:#22e2d4;font-size:clamp(20px,7.5cqw,31px)}
+.podium .titleRow h2{font:700 clamp(17px,5.7cqw,23px)/1.2 var(--ui-sans);overflow-wrap:anywhere;margin:0;color:white}
+.titleRow b{margin-left:auto;color:#22e2d4;font:400 clamp(19px,7cqw,28px)/1 Bungee;white-space:nowrap}
 .podium #board.lineup .finalTeam{width:100%;--row-gap:5.8cqw;--col-gap:3cqw}
 .podium #board.lineup .finalSlot{animation:none}
 .podium #board.lineup .scoreMark{width:clamp(16px,7.6cqw,29px);font:400 clamp(8px,3.8cqw,14px)/1 Bungee}
@@ -43,7 +43,7 @@ body.podium{background:radial-gradient(ellipse at 50% 8%,#1d4164,#091d36 58%,#06
 .league{display:grid;grid-template-columns:1.55fr 1fr 1fr;gap:16px;align-items:start}
 .league .teamBox{padding:clamp(12px,1.5vw,20px)}
 .league .teamBox.gold{grid-row:span 2;border:1px solid #fac863aa;background:radial-gradient(circle at 20% 0,#50432c,#142d47 55%,#0a192b);box-shadow:0 6px 42px #03142677}
-.positionTag{color:#0b1e36;background:#b6d4e9;margin:0;width:clamp(28px,11cqw,44px);font-size:clamp(13px,5cqw,20px)}
+.positionTag{color:#0b1e36;background:#b6d4e9;margin:0;width:clamp(28px,11cqw,44px);font:400 clamp(12px,4.5cqw,18px)/1 Bungee;flex:none}
 .gold .positionTag{background:#ffda7f}
 .gold .titleRow b{color:#ffdb7f}
 .focusTeam{outline:3px solid #21e1d2;outline-offset:3px}
@@ -52,7 +52,7 @@ body.podium{background:radial-gradient(ellipse at 50% 8%,#1d4164,#091d36 58%,#06
 #inspect .art{position:relative;container-type:inline-size;width:100%;aspect-ratio:5/7}
 #inspect>button{border-radius:50%;width:36px;height:36px;position:absolute;right:-8px;top:-14px;z-index:5;border:1px solid #fff8;background:#112840;color:white;padding:0;font-size:24px}
 #inspect .reason{display:grid;gap:5px;text-align:center;padding:14px 0 5px}
-.reason b{color:#22e2d4;font-size:19px}
+.podium #inspect .reason b{color:#22e2d4;font:400 19px/1.2 Bungee}
 @media(max-width:970px){.league{grid-template-columns:1fr 1fr}.league .teamBox.gold{grid-row:auto}.resultWrap{gap:10px}}
 .podium .titleRow{display:flex;align-items:center}
 .podium .positionTag{display:grid;place-items:center;aspect-ratio:1;border-radius:50%}
