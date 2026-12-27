@@ -17,12 +17,14 @@ function database(filename){
  transaction(()=>{
   if(!sql.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='des_rooms'").get())
    sql.exec(migration)
+  sql.exec(readFileSync(new URL('./drizzle/0005_presence.sql',import.meta.url),'utf8'))
  })
  return {
   close:()=>sql.close(),
   prepare(query){
    const stmt=sql.prepare(query)
    return {bind:(...args)=>({
+    all:()=>({results:stmt.all(...args)}),
     first:()=>stmt.get(...args),
     run:()=>({meta:stmt.run(...args)})
    })}
@@ -51,7 +53,7 @@ export function tableServer({origins,filename=':memory:',home='/online.html'}){
    if(!origin||!req.url.startsWith('/'))return fail(400)
    const url=new URL(req.url,origin)
    if(url.origin!==origin)return fail(400)
-   if(url.pathname==='/api/table'){
+   if(url.pathname==='/api/table'||url.pathname==='/api/live'){
     if(req.headers.origin&&req.headers.origin!==origin)return fail(403)
     const request=new Request(url,{method:req.method,headers:req.headers,
      ...(req.method==='POST'?{body:req,duplex:'half'}:{})})

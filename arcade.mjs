@@ -1,3 +1,4 @@
+import {presence,knownName} from './presence.mjs'
 import {chefStack} from './lineup-cards.mjs?v=111'
 import {offerReview} from './final-review.mjs'
 import {diningPreview} from './dining-preview.mjs'
@@ -196,8 +197,8 @@ function launch(M){
    session=resuming?saved:newGame(M,{players,first,six,mixed:true})
    if(!resuming)session.saveDeal()
    playerFaces=dealFaces(session.seed,players)
-   myName=M.names[me]
-   try{myName=localStorage.getItem('des.online.name')?.trim()||myName}catch{}
+   myName=knownName()||M.names[me]
+   presence('ai',{name:myName,face:playerFaces[me]})
    // Solo messages use the same ticker, without a room or network request.
    soloChat=tableChat(text=>soloChat.update({me,faces:playerFaces},[{seat:me,text,id:soloChat.last+1}]))
    ;({g,dealt}=session)

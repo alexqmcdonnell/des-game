@@ -17,10 +17,12 @@ function setup(t,onRead){
  const db=new DatabaseSync(':memory:')
  t.after(()=>db.close())
  db.exec(readFileSync(new URL('./drizzle/0000_rooms.sql',import.meta.url),'utf8'))
+ db.exec(readFileSync(new URL('./drizzle/0005_presence.sql',import.meta.url),'utf8'))
  const DB={
   prepare(sql){return {bind(...args){
    const stmt=db.prepare(sql)
    return {
+    all:()=>({results:stmt.all(...args)}),
     async first(){
      const row=stmt.get(...args)
      onRead?.(row)
@@ -55,7 +57,7 @@ function setup(t,onRead){
   db.prepare("UPDATE des_rooms SET payload=json_set(payload,'$.seed',?)").run(seed)
   return act(0,'poll')
  }
- return {db,send,act,start}
+ return {db,DB,send,act,start}
 }
 
 test('JSON, CORS and room credentials are required',async t=>{
@@ -588,4 +590,35 @@ test('Play Again records simultaneous votes once and follows the roster until th
  assert.equal(deal.game,game+1)
  assert.equal(deal.replayReady,undefined)
  assert.deepEqual(await act(0,'reopen',{game,rev}),deal)
+})
+
+test('Live now shows active humans only, respects seat changes and drops expired sessions',async t=>{
+ const {db,DB,act}=setup(t)
+ async function pulse(i,fields={},status=200){
+  const r=await server.fetch(new Request(site+'/api/live',{method:'POST',
+   headers:{Origin:site,'Content-Type':'application/json'},
+   body:JSON.stringify({mode:'home',session:token(i).slice(-32),...fields})}),{DB})
+  const result=await r.json()
+  assert.equal(r.status,status,JSON.stringify(result))
+  return result
+ }
+ await act(0,'create')
+ await act(1,'join')
+ await act(0,'addBot',{rev:2})
+ for(const i of [0,1,2,3])await pulse(i,{mode:'room',code,token:token(i===2?1:i)})
+ await pulse(4,{mode:'ai',name:''},400)
+ await pulse(4,{mode:'ai',name:'Des'})
+ const report=()=>pulse(5,{name:'Sam'})
+ const result=await report()
+ assert.equal(result.count,4)
+ assert.deepEqual(result.groups.find(g=>g.status==='lobby').names.sort(),names.slice(0,2))
+ assert.deepEqual(result.groups.find(g=>g.status==='ai').names,['Des'])
+ assert(!JSON.stringify(result).includes(code))
+ assert(!/session|seat|token|room|address|invite|offer|deck|moves/.test(JSON.stringify(result)))
+ await act(1,'rename',{name:'Alex',rev:3})
+ assert((await report()).groups.some(g=>g.names.includes('Alex')))
+ await act(1,'leave',{rev:4})
+ assert.equal((await report()).count,3)
+ db.exec('UPDATE des_presence SET expires=0')
+ assert.deepEqual((await report()).groups.map(g=>g.names),[['Sam']])
 })

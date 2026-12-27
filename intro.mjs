@@ -1,3 +1,4 @@
+import {presence,liveNow,knownName,rememberName,validName} from './presence.mjs'
 import {openExplore} from './explore.mjs'
 import {cards as lineup} from './lineup-cards.mjs?v=83'
 import {dreamArt} from './dream-face.mjs?v=83'
@@ -192,19 +193,27 @@ export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound
    ${together?'<a href="online.html" class="withFriends">'+friends+'Play vs friends'+arrow+'</a>':''}
    <button class="qsStart" ${resumeRound?'':'autofocus'}>${cpu}${players?'Play vs AI':'Back to the game'}${arrow}</button>
   </div>
-  <div class="learnRow"><button type="button" class="qsTeach" aria-haspopup="dialog">How to play</button></div>
+  <div class="learnRow"><button type="button" class="qsTeach" aria-haspopup="dialog">How to play</button>${together?'<button type="button" class="openLive" aria-haspopup="dialog">Live now</button>':''}</div>
   </div>
   ${players?`<section class="aiOptions" aria-labelledby="aiLabel" inert>
    <div class="aiHeading">
     <button class="aiBack" type="button" aria-label="Back to main menu">${backArrow}</button>
     <h3 id="aiLabel" tabindex="-1">Play vs AI</h3>
    </div>
+   <label class="soloName">Your name<input id="soloName" required autocomplete="nickname" enterkeyhint="go" maxlength="20" placeholder="Name" spellcheck="false" aria-describedby="soloError"></label>
+   <div id="soloError" role="alert"></div>
    <fieldset class="tableSize"><legend>AI opponents</legend><div>${seats.map(n=>'<label><input type="radio" name="size" value="'+n+'" '+(n===players?'checked':'')+'><span>'+(n-1)+'</span></label>').join('')}</div></fieldset>
    <button type="button" class="aiDone">Begin ${arrow}</button>
   </section>`:''}
  </section>`
  const start=dlg.querySelector('.qsStart')
  const options=dlg.querySelector('.aiOptions')
+ const name=dlg.querySelector('#soloName')
+ let resume=false
+ if(together){
+  dlg.querySelector('.openLive').onclick=liveNow
+  presence('home')
+ }
  function showSetup(open){
   const home=dlg.querySelector('.mainChoices')
   dlg.classList.toggle('setup',open)
@@ -218,7 +227,20 @@ export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound
     {duration:205,easing:'cubic-bezier(.18,.78,.25,1)'})
  }
  if(options){
-  start.onclick=()=>showSetup(true)
+  name.value=knownName()
+  const error=options.querySelector('#soloError')
+  const begin=options.querySelector('.aiDone')
+  const label=begin.innerHTML
+  name.oninput=()=>{error.textContent=''}
+  name.onkeydown=e=>{
+   if(e.key==='Enter'&&!e.isComposing){e.preventDefault();begin.click()}
+  }
+  start.onclick=()=>{
+   resume=false
+   options.querySelector('.tableSize').hidden=false
+   begin.innerHTML=label
+   showSetup(true)
+  }
   options.addEventListener('keydown',e=>{
    if(e.key==='Escape'){
     e.preventDefault()
@@ -226,7 +248,16 @@ export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound
    }
   })
   options.querySelector('.aiBack').onclick=()=>showSetup(false)
-  options.querySelector('.aiDone').onclick=async()=>{
+  begin.onclick=async()=>{
+   const value=name.value.normalize('NFC').trim()
+   if(!validName(value)){
+    error.textContent=value?'Use 1–10 letters or numbers. “You” and “Host” are reserved.':'Enter your name to play.'
+    name.focus()
+    return
+   }
+   rememberName(value)
+   name.blur()
+   if(resume)return dlg.close('resume')
    await teach({firstOnly:true})
    if(dlg.open)dlg.close('new')
   }
@@ -269,6 +300,7 @@ export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound
  function returnHome(){
   if(!roomPanel)return
   connection?.dispose()
+  presence('home')
   connection=null
   roomPanel.remove()
   roomPanel=null
@@ -389,7 +421,13 @@ export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound
  },{once:true})
  dlg.querySelector('.qsTeach').onclick=()=>teach()
  const back=dlg.querySelector('button.resumeTable')
- if(back)back.onclick=()=>dlg.close('resume')
+ if(back)back.onclick=()=>{
+  if(knownName())return dlg.close('resume')
+  resume=true
+  options.querySelector('.tableSize').hidden=true
+  options.querySelector('.aiDone').textContent='Resume'
+  showSetup(true)
+ }
  const wall=artWall()
  document.body.append(wall,dlg)
  if(!resumeRound||matchMedia('(max-height:700px)').matches){

@@ -117,3 +117,15 @@ Finish active games before moving to a different hostname or changing rules. A n
 ### What the server saves
 
 The server stores nicknames, hashes of the invite and device keys, a shuffle seed, committed decisions and the latest eight chat messages for delivery. A rematch clears the messages. Chat does not extend table expiry or change the game revision. It checks the seat and revision, replays the moves and sends each player their view of the public board, private hand and available choices. The first Rally throw stays secret. The ticker identifies the player considering a defense. Their options stay private. Active tables check for updates every 1.25 seconds. A lone host checks every 2.5 seconds and a settled scoreboard every 5 seconds. Background tabs pause scheduled checks. Tables expire after 24 hours without a move or lobby change. New table creation clears expired rows in batches.
+
+### Live now
+
+The home screen lists active people by menu, AI, lobby or multiplayer game.
+The AI setup remembers the same name as multiplayer in `des.online.name`.
+Unnamed visitors appear as Guest until they choose a name.
+Apply `online/drizzle/0005_presence.sql` for this release. Visible pages
+POST to `/api/live` every 15 seconds. Sessions expire after 45 seconds.
+Room membership and names come from current seats. Bots, seat keys, join
+codes and private game data stay out of the response. Solo play sends
+only the browser session, mode, display name and avatar index.
+Run `node qa/presence.cjs http://127.0.0.1:4180/` against a fresh Node host.
