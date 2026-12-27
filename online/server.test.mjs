@@ -18,6 +18,7 @@ function setup(t,onRead){
  t.after(()=>db.close())
  db.exec(readFileSync(new URL('./drizzle/0000_rooms.sql',import.meta.url),'utf8'))
  db.exec(readFileSync(new URL('./drizzle/0005_presence.sql',import.meta.url),'utf8'))
+ db.exec(readFileSync(new URL('./drizzle/0008_leaderboard.sql',import.meta.url),'utf8'))
  const DB={
   prepare(sql){return {bind(...args){
    const stmt=db.prepare(sql)
@@ -225,7 +226,7 @@ test('a finished legacy replay keeps its scores and receives the new rule only o
 })
 
 for(const n of [2,4,6])test(n+' devices can play all the way to a fresh rematch',async t=>{
- const {act,start}=setup(t)
+ const {act,start,db}=setup(t)
  // Keep a post-opening Audit, Rally, block and inspection at every size.
  let current=await start(n,n===6?3:n===4?0:35)
  const phases=new Set()
@@ -245,6 +246,7 @@ for(const n of [2,4,6])test(n+' devices can play all the way to a fresh rematch'
   current=await act(actor,'move',{rev,index})
  }
  assert.equal(current.status,'finished')
+ assert.equal(db.prepare('SELECT COUNT(*) n FROM des_leaders').get().n,Math.min(5,n))
  assert.equal(current.game,1)
  for(const phase of ['rps','guess','block','inspect','finalSwap'])assert(phases.has(phase),phase)
  const host=await act(0,'poll')
@@ -647,4 +649,27 @@ test('lobby chat follows seats, the deal and results into Play Again',async t=>{
  const again=await act(2,'reopen',{game,rev})
  assert.equal(again.chat.at(-1).text,'Rematch?')
  assert.equal((await act(0,'start',{rev:again.rev})).chat,undefined)
+})
+
+test('Leaderboard verifies completed solo deals, skips bots and keeps only five teams',async t=>{
+ const {DB,db}=setup(t)
+ const game=await import('../lineup.mjs')
+ const {newGame}=await import('../checkpoint.mjs')
+ const api=body=>server.fetch(new Request(site+'/api/leaderboard',body?{
+  method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)
+ }:{}),{DB})
+ const entries=await (await api()).json()
+ assert.deepEqual(entries.map(e=>e.score),[32,29,27,25,23])
+ assert.deepEqual(entries[0].team,[6,8,14,10,17,game.pancakeId(4)])
+ for(let seed=1;seed<=7;seed++){
+  const s=newGame(game,{seed,players:seed%5+2,mixed:true})
+  while(s.q)s.advance(s.q.i?s.pending:0)
+  const body={...s.finish(),name:'Bea',score:999}
+  assert.equal((await api({...body,moves:body.moves.slice(0,-1)})).status,400)
+  assert.equal((await api(body)).status,200)
+  assert.equal((await api(body)).status,200)
+  const rows=db.prepare('SELECT * FROM des_leaders').all()
+  assert.equal(rows.length,Math.min(seed,5))
+  assert(rows.every(r=>r.name==='Bea'&&r.score===game.scoringFor(r.rules).score(JSON.parse(r.team))))
+ }
 })

@@ -1,0 +1,61 @@
+.hofSlot:empty{display:none}
+.hofSlot{position:relative;z-index:4;container-type:inline-size}
+.hofSlot .hofAward{position:relative;isolation:isolate;display:flex;align-items:center;gap:3.2%;padding:3.6% 3.2%;width:100%;margin:0 0 10px;min-height:74px;border-radius:13px;border:0;box-shadow:inset 0 0 0 1px #ffcf6555,0 3px 0 #a37524;color:#fff;text-align:left;background:radial-gradient(circle at 10% 60%,#96643788,transparent 28%),linear-gradient(115deg,#1e3852,#081b33 79%);cursor:pointer;animation:hofPop .68s cubic-bezier(.2,.76,.2,1) both}
+.hofAward::before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;background:linear-gradient(115deg,transparent 40%,#fff4 49%,transparent 57%) 120% 0/400% 100%;animation:hofShine 1s .3s both}
+.hofAward .hofCup{width:16%;flex:none;filter:drop-shadow(0 3px 4px #0003);animation:hofLift .8s .13s both}
+.hofAward>span{font:500 clamp(13px,4.4cqw,17px)/1.15 var(--ui-sans);min-width:0;overflow-wrap:anywhere}
+.hofAward strong{display:block;font:400 clamp(14px,5.25cqw,23px)/1.16 Bungee;color:#ffdd80;margin-top:4px;letter-spacing:-.03em}
+.hofAward svg:last-of-type{width:9%;margin-left:auto;flex:none;transition:translate .2s}
+.hofAward:hover svg:last-of-type{translate:2px 0}
+.hofAward i{position:absolute;pointer-events:none;top:45%;width:5px;height:10px;border-radius:1px;opacity:0}
+@keyframes hofShine{to{background-position:-20% 0}}
+@keyframes hofPop{0%{opacity:0;transform:translateY(16px) scale(.77)}48%{opacity:1;transform:scale(1.035)}75%{transform:scale(.985)}}
+@keyframes hofLift{0%{transform:rotate(-23deg) scale(.5)}50%{transform:rotate(12deg) scale(1.26)}75%{transform:rotate(-6deg)}}
+dialog.hofModal{padding:0;border:0;width:100%;max-width:100%;height:100dvh;max-height:100dvh;background:#08192e;color:white}
+.hofModal iframe{border:0;width:100%;height:calc(100% - 52px);display:block}
+.hofModal>button{background:none;color:white;border:0;height:52px}
+@media(prefers-reduced-motion:reduce){.hofSlot .hofAward,.hofAward::before,.hofAward .hofCup{animation:none}}
+#board .matchFinal .hofSlot:not(:empty){margin-top:4px}
+#board .matchFinal .hofSlot .hofAward:last-child{margin-bottom:3px}
+@media(max-width:790px){#board .matchFinal .hofSlot:not(:empty){margin:12px 12px 0}}
+@media(prefers-reduced-motion:no-preference){
+ .hofSlot:not(:empty){animation:hofReveal .48s cubic-bezier(.2,.76,.2,1) both}
+ .hofAward .hofCup{animation:hofLift .8s .13s both, hofFloat 3.4s 1s infinite ease-in-out}
+ .hofAward::before{animation:hofShine 1s .3s both,hofGlint 6.5s 1.3s infinite ease-in-out}
+ @keyframes hofReveal{from{clip-path:inset(-100% -15% 100%);opacity:0;translate:0 -12px}to{clip-path:inset(-200% -20% -120%);opacity:1;translate:0 0}}
+ @keyframes hofFloat{50%{transform:translateY(-2px) rotate(-3deg)}}
+ @keyframes hofGlint{0%,70%{background-position:120% 0;opacity:0}75%,95%{opacity:.42}100%{background-position:-20% 0;opacity:0}}
+}
+body.podium{background:radial-gradient(ellipse at 50% 8%,#1d4164,#091d36 58%,#061427);background-attachment:fixed;min-height:100dvh;color:#fffaf1;margin:0;overflow:auto;display:block;font-family:var(--ui-sans)}
+.podium #board.lineup{display:block;max-width:1270px;width:100%;height:auto;min-height:0;margin:auto;padding:0 clamp(12px,3vw,40px) 32px;overflow:visible;color:inherit;background:none}
+.teamBox{border-radius:21px;border:1px solid #86d8fa38;background:linear-gradient(150deg,#193c5f,#0b1c33 80%);padding:clamp(14px,2vw,24px);box-shadow:0 15px 30px #0002;min-width:0;container-type:inline-size}
+.titleRow{margin:0 auto 21px;gap:10px}
+.podium .titleRow h2{font:700 clamp(17px,5.7cqw,23px)/1.2 var(--ui-sans);margin:0;color:white}
+.titleRow b{margin-left:auto;color:#22e2d4;font-size:clamp(20px,7.5cqw,31px)}
+.podium #board.lineup .finalTeam{width:100%;--row-gap:5.8cqw;--col-gap:3cqw}
+.podium #board.lineup .finalSlot{animation:none}
+.podium #board.lineup .scoreMark{width:clamp(16px,7.6cqw,29px);font:400 clamp(8px,3.8cqw,14px)/1 Bungee}
+.podium #board.lineup .scoreOwn{font:400 clamp(9px,12cqw,17px)/1 Bungee;min-width:2.15em;height:2.15em}
+.galleryTitle{padding:25px 0;display:grid;justify-items:center}
+.galleryTitle svg{width:54px;filter:drop-shadow(0 4px 17px #ffd57544)}
+.podium .galleryTitle h1{font:400 clamp(29px,5vw,48px)/1.1 Bungee;margin:12px 0 3px;color:#fff6de}
+.galleryTitle p,.footnote{color:#bbcee2;margin:0}
+.league{display:grid;grid-template-columns:1.55fr 1fr 1fr;gap:16px;align-items:start}
+.league .teamBox{padding:clamp(12px,1.5vw,20px)}
+.league .teamBox.gold{grid-row:span 2;border:1px solid #fac863aa;background:radial-gradient(circle at 20% 0,#50432c,#142d47 55%,#0a192b);box-shadow:0 6px 42px #03142677}
+.positionTag{color:#0b1e36;background:#b6d4e9;margin:0;width:clamp(28px,11cqw,44px);font-size:clamp(13px,5cqw,20px)}
+.gold .positionTag{background:#ffda7f}
+.gold .titleRow b{color:#ffdb7f}
+.focusTeam{outline:3px solid #21e1d2;outline-offset:3px}
+.podium #inspect{border:0;background:#0b2038;color:white;padding:12px;border-radius:20px;width:min(92vw,50dvh,420px);overflow:visible}
+#inspect::backdrop{background:#010e20df}
+#inspect .art{position:relative;container-type:inline-size;width:100%;aspect-ratio:5/7}
+#inspect>button{border-radius:50%;width:36px;height:36px;position:absolute;right:-8px;top:-14px;z-index:5;border:1px solid #fff8;background:#112840;color:white;padding:0;font-size:24px}
+#inspect .reason{display:grid;gap:5px;text-align:center;padding:14px 0 5px}
+.reason b{color:#22e2d4;font-size:19px}
+@media(max-width:970px){.league{grid-template-columns:1fr 1fr}.league .teamBox.gold{grid-row:auto}.resultWrap{gap:10px}}
+.podium .titleRow{display:flex;align-items:center}
+.podium .positionTag{display:grid;place-items:center;aspect-ratio:1;border-radius:50%}
+.podium .leagueHome{display:inline-block;color:white;text-decoration:none;margin-top:18px;font-weight:600}
+.podium #board.lineup{box-sizing:border-box}
+@media(max-width:760px){.podium .league{grid-template-columns:1fr;max-width:470px;margin:auto}}

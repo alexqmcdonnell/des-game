@@ -1,3 +1,4 @@
+import {checkResult,showLeaderboard} from './leaderboard.mjs'
 import {presence,knownName} from './presence.mjs'
 import {chefStack} from './lineup-cards.mjs?v=111'
 import {offerReview} from './final-review.mjs'
@@ -49,7 +50,9 @@ if(location.protocol.startsWith('http')){
 }
 // Safari can send a native pinch gesture even with touch-action on the table.
 document.addEventListener("gesturestart",event=>event.preventDefault(),{passive:false})
-launch(game)
+const query=new URLSearchParams(location.search)
+if(query.has('leaderboard'))showLeaderboard(root,Number(query.get('leaderboard')))
+else launch(game)
 warmCards()
 function launch(M){
  const {meta}=M
@@ -158,7 +161,7 @@ function launch(M){
   readyInfo=Array.isArray(data.ready)?{ready:data.ready.slice(),me:data.me}:null
   selection=mix=swapFrom=finalHand=finalPair=null
   g={log:v.log,trash}
-  session={frames,highlight}
+  session={frames,highlight,finishId:data.finishId,me:data.me}
   q=v.question||watch
   const newEvents=state?Math.max(0,v.log.length-state.log.length):0
   receive({...v,newEvents,pace:'Normal'})
@@ -1642,6 +1645,7 @@ function launch(M){
    if(won){
     root.querySelector('.handarea').innerHTML=finalTable(v,who,total,(c,points,boosted,result)=>card(c,boosted?'boosted':'',-1,points,result),avatar,playButton(session.highlight,who,avatar))
     if(v.finalPosition)offerReview(root,v.finalPosition,v.rules,M.reviewFinal)
+    checkResult(root,session,myName).catch(()=>{})
    }
    for(const slot of root.querySelectorAll('.position .playing')){
     const cell=slot.parentElement

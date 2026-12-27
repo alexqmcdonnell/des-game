@@ -74,7 +74,7 @@ function plan(M,g,q,policy){
  return M.bot(botView(g,q.i),q,g.styles?.[q.i]||'balanced',policy)
 }
 
-function table(M,config,saved=null){
+function table(M,config,saved=null,verify=null){
  // Preserve the policy of pre-upgrade saves. Their checksums depend on
  // the same opponent making the same move on every step of the replay.
  const {seed,first,players,six,mixed=false,policy=1,peaceful=false,rules=0}=config
@@ -90,7 +90,7 @@ function table(M,config,saved=null){
  const stream=M.play(g),moves=[]
  let saveEnabled=!!saved
  const history=historyRecorder()
- const session={g,seed,frames:history.frames,get highlight(){return history.highlight},lastStart:0,dealt:g.hands[0].length,q:stream.next().value,advance,saveDeal}
+ const session={g,seed,finish:()=>({seed,first,players,six,rules,moves:moves.slice()}),frames:history.frames,get highlight(){return history.highlight},lastStart:0,dealt:g.hands[0].length,q:stream.next().value,advance,saveDeal}
  session.pending=plan(M,g,session.q,policy)
 
  function step(index){
@@ -147,6 +147,11 @@ function table(M,config,saved=null){
   }
  }
 
+ if(verify){
+  for(const index of verify)step(index)
+  if(session.q||!g.finalPositions)throw RangeError('Incomplete game')
+  return g
+ }
  if(saved){
   const {check,...data}=config
   for(const index of data.moves)step(index)
@@ -193,3 +198,12 @@ export function resumeGame(M,{players,six=false}={}){
 
 // Use the same public view for bot tournaments and live play.
 export {botView}
+
+// Replay only, with no access to browser storage or the caller's claimed score.
+// step() also validates each automatic pass and every simulated player's move.
+export function verifiedFinish(M,{players,first,seed,moves,rules,six}){
+ if(rules!==M.RULES||!Number.isInteger(seed)||seed<0||seed>4294967295||
+    !Number.isInteger(players)||players<2||players>6||!Number.isInteger(first)||first<0||first>=players||
+    typeof six!=='boolean'||!Array.isArray(moves)||moves.length>MAX_MOVES)throw RangeError('Invalid deal')
+ return table(M,{players,first,seed,rules,six,mixed:true,policy:2,peaceful:true},null,moves)
+}

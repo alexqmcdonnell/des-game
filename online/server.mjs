@@ -1,3 +1,4 @@
+import {leaderboard} from './leaderboard.mjs'
 import {startTie,throwTie,tieView} from '../tiebreak.mjs'
 import {faceCount,freeFace,randomFace} from '../faces.mjs'
 import {table} from './engine.mjs'
@@ -72,7 +73,7 @@ function advanceBot(room,engine){
 
 function openLobby(room){
  room.status='lobby'
- for(const k of ['seed','first','moves','peaceful','rules','ready','tie','botAt'])delete room[k]
+ for(const k of ['seed','first','moves','peaceful','rules','ready','tie','botAt','record'])delete room[k]
 }
 function settled(room){
  return room.status==='finished'&&(!room.ready||room.ready.length===room.names.length)&&!(room.tie?.queue.length>1)
@@ -91,6 +92,7 @@ function scheduleBots(room,engine,now){
    return
   }
   room.status='finished'
+  room.record={id:crypto.randomUUID(),finished:now,teams:engine.g.rows,scores:engine.g.finalPositions.map(p=>p.actual)}
   room.ready=botSeats(room)
   const {winners,countOrder}=engine.snapshot(0).v
   room.tie=startTie(winners,countOrder)
@@ -108,6 +110,7 @@ function result(code,rev,room,me,engine){
  const out={code,rev,status,names,me,game,faces:room.faces}
  const bots=botSeats(room)
  if(bots.length)out.bots=bots
+ if(room.record)out.finishId=room.record.id
  if(room.chat)out.chat=room.chat
  if(room.replayReady)out.replayReady=room.replayReady.slice()
  if(game&&status!=='lobby')out.snapshot=(engine||table(room)).snapshot(me)
@@ -406,7 +409,8 @@ export default {
   const reply=(body,status=200)=>Response.json(body,{status,headers})
   const url=new URL(request.url),origin=request.headers.get('Origin')
   const isLive=url.pathname==='/api/live'
-  if(!isLive&&url.pathname!=='/api/table')return reply({error:'Not found.'},404)
+  const scores=url.pathname==='/api/leaderboard'
+  if(!isLive&&!scores&&url.pathname!=='/api/table')return reply({error:'Not found.'},404)
   if(origin&&origin!==url.origin)return reply({error:'Use the official game site.'},403)
   if(origin)headers.set('Access-Control-Allow-Origin',origin)
   if(request.method==='OPTIONS'){
@@ -415,6 +419,7 @@ export default {
    headers.set('Access-Control-Max-Age','86400')
    return new Response(null,{status:204,headers})
   }
+  if(scores){try{return await leaderboard(request,env.DB,playerName)}catch{return reply({error:'Scores unavailable'},503)}}
   if(request.method!=='POST')return reply({error:'Use POST.'},405)
   try{return reply(await (isLive?live:serve)(env.DB,await readBody(request,isLive)))}
   catch(error){
