@@ -1,3 +1,5 @@
+import {dreamArt} from '../dream-face.mjs'
+import {getCard} from '../lineup.mjs'
 import {presence} from '../presence.mjs'
 import {tableChat} from '../table-chat.mjs'
 import {face,faceCount,freeFace} from '../faces.mjs'
@@ -15,6 +17,7 @@ const newKey=()=>Array.from(random(32),b=>b.toString(16).padStart(2,'0')).join('
 const format=code=>code.slice(0,5)+' '+code.slice(5)
 const clean=s=>s.trim().split('#').at(-1).replace(/[\s-]/g,'').toUpperCase()
 const valid=code=>/^[A-Z2-9]{10}$/.test(code)
+const watchKey=code=>'des.online.watch.'+code
 const seatKey=code=>'des.online.seat.'+code
 const lastKey='des.online.last'
 const lobbyKey='des.online.lobby'
@@ -83,6 +86,7 @@ export function connect({endpoint,onState,cover}){
  banner.append(message,retry)
  document.body.append(menu,banner)
 
+ const watchSession=newKey()
  let auth=null,data=null,draft=null,request=null,timer,offline=false,checkMove=false,storageOK=true
  let chat
  function clearChat(){chat?.dispose();chat=null}
@@ -216,7 +220,7 @@ export function connect({endpoint,onState,cover}){
     draft={action,code:joining?entered:newCode(),token:saved||newKey()}
    }
    auth={code:draft.code,token:draft.token}
-   send(action,{name:n})
+   send(action,{name:n,watch:joining})
   }
  }
  function busy(value){
@@ -451,6 +455,7 @@ export function connect({endpoint,onState,cover}){
  }
  function clearSeat(){
   if(!auth)return
+  save(watchKey(auth.code),null)
   if(get(seatKey(auth.code))===auth.token)save(seatKey(auth.code),null)
   if(get(lastKey)===auth.code)save(lastKey,null)
   desiredFace=afterFace=null
@@ -464,7 +469,74 @@ export function connect({endpoint,onState,cover}){
   clearTimeout(timer)
   history.replaceState(history.state,'',invite(''))
  }
+ function watchView(next){
+  if(!data){
+   save(watchKey(auth.code),auth.token)
+   save(savedName,next.viewer)
+   history.replaceState(history.state,'',invite(auth.code))
+   shell(`<h2 id="roomHeading">Watching live</h2>
+    <div class="watchCall" role="status"></div><div class="watchTeams"></div>
+    <p id="watchSeat"></p><button class="roomFoot" id="stopWatching">Stop watching</button><div id="roomNote" role="status"></div>`)
+   $('#stopWatching').onclick=()=>send('unwatch')
+   $('.roomTitleRow .menuBack').onclick=()=>{
+    save(watchKey(auth.code),null)
+    fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},keepalive:true,
+     body:JSON.stringify({...auth,action:'unwatch'})}).catch(()=>{})
+   }
+  }
+  data=next
+  const {rows,names,active,faces,scores,champion}=next
+  $('#roomHeading').textContent=!rows?'Waiting for a seat':scores?'Final scores':
+   next.final?'Final Optimization':active==null?'Final scoring':'Watching · Round '+next.round
+  $('.watchCall').textContent=scores?names[champion]+' wins!':rows?next.call||'The game has started.':'The table is full.'
+  $('#watchSeat').textContent=next.waiting?'You’ll join when a seat opens.':'You’ll automatically join the next game.'
+  const grid=$('.watchTeams')
+  grid.replaceChildren()
+  for(const [i,name] of names.entries()){
+   const team=document.createElement('section')
+   if(active===i)team.className='watchActive'
+   const label=document.createElement('h3')
+   label.innerHTML=face(faces[i])
+   label.append(name)
+   if(scores){
+    const total=document.createElement('strong')
+    total.textContent=scores[i]+'★'
+    label.append(total)
+   }
+   team.append(label)
+   for(const id of rows?.[i]??[]){
+    const cell=document.createElement('span')
+    if(id!=null){
+     const card=getCard(id),img=new Image()
+     img.src=dreamArt(id)
+     img.alt=card.name
+     const title=document.createElement('small')
+     title.textContent=card.name.replace(/ Des$/,'')
+     cell.append(img,title)
+     const bonus=card.mealBonus||card.growth
+     if(card.height>1||bonus){
+      const mark=document.createElement('b')
+      mark.textContent=bonus?'+'+bonus:card.height
+      cell.append(mark)
+     }
+    }
+    team.append(cell)
+   }
+   grid.append(team)
+  }
+ }
  function accept(next,action){
+  if(next.status==='watching'){
+   offline=false
+   show()
+   watchView(next)
+   return
+  }
+  if(data?.status==='watching'&&!next.unchanged){
+   save(watchKey(auth.code),null)
+   data=null
+   if(!cover)board.innerHTML=''
+  }
   if(!next.unchanged){
    if(next.code!==auth.code||!Array.isArray(next.names))throw Error('Invalid room')
    if(!data){
@@ -563,16 +635,17 @@ export function connect({endpoint,onState,cover}){
   if(replayLobby)poll.rev=replayLobby.rev
   // Keep bot throws behind the score reveal, even when we're spectating.
   if(data?.tie&&data.tie.champion==null&&!$('.lastRally[open]'))poll.counting=true
-  send('poll',poll)
+  if(data?.status==='watching')send('watch')
+  else send('poll',poll)
  }
  async function send(action,extra={}){
-  const poll=action==='poll',entry=action==='create'||action==='join'
+  const poll=action==='poll'||action==='watch',entry=action==='create'||action==='join'
   if(request){
    if(request.action==='face'&&!poll){
     afterFace??=()=>send(action,extra)
     return
    }
-   if(request.action!=='poll'||poll)return
+   if(!['poll','watch'].includes(request.action)||poll)return
    request.controller.abort()
   }
   clearTimeout(timer)
@@ -584,7 +657,8 @@ export function connect({endpoint,onState,cover}){
   try{
    const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},
     credentials:'same-origin',cache:'no-store',referrerPolicy:'no-referrer',signal:controller.signal,
-    body:JSON.stringify({action,...auth,rev:data?.rev,...extra})})
+    body:JSON.stringify({action,...auth,rev:data?.rev,...extra,
+     ...(action==='watch'||extra.watch?{watchSession}:{})})})
    const body=await response.json()
    if(!response.ok)throw Object.assign(Error(body.error||'Please try again.'),{status:response.status})
    result=body
@@ -639,6 +713,13 @@ export function connect({endpoint,onState,cover}){
  },events)
  window.addEventListener('hashchange',()=>{if(!cover)location.reload()},events)
  window.addEventListener('online',sync,events)
+ // Release the queue position on navigation without forfeiting a seat
+ // already granted by the host. Reloads renew it from a new page session.
+ window.addEventListener('pagehide',()=>{
+  if(data?.status!=='watching'||!auth)return
+  fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},keepalive:true,
+   body:JSON.stringify({...auth,action:'watch',away:true,watchSession})}).catch(()=>{})
+ },events)
  window.addEventListener('pageshow',sync,events)
  function dispose(){
   clearChat()
@@ -650,12 +731,13 @@ export function connect({endpoint,onState,cover}){
   banner.remove()
  }
  function openSeat(code){
-  const token=valid(code)&&get(seatKey(code))
+  const watch=valid(code)&&get(watchKey(code))
+  const token=valid(code)&&(watch||get(seatKey(code)))
   if(!token)return form(code,code&&!valid(code)?'Check the code in your invite.':'')
   auth={code,token}
   history.replaceState(history.state,'',invite(code))
   shell('<h2 id="roomHeading">Returning to your game</h2><p id="roomNote" role="status">Checking your seat…</p><a class="roomFoot" href="index.html#ai">Play vs AI</a>')
-  send('poll')
+  send(watch?'watch':'poll')
  }
  openSeat(clean(location.hash))
  return {dispose,playAgain,replayMessage,mountChat(el,anchor,timeline){chat?.mount(el,anchor,timeline)},rally(point,index){send('rally',{game:data.game,point,index})},move(index){if(data?.status==='playing')send('move',{index})},ready(){if(data?.status==='finished')send('ready')},room}

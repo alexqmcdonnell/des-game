@@ -1,0 +1,55 @@
+// A real late arrival follows a deal and is seated for the rematch.
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+const base='http://127.0.0.1:18177',code='ABCDEFGHJK'
+;(async()=>{
+ const {tableServer}=await import('../online/node-server.mjs')
+ const server=tableServer({origins:[base]}).listen(18177,'127.0.0.1')
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium'})
+ async function act(i,action,extra={}){
+  const response=await fetch(base+'/api/table',{method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({action,code,name:['Alex','Des'][i],token:String(i+1).repeat(64),...extra})})
+  const json=await response.json()
+  assert.equal(response.status,200,action+' '+json.error)
+  return json
+ }
+ try{
+  await act(0,'create')
+  await act(1,'join')
+  let state=await act(0,'start',{rev:2})
+  const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true,reducedMotion:'reduce'})
+  const errors=[]
+  page.on('pageerror',e=>errors.push(e.message))
+  page.setDefaultTimeout(8500)
+  await page.addInitScript(()=>localStorage.setItem('des.tour.v1','done'))
+  await page.goto(base+'/online.html#'+code)
+  await page.fill('#roomName','Sam')
+  await page.tap('#roomSubmit')
+  await page.waitForSelector('.watchTeams section:nth-child(2)')
+  for(let n=0;state.status==='playing';n++){
+   assert(n<400)
+   const {snapshot,me,rev}=state.snapshot.v.question?state:await act(1-state.me,'poll')
+   const q=snapshot.v.question
+   state=await act(me,'move',{rev,index:q.type==='rps'&&snapshot.v.turn!==0?1:0})
+   if(n===10){
+    await page.reload()
+    await page.waitForSelector('.watchTeams img')
+    assert.equal(await page.locator('.hand,.watchTeams strong,#readyCount').count(),0)
+    if(process.env.ARTIFACTS)await page.screenshot({path:process.env.ARTIFACTS+'/watch.png'})
+   }
+  }
+  await act(0,'ready')
+  state=await act(1,'ready')
+  while(state.tie&&state.tie.champion==null){
+   for(const i of [0,1])state=await act(i,'rally',{game:state.game,point:state.tie.point,index:i})
+  }
+  await page.waitForSelector('.watchTeams strong')
+  const lobby=await act(0,'reopen',{game:state.game,rev:state.rev})
+  assert.deepEqual(lobby.names,['Alex','Des','Sam'])
+  await page.waitForSelector('#roomSeats .ownSeat')
+  await act(0,'start',{rev:lobby.rev})
+  await page.waitForSelector('.hand .playing')
+  assert.deepEqual(errors,[])
+  console.log('PASS late invite, reload, watch finish, automatic seat and playable rematch')
+ }finally{await browser.close();server.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

@@ -1,3 +1,4 @@
+import {lastPlay} from '../narration.mjs'
 import {leaderboard} from './leaderboard.mjs'
 import {startTie,throwTie,tieView} from '../tiebreak.mjs'
 import {faceCount,freeFace,randomFace} from '../faces.mjs'
@@ -7,7 +8,7 @@ import {decisionTime} from '../pace.mjs'
 import {RULES,canCancel,bot,names as defaultNames} from '../lineup.mjs'
 
 const DAY=24*60*60*1000
-const actions=new Set(['create','join','rename','addBot','face','start','move','poll','chat','resume','reopen','rematch','leave','remove','ready','rally'])
+const actions=new Set(['create','join','watch','unwatch','rename','addBot','face','start','move','poll','chat','resume','reopen','rematch','leave','remove','ready','rally'])
 class TableError extends Error{
  constructor(status,message){super(message);this.status=status}
 }
@@ -133,6 +134,40 @@ const pollSQL=`SELECT rev,CASE WHEN rev=? AND (json_extract(payload,'$.botAt') I
  THEN json_extract(payload,'$.chat') END AS messages
  FROM des_rooms WHERE room_key=? AND expires>?`
 
+// Spectators have a separate, short-lived queue. They never enter the
+// active roster, determine turn order, receive a seat snapshot or vote.
+function seatWaiting(room,now){
+ if(!room.watchers?.length||room.status!=='lobby')return
+ room.watchers=room.watchers.filter(w=>{
+  if(w.until<=now||room.names.some(n=>n.toLowerCase()===w.name.toLowerCase()))return false
+  if(room.keys.length===6)return true
+  room.keys.push(w.key)
+  room.names.push(w.name)
+  room.faces.push(randomFace(room.faces))
+  room.replayReady?.push(null)
+  return false
+ })
+}
+function publicTable(room,rev,code,viewer){
+ const {names,faces,game,status}=room
+ const position=room.watchers.indexOf(viewer)
+ const out={code,rev,game,names,faces,status:'watching',viewer:viewer.name,
+  waiting:position+names.length>=6}
+ if(status==='lobby')return out
+ const {g,q}=table(room)
+ // Build a fresh allowlist, never a redacted player's snapshot.
+ out.rows=g.rows
+ out.round=g.round
+ out.active=q?.i??null
+ out.final=q?.type==='finalSwap'
+ out.call=lastPlay(g.log).map(p=>typeof p==='number'?names[p]:p).join('')
+ if(settled(room)){
+  out.scores=g.finalPositions.map(p=>p.actual)
+  out.champion=room.tie?.champion??g.winners[0]
+ }
+ return out
+}
+
 async function serve(db,body){
  const {action,code,token,index,seat}=body
  const [key,credential]=await Promise.all([digest(code),digest(code+':'+token)])
@@ -178,6 +213,41 @@ async function serve(db,body){
    continue
   }
   let engine
+  if(action==='watch'&&me>=0)return body.away?{unchanged:true}:result(code,rev,room,me)
+  if(action==='unwatch'&&me>=0)return result(code,rev,room,me)
+  if(action==='watch'||action==='unwatch'||action==='join'&&body.watch===true&&me<0&&room.status!=='lobby'){
+   const watchers=room.watchers??=[]
+   let viewer=watchers.find(w=>w.key===credential)
+   if(!viewer&&action!=='join')fail(401,'Reopen the invite to join the table.')
+   const leaving=action==='unwatch'
+   const session=typeof body.watchSession==='string'&&/^[a-f0-9]{64}$/.test(body.watchSession)?body.watchSession:null
+   const away=action==='watch'&&body.away===true
+   if(away&&(!session||viewer.session!==session))return {unchanged:true}
+   if(!viewer||leaving||away||session!==viewer.session||viewer.until-now<15000){
+    room.watchers=watchers.filter(w=>w.until>now&&(!leaving||w!==viewer))
+    if(!leaving){
+     const name=viewer?.name??playerName(body.name)
+     if(room.names.some(n=>n.toLowerCase()===name.toLowerCase())||
+        room.watchers.some(w=>w!==viewer&&w.name.toLowerCase()===name.toLowerCase()))
+      fail(409,'That name is taken. Pick another one.')
+     if(!room.watchers.includes(viewer)){
+      if(room.watchers.length>=12)fail(409,'The viewing area is full.')
+      viewer={name,key:credential}
+      room.watchers.push(viewer)
+     }
+     viewer.session=session
+     viewer.until=away?0:now+30000
+    }
+    // Match concurrent moves without changing their revision.
+    const saved=await db.prepare('UPDATE des_rooms SET payload=? WHERE room_key=? AND rev=? AND payload=?')
+     .bind(JSON.stringify(room),key,rev,payload).run()
+    if(!saved.meta.changes)continue
+   }
+   if(away)return {unchanged:true}
+   if(leaving)return {left:true}
+   if(action==='watch'&&body.rev===rev)return {unchanged:true}
+   return publicTable(room,rev,code,viewer)
+  }
   if(action==='create'){
    if(me!==0)fail(409,'That code is taken. Please create another game.')
    return result(code,rev,room,me)
@@ -344,6 +414,7 @@ async function serve(db,body){
     room.ready.push(me)
    }
   }
+  seatWaiting(room,now)
   if(room.replayReady&&action!=='reopen')room.replayRevision=rev+1
   if(engine||action==='ready'||action==='rally'||action==='poll')scheduleBots(room,engine,now)
   // Checking the previous payload too prevents an old request from updating

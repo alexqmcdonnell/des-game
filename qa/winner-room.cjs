@@ -18,12 +18,13 @@ const code='ABCDEF2345',me=2
    p.setDefaultTimeout(10000)
    const ready=[0]
    let rev=123
+   await p.route('**/api/leaderboard*',r=>r.fulfill({json:[{seat:null},{seat:width===320?me:0,name:names[0]}]}))
    await p.route('**/api/table*',r=>{
     if(r.request().postDataJSON().action==='ready'){
      ready.splice(0,1,...names.map((_,i)=>i))
      rev++
     }
-    return r.fulfill({json:{code,me,names,snapshot,rev,game:1,status:'finished',ready}})
+    return r.fulfill({json:{finishId:'test',code,me,names,snapshot,rev,game:1,status:'finished',ready}})
    })
    await p.addInitScript(code=>localStorage.setItem('des.online.seat.'+code,'1'.repeat(64)),code)
    await p.goto(new URL('online.html#'+code,process.argv[2]||'http://127.0.0.1:4180/').href)
@@ -52,6 +53,11 @@ const code='ABCDEF2345',me=2
    await p.tap('.winnerShow')
    await p.waitForSelector('.matchFinal')
    assert.equal(await p.innerText('.victor .score'),total)
+   await p.waitForSelector('.hofAward')
+   assert.equal(await p.innerText('.hofAward span span'),(width===320?'You':names[0])+' played the')
+   if(process.env.ARTIFACTS)await p.screenshot({path:process.env.ARTIFACTS+'/score'+width+'.png'})
+   await p.tap('.hofAward')
+   await p.tap('.hofModal button')
    await p.tap('.roomChatTicker')
    assert(await p.locator('.chatHistory [role=log] p').count()>1)
    await p.fill('.chatHistory input','Well played!')
