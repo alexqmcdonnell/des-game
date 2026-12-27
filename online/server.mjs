@@ -25,7 +25,7 @@ function playerName(value){
  return name
 }
 
-async function readBody(request){
+async function readBody(request,isLive=false){
  if(request.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase()!=='application/json')
   fail(415,'Send a JSON request.')
  // Bound the body even if the browser does not send a Content-Length.
@@ -42,6 +42,7 @@ async function readBody(request){
  }
  let body
  try{body=JSON.parse(text+decoder.decode())}catch{fail(400,'Invalid JSON.')}
+ if(isLive)return body
  if(!actions.has(body?.action))fail(400,'Unknown game action.')
  if(typeof body.code!=='string'||!/^[A-Z2-9]{10}$/.test(body.code))
   fail(400,'Enter the 10-character game code.')
@@ -344,12 +345,58 @@ async function serve(db,body){
  stale()
 }
 
+// Read only the public fields for authenticated, unexpired seats. An AI
+// game reports its human player only. No game state or invite data is sent.
+async function live(db,body){
+ const now=Date.now(),mode=body?.mode
+ if(typeof body?.session!=='string'||!/^[a-f0-9]{32}$/.test(body.session)||!['home','ai','room'].includes(mode))
+  fail(400,'Invalid presence.')
+ const session=await digest(body.session)
+ let room=null,seat=null,name=null,face=null
+ if(mode==='room'){
+  if(typeof body.code!=='string'||!/^[A-Z2-9]{10}$/.test(body.code)||typeof body.token!=='string'||!/^[a-f0-9]{64}$/.test(body.token))fail(400,'Invalid seat.')
+  room=await digest(body.code)
+  seat=await digest(body.code+':'+body.token)
+ }else{
+  name=mode==='home'&&!body.name?'Guest':playerName(body.name)
+  face=Number.isInteger(body.face)&&body.face>=0&&body.face<faceCount?body.face:0
+ }
+ await db.batch([
+  db.prepare('DELETE FROM des_presence WHERE expires<=?').bind(now),
+  db.prepare('INSERT OR REPLACE INTO des_presence(session,expires,mode,name,face,room,seat) VALUES(?,?,?,?,?,?,?)')
+   .bind(session,now+45000,mode,name,face,room,seat)
+ ])
+ if(mode!=='home')return {ok:true}
+ const {results}=await db.prepare(`SELECT p.mode,p.room,p.seat,
+  coalesce(p.name,json_extract(r.payload,'$.names['||k.key||']')) AS name,
+  coalesce(p.face,json_extract(r.payload,'$.faces['||k.key||']'),0) AS face,
+  json_extract(r.payload,'$.status') AS status
+  FROM des_presence p LEFT JOIN des_rooms r ON p.room=r.room_key AND r.expires>?
+  LEFT JOIN json_each(r.payload,'$.keys') k ON k.value=p.seat
+  WHERE p.expires>? AND (p.mode!='room' OR k.key IS NOT NULL)
+  ORDER BY p.session LIMIT 500`).bind(now,now).all()
+ const groups=new Map(),seen=new Set()
+ let count=0
+ for(const p of results){
+  if(p.seat&&seen.has(p.seat))continue
+  if(p.seat)seen.add(p.seat)
+  const key=p.room||p.mode
+  if(!groups.has(key))groups.set(key,{status:p.status||p.mode,names:[],faces:[]})
+  const group=groups.get(key)
+  group.names.push(p.name)
+  group.faces.push(p.face)
+  count++
+ }
+ return {count,groups:[...groups.values()]}
+}
+
 export default {
  async fetch(request,env){
   const headers=new Headers({'Cache-Control':'no-store','Vary':'Origin','X-Content-Type-Options':'nosniff'})
   const reply=(body,status=200)=>Response.json(body,{status,headers})
   const url=new URL(request.url),origin=request.headers.get('Origin')
-  if(url.pathname!=='/api/table')return reply({error:'Not found.'},404)
+  const isLive=url.pathname==='/api/live'
+  if(!isLive&&url.pathname!=='/api/table')return reply({error:'Not found.'},404)
   if(origin&&origin!==url.origin)return reply({error:'Use the official game site.'},403)
   if(origin)headers.set('Access-Control-Allow-Origin',origin)
   if(request.method==='OPTIONS'){
@@ -359,7 +406,7 @@ export default {
    return new Response(null,{status:204,headers})
   }
   if(request.method!=='POST')return reply({error:'Use POST.'},405)
-  try{return reply(await serve(env.DB,await readBody(request)))}
+  try{return reply(await (isLive?live:serve)(env.DB,await readBody(request,isLive)))}
   catch(error){
    if(error instanceof TableError)return reply({error:error.message},error.status)
    return reply({error:'The game is unavailable. Please reconnect.'},503)

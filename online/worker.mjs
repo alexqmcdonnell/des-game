@@ -10,7 +10,7 @@ export default {
    url.hostname='desgame.ca'
    return Response.redirect(url.href,308)
   }
-  if(pathname==='/api/table')return table.fetch(req,env)
+  if(pathname==='/api/table'||pathname==='/api/live')return table.fetch(req,env)
   const home=url.hostname==='desgame.ca'?'/index.html':'/online.html'
   const path=pathname==='/'?home:pathname
   if(!Object.hasOwn(files,path))return new Response('Not found',{status:404})

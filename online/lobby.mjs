@@ -1,3 +1,4 @@
+import {presence} from '../presence.mjs'
 import {tableChat} from '../table-chat.mjs'
 import {face,faceCount,freeFace} from '../faces.mjs'
 import {artWall,menuCover,backArrow,arrow} from '../intro.mjs?v=69'
@@ -457,6 +458,7 @@ export function connect({endpoint,onState,cover}){
   clearChat()
   replayLobby=null
   auth=draft=data=null
+  presence('home')
   offline=checkMove=false
   banner.hidden=true
   for(const dlg of document.querySelectorAll('dialog[open]'))if(dlg!==cover)dlg.close()
@@ -492,6 +494,7 @@ export function connect({endpoint,onState,cover}){
   if(changed){
    if(previous?.game!==next.game||next.status==='lobby')clearChat()
    data=next
+   if(!previous)presence('room',{code:auth.code,token:auth.token})
    replayLobby=null
    if(finishedGame(data)){
     if(get(lastKey)===auth.code)save(lastKey,null)
