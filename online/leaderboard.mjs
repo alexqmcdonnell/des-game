@@ -8,7 +8,7 @@ const seeds=[
  ['Ruby',[4,8,14,6,21,17]],
  ['Miles',[6,14,17,4,8,11]],
  ['Vera',[8,14,16,16,21,17]],
- ['Eli',[1,8,4,9,14,17]]
+ ['Eli',[1,8,4,9,14,8]]
 ].map(([name,team],i)=>({name,team,score:game.scoringFor(28).score(team),rules:28,bot:i>0}))
 
 export async function leaderboard(req,db,playerName){

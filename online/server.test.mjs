@@ -659,7 +659,7 @@ test('Leaderboard verifies completed solo deals, skips bots and keeps only five 
   method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)
  }:{}),{DB})
  const entries=await (await api()).json()
- assert.deepEqual(entries.map(e=>e.score),[32,29,27,25,23])
+ assert.deepEqual(entries.map(e=>e.score),[32,29,27,25,25])
  assert.deepEqual(entries[0].team,[6,8,14,10,17,game.pancakeId(4)])
  for(let seed=1;seed<=7;seed++){
   const s=newGame(game,{seed,players:seed%5+2,mixed:true})
