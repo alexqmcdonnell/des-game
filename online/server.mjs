@@ -357,12 +357,13 @@ async function live(db,body){
   if(typeof body.code!=='string'||!/^[A-Z2-9]{10}$/.test(body.code)||typeof body.token!=='string'||!/^[a-f0-9]{64}$/.test(body.token))fail(400,'Invalid seat.')
   room=await digest(body.code)
   seat=await digest(body.code+':'+body.token)
- }else{
-  name=mode==='home'&&!body.name?'Guest':playerName(body.name)
+ }else if(mode==='ai'){
+  name=playerName(body.name)
   face=Number.isInteger(body.face)&&body.face>=0&&body.face<faceCount?body.face:0
  }
  await db.batch([
   db.prepare('DELETE FROM des_presence WHERE expires<=?').bind(now),
+  mode==='home'?db.prepare('DELETE FROM des_presence WHERE session=?').bind(session):
   db.prepare('INSERT OR REPLACE INTO des_presence(session,expires,mode,name,face,room,seat) VALUES(?,?,?,?,?,?,?)')
    .bind(session,now+45000,mode,name,face,room,seat)
  ])
@@ -373,7 +374,7 @@ async function live(db,body){
   json_extract(r.payload,'$.status') AS status
   FROM des_presence p LEFT JOIN des_rooms r ON p.room=r.room_key AND r.expires>?
   LEFT JOIN json_each(r.payload,'$.keys') k ON k.value=p.seat
-  WHERE p.expires>? AND (p.mode!='room' OR k.key IS NOT NULL)
+  WHERE p.expires>? AND (p.mode='ai' OR (p.mode='room' AND k.key IS NOT NULL AND json_extract(r.payload,'$.status')='playing'))
   ORDER BY p.session LIMIT 500`).bind(now,now).all()
  const groups=new Map(),seen=new Set()
  let count=0

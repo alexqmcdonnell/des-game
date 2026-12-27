@@ -426,6 +426,7 @@ function launch(M){
      const results=()=>{
       if(state!==v)return
       countPending=false
+      if(!online)presence('home')
       countDone=true
       render()
       $('.matchFinal').scrollIntoView({block:'start'})

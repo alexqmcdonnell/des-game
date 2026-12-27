@@ -292,16 +292,14 @@ export function connect({endpoint,onState,cover}){
        <button id="roomCopy">${linkIcon}<span aria-live="polite">Copy link</span></button>
        <button id="roomToggleQR" aria-label="Enlarge invite QR code" aria-controls="roomScan" aria-haspopup="dialog" aria-expanded="false"></button>
       </div>
-      <div class="manualCode">Code: <b>${format(code)}</b></div>
       <input id="roomManual" aria-label="Invite link" readonly hidden>
      </div>
      <dialog id="roomScan" aria-labelledby="scanTitle">
       <h3 id="scanTitle">Scan to join</h3>
       <div id="roomQR" role="img" aria-label="Scan to join the game" hidden></div>
-      <b>${format(code)}</b>
       <form method="dialog"><button>Done</button></form>
      </dialog>
-    </div>`:`<p>Game ${data.game} · Code: ${format(code)}</p>`}
+    </div>`:`<p>Game ${data.game}</p>`}
    ${lobby?`<dialog id="renameSeat" aria-labelledby="renameTitle">
     <form novalidate>
      <label id="renameTitle" for="seatName">Your name</label>

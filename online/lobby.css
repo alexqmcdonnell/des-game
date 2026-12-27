@@ -49,9 +49,6 @@ body.atLobby main#board{
  color:#fffaf1;background:#112846;box-shadow:0 2px 4px #0d254622
 }
 #roomForm{display:flex;flex-direction:column}
-#roomScan b{
- font:700 18px/1.3 ui-monospace,monospace;letter-spacing:.055em
-}
 
 .roomPanel #roomSubmit,.roomPanel #roomStart,.roomPanel #roomRematch,.roomPanel #roomScan button{
  margin-top:22px;border:none;min-height:54px;width:100%;font:750 18px/1.25 var(--ui-sans);
@@ -85,7 +82,6 @@ body.atLobby main#board{
 #roomScan h3{margin:0;display:block;font:700 24px Bitter,serif}
 #roomQR{width:min(100%,54dvh);margin:auto}
 #roomQR svg{display:block;width:100%;shape-rendering:crispEdges}
-#roomScan b{display:block}
 #roomScan button{margin-top:12px;min-height:44px}
 #roomScan::backdrop,#roomMenu::backdrop{background:#06152dcc;backdrop-filter:blur(4px)}
 .roomRoster{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:30px;margin:8px 0 4px}
@@ -214,8 +210,6 @@ body.atLobby main#board{
 }
 #roomInvite #roomToggleQR[hidden]{display:none}
 #roomToggleQR svg{display:block;width:100%;height:auto;stroke:none;shape-rendering:crispEdges}
-.manualCode{margin-top:10px;font:500 13px/1.25 var(--ui-sans, system-ui);color:#c3d1e1}
-.manualCode b{-webkit-user-select:all;user-select:all;font:600 14px/1 monospace;letter-spacing:.05em}
 @media(max-height:520px),(max-width:355px){
  #roomInvite{gap:7px}
  #roomInvite #roomCopy{font-size:15px;gap:5px}

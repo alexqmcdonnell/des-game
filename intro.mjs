@@ -193,7 +193,7 @@ export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound
    ${together?'<a href="online.html" class="withFriends">'+friends+'Play vs friends'+arrow+'</a>':''}
    <button class="qsStart" ${resumeRound?'':'autofocus'}>${cpu}${players?'Play vs AI':'Back to the game'}${arrow}</button>
   </div>
-  <div class="learnRow"><button type="button" class="qsTeach" aria-haspopup="dialog">How to play</button>${together?'<button type="button" class="openLive" aria-haspopup="dialog">Live now</button>':''}</div>
+  <div class="learnRow"><button type="button" class="qsTeach" aria-haspopup="dialog">How to play</button>${together?'<button type="button" class="openLive" hidden aria-haspopup="dialog">Live now</button>':''}</div>
   </div>
   ${players?`<section class="aiOptions" aria-labelledby="aiLabel" inert>
    <div class="aiHeading">

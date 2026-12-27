@@ -259,10 +259,14 @@ dialog.dreamWelcome.roomSpread>.teach{display:none}
 .liveNow .powerHead{display:flex;justify-content:space-between;align-items:center}
 .liveNow .powerHead h2{font:700 27px Bitter,serif;color:inherit;margin:0}
 .liveNow .powerHead button{border:0;border-radius:12px;background:#ffffff17;color:white;font-size:25px;width:44px;height:44px;padding:0;box-shadow:none;cursor:pointer}
-.liveNow .feedLine{color:#ccddec;font-size:14px}
+.liveNow .feedLine{color:#ccddec;margin-top:4px;font-size:16px}
 .liveNow .gameList section{background:#fffaf1;color:#0b2038;border-radius:16px;padding:14px}
 .liveNow section+section{margin-top:10px}
-.liveNow .gameHeading{font:700 18px Bitter,serif}
+.dreamWelcome .learnRow .openLive[hidden]{display:none}
+.liveNow .gameHeading{font:700 18px Bitter,serif;margin:0}
+.liveNow .feedRoster+.feedRoster{border-top:1px solid #0b20381c;padding-top:11px}
+.liveNow .gamePerson{padding:6px 10px;background:#e1f4f0;border-radius:18px;min-width:0}
+.liveNow .gamePerson svg{width:20px;height:20px;flex:none}
 .liveNow .feedRoster,.liveNow .gamePerson{display:flex;align-items:center;gap:6px}
-.liveNow .feedRoster{flex-wrap:wrap;margin-top:11px;gap:8px 14px}
+.liveNow .feedRoster{flex-wrap:wrap;margin-top:11px;gap:8px}
 .liveNow .gamePerson{font-size:15px;font-weight:600;overflow-wrap:anywhere}

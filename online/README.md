@@ -120,9 +120,9 @@ The server stores nicknames, hashes of the invite and device keys, a shuffle see
 
 ### Live now
 
-The home screen lists active people by menu, AI, lobby or multiplayer game.
+Live now groups active humans by friends table and lists solo players together.
 The AI setup remembers the same name as multiplayer in `des.online.name`.
-Unnamed visitors appear as Guest until they choose a name.
+Menus, waiting rooms, bots and results are excluded. Hide the indicator at zero.
 Apply `online/drizzle/0005_presence.sql` for this release. Visible pages
 POST to `/api/live` every 15 seconds. Sessions expire after 45 seconds.
 Room membership and names come from current seats. Bots, seat keys, join
