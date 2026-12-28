@@ -26,7 +26,10 @@ const base='http://127.0.0.1:18595'
  try{
   const a=await page(390,844,'Alex'),d=await page(320,568,'Des')
   const guest=await page(375,812,'Emma')
-  await a.goto(base+'/online.html')
+  // Enter through the home menu's embedded friends panel. The switch
+  // must navigate even when only the room fragment changes.
+  await a.goto(base+'/index.html')
+  await a.tap('.withFriends')
   await a.tap('#roomSubmit')
   await a.waitForSelector('#roomCopy')
   await guest.goto(base+'/index.html')
@@ -46,6 +49,25 @@ const base='http://127.0.0.1:18595'
   assert.equal(new URL(a.url()).hash,new URL(d.url()).hash)
   assert.match(await d.innerText('#roomSeats'),/Alex/)
   console.log('PASS direct join from home, lobby switch, automatic host handoff')
+  // The incoming prompt and the directory must both retain the current
+  // seat if the destination refuses a claim, including a duplicate name.
+  const other=await page(320,568,'Alex')
+  await other.goto(base+'/online.html')
+  await other.tap('#roomSubmit')
+  await other.waitForSelector('#roomCopy')
+  const original=other.url()
+  await d.tap('#onlineTrigger')
+  await d.locator('#onlineGuests .liveRow').filter({hasText:'Alex'}).locator('[data-target]').tap()
+  await other.tap('.gameOffer button:first-child')
+  await other.locator('.gameOffer small').filter({hasText:'name is taken'}).waitFor()
+  assert.equal(other.url(),original)
+  const destKey='des.online.seat.'+new URL(d.url()).hash.slice(1)
+  assert.equal(await other.evaluate(k=>localStorage.getItem(k),destKey),null)
+  await other.reload()
+  await other.waitForSelector('#roomStart')
+  assert.equal(other.url(),original)
+  assert.match(await other.innerText('#roomSeats'),/Alex/)
+  console.log('PASS duplicate name on invitation leaves prior lobby and host intact')
  }finally{
   console.log(errors)
   await b.close();server.close()

@@ -287,13 +287,19 @@ export function connect({endpoint,onState,onWatchEnd,cover}){
  // name or game that just started must leave the original lobby intact.
  async function switchSeat(code){
   const source=auth
-  const token=get(seatKey(code))||newKey()
+  if(!source||source.code===code||data?.status!=='lobby')throw Error('Check your current lobby.')
+  const saved=get(seatKey(code)),token=saved||newKey()
   const destination={code,token}
   async function change(fields){
    const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},
     body:JSON.stringify(fields),signal:AbortSignal.timeout(8000)})
    const result=await r.json()
-   if(!r.ok)throw Error(result.error||'Check your connection.')
+   if(!r.ok){
+    // Preserve a key across an uncertain network outcome. A rejected
+    // claim, however, must not make the next invite try to resume it.
+    if(fields.action==='join'&&!saved&&r.status<500)save(seatKey(code),null)
+    throw Error(result.error||'Check your connection.')
+   }
    return result
   }
   if(!save(seatKey(code),token))throw Error('This browser can’t save a new seat.')
@@ -302,7 +308,9 @@ export function connect({endpoint,onState,onWatchEnd,cover}){
   try{
    await change({...source,action:'leave',switching:true})
   }catch(error){
-   if(joined.me!==0)await change({...destination,action:'leave'}).catch(()=>{})
+   if(joined.me!==0&&!saved){
+    await change({...destination,action:'leave'}).then(()=>save(seatKey(code),null)).catch(()=>{})
+   }
    throw error
   }
   save(watchKey(code),null)
@@ -374,7 +382,7 @@ export function connect({endpoint,onState,onWatchEnd,cover}){
    panel.classList.toggle('full',names.length>=6)
    if(names.length>=6){panel.close();$('#onlineTrigger').hidden=true}
    if(!updating){
-    lobbyInvites(auth,target,lifetime.signal,switchSeat)
+    lobbyInvites(auth,target,lifetime.signal)
     target=null
    }
   }
@@ -600,7 +608,7 @@ export function connect({endpoint,onState,onWatchEnd,cover}){
    if(previous?.game!==next.game)clearChat()
    data=next
    if(!previous||previous.status!==data.status||previous.me!==data.me||previous.names[0]!==data.names[0]||previous.names.length!==data.names.length){
-    presence('room',{...auth,lobby:data.status==='lobby',host:data.me===0,group:data.names.length>1})
+    presence('room',{...auth,lobby:data.status==='lobby',host:data.me===0,group:data.names.length>1,switchSeat})
    }
    replayLobby=null
    if(finishedGame(data)){

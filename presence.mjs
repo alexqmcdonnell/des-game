@@ -74,7 +74,14 @@ const person=(g,i)=>'<span class="gamePerson">'+playerIcon(g.faces[i])+'<bdi>'+e
 // Reuse the friends form so missing names and collisions work as usual.
 function friends(intent){
  try{sessionStorage.setItem('des.arrival',JSON.stringify(intent))}catch{}
- location.assign('online.html'+(intent.code?'#'+intent.code:''))
+ const url=new URL('online.html',location.href)
+ if(intent.code)url.hash=intent.code
+ // Play vs friends can render under a pushed /online.html route while
+ // the menu is still mounted. A hash-only jump there just closes it.
+ if(location.pathname===url.pathname){
+  history.replaceState(null,'',url)
+  location.reload()
+ }else location.assign(url.href)
 }
 export function arrival(code){
  try{
@@ -165,12 +172,11 @@ async function inbox(){
     for(const b of d.querySelectorAll('button'))b.disabled=true
     try{
      const {offer:check}=await social('inbox')
-     if(check?.id!==offer.id||current!==activity)throw Error()
-     const r=await fetch('/api/table',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({code:current.code,token:current.token,action:'leave',switching:true}),signal:AbortSignal.timeout(8000)})
-     if(!r.ok||!(await r.json()).left)throw Error()
-    }catch{
-     d.querySelector('small').textContent='Couldn’t switch lobbies. Check the current game.'
+     if(check?.id!==offer.id||current!==activity)throw Error('This invitation is no longer available.')
+     await current.switchSeat(offer.code)
+    }catch(error){
+     d.querySelector('small').textContent=error.message||'Couldn’t switch lobbies. Check the current game.'
+     d.querySelector('button:last-child').disabled=false
      setTimeout(()=>d.close(),3000)
      return
     }
@@ -252,7 +258,7 @@ function directory(panel,lobby=false){
  panel.addEventListener('close',()=>{search.value='';show(players);scroll.scrollTop=0})
  return {note,list,show}
 }
-export function lobbyInvites(auth,initial,signal,switchSeat){
+export function lobbyInvites(auth,initial,signal){
  const panel=document.querySelector('#onlineGuests')
  const trigger=document.querySelector('#onlineTrigger'),count=document.querySelector('#onlineCount')
  const {note,list,show}=directory(panel,true)
@@ -322,7 +328,7 @@ export function lobbyInvites(auth,initial,signal,switchSeat){
    try{
     const {code}=await social('joinLobby',{target:player.id,room:player.lobby})
     if(!valid()||activity.code!==auth.code||code===auth.code)throw Error('Check your current lobby.')
-    await switchSeat(code)
+    await activity.switchSeat(code)
     later(null)
     friends({code})
    }catch(error){
