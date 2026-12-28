@@ -137,6 +137,7 @@ export function tableChat(post){
  }
  function openHistory(){
   if(dialog.open)return
+  dialog.classList.toggle('lobbyPopup',strip.isConnected&&strip.nextElementSibling?.id==='roomNote')
   if(current)leave()
   editing=false
   button.hidden=false
@@ -169,6 +170,16 @@ export function tableChat(post){
  historyTrigger(bubble)
  dialog.querySelector('[aria-label="Close chat"]').onclick=closeHistory
  dialog.oncancel=e=>{e.preventDefault();closeHistory()}
+ // A dialog receives backdrop taps itself. Require both ends outside so
+ // scrolling the log or tapping the padding cannot dismiss a draft.
+ function outside(e){
+  if(e.target!==dialog||!dialog.classList.contains('lobbyPopup'))return false
+  const r=dialog.getBoundingClientRect()
+  return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom
+ }
+ let backdrop=false
+ dialog.onpointerdown=e=>{backdrop=outside(e)}
+ dialog.onclick=e=>{if(backdrop&&outside(e))closeHistory();backdrop=false}
  dialog.onkeydown=e=>e.stopPropagation()
  dialog.onclose=()=>{
   if(dialog.open)return

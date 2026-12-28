@@ -1,5 +1,7 @@
 # Picking up Des of All Trades
 
+**Lobby chat.** Keep the lobby visible around the popup, use Bitter for its heading and allow a tap outside to dismiss it while the keyboard is open. Verify with `node qa/chat.cjs`. Preserve the in-game and results chat layouts.
+
 **Final edition · maintenance only**
 **Social play.** Tap the ticker for a chronological mix of public calls and chat. Thinking states and private choices stay out. Lobby and results share a chat thread through Play Again. A fresh rematch clears it. Check with `node qa/chat.cjs` and `node qa/winner-room.cjs`. Confirming a swap or Remix that loses Lawn Care or Dining tucks requires a second confirmation. Test with `node qa/lawn-warning.cjs`.
 
