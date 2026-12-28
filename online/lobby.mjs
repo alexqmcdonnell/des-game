@@ -1,3 +1,4 @@
+import {shareTitle} from '../lobby-share.mjs'
 import {dreamArt} from '../dream-face.mjs'
 import {getCard} from '../lineup.mjs'
 import {presence,arrival,lobbyInvites,knownName} from '../presence.mjs'
@@ -33,8 +34,9 @@ function save(key,value){
   return true
  }catch{return false}
 }
-function invite(code){
- const url=new URL(location.href)
+function invite(code,host){
+ const url=new URL('online.html',location.href)
+ if(host)url.searchParams.set('host',host)
  url.hash=code
  return url.href
 }
@@ -409,9 +411,14 @@ export function connect({endpoint,onState,cover}){
   })
   if(lobby){
    for(const row of [...$('#roomExpected').children])if(names.includes(row.querySelector('bdi').textContent))row.remove()
-   const url=invite(code)
-   if(!updating){
+   const url=invite(code,names[0])
+   document.title=shareTitle(names[0])||'Play Des of All Trades'
+   if(!updating||$('#roomToggleQR').dataset.host!==names[0]){
+    $('#roomToggleQR').dataset.host=names[0]
+    $('#roomQR').replaceChildren()
     setupQR(url)
+   }
+   if(!updating){
     const dialog=$('#renameSeat'),input=$('#seatName')
     dialog.querySelector('[type=button]').onclick=()=>dialog.close()
     dialog.onkeydown=e=>e.stopPropagation()
