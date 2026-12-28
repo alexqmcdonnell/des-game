@@ -1,6 +1,4 @@
 import {shareTitle} from '../lobby-share.mjs'
-import {dreamArt} from '../dream-face.mjs'
-import {getCard} from '../lineup.mjs'
 import {presence,arrival,lobbyInvites,knownName} from '../presence.mjs'
 import {tableChat} from '../table-chat.mjs'
 import {face,faceCount,freeFace} from '../faces.mjs'
@@ -43,7 +41,7 @@ const artwork=menuCover('roomCover')
 const linkIcon='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.6l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.6l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>'
 
 
-export function connect({endpoint,onState,cover}){
+export function connect({endpoint,onState,onWatchEnd,cover}){
  const incoming=arrival(clean(location.hash))
  let target=incoming?.target
  const lifetime=new AbortController()
@@ -281,9 +279,35 @@ export function connect({endpoint,onState,cover}){
   if(ready){
    const checked=data.lobbyReady[data.me]
    ready.setAttribute('aria-pressed',String(checked))
-   ready.textContent=checked?'✓ Ready · Undo':'Ready'
+   ready.textContent=checked?'You’re ready!':'Ready'
    ready.onclick=()=>send('lobbyReady',{game:data.game,value:!checked})
   }
+ }
+ // Claim the destination before giving up a seat. A full table, duplicate
+ // name or game that just started must leave the original lobby intact.
+ async function switchSeat(code){
+  const source=auth
+  const token=get(seatKey(code))||newKey()
+  const destination={code,token}
+  async function change(fields){
+   const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(fields),signal:AbortSignal.timeout(8000)})
+   const result=await r.json()
+   if(!r.ok)throw Error(result.error||'Check your connection.')
+   return result
+  }
+  if(!save(seatKey(code),token))throw Error('This browser can’t save a new seat.')
+  const joined=await change({...destination,action:'join',name:data.names[data.me]})
+  if(joined.status!=='lobby')throw Error('This game has already started.')
+  try{
+   await change({...source,action:'leave',switching:true})
+  }catch(error){
+   if(joined.me!==0)await change({...destination,action:'leave'}).catch(()=>{})
+   throw error
+  }
+  save(watchKey(code),null)
+  save(seatKey(source.code),null)
+  clearTimeout(timer)
  }
  function roomView(){
   const {code,names,me,status}=data
@@ -331,7 +355,7 @@ export function connect({endpoint,onState,cover}){
     finished?'<button class="roomPrimary" id="roomRematch" data-command>Play Again'+arrow+'</button>':
     '<p class="roomWait">Your seat stays yours. If you leave, reopen the same link in this browser to continue.</p>'}
    ${!storageOK?'<p class="roomWarn">This browser can’t save your seat. Keep this tab open.</p>':''}
-   ${lobby?`<div class="roomLinks"><button class="roomFoot" id="roomRules" aria-haspopup="dialog">How to play</button><button class="roomFoot" id="roomLeave" data-command>${host?'Close game':'Leave game'}</button></div>`:
+   ${lobby?`<div class="roomLinks"><button class="roomFoot" id="roomRules" aria-haspopup="dialog">How to play</button>${host?'<button class="roomFoot" id="roomLeave" data-command>Close game</button>':''}</div>`:
     '<a class="roomFoot" href="index.html">Exit game</a>'}</div>`
   // Preserve focus on the share controls as people arrive.
   const updating=lobby&&!!$('#roomInvite')&&!!$('#roomStart')===host
@@ -350,7 +374,7 @@ export function connect({endpoint,onState,cover}){
    panel.classList.toggle('full',names.length>=6)
    if(names.length>=6){panel.close();$('#onlineTrigger').hidden=true}
    if(!updating){
-    lobbyInvites(auth,target,lifetime.signal)
+    lobbyInvites(auth,target,lifetime.signal,switchSeat)
     target=null
    }
   }
@@ -455,9 +479,9 @@ export function connect({endpoint,onState,cover}){
     add.hidden=names.length>=6
     add.onclick=()=>send('addBot')
     $('#roomStart').onclick=()=>send('start')
-   }
-   $('#roomLeave').onclick=()=>{
-    if(!host||names.length===1||confirm('Close this game for everyone?'))send('leave')
+    $('#roomLeave').onclick=()=>{
+     if(names.length===1||confirm('Close this game for everyone?'))send('leave')
+    }
    }
   }else{
    $('#roomBack').onclick=()=>menu.close()
@@ -468,12 +492,14 @@ export function connect({endpoint,onState,cover}){
   if(finishedGame(data))send('reopen',{game:data.game})
  }
  function room(){
+  if(data?.status==='watching')return send('unwatch')
   if(!data||data.status==='lobby')return
   roomView()
   menu.showModal()
   if(offline)show(message.textContent,true)
  }
  function clearSeat(){
+  if(data?.status==='watching')onWatchEnd()
   if(!auth)return
   document.title='Play Des of All Trades'
   save(watchKey(auth.code),null)
@@ -496,56 +522,21 @@ export function connect({endpoint,onState,cover}){
    save(watchKey(auth.code),auth.token)
    save(savedName,next.viewer)
    history.replaceState(history.state,'',invite(auth.code))
-   shell(`<h2 id="roomHeading">Watching live</h2>
-    <div class="watchCall" role="status"></div><div class="watchTeams"></div>
-    <p id="watchSeat"></p><button class="roomFoot" id="stopWatching">Stop watching</button><div id="roomNote" role="status"></div>`)
-   $('#stopWatching').onclick=()=>send('unwatch')
-   $('.roomTitleRow .menuBack').onclick=()=>{
-    save(watchKey(auth.code),null)
-    fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},keepalive:true,
-     body:JSON.stringify({...auth,action:'unwatch'})}).catch(()=>{})
-   }
   }
+  const previous=data
   data=next
-  const {rows,names,active,faces,scores,champion}=next
-  $('#roomHeading').textContent=!rows?'Waiting for a seat':scores?'Final scores':
-   next.final?'Final Optimization':active==null?'Final scoring':'Watching · Round '+next.round
-  $('.watchCall').textContent=scores?names[champion]+' wins!':rows?next.call||'The game has started.':'The table is full.'
-  $('#watchSeat').textContent=next.waiting?'You’ll join when a seat opens.':'You’ll automatically join the next game.'
-  const grid=$('.watchTeams')
-  grid.replaceChildren()
-  for(const [i,name] of names.entries()){
-   const team=document.createElement('section')
-   if(active===i)team.className='watchActive'
-   const label=document.createElement('h3')
-   label.innerHTML=face(faces[i])
-   label.append(name)
-   if(scores){
-    const total=document.createElement('strong')
-    total.textContent=scores[i]+'★'
-    label.append(total)
+  if(!next.publicView){
+   if(!previous||previous.publicView){
+    onWatchEnd()
+    shell('<h2 id="roomHeading">Waiting for a seat</h2><p>You’ll join when a seat opens.</p><button class="roomFoot" id="stopWatching">Stop watching</button><div id="roomNote"></div>')
+    $('#stopWatching').onclick=()=>send('unwatch')
    }
-   team.append(label)
-   for(const id of rows?.[i]??[]){
-    const cell=document.createElement('span')
-    if(id!=null){
-     const card=getCard(id),img=new Image()
-     img.src=dreamArt(id)
-     img.alt=card.name
-     const title=document.createElement('small')
-     title.textContent=card.name.replace(/ Des$/,'')
-     cell.append(img,title)
-     const bonus=card.mealBonus||card.growth
-     if(card.height>1||bonus){
-      const mark=document.createElement('b')
-      mark.textContent=bonus?'+'+bonus:card.height
-      cell.append(mark)
-     }
-    }
-    team.append(cell)
-   }
-   grid.append(team)
+   return
   }
+  if(previous?.rev===next.rev&&previous.waiting===next.waiting)return
+  document.body.classList.remove('atLobby')
+  cover=null
+  onState({...next,me:0,snapshot:next.publicView})
  }
  let lastArrival,arrivalTimeout
  function accept(next,action){
@@ -574,6 +565,7 @@ export function connect({endpoint,onState,cover}){
    return
   }
   if(data?.status==='watching'&&!next.unchanged){
+   onWatchEnd()
    save(watchKey(auth.code),null)
    data=null
    if(!cover)board.innerHTML=''
@@ -790,5 +782,5 @@ export function connect({endpoint,onState,cover}){
   if(incoming.watch)$('#roomSubmit span').textContent='Spectate'
   if(knownName())$('#roomForm').requestSubmit()
  }
- return {dispose,playAgain,replayMessage,mountChat(el,anchor,timeline){chat?.mount(el,anchor,timeline)},rally(point,index){send('rally',{game:data.game,point,index})},move(index){if(data?.status==='playing')send('move',{index})},ready(){if(data?.status==='finished')send('ready')},room}
+ return {dispose,stopWatching:()=>send('unwatch'),playAgain,replayMessage,mountChat(el,anchor,timeline){chat?.mount(el,anchor,timeline)},rally(point,index){send('rally',{game:data.game,point,index})},move(index){if(data?.status==='playing')send('move',{index})},ready(){if(data?.status==='finished')send('ready')},room}
 }

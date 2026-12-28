@@ -58,6 +58,7 @@ function launch(M){
  const {meta}=M
  const focusChoice=setupNavigation(root)
  let online=document.documentElement.hasAttribute('data-online')
+ let spectating=false
  let soloChat,room,roomNames,playerFaces,dealNumber,selection,queued,myName
  const six=!online&&new URLSearchParams(location.search).get('limit')==='6'
  const rules=six?meta.rules.map(line=>line.replace('Keep all extras.',
@@ -120,7 +121,10 @@ function launch(M){
  }
  function roomState(data,alreadyScored=false){
   if(cancelReveal){queued=data;return}
+  spectating=data.status==='watching'
+  document.body.classList.toggle('spectating',spectating)
   const {v,names,trash,watch,frames,highlight}=data.snapshot
+  if(spectating)Object.assign(v,{spectating:true,waiting:data.waiting})
   const fresh=$('nav').hidden||dealNumber!==data.game
   const followingTie=!fresh&&remoteTie&&data.tie
   remoteTie=data.tie
@@ -165,7 +169,7 @@ function launch(M){
   q=v.question||watch
   const newEvents=state?Math.max(0,v.log.length-state.log.length):0
   receive({...v,newEvents,pace:'Normal'})
-  if(fresh&&v.round===1&&v.log.length===1){
+  if(!spectating&&fresh&&v.round===1&&v.log.length===1){
    const hand=$('.handarea')
    if(v.question&&hand?.getBoundingClientRect().bottom>innerHeight+4)hand.scrollIntoView({block:'nearest',behavior:'instant'})
    dealOpening(root,sound,'Normal',3,v,who)
@@ -376,6 +380,7 @@ function launch(M){
    const height=Math.max(final?(r.width>=515?62:112):r.width>=515?62:92,r.height)
    intro.style.cssText='left:'+r.left+'px;top:'+Math.max(0,Math.min(r.top,innerHeight-height))+'px;width:'+r.width+'px;height:'+height+'px'
   }
+  let autoClose
   const watch=new ResizeObserver(fit)
   function open(){
    if(document.hidden)return
@@ -386,8 +391,10 @@ function launch(M){
    watch.observe(area)
    window.addEventListener('resize',fit)
    sound?.play(final?'optimization':'attacksLive')
+   if(spectating)autoClose=setTimeout(()=>intro.querySelector('button').click(),2200)
   }
   function close(){
+   clearTimeout(autoClose)
    document.removeEventListener('visibilitychange',open)
    watch.disconnect()
    window.removeEventListener('resize',fit)
@@ -431,6 +438,14 @@ function launch(M){
       countPending=false
       if(!online)soloFinished()
       countDone=true
+      if(spectating){
+       const label=$('.spectatorStatus')
+       if(label){
+        label.classList.add('spectatorWinner')
+        label.textContent=who(winner)+' wins! · '+v.players[winner].score
+       }
+       return
+      }
       render()
       $('.matchFinal').scrollIntoView({block:'start'})
      }
@@ -534,7 +549,7 @@ function launch(M){
   }
   // Only the guesser stops to see the counts before choosing a card.
   // Everyone else follows the public result in the ticker.
-  const reports=events.filter(e=>e.audit&&e.i===me)
+  const reports=spectating?[]:events.filter(e=>e.audit&&e.i===me)
   if(reports.length&&state&&!modal.open&&!showingIntro&&!document.hidden){
    clearPeek()
    cancelReveal=revealGuesses(reports,who,avatar,sound,()=>{
@@ -543,7 +558,7 @@ function launch(M){
    return
   }
   if(point&&state&&!modal.open&&!showingIntro&&!document.hidden&&
-    (point.i===me||point.point.opponent===me)&&!events.some(e=>e.card)){
+    !spectating&&(point.i===me||point.point.opponent===me)&&!events.some(e=>e.card)){
    clearPeek()
    cancelReveal=duel.reveal(point,v.pace,()=>{
     if(ticket===epoch){apply(true);finish()}
@@ -567,7 +582,7 @@ function launch(M){
   const {i,msg}=event
   // Our final replacement is already in its destination. Retire the hand
   // immediately and let the next seat act independently of the accent.
-  if(event.final&&i===me&&plays.length===1){
+  if(!spectating&&event.final&&i===me&&plays.length===1){
    apply()
    if(motion)markLanding(root.querySelector('.yours [data-slot="'+event.slot+'"] .playing'),0,v.pace==='Fast')
    return
@@ -581,7 +596,7 @@ function launch(M){
   const discarded=msg.startsWith('discarded ')
   const danger=discarded||/^(removed|stole|replaced) /.test(msg)||/^(crashed|repeated|missed)/.test(msg)
   const backs=$('.p'+i+' .hiddenCards')
-  const seat=i===me?'.myrow':'.p'+i+(backs?.offsetWidth?' .hiddenCards':' .profile')
+  const seat=i===me?spectating?'#tableIdentity':'.myrow':'.p'+i+(backs?.offsetWidth?' .hiddenCards':' .profile')
   const spot=(player,slot)=>$((player?'.p'+player:'.pitch')+' [data-slot="'+slot+'"]')
   const targetCard=event.target!=null&&event.gift==null&&spot(event.target,event.slot)?.querySelector('.playing')
   if(event===impact&&targetCard&&motion){
@@ -1258,7 +1273,7 @@ function launch(M){
   if(p?.type==='rps')return ''
   return p?.hint
  }
- function whose(i){return i?who(i)+'’s':'Your'}
+ function whose(i){return i||spectating?who(i)+'’s':'Your'}
  function giftText(c){
   if(c.timing==='guard')return 'A gifted Security guards adjacent teammates.'
   if(c.timing==='score')return ruleHTML(c)
@@ -1479,9 +1494,9 @@ function launch(M){
   root.classList.toggle('discarding',discarding())
   clearPeek()
   if(!modal.open)refs=[]
-  const v=state,p=v.question,a=v.active,my=v.players[me],won=v.winners?.length&&!countPending
+  const v=state,p=v.question,a=v.active,my=v.players[me],won=!spectating&&v.winners?.length&&!countPending
   const finale=v.phase==='finalSwap'
-  const rallying=p?.type==='rps'||(!p&&q?.type==='rps'&&q.j===me)
+  const rallying=!spectating&&(p?.type==='rps'||(!p&&q?.type==='rps'&&q.j===me))
   const lastTurn=online?v.log.findIndex(e=>e.i===0&&(e.count===1||e.msg.startsWith('passed '))):-1
   const recent=p&&(p.type==='play'&&!p.extra&&!p.mowed&&!p.ate&&!p.stacked||p.type==='finalSwap')?
    recap(g.log.slice(0,online?(lastTurn<0?g.log.length:lastTurn):g.log.length-session.lastStart),who,M.getCard,
@@ -1494,7 +1509,7 @@ function launch(M){
   const endTitle=p?.type==='endTurn'&&p.options.some(o=>o.hand!=null||o.mergeFrom!=null)?
    (p.options.some(o=>o.mow!=null)?'Stack or mow?':'Stack a Chef?'):p?.options.some(o=>o.eat!=null)?
    p.options.some(o=>o.mow!=null)?'Eat or mow?':'Eat at the Buffet?':'Mow for +1★?'
-  const title=readyGate()?'Ready for final scoring?':countPending?'Final count':won?'':action?esc(action.title):p?finale||p.optimize?esc(swapCommand()):p.type==='endTurn'?endTitle:p.type==='play'&&!v.closing&&p.options.length>1?playTitle:txt(p.title):v.responder!=null?who(v.responder)+' is thinking...':a===0?'Waiting for a response':who(a)+'’s turn'
+  const title=readyGate()?'Ready for final scoring?':countPending?'Final count':won?'':action?esc(action.title):p?finale||p.optimize?esc(swapCommand()):p.type==='endTurn'?endTitle:p.type==='play'&&!v.closing&&p.options.length>1?playTitle:txt(p.title):v.responder!=null?who(v.responder)+' is thinking...':a==null?'Final scoring':a===0&&!spectating?'Waiting for a response':who(a)+'’s turn'
   const opts=p?.options||[], handOpts=!finalPair&&opts.some(o=>Number.isInteger(o.hand))
   if((p?.type==='remix'||p?.type==='finalSwap')&&!mix)mix=M.clone(my.slots)
   const inspecting=p?.type==='inspect'
@@ -1522,7 +1537,7 @@ function launch(M){
    <button id="step" title="Advance one move">Next move</button>
    <button id="jump" title="Skip ahead to your next decision, including reactions">To my move</button>
   </div>`:''
-  const emptyHand=v.rules>=27&&!p&&!v.hand.length&&v.turn!==me&&!v.closing&&!finale&&
+  const emptyHand=!spectating&&v.rules>=27&&!p&&!v.hand.length&&v.turn!==me&&!v.closing&&!finale&&
    !v.winners?.length&&!countPending&&!step&&v.players.some(player=>player.slots.includes(null))
   const tip=p?.type==='finalSwap'?(handOpts?'Tap or drag to replace':''):
    p?.type==='play'&&!v.closing&&v.rules<2&&v.hand.every(c=>c.id===5)?'Defend only':
@@ -1546,7 +1561,10 @@ function launch(M){
   roundInfo.innerHTML=won?'Results':readyGate()?'Final scoring':finale?
    '<b>Final Optimization</b>':
    'Round '+v.round+(noAttacks?' · No attacks':'')
-  if(online)$('#reset').title='Your seat · '+myName
+  if(online){
+   $('#reset').title=spectating?'Stop watching':'Your seat · '+myName
+   $('#reset').textContent=spectating?'Stop watching':'Game'
+  }
   const oldTicker=previous&&root.querySelector('.ticker')
   root.innerHTML=`
   <div class="mat">
@@ -1576,7 +1594,7 @@ function launch(M){
     <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10a9 9 0 1 1 1.5 7M3 4v6h6"/></svg>
     Play Again</button>`:''}`
   {
-   if(!won&&!countPending&&!target){
+   if(!won&&(!countPending||spectating)&&!target){
     const tag=document.createElement('div')
     tag.id='tableIdentity'
     tag.innerHTML=avatar(me)+'<bdi></bdi>'
@@ -1627,6 +1645,16 @@ function launch(M){
      update()
     }
    }else renderFans(root,v,previous,events,who)
+   if(spectating){
+    const area=root.querySelector('.personal')
+    area.setAttribute('aria-label',whose(0)+' play area')
+    area.querySelector('.pitch').setAttribute('aria-label',whose(0)+' team')
+    area.querySelector('.myrow h3').textContent=whose(0)+' team'
+    area.querySelector('.handarea').remove()
+    area.insertAdjacentHTML('beforeend','<div class="spectatorBar"><span class="spectatorStatus"></span><button id="stopWatching">Stop watching</button></div>')
+    area.querySelector('.spectatorStatus').textContent=v.waiting?'Waiting for a seat':'You’ll join next game'
+    $('#stopWatching').onclick=()=>room.stopWatching()
+   }else{
    const strip=$('.personal .hand')
    strip.dataset.order=v.hand.map(c=>c.id).join(',')
    if(scrollX&&oldOrder===strip.dataset.order)strip.scrollLeft=scrollX
@@ -1642,6 +1670,7 @@ function launch(M){
     el.style.setProperty('--lean',pos*3.3+'deg')
     el.style.setProperty('--arc',Math.round(pos**2*5)+'px')
    })
+   }
    if(won){
     root.querySelector('.handarea').innerHTML=finalTable(v,who,total,(c,points,boosted,result)=>card(c,boosted?'boosted':'',-1,points,result),avatar,playButton(session.highlight,who,avatar))
     if(v.finalPosition)offerReview(root,v.finalPosition,v.rules,M.reviewFinal)
@@ -1684,7 +1713,10 @@ function launch(M){
 
   $('#step')?.addEventListener('click',botStep)
   $('#jump')?.addEventListener('click',toMyMove)
-  if($('#again')&&(online||!joinAfter($('#again'))))$('#again').addEventListener('click',online?room.playAgain:start)
+  if($('#again')){
+   if(online)$('#again').onclick=room.playAgain
+   else joinAfter($('#again'),start)
+  }
   $('#readyCount')?.addEventListener('click',e=>{
    e.currentTarget.disabled=true
    if(!online)return confirmReady(me)
@@ -2062,7 +2094,23 @@ function launch(M){
    cover.classList.add('roomSpread')
    panel.hidden=false
   }
-  room=connect({endpoint:location.origin+'/api/table',cover,onState(data,alreadyScored){
+  function onWatchEnd(){
+   if(!spectating)return
+   spectating=false
+   document.body.classList.remove('spectating')
+   queued=null
+   stopReveal()
+   state=null
+   finishCount?.()
+   finishCount=null
+   countPending=false
+   dealNumber=null
+   duel.close()
+   modal.close()
+   $('#reset').textContent='Game'
+   root.removeAttribute('data-phase')
+  }
+  room=connect({onWatchEnd,endpoint:location.origin+'/api/table',cover,onState(data,alreadyScored){
    if(!online){
     online=true
     showingIntro=false

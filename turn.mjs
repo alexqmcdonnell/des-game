@@ -117,7 +117,7 @@ export function updateTicker(board,old,events,who,faces,state,onTurn,prompt,mile
  }
  const q=state.question
  const thinker=state.responder??state.active
- const thinking=!state.question&&thinker>0&&!state.winners?.length
+ const thinking=!state.question&&(thinker>0||state.spectating&&thinker===0)&&!state.winners?.length
  const title=cue.querySelector('.turnTag')?.textContent||cue.querySelector('h2')?.textContent||'Waiting'
  ticker.dataset.signal=cue.dataset.signal
 
@@ -140,7 +140,7 @@ export function updateTicker(board,old,events,who,faces,state,onTurn,prompt,mile
   }else if(calculating){
    line.className='thinking'
    specialAttack(line)
-   line.append(playerTag(thinker,who(thinker),faces),thinker?' is calculating…':' are calculating…')
+   line.append(playerTag(thinker,who(thinker),faces),thinker||state.spectating?' is calculating…':' are calculating…')
   }else if(thinking){
    line.className='thinking'
    if(state.log[0]?.audit&&state.log[0].i===thinker&&state.log[0].eligible)specialAttack(line)
@@ -253,7 +253,7 @@ export function updateTicker(board,old,events,who,faces,state,onTurn,prompt,mile
   if(call.special)specialAttack(line)
   parts.forEach((part,k)=>{
    if(typeof part!=='number')return line.append(part)
-   const label=part?who(part):!k?'You':parts[k+1]?.startsWith(' ')?'your':'you'
+   const label=part||state.spectating?who(part):!k?'You':parts[k+1]?.startsWith(' ')?'your':'you'
    line.append(playerTag(part,label,faces))
   })
  }

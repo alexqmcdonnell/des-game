@@ -12,7 +12,7 @@ export function showCount(v,who,sound,onFinish){
  const teams=order.map(i=>{
   const slots=v.players[i].slots
   const steps=countSteps(slots,v.rules),frames=countFrames(steps)
-  return {i,slots,steps,frames,total:frames.at(-1).total,name:who(i),title:i?who(i)+'’s team':'Your team'}
+  return {i,slots,steps,frames,total:frames.at(-1).total,name:who(i),title:i||v.spectating?who(i)+'’s team':'Your team'}
  })
  const dialog=document.createElement('dialog')
  dialog.className='scoreShow'
@@ -136,7 +136,7 @@ export function showCount(v,who,sound,onFinish){
   if(done){
    const best=Math.max(...teams.slice(0,team).map(other=>other.total))
    const standing=team===0?'':total>best?'New leader':total===best?'Tied for first':(best-total)+' ★ behind the lead'
-   say(t.i?t.name+'’s total':'Your total',steps.map(s=>s.points).join(' + ')+' = '+total+' ★',standing)
+   say(t.i||v.spectating?t.name+'’s total':'Your total',steps.map(s=>s.points).join(' + ')+' = '+total+' ★',standing)
    sound?.play('countBank')
    pulse(el('.countTotal'))
   }else if(step){

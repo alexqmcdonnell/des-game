@@ -90,11 +90,12 @@ async function social(mode,fields={}){
  if(!r.ok)throw Error(result.error||'Please try again.')
  return result
 }
-let prompt,seen='',checking=false
+let prompt,seen='',checking=false,refreshReplay
 function later(value){
  try{
   if(value===null)sessionStorage.removeItem('des.later')
   else if(value)sessionStorage.setItem('des.later',JSON.stringify({...value,until:Date.now()+1800000}))
+  if(value!==undefined)refreshReplay?.()
   const saved=JSON.parse(sessionStorage.getItem('des.later'))
   if(saved?.until>Date.now())return saved
  }catch{}
@@ -105,13 +106,21 @@ export function soloFinished(){
   presence('results',{name:activity.name,face:activity.face})
  }else presence('home')
 }
-export function joinAfter(button){
- const saved=later()
- if(!saved)return false
- button.classList.add('joinGame')
- button.textContent='Join '+saved.name+'’s game'
- button.onclick=()=>{later(null);friends({code:saved.code})}
- return true
+export function joinAfter(button,replay){
+ const original=button.innerHTML
+ refreshReplay=()=>{
+  if(!button.isConnected){refreshReplay=null;return}
+  const saved=later()
+  button.classList.toggle('joinGame',!!saved)
+  if(!saved){
+   button.innerHTML=original
+   button.onclick=replay
+   return
+  }
+  button.textContent='Join '+saved.name+'’s game'
+  button.onclick=()=>{later(null);friends({code:saved.code})}
+ }
+ refreshReplay()
 }
 async function inbox(){
  if(!activity||document.hidden||!navigator.onLine||checking)return
@@ -127,7 +136,7 @@ async function inbox(){
    return
   }
   if(offer.later){
-   if(!later())later(offer)
+   if(later()?.id!==offer.id)later(offer)
    return
   }
   if(seen===offer.id||document.querySelector('dialog[open]:not(.dreamWelcome):not(.liveNow)'))return
@@ -143,7 +152,7 @@ async function inbox(){
   if(!solo)d.querySelector('button:last-child').textContent=leaving?'Stay here':'Not now'
   if(leaving){
    const msg=document.createElement('p')
-   msg.textContent=current.host&&current.group?'Leave this lobby and pass hosting to the next player?':'Joining will leave this lobby.'
+   msg.textContent=switchMessage(current)
    d.querySelector('h2').after(msg)
   }
   document.body.append(d)
@@ -187,13 +196,18 @@ async function inbox(){
   if(!solo)d.showModal()
  }catch{}finally{checking=false}
 }
+const switchMessage=current=>current.host&&current.group?'Leave this lobby and pass hosting to the next player?':'Joining will leave this lobby.'
 const activityLabel={lobby:'In a lobby',menu:'Main menu',ai:'Playing AI',playing:'Playing friends',results:'Results',finished:'Results'}
-function playerRow({name,face,id,status,watch,later}){
+function playerRow({name,face,id,status,watch,later,lobby},seated){
+ const join=lobby&&id?`<button type="button" class="liveAction" data-join="${id}" data-room="${lobby}">${seated?'Join':'Join lobby'}</button>`:''
+
  const action=later!=null?'<small class="pending">'+['Invited','Finishing a game','Joining soon'][later]+'</small>':
+  join&&!seated?join:
   watch?'<button type="button" class="liveAction" data-watch="'+watch+'">Spectate</button>':
   id?'<button type="button" class="liveAction" data-target="'+id+'">Invite</button>':''
  return '<div class="liveRow"><div>'+person({names:[name],faces:[face]},0)+
-  '<small>'+activityLabel[status]+'</small></div>'+action+'</div>'
+  '<small>'+activityLabel[status]+'</small></div>'+
+  (seated&&join&&later==null?'<span class="lobbyChoice">'+join+action+'</span>':action)+'</div>'
 }
 
 // Both entry points use the same alphabetical list. A status change must not
@@ -216,7 +230,7 @@ function directory(panel,lobby=false){
   previous=key
   const position=scroll.scrollTop
   const focus=list.contains(document.activeElement)&&document.activeElement.dataset.target
-  list.innerHTML=shown.map(playerRow).join('')||
+  list.innerHTML=shown.map(p=>playerRow(p,lobby)).join('')||
    '<p class="nobodyOnline">'+(query?'No matches':'No one else online')+'</p>'
   if(focus)list.querySelector('[data-target="'+focus+'"]')?.focus({preventScroll:true})
   scroll.scrollTop=position
@@ -238,7 +252,7 @@ function directory(panel,lobby=false){
  panel.addEventListener('close',()=>{search.value='';show(players);scroll.scrollTop=0})
  return {note,list,show}
 }
-export function lobbyInvites(auth,initial,signal){
+export function lobbyInvites(auth,initial,signal,switchSeat){
  const panel=document.querySelector('#onlineGuests')
  const trigger=document.querySelector('#onlineTrigger'),count=document.querySelector('#onlineCount')
  const {note,list,show}=directory(panel,true)
@@ -284,7 +298,41 @@ export function lobbyInvites(auth,initial,signal){
   }catch(e){note.textContent=e.message}
   finally{busy=false;await refresh()}
  }
- list.onclick=e=>{if(e.target.dataset.target)send(e.target.dataset.target)}
+ list.onclick=e=>{
+  const {target,join,room}=e.target.dataset
+  if(target)return send(target)
+  const player=players.find(p=>p.id===join&&p.lobby===room)
+  if(!busy&&join&&player)confirmSwitch(player)
+ }
+ function confirmSwitch(player){
+  const d=document.createElement('dialog')
+  d.className='gameOffer'
+  d.innerHTML='<h2></h2><p></p><div><button>Join lobby</button><button>Stay here</button></div><small role="status"></small>'
+  d.querySelector('h2').textContent='Join '+player.name+'’s lobby?'
+  d.querySelector('p').textContent=switchMessage(activity)
+  panel.append(d)
+  d.onclose=()=>d.remove()
+  d.onkeydown=e=>e.stopPropagation()
+  const [go,cancel]=d.querySelectorAll('button')
+  cancel.onclick=()=>d.close()
+  go.onclick=async()=>{
+   if(busy||!valid())return
+   busy=go.disabled=cancel.disabled=true
+   d.oncancel=e=>e.preventDefault()
+   try{
+    const {code}=await social('joinLobby',{target:player.id,room:player.lobby})
+    if(!valid()||activity.code!==auth.code||code===auth.code)throw Error('Check your current lobby.')
+    await switchSeat(code)
+    later(null)
+    friends({code})
+   }catch(error){
+    d.querySelector('small').textContent=error.message
+    busy=go.disabled=cancel.disabled=false
+    d.oncancel=null
+   }
+  }
+  d.showModal()
+ }
  const poll=setInterval(()=>{if(!panel.isConnected||signal.aborted)clearInterval(poll);else refresh()},3500)
  signal.addEventListener('abort',()=>{clearInterval(poll);panel.close()},{once:true})
  if(initial)send(initial).then(open)
@@ -299,18 +347,18 @@ export function liveNow(){
  function update({detail:data}){
   if(!data){note.textContent='Couldn’t refresh. Retrying…';return}
   note.textContent=''
-  show(data.groups.flatMap(g=>g.names.map((name,i)=>({name,face:g.faces[i],status:g.status,id:g.targets?.[i],watch:g.watch}))))
+  show(data.groups.flatMap(g=>g.names.map((name,i)=>({name,face:g.faces[i],status:g.status,id:g.targets?.[i],watch:g.watch,lobby:g.lobbies?.[i]}))))
  }
  document.addEventListener('liveUpdate',update)
  d.onclose=()=>{document.removeEventListener('liveUpdate',update);d.remove()}
  list.onclick=async e=>{
-  const {target,watch}=e.target.dataset
+  const {target,watch,join,room}=e.target.dataset
   if(target)return friends({target})
-  if(!watch)return
+  if(!watch&&!join)return
   e.target.disabled=true
   try{
-   const {code}=await social('watch',{target:watch})
-   if(d.open)friends({code,watch:true})
+   const {code}=await social(join?'joinLobby':'watch',{target:join||watch,room})
+   if(d.open)friends({code,watch:!!watch})
   }catch(err){
    note.textContent=err.message
    e.target.disabled=false

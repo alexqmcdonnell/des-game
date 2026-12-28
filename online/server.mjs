@@ -159,16 +159,19 @@ function publicTable(room,rev,code,viewer){
  const out={code,rev,game,names,faces,status:'watching',viewer:viewer.name,
   waiting:position+names.length>=6}
  if(status==='lobby')return out
- const {g,q}=table(room)
- // Build a fresh allowlist, never a redacted player's snapshot.
+ const engine=table(room)
+ const {g,q}=engine
+ const reveal=settled(room)
+ out.publicView=engine.publicView(reveal)
  out.rows=g.rows
  out.round=g.round
  out.active=q?.i??null
  out.final=q?.type==='finalSwap'
  out.call=lastPlay(g.log.map(e=>eventFor(e))).map(p=>typeof p==='number'?names[p]:p).join('')
- if(settled(room)){
+ if(reveal){
   out.scores=g.finalPositions.map(p=>p.actual)
   out.champion=room.tie?.champion??g.winners[0]
+  out.publicView.v.winners=[out.champion]
  }
  return out
 }
@@ -472,7 +475,7 @@ const activeRoom=`FROM des_presence p JOIN des_rooms r ON p.room=r.room_key
 // In a room the server takes identity and game status from the current seat.
 // Only the opaque target ID is shared, never the room link or seat key.
 const directory=`active AS (
- SELECT p.session,p.room,p.seat,p.mode,
+ SELECT p.session,p.room,p.seat,p.mode,json_array_length(r.payload,'$.keys') AS size,
   coalesce(json_extract(r.payload,'$.status'),p.mode) AS status,
   CASE WHEN p.room IS NULL THEN p.name ELSE json_extract(r.payload,'$.names['||k.key||']') END AS name,
   coalesce(p.face,json_extract(r.payload,'$.faces['||k.key||']'),0) AS face,
@@ -494,6 +497,14 @@ async function live(db,body){
   const row=await db.prepare('SELECT p.name AS code '+activeRoom+' AND p.room=? AND p.name IS NOT NULL LIMIT 1')
    .bind(now,now,body.target).first()
   if(!row)fail(409,'This game is no longer live.')
+  return row
+ }
+ if(mode==='joinLobby'){
+  if(!validId(body.target)||!validId(body.room))fail(400,'Invalid lobby.')
+  const row=await db.prepare(`WITH ${directory}
+   SELECT p.name AS code FROM active a JOIN des_presence p USING(session,room) WHERE a.session=? AND a.room=? AND a.available AND a.size<6`)
+   .bind(now,now,body.target,body.room).first()
+  if(!row)fail(409,'This lobby is no longer open.')
   return row
  }
  if(mode==='later'||mode==='inbox'){
@@ -552,7 +563,7 @@ async function live(db,body){
      WHERE i.expires>? AND i.room=? AND i.game=?
      AND EXISTS (SELECT 1 FROM json_each(r.payload,'$.keys') WHERE value=i.sender)
     )
-    SELECT CASE WHEN p.available OR i.later=1 THEN p.session END AS id,p.name,p.face,p.status,CASE WHEN p.mode='results' AND i.later=1 THEN 2 ELSE i.later END AS later
+    SELECT CASE WHEN p.available OR i.later=1 THEN p.session END AS id,p.name,p.face,p.status,CASE WHEN p.status='lobby' AND p.size<6 THEN p.room END AS lobby,CASE WHEN p.mode='results' AND i.later=1 THEN 2 ELSE i.later END AS later
      FROM active p LEFT JOIN offers i ON i.target=p.session
      WHERE p.session<>? AND p.room IS NOT ? AND (p.available OR i.later=1 OR p.status='playing')
      ORDER BY p.name LIMIT 500`)
@@ -583,6 +594,7 @@ async function live(db,body){
   const key=p.status==='playing'?p.room:p.status
   if(!groups.has(key))groups.set(key,{status:p.status||p.mode,names:[],faces:[]})
   const group=groups.get(key)
+  if(p.status==='lobby')(group.lobbies??=[]).push(p.size<6?p.room:null)
   if(p.status!=='playing')(group.targets??=[]).push(p.available?p.session:null)
   else if(p.watchable)group.watch=p.room
   group.names.push(p.name)

@@ -66,6 +66,7 @@ test('A private selection never appears in another player’s wire snapshot',()=
  a.advance(0)
  b.advance(1)
  assert.notDeepEqual(wire(a,2).v.played,wire(b,2).v.played)
+ assert.deepEqual(a.publicView(),b.publicView())
  for(const seat of [0,1,3]){
   const view=wire(a,seat)
   assert.deepEqual(view,wire(b,seat))
@@ -89,7 +90,12 @@ test('Contractor sees only the chosen hand, with no public acquisition identity'
  assert.deepEqual(inspect.options.map(o=>o.id),t.g.hands[0])
  for(const seat of [0,1,3])assert.equal(wire(t,seat).v.question,null)
  const bystander=wire(t,3)
+ const watching=t.publicView()
+ assert.equal(watching.v.question,null)
+ assert.deepEqual(watching.v.hand,[])
+ assert.deepEqual(watching.names,names)
  t.g.hands[0].reverse()
+ assert.deepEqual(t.publicView(),watching)
  assert.deepEqual(wire(t,3),bystander)
  t.g.hands[0].reverse()
  const taken=t.g.hands[0][1]
@@ -133,6 +139,7 @@ test('Rally first throws stay secret even to the other thrower',()=>{
   return t
  })
  for(const t of rounds){
+  assert.deepEqual(t.publicView(),rounds[0].publicView())
   for(const seat of [0,1,3])assert.deepEqual(wire(t,seat),wire(rounds[0],seat))
  }
  const t=rounds[0]
@@ -380,6 +387,11 @@ test('A public block credits the right attacker and defender from every seat',()
  play(t,7)
  pick(t,'rival',o=>o.target===3)
  pick(t,'block',o=>o.block==='place')
+ const {v}=t.publicView()
+ const event=v.log.find(e=>e.blocked===7)
+ assert.equal(event.i,3)
+ assert.equal(event.attacker,0)
+ assert.equal(event.hand,undefined)
  for(const me of t.g.seats){
   const {v,names}=wire(t,me)
   const e=v.log.find(e=>e.blocked===7)

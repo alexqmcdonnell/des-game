@@ -1,6 +1,6 @@
 // The room stores the shuffle seed and accepted option indices server-side.
-// Only snapshot() results cross the network. No game state is global.
-import {create,play,view,RULES,canCancel,eventFor} from '../lineup.mjs'
+// Only viewer-safe projections cross the network. No game state is global.
+import {create,play,view,RULES,canCancel,eventFor,scoringFor} from '../lineup.mjs'
 import {historyRecorder} from '../match-history.mjs'
 
 // Same reproducible shuffle as local games, without any bot random calls.
@@ -17,8 +17,9 @@ function random(seed){
 // names in prose: a guest may be called "DJ", "Chef", or "Des".
 const token=i=>'@'+i+'@'
 function perspective(names,me){
- const seat=i=>(i-me+names.length)%names.length
- const rotate=a=>a.slice(me).concat(a.slice(0,me))
+ const offset=me??0
+ const seat=i=>(i-offset+names.length)%names.length
+ const rotate=a=>a.slice(offset).concat(a.slice(0,offset))
  function text(s){
   return s.replace(/@(\d)@(’s)?/g,(_,id,possessive)=>
    +id===me?(possessive?'your':'you'):names[id]+(possessive||''))
@@ -37,6 +38,12 @@ function perspective(names,me){
  function event(raw){
   const e=eventFor(raw,me)
   const entry={i:seat(e.i),msg:text(e.msg)}
+  if(me===null){
+   // The proposed Bartender replacement remains in hand if denied.
+   // Its public identity belongs only in a completed exchange.
+   if(entry.msg.startsWith('targeted '))entry.msg=entry.msg.replace(/ with .+\.$/,'.')
+   entry.msg=entry.msg.replace(/ \([+-]?\d+ ★\)\.$/,'.')
+  }
   if(e.msg.startsWith('threw ')&&entry.msg.includes(' against your ')){
    entry.msg=entry.msg.replace(/ (\d)–(\d)\.$/,' $2–$1.')
   }
@@ -92,9 +99,27 @@ export function table({seed,first=0,names,moves,peaceful=moves===undefined,rules
 
  function snapshot(me){
   if(!g.seats.includes(me))throw new RangeError('Invalid seat')
+  return project(me,view(g,me),true)
+ }
+
+ // A spectator has no seat. Build only the public board rather than
+ // copying any seat's hand, pending choice, discard pile or final position.
+ function publicView(settled=false){
+  const {getCard,bonuses}=scoringFor(g.rules)
+  const reveal=settled&&!q
+  const players=g.rows.map((row,i)=>({
+   cards:[],slots:row.map(getCard),
+   ...(reveal?{score:g.finalPositions[i].actual+' ★',bonuses:bonuses(row)}:{})
+  }))
+  return project(null,{
+   peaceful:!!g.peaceful,rules:g.rules,round:g.round,turnNumber:g.turnNumber,
+   closing:g.closing,players,hand:[],center:[]
+  },reveal)
+ }
+
+ function project(me,v,reveal){
   const {seat,rotate,prompt,event}=perspective(names,me)
-  const mine=q?.i===me
-  const v=view(g,me)
+  const mine=me!==null&&q?.i===me
   // A pending choice can include the selected Des, a Contractor peek, an
   // unconfirmed DJ offer or an entire hand. Send it only to its decision maker.
   v.players=rotate(v.players)
@@ -107,7 +132,7 @@ export function table({seed,first=0,names,moves,peaceful=moves===undefined,rules
   v.active=q?seat(!mine&&q.type==='block'?g.turn:q.i):null
   v.finalIndex=q?.finalIndex??null
   v.phase=!q?'finished':mine||q.type==='finalSwap'?q.type:'waiting'
-  v.winners=g.winners.map(seat)
+  v.winners=reveal?g.winners.map(seat):[]
   v.log=g.log.filter(e=>e.msg!=='let the attack through.').map(event)
   v.openCount=q?g.hands[g.turn].length:0
   v.closingCount=q?closingCount:null
@@ -122,6 +147,7 @@ export function table({seed,first=0,names,moves,peaceful=moves===undefined,rules
    else if(q.type==='rps'||q.type==='target'&&q.c===8)
     watch={type:q.type,i:v.active,j:seat(q.j),c:8,...(q.wins?{wins:q.wins}:{})}
   }
+  if(me===null)return {v,names:names.slice(),highlight:null,trash:[],watch,frames:[]}
   const frames=q?[]:history.frames.map(f=>({
    ...f,owner:seat(f.owner),rows:rotate(f.rows),events:f.events.map(event)
   }))
@@ -134,5 +160,5 @@ export function table({seed,first=0,names,moves,peaceful=moves===undefined,rules
    targets:best.targets.map(t=>({...t,i:seat(t.i)}))}:null
   return {v,names:labels,highlight,trash:mine&&q.type==='recover'?g.trash.slice():[],watch,frames}
  }
- return {g,get q(){return q},advance,snapshot}
+ return {g,get q(){return q},advance,snapshot,publicView}
 }

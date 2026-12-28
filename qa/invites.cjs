@@ -124,7 +124,7 @@ const base='http://127.0.0.1:18244'
   await viewer.tap('[data-watch]')
   await viewer.fill('#roomName','Pat')
   await viewer.tap('#roomSubmit')
-  await viewer.waitForSelector('.watchTeams section:nth-child(2)')
+  await viewer.waitForSelector('body.spectating .ticker')
   assert.equal(await viewer.locator('.hand').count(),0)
   await viewer.tap('#stopWatching')
   await viewer.waitForSelector('#roomForm')

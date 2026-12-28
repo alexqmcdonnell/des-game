@@ -54,7 +54,7 @@ body.atLobby main#board{
  margin-top:22px;border:none;min-height:54px;width:100%;font:750 18px/1.25 var(--ui-sans);
  background:var(--ui-accent,#20e1d2);color:var(--ui-ink);box-shadow:var(--ui-lift);transition:background .16s,translate .16s
 }
-.roomPanel .roomPrimary:not([disabled]):hover{background:var(--ui-accent-hover)!important}
+.roomPanel .roomPrimary:not([disabled],[aria-pressed=true]):hover{background:var(--ui-accent-hover)!important}
 .roomPanel .roomPrimary:active{translate:0 2px}
 .roomPanel .roomPrimary{display:flex;align-items:center;justify-content:center;gap:10px}
 .roomPanel .roomPrimary svg{width:22px;height:22px;flex:none}
@@ -62,7 +62,7 @@ body.atLobby main#board{
 .roomPanel .roomMinor{margin-top:13px;width:100%;font-size:15px}
 .roomLinks,.roomTools{display:flex;align-items:center;justify-content:center;gap:12px}
 .roomLinks{gap:18px;margin:14px auto -4px}
-.roomLinks::before{content:"";width:1px;height:16px;background:#c5c8ca;order:1}
+.roomLinks:has(>:nth-child(2))::before{content:"";width:1px;height:16px;background:#c5c8ca;order:1}
 .roomLinks>:last-child{order:2}
 .roomPanel .roomFoot,.roomPanel button.roomFoot{
  display:inline-flex;align-items:center;justify-content:center;text-decoration:none;
@@ -258,30 +258,15 @@ body.atLobby main#board{
 #roomSeats .botSeat small:has(.replaySeat)+[data-remove]{margin-left:0}
 #roomSeats li:has(.replaySeat){gap:6px}
 
-/* Use the invite panel for the read-only table until the next deal. */
-.roomSpread:has(.watchTeams){display:block;width:min(96vw,620px);margin:auto}
-.roomSpread:has(.watchTeams) .lid{display:none}
-.roomPanel:has(.watchTeams){width:100%;max-width:none;box-sizing:border-box;text-align:center;padding:clamp(12px,3vw,24px)}
-.watchCall,#watchSeat{font:500 15px/1.3 var(--ui-sans);margin:10px auto}
-.watchTeams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-.watchTeams section{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:6px;background:#0c213b;border-radius:12px;border:2px solid transparent}
-.watchTeams section.watchActive{border-color:#1ccfc4;background:#123b50}
-.watchTeams section h3{grid-column:1/-1;margin:0 0 2px;color:white;display:flex;align-items:center;gap:4px;font:650 clamp(12px,3.6vw,17px)/1.2 var(--ui-sans)}
-.watchTeams h3 svg{width:20px;height:20px;color:#0b1d36}
-.watchTeams strong{margin-left:auto;color:var(--ui-accent)}
-.watchTeams span{position:relative;aspect-ratio:5/6;background:#ffffff12;border-radius:4px;overflow:hidden}
-.watchTeams img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.watchTeams b{position:absolute;right:2px;bottom:2px;color:white;font:700 12px/1.5 var(--ui-sans);border-radius:12px;background:black;padding:1px 4px}
-@media(min-width:600px){.watchTeams:has(section:nth-child(3)){grid-template-columns:repeat(3,minmax(0,1fr))}}
-body.atLobby .roomSpread:has(.watchTeams),dialog.dreamWelcome.roomSpread[open]:has(.watchTeams){
- display:block;height:auto;min-height:0;max-height:94dvh;overflow:auto
+/* Observers use the same table. The featured team gets the hand's space. */
+body.spectating #board.lineup .mat .personal{
+ grid-template:44px minmax(0,1fr) auto / minmax(0,1fr)!important
 }
-.watchTeams span{container-type:inline-size}
-.watchTeams small{position:absolute;inset:auto 0 0;padding:18% 0 3%;background:linear-gradient(transparent,#03162d);color:white;font:400 10cqw/1.2 Bungee;text-align:center}
-.watchTeams b{top:2px;bottom:auto}
-@media(max-width:560px) and (orientation:portrait){
- .watchTeams:has(section:nth-child(2):last-child){grid-template-columns:1fr;max-width:min(100%,39dvh);margin:auto}
-}
+body.spectating #board.lineup .mat .personal .pitch{grid-area:2/1!important}
+body.spectating #board.lineup .mat .personal .cue{display:none!important}
+.spectatorBar{display:flex;grid-area:3/1;align-items:center;justify-content:space-between;gap:6px;padding-inline:6px;color:#42546b;font:500 14px/1.2 var(--ui-sans)}
+#board .spectatorBar #stopWatching{background:transparent;color:var(--ui-ink);min-height:44px;padding:4px;border:0;font:650 14px/1.2 var(--ui-sans);box-shadow:none}
+.spectatorWinner{font-weight:750;color:var(--ui-ink)}
 
 /* The lobby is a table, with a compact brand bar and a single action dock.
    Both the menu dialog and a direct invite render this same layout. */
@@ -345,11 +330,18 @@ body .roomSpread .roomPanel:has(#roomInvite){
  border-radius:var(--ui-pill);font:750 19px/1.2 var(--ui-sans);min-height:54px;
  margin:12px 0 4px;background:var(--ui-accent);color:var(--ui-ink);box-shadow:var(--ui-lift)
 }
-.roomPanel .lobbyActions #roomStart:disabled,.roomPanel .lobbyActions #roomReady[aria-pressed=true]{
+.roomPanel .lobbyActions #roomReady[aria-pressed=true]{
+ background:var(--ui-ink);color:white;box-shadow:inset 0 4px 6px #0006;translate:0 3px
+}
+.roomPanel #roomReady[aria-pressed=true]::before{
+ content:"";width:8px;height:15px;border:solid currentColor;border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)
+}
+.roomPanel .lobbyActions #roomStart:disabled{
  color:#405369;background:#e4e9ee;box-shadow:none;font-size:16px;opacity:1
 }
 .roomPanel .lobbyActions #roomStart:disabled svg,.roomPanel #roomStart:disabled::before{display:none}
 .roomPanel .lobbyActions .roomLinks{margin:3px 0;justify-content:space-between;gap:4px}
+.roomPanel .roomLinks .roomFoot:only-child{margin-inline:auto}
 .roomPanel .roomLinks .roomFoot{min-height:44px;font-size:14px;color:#45566b;margin:0}
 @media(prefers-reduced-motion:no-preference){
  .roomPanel:has(#roomInvite) .liveRow,.roomPanel .confirmed{animation:roomSeatIn .24s ease-out}
@@ -396,3 +388,11 @@ dialog.playerDirectory[open]{
 .playerDirectory{font:500 16px/1.35 var(--ui-sans)}
 .playerDirectory .closeOnline{cursor:pointer}
 .playerDirectory input[type=search]{border:1px solid #ccd6dc;background:white;color:var(--ui-ink)}
+.playerDirectory .lobbyChoice{display:flex;align-items:center;gap:4px;flex:none}
+.playerDirectory .lobbyChoice button.liveAction{min-width:0;max-width:none;padding-inline:11px}
+.playerDirectory .lobbyChoice button[data-join]{background:transparent;color:var(--ui-ink)}
+.playerDirectory .lobbyChoice button[data-join]:hover{background:#e5ebef}
+@media (orientation:portrait){
+ body.spectating #board.lineup[data-players="2"] .mat{--rival-h:clamp(132px,35%,88vw)!important}
+ body.spectating #board.lineup:is([data-players="3"],[data-players="4"]) .mat{--rival-h:clamp(125px,28%,52vw)!important}
+}
