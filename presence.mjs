@@ -187,92 +187,123 @@ async function inbox(){
   if(!solo)d.showModal()
  }catch{}finally{checking=false}
 }
-const activityLabel={lobby:'In a lobby',menu:'Main menu',ai:'Playing AI',results:'Results',finished:'Results'}
-const playerRow=(name,face,id,label,status)=>'<div class="liveRow"><div>'+person({names:[name],faces:[face]},0)+
- (status?'<small>'+activityLabel[status]+'</small>':'')+'</div>'+
- (id?'<button type="button" class="liveAction" data-target="'+id+'">'+label+'</button>':'')+'</div>'
-// A lobby refresh never replaces the roster, an open chat, or a name edit.
-export function lobbyInvites(auth,initial,signal){
- const panel=document.querySelector('#onlineGuests'),expected=document.querySelector('#roomExpected')
- let busy=false,refreshing=false,previous,priorRoster
+const activityLabel={lobby:'In a lobby',menu:'Main menu',ai:'Playing AI',playing:'Playing with friends',results:'Results',finished:'Results'}
+function playerRow({name,face,id,status,watch,later}){
+ const action=later!=null?'<small class="pending">'+['Invited','Finishing a game','Joining soon'][later]+'</small>':
+  watch?'<button type="button" class="liveAction" data-watch="'+watch+'">Spectate</button>':
+  id?'<button type="button" class="liveAction" data-target="'+id+'">Invite</button>':''
+ return '<div class="liveRow"><div>'+person({names:[name],faces:[face]},0)+
+  '<small>'+activityLabel[status]+'</small></div>'+action+'</div>'
+}
+
+// Both entry points use the same alphabetical list. A status change must not
+// move a player to a different section while someone is reading or scrolling.
+function directory(panel,lobby=false){
+ panel.innerHTML=`<div class="inviteHead"><h3>Online players</h3>
+  <button class="closeOnline" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button>
+ </div>
+ <input type="search" placeholder="Find a player" aria-label="Find a player" autocomplete="off" hidden>
+ <div class="inviteScroll"><div class="onlineList" ${lobby?'id="roomExpected"':''}></div></div>
+ <div role="status"></div>`
  const note=panel.querySelector('[role=status]'),list=panel.querySelector('.onlineList')
- const valid=()=>panel.isConnected&&!signal.aborted
+ const search=panel.querySelector('input'),scroll=panel.querySelector('.inviteScroll')
+ let previous,players=[]
+ function draw(){
+  const query=search.value.trim().toLowerCase()
+  const shown=players.filter(p=>p.name.toLowerCase().includes(query))
+  const key=JSON.stringify(shown)+query
+  if(key===previous)return
+  previous=key
+  const position=scroll.scrollTop
+  const focus=list.contains(document.activeElement)&&document.activeElement.dataset.target
+  list.innerHTML=shown.map(playerRow).join('')||
+   '<p class="nobodyOnline">'+(query?'No matches':'No one else online')+'</p>'
+  if(focus)list.querySelector('[data-target="'+focus+'"]')?.focus({preventScroll:true})
+  scroll.scrollTop=position
+ }
+ function show(rows){
+  players=rows.slice().sort((a,b)=>a.name.localeCompare(b.name,'en',{sensitivity:'base',numeric:true}))
+  panel.querySelector('h3').textContent=players.length+' '+(players.length===1?'player':'players')+' online'
+  search.hidden=players.length<8&&!search.value
+  draw()
+ }
+ search.oninput=()=>{draw();scroll.scrollTop=0}
+ panel.querySelector('.closeOnline').onclick=()=>panel.close()
+ panel.onkeydown=e=>e.stopPropagation()
+ panel.onclick=e=>{
+  if(e.target!==panel)return
+  const r=panel.getBoundingClientRect()
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)panel.close()
+ }
+ panel.addEventListener('close',()=>{search.value='';show(players);scroll.scrollTop=0})
+ return {note,list,show}
+}
+export function lobbyInvites(auth,initial,signal){
+ const panel=document.querySelector('#onlineGuests')
+ const trigger=document.querySelector('#onlineTrigger'),count=document.querySelector('#onlineCount')
+ const {note,list,show}=directory(panel,true)
+ const valid=()=>panel.isConnected&&!signal.aborted&&!panel.classList.contains('full')
+ let busy=false,refreshing=false,players=[]
  async function refresh(){
-  if(!valid()||document.hidden||busy||refreshing||panel.classList.contains('full'))return
+  if(!valid()||document.hidden||busy||refreshing)return
   refreshing=true
   try{
-   const {players}=await social('lobby',auth)
+   const data=await social('lobby',auth)
    if(!valid()||busy)return
-   const pending=players.filter(p=>p.later!=null)
-   const roster=pending.map(p=>'<div class="liveRow">'+person({names:[p.name],faces:[p.face]},0)+
-    '<small>'+['Invited','Finishing a game','Joining soon'][p.later]+'</small></div>').join('')
-   if(priorRoster!==roster||expected.childElementCount!==pending.length){expected.innerHTML=roster;priorRoster=roster}
-   const available=players.filter(p=>p.later==null)
-   const html=available.map(p=>playerRow(p.name,p.face,p.id,'Invite',p.status)).join('')||
-    '<p class="nobodyOnline">No one else online</p>'
-   if(previous!==html){
-    list.innerHTML=html
-    previous=html
-    panel.querySelector('#onlineCount').textContent=available.length||''
-   }
+   players=data.players
+   trigger.hidden=!players.length&&!panel.open
+   count.textContent=players.length+' online'
+   show(players)
    if(note.dataset.retry)note.textContent=''
   }catch{
    note.dataset.retry='1'
    note.textContent='Checking connection…'
   }finally{refreshing=false}
  }
+ function open(){
+  if(!valid()||panel.open)return
+  panel.showModal()
+  refresh()
+ }
+ trigger.onclick=open
+ panel.addEventListener('rosterchange',refresh)
+ panel.onclose=()=>{
+  trigger.hidden=!valid()||!players.length
+  if(!busy)note.textContent=''
+ }
  async function send(target){
   if(busy||!valid())return
   busy=true
   delete note.dataset.retry
-  panel.hidden=false
   note.textContent='Inviting…'
   try{
    await social('invite',{...auth,target})
    note.textContent=''
+   const person=players.find(p=>p.id===target)
+   if(person){person.later=0;show(players)}
   }catch(e){note.textContent=e.message}
-  finally{busy=false;refresh()}
+  finally{busy=false;await refresh()}
  }
  list.onclick=e=>{if(e.target.dataset.target)send(e.target.dataset.target)}
- const poll=setInterval(()=>{if(!valid())clearInterval(poll);else refresh()},3500)
- signal.addEventListener('abort',()=>clearInterval(poll),{once:true})
- if(initial)send(initial)
+ const poll=setInterval(()=>{if(!panel.isConnected||signal.aborted)clearInterval(poll);else refresh()},3500)
+ signal.addEventListener('abort',()=>{clearInterval(poll);panel.close()},{once:true})
+ if(initial)send(initial).then(open)
  else refresh()
 }
 export function liveNow(){
  const d=document.createElement('dialog')
- d.className='liveNow'
- d.onclick=e=>{
-  if(e.target!==d)return
-  const rect=d.getBoundingClientRect()
-  if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)d.close()
- }
- d.setAttribute('aria-label','Live now')
- d.innerHTML='<div class="feedHead"><div class="powerHead"><h2>Live now</h2><button type="button" aria-label="Close">×</button></div><div class="feedLine" role="status">Checking players…</div></div><div class="gameList"></div>'
+ d.className='liveNow playerDirectory'
+ d.setAttribute('aria-label','Online players')
+ const {note,list,show}=directory(d)
  document.body.append(d)
- let last
  function update({detail:data}){
-  const line=d.querySelector('.feedLine')
-  const list=d.querySelector('.gameList')
-  if(!data){
-   line.textContent='Couldn’t refresh. Retrying…'
-   last=null
-   list.replaceChildren()
-   return
-  }
-  const rooms=data.groups.filter(g=>g.status==='playing')
-  const available=data.groups.filter(g=>g.status!=='playing')
-  line.textContent=data.count?data.count+(data.count===1?' player':' players')+' online':'No one else is online.'
-  const roster=g=>'<div class="feedRoster"><div class="liveMembers">'+g.names.map((_,i)=>person(g,i)).join('')+'</div>'+(g.watch?'<button class="liveAction" data-watch="'+g.watch+'">Spectate</button>':'')+'</div>'
-  const section=(title,content)=>'<section><h3 class="gameHeading">'+title+'</h3>'+content+'</section>'
-  const markup=(rooms.length?section('Playing with friends',rooms.map(roster).join('')):'')
-   +available.map(g=>section(activityLabel[g.status],g.names.map((name,i)=>playerRow(name,g.faces[i],g.targets?.[i],'Invite')).join(''))).join('')
-  if(last!==markup){list.innerHTML=markup;last=markup}
+  if(!data){note.textContent='Couldn’t refresh. Retrying…';return}
+  note.textContent=''
+  show(data.groups.flatMap(g=>g.names.map((name,i)=>({name,face:g.faces[i],status:g.status,id:g.targets?.[i],watch:g.watch}))))
  }
  document.addEventListener('liveUpdate',update)
  d.onclose=()=>{document.removeEventListener('liveUpdate',update);d.remove()}
- d.querySelector('button').onclick=()=>d.close()
- d.querySelector('.gameList').onclick=async e=>{
+ list.onclick=async e=>{
   const {target,watch}=e.target.dataset
   if(target)return friends({target})
   if(!watch)return
@@ -281,7 +312,7 @@ export function liveNow(){
    const {code}=await social('watch',{target:watch})
    if(d.open)friends({code,watch:true})
   }catch(err){
-   d.querySelector('.feedLine').textContent=err.message
+   note.textContent=err.message
    e.target.disabled=false
   }
  }

@@ -552,10 +552,10 @@ async function live(db,body){
      WHERE i.expires>? AND i.room=? AND i.game=?
      AND EXISTS (SELECT 1 FROM json_each(r.payload,'$.keys') WHERE value=i.sender)
     )
-    SELECT p.session AS id,p.name,p.face,p.status,CASE WHEN p.mode='results' AND i.later=1 THEN 2 ELSE i.later END AS later
+    SELECT CASE WHEN p.available OR i.later=1 THEN p.session END AS id,p.name,p.face,p.status,CASE WHEN p.mode='results' AND i.later=1 THEN 2 ELSE i.later END AS later
      FROM active p LEFT JOIN offers i ON i.target=p.session
-     WHERE p.session<>? AND p.room IS NOT ? AND (p.available OR i.later=1)
-     ORDER BY p.name LIMIT 100`)
+     WHERE p.session<>? AND p.room IS NOT ? AND (p.available OR i.later=1 OR p.status='playing')
+     ORDER BY p.name LIMIT 500`)
     .bind(now,now,now,room,member.game,session,room).all()
    return {players:results}
   }

@@ -2,7 +2,7 @@
 
 Start a new screen by identifying the card a player is looking at, the decision they own and what everyone else may know. Protect the artwork and make that decision easy to reach with one thumb. A returning player should recognize the same six slots immediately.
 
-Live now and the lobby share the avatar and Invite action in presence.mjs. Keep Invited, Finishing a game and Joining soon below seated players in the lobby, separate from the seat count. Collapse longer invitation lists so chat and the roster stay within reach. On solo results reuse the primary Play Again button for a deferred invitation. Verify with qa/invites.cjs.
+Live now and the lobby share the avatar and Invite action in presence.mjs. Show one alphabetical list with activity below each name. Keep Invited, Finishing a game and Joining soon in the popup. The roster shows seated players only. Keep Copy link full-width and navy. Anyone in the lobby can open the online list and invite players. On solo results reuse the primary Play Again button for a deferred invitation. Verify with qa/invites.cjs.
 
 Keep the ticker for gameplay and chat. During play, invitations drop down on white. Use a teal Join now button and plain navy After this game text. Check that both use 15px bold Inter on narrow and wide phones in `qa/invites.cjs`. A spectator arrival briefly replaces the round in the header. Both last five seconds and accept a swipe up. Reserve red for consequences such as a skipped attack. Ask twice only when moving a teammate loses its stack.
 

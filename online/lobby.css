@@ -50,7 +50,7 @@ body.atLobby main#board{
 }
 #roomForm{display:flex;flex-direction:column}
 
-.roomPanel #roomSubmit,.roomPanel #roomStart,.roomPanel #roomRematch,.roomPanel #roomScan button{
+.roomPanel #roomSubmit,.roomPanel #roomStart,.roomPanel #roomRematch{
  margin-top:22px;border:none;min-height:54px;width:100%;font:750 18px/1.25 var(--ui-sans);
  background:var(--ui-accent,#20e1d2);color:var(--ui-ink);box-shadow:var(--ui-lift);transition:background .16s,translate .16s
 }
@@ -77,13 +77,7 @@ body.atLobby main#board{
 .roomTools svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8}
 .roomTools button:focus-visible{outline-color:#92efe1}
 #roomManual{margin-top:9px}
-#roomScan{box-sizing:border-box;border:0;border-radius:20px;padding:20px;margin:auto;
- width:min(90vw,348px);max-height:96dvh;background:#fff;color:#102640;text-align:center}
-#roomScan h3{margin:0;display:block;font:700 24px Bitter,serif}
-#roomQR{width:min(100%,54dvh);margin:auto}
-#roomQR svg{display:block;width:100%;shape-rendering:crispEdges}
-#roomScan button{margin-top:12px;min-height:44px}
-#roomScan::backdrop,#roomMenu::backdrop{background:#06152dcc;backdrop-filter:blur(4px)}
+#roomMenu::backdrop{background:#06152dcc;backdrop-filter:blur(4px)}
 .roomRoster{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:30px;margin:8px 0 4px}
 .roomRoster h3{display:flex;align-items:baseline;gap:8px;margin:0;font:650 16px/1.25 var(--ui-sans)}
 #roomCount{color:#415466;font-size:14px}
@@ -199,23 +193,11 @@ body.atLobby main#board{
 #roomForm.invited .roomTabs[hidden],#roomCodeField[hidden]{display:none!important}
 #roomInvite{align-items:stretch;gap:12px;margin:0}
 #roomInvite #roomCopy{
- flex:1;min-height:64px;background:var(--ui-accent);color:var(--ui-ink);box-shadow:var(--ui-lift);border:0;border-radius:13px;
+ flex:1;min-height:64px;background:var(--ui-ink);color:white;box-shadow:0 3px 0 #030f1f;border:0;border-radius:13px;
  font:700 clamp(16px,4.5vw,21px)/1 var(--ui-sans);gap:9px
 }
 #roomInvite #roomCopy svg{width:22px;height:22px}
 #roomInvite #roomCopy:active{scale:.98}
-#roomInvite #roomToggleQR{
- flex:none;width:clamp(88px,23vw,104px);aspect-ratio:1;padding:0;
- background:white;border:0;overflow:hidden;border-radius:10px;cursor:zoom-in
-}
-#roomInvite #roomToggleQR[hidden]{display:none}
-#roomToggleQR svg{display:block;width:100%;height:auto;stroke:none;shape-rendering:crispEdges}
-@media(max-height:520px),(max-width:355px){
- #roomInvite{gap:7px}
- #roomInvite #roomCopy{font-size:15px;gap:5px}
- #roomInvite #roomToggleQR{width:78px}
-}
-
 /* Let the home choices keep sizing the same strip below the cover. The
    friends form takes their place without changing the poster crop. */
 @media(max-width:730px) and (orientation:portrait){
@@ -326,15 +308,14 @@ body .roomSpread .roomPanel:has(#roomInvite){
 .roomTitleRow .wordmark{position:absolute;right:var(--edge);width:58px;height:auto;color:inherit;--mark-sub:#fffaf1}
 .roomPanel .roomInviteBar{background:none;padding:0;color:inherit;margin:0;align-self:stretch}
 .roomPanel #roomInvite{gap:10px}
-.roomPanel #roomInvite #roomCopy,.roomPanel #roomInvite #roomToggleQR{
+.roomPanel #roomInvite #roomCopy{
  min-height:0;height:clamp(54px,7.3dvh,66px);border-radius:14px
 }
 .roomPanel #roomInvite #roomCopy{font:750 19px/1 var(--ui-sans);gap:10px}
-.roomPanel #roomInvite #roomToggleQR{width:auto;border:1px solid #c4ced7;box-shadow:0 3px 0 #c4ced7}
-.roomPanel #roomInvite #roomCopy:hover{background:#65eee0}
-.roomPanel .roomRoster,.roomPanel #onlineGuests h3{margin:var(--gap) 0 4px}
-.roomPanel .roomRoster h3,.roomPanel #onlineGuests h3{display:flex;gap:9px;align-items:baseline;color:var(--ui-ink);font:700 20px/1.25 Bitter,serif}
-.roomPanel #roomCount,.roomPanel #onlineCount{font:600 14px/1.2 var(--ui-sans);color:#54667a}
+.roomPanel #roomInvite #roomCopy:hover{background:#203e60}
+.roomPanel .roomRoster{margin:var(--gap) 0 4px}
+.roomPanel .roomRoster h3{display:flex;gap:9px;align-items:baseline;color:var(--ui-ink);font:700 20px/1.25 Bitter,serif}
+.roomPanel #roomCount{font:600 14px/1.2 var(--ui-sans);color:#54667a}
 .roomPanel #roomAddBot{border-radius:14px;min-height:40px;background:#e8edf1;color:var(--ui-ink)}
 .roomPanel:has(#roomInvite) #roomSeats li{min-height:clamp(44px,5.9dvh,52px);gap:7px}
 .roomPanel:has(#roomInvite) #roomSeats .ownSeat small{color:#45566b}
@@ -342,18 +323,15 @@ body .roomSpread .roomPanel:has(#roomInvite){
 .roomPanel #roomSeats small .replaySeat{font:500 14px/1.2 var(--ui-sans);color:#52637a}
 .roomPanel #roomSeats small .replaySeat.confirmed{font-weight:700;color:var(--ui-ink)}
 .roomPanel #roomSeats button[data-remove]{border-radius:50%;margin-right:-6px;color:#576779}
-.roomPanel #onlineGuests{margin:0;text-align:left}
-.roomPanel #onlineGuests h3{border-top:2px solid #112a461a;padding-top:var(--gap);margin-top:6px}
-.roomPanel #onlineGuests .onlineList{max-height:min(215px,27dvh);overflow:auto;scrollbar-width:thin}
-.roomPanel #onlineGuests .liveRow{padding:6px 0;margin:0;gap:8px;min-height:50px}
-.roomPanel #onlineGuests .liveRow>div{min-width:0;display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;column-gap:7px}
-.roomPanel #onlineGuests .gamePerson{display:contents}
-.roomPanel #onlineGuests .gamePerson .playerIcon{grid-row:1/3;place-self:center;display:block;width:34px;height:34px;--face-edge:currentColor;margin:0}
-.roomPanel #onlineGuests .gamePerson svg{width:100%;height:100%}
-.roomPanel #onlineGuests small,.roomPanel .nobodyOnline{font:500 14px/1.35 var(--ui-sans);color:#516579}
+.playerDirectory .liveRow{padding:6px 0;margin:0;gap:8px;min-height:50px}
+.playerDirectory .liveRow>div{min-width:0;display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;column-gap:7px}
+.playerDirectory .gamePerson{display:contents}
+.playerDirectory .gamePerson .playerIcon{grid-row:1/3;place-self:center;display:block;width:34px;height:34px;--face-edge:currentColor;margin:0}
+.playerDirectory .gamePerson svg{width:100%;height:100%}
+.playerDirectory small,.roomPanel .nobodyOnline{font:500 14px/1.35 var(--ui-sans);color:#516579}
 .roomPanel .nobodyOnline{margin:6px 0}
-.roomPanel #onlineGuests .liveAction{min-height:44px;background:#c2f5ee;padding-inline:18px}
-.roomPanel #onlineGuests .liveAction:hover{background:var(--ui-accent)}
+.playerDirectory .liveAction{min-height:44px;background:#c2f5ee;padding-inline:18px}
+.playerDirectory .liveAction:hover{background:var(--ui-accent)}
 .roomPanel .lobbyActions{min-width:0}
 .roomPanel:has(#roomInvite) .lobbyActions{
  position:sticky;bottom:0;background:var(--ui-paper);padding-top:var(--gap);z-index:2
@@ -373,34 +351,48 @@ body .roomSpread .roomPanel:has(#roomInvite){
 .roomPanel .lobbyActions #roomStart:disabled svg,.roomPanel #roomStart:disabled::before{display:none}
 .roomPanel .lobbyActions .roomLinks{margin:3px 0;justify-content:space-between;gap:4px}
 .roomPanel .roomLinks .roomFoot{min-height:44px;font-size:14px;color:#45566b;margin:0}
-@media(min-width:820px),(orientation:landscape) and (min-width:650px){
- body .roomSpread:has(#roomInvite),dialog.dreamWelcome.roomSpread[open]:has(#roomInvite){width:min(94vw,854px)}
- body .roomSpread .roomPanel:has(#roomInvite){
-  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:28px;grid-template-rows:auto auto auto auto
- }
- .roomPanel:has(#roomInvite)>.roomTitleRow{grid-column:1/-1}
- .roomPanel:has(#roomInvite) .roomInviteBar{grid-column:1/-1;grid-row:auto;justify-self:center;width:min(100%,440px)}
- .roomPanel .seatedPlayers{grid-column:1;grid-row:3}
- .roomPanel #onlineGuests{grid-column:2;grid-row:3}
- .roomPanel #onlineGuests h3{border:0;padding:0;margin:var(--gap) 0 4px;min-height:40px;align-items:center}
- .roomPanel:has(#roomInvite) .lobbyActions{position:static;grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:6px 28px;align-items:center}
- .roomPanel:has(#roomInvite) .lobbyActions #roomNote:not(:empty){grid-column:1/-1;grid-row:1}
- .roomPanel .lobbyActions .roomLinks{grid-column:1/-1}
- .roomPanel .lobbyActions :is(#roomReady,#roomStart){margin-top:0}
- .roomPanel:has(#onlineGuests.full) .seatedPlayers{grid-column:1/-1}
- .roomPanel:has(#onlineGuests.full) #roomSeats{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
 @media(prefers-reduced-motion:no-preference){
  .roomPanel:has(#roomInvite) .liveRow,.roomPanel .confirmed{animation:roomSeatIn .24s ease-out}
  .roomPanel:has(#roomInvite) button{transition:background-color .18s,color .18s,box-shadow .18s,transform .15s}
  .roomPanel:has(#roomInvite) button:active:not(:disabled){transform:scale(.97)}
 }
 
-.roomPanel:has(#roomInvite) #onlineGuests:has(.nobodyOnline):has([role=status]:empty){display:none}
-.roomPanel:has(#onlineGuests .nobodyOnline) .seatedPlayers{grid-column:1/-1}
 header .roundInfo:has(+ .watchNotice){display:none!important}
 header .watchNotice{margin-inline:auto;color:white;text-align:center;font:600 clamp(13px,3.6vw,16px)/1.15 var(--ui-sans);text-wrap:balance;touch-action:pan-x;user-select:none}
 @media(prefers-reduced-motion:no-preference){
  header .watchNotice{animation:watchArrives 5s both}
  @keyframes watchArrives{0%,100%{opacity:0;transform:translateY(-6px)}5%,95%{opacity:1;transform:none}}
 }
+.roomPanel .roomInviteBar{display:block}
+.roomPanel #onlineTrigger:not([hidden]){
+ display:flex;align-items:center;width:100%;gap:8px;padding:0 11px;margin-top:12px;
+ min-height:46px;border:1px solid #ccd6dc;border-radius:14px;background:white;color:var(--ui-ink);
+ font:650 16px/1.2 var(--ui-sans);cursor:pointer
+}
+#onlineTrigger svg,.playerDirectory .closeOnline svg{height:21px;width:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#onlineTrigger #onlineCount{margin-left:auto;color:#45566b;font:550 14px/1.2 var(--ui-sans)}
+.roomPanel #onlineTrigger:hover{background:#eff5fa}
+dialog.playerDirectory[open]{
+ display:flex;flex-direction:column;box-sizing:border-box;width:min(92vw,426px);margin:auto;max-height:min(78dvh,640px);
+ border:0;border-radius:21px;padding:12px 17px 16px;text-align:left;overflow:hidden;
+ background:var(--ui-paper);color:var(--ui-ink);box-shadow:0 18px 50px #020d2270
+}
+.playerDirectory::backdrop{background:#051529a3;backdrop-filter:blur(4px)}
+.playerDirectory .inviteHead{display:flex;align-items:center;justify-content:space-between;flex:none;margin-bottom:4px}
+.playerDirectory .inviteHead h3{margin:0;font:700 22px/1.2 Bitter,serif;color:inherit}
+.playerDirectory .closeOnline{display:grid;place-items:center;width:44px;height:44px;padding:0;margin-right:-9px;border:0;color:inherit;background:none}
+.playerDirectory input:not([hidden]){flex:none;width:100%;min-height:44px;box-sizing:border-box;margin:0 0 8px;font:500 16px/1.25 var(--ui-sans);border-radius:12px;padding:8px 12px}
+.playerDirectory .inviteScroll{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.playerDirectory .liveRow{box-sizing:border-box}
+.playerDirectory .liveRow bdi{overflow-wrap:anywhere;font:650 16px/1.2 var(--ui-sans)}
+.playerDirectory .liveRow .gamePerson{align-items:center}
+.playerDirectory .liveRow .liveAction{background:var(--ui-accent);flex:none}
+@media(prefers-reduced-motion:no-preference){.playerDirectory[open],#onlineTrigger:not([hidden]){animation:offerIn .2s ease-out}}
+.playerDirectory .pending{max-width:43%;text-align:right;font-weight:600}
+.playerDirectory .liveRow .gamePerson .playerIcon{display:grid;place-items:center;color:var(--ui-ink);line-height:0}
+.playerDirectory .liveRow button.liveAction{min-width:83px;max-width:43%;cursor:pointer}
+.playerDirectory .liveRow button.liveAction:hover{background:#5deee1}
+.playerDirectory .liveRow+.liveRow{border-top:1px solid #112a461a}
+.playerDirectory{font:500 16px/1.35 var(--ui-sans)}
+.playerDirectory .closeOnline{cursor:pointer}
+.playerDirectory input[type=search]{border:1px solid #ccd6dc;background:white;color:var(--ui-ink)}

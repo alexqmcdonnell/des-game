@@ -31,6 +31,10 @@ const base='http://127.0.0.1:18244'
   return page
  }
  const shot=async(p,name)=>{if(process.env.ARTIFACTS)await p.screenshot({path:process.env.ARTIFACTS+'/'+name+'.jpg'})}
+ async function showInvites(p){
+  if(!await p.locator('#onlineGuests[open]').count())await p.tap('#onlineTrigger')
+  await p.waitForSelector('dialog#onlineGuests[open]')
+ }
  async function checkOffer(p,label){
   const banner=p.locator('.gameOffer.socialToast[open]')
   await banner.waitFor()
@@ -65,7 +69,8 @@ const base='http://127.0.0.1:18244'
   await host.waitForSelector('.liveRow button')
   await shot(host,'online')
   await host.tap('.liveRow button')
-  await host.waitForSelector('#roomExpected small:has-text("Invited")')
+  await host.waitForSelector('#roomExpected small:has-text("Invited")',{state:'attached'})
+  await host.waitForSelector('dialog#onlineGuests[open]')
   await host.waitForTimeout(450)
   await shot(host,'invited')
   await des.waitForSelector('.gameOffer[open]')
@@ -73,6 +78,7 @@ const base='http://127.0.0.1:18244'
   await des.tap('.gameOffer button:first-child')
   await host.waitForSelector('#roomSeats li:nth-child(2)')
   await des.waitForSelector('#roomSeats .ownSeat')
+  if(await host.locator('#onlineGuests[open]').count())await host.tap('#onlineGuests .closeOnline')
   assert.equal(host.url(),des.url())
   console.log('PASS live invite, auto-create, join')
   const sam=await screen('Sam',430,932)
@@ -83,9 +89,11 @@ const base='http://127.0.0.1:18244'
   await sam.goto(base+'/index.html?players=4')
   await sam.tap('.resumeTable')
   await sam.waitForSelector('#lockMix')
-  await host.tap('#onlineGuests button:has-text("Invite"):not(:disabled)')
+  await showInvites(host)
+  await host.tap('#onlineGuests .onlineList button:has-text("Invite"):not(:disabled)')
   await checkOffer(sam,'offer430')
   await sam.tap('.gameOffer button:last-child')
+  await showInvites(host)
   await host.waitForSelector('#roomExpected small:has-text("Finishing a game")')
   await shot(host,'finishing')
   assert.equal(await host.locator('#roomSeats li').count(),2)
@@ -100,9 +108,12 @@ const base='http://127.0.0.1:18244'
   await host.waitForSelector('#roomExpected small:has-text("Joining soon")')
   await sam.tap('#again')
   await host.waitForSelector('#roomSeats li:nth-child(3)')
+  if(await host.locator('#onlineGuests[open]').count())await host.tap('#onlineGuests .closeOnline')
+  await host.waitForSelector('#onlineGuests[open]',{state:'detached'})
   console.log('PASS join from actual solo results')
   await des.tap('#roomReady')
   await sam.tap('#roomReady')
+  await host.waitForSelector('#roomStart:enabled')
   await host.tap('#roomStart')
   await des.waitForSelector('.hand .playing')
   const viewer=await screen('',320,568)

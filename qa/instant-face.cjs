@@ -22,9 +22,9 @@ assert(['localhost','127.0.0.1'].includes(url.hostname))
   await seat.waitFor()
   assert.equal(await p.locator("#roomHeading").innerText(),"Lobby")
   assert.equal(await p.locator("#roomShare").count(),0)
-  await p.click("#roomToggleQR")
-  assert.ok(await p.locator("#roomScan[open] #roomQR svg").isVisible())
-  await p.click("#roomScan button")
+  assert.equal(await p.locator('#roomToggleQR,#roomScan,#roomQR').count(),0)
+  assert(await p.locator('#roomCopy').isVisible())
+  assert.equal(await p.locator('dialog#onlineGuests[open]').count(),0)
   if(process.env.ARTIFACTS)await p.screenshot({path:process.env.ARTIFACTS+'/lobby.jpg'})
   const choices=await seat.evaluate(el=>{
    const result=[el.dataset.face]

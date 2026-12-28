@@ -7,7 +7,6 @@ import {face,faceCount,freeFace} from '../faces.mjs'
 import {artWall,menuCover,backArrow,arrow} from '../intro.mjs?v=69'
 // Room URLs contain an invitation only. The random key proving ownership
 // of a seat stays in the player's browser and goes only to the game API.
-import {renderSVG} from '../invite-qr.mjs'
 import {teach} from '../teach.mjs?v=54'
 
 const $=selector=>document.querySelector(selector)
@@ -43,31 +42,6 @@ function invite(code,host){
 const artwork=menuCover('roomCover')
 const linkIcon='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.6l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.6l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>'
 
-
-// An in-person invite encodes the same URL as Copy link. No seat token
-// or network request is needed, even on the home Wi-Fi edition.
-function setupQR(url){
- const toggle=$('#roomToggleQR'),panel=$('#roomQR')
- try{
-  toggle.innerHTML=renderSVG(url,{border:4,ecc:'M',pixelSize:1})
-  toggle.firstElementChild.setAttribute('aria-hidden','true')
- }catch{
-  toggle.hidden=true
-  return
- }
- panel.replaceChildren()
- const sheet=$('#roomScan')
- toggle.onclick=()=>{
-  if(!panel.firstChild)panel.append(toggle.firstElementChild.cloneNode(true))
-  panel.hidden=false
-  toggle.setAttribute('aria-expanded','true')
-  sheet.showModal()
- }
- sheet.onclose=()=>{
-  panel.hidden=true
-  toggle.setAttribute('aria-expanded','false')
- }
-}
 
 export function connect({endpoint,onState,cover}){
  const incoming=arrival(clean(location.hash))
@@ -327,15 +301,15 @@ export function connect({endpoint,onState,cover}){
      <div class="roomCodes">
       <div id="roomInvite" class="roomTools">
        <button id="roomCopy">${linkIcon}<span aria-live="polite">Copy link</span></button>
-       <button id="roomToggleQR" aria-label="Enlarge invite QR code" aria-controls="roomScan" aria-haspopup="dialog" aria-expanded="false"></button>
       </div>
       <input id="roomManual" aria-label="Invite link" readonly hidden>
      </div>
-     <dialog id="roomScan" aria-labelledby="scanTitle">
-      <h3 id="scanTitle">Scan to join</h3>
-      <div id="roomQR" role="img" aria-label="Scan to join the game" hidden></div>
-      <form method="dialog"><button>Done</button></form>
-     </dialog>
+     <button type="button" id="onlineTrigger" hidden aria-haspopup="dialog" aria-controls="onlineGuests">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 20v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1M19 7v6m-3-3h6"/></svg>
+      <span>Invite players</span><span id="onlineCount"></span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+     </button>
+     <dialog id="onlineGuests" class="playerDirectory" aria-label="Online players"></dialog>
     </div>`:`<p>Game ${data.game}</p>`}
    ${lobby?`<dialog id="renameSeat" aria-labelledby="renameTitle">
     <form novalidate>
@@ -350,9 +324,7 @@ export function connect({endpoint,onState,cover}){
     ${lobby&&host?'<button type="button" id="roomAddBot" data-command="addBot"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14M10 3v14"/></svg>Add AI</button>':''}
    </div>
    <ol id="roomSeats" aria-live="polite" aria-label="Players in this game"></ol>
-   ${lobby?'<div id="roomExpected" aria-live="polite"></div>':''}
    </div>
-   ${lobby?`<section id="onlineGuests"><h3>Online <span id="onlineCount"></span></h3><div class="onlineList"></div><div role="status"></div></section>`:''}
    <div class="lobbyActions"><div id="roomNote" role="status"></div>
    ${lobby?host?`<button class="roomPrimary" id="roomStart" data-command ${names.length<2?'disabled':''}><span>${startLabel}</span>${arrow}</button>`:
     '<button class="roomPrimary" id="roomReady" data-command>Ready</button>':
@@ -362,7 +334,7 @@ export function connect({endpoint,onState,cover}){
    ${lobby?`<div class="roomLinks"><button class="roomFoot" id="roomRules" aria-haspopup="dialog">How to play</button><button class="roomFoot" id="roomLeave" data-command>${host?'Close game':'Leave game'}</button></div>`:
     '<a class="roomFoot" href="index.html">Exit game</a>'}</div>`
   // Preserve focus on the share controls as people arrive.
-  const updating=lobby&&!!$('#roomToggleQR')&&!!$('#roomStart')===host
+  const updating=lobby&&!!$('#roomInvite')&&!!$('#roomStart')===host
   if(!lobby)menu.innerHTML=content
   else if(!updating)shell(content)
   else{
@@ -376,7 +348,7 @@ export function connect({endpoint,onState,cover}){
    updateActions()
    const panel=$('#onlineGuests')
    panel.classList.toggle('full',names.length>=6)
-   $('#roomExpected').hidden=names.length>=6
+   if(names.length>=6){panel.close();$('#onlineTrigger').hidden=true}
    if(!updating){
     lobbyInvites(auth,target,lifetime.signal)
     target=null
@@ -441,14 +413,9 @@ export function connect({endpoint,onState,cover}){
    if(editable&&refocus)number.focus({preventScroll:true})
   })
   if(lobby){
-   for(const row of [...$('#roomExpected').children])if(names.includes(row.querySelector('bdi').textContent))row.remove()
+   if(updating)$('#onlineGuests').dispatchEvent(new Event('rosterchange'))
    const url=invite(code,names[0])
    document.title=shareTitle(names[0])
-   const qr=$('#roomToggleQR')
-   if(qr.dataset.host!==names[0]){
-    qr.dataset.host=names[0]
-    setupQR(url)
-   }
    if(!updating){
     const dialog=$('#renameSeat'),input=$('#seatName')
     dialog.querySelector('[type=button]').onclick=()=>dialog.close()
@@ -685,7 +652,7 @@ export function connect({endpoint,onState,cover}){
   }else{
    if(previous?.status==='lobby'){
     $('#renameSeat[open]')?.close()
-    $('#roomScan[open]')?.close()
+    $('#onlineGuests[open]')?.close()
     $('.desTour[open]')?.close()
    }
    document.body.classList.remove('atLobby')
