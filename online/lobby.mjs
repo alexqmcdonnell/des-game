@@ -411,6 +411,7 @@ export function connect({endpoint,onState,cover}){
     edit.type='button'
     edit.dataset.command='rename'
     edit.textContent=name
+    if(!host)edit.insertAdjacentHTML('beforeend','<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-left:6px;vertical-align:-1px;color:var(--ui-muted)"><path d="m15 5 4 4M4 16 17 3a2.83 2.83 0 0 1 4 4L8 20l-5 1z"/></svg>')
     edit.setAttribute('aria-label','Change your name, '+name)
     edit.onclick=()=>{
      const dialog=$('#renameSeat'),input=$('#seatName')
@@ -423,7 +424,7 @@ export function connect({endpoint,onState,cover}){
     }
     label.append(edit)
    }else label.textContent=name
-   detail.textContent=bot?'AI':seat===me?(host?'You · Host':'You'):seat===0?'Host':''
+   detail.textContent=bot?'AI':seat===me?(host?'You · Host':lobby?'':'You'):seat===0?'Host':''
    if(updating&&seat>=previousCount)li.classList.add('roomArrived')
    li.append(label,detail)
    updateReplaySeat(li,seat)
