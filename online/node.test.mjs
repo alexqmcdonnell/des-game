@@ -51,7 +51,8 @@ test('Node host preserves the current deal across a restart and serves only game
  }
  await call(0,'create',{name:'Alex'})
  const guest=await call(1,'join',{name:'Jo'})
- const first=await call(0,'start',{rev:guest.rev})
+ const ready=await call(1,'lobbyReady',{game:guest.game,value:true})
+ const first=await call(0,'start',{rev:ready.rev})
  const index=first.snapshot.v.question.options[0].hand==null?0:[0,0]
  const played=await call(0,'move',{rev:first.rev,index})
  const seen=await call(1,'poll')

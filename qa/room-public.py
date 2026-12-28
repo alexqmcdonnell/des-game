@@ -73,6 +73,8 @@ def match(public, n):
     for i in range(1, n):
         room = request(i, "join", name=roster[i])
         check(room["rev"] == i + 1, "Unexpected join")
+    for i in range(1, n):
+        room = request(i, "lobbyReady", game=0, value=True)
     last = request(0, "start", rev=room["rev"])
     print("PASS", n, "seats dealt on", "public site" if public else "localhost", flush=True)
     for step in range(240):

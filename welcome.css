@@ -313,3 +313,16 @@ dialog.dreamWelcome.roomSpread>.teach{display:none}
  .roomPanel:has(#roomExpected:not(:empty)) #roomSeats{grid-row:2/4}
  #roomExpected{grid-column:2;grid-row:4}
 }
+
+.gameOffer button,.gameOffer button.ui-primary{font:650 clamp(14px,4vw,16px)/1.2 var(--ui-sans,sans-serif);flex:1 1 0}
+dialog.socialToast[open]{
+ position:fixed;inset:max(9px,env(safe-area-inset-top)) 0 auto;z-index:2147483646;
+ box-sizing:border-box;margin:0 auto;width:min(95vw,405px);padding:14px 12px 12px;
+ color:white;background:rgba(14,34,57,.96);backdrop-filter:blur(18px);
+ border:1px solid #ffffff35;border-radius:20px;box-shadow:0 8px 26px #0005;
+ touch-action:pan-x;user-select:none;-webkit-user-select:none;animation:none;
+ font:550 16px/1.3 var(--ui-sans,sans-serif);overflow-wrap:anywhere
+}
+dialog.socialToast h2{font:inherit;margin:0 0 12px}
+dialog.socialToast button{min-height:44px;padding:6px 2px;color:#0b2038}
+dialog.socialToast button+button{background:#ffffff20;color:white}

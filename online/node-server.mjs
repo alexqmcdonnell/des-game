@@ -1,3 +1,4 @@
+import {sharePage} from '../lobby-share.mjs'
 import {createServer} from 'node:http'
 import {DatabaseSync} from 'node:sqlite'
 import {readFileSync} from 'node:fs'
@@ -66,6 +67,13 @@ export function tableServer({origins,filename=':memory:',home='/online.html'}){
    if(!['GET','HEAD'].includes(req.method))return fail(405)
    const asset=assets.get(url.pathname==='/'?home:url.pathname)
    if(!asset)return fail(404)
+   if(url.pathname==='/online.html'){
+    const shared=sharePage(url,asset.body.toString())
+    if(shared){
+     res.writeHead(200,{'Content-Type':asset.type})
+     return res.end(req.method==='HEAD'?undefined:shared)
+    }
+   }
    // Revalidate changed builds without re-downloading unchanged artwork.
    res.setHeader('Cache-Control','public, no-cache')
    res.setHeader('ETag',asset.tag)

@@ -36,7 +36,7 @@
  --attack:var(--ui-accent);
  --ui-accent-ink:var(--ui-ink);
  --ui-warn:var(--ui-tint);         /* rule reminders such as round 1 */
- --ui-warn-ink:var(--ui-teal);
+ --ui-warn-ink:var(--ui-danger);
  --ui-danger:#b3261e;
  --ui-danger-hover:#8f1d17;
  --ui-radius:10px;

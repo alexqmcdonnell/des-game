@@ -224,7 +224,7 @@ body.atLobby main#board{
  }
  .roomSpread .roomPanel:has(#roomForm){
   grid-area:2/1;align-self:stretch;display:flex;flex-direction:column;
-  justify-content:space-evenly;padding:4px clamp(14px,5.5vw,30px) 10px
+  justify-content:space-evenly;padding:4px clamp(14px,5.5vw,30px) 4px
  }
  .roomPanel:has(#roomForm) .roomTitleRow{margin:0 0 4px}
  .roomPanel #roomForm{display:grid;column-gap:10px}
@@ -233,7 +233,7 @@ body.atLobby main#board{
  #roomForm .roomTabs{padding:2px}
  #roomForm label{margin:6px 0 3px;line-height:17px;font-size:13px}
  #roomForm input{min-height:44px;padding-inline:10px}
- #roomForm #roomSubmit{margin-top:8px;min-height:44px}
+ #roomForm #roomSubmit{margin-top:4px;min-height:44px}
 }
 .dreamWelcome .playModes button,.roomPanel .roomTabs button{-webkit-tap-highlight-color:transparent}
 
@@ -299,4 +299,108 @@ body.atLobby .roomSpread:has(.watchTeams),dialog.dreamWelcome.roomSpread[open]:h
 .watchTeams b{top:2px;bottom:auto}
 @media(max-width:560px) and (orientation:portrait){
  .watchTeams:has(section:nth-child(2):last-child){grid-template-columns:1fr;max-width:min(100%,39dvh);margin:auto}
+}
+
+/* The lobby is a table, with a compact brand bar and a single action dock.
+   Both the menu dialog and a direct invite render this same layout. */
+body .roomSpread:has(#roomInvite),dialog.dreamWelcome.roomSpread[open]:has(#roomInvite){
+ display:block;box-sizing:border-box;width:min(94vw,470px);max-width:none;height:fit-content;min-height:0;
+ max-height:96dvh;overflow:auto;overscroll-behavior:contain;border-radius:22px;scrollbar-width:thin;
+ background:var(--ui-paper);container-type:normal
+}
+.roomSpread:has(#roomInvite)>:is(.lid,.coverMenu){display:none}
+body .roomSpread .roomPanel:has(#roomInvite){
+ --edge:clamp(14px,4.5vw,22px);--gap:clamp(10px,1.8dvh,18px);
+ box-sizing:border-box;display:flex;flex-direction:column;align-items:stretch;
+ width:100%;min-width:0;gap:0;padding:0 var(--edge);margin:0;overflow:visible
+}
+.roomPanel:has(#roomInvite)>.roomTitleRow{
+ background:var(--ui-ink);color:var(--ui-paper);min-height:56px;padding:0 var(--edge);
+ margin:0 calc(-1 * var(--edge)) var(--gap);justify-content:center
+}
+.roomSpread .roomPanel:has(#roomInvite) #roomHeading{
+ color:inherit;font:700 24px/1.2 Bitter,serif;margin:0;padding:0
+}
+.roomPanel:has(#roomInvite) .menuBack{left:8px;color:inherit;background:none}
+.roomPanel:has(#roomInvite) .menuBack:hover{background:#ffffff1c}
+.roomTitleRow .wordmark{position:absolute;right:var(--edge);width:58px;height:auto;color:inherit;--mark-sub:#fffaf1}
+.roomPanel .roomInviteBar{background:none;padding:0;color:inherit;margin:0;align-self:stretch}
+.roomPanel #roomInvite{gap:10px}
+.roomPanel #roomInvite #roomCopy,.roomPanel #roomInvite #roomToggleQR{
+ min-height:0;height:clamp(54px,7.3dvh,66px);border-radius:14px
+}
+.roomPanel #roomInvite #roomCopy{font:750 19px/1 var(--ui-sans);gap:10px}
+.roomPanel #roomInvite #roomToggleQR{width:auto;border:1px solid #c4ced7;box-shadow:0 3px 0 #c4ced7}
+.roomPanel #roomInvite #roomCopy:hover{background:#65eee0}
+.roomPanel .roomRoster,.roomPanel #onlineGuests h3{margin:var(--gap) 0 4px}
+.roomPanel .roomRoster h3,.roomPanel #onlineGuests h3{display:flex;gap:9px;align-items:baseline;color:var(--ui-ink);font:700 20px/1.25 Bitter,serif}
+.roomPanel #roomCount,.roomPanel #onlineCount{font:600 14px/1.2 var(--ui-sans);color:#54667a}
+.roomPanel #roomAddBot{border-radius:14px;min-height:40px;background:#e8edf1;color:var(--ui-ink)}
+.roomPanel:has(#roomInvite) #roomSeats li{min-height:clamp(44px,5.9dvh,52px);gap:7px}
+.roomPanel:has(#roomInvite) #roomSeats .ownSeat small{color:#45566b}
+.roomPanel #roomSeats small:has(.replaySeat){font-size:12px}
+.roomPanel #roomSeats small .replaySeat{font:500 14px/1.2 var(--ui-sans);color:#52637a}
+.roomPanel #roomSeats small .replaySeat.confirmed{font-weight:700;color:var(--ui-ink)}
+.roomPanel #roomSeats button[data-remove]{border-radius:50%;margin-right:-6px;color:#576779}
+.roomPanel #onlineGuests{margin:0;text-align:left}
+.roomPanel #onlineGuests h3{border-top:2px solid #112a461a;padding-top:var(--gap);margin-top:6px}
+.roomPanel #onlineGuests .onlineList{max-height:min(215px,27dvh);overflow:auto;scrollbar-width:thin}
+.roomPanel #onlineGuests .liveRow{padding:6px 0;margin:0;gap:8px;min-height:50px}
+.roomPanel #onlineGuests .liveRow>div{min-width:0;display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;column-gap:7px}
+.roomPanel #onlineGuests .gamePerson{display:contents}
+.roomPanel #onlineGuests .gamePerson .playerIcon{grid-row:1/3;place-self:center;display:block;width:34px;height:34px;--face-edge:currentColor;margin:0}
+.roomPanel #onlineGuests .gamePerson svg{width:100%;height:100%}
+.roomPanel #onlineGuests small,.roomPanel .nobodyOnline{font:500 14px/1.35 var(--ui-sans);color:#516579}
+.roomPanel .nobodyOnline{margin:6px 0}
+.roomPanel #onlineGuests .liveAction{min-height:44px;background:#c2f5ee;padding-inline:18px}
+.roomPanel #onlineGuests .liveAction:hover{background:var(--ui-accent)}
+.roomPanel .lobbyActions{min-width:0}
+.roomPanel:has(#roomInvite) .lobbyActions{
+ position:sticky;bottom:0;background:var(--ui-paper);padding-top:var(--gap);z-index:2
+}
+.roomPanel .lobbyActions #roomNote:empty{display:none}
+.roomPanel .lobbyActions button.roomChatTicker,#board .roomPanel .lobbyActions button.roomChatTicker{
+ color:var(--ui-paper);background:var(--ui-ink);min-height:48px;margin:0;border:none;font:450 16px/1.3 var(--ui-sans)
+}
+.roomPanel .lobbyActions :is(#roomReady,#roomStart){
+ display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:0;
+ border-radius:var(--ui-pill);font:750 19px/1.2 var(--ui-sans);min-height:54px;
+ margin:12px 0 4px;background:var(--ui-accent);color:var(--ui-ink);box-shadow:var(--ui-lift)
+}
+.roomPanel .lobbyActions #roomStart:disabled,.roomPanel .lobbyActions #roomReady[aria-pressed=true]{
+ color:#405369;background:#e4e9ee;box-shadow:none;font-size:16px;opacity:1
+}
+.roomPanel .lobbyActions #roomStart:disabled svg,.roomPanel #roomStart:disabled::before{display:none}
+.roomPanel .lobbyActions .roomLinks{margin:3px 0;justify-content:space-between;gap:4px}
+.roomPanel .roomLinks .roomFoot{min-height:44px;font-size:14px;color:#45566b;margin:0}
+@media(min-width:820px),(orientation:landscape) and (min-width:650px){
+ body .roomSpread:has(#roomInvite),dialog.dreamWelcome.roomSpread[open]:has(#roomInvite){width:min(94vw,854px)}
+ body .roomSpread .roomPanel:has(#roomInvite){
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:28px;grid-template-rows:auto auto auto auto
+ }
+ .roomPanel:has(#roomInvite)>.roomTitleRow{grid-column:1/-1}
+ .roomPanel:has(#roomInvite) .roomInviteBar{grid-column:1/-1;grid-row:auto;justify-self:center;width:min(100%,440px)}
+ .roomPanel .seatedPlayers{grid-column:1;grid-row:3}
+ .roomPanel #onlineGuests{grid-column:2;grid-row:3}
+ .roomPanel #onlineGuests h3{border:0;padding:0;margin:var(--gap) 0 4px;min-height:40px;align-items:center}
+ .roomPanel:has(#roomInvite) .lobbyActions{position:static;grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:6px 28px;align-items:center}
+ .roomPanel:has(#roomInvite) .lobbyActions #roomNote:not(:empty){grid-column:1/-1;grid-row:1}
+ .roomPanel .lobbyActions .roomLinks{grid-column:1/-1}
+ .roomPanel .lobbyActions :is(#roomReady,#roomStart){margin-top:0}
+ .roomPanel:has(#onlineGuests.full) .seatedPlayers{grid-column:1/-1}
+ .roomPanel:has(#onlineGuests.full) #roomSeats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(prefers-reduced-motion:no-preference){
+ .roomPanel:has(#roomInvite) .liveRow,.roomPanel .confirmed{animation:roomSeatIn .24s ease-out}
+ .roomPanel:has(#roomInvite) button{transition:background-color .18s,color .18s,box-shadow .18s,transform .15s}
+ .roomPanel:has(#roomInvite) button:active:not(:disabled){transform:scale(.97)}
+}
+
+.roomPanel:has(#roomInvite) #onlineGuests:has(.nobodyOnline):has([role=status]:empty){display:none}
+.roomPanel:has(#onlineGuests .nobodyOnline) .seatedPlayers{grid-column:1/-1}
+header .roundInfo:has(+ .watchNotice){display:none!important}
+header .watchNotice{margin-inline:auto;color:white;text-align:center;font:600 clamp(13px,3.6vw,16px)/1.15 var(--ui-sans);text-wrap:balance;touch-action:pan-x;user-select:none}
+@media(prefers-reduced-motion:no-preference){
+ header .watchNotice{animation:watchArrives 5s both}
+ @keyframes watchArrives{0%,100%{opacity:0;transform:translateY(-6px)}5%,95%{opacity:1;transform:none}}
 }

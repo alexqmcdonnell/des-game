@@ -122,9 +122,9 @@ The server stores nicknames, hashes of the invite and device keys, a shuffle see
 
 Live now groups active humans by friends table and lists solo players together.
 The AI setup remembers the same name as multiplayer in `des.online.name`.
-Menus, waiting rooms, bots and results are excluded. Hide the indicator at zero.
+Include named visitors at the menu and in lobbies. Exclude bots, anonymous sessions and the current browser. Hide the indicator at zero.
 Apply `online/drizzle/0005_presence.sql` and `online/drizzle/0009_invites.sql`.
-Visible pages post to `/api/live` every 15 seconds. Presence expires after 45 seconds.
+Visible pages post to `/api/live` every 10 seconds. Presence expires after two minutes.
 The public list returns opaque targets. The watch action resolves the same
 link as Copy link for active tables with a verified human seat. Anyone
 using Live now can spectate and queue for the following game. Private
@@ -132,8 +132,7 @@ hands and seat credentials stay out of the list and spectator responses.
 
 Presence temporarily stores a room link for discovery. An invite stores
 the same link with the hashed inviter seat and recipient session. A visible
-solo game checks its own inbox every four seconds. The prompt closes after
-15 seconds. A pending delivery expires after 30 seconds. After this game
+solo game checks its own inbox every four seconds. The non-modal invite closes after five seconds in play. Menu and lobby invitations close after 15 seconds. A pending delivery expires after 30 seconds. After this game
 keeps the link for up to 30 minutes in the same tab. Deferred guests do
 not reserve seats. Their results screen signals Joining soon only to their
 lobby and offers Join instead of Play Again. If the host already dealt,
@@ -142,3 +141,6 @@ These writes do not touch game revisions, scores or replays.
 
 Run `node qa/presence.cjs http://127.0.0.1:4180/` against a fresh Node host.
 `node qa/invites.cjs` and `node qa/spectate.cjs` start isolated local servers.
+
+
+Guests confirm Ready for each deal. The server verifies all seated humans before starting. Bots and the host are ready automatically. A deferred invitation does not reserve a seat. A new watcher triggers a five-second header message for seated players without advancing the game revision. Run `node qa/social-lobby.cjs` for the cross-lobby and new browser scenarios.

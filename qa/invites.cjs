@@ -82,6 +82,8 @@ const base='http://127.0.0.1:18244'
   await sam.tap('#again')
   await host.waitForSelector('#roomSeats li:nth-child(3)')
   console.log('PASS join from actual solo results')
+  await des.tap('#roomReady')
+  await sam.tap('#roomReady')
   await host.tap('#roomStart')
   await des.waitForSelector('.hand .playing')
   const viewer=await screen('',320,568)

@@ -8,7 +8,7 @@ import {decisionTime} from '../pace.mjs'
 import {RULES,canCancel,bot,eventFor,names as defaultNames} from '../lineup.mjs'
 
 const DAY=24*60*60*1000
-const actions=new Set(['create','join','watch','unwatch','rename','addBot','face','start','move','poll','chat','resume','reopen','rematch','leave','remove','ready','rally'])
+const actions=new Set(['create','join','lobbyReady','watch','unwatch','rename','addBot','face','start','move','poll','chat','resume','reopen','rematch','leave','remove','ready','rally'])
 class TableError extends Error{
  constructor(status,message){super(message);this.status=status}
 }
@@ -72,7 +72,10 @@ function advanceBot(room,engine){
  if((type==='play'||type==='endTurn')&&engine.q?.type==='place'&&engine.q.i===i)choose()
 }
 
+// Keep confirmations by seat credential so removal never transfers a vote.
+const confirmations=room=>room.keys.map((key,i)=>!i||key===null||!!room.confirmed?.includes(key))
 function openLobby(room){
+ delete room.confirmed
  room.status='lobby'
  for(const k of ['seed','first','moves','peaceful','rules','ready','tie','botAt','record'])delete room[k]
 }
@@ -109,9 +112,11 @@ function scheduleBots(room,engine,now){
 function result(code,rev,room,me,engine){
  const {game,status,names}=room
  const out={code,rev,status,names,me,game,faces:room.faces}
+ if(status==='lobby')out.lobbyReady=confirmations(room)
  const bots=botSeats(room)
  if(bots.length)out.bots=bots
  if(room.record)out.finishId=room.record.id
+ if(status==="playing"&&room.arrival?.at>Date.now()-5000)out.arrival=room.arrival
  if(room.chat)out.chat=room.chat
  if(room.replayReady)out.replayReady=room.replayReady.slice()
  if(game&&status!=='lobby')out.snapshot=(engine||table(room)).snapshot(me)
@@ -131,7 +136,7 @@ const pollSQL=`SELECT rev,CASE WHEN rev=? AND (json_extract(payload,'$.botAt') I
  EXISTS (SELECT 1 FROM json_each(payload,'$.keys') WHERE value=?)
  ELSE payload END AS payload,
  CASE WHEN rev=? AND COALESCE(json_extract(payload,'$.chat[#-1].id'),0)<>?
- THEN json_extract(payload,'$.chat') END AS messages
+ THEN json_extract(payload,'$.chat') END AS messages,json_extract(payload,'$.arrival') AS arrival
  FROM des_rooms WHERE room_key=? AND expires>?`
 
 // Spectators have a separate, short-lived queue. They never enter the
@@ -194,7 +199,13 @@ async function serve(db,body){
   const {rev,payload}=row
   if(checking&&body.rev===rev&&typeof payload==='number'){
    if(payload!==1)fail(401,'This device no longer has a seat in this game.')
-   return row.messages?{unchanged:true,chat:JSON.parse(row.messages)}:{unchanged:true}
+   const out={unchanged:true}
+   if(row.messages)out.chat=JSON.parse(row.messages)
+   if(body.notices&&row.arrival){
+    const notice=JSON.parse(row.arrival)
+    if(notice.at>now-5000)out.arrival=notice
+   }
+   return out
   }
   const room=JSON.parse(payload)
   // Older tables guaranteed only distinct IDs. Resolve any shared traits
@@ -234,6 +245,7 @@ async function serve(db,body){
       if(room.watchers.length>=12)fail(409,'The viewing area is full.')
       viewer={name,key:credential}
       room.watchers.push(viewer)
+      if(!away&&room.status==='playing')room.arrival={id:crypto.randomUUID(),name,at:now}
      }
      viewer.session=session
      viewer.until=away?0:now+30000
@@ -259,7 +271,7 @@ async function serve(db,body){
    const name=playerName(body.name)
    if(room.names.some(n=>n.toLowerCase()===name.toLowerCase()))fail(409,'That name is taken. Pick another one.')
    me=room.names.length
-   // A newcomer is ready to deal but was not part of the previous game.
+   // A newcomer still needs to confirm, but has no results to return from.
    room.replayReady?.push(null)
    room.keys.push(credential)
    room.names.push(name)
@@ -310,8 +322,18 @@ async function serve(db,body){
    // A concurrent vote alone is safe to ignore when dealing or removing a seat.
    const sameRoster=(action==='start'||action==='remove')&&Number.isSafeInteger(body.rev)&&
     body.rev>=room.replayRevision&&body.rev<=rev
-   if(!sameRoster&&action!=='reopen'&&action!=='poll'&&action!=='rename'&&action!=='face'&&action!=='leave'&&action!=='ready'&&action!=='rally'&&body.rev!==rev)stale()
-   if(action==='reopen'){
+   if(!sameRoster&&action!=='lobbyReady'&&action!=='reopen'&&action!=='poll'&&action!=='rename'&&action!=='face'&&action!=='leave'&&action!=='ready'&&action!=='rally'&&body.rev!==rev)stale()
+   if(action==='lobbyReady'){
+    if(room.status!=='lobby'||room.game!==body.game)stale()
+    if(me===0)fail(403,'The host starts the game.')
+    if(typeof body.value!=='boolean')fail(400,'Choose Ready or Undo.')
+    const confirmed=new Set(room.confirmed)
+    if(confirmed.has(credential)===body.value)return result(code,rev,room,me)
+    if(body.value)confirmed.add(credential)
+    else confirmed.delete(credential)
+    room.confirmed=[...confirmed]
+    if(room.replayReady?.[me]===false)room.replayReady[me]=true
+   }else if(action==='reopen'){
     if(room.status!=='lobby'){
      if(!settled(room))fail(409,'Finish scoring before returning to the lobby.')
      openLobby(room)
@@ -348,7 +370,7 @@ async function serve(db,body){
     if(action==='remove'){
      if(me!==0)fail(403,'Only the host can remove a player.')
      if(!Number.isInteger(seat)||seat<=0||seat>=room.names.length)fail(400,'Choose a guest to remove.')
-    }else if(me===0){
+    }else if(me===0&&!(body.switching===true&&room.keys.slice(1).some(Boolean))){
      const del=await db.prepare('DELETE FROM des_rooms WHERE room_key=? AND rev=? AND payload=?').bind(key,rev,payload).run()
      if(del.meta.changes)return {left:true}
      continue
@@ -360,15 +382,26 @@ async function serve(db,body){
      if(m.seat===remove)m.seat=-1
      else if(m.seat>remove)m.seat--
     }
+    if(room.confirmed)room.confirmed=room.confirmed.filter(k=>k!==room.keys[remove])
     room.faces.splice(remove,1)
     room.names.splice(remove,1)
     room.keys.splice(remove,1)
     room.replayReady?.splice(remove,1)
+    // A host joining another lobby hands the original table to its next
+    // human, retaining bots, chat authors and the shared URL.
+    if(remove===0&&room.keys[0]===null){
+     const next=room.keys.findIndex(Boolean)
+     for(const list of [room.keys,room.names,room.faces,room.replayReady]){
+      if(list)[list[0],list[next]]=[list[next],list[0]]
+     }
+     for(const m of room.chat??[])if(m.seat===next)m.seat=0
+    }
    }else if(action==='start'||action==='rematch'){
     if(me!==0)fail(403,'Only the host can deal.')
-    if(room.status!==(action==='start'?'lobby':'finished'))fail(409,'The game isn’t ready for a new deal.')
+    if(action==='rematch'||room.status!=='lobby')fail(409,'The game isn’t ready for a new deal.')
     if(room.names.length<2)fail(409,'Invite at least one other player first.')
-    if(room.tie?.queue.length>1)fail(409,'Finish the tiebreaker first.')
+    if(!confirmations(room).every(Boolean))fail(409,'Wait for everyone to tap Ready.')
+    delete room.confirmed
     delete room.tie
     if(room.game)delete room.chat
     delete room.replayReady
@@ -434,7 +467,24 @@ async function serve(db,body){
 const validId=id=>typeof id==='string'&&/^[a-f0-9]{64}$/.test(id)
 const activeRoom=`FROM des_presence p JOIN des_rooms r ON p.room=r.room_key
  JOIN json_each(r.payload,'$.keys') k ON k.value=p.seat
- WHERE p.mode='room' AND p.expires>? AND r.expires>? AND json_extract(r.payload,'$.status')='playing'`
+ WHERE p.mode IN ('room','friends') AND p.expires>? AND r.expires>? AND json_extract(r.payload,'$.status')='playing'`
+// One directory for the home sheet, the lobby and invite authorization.
+// In a room the server takes identity and game status from the current seat.
+// Only the opaque target ID is shared, never the room link or seat key.
+const directory=`active AS (
+ SELECT p.session,p.room,p.seat,p.mode,
+  coalesce(json_extract(r.payload,'$.status'),p.mode) AS status,
+  CASE WHEN p.room IS NULL THEN p.name ELSE json_extract(r.payload,'$.names['||k.key||']') END AS name,
+  coalesce(p.face,json_extract(r.payload,'$.faces['||k.key||']'),0) AS face,
+  CASE WHEN p.room IS NULL THEN p.seat='available'
+       ELSE p.mode='friends' AND json_extract(r.payload,'$.status')='lobby' END AS available,
+  p.room IS NOT NULL AND p.name IS NOT NULL AS watchable
+ FROM des_presence p LEFT JOIN des_rooms r ON p.room=r.room_key AND r.expires>?
+ LEFT JOIN json_each(r.payload,'$.keys') k ON k.value=p.seat
+ WHERE p.expires>? AND (
+  p.mode IN ('ai','menu','results') OR (k.key IS NOT NULL AND
+  (p.mode='friends' OR (p.mode='room' AND json_extract(r.payload,'$.status')='playing'))))
+)`
 async function live(db,body){
  const now=Date.now(),mode=body?.mode
  if(typeof body?.session!=='string'||!/^[a-f0-9]{32}$/.test(body.session))fail(400,'Invalid presence.')
@@ -463,13 +513,13 @@ async function live(db,body){
   return {offer:offer||null}
  }
  let room=null,seat=null,name=null,face=null
- if(mode==='room'||mode==='invite'||mode==='lobby'){
+ if(mode==='friends'||mode==='room'||mode==='invite'||mode==='lobby'){
   if(typeof body.code!=='string'||!/^[A-Z2-9]{10}$/.test(body.code)||!validId(body.token))fail(400,'Invalid seat.')
   room=await digest(body.code)
   seat=await digest(body.code+':'+body.token)
   // Only resolve this link through activeRoom after proving membership.
   name=body.code
-  if(mode!=='room'){
+  if(mode==='invite'||mode==='lobby'){
    const member=await db.prepare(`SELECT json_array_length(payload,'$.keys') AS size,
      json_extract(payload,'$.game') AS game,json_extract(payload,'$.status') AS status FROM des_rooms
     WHERE room_key=? AND expires>?
@@ -482,64 +532,59 @@ async function live(db,body){
     if(!validId(body.target)||body.target===session)fail(400,'Choose another player.')
     // Atomic claim prevents duplicate taps or competing lobbies from
     // replacing a pending decision. A closed lobby cannot block a new one.
-    const sent=await db.prepare(`INSERT INTO des_invites(target,id,room,code,sender,game,expires)
-     SELECT session,?,?,?,?,?,? FROM des_presence
-     WHERE session=? AND mode='ai' AND expires>? AND seat='available'
+    const sent=await db.prepare(`WITH ${directory} INSERT INTO des_invites(target,id,room,code,sender,game,expires)
+     SELECT session,?,?,?,?,?,? FROM active
+     WHERE session=? AND available AND room IS NOT ?
+     AND NOT EXISTS (SELECT 1 FROM des_invites reverse WHERE reverse.target=? AND reverse.expires>? AND reverse.room=active.room)
      ON CONFLICT(target) DO UPDATE SET id=excluded.id,room=excluded.room,code=excluded.code,
       sender=excluded.sender,game=excluded.game,expires=excluded.expires,later=0
      WHERE expires<=? OR NOT EXISTS (SELECT 1 FROM des_rooms r WHERE r.room_key=des_invites.room AND json_extract(r.payload,'$.game')=des_invites.game
       AND json_extract(r.payload,'$.status')='lobby' AND r.expires>?
       AND EXISTS (SELECT 1 FROM json_each(r.payload,'$.keys') WHERE value=des_invites.sender))`)
-     .bind(crypto.randomUUID(),room,body.code,seat,member.game,now+30000,body.target,now,now,now).run()
+     .bind(now,now,crypto.randomUUID(),room,body.code,seat,member.game,now+30000,body.target,room,session,now,now,now).run()
     if(!sent.meta.changes)fail(409,'That player is unavailable or already invited.')
     return {ok:true}
    }
    // Keep accepted guests visible while they read their results, even
    // after they leave Live now. They have no seat until the actual join.
-   const {results}=await db.prepare(`WITH offers AS (
+   const {results}=await db.prepare(`WITH ${directory}, offers AS (
      SELECT i.* FROM des_invites i JOIN des_rooms r ON i.room=r.room_key
      WHERE i.expires>? AND i.room=? AND i.game=?
      AND EXISTS (SELECT 1 FROM json_each(r.payload,'$.keys') WHERE value=i.sender)
     )
-    SELECT p.session AS id,p.name,p.face,CASE WHEN p.mode='results' THEN 2 ELSE i.later END AS later
-     FROM des_presence p LEFT JOIN offers i ON i.target=p.session
-     WHERE p.expires>? AND p.session<>? AND (
-      (p.mode='ai' AND p.seat='available') OR (p.mode='results' AND i.later=1))
+    SELECT p.session AS id,p.name,p.face,p.status,CASE WHEN p.mode='results' AND i.later=1 THEN 2 ELSE i.later END AS later
+     FROM active p LEFT JOIN offers i ON i.target=p.session
+     WHERE p.session<>? AND p.room IS NOT ? AND (p.available OR i.later=1)
      ORDER BY p.name LIMIT 100`)
-    .bind(now,room,member.game,now,session).all()
+    .bind(now,now,now,room,member.game,session,room).all()
    return {players:results}
   }
- }else if(mode==='ai'||mode==='results'){
+ }else if(mode==='ai'||mode==='results'||mode==='menu'){
   name=playerName(body.name)
   face=Number.isInteger(body.face)&&body.face>=0&&body.face<faceCount?body.face:0
   if(body.available===true)seat='available'
  }else if(mode!=='home')fail(400,'Invalid presence.')
  await db.batch([
   db.prepare('DELETE FROM des_presence WHERE expires<=?').bind(now),
-  db.prepare('DELETE FROM des_invites WHERE expires<=? OR (target=? AND ?=1)').bind(now,session,mode==='room'?1:0),
+  db.prepare('DELETE FROM des_invites WHERE expires<=? OR (target=? AND room=?)').bind(now,session,room),
   mode==='home'?db.prepare('DELETE FROM des_presence WHERE session=?').bind(session):
   db.prepare('INSERT OR REPLACE INTO des_presence(session,expires,mode,name,face,room,seat) VALUES(?,?,?,?,?,?,?)')
-   .bind(session,now+45000,mode,name,face,room,seat)
+   .bind(session,now+120000,mode,name,face,room,seat)
  ])
- if(mode!=='home')return {ok:true}
- const {results}=await db.prepare(`SELECT p.session,p.mode,p.room,p.seat,p.name AS link,
-  CASE WHEN p.mode='ai' THEN p.name ELSE json_extract(r.payload,'$.names['||k.key||']') END AS name,
-  coalesce(p.face,json_extract(r.payload,'$.faces['||k.key||']'),0) AS face,
-  json_extract(r.payload,'$.status') AS status
-  FROM des_presence p LEFT JOIN des_rooms r ON p.room=r.room_key AND r.expires>?
-  LEFT JOIN json_each(r.payload,'$.keys') k ON k.value=p.seat
-  WHERE p.expires>? AND (p.mode='ai' OR (p.mode='room' AND k.key IS NOT NULL AND json_extract(r.payload,'$.status')='playing'))
-  ORDER BY p.session LIMIT 500`).bind(now,now).all()
+ if(mode!=='home'&&mode!=='menu')return {ok:true}
+ const {results}=await db.prepare(`WITH ${directory}
+  SELECT * FROM active WHERE session<>? AND (mode<>'results' OR available)
+  ORDER BY name LIMIT 500`).bind(now,now,session).all()
  const groups=new Map(),seen=new Set()
  let count=0
  for(const p of results){
   if(p.room&&seen.has(p.seat))continue
   if(p.room)seen.add(p.seat)
-  const key=p.room||p.mode
+  const key=p.status==='playing'?p.room:p.status
   if(!groups.has(key))groups.set(key,{status:p.status||p.mode,names:[],faces:[]})
   const group=groups.get(key)
-  if(p.mode==='ai')(group.targets??=[]).push(p.seat==='available'?p.session:null)
-  else if(p.link)group.watch=p.room
+  if(p.status!=='playing')(group.targets??=[]).push(p.available?p.session:null)
+  else if(p.watchable)group.watch=p.room
   group.names.push(p.name)
   group.faces.push(p.face)
   count++

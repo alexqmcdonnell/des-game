@@ -16,7 +16,8 @@ const base='http://127.0.0.1:18177',code='ABCDEFGHJK'
  try{
   await act(0,'create')
   await act(1,'join')
-  let state=await act(0,'start',{rev:2})
+  await act(1,'lobbyReady',{game:0,value:true})
+  let state=await act(0,'start',{rev:3})
   const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true,reducedMotion:'reduce'})
   const errors=[]
   page.on('pageerror',e=>errors.push(e.message))
@@ -47,7 +48,10 @@ const base='http://127.0.0.1:18177',code='ABCDEFGHJK'
   const lobby=await act(0,'reopen',{game:state.game,rev:state.rev})
   assert.deepEqual(lobby.names,['Alex','Des','Sam'])
   await page.waitForSelector('#roomSeats .ownSeat')
-  await act(0,'start',{rev:lobby.rev})
+  await page.tap('#roomReady')
+  await page.waitForSelector('#roomReady[aria-pressed=true]')
+  const ready=await act(1,'lobbyReady',{game:lobby.game,value:true})
+  await act(0,'start',{rev:ready.rev})
   await page.waitForSelector('.hand .playing')
   assert.deepEqual(errors,[])
   console.log('PASS late invite, reload, watch finish, automatic seat and playable rematch')

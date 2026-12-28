@@ -18,7 +18,8 @@ async function act(i,action,extra={}){
 async function deal(db,table,n,seed){
  db.exec('DELETE FROM des_rooms')
  for(let i=0;i<n;i++)await act(i,i?'join':'create')
- const {rev}=await act(0,'start',{rev:n})
+ for(let i=1;i<n;i++)await act(i,'lobbyReady',{game:0,value:true})
+ const {rev}=await act(0,'start',{rev:2*n-1})
  const room=JSON.parse(db.prepare('SELECT payload FROM des_rooms').get().payload)
  room.seed=seed
  const g=table(room)

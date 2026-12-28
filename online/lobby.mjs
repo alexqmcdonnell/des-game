@@ -1,3 +1,4 @@
+import {shareTitle} from '../lobby-share.mjs'
 import {dreamArt} from '../dream-face.mjs'
 import {getCard} from '../lineup.mjs'
 import {presence,arrival,lobbyInvites,knownName} from '../presence.mjs'
@@ -33,8 +34,9 @@ function save(key,value){
   return true
  }catch{return false}
 }
-function invite(code){
- const url=new URL(location.href)
+function invite(code,host){
+ const url=new URL('online.html',location.href)
+ if(host)url.searchParams.set('host',host)
  url.hash=code
  return url.href
 }
@@ -53,6 +55,7 @@ function setupQR(url){
   toggle.hidden=true
   return
  }
+ panel.replaceChildren()
  const sheet=$('#roomScan')
  toggle.onclick=()=>{
   if(!panel.firstChild)panel.append(toggle.firstElementChild.cloneNode(true))
@@ -141,6 +144,11 @@ export function connect({endpoint,onState,cover}){
   heading.replaceWith(row)
   row.innerHTML='<a class="menuBack" href="index.html" aria-label="Back to main menu">'+backArrow+'</a>'
   row.append(heading)
+  if($('#roomInvite')){
+   const logo=$('header .wordmark').cloneNode(true)
+   logo.setAttribute('aria-hidden','true')
+   row.append(logo)
+  }
   if(cover){
    heading.tabIndex=-1
    heading.focus({preventScroll:true})
@@ -237,7 +245,7 @@ export function connect({endpoint,onState,cover}){
    if(value)show()
   }
   for(const button of document.querySelectorAll('.roomPanel [data-command]')){
-   button.disabled=value||(button.id==='roomStart'&&data.names.length<2)
+   button.disabled=value||(button.id==='roomStart'&&!canStart())
   }
  }
  // Paint taps synchronously, keeping at most one face request in flight.
@@ -270,23 +278,45 @@ export function connect({endpoint,onState,cover}){
   if(!ready.length)return ''
   return ready.length===1?ready[0]+' wants to play again':ready.length+' of '+humans.length+' players want to play again'
  }
+ function canStart(){
+  return data?.status==='lobby'&&data.names.length>=2&&data.lobbyReady?.every(Boolean)
+ }
  function updateReplaySeat(li,seat){
-  if(!data.replayReady)return
+  if(data.status!=='lobby'||!seat||data.bots?.includes(seat))return
   let status=li.querySelector('.replaySeat')
   if(!status){
    status=document.createElement('span')
    status.className='replaySeat'
    li.querySelector('small').append(status)
   }
-  const label=data.replayReady[seat]===false?'Viewing results':'✓ Ready'
-  if(status.textContent!==label)status.textContent=label
+  const ready=data.lobbyReady[seat]
+  const label=ready?'✓ Ready':data.replayReady?.[seat]===false?'Viewing results':'Waiting'
+  if(status.textContent!==label){
+   status.textContent=label
+   status.classList.toggle('confirmed',ready)
+  }
+ }
+ function updateActions(){
+  const start=$('#roomStart'),ready=$('#roomReady')
+  if(start){
+   start.disabled=!canStart()
+   const pending=data.lobbyReady.filter(v=>!v).length
+   const label=data.names.length<2?'Waiting for players':pending?(pending===1?'Waiting for 1 player':'Waiting for '+pending+' players'):'Start game'
+   if(start.firstElementChild.textContent!==label)start.firstElementChild.textContent=label
+  }
+  if(ready){
+   const checked=data.lobbyReady[data.me]
+   ready.setAttribute('aria-pressed',String(checked))
+   ready.textContent=checked?'✓ Ready · Undo':'Ready'
+   ready.onclick=()=>send('lobbyReady',{game:data.game,value:!checked})
+  }
  }
  function roomView(){
   const {code,names,me,status}=data
   const host=me===0,lobby=status==='lobby'
   const finished=finishedGame(data)
-  const startLabel=names.length<2?'Waiting for friends…':'Start game'
-  const heading=`<h2 id="roomHeading">${lobby?(host?'Your game':'You’re in!'):finished?'Play again?':'Game details'}</h2>`
+  const startLabel='Start game'
+  const heading=`<h2 id="roomHeading">${lobby?'Lobby':finished?'Play again?':'Game details'}</h2>`
   const content=(lobby?heading:`<div class="roomTitleRow">${heading}
     <button type="button" id="roomBack" aria-label="Back to game">
      <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path d="M6 6l12 12M6 18 18 6"/></svg>
@@ -301,7 +331,6 @@ export function connect({endpoint,onState,cover}){
       </div>
       <input id="roomManual" aria-label="Invite link" readonly hidden>
      </div>
-     <section id="onlineGuests" hidden><details open><summary>Playing AI</summary><div class="onlineList"></div></details><div role="status"></div></section>
      <dialog id="roomScan" aria-labelledby="scanTitle">
       <h3 id="scanTitle">Scan to join</h3>
       <div id="roomQR" role="img" aria-label="Scan to join the game" hidden></div>
@@ -316,22 +345,24 @@ export function connect({endpoint,onState,cover}){
      <div class="renameActions"><button type="button" data-command>Cancel</button><button type="submit" class="ui-primary" data-command>Save</button></div>
     </form>
    </dialog>`:''}
-   <div class="roomRoster">
+   <div class="seatedPlayers"><div class="roomRoster">
     <h3>Players <span id="roomCount" aria-live="polite">${names.length} / 6</span></h3>
     ${lobby&&host?'<button type="button" id="roomAddBot" data-command="addBot"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14M10 3v14"/></svg>Add AI</button>':''}
    </div>
    <ol id="roomSeats" aria-live="polite" aria-label="Players in this game"></ol>
    ${lobby?'<div id="roomExpected" aria-live="polite"></div>':''}
-   <div id="roomNote" role="status"></div>
+   </div>
+   ${lobby?`<section id="onlineGuests"><h3>Online <span id="onlineCount"></span></h3><div class="onlineList"></div><div role="status"></div></section>`:''}
+   <div class="lobbyActions"><div id="roomNote" role="status"></div>
    ${lobby?host?`<button class="roomPrimary" id="roomStart" data-command ${names.length<2?'disabled':''}><span>${startLabel}</span>${arrow}</button>`:
-    '<p class="roomWait">Waiting for the host to start…</p>':
+    '<button class="roomPrimary" id="roomReady" data-command>Ready</button>':
     finished?'<button class="roomPrimary" id="roomRematch" data-command>Play Again'+arrow+'</button>':
     '<p class="roomWait">Your seat stays yours. If you leave, reopen the same link in this browser to continue.</p>'}
    ${!storageOK?'<p class="roomWarn">This browser can’t save your seat. Keep this tab open.</p>':''}
    ${lobby?`<div class="roomLinks"><button class="roomFoot" id="roomRules" aria-haspopup="dialog">How to play</button><button class="roomFoot" id="roomLeave" data-command>${host?'Close game':'Leave game'}</button></div>`:
-    '<a class="roomFoot" href="index.html">Exit game</a>'}`
+    '<a class="roomFoot" href="index.html">Exit game</a>'}</div>`
   // Preserve focus on the share controls as people arrive.
-  const updating=lobby&&!!$('#roomToggleQR')
+  const updating=lobby&&!!$('#roomToggleQR')&&!!$('#roomStart')===host
   if(!lobby)menu.innerHTML=content
   else if(!updating)shell(content)
   else{
@@ -342,6 +373,7 @@ export function connect({endpoint,onState,cover}){
    }
   }
   if(lobby){
+   updateActions()
    const panel=$('#onlineGuests')
    panel.classList.toggle('full',names.length>=6)
    $('#roomExpected').hidden=names.length>=6
@@ -409,9 +441,14 @@ export function connect({endpoint,onState,cover}){
   })
   if(lobby){
    for(const row of [...$('#roomExpected').children])if(names.includes(row.querySelector('bdi').textContent))row.remove()
-   const url=invite(code)
-   if(!updating){
+   const url=invite(code,names[0])
+   document.title=shareTitle(names[0])
+   const qr=$('#roomToggleQR')
+   if(qr.dataset.host!==names[0]){
+    qr.dataset.host=names[0]
     setupQR(url)
+   }
+   if(!updating){
     const dialog=$('#renameSeat'),input=$('#seatName')
     dialog.querySelector('[type=button]').onclick=()=>dialog.close()
     dialog.onkeydown=e=>e.stopPropagation()
@@ -470,6 +507,7 @@ export function connect({endpoint,onState,cover}){
  }
  function clearSeat(){
   if(!auth)return
+  document.title='Play Des of All Trades'
   save(watchKey(auth.code),null)
   if(get(seatKey(auth.code))===auth.token)save(seatKey(auth.code),null)
   if(get(lastKey)===auth.code)save(lastKey,null)
@@ -486,6 +524,7 @@ export function connect({endpoint,onState,cover}){
  }
  function watchView(next){
   if(!data){
+   presence('home')
    save(watchKey(auth.code),auth.token)
    save(savedName,next.viewer)
    history.replaceState(history.state,'',invite(auth.code))
@@ -540,7 +579,26 @@ export function connect({endpoint,onState,cover}){
    grid.append(team)
   }
  }
+ let lastArrival,arrivalTimeout
  function accept(next,action){
+  if(next.arrival&&next.arrival.id!==lastArrival&&(next.status??data?.status)==='playing'){
+   lastArrival=next.arrival.id
+   const header=document.querySelector('header .roundInfo')
+   if(header){
+    // The round continues to update underneath the transient status.
+    const notice=document.createElement('div')
+    notice.className='watchNotice'
+    notice.setAttribute('role','status')
+    notice.textContent=next.arrival.name+' started watching'
+    clearTimeout(arrivalTimeout)
+    header.parentElement.querySelector('.watchNotice')?.remove()
+    header.after(notice)
+    arrivalTimeout=setTimeout(()=>notice.remove(),5000)
+    let y
+    notice.onpointerdown=e=>{y=e.clientY;notice.setPointerCapture(e.pointerId)}
+    notice.onpointermove=e=>{if(notice.hasPointerCapture(e.pointerId)&&y-e.clientY>16)notice.remove()}
+   }
+  }
   if(next.status==='watching'){
    offline=false
    show()
@@ -581,7 +639,9 @@ export function connect({endpoint,onState,cover}){
   if(changed){
    if(previous?.game!==next.game)clearChat()
    data=next
-   if(!previous)presence('room',{code:auth.code,token:auth.token})
+   if(!previous||previous.status!==data.status||previous.me!==data.me||previous.names[0]!==data.names[0]||previous.names.length!==data.names.length){
+    presence('room',{...auth,lobby:data.status==='lobby',host:data.me===0,group:data.names.length>1})
+   }
    replayLobby=null
    if(finishedGame(data)){
     if(get(lastKey)===auth.code)save(lastKey,null)
@@ -608,6 +668,7 @@ export function connect({endpoint,onState,cover}){
    const same=previous?.status==='lobby'&&previous.names.length===data.names.length&&
     previous.names.every((name,i)=>name===data.names[i]&&previous.bots?.includes(i)===data.bots?.includes(i))&&previous.me===data.me
    if(same){
+    updateActions()
     const seats=$('#roomSeats').children
     data.faces.forEach((value,i)=>{
      const id=i===data.me&&desiredFace!=null?freeExpression(desiredFace):value
@@ -646,7 +707,7 @@ export function connect({endpoint,onState,cover}){
  }
  function sync(){
   if(request||!auth||(!data&&!offline))return
-  const poll={chatId:chat?.last??0}
+  const poll={notices:true,chatId:chat?.last??0}
   if(replayLobby)poll.rev=replayLobby.rev
   // Keep bot throws behind the score reveal, even when we're spectating.
   if(data?.tie&&data.tie.champion==null&&!$('.lastRally[open]'))poll.counting=true
@@ -748,7 +809,7 @@ export function connect({endpoint,onState,cover}){
  function openSeat(code){
   const watch=valid(code)&&get(watchKey(code))
   const token=valid(code)&&(watch||get(seatKey(code)))
-  if(!token)return form(code,code&&!valid(code)?'Check the code in your invite.':'')
+  if(!token){presence('home');return form(code,code&&!valid(code)?'Check the code in your invite.':'')}
   auth={code,token}
   history.replaceState(history.state,'',invite(code))
   shell('<h2 id="roomHeading">Returning to your game</h2><p id="roomNote" role="status">Checking your seat…</p><a class="roomFoot" href="index.html#ai">Play vs AI</a>')

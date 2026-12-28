@@ -52,6 +52,7 @@ function setup(t){
   let state=await act(0,'create')
   for(let i=0;i<2;i++)state=await act(0,'addBot',{rev:state.rev})
   state=await act(1,'join')
+  state=await act(1,'lobbyReady',{game:0,value:true})
   return act(0,'start',{rev:state.rev})
  }
  // Force both devices to read the same revision before either may write.
@@ -93,7 +94,7 @@ test('only the host can manage bot seats in the lobby and the six-seat limit inc
  const joined=await act(2,'join')
  assert.deepEqual(joined.bots,[1,2,3])
  assert.equal(joined.me,4)
- const game=await act(0,'start',{rev:joined.rev})
+ const game=await act(0,'start',{rev:(await act(2,'lobbyReady',{game:0,value:true})).rev})
  await act(0,'addBot',{rev:game.rev},409)
  await act(0,'remove',{seat:1,rev:game.rev},409)
 })
@@ -181,7 +182,7 @@ test('two devices and two bots finish Final Optimization, wait for humans and re
  assert.deepEqual(await act(0,'reopen',{rev:ready.rev,game:ready.game}),hostLobby)
  assert.deepEqual(await act(0,'resume'),{resume:true,lobby:true})
  await act(1,'start',{rev:lobby.rev},403)
- const next=await act(0,'start',{rev:lobby.rev})
+ const next=await act(0,'start',{rev:(await act(1,'lobbyReady',{game:lobby.game,value:true})).rev})
  assert.equal(next.game,2)
  assert.deepEqual(next.bots,[1,2])
  assert.deepEqual(next.names,host.names)
@@ -198,6 +199,7 @@ for(const onlyBots of [false,true])test(onlyBots?'two tied bots can resolve the 
  let state=await act(0,'create')
  state=await act(0,'addBot',{rev:state.rev})
  state=onlyBots?await act(0,'addBot',{rev:state.rev}):await act(1,'join')
+ if(!onlyBots)state=await act(1,'lobbyReady',{game:0,value:true})
  state=await act(0,'start',{rev:state.rev})
 
  // Replay a known tied deal up to the host's final choice. Let the handler
@@ -240,7 +242,8 @@ for(const onlyBots of [false,true])test(onlyBots?'two tied bots can resolve the 
  assert.deepEqual(state.snapshot.v.winners,[state.tie.champion])
  assert.ok(state.tie.point>=2)
  const room=await act(0,'reopen',{rev:state.rev,game:state.game})
- const game2=await act(0,'start',{rev:room.rev})
+ const confirmed=onlyBots?room:await act(1,'lobbyReady',{game:room.game,value:true})
+ const game2=await act(0,'start',{rev:confirmed.rev})
  assert.equal(game2.tie,undefined)
  assert.deepEqual(game2.bots,state.bots)
 })

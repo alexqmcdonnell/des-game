@@ -33,7 +33,7 @@ const code='ABCDEF2345',names=['Alex','Jo','Ren','Dave','Mia','Zoe']
    return r.fulfill({json:{code,names,game:1,rev:10+moves,me:0,status:'playing',snapshot:g.snapshot(0)}})
   })
   await p.addInitScript(code=>localStorage.setItem('des.online.seat.'+code,'1'.repeat(64)),code)
-  for(const [id,width,height,mode] of [[12,320,568,'tap'],[8,390,844,'tap'],[1,375,667,'tap'],[12,390,844,'extra'],[10,844,390,'drag'],[7,1280,720,'drag'],[11,390,844,'tap'],[11,320,568,'last']]){
+  for(const [id,width,height,mode] of [[7,390,844,'tap'],[12,320,568,'tap'],[8,390,844,'tap'],[1,375,667,'tap'],[12,390,844,'extra'],[10,844,390,'drag'],[7,1280,720,'drag'],[11,390,844,'tap'],[11,320,568,'last']]){
    // Round six. The player has only Bartender left and a legal vacant spot.
    if(mode==='last'){
     g=table({seed:12,names,rules:14})
@@ -74,6 +74,7 @@ const code='ABCDEF2345',names=['Alex','Jo','Ren','Dave','Mia','Zoe']
    }
    const notice=p.locator('.openingChoice #attackWarning')
    await notice.waitFor()
+   assert.equal(await notice.evaluate(el=>getComputedStyle(el).color),'rgb(179, 38, 30)')
    assert(await notice.evaluate(el=>getComputedStyle(el).fontFamily.includes('Bitter')&&getComputedStyle(el).fontWeight==='400'))
    await capture('confirm')
    if(mode==='last')assert.equal(await notice.innerText(),'Bartender won’t attack. You have no other card to give.')

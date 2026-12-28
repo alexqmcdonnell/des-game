@@ -1,3 +1,4 @@
+import {sharePage} from '../lobby-share.mjs'
 // The release serves both playable pages and every gameplay asset locally.
 // No room credentials or visitor data are included in the asset manifest.
 import table from './server.mjs'
@@ -20,6 +21,11 @@ export default {
   const headers={'Content-Type':type,'Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff',
    'Cache-Control':path.endsWith('.html')?'no-store':path.endsWith('.css')||path.endsWith('.mjs')?
      'public, max-age=0, must-revalidate':'public, max-age=86400',ETag:etag}
+  const shared=sharePage(url,body)
+  if(shared){
+   delete headers.ETag
+   return new Response(req.method==='HEAD'?null:shared,{headers})
+  }
   if(req.headers.get('If-None-Match')===etag)return new Response(null,{status:304,headers})
   const content=req.method==='HEAD'?null:type.startsWith('text/')?body:Uint8Array.from(atob(body),c=>c.charCodeAt(0))
   if(compressed&&content)return new Response(new Blob([content]).stream().pipeThrough(new DecompressionStream('gzip')),{headers})
