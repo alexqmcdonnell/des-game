@@ -4,7 +4,7 @@ Start a new screen by identifying the card a player is looking at, the decision 
 
 Live now and the lobby share the avatar and Invite action in presence.mjs. Keep Invited, Finishing a game and Joining soon below seated players in the lobby, separate from the seat count. Collapse longer invitation lists so chat and the roster stay within reach. On solo results reuse the primary Play Again button for a deferred invitation. Verify with qa/invites.cjs.
 
-Keep the ticker for gameplay and chat. During play, an invitation drops down with equal-size Join now and After this game labels. A spectator arrival briefly replaces the round in the header. Both last five seconds and accept a swipe up. Reserve red for consequences such as a skipped attack. Ask twice only when moving a teammate loses its stack.
+Keep the ticker for gameplay and chat. During play, invitations drop down on white. Use a teal Join now button and plain navy After this game text. Check that both use 15px bold Inter on narrow and wide phones in `qa/invites.cjs`. A spectator arrival briefly replaces the round in the header. Both last five seconds and accept a swipe up. Reserve red for consequences such as a skipped attack. Ask twice only when moving a teammate loses its stack.
 
 This is the implementation guide. [Game design](GAME-DESIGN.md) records the reasons, rules and exceptions. [Art direction](ART-BIBLE.md) defines likeness, image crops, print and iconography. Use [the handoff](HANDOFF.md) for current work. When a pattern changes, update its shared implementation, rationale and a test together.
 

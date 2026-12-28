@@ -163,7 +163,7 @@
 /* ---------- Rule reminders ---------- */
 
 @media (max-width:480px){
- :is(.ui-primary,.ui-secondary,
+ :is(.ui-primary:where(:not(.gameOffer button)),.ui-secondary,
   #board.lineup :is(button.action,#lockMix,#browseChoices,.openRally,#again,#undoMix,#changeOffer,#changeDes,#newsHistory),
   #modal :is(button.action,.gold,#skipBack,.fanConfirm,.rvChoice),
   dialog :is([data-play-card]:not(.commitMove),.tourNext)){font-size:14px!important;min-height:38px!important;padding:8px 13px!important}

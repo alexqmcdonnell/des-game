@@ -31,6 +31,24 @@ const base='http://127.0.0.1:18244'
   return page
  }
  const shot=async(p,name)=>{if(process.env.ARTIFACTS)await p.screenshot({path:process.env.ARTIFACTS+'/'+name+'.jpg'})}
+ async function checkOffer(p,label){
+  const banner=p.locator('.gameOffer.socialToast[open]')
+  await banner.waitFor()
+  await p.waitForTimeout(375)
+  const [card,join,after]=await banner.evaluate(el=>[el,...el.querySelectorAll('button')].map(n=>{
+   const {fontSize,fontWeight,fontFamily,color,backgroundColor}=getComputedStyle(n)
+   return {fontSize,fontWeight,fontFamily,color,backgroundColor}
+  }))
+  assert.equal(card.backgroundColor,'rgb(255, 255, 255)')
+  assert.equal(join.backgroundColor,'rgb(32, 225, 210)')
+  assert.equal(after.backgroundColor,'rgba(0, 0, 0, 0)')
+  assert.equal(join.fontSize,after.fontSize)
+  assert.equal(join.fontFamily,after.fontFamily)
+  assert.equal(join.fontWeight,after.fontWeight)
+  assert.equal(after.color,card.color)
+  console.log('PASS invite actions',p.viewportSize().width,join.fontSize,after.fontSize)
+  await shot(p,label)
+ }
  async function solo(name,width,height){
   const p=await screen(name,width,height)
   await p.goto(base+'/index.html#ai')
@@ -51,7 +69,7 @@ const base='http://127.0.0.1:18244'
   await host.waitForTimeout(450)
   await shot(host,'invited')
   await des.waitForSelector('.gameOffer[open]')
-  await shot(des,'offer')
+  await checkOffer(des,'offer')
   await des.tap('.gameOffer button:first-child')
   await host.waitForSelector('#roomSeats li:nth-child(2)')
   await des.waitForSelector('#roomSeats .ownSeat')
@@ -66,6 +84,7 @@ const base='http://127.0.0.1:18244'
   await sam.tap('.resumeTable')
   await sam.waitForSelector('#lockMix')
   await host.tap('#onlineGuests button:has-text("Invite"):not(:disabled)')
+  await checkOffer(sam,'offer430')
   await sam.tap('.gameOffer button:last-child')
   await host.waitForSelector('#roomExpected small:has-text("Finishing a game")')
   await shot(host,'finishing')
