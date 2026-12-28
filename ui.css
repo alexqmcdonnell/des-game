@@ -891,7 +891,7 @@ button.roomChatTicker,#board button.roomChatTicker{
 .roomChatTicker .chatRoll{display:grid;flex:1;min-width:0;text-align:center;margin-left:32px}
 .roomChatTicker .chatRoll>span{grid-area:1/1;min-width:0}
 .roomChatTicker svg{flex:none;width:23px;height:23px;stroke:currentColor}
-.roomPanel #roomSeats + button.roomChatTicker{margin-top:10px;background:var(--ui-ink);color:white}
+.roomPanel #roomExpected + button.roomChatTicker{margin-top:10px;background:var(--ui-ink);color:white}
 #board.lineup[data-phase=finished]:has(.roomChatTicker){
  --chat-rise-space:0px;
  --again-space:calc(var(--again-height) + var(--again-bottom) + 68px + var(--chat-rise-space))
@@ -957,3 +957,4 @@ dialog.chatHistory.lobbyPopup{
 .chatHistory.lobbyPopup [role=log]{height:auto;flex:1}
 .chatHistory #chatEntry:focus-within{border-color:var(--ui-accent)}
 .chatHistory #chatEntry input:focus{outline:none}
+#board.lineup[data-phase=finished] #again.joinGame{white-space:normal;overflow-wrap:anywhere;text-align:center;padding-inline:10px}

@@ -1,5 +1,5 @@
 import {checkResult,showLeaderboard} from './leaderboard.mjs'
-import {presence,knownName} from './presence.mjs'
+import {presence,knownName,joinAfter,soloFinished} from './presence.mjs'
 import {chefStack} from './lineup-cards.mjs?v=111'
 import {offerReview} from './final-review.mjs'
 import {diningPreview} from './dining-preview.mjs'
@@ -429,7 +429,7 @@ function launch(M){
      const results=()=>{
       if(state!==v)return
       countPending=false
-      if(!online)presence('home')
+      if(!online)soloFinished()
       countDone=true
       render()
       $('.matchFinal').scrollIntoView({block:'start'})
@@ -1684,7 +1684,7 @@ function launch(M){
 
   $('#step')?.addEventListener('click',botStep)
   $('#jump')?.addEventListener('click',toMyMove)
-  $('#again')?.addEventListener('click',online?room.playAgain:start)
+  if($('#again')&&(online||!joinAfter($('#again'))))$('#again').addEventListener('click',online?room.playAgain:start)
   $('#readyCount')?.addEventListener('click',e=>{
    e.currentTarget.disabled=true
    if(!online)return confirmReady(me)

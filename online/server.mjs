@@ -428,31 +428,102 @@ async function serve(db,body){
  stale()
 }
 
-// Read only the public fields for authenticated, unexpired seats. An AI
-// game reports its human player only. No game state or invite data is sent.
+// Live IDs are one-way digests. Neither they nor invite IDs prove ownership.
+// Only the original browser can claim an offer. A watch request resolves
+// the same link as Copy link, never a player's private seat credential.
+const validId=id=>typeof id==='string'&&/^[a-f0-9]{64}$/.test(id)
+const activeRoom=`FROM des_presence p JOIN des_rooms r ON p.room=r.room_key
+ JOIN json_each(r.payload,'$.keys') k ON k.value=p.seat
+ WHERE p.mode='room' AND p.expires>? AND r.expires>? AND json_extract(r.payload,'$.status')='playing'`
 async function live(db,body){
  const now=Date.now(),mode=body?.mode
- if(typeof body?.session!=='string'||!/^[a-f0-9]{32}$/.test(body.session)||!['home','ai','room'].includes(mode))
-  fail(400,'Invalid presence.')
+ if(typeof body?.session!=='string'||!/^[a-f0-9]{32}$/.test(body.session))fail(400,'Invalid presence.')
  const session=await digest(body.session)
+ if(mode==='watch'){
+  if(!validId(body.target))fail(400,'Invalid game.')
+  const row=await db.prepare('SELECT p.name AS code '+activeRoom+' AND p.room=? AND p.name IS NOT NULL LIMIT 1')
+   .bind(now,now,body.target).first()
+  if(!row)fail(409,'This game is no longer live.')
+  return row
+ }
+ if(mode==='later'||mode==='inbox'){
+  if(mode==='later'){
+   if(typeof body.id!=='string')fail(400,'Invalid invite.')
+   await db.prepare('UPDATE des_invites SET later=1,expires=? WHERE target=? AND id=? AND expires>?')
+    .bind(now+1800000,session,body.id,now).run()
+  }
+  const offer=await db.prepare(`SELECT i.id,i.code,i.later,json_extract(r.payload,'$.names['||k.key||']') AS name
+    FROM des_invites i JOIN des_rooms r ON i.room=r.room_key
+    JOIN json_each(r.payload,'$.keys') k ON k.value=i.sender
+    WHERE i.target=? AND i.expires>? AND r.expires>? AND (
+     (json_extract(r.payload,'$.status')='lobby' AND json_extract(r.payload,'$.game')=i.game
+      AND json_array_length(r.payload,'$.keys')<6)
+     OR (i.later=1 AND json_extract(r.payload,'$.status')='playing' AND json_extract(r.payload,'$.game')=i.game+1)
+    )`).bind(session,now,now).first()
+  return {offer:offer||null}
+ }
  let room=null,seat=null,name=null,face=null
- if(mode==='room'){
-  if(typeof body.code!=='string'||!/^[A-Z2-9]{10}$/.test(body.code)||typeof body.token!=='string'||!/^[a-f0-9]{64}$/.test(body.token))fail(400,'Invalid seat.')
+ if(mode==='room'||mode==='invite'||mode==='lobby'){
+  if(typeof body.code!=='string'||!/^[A-Z2-9]{10}$/.test(body.code)||!validId(body.token))fail(400,'Invalid seat.')
   room=await digest(body.code)
   seat=await digest(body.code+':'+body.token)
- }else if(mode==='ai'){
+  // Only resolve this link through activeRoom after proving membership.
+  name=body.code
+  if(mode!=='room'){
+   const member=await db.prepare(`SELECT json_array_length(payload,'$.keys') AS size,
+     json_extract(payload,'$.game') AS game,json_extract(payload,'$.status') AS status FROM des_rooms
+    WHERE room_key=? AND expires>?
+    AND EXISTS (SELECT 1 FROM json_each(payload,'$.keys') WHERE value=?)`).bind(room,now,seat).first()
+   // A final roster poll can cross the deal. Stop listing candidates.
+   if(mode==='lobby'&&member&&member.status!=='lobby')return {players:[]}
+   if(member?.status!=='lobby')fail(403,'Reopen the lobby to invite players.')
+   if(mode==='invite'){
+    if(member.size>=6)fail(409,'All six seats are taken.')
+    if(!validId(body.target)||body.target===session)fail(400,'Choose another player.')
+    // Atomic claim prevents duplicate taps or competing lobbies from
+    // replacing a pending decision. A closed lobby cannot block a new one.
+    const sent=await db.prepare(`INSERT INTO des_invites(target,id,room,code,sender,game,expires)
+     SELECT session,?,?,?,?,?,? FROM des_presence
+     WHERE session=? AND mode='ai' AND expires>? AND seat='available'
+     ON CONFLICT(target) DO UPDATE SET id=excluded.id,room=excluded.room,code=excluded.code,
+      sender=excluded.sender,game=excluded.game,expires=excluded.expires,later=0
+     WHERE expires<=? OR NOT EXISTS (SELECT 1 FROM des_rooms r WHERE r.room_key=des_invites.room AND json_extract(r.payload,'$.game')=des_invites.game
+      AND json_extract(r.payload,'$.status')='lobby' AND r.expires>?
+      AND EXISTS (SELECT 1 FROM json_each(r.payload,'$.keys') WHERE value=des_invites.sender))`)
+     .bind(crypto.randomUUID(),room,body.code,seat,member.game,now+30000,body.target,now,now,now).run()
+    if(!sent.meta.changes)fail(409,'That player is unavailable or already invited.')
+    return {ok:true}
+   }
+   // Keep accepted guests visible while they read their results, even
+   // after they leave Live now. They have no seat until the actual join.
+   const {results}=await db.prepare(`WITH offers AS (
+     SELECT i.* FROM des_invites i JOIN des_rooms r ON i.room=r.room_key
+     WHERE i.expires>? AND i.room=? AND i.game=?
+     AND EXISTS (SELECT 1 FROM json_each(r.payload,'$.keys') WHERE value=i.sender)
+    )
+    SELECT p.session AS id,p.name,p.face,CASE WHEN p.mode='results' THEN 2 ELSE i.later END AS later
+     FROM des_presence p LEFT JOIN offers i ON i.target=p.session
+     WHERE p.expires>? AND p.session<>? AND (
+      (p.mode='ai' AND p.seat='available') OR (p.mode='results' AND i.later=1))
+     ORDER BY p.name LIMIT 100`)
+    .bind(now,room,member.game,now,session).all()
+   return {players:results}
+  }
+ }else if(mode==='ai'||mode==='results'){
   name=playerName(body.name)
   face=Number.isInteger(body.face)&&body.face>=0&&body.face<faceCount?body.face:0
- }
+  if(body.available===true)seat='available'
+ }else if(mode!=='home')fail(400,'Invalid presence.')
  await db.batch([
   db.prepare('DELETE FROM des_presence WHERE expires<=?').bind(now),
+  db.prepare('DELETE FROM des_invites WHERE expires<=? OR (target=? AND ?=1)').bind(now,session,mode==='room'?1:0),
   mode==='home'?db.prepare('DELETE FROM des_presence WHERE session=?').bind(session):
   db.prepare('INSERT OR REPLACE INTO des_presence(session,expires,mode,name,face,room,seat) VALUES(?,?,?,?,?,?,?)')
    .bind(session,now+45000,mode,name,face,room,seat)
  ])
  if(mode!=='home')return {ok:true}
- const {results}=await db.prepare(`SELECT p.mode,p.room,p.seat,
-  coalesce(p.name,json_extract(r.payload,'$.names['||k.key||']')) AS name,
+ const {results}=await db.prepare(`SELECT p.session,p.mode,p.room,p.seat,p.name AS link,
+  CASE WHEN p.mode='ai' THEN p.name ELSE json_extract(r.payload,'$.names['||k.key||']') END AS name,
   coalesce(p.face,json_extract(r.payload,'$.faces['||k.key||']'),0) AS face,
   json_extract(r.payload,'$.status') AS status
   FROM des_presence p LEFT JOIN des_rooms r ON p.room=r.room_key AND r.expires>?
@@ -462,11 +533,13 @@ async function live(db,body){
  const groups=new Map(),seen=new Set()
  let count=0
  for(const p of results){
-  if(p.seat&&seen.has(p.seat))continue
-  if(p.seat)seen.add(p.seat)
+  if(p.room&&seen.has(p.seat))continue
+  if(p.room)seen.add(p.seat)
   const key=p.room||p.mode
   if(!groups.has(key))groups.set(key,{status:p.status||p.mode,names:[],faces:[]})
   const group=groups.get(key)
+  if(p.mode==='ai')(group.targets??=[]).push(p.seat==='available'?p.session:null)
+  else if(p.link)group.watch=p.room
   group.names.push(p.name)
   group.faces.push(p.face)
   count++

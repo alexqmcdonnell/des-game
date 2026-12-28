@@ -19,6 +19,7 @@ function setup(t,onRead){
  db.exec(readFileSync(new URL('./drizzle/0000_rooms.sql',import.meta.url),'utf8'))
  db.exec(readFileSync(new URL('./drizzle/0005_presence.sql',import.meta.url),'utf8'))
  db.exec(readFileSync(new URL('./drizzle/0008_leaderboard.sql',import.meta.url),'utf8'))
+ db.exec(readFileSync(new URL('./drizzle/0009_invites.sql',import.meta.url),'utf8'))
  const DB={
   prepare(sql){return {bind(...args){
    const stmt=db.prepare(sql)
@@ -757,4 +758,100 @@ test('Christmas Spirit keeps the gift between giver and recipient, including on 
   }
  }
  assert.equal((await act(3,'watch')).call,'Bea gave a card to Ari')
+})
+
+test('Live invites are private, seat-authorized, expiring and independent of game revisions',async t=>{
+ const {db,DB,act}=setup(t)
+ const live=async(i,mode,fields={},status=200)=>{
+  const response=await server.fetch(new Request(site+'/api/live',{method:'POST',
+   headers:{Origin:site,'Content-Type':'application/json'},
+   body:JSON.stringify({mode,session:token(i).slice(-32),...fields})}),{DB})
+  const data=await response.json()
+  assert.equal(response.status,status,JSON.stringify(data))
+  return data
+ }
+ const host={code,token:token(0)}
+ await act(0,'create')
+ await live(4,'ai',{name:'Solo',available:true})
+ const target=(await live(1,'home')).groups[0].targets[0]
+ assert.notEqual(target,token(4).slice(-32))
+ await live(1,'invite',{code,token:token(1),target},403)
+ await live(4,'invite',{...host,target},400)
+ await live(0,'invite',{...host,target})
+ await live(0,'invite',{...host,target},409)
+ assert.equal((await live(1,'inbox')).offer,null)
+ const {offer}=await live(4,'inbox')
+ assert.deepEqual(offer,{name:'Ari',code,id:offer.id,later:0})
+ await live(1,'later',{id:offer.id})
+ assert.equal((await live(0,'lobby',host)).players[0].later,0)
+ await live(4,'later',{id:offer.id})
+ assert.equal((await live(0,'lobby',host)).players[0].later,1)
+ assert.equal((await act(0,'poll')).rev,1)
+ assert(!JSON.stringify(await live(2,'home')).includes(code))
+ await live(4,'home')
+ assert.equal((await live(0,'lobby',host)).players.length,0)
+ await live(4,'results',{name:'Solo'})
+ assert.equal((await live(0,'lobby',host)).players[0].later,2)
+ assert.equal((await live(2,'home')).count,0)
+ await live(4,'ai',{name:'Solo',available:true})
+ db.exec('UPDATE des_invites SET expires=0')
+ assert.equal((await live(4,'inbox')).offer,null)
+ await live(0,'invite',{...host,target})
+ await act(1,'join')
+ await live(0,'room',host)
+ await act(0,'start',{rev:2})
+ assert.equal((await live(4,'inbox')).offer,null)
+ await live(0,'invite',{...host,target},403)
+ assert.deepEqual(await live(0,'lobby',host),{players:[]})
+ const playing=(await live(2,'home')).groups.find(g=>g.watch)
+ assert.deepEqual(await live(2,'watch',{target:playing.watch}),{code})
+ await live(0,'home')
+ await live(2,'watch',{target:playing.watch},409)
+})
+
+test('Only an open lobby with space can offer a seat and old invitations cannot follow a rematch',async t=>{
+ const {DB,act,db}=setup(t)
+ const send=async(mode,extra={},status=200)=>{
+  const r=await server.fetch(new Request(site+'/api/live',{method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({session:token(mode==='ai'||mode==='inbox'?7:0).slice(-32),mode,...extra})}),{DB})
+  assert.equal(r.status,status)
+  return r.json()
+ }
+ await act(0,'create')
+ await send('ai',{name:'Solo',available:true})
+ const target=(await send('home')).groups[0].targets[0]
+ const invite={code,token:token(0),target}
+ await send('invite',invite)
+ for(let i=1;i<6;i++)await act(i,'join')
+ assert.equal((await send('inbox')).offer,null)
+ await send('invite',invite,409)
+ await act(5,'leave',{rev:6})
+ db.exec("UPDATE des_rooms SET payload=json_set(payload,'$.game',1)")
+ assert.equal((await send('inbox')).offer,null)
+ await send('invite',invite)
+ assert.equal((await send('inbox')).offer.name,'Ari')
+ await act(0,'leave',{rev:7})
+ assert.equal((await send('inbox')).offer,null)
+})
+
+test('A deferred guest can still spectate if friends deal before solo scoring finishes',async t=>{
+ const {DB,act}=setup(t)
+ const live=async(i,mode,fields={})=>{
+  const response=await server.fetch(new Request(site+'/api/live',{method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({mode,session:token(i).slice(-32),...fields})}),{DB})
+  assert.equal(response.status,200)
+  return response.json()
+ }
+ await act(0,'create')
+ await act(1,'join')
+ await live(2,'ai',{name:'Cam',available:true})
+ const target=(await live(0,'home')).groups[0].targets[0]
+ await live(0,'invite',{code,token:token(0),target})
+ const {offer}=await live(2,'inbox')
+ await live(2,'later',{id:offer.id})
+ await act(0,'start',{rev:2})
+ assert.equal((await live(2,'inbox')).offer.code,code)
+ const watching=await act(2,'join',{watch:true})
+ assert.equal(watching.status,'watching')
+ assert.equal(watching.snapshot,undefined)
 })

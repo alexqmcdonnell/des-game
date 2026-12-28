@@ -19,6 +19,7 @@ function database(filename){
    sql.exec(migration)
   sql.exec(readFileSync(new URL('./drizzle/0005_presence.sql',import.meta.url),'utf8'))
  sql.exec(readFileSync(new URL('./drizzle/0008_leaderboard.sql',import.meta.url),'utf8'))
+  sql.exec(readFileSync(new URL('./drizzle/0009_invites.sql',import.meta.url),'utf8'))
  })
  return {
   close:()=>sql.close(),

@@ -2,6 +2,8 @@
 
 Start a new screen by identifying the card a player is looking at, the decision they own and what everyone else may know. Protect the artwork and make that decision easy to reach with one thumb. A returning player should recognize the same six slots immediately.
 
+Live now and the lobby share the avatar and Invite action in presence.mjs. Keep Invited, Finishing a game and Joining soon below seated players in the lobby, separate from the seat count. Collapse longer invitation lists so chat and the roster stay within reach. On solo results reuse the primary Play Again button for a deferred invitation. Verify with qa/invites.cjs.
+
 This is the implementation guide. [Game design](GAME-DESIGN.md) records the reasons, rules and exceptions. [Art direction](ART-BIBLE.md) defines likeness, image crops, print and iconography. Use [the handoff](HANDOFF.md) for current work. When a pattern changes, update its shared implementation, rationale and a test together.
 
 ## Choose the surface

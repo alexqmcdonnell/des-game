@@ -32,7 +32,7 @@ const base=process.argv[2]||'http://127.0.0.1:4180/'
   for(const name of ['Vera','1 player in game'])assert(roster.includes(name))
   assert.doesNotMatch(roster,/Des|Alex|Guest|Main menu|lobby/)
   assert.equal(await host.locator('.manualCode').count(),0)
-  assert.equal(await home.locator('.liveNow button').count(),1)
+  assert.equal(await home.locator('.liveNow button[data-target]').count(),1)
   assert.equal(await ai.evaluate(()=>localStorage.getItem('des.online.name')),'Vera')
   await ai.reload()
   await ai.click('.qsStart')

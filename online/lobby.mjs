@@ -1,6 +1,6 @@
 import {dreamArt} from '../dream-face.mjs'
 import {getCard} from '../lineup.mjs'
-import {presence} from '../presence.mjs'
+import {presence,arrival,lobbyInvites,knownName} from '../presence.mjs'
 import {tableChat} from '../table-chat.mjs'
 import {face,faceCount,freeFace} from '../faces.mjs'
 import {artWall,menuCover,backArrow,arrow} from '../intro.mjs?v=69'
@@ -67,6 +67,8 @@ function setupQR(url){
 }
 
 export function connect({endpoint,onState,cover}){
+ const incoming=arrival(clean(location.hash))
+ let target=incoming?.target
  const lifetime=new AbortController()
  const events={signal:lifetime.signal}
  const board=$('#board')
@@ -169,7 +171,7 @@ export function connect({endpoint,onState,cover}){
    ${resume&&!invited?`<button class="roomMinor" id="roomResume">Return to ${get(lobbyKey)===last?'lobby':'your game'}</button>`:''}`)
   const name=$('#roomName'),input=$('#roomCode'),submit=$('#roomSubmit span')
   const create=$('#roomCreateTab'),join=$('#roomJoinTab')
-  name.value=get(savedName)||''
+  name.value=knownName()
   input.value=valid(code)?format(code):''
   function mode(joining){
    $('#roomForm').classList.toggle('invited',invited)
@@ -219,6 +221,7 @@ export function connect({endpoint,onState,cover}){
     document.activeElement?.blur()
     draft={action,code:joining?entered:newCode(),token:saved||newKey()}
    }
+   if(joining)target=null
    auth={code:draft.code,token:draft.token}
    send(action,{name:n,watch:joining})
   }
@@ -298,6 +301,7 @@ export function connect({endpoint,onState,cover}){
       </div>
       <input id="roomManual" aria-label="Invite link" readonly hidden>
      </div>
+     <section id="onlineGuests" hidden><details open><summary>Playing AI</summary><div class="onlineList"></div></details><div role="status"></div></section>
      <dialog id="roomScan" aria-labelledby="scanTitle">
       <h3 id="scanTitle">Scan to join</h3>
       <div id="roomQR" role="img" aria-label="Scan to join the game" hidden></div>
@@ -317,6 +321,7 @@ export function connect({endpoint,onState,cover}){
     ${lobby&&host?'<button type="button" id="roomAddBot" data-command="addBot"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14M10 3v14"/></svg>Add AI</button>':''}
    </div>
    <ol id="roomSeats" aria-live="polite" aria-label="Players in this game"></ol>
+   ${lobby?'<div id="roomExpected" aria-live="polite"></div>':''}
    <div id="roomNote" role="status"></div>
    ${lobby?host?`<button class="roomPrimary" id="roomStart" data-command ${names.length<2?'disabled':''}><span>${startLabel}</span>${arrow}</button>`:
     '<p class="roomWait">Waiting for the host to start…</p>':
@@ -325,7 +330,7 @@ export function connect({endpoint,onState,cover}){
    ${!storageOK?'<p class="roomWarn">This browser can’t save your seat. Keep this tab open.</p>':''}
    ${lobby?`<div class="roomLinks"><button class="roomFoot" id="roomRules" aria-haspopup="dialog">How to play</button><button class="roomFoot" id="roomLeave" data-command>${host?'Close game':'Leave game'}</button></div>`:
     '<a class="roomFoot" href="index.html">Exit game</a>'}`
-  // Keep the code visible and the share controls focused as people arrive.
+  // Preserve focus on the share controls as people arrive.
   const updating=lobby&&!!$('#roomToggleQR')
   if(!lobby)menu.innerHTML=content
   else if(!updating)shell(content)
@@ -334,6 +339,15 @@ export function connect({endpoint,onState,cover}){
    if(host){
     $('#roomStart').disabled=names.length<2
     $('#roomStart span').textContent=startLabel
+   }
+  }
+  if(lobby){
+   const panel=$('#onlineGuests')
+   panel.classList.toggle('full',names.length>=6)
+   $('#roomExpected').hidden=names.length>=6
+   if(!updating){
+    lobbyInvites(auth,target,lifetime.signal)
+    target=null
    }
   }
   if(lobby)chat?.mount(null,$('#roomNote'))
@@ -394,6 +408,7 @@ export function connect({endpoint,onState,cover}){
    if(editable&&refocus)number.focus({preventScroll:true})
   })
   if(lobby){
+   for(const row of [...$('#roomExpected').children])if(names.includes(row.querySelector('bdi').textContent))row.remove()
    const url=invite(code)
    if(!updating){
     setupQR(url)
@@ -740,5 +755,11 @@ export function connect({endpoint,onState,cover}){
   send(watch?'watch':'poll')
  }
  openSeat(clean(location.hash))
+ if(incoming&&$('#roomForm')){
+  $('#roomHeading').textContent=incoming.watch?'Watch live':incoming.target?'Invite to a game':'Join game'
+  if(incoming.target)$('#roomSubmit span').textContent='Create & invite'
+  if(incoming.watch)$('#roomSubmit span').textContent='Spectate'
+  if(knownName())$('#roomForm').requestSubmit()
+ }
  return {dispose,playAgain,replayMessage,mountChat(el,anchor,timeline){chat?.mount(el,anchor,timeline)},rally(point,index){send('rally',{game:data.game,point,index})},move(index){if(data?.status==='playing')send('move',{index})},ready(){if(data?.status==='finished')send('ready')},room}
 }

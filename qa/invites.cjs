@@ -1,0 +1,102 @@
+// Real isolated browser profiles against the local SQL-backed table server.
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+async function lastTurn(){
+ const game=await import('../lineup.mjs')
+ const {newGame}=await import('../checkpoint.mjs')
+ const store=new Map()
+ Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{
+  getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)
+ }})
+ const table=newGame(game,{players:4,seed:0,mixed:true})
+ table.saveDeal()
+ while(table.q&&(table.q.i!==0||table.q.type!=='finalSwap'))table.advance(table.pending??0)
+ return [...store]
+}
+const base='http://127.0.0.1:18244'
+;(async()=>{
+ const {tableServer}=await import('../online/node-server.mjs')
+ const server=tableServer({origins:[base]}).listen(18244,'127.0.0.1')
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium'})
+ const errors=[]
+ async function screen(name,width=390,height=844){
+  const page=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:true,reducedMotion:width===320?'reduce':'no-preference'})
+  page.on('pageerror',e=>errors.push(e.message))
+  page.on('response',async r=>{if(r.status()>=400&&r.url().includes('/api/'))console.log(r.status(),r.url(),await r.text().catch(()=>''))})
+  page.setDefaultTimeout(10500)
+  await page.addInitScript(name=>{
+   localStorage.setItem('des.tour.v1','done')
+   if(name)localStorage.setItem('des.online.name',name)
+  },name)
+  return page
+ }
+ const shot=async(p,name)=>{if(process.env.ARTIFACTS)await p.screenshot({path:process.env.ARTIFACTS+'/'+name+'.jpg'})}
+ async function solo(name,width,height){
+  const p=await screen(name,width,height)
+  await p.goto(base+'/index.html#ai')
+  await p.locator('.tableSize label').last().tap()
+  await p.tap('.aiDone')
+  await p.waitForSelector('.hand .playing')
+  return p
+ }
+ try{
+  const des=await solo('Des',320,568)
+  const host=await screen('Alex')
+  await host.goto(base+'/index.html')
+  await host.tap('.openLive')
+  await host.waitForSelector('.liveRow button')
+  await shot(host,'online')
+  await host.tap('.liveRow button')
+  await host.waitForSelector('#roomExpected small:has-text("Invited")')
+  await host.waitForTimeout(450)
+  await shot(host,'invited')
+  await des.waitForSelector('.gameOffer[open]')
+  await shot(des,'offer')
+  await des.tap('.gameOffer button:first-child')
+  await host.waitForSelector('#roomSeats li:nth-child(2)')
+  await des.waitForSelector('#roomSeats .ownSeat')
+  assert.equal(host.url(),des.url())
+  console.log('PASS live invite, auto-create, join')
+  const sam=await screen('Sam',430,932)
+  await sam.addInitScript(store=>{
+   for(const [k,v] of store)localStorage.setItem(k,v)
+   localStorage.setItem('des.pace','Fast')
+  },await lastTurn())
+  await sam.goto(base+'/index.html?players=4')
+  await sam.tap('.resumeTable')
+  await sam.waitForSelector('#lockMix')
+  await host.tap('#onlineGuests button:has-text("Invite"):not(:disabled)')
+  await sam.tap('.gameOffer button:last-child')
+  await host.waitForSelector('#roomExpected small:has-text("Finishing a game")')
+  await shot(host,'finishing')
+  assert.equal(await host.locator('#roomSeats li').count(),2)
+  assert.equal(await sam.locator('.hand .playing').count()>0,true)
+  console.log('PASS lobby invite, defer while playing')
+  await sam.tap('#lockMix')
+  await sam.tap('#readyCount')
+  await sam.waitForSelector('#again',{timeout:125000})
+  assert.match(await sam.innerText('#again'),/Join Alex/)
+  await sam.waitForSelector('.winnerIntro',{state:'hidden'})
+  await shot(sam,'joinAfter')
+  await host.waitForSelector('#roomExpected small:has-text("Joining soon")')
+  await sam.tap('#again')
+  await host.waitForSelector('#roomSeats li:nth-child(3)')
+  console.log('PASS join from actual solo results')
+  await host.tap('#roomStart')
+  await des.waitForSelector('.hand .playing')
+  const viewer=await screen('',320,568)
+  await viewer.goto(base+'/index.html')
+  await viewer.tap('.openLive')
+  await viewer.waitForSelector('[data-watch]')
+  await shot(viewer,'rooms')
+  await viewer.tap('[data-watch]')
+  await viewer.fill('#roomName','Pat')
+  await viewer.tap('#roomSubmit')
+  await viewer.waitForSelector('.watchTeams section:nth-child(2)')
+  assert.equal(await viewer.locator('.hand').count(),0)
+  await viewer.tap('#stopWatching')
+  await viewer.waitForSelector('#roomForm')
+  assert.deepEqual(errors,[])
+  console.log('PASS spectate from live, public view and stop')
+ }finally{await browser.close();server.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

@@ -1,5 +1,7 @@
 # Picking up Des of All Trades
 
+**Invites.** Live now opens an invite for a solo player or the existing spectator queue for a friends game. Open the same lobby through Copy link, QR or a saved seat. Keep invited guests visible without dealing them a hand. Only an active solo results screen signals Joining soon. Run qa/invites.cjs and qa/spectate.cjs against local tables after changes to presence, lobby or results. Check the join button after a real final score and the roster during a deal.
+
 **Main menu.** Open the 3D box gallery through About. Check the top-right menu with qa/menu-entrance.cjs.
 **Christmas Spirit.** Only giver and recipient see the gift. Apply eventFor before rendering solo or online logs and spectator calls. New solo games use bot policy 3. Preserve old policies for deterministic saves and leaderboard checks. Verify with qa/santa.cjs and the server privacy test.
 **Lobby chat.** Keep the lobby visible around the popup, use Bitter for its heading and allow a tap outside to dismiss it while the keyboard is open. Verify with `node qa/chat.cjs`. Preserve the in-game and results chat layouts.
