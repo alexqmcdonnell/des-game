@@ -77,7 +77,7 @@ const confirmations=room=>room.keys.map((key,i)=>!i||key===null||!!room.confirme
 function openLobby(room){
  delete room.confirmed
  room.status='lobby'
- for(const k of ['seed','first','moves','peaceful','rules','ready','tie','botAt','record'])delete room[k]
+ for(const k of ['seed','first','moves','peaceful','rules','ready','tie','botAt','record','rpsLock'])delete room[k]
 }
 function settled(room){
  return room.status==='finished'&&(!room.ready||room.ready.length===room.names.length)&&!(room.tie?.queue.length>1)
@@ -109,6 +109,11 @@ function scheduleBots(room,engine,now){
 
 // The database stores salted seat-key digests and the inputs for deterministic
 // replay. This allowlist is the only path from the private game to a browser.
+function simultaneous(room,engine){
+ const q=engine.q
+ // Already half-played legacy points and AI reactions use normal replay.
+ return q?.type==='rps'&&q.i===engine.g.turn&&room.keys[q.i]!==null&&room.keys[q.j]!==null
+}
 function result(code,rev,room,me,engine){
  const {game,status,names}=room
  const out={code,rev,status,names,me,game,faces:room.faces}
@@ -119,7 +124,10 @@ function result(code,rev,room,me,engine){
  if(status==="playing"&&room.arrival?.at>Date.now()-5000)out.arrival=room.arrival
  if(room.chat)out.chat=room.chat
  if(room.replayReady)out.replayReady=room.replayReady.slice()
- if(game&&status!=='lobby')out.snapshot=(engine||table(room)).snapshot(me)
+ if(game&&status!=='lobby'){
+  engine??=table(room)
+  out.snapshot=engine.snapshot(me,simultaneous(room,engine),room.rpsLock?.seat)
+ }
  // Seats that pressed Ready for the final count. Absent on older rooms.
  if(Array.isArray(room.ready))out.ready=room.ready.slice()
  if(room.tie&&room.ready.length===names.length){
@@ -325,7 +333,10 @@ async function serve(db,body){
    // A concurrent vote alone is safe to ignore when dealing or removing a seat.
    const sameRoster=(action==='start'||action==='remove')&&Number.isSafeInteger(body.rev)&&
     body.rev>=room.replayRevision&&body.rev<=rev
-   if(!sameRoster&&action!=='lobbyReady'&&action!=='reopen'&&action!=='poll'&&action!=='rename'&&action!=='face'&&action!=='leave'&&action!=='ready'&&action!=='rally'&&body.rev!==rev)stale()
+   // Both players can submit against the revision that opened this point.
+   // Only the other participant may use that revision after the first lock.
+   const racing=action==='move'&&room.rpsLock?.rev===rev-1&&body.rev===rev-1&&room.rpsLock.seat!==me
+   if(!racing&&!sameRoster&&action!=='lobbyReady'&&action!=='reopen'&&action!=='poll'&&action!=='rename'&&action!=='face'&&action!=='leave'&&action!=='ready'&&action!=='rally'&&body.rev!==rev)stale()
    if(action==='lobbyReady'){
     if(room.status!=='lobby'||room.game!==body.game)stale()
     if(me===0)fail(403,'The host starts the game.')
@@ -426,10 +437,27 @@ async function serve(db,body){
     // first choice unless both prompts match this player and both are legal.
     const paired=Array.isArray(index)
     if(paired&&index.length!==2)fail(400,'Select a card and a spot.')
-    const choices=paired?index:[index]
+    let choices=paired?index:[index]
+    const duel=simultaneous(room,engine)
+    if(duel){
+     const {i,j}=engine.q
+     if(me!==i&&me!==j)fail(403,'Wait for your turn or a reaction.')
+     if(!Number.isInteger(index)||index<0||index>=3)fail(400,'Choose a valid throw.')
+     const lock=room.rpsLock
+     if(lock?.seat===me)stale()
+     // The conditional room write below retries simultaneous arrivals.
+     // Keep both signs out of the replay until the whole point resolves.
+     if(!lock){
+      room.rpsLock={seat:me,index,rev}
+      choices=[]
+     }else{
+      choices=me===i?[index,lock.index]:[lock.index,index]
+      delete room.rpsLock
+     }
+    }else if(racing)stale()
     for(const [k,choice] of choices.entries()){
      const q=engine.q
-     if(!q||q.i!==me)fail(403,'Wait for your turn or a reaction.')
+     if(!q||(duel?q.type!=='rps':q.i!==me))fail(403,'Wait for your turn or a reaction.')
      if(paired&&(k?q.type!=='place':q.type!=='play'&&!(q.type==='endTurn'&&q.options[choice]?.hand!=null)))fail(400,'Select a card and a spot.')
      const cancel=!paired&&choice===-1&&canCancel(q)
      if(!cancel&&(!Number.isInteger(choice)||choice<0||choice>=q.options.length))fail(400,'Choose a valid move.')

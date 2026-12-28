@@ -244,7 +244,8 @@ for(const n of [2,4,6])test(n+' devices can play all the way to a fresh rematch'
   // private Defender prompt rather than a move for the turn owner.
   const devices=await Promise.all(names.slice(0,n).map((_,i)=>act(i,'poll')))
   const prompted=devices.filter(d=>d.snapshot.v.question)
-  assert.equal(prompted.length,1)
+  assert.equal(prompted.length,prompted[0]?.snapshot.v.question.type==='rps'&&
+   !devices.some(d=>d.snapshot.watch?.type==='rps'&&d.snapshot.watch.j===0)?2:1)
   const [{me:actor,snapshot,rev}]=prompted
   assert(devices.every(d=>d.snapshot.v.peaceful===true))
   const q=snapshot.v.question
@@ -906,4 +907,45 @@ test('a host cannot bypass a late guest or undone Ready, even with concurrent co
  assert.equal(duplicate.rev,final.rev)
  await act(0,'start',{rev:final.rev})
  await act(1,'lobbyReady',yes,409)
+})
+
+test('Pickle accepts either throw first, keeps locks private and resolves racing submissions once',async t=>{
+ const {start,act,db}=setup(t)
+ await start(6,3)
+ const read=()=>JSON.parse(db.prepare('SELECT payload FROM des_rooms').get().payload)
+ const room=read()
+ const engine=table(room)
+ while(engine.q&&engine.q.type!=='rps'){
+  room.moves.push(0)
+  engine.advance(0)
+ }
+ assert.equal(engine.q?.type,'rps')
+ db.prepare('UPDATE des_rooms SET payload=?').run(JSON.stringify(room))
+ const {i,j}=engine.q,other=room.names.findIndex((_,k)=>k!==i&&k!==j)
+ const first=await act(i,'poll'),second=await act(j,'poll')
+ const {rev}=first
+ for(const state of [first,second])assert.equal(state.snapshot.v.question.type,'rps')
+ const before=await act(other,'poll')
+ await act(other,'move',{rev,index:0},403)
+ await act(j,'move',{rev,index:[1,2]},400)
+ const locked=await act(j,'move',{rev,index:2})
+ assert.equal(locked.snapshot.v.question,null)
+ assert.deepEqual((await act(j,'poll')).snapshot,locked.snapshot)
+ assert.deepEqual((await act(i,'poll')).snapshot,first.snapshot)
+ assert.deepEqual((await act(other,'poll')).snapshot,before.snapshot)
+ assert.deepEqual(read().moves,room.moves)
+ await act(j,'move',{rev:locked.rev,index:0},409)
+ await act(other,'move',{rev,index:1},403)
+ const next=await act(i,'move',{rev,index:0})
+ assert.deepEqual(read().moves.slice(-2),[0,2])
+ assert.deepEqual(next.snapshot.v.question.wins,[1,0])
+ assert.deepEqual((await act(j,'poll')).snapshot.v.question.wins,[0,1])
+ await act(j,'move',{rev,index:0},409)
+ await Promise.all([i,j].map(k=>act(k,'move',{rev:next.rev,index:1})))
+ assert.deepEqual(read().moves.slice(-4),[0,2,1,1])
+ const last=await act(j,'poll')
+ await act(i,'move',{rev:last.rev,index:0})
+ await act(j,'move',{rev:last.rev,index:2})
+ assert.equal(read().rpsLock,undefined)
+ assert.equal(table(read()).q.type,'target')
 })

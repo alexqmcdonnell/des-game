@@ -3,7 +3,7 @@
 Use the [design system](DESIGN-SYSTEM.md) to translate this intent into shared components and browser checks.
 
 **Build the best team of six.** A satisfying turn starts with noticing a possible combination, lifting a card and seeing exactly where it will land. Protect that sequence. A player returning after a distraction should recognize whose turn it is, what changed and what they can touch.
-**Keep the choice.** A Rally winner takes a card from the other team. The loser chooses how to refill the opening. Around eight rounds is fine if shortening the game would mean letting someone else plant an unwanted replacement.
+**Keep the choice.** Both players can throw at the same time in a Rally. Lock each sign privately until both have chosen. A Rally winner takes a card from the other team. The loser chooses how to refill the opening. Around eight rounds is fine if shortening the game would mean letting someone else plant an unwanted replacement.
 
 **Playing together.** An AI player can finish their current game before accepting a seat. Keep the invitation outside the move queue and let them inspect results at their own pace. Joining a deal in progress opens the public board. Spectators who stay through the rematch take open seats in arrival order.
 

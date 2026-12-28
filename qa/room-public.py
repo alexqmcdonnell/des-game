@@ -109,7 +109,7 @@ def match(public, n):
                       counts["reconnect"], "reconnects, 1 stale move rejected. Final revision", rev)
                 print("Accepted choices", dict(phases))
                 return
-            check(len(active) == 1, "Expected exactly one decision maker")
+            check(len(active) == 1 or (len(active) == 2 and all(views[k]["question"]["type"] == "rps" for k in active)), "Unexpected simultaneous decisions")
             i = active[0]
             if step in checkpoints:
                 seat = checkpoints[step] % n

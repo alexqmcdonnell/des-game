@@ -172,7 +172,8 @@ async function sync(clients,rev,errors){
   }
  }))
  const active=clients.filter(c=>c.data.snapshot.v.question)
- assert.equal(active.length,host.status==='finished'?0:1,'Exactly one seat should have controls')
+ if(active.length===2)assert(active.every(c=>c.data.snapshot.v.question.type==='rps'))
+ else assert.equal(active.length,host.status==='finished'?0:1,'Only Rally may prompt two seats')
  return active[0]
 }
 

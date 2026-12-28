@@ -97,9 +97,19 @@ export function table({seed,first=0,names,moves,peaceful=moves===undefined,rules
  }
  for(const index of moves)advance(index)
 
- function snapshot(me){
+ function snapshot(me,simultaneous=false,lockedSeat=null){
   if(!g.seats.includes(me))throw new RangeError('Invalid seat')
-  return project(me,view(g,me),true)
+  // Rotate the same three options for the defender. The private pick is
+  // never part of a prompt. A locked player watches the other side choose.
+  let current=q
+  if(simultaneous&&q?.type==='rps'&&(me===q.i||me===q.j)){
+   const actor=lockedSeat===me?(me===q.i?q.j:q.i):me
+   if(actor===q.j){
+    const wins=[...q.wins].reverse()
+    current={...q,i:q.j,j:q.i,wins,title:'Rally · '+wins.join('–')}
+   }
+  }
+  return project(me,view(g,me),true,current)
  }
 
  // A spectator has no seat. Build only the public board rather than
@@ -114,10 +124,10 @@ export function table({seed,first=0,names,moves,peaceful=moves===undefined,rules
   return project(null,{
    peaceful:!!g.peaceful,rules:g.rules,round:g.round,turnNumber:g.turnNumber,
    closing:g.closing,players,hand:[],center:[]
-  },reveal)
+  },reveal,q)
  }
 
- function project(me,v,reveal){
+ function project(me,v,reveal,q){
   const {seat,rotate,prompt,event}=perspective(names,me)
   const mine=me!==null&&q?.i===me
   // A pending choice can include the selected Des, a Contractor peek, an

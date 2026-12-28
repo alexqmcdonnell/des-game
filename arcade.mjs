@@ -2088,7 +2088,7 @@ function launch(M){
  for(const event of ['pointercancel','click','scroll','keydown'])document.addEventListener(event,clearPeek,true)
  window.addEventListener('blur',clearPeek)
  async function openFriends(cover,panel){
-  const {connect}=await import('./online/lobby.mjs?v=83')
+  const {connect}=await import('./online/lobby.mjs?v=84')
   if(cover){
    if(!panel.isConnected)return
    cover.classList.add('roomSpread')
