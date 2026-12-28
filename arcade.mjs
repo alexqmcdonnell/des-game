@@ -264,7 +264,7 @@ function launch(M){
    // Capture only the two visible moments, never any opponent's card identities.
    openCount:g.hands[g.turn].length,
    closingCount:newEvents&&state&&state.turn!==g.turn?g.hands[state.turn].length:null,
-   newEvents,pace:speed,log:g.log.filter(e=>!hidden(e))})
+   newEvents,pace:speed,log:g.log.filter(e=>!hidden(e)).map(e=>M.eventFor(e,me))})
   schedule()
  }
  function schedule(){

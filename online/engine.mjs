@@ -1,6 +1,6 @@
 // The room stores the shuffle seed and accepted option indices server-side.
 // Only snapshot() results cross the network. No game state is global.
-import {create,play,view,RULES,canCancel} from '../lineup.mjs'
+import {create,play,view,RULES,canCancel,eventFor} from '../lineup.mjs'
 import {historyRecorder} from '../match-history.mjs'
 
 // Same reproducible shuffle as local games, without any bot random calls.
@@ -34,7 +34,8 @@ function perspective(names,me){
   if(p.options)local.options=p.options.map(prompt)
   return local
  }
- function event(e){
+ function event(raw){
+  const e=eventFor(raw,me)
   const entry={i:seat(e.i),msg:text(e.msg)}
   if(e.msg.startsWith('threw ')&&entry.msg.includes(' against your ')){
    entry.msg=entry.msg.replace(/ (\d)–(\d)\.$/,' $2–$1.')

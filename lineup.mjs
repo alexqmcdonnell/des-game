@@ -150,6 +150,12 @@ export function placePrompt(row,c,closing,extra,hand,rules=RULES,stackOnly=false
    id:c,slot,point,...(spare!=null?{spare}:{}),label:spare!=null?'Keep '+name(row[spare])+' at '+slots[spare]:row[slot]==null?'Place '+name(c):canStack&&stackSize(row[slot])?'Add one Chef':'Replace '+name(row[slot])
   })),c,extra,hand}
 }
+// Project before rotating seats. Keep both transfer events for hand counts,
+// but only the two involved seats may see the card or its acquisition ID.
+export function eventFor(e,seat){
+ if(e.giftFrom==null||seat===e.i||seat===e.giftFrom)return e
+ return {i:e.i,msg:'received a card as a Christmas gift.',delta:e.delta,offer:true}
+}
 export function* play(g,labels=names){
  const {cards,score,getCard:card}=scoringFor(g.rules)
  const choice=id=>({id,card:card(id),label:name(id),desc:card(id).condition})
@@ -341,7 +347,7 @@ export function* play(g,labels=names){
   const offer=yield* ask(j,'offer','Christmas Spirit',labels[i]+(i===local?' get':' gets')+' a gift. Choose one card from your hand to give.',gifts,{c:SANTA,j:i})
   hands[i].push(hands[j].splice(offer.hand,1)[0])
   log(j,'gave a card to '+whom(i)+'.',undefined,-1,{offer:true,hand:offer.hand})
-  log(i,'received '+name(offer.id)+' from '+whom(j)+' as a Christmas gift.',offer.id,1,{offer:true})
+  log(i,'received '+name(offer.id)+' from '+whom(j)+' as a Christmas gift.',offer.id,1,{offer:true,giftFrom:j})
  }
  // These are optional actions on a normal play, never a separate prompt.
  function optionalActions(i){

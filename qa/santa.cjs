@@ -1,4 +1,4 @@
-// Reproduce a gift from the recipient and spectator seats without opening a room.
+// Reproduce a gift from the recipient, giver and uninvolved seats without opening a room.
 const assert=require('node:assert/strict')
 const {chromium}=require('playwright')
 const names=['Alex','Jo','Ren','Max','Ruby','Mia'],code='ABCDEF2345'
@@ -6,7 +6,7 @@ const names=['Alex','Jo','Ren','Max','Ruby','Mia'],code='ABCDEF2345'
  const {table}=await import('../online/engine.mjs')
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium'})
  try{
-  for(const [me,width,height] of [[0,320,568],[2,390,844],[0,1280,720]]){
+  for(const [me,width,height] of [[0,320,568],[1,390,844],[2,390,844],[0,1280,720]]){
    const g=table({names,seed:7})
    g.advance(g.q.options.findIndex(o=>o.id===16))
    g.advance(0)
@@ -21,8 +21,20 @@ const names=['Alex','Jo','Ren','Max','Ruby','Mia'],code='ABCDEF2345'
    await p.addInitScript(code=>localStorage.setItem('des.online.seat.'+code,'1'.repeat(64)),code)
    await p.goto(new URL('online.html#'+code,process.argv[2]||'http://127.0.0.1:4180/').href)
    await p.waitForSelector('.yours [data-slot]')
+   const giver=g.q.i
+   await p.evaluate(()=>{
+    window.spotted=false
+    new MutationObserver(()=>{if(document.querySelector('.spotlight .spot'))window.spotted=true}).observe(document.body,{childList:true,subtree:true})
+   })
    g.advance(0)
    sent=true
+   if(me!==0&&me!==giver){
+    await p.waitForFunction(()=>document.querySelector('.ticker')?.textContent.includes('gave a card'))
+    assert.equal(await p.evaluate(()=>window.spotted),false)
+    console.log('PASS private gift, public hand transfer')
+    await p.close()
+    continue
+   }
    const title=await p.locator('.spotlight .spot > b').textContent()
    assert.equal(title,'Christmas Spirit → '+(me?'Alex’s':'Your')+' hand')
    const style=await p.locator('.spotlight .spot > b').evaluate(el=>{

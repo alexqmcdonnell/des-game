@@ -42,7 +42,8 @@ function hiddenPass(q,pending){
 // raw log objects (including the hand index of a card played or given away).
 // All neutral events age the Audit memory equally, without identifying e.g.
 // who declined a block. Only an announced acquisition can have 'obtained'.
-function botView(g,i){
+// Policy 3 hides Christmas gifts from unrelated bots. Preserve older replay decisions.
+function botView(g,i,policy=3){
  const {rand,round,first,turn,closing,peaceful,rules,handLimit,seats,rows,trash}=g
  const log=[]
  for(const e of g.log){
@@ -50,7 +51,7 @@ function botView(g,i){
   if(e.delta||e.obtained!=null){
    event.i=e.i
    event.delta=e.delta
-   if(e.obtained!=null)event.obtained=e.obtained
+   if(e.obtained!=null&&(policy<3||e.giftFrom==null||e.giftFrom===i||e.i===i))event.obtained=e.obtained
   }
   if(e.count===1&&e.placed!=null){
    event.i=e.i
@@ -71,7 +72,7 @@ function botView(g,i){
 function plan(M,g,q,policy){
  if(!q||q.i===0)return
  // Replaying a pending choice must consume the same randomness exactly once.
- return M.bot(botView(g,q.i),q,g.styles?.[q.i]||'balanced',policy)
+ return M.bot(botView(g,q.i,policy),q,g.styles?.[q.i]||'balanced',policy)
 }
 
 function table(M,config,saved=null,verify=null){
@@ -90,7 +91,7 @@ function table(M,config,saved=null,verify=null){
  const stream=M.play(g),moves=[]
  let saveEnabled=!!saved
  const history=historyRecorder()
- const session={g,seed,finish:()=>({seed,first,players,six,rules,moves:moves.slice()}),frames:history.frames,get highlight(){return history.highlight},lastStart:0,dealt:g.hands[0].length,q:stream.next().value,advance,saveDeal}
+ const session={g,seed,finish:()=>({seed,first,players,six,rules,policy,moves:moves.slice()}),frames:history.frames,get highlight(){return history.highlight},lastStart:0,dealt:g.hands[0].length,q:stream.next().value,advance,saveDeal}
  session.pending=plan(M,g,session.q,policy)
 
  function step(index){
@@ -136,7 +137,7 @@ function table(M,config,saved=null,verify=null){
    if(saved)release(saved)
   }else if(saveEnabled){
    const data={v:VERSION,time:Date.now(),seed,players,first,six,moves,
-    ...(mixed?{mixed:true}:{}),...(policy===2?{policy}:{}),...(peaceful?{peaceful:true}:{}),...(rules?{rules}:{})}
+    ...(mixed?{mixed:true}:{}),...(policy>=2?{policy}:{}),...(peaceful?{peaceful:true}:{}),...(rules?{rules}:{})}
    try{
     if(!saved||localStorage.getItem(KEY)===saved){
      const raw=JSON.stringify({...data,check:checksum(data,session)})
@@ -169,7 +170,7 @@ function table(M,config,saved=null,verify=null){
 // Creating a welcome-screen deal leaves the old save alone. The caller
 // clears it on a deliberate new deal, or continues the existing session.
 export function newGame(M,{players=4,first=0,six=false,mixed=false,seed=Math.floor(Math.random()*4294967296)}={}){
- return table(M,{players,first,six,seed,mixed,policy:2,peaceful:true,rules:M.RULES})
+ return table(M,{players,first,six,seed,mixed,policy:3,peaceful:true,rules:M.RULES})
 }
 
 export function resumeGame(M,{players,six=false}={}){
@@ -184,7 +185,7 @@ export function resumeGame(M,{players,six=false}={}){
   if(data.v!==VERSION||!integer(age,0,WEEK)||!Number.isSafeInteger(data.time)||
      !integer(data.seed,0,0xffffffff)||!integer(data.players,2,6)||
      !integer(data.first,0,data.players-1)||typeof data.six!=='boolean'||(data.mixed!=null&&data.mixed!==true)||
-     (data.policy!==undefined&&data.policy!==2)||(data.peaceful!==undefined&&data.peaceful!==true)||(data.rules!==undefined&&!integer(data.rules,3,M.RULES))||
+     (data.policy!==undefined&&data.policy!==2&&data.policy!==3)||(data.peaceful!==undefined&&data.peaceful!==true)||(data.rules!==undefined&&!integer(data.rules,3,M.RULES))||
      !integer(data.check,0,0xffffffff)||!Array.isArray(data.moves)||
      !integer(data.moves.length,0,MAX_MOVES))throw new Error('Invalid save')
   // An explicit URL for a different mode should not erase a valid save.
@@ -201,9 +202,10 @@ export {botView}
 
 // Replay only, with no access to browser storage or the caller's claimed score.
 // step() also validates each automatic pass and every simulated player's move.
-export function verifiedFinish(M,{players,first,seed,moves,rules,six}){
+export function verifiedFinish(M,{players,first,seed,moves,rules,six,policy=2}){
+ if(policy!==2&&policy!==3)throw RangeError("Invalid policy")
  if(rules!==M.RULES||!Number.isInteger(seed)||seed<0||seed>4294967295||
     !Number.isInteger(players)||players<2||players>6||!Number.isInteger(first)||first<0||first>=players||
     typeof six!=='boolean'||!Array.isArray(moves)||moves.length>MAX_MOVES)throw RangeError('Invalid deal')
- return table(M,{players,first,seed,rules,six,mixed:true,policy:2,peaceful:true},null,moves)
+ return table(M,{players,first,seed,rules,six,mixed:true,policy,peaceful:true},null,moves)
 }

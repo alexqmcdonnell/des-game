@@ -728,3 +728,33 @@ test('departing watchers release the next seat and delayed page exits cannot can
  const lobby=await act(0,'reopen',{game,rev})
  assert.deepEqual(lobby.names,['Ari','Bea','Des'])
 })
+
+test('Christmas Spirit keeps the gift between giver and recipient, including on reconnect and watch',async t=>{
+ const {act,start}=setup(t)
+ await start(3,16)
+ await act(3,'join',{watch:true})
+ for(const [seat,type,match] of [
+  [0,'play',o=>o.id===16],[0,'place',()=>true],[0,'rival',o=>o.target===1],
+  [1,'offer',o=>o.id===3]
+ ]){
+  const {snapshot:{v:{question:q}},rev}=await act(seat,'poll')
+  assert.equal(q.type,type)
+  const index=q.options.findIndex(match)
+  assert(index>=0)
+  await act(seat,'move',{rev,index})
+ }
+ for(const seat of [0,1,2]){
+  const {v}= (await act(seat,'poll')).snapshot
+  const receipt=v.log.find(e=>e.offer&&e.delta===1)
+  const departure=v.log.find(e=>e.offer&&e.delta===-1)
+  assert.equal(departure.hand,seat===1?0:undefined)
+  if(seat===2){
+   assert.deepEqual(receipt,{i:1,msg:'received a card as a Christmas gift.',delta:1,offer:true})
+   assert(!JSON.stringify(v.log).includes('Disney'))
+  }else{
+   assert.equal(receipt.card.id,3)
+   assert.match(receipt.msg,/Disney/)
+  }
+ }
+ assert.equal((await act(3,'watch')).call,'Bea gave a card to Ari')
+})

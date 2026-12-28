@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as M from './lineup.mjs'
-import {newGame,resumeGame,clearGame} from './checkpoint.mjs'
+import {newGame,resumeGame,clearGame,botView} from './checkpoint.mjs'
 
 const key='des.lineup.resume.v2'
 function memory(t){
@@ -376,4 +376,17 @@ test('Rules 15 · a saved first-turn Jockey keeps Photo Finish when the next new
   assert.equal(player.slots[0].power,power)
   assert.equal(parseInt(player.score),stars)
  }
+})
+
+test('Christmas gifts reveal no card to a third solo seat or unrelated bot',()=>{
+ const g=M.create(()=>.25,0,3)
+ const receipt={i:1,delta:1,giftFrom:2,offer:true,msg:'received Chef Des',card:M.getCard(13),obtained:13}
+ g.log=[receipt]
+ assert.deepEqual(M.eventFor(receipt,0),{i:1,delta:1,offer:true,msg:'received a card as a Christmas gift.'})
+ assert.deepEqual(botView(g,0).log,[{i:1,delta:1}])
+ for(const seat of [1,2]){
+  assert.equal(M.eventFor(receipt,seat).card.id,13)
+  assert.equal(botView(g,seat).log[0].obtained,13)
+ }
+ assert.equal(botView(g,0,2).log[0].obtained,13) // preserve saved policy before the change
 })

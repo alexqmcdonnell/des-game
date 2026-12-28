@@ -5,7 +5,7 @@ import {faceCount,freeFace,randomFace} from '../faces.mjs'
 import {table} from './engine.mjs'
 import {botView} from '../checkpoint.mjs'
 import {decisionTime} from '../pace.mjs'
-import {RULES,canCancel,bot,names as defaultNames} from '../lineup.mjs'
+import {RULES,canCancel,bot,eventFor,names as defaultNames} from '../lineup.mjs'
 
 const DAY=24*60*60*1000
 const actions=new Set(['create','join','watch','unwatch','rename','addBot','face','start','move','poll','chat','resume','reopen','rematch','leave','remove','ready','rally'])
@@ -160,7 +160,7 @@ function publicTable(room,rev,code,viewer){
  out.round=g.round
  out.active=q?.i??null
  out.final=q?.type==='finalSwap'
- out.call=lastPlay(g.log).map(p=>typeof p==='number'?names[p]:p).join('')
+ out.call=lastPlay(g.log.map(e=>eventFor(e))).map(p=>typeof p==='number'?names[p]:p).join('')
  if(settled(room)){
   out.scores=g.finalPositions.map(p=>p.actual)
   out.champion=room.tie?.champion??g.winners[0]

@@ -141,3 +141,7 @@ Cloudflare builds **main** at [desgame.ca](https://desgame.ca/). Both modes shar
 Coach Des is a private results guide outside the 90-card deck. The play sheet makes the pause feel like a coach reviewing your decision.
 
 Reward a player for finding any highest-scoring legal final move, including keeping the team. If they missed one, let them discover it privately by watching their own cards move and comparing totals. Show one equally optimal example, preferring the simplest move. Never change the recorded result or reveal the suggestion during play.
+
+### Christmas Spirit privacy
+
+The table sees who gave a card to whom. Only the giver and recipient see its identity. Keep the card out of third-party animations, history, spectator calls and unrelated bot observations.
