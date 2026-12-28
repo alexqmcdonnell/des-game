@@ -81,6 +81,11 @@ const base=process.argv[2]||'http://127.0.0.1:4180/'
     assert.equal(await p.locator('.rivals .seat:visible').count(),5)
     const target=g.q.target,actual=g.g.hands[target].length
     const n=actual+(k%2)
+    const team=await p.locator('.personal .pitch').boundingBox()
+    for(const selector of ['.personal .cue h2','#guessForm']){
+     const box=await p.locator(selector).boundingBox()
+     assert(box.y+box.height<=team.y,selector+' must sit above your team during Investor')
+    }
     const num=p.locator('#guessForm input')
     await hit('[data-adjust="1"]')
     assert.equal(await num.inputValue(),'4')

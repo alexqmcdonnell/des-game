@@ -425,6 +425,23 @@ body:has(#board.lineup .mat) header .bar .roundInfo{margin-inline:auto}
  #board.lineup .mat .personal .cue #passTurn,#board.lineup .mat .personal .cue .swapActions button{min-height:26px;font-size:12px}
 }
 
+/* Keep the prompt and guess together directly under the rival seats. */
+#board.lineup[data-phase=guess] .mat .personal:has(#guessForm){
+ grid-template-rows:auto auto minmax(0,1.7fr) minmax(0,1fr)
+}
+#board.lineup:where(.fullHand)[data-phase=guess] .mat .personal:has(#guessForm){
+ grid-template-rows:auto auto minmax(0,1.1fr) minmax(0,1fr)
+}
+#board.lineup[data-phase=guess] .mat .personal:has(#guessForm) .options{grid-area:2/1}
+#board.lineup[data-phase=guess] .mat .personal:has(#guessForm) .pitch{grid-area:3/1}
+@media(min-width:971px),(orientation:landscape){
+ #board.lineup[data-phase=guess] .mat .personal:has(#guessForm){grid-template-rows:auto minmax(0,1fr)}
+ #board.lineup[data-phase=guess] .mat .personal:has(#guessForm) .cue[data-signal]{grid-area:1/1}
+ #board.lineup[data-phase=guess] .mat .personal:has(#guessForm) .options{grid-area:1/2}
+ #board.lineup[data-phase=guess] .mat .personal:has(#guessForm) .pitch{grid-area:2/1}
+ #board.lineup[data-phase=guess] .mat .personal:has(#guessForm) .handarea{grid-area:2/2}
+}
+
 /* Audit uses the same board. Mark the player without revealing their hand. */
 #board.lineup[data-phase=guess] .mat .rivals .seat:not(.counting){opacity:.42}
 #board.lineup[data-phase=guess] .mat .rivals .seat.counting{outline:3px solid var(--ui-accent);outline-offset:-2px}
