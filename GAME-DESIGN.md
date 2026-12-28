@@ -58,7 +58,7 @@ Spend about 90% of design and review time on mobile. Start at 390 × 844 with fi
 
 ## First impression
 
-Play the entrance once per browser. Open the first visit on five moving rows of unlettered art. The cards part from the center, the six-person Headliner cover rises, then the title lands and the actions enter. Aim for about 1.2 seconds of motion. Use the actual menu elements. Keep the hero visible above two equally sized play modes. Center the plain How to play link below them. Play vs AI opens a setup screen with 1–5 opponents, Begin and Back. Keep the hero still between these screens. Explore, Cards, 3D boxes and Instruction booklet live in the top-right menu.
+Play the entrance once per browser. Open the first visit on five moving rows of unlettered art. The cards part from the center, the six-person Headliner cover rises, then the title lands and the actions enter. Aim for about 1.2 seconds of motion. Use the actual menu elements. Keep the hero visible above two equally sized play modes. Center the plain How to play link below them. Play vs AI opens a setup screen with 1–5 opponents, Begin and Back. Keep the hero still between these screens. The top-right menu contains Explore, Cards, Leaderboard and About. Keep the box models accessible through About.
 
 Show the printed star values on all six cards in the first How to Play scene. In the second, deal three and move one into the team. With reduced motion show the settled two-card hand and one teammate. Keep the powers caption to “Powers activate when the card is played.” The last two scenes introduce Final Optimization and show a swap. Recalculate the points and connection markers using the results screen’s scoring code.
 

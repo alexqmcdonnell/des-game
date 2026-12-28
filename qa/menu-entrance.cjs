@@ -42,7 +42,7 @@ const base=process.argv[2]||'http://127.0.0.1:4180/'
   assert(target.width>=44&&target.height>=44)
   await button.tap()
   assert.equal(await menu.locator('a:visible').count(),3)
-  assert.deepEqual(await menu.locator('a').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),['cards.html','boxes.html','about.html'])
+  assert.deepEqual(await menu.locator('a').evaluateAll(links=>links.map(a=>new URL(a.href).pathname.split('/').pop()+a.search)),['cards.html','index.html?leaderboard','about.html'])
   await page.waitForTimeout(220)
   await shot('menu')
   assert(await menu.locator('nav').evaluate(nav=>{
@@ -65,6 +65,7 @@ const base=process.argv[2]||'http://127.0.0.1:4180/'
   const link=await learn.boundingBox()
   const panel=await page.locator('.teach').boundingBox()
   assert(Math.abs(link.x+link.width/2-panel.x-panel.width/2)<1)
+  if(process.env.MENU_ONLY){assert.deepEqual(errors,[]);console.log("Menu passed",width);await page.close();continue}
   const cover=await page.locator('.lid').boundingBox()
   await page.tap('.qsStart')
   await page.waitForTimeout(225)

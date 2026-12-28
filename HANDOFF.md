@@ -1,5 +1,6 @@
 # Picking up Des of All Trades
 
+**Main menu.** Open the 3D box gallery through About. Check the top-right menu with qa/menu-entrance.cjs.
 **Christmas Spirit.** Only giver and recipient see the gift. Apply eventFor before rendering solo or online logs and spectator calls. New solo games use bot policy 3. Preserve old policies for deterministic saves and leaderboard checks. Verify with qa/santa.cjs and the server privacy test.
 **Lobby chat.** Keep the lobby visible around the popup, use Bitter for its heading and allow a tap outside to dismiss it while the keyboard is open. Verify with `node qa/chat.cjs`. Preserve the in-game and results chat layouts.
 
