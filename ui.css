@@ -914,14 +914,18 @@ dialog.chatHistory[open]{display:flex;flex-direction:column;gap:10px}
  display:grid;place-items:center;min-width:44px;height:44px;border:0;border-radius:50%;
  padding:0;background:transparent;color:white;cursor:pointer
 }
-.chatHistory [role=log]{overflow:auto;overscroll-behavior:contain;height:min(46dvh,370px);padding:4px}
+body:has(dialog.chatHistory[open]){overflow:hidden;overscroll-behavior:none}
+.chatHistory :is(header,#chatEntry){flex:none}
+.chatHistory [role=log]{display:flex;flex-direction:column;min-height:0;overflow:auto;overscroll-behavior:contain;height:min(46dvh,370px);padding:4px}
+.chatHistory [role=log]>*{flex:none}
+.chatHistory [role=log]>:first-child{margin-top:auto}
 .chatHistory [role=log]:empty::before{content:'No messages yet.';color:#beccdb}
 .chatHistory [role=log]>div{width:fit-content;max-width:85%;margin:0 0 10px;background:#1b3854;padding:8px 14px;border-radius:16px 16px 16px 4px;overflow-wrap:anywhere}
-.chatHistory [role=log] .own{margin-left:auto;background:#174952;border-radius:16px 16px 4px 16px}
+.chatHistory [role=log] .own{margin-left:auto;background:var(--ui-accent);color:#081c33;border-radius:16px 16px 4px 16px}
 .chatHistory b{display:block;font-size:13px;color:#9ff6ee}
-.chatHistory small:empty,.chatHistory #chatEntry button:first-child{display:none}
+.chatHistory .own b,.chatHistory small:empty,.chatHistory #chatEntry button:first-child{display:none}
 .chatHistory #chatEntry{display:flex;align-items:center;background:#173553;border:1px solid #ffffff35;border-radius:32px;padding:3px}
-.chatHistory #chatEntry input{flex:1;min-width:0;background:none;color:white;border:none;font:inherit;padding:10px 12px}
+.chatHistory #chatEntry input{flex:1;min-width:0;background:none;color:white;border:none;font:inherit;font-size:16px;padding:10px 12px}
 .chatHistory input::placeholder{color:#c7d6e4}
 .chatHistory #chatEntry button[type=submit]{color:#081c33;background:var(--ui-accent)}
 .chatHistory #chatEntry button:disabled{opacity:.5}
@@ -930,3 +934,17 @@ dialog.chatHistory[open]{display:flex;flex-direction:column;gap:10px}
 .chatHistory [role=log] p{margin:0 2px 12px;color:#dae6f0;font:400 15px/1.35 var(--ui-sans);overflow-wrap:anywhere}
 .chatHistory .chatDetails{margin-left:auto;border-radius:10px;padding:0 8px;white-space:nowrap;color:var(--ui-accent);font:600 15px var(--ui-sans)}
 .chatHistory button[hidden]{display:none}
+
+@media (max-width:640px), (max-height:540px), (pointer:coarse){
+ dialog.chatHistory{
+  position:fixed;inset:var(--chat-top,0px) 0 auto;margin:0;width:100%;max-width:none;
+  height:var(--chat-height,100dvh);max-height:none;overflow:hidden;border:0;border-radius:0;
+  padding:max(6px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right))
+          max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))
+ }
+ dialog.chatHistory[open]{gap:6px}
+ .chatHistory header{border-bottom:1px solid #ffffff20}
+ .chatHistory [role=log]{flex:1;height:auto}
+}
+.chatHistory #chatEntry:focus-within{border-color:var(--ui-accent)}
+.chatHistory #chatEntry input:focus{outline:none}

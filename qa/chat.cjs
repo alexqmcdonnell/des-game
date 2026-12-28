@@ -93,6 +93,7 @@ const code='ABCDEFGHJK',key=i=>String(i+1).repeat(64)
   await solo.tap('.chatCall')
   assert.deepEqual(await solo.locator('.chatHistory [role=log] span').allTextContents(),['What a play!','Open history'])
   await solo.tap('[aria-label="Close chat"]')
+  await solo.waitForSelector('.chatHistory',{state:'detached'})
   await solo.waitForSelector('.chatCall',{state:'detached'})
   const roll=[[205,'translateY(0px)','translateY(-100%)'],[205,'translateY(100%)','translateY(0px)']]
   assert.deepEqual(await solo.evaluate(()=>window.exits),[roll,roll])
@@ -156,11 +157,28 @@ const code='ABCDEFGHJK',key=i=>String(i+1).repeat(64)
   await lobby.waitForSelector('.roomChatTicker svg')
   assert.equal(await lobby.locator('#roomSeats li').count(),1)
   assert(await lobby.locator('.roomChatTicker').evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight))
+  assert.equal(await lobby.innerText('.chatRoll'),'Chat')
   await lobby.tap('.roomChatTicker svg')
+  assert.equal(await lobby.innerText('.chatHistory h2'),'Chat')
+  // A mobile keyboard can both shorten the viewport and shift its origin.
+  await lobby.evaluate(()=>{
+   Object.defineProperties(visualViewport,{height:{value:300,configurable:true},offsetTop:{value:75,configurable:true}})
+   visualViewport.dispatchEvent(new Event('resize'))
+  })
+  await lobby.waitForFunction(()=>document.querySelector('.chatHistory').getBoundingClientRect().top===75)
+  assert(await lobby.locator('.chatHistory').evaluate(el=>
+   el.querySelector('header').getBoundingClientRect().top>=75&&el.querySelector('form').getBoundingClientRect().bottom<=375))
   await lobby.fill('#chatEntry input','Ready?')
   await lobby.tap('#chatEntry [type=submit]')
   await lobby.waitForSelector('.chatHistory .own')
+  assert(await lobby.locator('.chatHistory input:focus').count())
+  await lobby.evaluate(()=>{
+   delete visualViewport.height
+   delete visualViewport.offsetTop
+   visualViewport.dispatchEvent(new Event('resize'))
+  })
   await lobby.tap('[aria-label="Close chat"]')
+  await lobby.waitForSelector('.chatRoll span:text("Ready?")')
   for(let i=1;i<6;i++)await act(i,'join')
   await act(1,'chat',{game:0,text:'Yes!'})
   await lobby.waitForSelector('.chatRoll span:text("Yes!")')

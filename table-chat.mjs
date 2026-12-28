@@ -9,13 +9,13 @@ const svg=path=>'<svg width="21" height="21" viewBox="0 0 24 24" fill="none" str
 export function tableChat(post){
  const button=document.createElement('button')
  button.id='tableChat'
- button.setAttribute('aria-label','Message the table')
+ button.setAttribute('aria-label','Chat')
  button.innerHTML=svg('M6 4h12a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-7l-6 4v-4a4 4 0 0 1-3-4V8a4 4 0 0 1 4-4Z M7 11h.1m4.9 0h.1m4.9 0h.1')
  const form=document.createElement('form')
  form.id='chatEntry'
- form.setAttribute('aria-label','Table chat')
+ form.setAttribute('aria-label','Chat')
  form.innerHTML='<button type="button" aria-label="Cancel message">'+svg('M6 6l12 12M18 6 6 18')+'</button>'+
-  '<input aria-label="Message" autocomplete="off" maxlength="60" placeholder="Message the table" enterkeyhint="send" required>'+
+  '<input aria-label="Message" autocomplete="off" maxlength="60" placeholder="Chat" enterkeyhint="send" required>'+
   '<button type="submit" aria-label="Send message" disabled>'+svg('M12 20V4m-7 7 7-7 7 7')+'</button>'
  const input=form.querySelector('input'),send=form.lastElementChild
  const bubble=document.createElement('div')
@@ -90,7 +90,7 @@ export function tableChat(post){
  strip.type='button'
  strip.className='roomChatTicker'
  strip.setAttribute('aria-haspopup','dialog')
- strip.innerHTML='<span class="chatRoll" aria-live="polite"><span>Message the table</span></span>'+button.innerHTML
+ strip.innerHTML='<span class="chatRoll" aria-live="polite"><span>Chat</span></span>'+button.innerHTML
  const roll=strip.firstElementChild
  function headline(text){
   const previous=roll.lastElementChild
@@ -106,8 +106,8 @@ export function tableChat(post){
  }
  const dialog=document.createElement('dialog')
  dialog.className='chatHistory'
- dialog.setAttribute('aria-label','Table chat')
- dialog.innerHTML='<header><h2>Table chat</h2><button type="button" aria-label="Close chat">'+svg('M6 6l12 12M18 6 6 18')+'</button></header>'+
+ dialog.setAttribute('aria-label','Chat')
+ dialog.innerHTML='<header><h2>Chat</h2><button type="button" aria-label="Close chat">'+svg('M6 6l12 12M18 6 6 18')+'</button></header>'+
   '<div role="log" aria-live="polite"></div><small role="status"></small>'
  const details=document.createElement('button')
  details.className='chatDetails'
@@ -116,6 +116,25 @@ export function tableChat(post){
  details.hidden=true
  const log=dialog.querySelector('[role=log]')
  const error=dialog.querySelector('small')
+ const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
+ let viewportEvents,closing
+ function fitChat(){
+  // iOS can pan the layout viewport as well as shrinking the visible area.
+  const pinned=log.scrollHeight-log.scrollTop-log.clientHeight<20
+  dialog.style.setProperty('--chat-top',(window.visualViewport?.offsetTop??0)+'px')
+  dialog.style.setProperty('--chat-height',(window.visualViewport?.height??innerHeight)+'px')
+  if(pinned)log.scrollTop=log.scrollHeight
+ }
+ function closeHistory(){
+  if(closing)return
+  if(reducedMotion.matches||!dialog.animate){dialog.close();return}
+  closing=dialog.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(14px)'}],
+   {duration:110,easing:'ease-in'})
+  closing.onfinish=()=>dialog.close()
+ }
+ send.onpointerdown=e=>{
+  if(dialog.open&&document.activeElement===input)e.preventDefault()
+ }
  function openHistory(){
   if(dialog.open)return
   if(current)leave()
@@ -123,9 +142,17 @@ export function tableChat(post){
   button.hidden=false
   document.body.append(dialog)
   dialog.append(form)
+  viewportEvents=new AbortController()
+  const options={signal:viewportEvents.signal}
+  window.visualViewport?.addEventListener('resize',fitChat,options)
+  window.visualViewport?.addEventListener('scroll',fitChat,options)
+  window.addEventListener('resize',fitChat,options)
   dialog.showModal()
+  fitChat()
   log.scrollTop=log.scrollHeight
-  if(!log.childElementCount)input.focus()
+  if(!reducedMotion.matches)dialog.animate?.([{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],
+   {duration:165,easing:'ease-out'})
+  if(!log.childElementCount)input.focus({preventScroll:true})
  }
  function historyTrigger(el){
   if(!el)return
@@ -140,9 +167,18 @@ export function tableChat(post){
  }
  strip.onclick=openHistory
  historyTrigger(bubble)
- dialog.querySelector('[aria-label="Close chat"]').onclick=()=>dialog.close()
+ dialog.querySelector('[aria-label="Close chat"]').onclick=closeHistory
+ dialog.oncancel=e=>{e.preventDefault();closeHistory()}
  dialog.onkeydown=e=>e.stopPropagation()
- dialog.onclose=()=>{form.remove();dialog.remove();error.textContent='';show()}
+ dialog.onclose=()=>{
+  if(dialog.open)return
+  viewportEvents?.abort()
+  closing=null
+  form.remove()
+  dialog.remove()
+  error.textContent=''
+  show()
+ }
  let eventCount=0
  function insert(row,order){
   row.dataset.order=order
@@ -154,8 +190,6 @@ export function tableChat(post){
   details.hidden=!timeline
   if(!timeline)return
   details.onclick=()=>{dialog.close();timeline.details()}
-  dialog.querySelector('h2').textContent='Game history'
-  dialog.setAttribute('aria-label','Game history and chat')
   const {log:events,who}=timeline
   const pinned=log.scrollHeight-log.scrollTop-log.clientHeight<20
   while(eventCount<events.length){
@@ -177,11 +211,13 @@ export function tableChat(post){
   if(message.own)row.className='own'
   row.append(name,body)
   insert(row,(after??eventCount)+.5)
+  if(dialog.open&&!reducedMotion.matches)row.animate?.([{opacity:0,transform:'translateY(7px)'},{opacity:1,transform:'none'}],
+   {duration:140,easing:'ease-out'})
   headline(message.name+' · '+message.text)
   if(pinned||message.own)log.scrollTop=log.scrollHeight
  }
  function close(){
-  if(dialog.open){dialog.close();return}
+  if(dialog.open){closeHistory();return}
   editing=false
   form.remove()
   button.hidden=false
@@ -239,7 +275,6 @@ export function tableChat(post){
     if(strip.nextElementSibling!==anchor)anchor.before(strip)
     const lobby=anchor.id==='roomNote'
     strip.setAttribute('aria-label',lobby?'Open lobby chat':'Open table chat')
-    if(!last)roll.lastElementChild.textContent=lobby?'Message the lobby':'Message the table'
    }else strip.remove()
    shared=el
    historyTrigger(shared?.querySelector('.ticker'))
@@ -265,6 +300,8 @@ export function tableChat(post){
   },
   dispose(){
    strip.remove()
+   viewportEvents?.abort()
+   closing?.cancel()
    dialog.close()
    dialog.remove()
    queue.length=0
