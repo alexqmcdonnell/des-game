@@ -53,7 +53,9 @@ async function seatPlayers(clients){
  await host.p.goto(base)
  await host.p.fill('#roomName',host.name)
  await enterTable(host)
- const invitation=host.p.url()
+ const shared=new URL(host.p.url())
+ shared.searchParams.set('host',names[0])
+ const invitation=shared.href
  assert.match(new URL(invitation).hash,/^#[A-Z2-9]{10}$/)
  await host.p.context().grantPermissions(['clipboard-read','clipboard-write'])
  await host.p.bringToFront()
