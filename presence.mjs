@@ -187,7 +187,7 @@ async function inbox(){
   if(!solo)d.showModal()
  }catch{}finally{checking=false}
 }
-const activityLabel={lobby:'In a lobby',menu:'Main menu',ai:'Playing AI',playing:'Playing with friends',results:'Results',finished:'Results'}
+const activityLabel={lobby:'In a lobby',menu:'Main menu',ai:'Playing AI',playing:'Playing friends',results:'Results',finished:'Results'}
 function playerRow({name,face,id,status,watch,later}){
  const action=later!=null?'<small class="pending">'+['Invited','Finishing a game','Joining soon'][later]+'</small>':
   watch?'<button type="button" class="liveAction" data-watch="'+watch+'">Spectate</button>':
