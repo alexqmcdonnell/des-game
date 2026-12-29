@@ -9,7 +9,7 @@ assert.equal(M.localScore([6,21,8,3,0,12],1),6)
 assert.equal(M.localScore([6,21,2,3,0,12],1),2)
 assert.equal(M.localScore([6,21,20,3,0,14],2),8)
 for(let seed=0;seed<130;seed++){
-let n=seed%5+2,opts={seed,names:names.slice(0,n),rules:43,peaceful:true},t=table(opts),moves=[],locked=[]
+let n=seed%5+2,opts={seed,names:names.slice(0,n),rules:M.RULES,peaceful:true},t=table(opts),moves=[],locked=[]
 while(t.q){
  let q=t.q
  assert(moves.length<600)
@@ -32,8 +32,8 @@ let replay=table({...opts,moves})
 assert.deepEqual(replay.g.rows,t.g.rows)
 for(let i of t.g.seats){
  let v=t.snapshot(i).v
- assert.equal(countSteps(v.players[0].slots,43).reduce((a,c)=>a+c.points,0),t.g.finalPositions[i].actual)
- M.reviewFinal(v.finalPosition,43)
+ assert.equal(countSteps(v.players[0].slots,M.RULES).reduce((a,c)=>a+c.points,0),t.g.finalPositions[i].actual)
+ M.reviewFinal(v.finalPosition,M.RULES)
 }
 }
 console.log(counts)

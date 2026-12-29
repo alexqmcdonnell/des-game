@@ -11,3 +11,7 @@ This changes new testing deals only. Keep the rules 42 scoring and move path for
 Run `node qa/dining43.mjs`, `node qa/testing-expansion.mjs` and `node --test --test-name-pattern='Riff Off|Pickle accepts' online/server.test.mjs`. For matched simulations use `node qa/compare43.mjs 1500`. The intermediate control used the same 43 engine with the two Lawn Care exclusions and new meal encoding branch in Ct disabled.
 
 In 1,500 games each at equal frequencies of two through six players, average scores / winning scores / rounds were 17.50 / 20.87 / 8.02 before, 17.70 / 21.17 / 8.33 with Riff Off and Floor Plan, and 17.82 / 21.31 / 8.47 with Dining as well. Bot choices use varied play styles with some random play, placement and closing decisions. Solo odds depend on style, team fullness and relative points. Check real players for repeated Solo choices and six-player game length.
+
+## Rules 44 · Dining and Lawn Care
+
+Eating Lawn Care disturbs its slot. Tuck only Lawn Care under Dining for 1★ and discard all cards previously under Lawn Care. Keep the two-slot cap, full-team restriction, Gamemaster lock and whole Chef stack. Rules 43 retains the old targeting list for deterministic replay. Run `node qa/dining44.mjs` and `node qa/dining43.mjs` for both versions.
