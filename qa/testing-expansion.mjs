@@ -17,7 +17,7 @@ while(t.q){
  assert(!other.question)
  counts[q.type]=(counts[q.type]||0)+1
  if(q.type==='search'){
-  const eligible=[...new Set(t.g.deck)].filter(c=>c!==23).sort((a,b)=>a-b)
+  const eligible=[...new Set(t.g.deck)].sort((a,b)=>a-b)
   assert.deepEqual(q.options.map(o=>o.id),eligible)
  }
  let idx=M.bot({...botView(t.g,q.i),rand:Math.random},q),choice=q.options[idx]

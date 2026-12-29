@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {create,play,reviewFinal} from '../lineup.mjs'
 
-function search(deck,rules){
+function search(deck,rules=45){
  const game=create(()=>.4,0,2,undefined,rules)
  game.hands[0]=[23]
  game.deck=[...deck,2] // normal start-of-turn draw

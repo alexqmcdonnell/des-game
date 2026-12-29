@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import * as M from '../lineup.mjs'
 import {countSteps} from '../score-count.mjs'
-assert.equal(M.RULES,47)
+assert.match(M.scoringFor(47).getCard(23).condition,/Cannot choose/)
 assert.equal(M.getCard(23).stars,3)
 assert.doesNotMatch(M.getCard(23).condition,/adjacent/)
 assert.match(M.scoringFor(46).getCard(23).condition,/adjacent/)

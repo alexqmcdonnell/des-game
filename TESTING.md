@@ -1,5 +1,7 @@
 # Expansion testing
 
+Rules 48 allow the second Gamemaster to be chosen if still in the deck. Reveal it and add it to hand as usual. It only searches when played later during normal play.
+
 Rules 47 keep Gamemaster at 3★ with self-protection except against Investor. He helps complete a combo by publicly revealing the chosen card before adding it to hand. Rivals can anticipate the plan. No adjacent bonus, no choosing another Gamemaster, and no search during Final Optimization. Rules 46 retain the original +2★ for saved games.
 
 This branch serves the unlisted https://desgame.ca/testing game. Anyone with the address or an invite link can play. Keep this branch separate from the production release.
