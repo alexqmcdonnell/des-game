@@ -251,6 +251,7 @@ export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound
   begin.onclick=async()=>{
    const value=name.value.normalize('NFC').trim()
    if(!validName(value)){
+    error.classList.toggle('missingName',!value)
     error.textContent=value?'Use 1–10 letters or numbers. “You” and “Host” are reserved.':'Enter your name to play.'
     name.focus()
     return

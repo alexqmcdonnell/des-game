@@ -253,6 +253,7 @@ dialog.dreamWelcome.roomSpread>.teach{display:none}
 .aiOptions #soloName{display:block;width:100%;box-sizing:border-box;margin:6px 0 12px;padding:11px 12px;background:white;color:var(--ui-ink);font:500 16px/1.3 var(--ui-sans,system-ui);border:1px solid #bbc5ce;border-radius:12px;user-select:text;-webkit-user-select:text}
 .aiOptions .tableSize[hidden]{display:none}
 #soloError{color:#993017;font-size:14px}
+#soloError.missingName{color:#60646b}
 /* The same player and action pairing appears on the cover and in the lobby. */
 .liveRow{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:8px}
 .liveRow+.liveRow{border-top:1px solid #8398ab40;padding-top:8px}
