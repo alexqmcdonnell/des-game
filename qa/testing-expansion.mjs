@@ -26,7 +26,7 @@ while(t.q){
  t.advance(idx);moves.push(idx)
  if(q.type==='search'){
  assert(t.g.hands[q.i].includes(choice.id))
- for(const v of [t.snapshot(q.i).v,t.snapshot((q.i+1)%n).v,t.publicView().v])
+ for(const v of [...t.g.seats.map(i=>t.snapshot(i).v),t.publicView().v])
   assert.equal(v.log.find(x=>x.revealed)?.card.id,choice.id)
  }
  if(q.type==='finalSwap'){
