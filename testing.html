@@ -12,15 +12,20 @@ dialog{background:#fffaf0;color:#0b2038;width:min(93vw,468px);max-height:90dvh;b
 header{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#fffaf0;padding:14px 18px 6px}
 h2{font:700 23px Bitter,serif;margin:0}header button{border-radius:50%;width:42px;height:42px;font-size:24px;background:#1026440e;color:inherit}
 main{padding:0 20px 20px}p{margin:6px 0 14px}section{display:flex;align-items:center;gap:13px;margin:13px 0;font-size:15px}img{width:21%;border-radius:7%;aspect-ratio:5/7;object-fit:cover}b{font-weight:750}hr{border:none;border-top:1px solid #17325130;margin:18px 0}
+header{z-index:1}
+.listen{position:relative;flex:0 0 21%;background:none;padding:0}
+.listen img{width:100%;display:block}
+.listen svg{position:absolute;right:-3px;bottom:-3px;width:27px;border-radius:50%;background:#22dfd2;fill:#091c32;padding:6px;box-shadow:0 2px 6px #06163155}
+.listen[aria-pressed=true] svg{background:white}
 </style>
 <button id=pill aria-haspopup=dialog>Testing</button>
 <iframe title="Des of All Trades" allow="clipboard-write; autoplay"></iframe>
 <dialog aria-labelledby=changes><header><h2 id=changes>What’s different?</h2><button aria-label="Close">×</button></header>
 <main><p>101 cards · 24 Deses</p>
-<section><img src="/testing/20.webp" alt=""><div><b>Parking · 1★</b><br>+3★ in the top right corner.</div></section>
-<section><img src="/testing/21.webp" alt=""><div><b>Engineer · 2★</b><br>Floor Plan adds 4★ for exactly 1★ → 2★ → 3★ across his row.</div></section>
-<section><img src="/testing/22.webp" alt=""><div><b>Pitch Perfect · 3★</b><br>Riff Off. Both Harmonize? Each draw 1. Both Solo? Each discard 1 rival teammate. One Solo? They steal 1 rival teammate.</div></section>
-<section><img src="/testing/23.webp" alt=""><div><b>Gamemaster · 3★</b><br>Privately take any card from the deck into your hand. Once played, nobody can move or remove him.</div></section>
+<section><button class="listen" aria-label="Preview Parking sound" aria-pressed="false" data-clip="/testing/20.mp3?v=lock396448"><img src="/testing/20.webp" alt=""><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1v14l11-7Z"/></svg></button><div><b>Parking · 1★</b><br>+3★ in the top right corner.</div></section>
+<section><button class="listen" aria-label="Preview Engineer sound" aria-pressed="false" data-clip="/testing/21.mp3?v=ratchet386208"><img src="/testing/21.webp" alt=""><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1v14l11-7Z"/></svg></button><div><b>Engineer · 2★</b><br>Floor Plan adds 4★ for exactly 1★ → 2★ → 3★ across his row.</div></section>
+<section><button class="listen" aria-label="Preview Pitch Perfect sound" aria-pressed="false" data-clip="/testing/22.mp3?v=choir578335"><img src="/testing/22.webp" alt=""><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1v14l11-7Z"/></svg></button><div><b>Pitch Perfect · 3★</b><br>Riff Off. Both Harmonize? Each draw 1. Both Solo? Each discard 1 rival teammate. One Solo? They steal 1 rival teammate.</div></section>
+<section><button class="listen" aria-label="Preview Gamemaster sound" aria-pressed="false" data-clip="/testing/23.mp3?v=riffle217503"><img src="/testing/23.webp" alt=""><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1v14l11-7Z"/></svg></button><div><b>Gamemaster · 3★</b><br>Privately take any card from the deck into your hand. Once played, nobody can move or remove him.</div></section>
 <hr><p><b>Dining</b> · Add the stars on each eaten card, including every Chef. Up to 2 adjacent slots. No Lawn Care or Gamemaster. No meal on a full team. Moving loses the meal.</p><p><b>Santa</b> · The player who gives you a card draws 1 replacement.</p>
 <p><b>Bartender</b> · Draw 1 after replacing a rival’s card.</p>
 <p><b>Lawn Care</b> · Draw 1 after each optional mow.</p>
@@ -31,6 +36,25 @@ const frame=document.querySelector('iframe'),sheet=document.querySelector('dialo
 document.querySelector('#pill').onclick=()=>sheet.showModal()
 sheet.querySelector('button').onclick=()=>sheet.close()
 sheet.onclick=e=>{if(e.target===sheet)sheet.close()}
+let preview
+function stopPreview(){
+ if(!preview)return
+ preview.clip.pause()
+ preview.button.setAttribute('aria-pressed','false')
+ preview=null
+}
+sheet.addEventListener('close',stopPreview)
+for(const button of sheet.querySelectorAll('.listen')){
+ button.onclick=()=>{
+  stopPreview()
+  const clip=new Audio(button.dataset.clip)
+  preview={clip,button}
+  button.setAttribute('aria-pressed','true')
+  const reset=()=>{if(preview?.clip===clip)stopPreview()}
+  clip.onended=reset
+  clip.play().catch(reset)
+ }
+}
 const url=new URL(location.href)
 if(!url.pathname.endsWith('.html'))url.pathname='/testing/index.html'
 url.searchParams.set('inside','1')

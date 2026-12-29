@@ -12,7 +12,7 @@ test('Concert has its own crowd cheer and DJ keeps the original clip',()=>{
 })
 
 
-test('Concert, Yoga and Lawn Care each load their revised sound once for plays and scoring',async t=>{
+test('Concert, Yoga, Lawn Care and expansion cards each load their revised sound once for plays and scoring',async t=>{
  const urls=[],starts=[]
  const decoded={}
  const ctx={
@@ -41,4 +41,13 @@ test('Concert, Yoga and Lawn Care each load their revised sound once for plays a
  samples.stop()
  await pending
  assert.equal(starts.length,9,'Muting cancels pending mower starts')
+ for(const id of [20,21,22,23]){
+  await samples.play(soundFor(id))
+  await samples.play(soundFor(id),true)
+ }
+ assert.deepEqual(urls.slice(3),[
+  '/testing/20.mp3?v=lock396448','/testing/21.mp3?v=ratchet386208',
+  '/testing/22.mp3?v=choir578335','/testing/23.mp3?v=riffle217503'
+ ])
+ assert.equal(starts.length,17,'Each expansion clip plays for both placement and scoring')
 })

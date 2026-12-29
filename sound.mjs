@@ -1,7 +1,7 @@
 import {baseId,cards,getCard,SANTA,YOGA,LAWN,DINER} from './lineup-cards.mjs?v=55'
 // Public card plays have their own recordings. The quieter table sounds
 // are synthesized independently and never touch the game's RNG.
-const clipVersions={[DINER]:'munch35751',3:'64',13:'38.2',14:'54',17:'60',[YOGA]:'80'}
+const clipVersions={20:'lock396448',21:'ratchet386208',22:'choir578335',23:'riffle217503',[DINER]:'munch35751',3:'64',13:'38.2',14:'54',17:'60',[YOGA]:'80'}
 export const soundFor=baseId
 
 // Render once per context. Each shake scatters the clappers at slightly
