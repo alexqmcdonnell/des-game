@@ -4,7 +4,7 @@ import {around,buffet,diningFull,DINER,put} from './lineup-cards.mjs?v=83'
 // so choosing a pair is local and a single placement commits the whole meal.
 export function diningPreview(team,slot,rules){
  const row=put(team,slot,DINER)
- const choices=diningFull(row,slot,rules)?[]:around(row,slot)
+ const choices=diningFull(row,slot,rules)?[]:around(row,slot).filter(k=>row[k]!==23)
  const manual=choices.length===3
  let picked=manual?[]:choices
  return {

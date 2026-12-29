@@ -1,0 +1,38 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name=robots content="noindex,nofollow,noarchive">
+<title>Play Des of All Trades · Testing</title>
+<style>
+@font-face{font-family:Inter;src:url(/fonts/inter-latin.woff2)}
+@font-face{font-family:Bitter;src:url(/fonts/samples/body/bitter-bold.woff2)}
+*{box-sizing:border-box}body{margin:0;display:flex;flex-direction:column;background:#081729;height:100dvh;overflow:hidden;padding-top:env(safe-area-inset-top);font:16px/1.45 Inter,sans-serif}
+iframe{border:none;display:block;flex:1;width:100%;min-height:0}
+button{border:none;cursor:pointer;font:700 14px/1 Inter,sans-serif}
+#pill{align-self:center;position:relative;color:white;background:#df006a;box-shadow:inset 0 1px #ff70b0;padding:6px 17px;border-radius:30px;margin:5px 0}
+#pill:after{content:"";position:absolute;inset:-5px -12px}
+dialog{background:#fffaf0;color:#0b2038;width:min(93vw,468px);max-height:90dvh;border-radius:20px;border:0;padding:0;overscroll-behavior:contain}dialog::backdrop{background:#021121ce;backdrop-filter:blur(6px)}
+header{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#fffaf0;padding:14px 18px 6px}
+h2{font:700 23px Bitter,serif;margin:0}header button{border-radius:50%;width:42px;height:42px;font-size:24px;background:#1026440e;color:inherit}
+main{padding:0 20px 20px}p{margin:6px 0 14px}section{display:flex;align-items:center;gap:13px;margin:13px 0;font-size:15px}img{width:21%;border-radius:7%;aspect-ratio:5/7;object-fit:cover}b{font-weight:750}hr{border:none;border-top:1px solid #17325130;margin:18px 0}
+</style>
+<button id=pill aria-haspopup=dialog>Testing</button>
+<iframe title="Des of All Trades" allow="clipboard-write; autoplay"></iframe>
+<dialog aria-labelledby=changes><header><h2 id=changes>What’s different?</h2><button aria-label="Close">×</button></header>
+<main><p>101 cards · 24 Deses</p>
+<section><img src="/testing/20.webp" alt=""><div><b>Parking · 1★</b><br>+3★ in the top right corner.</div></section>
+<section><img src="/testing/21.webp" alt=""><div><b>Engineer · 3★</b><br>Swap 2 teammates. From round 3 you can also swap 2 on a rival team.</div></section>
+<section><img src="/testing/22.webp" alt=""><div><b>Pitch Perfect · 2★</b><br>+4★ when the stars on this row’s cards read 1★ → 2★ → 3★ from left to right.</div></section>
+<section><img src="/testing/23.webp" alt=""><div><b>Gamemaster · 3★</b><br>Privately take any card from the deck into your hand. Once played, nobody can move or remove him.</div></section>
+<hr><p><b>Santa</b> · The player who gives you a card draws 1 replacement.</p>
+<p><b>Bartender</b> · Draw 1 after replacing a rival’s card.</p>
+<p><b>Lawn Care</b> · Draw 1 after each optional mow.</p>
+<p><b>Doctor</b> · Play the recovered card immediately to activate its power.</p>
+<hr><small>Testing has its own players online, rooms, saved games and leaderboard. Copy the lobby link to invite someone here.</small></main></dialog>
+<script>
+const frame=document.querySelector('iframe'),sheet=document.querySelector('dialog')
+document.querySelector('#pill').onclick=()=>sheet.showModal()
+sheet.querySelector('button').onclick=()=>sheet.close()
+sheet.onclick=e=>{if(e.target===sheet)sheet.close()}
+const url=new URL(location.href)
+if(!url.pathname.endsWith('.html'))url.pathname='/testing/index.html'
+url.searchParams.set('inside','1')
+frame.src=url.href
+</script></html>

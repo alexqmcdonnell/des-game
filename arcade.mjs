@@ -1,5 +1,6 @@
 import {checkResult,showLeaderboard} from './leaderboard.mjs'
 import {presence,knownName,joinAfter,soloFinished} from './presence.mjs'
+import {pickFromDeck} from './test-deck.mjs'
 import {chefStack} from './lineup-cards.mjs?v=111'
 import {offerReview} from './final-review.mjs'
 import {diningPreview} from './dining-preview.mjs'
@@ -51,7 +52,9 @@ if(location.protocol.startsWith('http')){
 // Safari can send a native pinch gesture even with touch-action on the table.
 document.addEventListener("gesturestart",event=>event.preventDefault(),{passive:false})
 const query=new URLSearchParams(location.search)
-if(query.has('leaderboard'))showLeaderboard(root,Number(query.get('leaderboard')))
+if(query.has('cards')){
+ root.innerHTML='<a class="leagueHome" href="index.html">← Main menu</a><div class="testCards">'+[...game.cards].sort((a,b)=>a.name.localeCompare(b.name)).map(c=>'<div class="testFace">'+dreamFace(c,c.stars,true)+'</div>').join('')+'</div>'
+}else if(query.has('leaderboard'))showLeaderboard(root,Number(query.get('leaderboard')))
 else launch(game)
 warmCards()
 function launch(M){
@@ -792,7 +795,7 @@ function launch(M){
   const subtotal=row[s].stars+(added?' + '+added:'')
   const echo=echoes(r,s)
   const math=boosts.length||echo?(added?'('+subtotal+')':subtotal)+' × 2'.repeat(doubleCount(boosts.length+Number(echo))):subtotal
-  return {n:localScore(r,s),math,addedBy:rail(r[s],s)?'+'+added+' in the left column':added?'+'+added+' from '+(row[s].height>1?'the Pancake Stack':row[s].meal?row[s].power:row[s].growth?'mowing':row[s].still?'holding the pose':names(supporters)):'',
+  return {n:localScore(r,s),math,addedBy:added&&r[s]===20?'+3 in the top right':added&&r[s]===22?'+4 for 1★ → 2★ → 3★':rail(r[s],s)?'+'+added+' in the left column':added?'+'+added+' from '+(row[s].height>1?'the Pancake Stack':row[s].meal?row[s].power:row[s].growth?'mowing':row[s].still?'holding the pose':names(supporters)):'',
    source:echo?'×2 from another Concert':doubleCount(boosts.length)>1?boosts.map(k=>'×2 from '+names([k])).join(' · '):boosts.length?'×2 from '+names(boosts)+(boosts.length>1?' · one double':''):''}
  }
  function breakdown(row){
@@ -964,7 +967,7 @@ function launch(M){
   lawn.querySelector('.mowTag').hidden=true
   const cue=root.querySelector('.personal .cue')
   cue.classList.remove('moveChoice','skipConfirm')
-  cue.innerHTML='<h2 role="status">'+(state.rules>=6?'Give up a card to mow for +1★':'Pick a card to mow for +1★')+'</h2><button id="cancelMow" class="ui-secondary">Cancel</button>'
+  cue.innerHTML='<h2 role="status">'+(state.rules>=6?'Mow for +1★, then draw 1':'Pick a card to mow for +1★')+'</h2><button id="cancelMow" class="ui-secondary">Cancel</button>'
   state.question.options.forEach((o,k)=>{
    if(o.mow!==slot)return
    const card=root.querySelector(o.from!=null?'.yours [data-slot="'+o.from+'"] .playing':'.hand [data-hand="'+o.reserve+'"]')
@@ -1000,7 +1003,7 @@ function launch(M){
   const name=scoring().getCard(o.id).name.replace(/ Des$/,'')
   const fly=!matchMedia('(prefers-reduced-motion: reduce)').matches&&
    tuckFlight(root,{mowed:o.mow,hand:o.reserve,from:o.from},rect)
-  stageChoice(lawn,k,'Give up '+name+'?','Mow +1★','Its power won’t activate.','tuckChoice')
+  stageChoice(lawn,k,'Give up '+name+'?','Mow +1★','Draw 1 card. The tucked power won’t activate.','tuckChoice')
   const cue=root.querySelector('.tuckChoice')
   cue.querySelector('.cancelMove').onclick=cancelMow
   const play=state.question
@@ -1084,7 +1087,8 @@ function launch(M){
    const ability=stackHere?'data-stack-hand="'+(stackOption?.hand??'')+'" ':capped?'data-perfect-lawn ':eat>=0?'data-eat="'+eat+'" ':ready?'data-mow="'+s+'" ':''
    const pose=!i&&p?.type==='finalSwap'&&c?.id===M.YOGA&&!finalPair&&swapFrom==null&&
     finalHand==null&&p.options[0].row.includes(M.stillId)
-   const action=pick>=0?'data-pick="'+pick+'"':!i&&(remix||p?.optimize)&&finalHand==null&&!finalPair?'data-mix="'+s+'"':''
+   const candidate=p?.type==='disrupt'&&i===focusedRival&&p.options.some(o=>o.target===i&&(o.a===s||o.b===s))
+   const action=candidate?'data-floor="'+s+'"'+([firstSwap,secondSwap].includes(s)?' data-chosen="'+(secondSwap!=null&&s===Math.max(firstSwap,secondSwap)?'right':'left')+'"':''):pick>=0?'data-pick="'+pick+'"':!i&&c?.id!==23&&(!p?.swapOnly||!!c)&&(remix||p?.optimize)&&finalHand==null&&!finalPair?'data-mix="'+s+'"':''
    const taking=p?.targetFirst&&p.type==='tradeOut'&&p.target===i&&p.slot===s
    const threat=p?.slot===s&&(!i&&p.type==='block'&&!blocking||p.type==='gift'&&p.j===i)
    const location='grid-column:'+(s%3+1)+';grid-row:'+(Math.floor(s/3)+1)
@@ -1097,6 +1101,7 @@ function launch(M){
   const p=state.question
   if(p?.type==='recoverTo'){
    const {slot,id}=p.options[k]
+   if(id===M.DINER&&chooseMeal(k,origin))return
    const old=state.players[0].slots[slot]
    const cell=root.querySelector('.yours [data-pick="'+k+'"]')
    const incoming=scoring().getCard(id)
@@ -1170,7 +1175,7 @@ function launch(M){
   const p=state.question
   if(p?.stackOnly)return state.hand[k]?.id===13
   if(p?.type==='endTurn')return p.options.some(o=>o.hand===k)
-  if(p?.optimize&&(mix||p.extra))return false
+  if(p?.swapOnly||p?.optimize&&(mix||p.extra))return false
   if(p?.type==='finalSwap')return !finalPair&&p.options.some(o=>o.hand===k)
   return state.closing||state.rules>=2||state.hand[k]?.id!==5
  }
@@ -1212,6 +1217,7 @@ function launch(M){
   if(!v.peaceful||v.round>M.PEACE_ROUNDS){
    return c.id===11&&v.hand.length===1?'Bartender won’t attack. You have no other card to give.':''
   }
+  if(c.id===21)return 'You can swap your teammates. The attack is skipped.'
   if(c.id===1)return 'You can rearrange your team. The attack is skipped and won’t trigger later.'
   if(!c.blockable)return c.power+' won’t trigger now or later if you play this card.'
   return c.name+' can’t attack if played now. The attack won’t carry over.'
@@ -1381,11 +1387,13 @@ function launch(M){
  }
  const fanIndex=new WeakMap()
  function showFan(p){
+  if(p.type==='search')return pickFromDeck(p,submit)
   browseCards({p,trash:g.trash,cards:scoring().cards,who,modal,open,sound,initial:fanIndex.get(p)??0,
    remember:i=>fanIndex.set(p,i)})
  }
  function decision(p){
   if(!p)return ''
+  if(p.type==='search')return '<button class="action" id="browseChoices">Choose a card</button>'
   const opts=p.options
   const tailored=specialDecision({...p,rivals:players-1},who,state)
   if(tailored)return tailored
@@ -1409,7 +1417,7 @@ function launch(M){
   return opts.map((o,i)=>o.eat!=null||o.mow!=null||o.mergeFrom!=null||Number.isInteger(o.hand)?'':o.pass&&p.type==='play'&&p.extra?skip(i,'Skip'):button(o,i)).join('')
  }
  // Focusing a team is local. Only a legal slot can advance the attack.
- let targetQuestion,focusedRival,cardPicker
+ let targetQuestion,focusedRival,cardPicker,firstSwap,secondSwap
  function player(i){
   const p=state.players[i],active=state.active===i
   const question=state.question
@@ -1477,8 +1485,8 @@ function launch(M){
    return '<div class="swapActions"><button id="passTurn" data-action="'+pass+'">'+(p.extra?'Keep':'Pass')+'</button><button class="ui-secondary" id="startSwap">Swap</button></div>'
   }
   const k=finalPair?p.options.findIndex(o=>o.a===finalPair[0]&&o.b===finalPair[1]):0
-  const undo=p.optimize||finalPair||swapFrom!=null||finalHand!=null?'<button id="undoMix">'+(finalPair?'Undo':'Cancel')+'</button>':''
-  const confirm=(!p.optimize||finalPair)&&swapFrom==null&&finalHand==null?'<button id="lockMix" data-action="'+k+'">'+(finalPair?'Confirm swap':'Keep my team')+'</button>':''
+  const undo=(p.optimize&&!p.swapOnly)||finalPair||swapFrom!=null||finalHand!=null?'<button id="undoMix">'+(finalPair?'Undo':'Cancel')+'</button>':''
+  const confirm=(!p.optimize||p.swapOnly||finalPair)&&swapFrom==null&&finalHand==null?'<button id="lockMix" data-action="'+k+'">'+(finalPair?'Confirm swap':'Keep my team')+'</button>':''
   return '<div class="swapActions">'+undo+confirm+'</div>'
  }
  function render(previous=state,events=[]){
@@ -1496,6 +1504,7 @@ function launch(M){
   if(!modal.open)refs=[]
   const v=state,p=v.question,a=v.active,my=v.players[me],won=!spectating&&v.winners?.length&&!countPending
   const finale=v.phase==='finalSwap'
+  if(p?.type==='floor'&&!mix)mix=M.clone(my.slots)
   const rallying=!spectating&&(p?.type==='rps'||(!p&&q?.type==='rps'&&q.j===me))
   const lastTurn=online?v.log.findIndex(e=>e.i===0&&(e.count===1||e.msg.startsWith('passed '))):-1
   const recent=p&&(p.type==='play'&&!p.extra&&!p.mowed&&!p.ate&&!p.stacked||p.type==='finalSwap')?
@@ -1515,17 +1524,20 @@ function launch(M){
   const inspecting=p?.type==='inspect'
   const next=placingSecurity||rallying||finale||inspecting||p?.type==='tradeOut'||p?.type==='target'?'':decision(p)
   // Keep the seats in place. Card targets and inspections get a separate prompt.
-  const target=(p?.type==='target'||inspecting)&&M.cards[p.c]
+  const disrupt=p?.type==='disrupt'
+  const target=(disrupt||p?.type==='target'||inspecting)&&M.cards[p.c]
   if(targetQuestion!==p){
    targetQuestion=p
-   focusedRival=null
+   focusedRival=firstSwap=secondSwap=null
   }
-  cardPicker=targetPrompt(p,focusedRival)
+  cardPicker=disrupt?{overview:focusedRival==null,rival:focusedRival,canChange:focusedRival!=null,
+   title:focusedRival==null?'Choose who to attack.':firstSwap==null?'Choose the first teammate.':secondSwap==null?'Choose the second teammate.':'Swap these teammates?'}:targetPrompt(p,focusedRival)
   const finishFocus=focusTransition(root,p,roundInfo)
   const targetCopy=inspecting?who(p.j)+'’s hand':cardPicker?.title
   const targetDetail=inspecting?'Tap to inspect.':p?.type==='target'&&p.c===12?'Ignores Security.':
    p?.trade&&!p.targetFirst&&cardPicker?.overview?action.hint:''
-  const targetControl=cardPicker?.canChange?'<button type="button" id="changeRival" class="ui-secondary">Change team</button>':
+  const targetControl=disrupt&&secondSwap!=null?'<button type="button" class="ui-primary" id="confirmFloor">Swap</button>':
+   disrupt&&focusedRival==null?'<button class="ui-secondary" id="skipFloor">Skip attack</button>':cardPicker?.canChange?'<button type="button" id="changeRival" class="ui-secondary">Change team</button>':
    p?.targetFirst?skip(opts.findIndex(o=>o.pass),'Skip attack'):
    p?.trade?'<button id="changeOffer">Change card</button>':''
   const brief=target?`<div class="targetBand"><div class="targetBrief" role="status">
@@ -1548,7 +1560,7 @@ function launch(M){
   root.classList.toggle('finalSwap',finale)
   root.classList.toggle('optimizing',!!p?.optimize)
   root.classList.toggle('opening',!!v.peaceful&&v.round<=M.PEACE_ROUNDS)
-  root.dataset.phase=p?.type||(won?'finished':readyGate()?'countReady':'waiting')
+  root.dataset.phase=disrupt?'target':p?.type||(won?'finished':readyGate()?'countReady':'waiting')
   root.classList.toggle('pickingTeam',!!target)
   root.classList.toggle('takingOffer',!!p?.trade)
   // One row calculation drives both the team split and the fan geometry.
@@ -1806,6 +1818,27 @@ function launch(M){
    return
   }
   const grid=e.target.closest('.canChoose')
+  if(state?.question?.type==='disrupt'){
+   if(sent||cancelReveal||showingIntro)return
+   const opts=state.question.options
+   if(b?.id==='skipFloor')return submit(opts.findIndex(o=>o.pass))
+   if(b?.id==='confirmFloor')return submit(opts.findIndex(o=>o.target===focusedRival&&o.a===Math.min(firstSwap,secondSwap)&&o.b===Math.max(firstSwap,secondSwap)))
+   const slot=e.target.closest('[data-floor]')
+   if(slot){
+    const s=Number(slot.dataset.floor)
+    if(s===firstSwap){firstSwap=secondSwap;secondSwap=null}
+    else if(s===secondSwap)secondSwap=null
+    else if(firstSwap==null)firstSwap=s
+    else secondSwap=s
+    render();return
+   }
+   if(grid||b?.id==='changeRival'){
+    const focus=grid?.querySelector('[data-focus-rival]')
+    focusedRival=focus?Number(focus.dataset.focusRival):null
+    firstSwap=secondSwap=null
+    render();return
+   }
+  }
   if(state?.question?.type==='target'&&(grid||b?.id==='changeRival')){
    if(sent||cancelReveal||showingIntro)return
    const selector=grid?.querySelector('[data-focus-rival]')
@@ -1964,7 +1997,7 @@ function launch(M){
    updateSwapHint(cornerHint())
    finishCue()
    if($('#undoMix'))$('#undoMix').onclick=()=>{
-    if(p.optimize){mix=null;swapFrom=null;render()}
+    if(p.optimize){mix=null;swapFrom=null;finalPair=null;render()}
     else swapSpot(swapFrom)
    }
    return
@@ -1976,6 +2009,7 @@ function launch(M){
   $('#lockMix').dataset.action=mixIndex()
  }
  function swapSpot(s,startOnly=false,release){
+  if((mix||state.players[0].slots)[s]?.id===23||state.question?.swapOnly&&!state.players[0].slots[s]){release?.();return}
   if(state.question?.optimize&&!mix){
    mix=M.clone(state.players[0].slots)
    for(const label of root.querySelectorAll('.mowTag'))label.hidden=true

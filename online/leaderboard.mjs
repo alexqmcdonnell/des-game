@@ -5,9 +5,9 @@ import {verifiedFinish} from '../checkpoint.mjs'
 // with the rules in force when the teams were assembled.
 const seeds=[
  ['Des',[6,8,14,10,17,game.pancakeId(4)]],
- ['Ruby',[4,8,14,6,21,17]],
+ ['Ruby',[4,8,14,6,game.pancakeId(3),17]],
  ['Miles',[6,14,17,4,8,11]],
- ['Vera',[8,14,16,16,21,17]],
+ ['Vera',[8,14,16,16,game.pancakeId(3),17]],
  ['Eli',[1,8,4,9,14,8]]
 ].map(([name,team],i)=>({name,team,score:game.scoringFor(28).score(team),rules:28,bot:i>0}))
 

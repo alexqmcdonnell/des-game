@@ -42,6 +42,7 @@ const paths = [
   'M2 21h20M4 21c0-5 1-8 3-10M8 21c0-6-1-10-3-13M12 21c0-7 1-11 4-14M16 21c0-4 2-7 4-8M10 21c0-3 1-5 2-6',
 ]
 
+paths.push('M6 21V3h8a6 6 0 1 1 0 12H6','M3 3h18v18H3zM9 3v12H3m6-6h12m-6 0v12','M9 17V5l12-2v12M9 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0M21 15a3 3 0 1 1-6 0 3 3 0 1 1 6 0','M5 18 2 6l6 5 4-8 4 8 6-5-3 12zM5 21h14')
 export function icon(id) {
   if (!Number.isInteger(id) || !paths[id]) return ''
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="'+paths[id]+'"/></svg>'

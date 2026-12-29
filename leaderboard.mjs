@@ -49,7 +49,7 @@ export async function checkResult(root,session,name){
   announce(host,entry.seat===(session.me??0)?'You':entry.name,index+1,rank=>{
    const dialog=document.createElement('dialog')
    dialog.className='hofModal'
-   dialog.innerHTML='<button type="button">← Results</button><iframe title="Leaderboard" src="/index.html?leaderboard='+rank+'"></iframe>'
+   dialog.innerHTML='<button type="button">← Results</button><iframe title="Leaderboard" src="/testing/index.html?inside=1&leaderboard='+rank+'"></iframe>'
    document.body.append(dialog)
    dialog.querySelector('button').onclick=()=>dialog.close()
    dialog.onclose=()=>dialog.remove()
@@ -63,7 +63,7 @@ export async function showLeaderboard(root,rank){
  document.body.className='podium'
  document.querySelector('body>header')?.remove()
  root.className='lineup'
- root.innerHTML=(self===top?'<a class="leagueHome" href="index.html">← Main menu</a>':'')+
+ root.innerHTML=(parent===top?'<a class="leagueHome" href="index.html">← Main menu</a>':'')+
   '<div class="galleryTitle">'+trophy+'<h1>Leaderboard</h1><p>Top 5 teams of all time</p></div><div class="league">Loading…</div>'
  const list=root.querySelector('.league')
  const inspect=document.createElement('dialog')

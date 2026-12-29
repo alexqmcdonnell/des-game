@@ -2,7 +2,7 @@
 import {icon} from './icons.mjs?v=86'
 import {baseId} from './lineup-cards.mjs?v=104'
 export function dreamArt(id,large=false){
- const art=baseId(id),path='dream/'+art+'.webp'
+ const art=baseId(id);if(art>=20)return '/testing/'+art+'.webp';const path='dream/'+art+'.webp'
  if(typeof window!=='undefined'&&window.artURL)return window.artURL(path)
  // One cache key for all art. Bump it to force every browser to refetch,
  // e.g. after a broken or partial download was cached.
@@ -21,6 +21,9 @@ export function ruleHTML(c){
  const text=esc(c.condition).replace(/ (\([^()]+\))$/, ' <small>$1</small>')
  if(baseId(c.id)===9&&text.startsWith('Eat cards from two adjacent slots.'))
   return text.replace('two adjacent','two<br>adjacent').replace('Des. Can’t','Des.<br>Can’t')
+ if(baseId(c.id)===23)return text.replace(' Gamemaster cannot','<span class="ruleFollowup">Gamemaster cannot')+'</span>'
+ if(baseId(c.id)===22)return text.replace('1★ → 2★ → 3★','<span class="sequence">1★ → 2★ → 3★</span>')
+ if(baseId(c.id)===21)return text.replace(' Then attack:', '<span class="ruleFollowup">Then <strong class="attackTerm">'+sword+'Attack:</strong>')+'</span>'
  if(c.attack){
   const label=c.blockable?'Attack:':'Special Attack:'
   const [normal,attack]=text.split(label+' ')

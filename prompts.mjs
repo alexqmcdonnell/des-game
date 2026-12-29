@@ -51,7 +51,7 @@ export function prompt(q,state,who,swapping){
    break
   case 'rival':
    title=c===8?'Challenge a rival':c===7?'Choose whose hand to inspect':c===16?'Choose who gives you a gift':'Choose a rival to ask'
-   hint=c===16?'They pick the card. Santa can’t be blocked.':''
+   hint=c===16?'They choose the gift, then draw 1 card.':''
    break
   case 'guess':
    title='Guess '+who(q.target)+'’s hand size'
@@ -67,7 +67,7 @@ export function prompt(q,state,who,swapping){
     c===8?'Rally winner steals 1 teammate.':
     c===9?'They’re asking for '+getCard(q.request).name+'.':
     c===10?'You’ll lose '+lost+'.':
-    c===11?incoming+' replaces your '+lost+'.':''
+    c===11?incoming+' replaces your '+lost+'.':c===21?'Engineer will swap 2 of your teammates.':''
    break
   }
   case 'recoverTo':

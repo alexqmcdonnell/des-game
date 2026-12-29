@@ -179,9 +179,9 @@ export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound
   <summary aria-label="Explore the game">${glyph('<path d="M4 6h16M4 12h16M4 18h16"/>')}</summary>
   <nav aria-label="Explore the game">
    <button type="button" class="tryTeam" aria-haspopup="dialog">Explore</button>
-   <a href="cards.html">Cards</a>
+   <a href="index.html?cards">Cards</a>
    <a href="index.html?leaderboard">Leaderboard</a>
-   <a href="about.html">About</a>
+   <a href="/about.html" target="_blank" rel="noopener">About</a>
   </nav>
  </details>
  <section class="teach">
@@ -397,7 +397,7 @@ export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound
   if(!activate||!e.cancelable||e.defaultPrevented)return
   e.preventDefault()
   if(link===explore)explore.click()
-  else location.assign(link.href)
+  else if(link.target==='_blank')window.open(link.href,'_blank','noopener');else location.assign(link.href)
  },{passive:false})
  dlg.addEventListener('cancel',e=>{
   if(!more.open){
