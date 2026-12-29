@@ -19,7 +19,7 @@ function edit(from,to){
  assert.equal(source.split(from).length,2,from)
  source=source.replace(from,to)
 }
-edit('e >= 46 && k === 23 ? 2 : 0','e >= 46 && k === 23 ? ('+bonus+') : 0')
+edit('e === 46 && k === 23 ? 2 : 0','e === 46 && k === 23 ? ('+bonus+') : 0')
 if(variant==='noMultipliers')edit('e.rules >= 45 ? te !== 23','e.rules >= 45 ? ![4,14,23].includes(te)')
 if(!protectedGM)edit('(J !== 23 || (e.rules >= 46 && V === 12))','true')
 if(!finalEntry)edit('if (f === 23 && n < 45) return;', 'if (i===23 || (f===23 && n<45)) return;')

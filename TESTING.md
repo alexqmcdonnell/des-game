@@ -1,5 +1,7 @@
 # Expansion testing
 
+Rules 47 keep Gamemaster at 3★ with self-protection except against Investor. He helps complete a combo by publicly revealing the chosen card before adding it to hand. Rivals can anticipate the plan. No adjacent bonus, no choosing another Gamemaster, and no search during Final Optimization. Rules 46 retain the original +2★ for saved games.
+
 This branch serves the unlisted https://desgame.ca/testing game. Anyone with the address or an invite link can play. Keep this branch separate from the production release.
 
 Run `node qa/testing-expansion.mjs` to simulate and replay matches. With esbuild installed, run `node test-build.cjs` to create the testing Worker in dist/testing. Deploy only with the dedicated wrangler.testing.jsonc configuration. Keep the testing D1 database separate. The client reads shared original artwork, fonts and sounds from the main site and uses separate browser storage, game APIs and invite URLs.

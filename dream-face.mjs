@@ -21,6 +21,8 @@ export function ruleHTML(c){
  const text=esc(c.condition).replace(/ (\([^()]+\))$/, ' <small>$1</small>')
  if(baseId(c.id)===9&&text.startsWith('Eat cards from two adjacent slots.'))
   return text.replace('two adjacent','two<br>adjacent').replace('Des. Can’t','Des.<br>Can’t')
+ if(baseId(c.id)===23&&text.startsWith('Choose any'))return text
+  .replace(' Protected from attacks.', '<span class="ruleFollowup">Protected from <strong class="attackTerm">'+sword+'attacks.</strong></span>')
  if(baseId(c.id)===23&&text.includes('Protected from attacks.'))return text
   .replace('Protected from attacks.', 'Protected from <strong class="attackTerm">'+sword+'attacks.</strong>')
   .replace(' Choose any','<span class="ruleFollowup">Choose any').replace(' <small>', '</span><small>')

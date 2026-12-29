@@ -1295,7 +1295,8 @@ function launch(M){
  }
  function whose(i){return i||spectating?who(i)+'’s':'Your'}
  function giftText(c){
-  if(c.id===23&&state.rules>=46)return 'Adjacent teammates get +2★. No deck pick.'
+  if(c.id===23&&state.rules>=47)return 'Protected from attacks. No deck pick.'
+  if(c.id===23&&state.rules===46)return 'Adjacent teammates get +2★. No deck pick.'
   if(c.timing==='guard')return 'A gifted Security guards adjacent teammates.'
   if(c.timing==='score')return ruleHTML(c)
   return esc(c.power)+' won’t activate.'
