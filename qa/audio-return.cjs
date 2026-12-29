@@ -31,6 +31,17 @@ const {chromium}=require('playwright')
   await p.waitForFunction(()=>graphs.at(-1).state==='running')
   await p.waitForTimeout(550)
   assert.equal(await p.evaluate(()=>graphs.length),1)
+  // A tab can lose its output route without the audio clock stopping.
+  // Reopen the route even if the browser left the graph running.
+  await p.evaluate(()=>{
+   const a=graphs.at(-1),suspend=a.suspend.bind(a)
+   window.cycles=0
+   a.suspend=()=>{window.cycles++;return suspend()}
+   window.dispatchEvent(new Event('pagehide'))
+   window.dispatchEvent(new Event('pageshow'))
+  })
+  await p.waitForTimeout(500)
+  assert.deepEqual(await p.evaluate(()=>[cycles,graphs.at(-1).state]),[1,'running'])
   for(const kind of ['stuck','blocked','closed']){
    const n=await p.evaluate(async kind=>{
     const a=graphs.at(-1)
@@ -42,7 +53,8 @@ const {chromium}=require('playwright')
     window.dispatchEvent(new Event('focus'))
     return graphs.length
    },kind)
-   await p.waitForTimeout(650)
+   // Returning players should hear other players before their next tap.
+   await p.waitForFunction(n=>graphs.length===n+1&&graphs.at(-1).state==='running',n)
    await p.keyboard.press('Shift')
    await p.waitForFunction(n=>graphs.length===n+1&&graphs.at(-1).state==='running',n)
    assert.equal(await p.evaluate(()=>graphs.at(-2).state),'closed')

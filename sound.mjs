@@ -1,7 +1,7 @@
 import {baseId,cards,getCard,SANTA,YOGA,LAWN,DINER} from './lineup-cards.mjs?v=55'
 // Public card plays have their own recordings. The quieter table sounds
 // are synthesized independently and never touch the game's RNG.
-const clipVersions={20:'lock396448',21:'ratchet386208',22:'choir578335',23:'riffle217503',[DINER]:'munch35751',3:'64',13:'38.2',14:'54',17:'60',[YOGA]:'80'}
+const clipVersions={20:'lock396448',21:'ratchet386208',22:'choir578335',23:'thunder672776-436794',[DINER]:'munch35751',3:'64',13:'38.2',14:'54',17:'60',[YOGA]:'80'}
 export const soundFor=baseId
 
 // Render once per context. Each shake scatters the clappers at slightly
@@ -127,7 +127,13 @@ export function audioControls(nav){
  label()
  function build(){
   ctx=new Audio()
-  ctx.onstatechange=()=>{if(ctx&&!stalled&&ctx.state!=='running')recover()}
+  const audio=ctx
+  started=audio.state==='running'
+  audio.onstatechange=()=>{
+   if(ctx!==audio)return
+   if(audio.state==='running')started=true
+   else if(started&&!away&&!stalled)recover()
+  }
   lastCue.clear()
   bus=ctx.createGain()
   bus.gain.value=.62
@@ -162,7 +168,7 @@ export function audioControls(nav){
  }
  // WebKit can report "running" after a phone interruption while its
  // audio clock is frozen. Test the clock once on return, not every frame.
- let probe,stalled=false
+ let probe,stalled=false,away=false,started=false
  function retire(){
   clearTimeout(probe)
   stalled=false
@@ -173,27 +179,23 @@ export function audioControls(nav){
   ctx=bus=samples=noise=null
  }
  function wake(){
-  if(!enabled||!ctx||document.hidden||ctx.state==='running'||ctx.state==='closed')return
+  if(!enabled||!ctx||away||document.hidden||ctx.state==='running'||ctx.state==='closed')return
   ctx.resume().catch(()=>{})
  }
  function recover(){
-  if(!enabled||!ctx||document.hidden)return
+  if(!enabled||!ctx||away||document.hidden)return
   wake()
-  const audio=ctx,time=ctx.currentTime
+  const audio=ctx,time=audio.currentTime
   clearTimeout(probe)
   probe=setTimeout(()=>{
-   if(!enabled||document.hidden||audio!==ctx)return
-   stalled=audio.state!=='running'||audio.currentTime===time
-   if(!stalled)return
-   // Cycle a stuck output without losing decoded card clips. Some phones
-   // require a real gesture before they allow a new output to start.
-   if(audio.state==='running'){
-    audio.suspend().then(()=>{if(audio===ctx)wake()}).catch(()=>{})
-    probe=setTimeout(()=>{
-     if(audio===ctx&&audio.state==='running'&&audio.currentTime>time)stalled=false
-    },260)
-   }
-  },260)
+   if(!enabled||away||document.hidden||audio!==ctx)return
+   stalled=audio.state!=='running'||audio.currentTime<=time
+   if(!stalled){started=true;return}
+   // A previously unlocked output can die while we are away. Try once
+   // without waiting for the player's turn. If autoplay blocks the new
+   // graph, the next gesture resumes it instead of starting a retry loop.
+   if(started)unlock()
+  },350)
  }
  function unlock(){
   if(!enabled||document.hidden)return
@@ -207,14 +209,27 @@ export function audioControls(nav){
   }
  }
  function background(){
+  if(away)return
+  away=true
   clearTimeout(probe)
   samples?.stop()
+  // An advancing clock does not guarantee an audible route on iOS.
+  // Release the route while hidden and reacquire it on return.
+  if(ctx?.state==='running'){
+   started=true
+   ctx.suspend().catch(()=>{})
+  }
+ }
+ function foreground(){
+  if(document.hidden)return
+  away=false
+  recover()
  }
  for(const type of ['click','pointerdown','touchend','keydown'])
   document.addEventListener(type,unlock,{capture:true,passive:true})
- document.addEventListener('visibilitychange',()=>document.hidden?background():recover())
+ document.addEventListener('visibilitychange',()=>document.hidden?background():foreground())
  window.addEventListener('pagehide',background)
- window.addEventListener('pageshow',recover)
+ window.addEventListener('pageshow',foreground)
  window.addEventListener('focus',recover)
  function voice(source,t,volume,life){
   const envelope=ctx.createGain()
