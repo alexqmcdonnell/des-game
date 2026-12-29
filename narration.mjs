@@ -11,6 +11,7 @@ const owned=(seat,what)=>[seat,(seat?'’s ':' ')+what]
 
 export function tickerLine(e,previous,brief=false){
  if(e.quote)return
+ if(e.revealed)return [e.i,' revealed '+role(e.card.id)+' and added it to '+(e.i?'their':'your')+' hand']
  if(e.riff==='draw')return [e.i,' and ',e.duet,' chose Harmonize!']
  if(e.riff==='discard')return [e.i,' and ',e.duet,' both chose Solo!']
  if(e.riff==='steal')return [e.solo?e.i:e.duet,' chose Solo against ',e.solo?e.duet:e.i,'’s Harmonize!']

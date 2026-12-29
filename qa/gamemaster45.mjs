@@ -18,4 +18,4 @@ assert.deepEqual(search([23],44),[23])
 const example={row:[23,21,0,2,2,2],hand:[],actual:9}
 assert.deepEqual(reviewFinal(example,45).move.row.slice(0,3),[0,21,23])
 assert.equal(reviewFinal(example,44).move.row[0],23)
-console.log('PASS private search eligibility, no eligible card, Coach swap, old rules')
+console.log('PASS search eligibility, no eligible card, Coach swap, old rules')

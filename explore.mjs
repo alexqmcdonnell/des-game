@@ -128,7 +128,7 @@ export function openExplore(existing,back,onMow){
    const depth=preview?0:stackSize(row[s])
    el.classList.toggle('labStack',!preview&&(depth>1||growth(row[s])>0||consumed(row[s])>0))
    el.classList.toggle('stackTarget',pending===chef&&depth>0)
-   const tag=preview?'':depth>1?depth+'':step.echo?'×2':step.add&&!step.sources.length?'+'+step.add:''
+   const tag=preview?'':depth>1?depth+'':step.echo?'×2':step.intrinsic?'+'+step.intrinsic:step.add&&!step.sources.length?'+'+step.add:''
    const key=c?.id+'/'+points+'/'+tag
    if(el.dataset.key!==key){
     el.dataset.key=key

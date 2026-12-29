@@ -21,3 +21,9 @@ Eating Lawn Care disturbs its slot. Tuck only Lawn Care under Dining for 1★ an
 New games exclude both copies of Gamemaster from Bend the Rules. The pick is private and goes to hand. With no legal pick, skip the search. The normal team lock includes all attacks, movement, meals and replacements. During Final Optimization the owner may swap or replace Gamemaster, with no powers. Coach Des uses those same legal moves. Rules 44 and earlier retain their move indices for replay.
 
 Riff Off publishes the two seats before resolution. Only a resolved event can reveal their choices. Seated players share the existing chat and ticker transcript. Spectators see the stage without private controls or chat. Test with `node qa/gamemaster45.mjs`, `node qa/testing-expansion.mjs` and the multiplayer tests above.
+
+## Rules 46 · Bend the Rules
+
+Each Gamemaster adds 2★ to every occupied orthogonal neighbor, once per slot, before any doubling. Multiple Gamemasters stack. This never changes stars on card for Engineer, Concert, Dining or Hiker. An owner can move, replace or eat Gamemaster. Ordinary sword attacks cannot target him. Investor can. On play, publicly reveal any non-Gamemaster card from the deck, then add it to hand. In Final Optimization, scoring still applies but the search never fires.
+
+Run `node qa/gamemaster46.mjs` and `node qa/testing-expansion.mjs` for regression coverage. Compare versions with `node qa/compare46.mjs 1500`. Add `--no-final-entry` to simulate denying new Gamemaster placements from hand in Final Optimization while retaining swaps. The bots use seeded variation. Win shares split ties, and conditioning on the final board measures association rather than the effect of drawing the card.

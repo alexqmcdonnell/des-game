@@ -26,14 +26,16 @@ while(t.q){
  t.advance(idx);moves.push(idx)
  if(q.type==='search'){
  assert(t.g.hands[q.i].includes(choice.id))
- assert(!t.g.log.some(x=>x.revealed))
+ for(const v of [t.snapshot(q.i).v,t.snapshot((q.i+1)%n).v,t.publicView().v])
+  assert.equal(v.log.find(x=>x.revealed)?.card.id,choice.id)
  }
  if(q.type==='finalSwap'){
   for(const [j,k] of locked)if(j===q.i){
    assert(q.options.some(o=>o.a===k||o.b===k))
    if(t.g.hands[j].length)assert(q.options.some(o=>o.slot===k))
   }
- }else for(let [j,k] of locked)assert.equal(t.g.rows[j][k],23)
+ }
+ if(q.type==='target'&&q.c!==12)assert(!q.options.some(o=>o.id===23))
  locked=t.g.rows.flatMap((r,j)=>r.flatMap((id,k)=>id===23?[[j,k]]:[]))
  for(let e of t.g.log.slice(0,3))if(e.giftFrom!=null)assert(!M.eventFor(e,null).card)
 }

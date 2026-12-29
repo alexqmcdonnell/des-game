@@ -126,7 +126,7 @@ export function showCount(v,who,sound,onFinish){
    const boost=doubled&&(step.count>1?step.boosters.includes(k):step.boosters[0]===k)
    const source=added&&!doubled&&step.sources.includes(k)
    tile.className='countTile'+(active?' countActive':'')+(counted?' counted':'')+(source||boost?' countLink':'')+(active&&doubled?' countX':'')
-   if(source)tile.dataset.plus='+'+step.add/step.sources.length
+   if(source)tile.dataset.plus='+'+(step.add-(step.intrinsic||0))/step.sources.length
    else delete tile.dataset.plus
    tile.classList.toggle('countBooster',!!boost)
    const points=counted||active&&doubled?s.points:s.base+(active&&added?s.add:0)
@@ -151,7 +151,7 @@ export function showCount(v,who,sound,onFinish){
    }else if(phase==='bank')bank(tiles[slot],step.points)
    else{
     if(doubled)gather(step.boosters.slice(0,step.count??1),badge,'×2')
-    else if(step.sources.length)gather(step.sources,badge,'+'+step.add/step.sources.length)
+    else if(step.sources.length)gather(step.sources,badge,'+'+(step.add-(step.intrinsic||0))/step.sources.length)
     pulse(badge,doubled?1.3:1.14)
     sound?.play(doubled?'countDouble':'countBonus')
    }

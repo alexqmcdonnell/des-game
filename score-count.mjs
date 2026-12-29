@@ -3,7 +3,7 @@ import {slots as cells, around, scoringFor, CONCERT, doubles, vertical, growth, 
 // Keep one step per board spot, including empty spots. A stack’s extra layers
 // contribute to add, while sources identifies only neighboring cards.
 export function countSteps(slots,rules){
- const {plus,builds,echoes,getCard,rail,doubleCount,localScore}=scoringFor(rules)
+ const {gain,plus,builds,echoes,getCard,rail,doubleCount,localScore}=scoringFor(rules)
  const row=cells.map((_,slot)=>slots[slot]?.id??null)
  return row.map((id,slot)=>{
   const base=getCard(id)?.stars??0
@@ -12,9 +12,11 @@ export function countSteps(slots,rules){
   const sources=near.filter(k=>builds(id,row[k],vertical(row,slot,k)))
   const boosters=near.filter(k=>doubles(row[k],id,vertical(row,slot,k)))
   const echo=echoes(row,slot)
-  const own=id===20&&add?'+3 in the top right':id===(rules>=43?21:22)&&add?'+4 for 1★ → 2★ → 3★':rail(id,slot)?'+'+add+' in the left column':getCard(id)?.meal?'+'+add+' from '+getCard(id).power:growth(id)?'+'+growth(id)+' from mowing':id===stillId?'+'+STILL+' for holding the pose':''
+  const gm=sources.filter(k=>row[k]===23).length*2
+  const intrinsic=add-sources.reduce((sum,k)=>sum+gain(id,row[k],vertical(row,slot,k)),0)
+  const own=id===20&&intrinsic?'+3 in the top right':id===(rules>=43?21:22)&&intrinsic?'+4 for 1★ → 2★ → 3★':rail(id,slot)?'+'+intrinsic+' in the left column':getCard(id)?.meal?'+'+intrinsic+' from '+getCard(id).power:growth(id)?'+'+growth(id)+' from mowing':id===stillId?'+'+STILL+' for holding the pose':''
   const count=doubleCount(boosters.length+Number(echo))
-  return {slot,base,add,double:count>0,sources,boosters,...(count>1?{count}:{}),...(echo?{echo}:{}),...(id===CONCERT&&add?{sideBonus:true}:{}),...(own?{own}:{}),points:localScore(row,slot)}
+  return {slot,base,add,...(gm?{gm,intrinsic}:{}),double:count>0,sources,boosters,...(count>1?{count}:{}),...(echo?{echo}:{}),...(id===CONCERT&&add?{sideBonus:true}:{}),...(own?{own}:{}),points:localScore(row,slot)}
  })
 }
 
@@ -22,6 +24,12 @@ export function countSteps(slots,rules){
 // Hiker checks printed values before any multipliers.
 export function bonusReason(step){
  if(!step.add)return ''
+ if(step.gm){
+  const other=step.add-step.gm
+  const parts=['+'+step.gm+' from Gamemaster']
+  if(other)parts.push(step.own||('+'+other+' from '+(step.intrinsic?'the Pancake Stack':step.sideBonus?'2★ neighbors':'0–1★ neighbors')))
+  return parts.join(' · ')
+ }
  if(step.sideBonus)return '+2 per 2★ teammate directly left or right'
  const n=step.sources.length
  if(!n&&step.own)return step.own

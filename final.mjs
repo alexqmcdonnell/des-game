@@ -122,7 +122,7 @@ export function scoredCells(slots,rules,i,cardButton){
    if(!cardButton)return ''
    const step=steps[s]
    const {points,add,double,boosters,sources,echo}=step
-   const intrinsic=echo?'×2':add&&!sources.length?'+'+add:''
+   const intrinsic=echo?'×2':step.intrinsic?'+'+step.intrinsic:add&&!sources.length?'+'+add:''
    const reason=scoreReason(step,steps,slots)
    const badge=intrinsic?`<span class="scoreOwn" aria-hidden="true">${intrinsic}</span>`:''
    const overlay=`<span class="scoreStamp" id="result-${i}-${s}"><b>${points} ★</b><span class="accessibleLabel">${escapeName(reason)}</span></span>${badge}`

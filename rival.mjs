@@ -11,7 +11,7 @@ export function openRival({index,rows,who,question,guards,smallTeamNotice,rules,
  const action=target||rival?getCard(question.c):null
  const legal=s=>target||rival
   ?question.options.findIndex(o=>o.target===index&&(rival||o.slot===s)):-1
- const locked=s=>guards&&(!target||action?.blockable)&&isProtected(rows[index],s)
+ const locked=s=>guards&&(!target||action?.blockable)&&(rules>=46&&rows[index][s]===23||isProtected(rows[index],s))
  const arrows=rows.length>2
  const nav=(n,label)=>arrows?`<button type="button" data-rv-step="${n}" aria-label="${label} rival">
   <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="${n>0?'M9 5l7 7-7 7':'M15 5l-7 7 7 7'}"/></svg></button>`:''
@@ -40,6 +40,7 @@ export function openRival({index,rows,who,question,guards,smallTeamNotice,rules,
  function explain(c,allowed){
   if(!action){
    if(!c)return 'No Des in play yet.'
+   if(locked(selected)&&c.id===23)return 'Only Investor can target Gamemaster.'
    if(locked(selected))return 'Protected by Security. Due Diligence can still take this Des.'
    if(guards&&c.id===5)return 'Guards adjacent cards. Security himself can be targeted.'
    return 'Tap a Des to inspect. Stars show base values.'

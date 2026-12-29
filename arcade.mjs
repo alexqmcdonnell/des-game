@@ -1,3 +1,4 @@
+import {countSteps,bonusReason} from './score-count.mjs'
 import {riffStage} from './riff.mjs'
 import {checkResult,showLeaderboard} from './leaderboard.mjs'
 import {presence,knownName,joinAfter,soloFinished} from './presence.mjs'
@@ -589,7 +590,7 @@ function launch(M){
   // One poll may include both the attack and its resolution. Keep the loss
   // visible on the seat that owned the card, even if the attacker has moved on.
   const loss=plays.find(e=>e.target===me&&e.slot!=null&&(e.removed!=null||/^(removed|stole) /.test(e.msg)))
-  const event=simultaneous?group[0]:loss||plays.find(e=>/^(crashed|blocked a crash)/.test(e.msg))||plays[0]
+  const event=simultaneous?group[0]:loss||plays.find(e=>e.revealed)||plays.find(e=>/^(crashed|blocked a crash)/.test(e.msg))||plays[0]
   const {i,msg}=event
   // Our final replacement is already in its destination. Retire the hand
   // immediately and let the next seat act independently of the accent.
@@ -632,7 +633,7 @@ function launch(M){
    ? (donor.hand!=null&&$('.hand [data-hand="'+donor.hand+'"]'))||findCard('.hand',c)||$('.myrow')
    : $('.p'+donor.i+' .hiddenCards')?.offsetWidth?$('.p'+donor.i+' .hiddenCards'):$('.p'+donor.i+' .profile'))
   const staged=i===me&&event.slot!=null&&spot(i,event.slot)?.querySelector('.finalPreview')
-  const source=staged||fromHand||targetCard||selected||(simultaneous||/^(flipped|drew|crashed|repeated|blocked a crash|recovered)/.test(msg)?$('.arena'):
+  const source=staged||fromHand||targetCard||selected||(simultaneous||/^(revealed|flipped|drew|crashed|repeated|blocked a crash|recovered)/.test(msg)?$('.arena'):
     (i===me&&findCard('.hand',c))||$(seat))
   let title=simultaneous?'Everyone reveals':who(i)+(discarded?' · Discard':msg.startsWith('played ')?' · Play':' · '+esc(c.name))
   const hit=event.target??-1
@@ -643,7 +644,10 @@ function launch(M){
    const dest=event.gift!=null?hit:i
    const out=scoring().getCard(event.removed??event.old)
    const played=scoring().getCard(event.placed)??c
-   if(event.stacked){
+   if(event.revealed){
+    title='Bend the Rules → '+whose(i)+' hand'
+    result=esc(c.name)
+   }else if(event.stacked){
     title=who(i)+' · Final play'
     content=transfer(c,whose(i)+' stack','team')
     result='Chef now has a stack of '+M.stackSize(event.placed)+'. Scoring only. No play power.'
@@ -713,7 +717,7 @@ function launch(M){
       return event.old!=null||event.removed!=null?[null,incoming]:incoming
      }
      if(discarded||msg.startsWith('removed '))return null
-     if(/^(stole|recovered|asked for) /.test(msg)){
+     if(/^(revealed|stole|recovered|asked for) /.test(msg)){
       const last=v.hand.length-drawn-1
       return i?$(seat)||$('.p'+i+' .profile'):$('.hand [data-hand="'+last+'"]')||$('.myrow')
      }
@@ -803,7 +807,8 @@ function launch(M){
   const subtotal=row[s].stars+(added?' + '+added:'')
   const echo=echoes(r,s)
   const math=boosts.length||echo?(added?'('+subtotal+')':subtotal)+' × 2'.repeat(doubleCount(boosts.length+Number(echo))):subtotal
-  return {n:localScore(r,s),math,addedBy:added&&r[s]===20?'+3 in the top right':added&&r[s]===(state.rules>=43?21:22)?'+4 for 1★ → 2★ → 3★':rail(r[s],s)?'+'+added+' in the left column':added?'+'+added+' from '+(row[s].height>1?'the Pancake Stack':row[s].meal?row[s].power:row[s].growth?'mowing':row[s].still?'holding the pose':names(supporters)):'',
+  const gm=supporters.filter(k=>r[k]===23).length
+  return {n:localScore(r,s),math,addedBy:gm?bonusReason(countSteps(row,state.rules)[s]):added&&r[s]===20?'+3 in the top right':added&&r[s]===(state.rules>=43?21:22)?'+4 for 1★ → 2★ → 3★':rail(r[s],s)?'+'+added+' in the left column':added?'+'+added+' from '+(row[s].height>1?'the Pancake Stack':row[s].meal?row[s].power:row[s].growth?'mowing':row[s].still?'holding the pose':names(supporters)):'',
    source:echo?'×2 from another Concert':doubleCount(boosts.length)>1?boosts.map(k=>'×2 from '+names([k])).join(' · '):boosts.length?'×2 from '+names(boosts)+(boosts.length>1?' · one double':''):''}
  }
  function breakdown(row){
@@ -1078,8 +1083,9 @@ function launch(M){
    p.options.find(o=>o.id===13&&o.hand!=null):null
   return '<div data-owner="'+i+'" class="formation public '+(i?'':'yours')+'">'+M.positions(r).map(({slot:s,point})=>{
    const c=row[s]
-   const lock=!(p?.type==='target'&&!M.cards[p.c].blockable)&&!state.winners.length&&state.phase!=='finalSwap'&&!state.closing&&M.isProtected(r,s)
-    ?'<i class="protectedCard" role="img" aria-label="Protected by Security">'+icon(5)+'</i>':''
+   const selfProtected=state.rules>=46&&c?.id===23
+   const lock=!(p?.type==='target'&&!M.cards[p.c].blockable)&&!state.winners.length&&state.phase!=='finalSwap'&&!state.closing&&(selfProtected||M.isProtected(r,s))
+    ?'<i class="protectedCard" role="img" aria-label="'+(selfProtected?'Protected from attacks':'Protected by Security')+'">'+icon(5)+'</i>':''
    let pick=-1
    if(!i&&p?.type==='recoverTo')pick=p.options.findIndex(o=>o.slot===s)
    if(blocking)pick=p.options.findIndex(o=>o.block==='place'&&o.slot===s)
@@ -1096,7 +1102,7 @@ function launch(M){
    const pose=!i&&p?.type==='finalSwap'&&c?.id===M.YOGA&&!finalPair&&swapFrom==null&&
     finalHand==null&&p.options[0].row.includes(M.stillId)
    const candidate=p?.type==='disrupt'&&i===focusedRival&&p.options.some(o=>o.target===i&&(o.a===s||o.b===s))
-   const action=candidate?'data-floor="'+s+'"'+([firstSwap,secondSwap].includes(s)?' data-chosen="'+(secondSwap!=null&&s===Math.max(firstSwap,secondSwap)?'right':'left')+'"':''):pick>=0?'data-pick="'+pick+'"':!i&&(c?.id!==23||p?.type==='finalSwap'&&state.rules>=45)&&(!p?.swapOnly||!!c)&&(remix||p?.optimize)&&finalHand==null&&!finalPair?'data-mix="'+s+'"':''
+   const action=candidate?'data-floor="'+s+'"'+([firstSwap,secondSwap].includes(s)?' data-chosen="'+(secondSwap!=null&&s===Math.max(firstSwap,secondSwap)?'right':'left')+'"':''):pick>=0?'data-pick="'+pick+'"':!i&&(state.rules>=46||c?.id!==23||p?.type==='finalSwap'&&state.rules>=45)&&(!p?.swapOnly||!!c)&&(remix||p?.optimize)&&finalHand==null&&!finalPair?'data-mix="'+s+'"':''
    const taking=p?.targetFirst&&p.type==='tradeOut'&&p.target===i&&p.slot===s
    const threat=p?.slot===s&&(!i&&p.type==='block'&&!blocking||p.type==='gift'&&p.j===i)
    const location='grid-column:'+(s%3+1)+';grid-row:'+(Math.floor(s/3)+1)
@@ -1289,6 +1295,7 @@ function launch(M){
  }
  function whose(i){return i||spectating?who(i)+'’s':'Your'}
  function giftText(c){
+  if(c.id===23&&state.rules>=46)return 'Adjacent teammates get +2★. No deck pick.'
   if(c.timing==='guard')return 'A gifted Security guards adjacent teammates.'
   if(c.timing==='score')return ruleHTML(c)
   return esc(c.power)+' won’t activate.'
@@ -1395,7 +1402,7 @@ function launch(M){
  }
  const fanIndex=new WeakMap()
  function showFan(p){
-  if(p.type==='search')return pickFromDeck(p,submit,scoring().cards)
+  if(p.type==='search')return pickFromDeck(p,submit,scoring().cards,state.rules>=46)
   browseCards({p,trash:g.trash,cards:scoring().cards,who,modal,open,sound,initial:fanIndex.get(p)??0,
    remember:i=>fanIndex.set(p,i)})
  }
@@ -1707,7 +1714,7 @@ function launch(M){
     const c=(owner===0&&mix?mix:v.players[owner].slots)[index]
     const location=(index<3?'top ':'bottom ')+['left','center','right'][index%3]
     const target=cell.hasAttribute('data-pick')?(owner?'Target. ':'Choose spot. '):''
-    const locked=cell.querySelector('.protectedCard')?'Protected by Security. ':''
+    const locked=cell.querySelector('.protectedCard')?cell.querySelector('.protectedCard').getAttribute('aria-label')+'. ':''
     const value=showScores()&&(owner||!mix)?cardMath(v.players[owner].slots,index).n:null
     const pts=value===null?'':value+' stars. '
     if(cell.hasAttribute('data-mix'))slot.setAttribute('aria-pressed',String(cell.classList.contains('selected')))
@@ -1993,10 +2000,12 @@ function launch(M){
    button.setAttribute('aria-pressed',String(selected))
    if(pair){
     const location=(slot<3?'top ':'bottom ')+['left','center','right'][slot%3]
-    const locked=!state.closing&&M.isProtected(row,slot)
-    button.setAttribute('aria-label',mix[slot]?button.getAttribute('aria-label').replace(/(top|bottom) (left|center|right)\. (Protected by Security\. )?/,location+'. '+(locked?'Protected by Security. ':'')):'Swap here · '+location)
+    const selfProtected=state.rules>=46&&row[slot]===23
+    const locked=!state.closing&&(selfProtected||M.isProtected(row,slot))
+    const protection=selfProtected?'Protected from attacks':'Protected by Security'
+    button.setAttribute('aria-label',mix[slot]?button.getAttribute('aria-label').replace(/(top|bottom) (left|center|right)\. (Protected (?:by Security|from attacks)\. )?/,location+'. '+(locked?protection+'. ':'')):'Swap here · '+location)
     cell.replaceChildren(button)
-    if(locked)cell.insertAdjacentHTML('beforeend','<i class="protectedCard" role="img" aria-label="Protected by Security">'+icon(5)+'</i>')
+    if(locked)cell.insertAdjacentHTML('beforeend','<i class="protectedCard" role="img" aria-label="'+protection+'">'+icon(5)+'</i>')
    }
   }
   if(p.optimize||p.type==='finalSwap'){
@@ -2017,7 +2026,7 @@ function launch(M){
   $('#lockMix').dataset.action=mixIndex()
  }
  function swapSpot(s,startOnly=false,release){
-  if((mix||state.players[0].slots)[s]?.id===23&&!(state.question?.type==='finalSwap'&&state.rules>=45)||state.question?.swapOnly&&!state.players[0].slots[s]){release?.();return}
+  if(state.rules<46&&(mix||state.players[0].slots)[s]?.id===23&&!(state.question?.type==='finalSwap'&&state.rules>=45)||state.question?.swapOnly&&!state.players[0].slots[s]){release?.();return}
   if(state.question?.optimize&&!mix){
    mix=M.clone(state.players[0].slots)
    for(const label of root.querySelectorAll('.mowTag'))label.hidden=true

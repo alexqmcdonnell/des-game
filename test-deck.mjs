@@ -1,5 +1,5 @@
 import {dreamFace} from './dream-face.mjs'
-export function pickFromDeck(question, submit, cards){
+export function pickFromDeck(question, submit, cards, reveal){
  if(document.querySelector('#deckPicker'))return
  const panel=document.createElement('dialog')
  panel.id='deckPicker'
@@ -14,7 +14,7 @@ export function pickFromDeck(question, submit, cards){
  const choices=question.options.map(({card},index)=>({card,index})).sort((a,b)=>a.card.name.localeCompare(b.card.name))
  const unavailable=cards.filter(c=>!choices.some(o=>o.card.id===c.id)).sort((a,b)=>a.name.localeCompare(b.name))
  function browse(back){
-  hint.textContent='Choose 1 card for your hand.'
+  hint.textContent=reveal?'Choose 1 card to reveal and take.':'Choose 1 card for your hand.'
   foot.replaceChildren()
   list.className='choices'
   list.replaceChildren(...choices.map(({card,index})=>{
@@ -25,10 +25,11 @@ export function pickFromDeck(question, submit, cards){
    b.innerHTML=dreamFace(card)
    b.onclick=()=>{
     scroll=list.scrollTop
-    hint.textContent='Only you will see this card.'
+    hint.textContent=reveal?'Everyone will see your pick.':'Only you will see this card.'
     list.className='chosen'
     list.innerHTML='<div class="pickCard">'+dreamFace(card,card.stars,true)+'</div>'
     foot.innerHTML='<button>Back</button><button class="ui-primary">Take card</button>'
+    if(reveal)foot.lastChild.textContent='Reveal & take'
     foot.firstChild.onclick=()=>browse(index)
     foot.lastChild.onclick=()=>{panel.close();submit(index)}
     foot.firstChild.focus()
