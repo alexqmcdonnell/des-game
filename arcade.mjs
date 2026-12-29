@@ -1,3 +1,4 @@
+import {riffStage} from './riff.mjs'
 import {checkResult,showLeaderboard} from './leaderboard.mjs'
 import {presence,knownName,joinAfter,soloFinished} from './presence.mjs'
 import {pickFromDeck} from './test-deck.mjs'
@@ -11,14 +12,12 @@ import {lastRally} from './last-rally.mjs?v=82'
 import {decisionTime} from './pace.mjs?v=65'
 import {positionPreview} from './hover-position.mjs?v=114'
 import {dealFaces,playerIcon} from './faces.mjs'
-import {showHistory} from './logbook.mjs?v=43'
 import {tableMenu} from './table-menu.mjs?v=101'
 import {prompt as actionPrompt,showPrompt,targetPrompt} from './prompts.mjs?v=110'
 import {teach} from './teach.mjs?v=108'
 import {warmCards,warmDetail} from './warm.mjs?v=55'
 import {takeout,guardPulse} from './impact.mjs?v=86'
 import {rallyTable} from './rally.mjs?v=57'
-import {recap} from './recap.mjs?v=108'
 import {openRival} from './rival.mjs?v=107'
 import {setupNavigation} from './navigation.mjs?v=49'
 import {newGame,resumeGame,clearGame} from './checkpoint.mjs?v=104'
@@ -27,7 +26,6 @@ import {browseCards} from './fan.mjs?v=83'
 import {showCount,showWinner} from './count-show.mjs?v=107'
 import {scoringExample} from './learn.mjs?v=107'
 import {specialDecision,bindGuess} from './decisions.mjs?v=107'
-import {feedLine} from './feed.mjs?v=43'
 import {installReading,readCard} from './longpress.mjs?v=95'
 import {lawnLoss,removalLoss,swapHint,previewFinalPlay,previewPlacement,selectFinalTeam,finalTable,teamOrigins,slideTeam,teamSources} from './final.mjs?v=107'
 import {tuckFlight,focusTransition,cueChange,handOrder,drawGroups,renderFans,animateTable,dealOpening,fanHand,handPositions} from './table-motion.mjs?v=101'
@@ -92,6 +90,8 @@ function launch(M){
  const avatar=i=>playerIcon(playerFaces[i])
  const who=i=>(roomNames||M.names)[i]
  const duel=rallyTable(who,sound,avatar)
+ const riff=riffStage({who,avatar,sound,submit,art:dreamArt(22),
+  mountChat:el=>(online?room:soloChat)?.mountRiff(el)})
  const requested=Number(new URLSearchParams(location.search).get('players'))
  let players=Number.isInteger(requested)&&requested>=2&&requested<=6?requested:4
  const alias=s=>String(s??'').replace(/\bHost\b/g,'you')
@@ -186,7 +186,7 @@ function launch(M){
   if(online)return room.room()
   soloChat?.dispose()
   soloChat=null
-  duel.close()
+  duel.close();riff.close()
   clearTimeout(timer)
   modal.close()
   stopReveal()
@@ -549,6 +549,14 @@ function launch(M){
     queued=null
     roomState(next)
    }else{conclude();schedule()}
+  }
+  const duet=events.find(e=>e.riff)
+  if(duet&&state&&!document.hidden){
+   clearPeek()
+   cancelReveal=riff.reveal(duet,v,()=>{
+    if(ticket===epoch){apply(true);finish()}
+   })
+   return
   }
   // Only the guesser stops to see the counts before choosing a card.
   // Everyone else follows the public result in the ticker.
@@ -1088,7 +1096,7 @@ function launch(M){
    const pose=!i&&p?.type==='finalSwap'&&c?.id===M.YOGA&&!finalPair&&swapFrom==null&&
     finalHand==null&&p.options[0].row.includes(M.stillId)
    const candidate=p?.type==='disrupt'&&i===focusedRival&&p.options.some(o=>o.target===i&&(o.a===s||o.b===s))
-   const action=candidate?'data-floor="'+s+'"'+([firstSwap,secondSwap].includes(s)?' data-chosen="'+(secondSwap!=null&&s===Math.max(firstSwap,secondSwap)?'right':'left')+'"':''):pick>=0?'data-pick="'+pick+'"':!i&&c?.id!==23&&(!p?.swapOnly||!!c)&&(remix||p?.optimize)&&finalHand==null&&!finalPair?'data-mix="'+s+'"':''
+   const action=candidate?'data-floor="'+s+'"'+([firstSwap,secondSwap].includes(s)?' data-chosen="'+(secondSwap!=null&&s===Math.max(firstSwap,secondSwap)?'right':'left')+'"':''):pick>=0?'data-pick="'+pick+'"':!i&&(c?.id!==23||p?.type==='finalSwap'&&state.rules>=45)&&(!p?.swapOnly||!!c)&&(remix||p?.optimize)&&finalHand==null&&!finalPair?'data-mix="'+s+'"':''
    const taking=p?.targetFirst&&p.type==='tradeOut'&&p.target===i&&p.slot===s
    const threat=p?.slot===s&&(!i&&p.type==='block'&&!blocking||p.type==='gift'&&p.j===i)
    const location='grid-column:'+(s%3+1)+';grid-row:'+(Math.floor(s/3)+1)
@@ -1387,7 +1395,7 @@ function launch(M){
  }
  const fanIndex=new WeakMap()
  function showFan(p){
-  if(p.type==='search')return pickFromDeck(p,submit)
+  if(p.type==='search')return pickFromDeck(p,submit,scoring().cards)
   browseCards({p,trash:g.trash,cards:scoring().cards,who,modal,open,sound,initial:fanIndex.get(p)??0,
    remember:i=>fanIndex.set(p,i)})
  }
@@ -1438,16 +1446,6 @@ function launch(M){
    <div class="hiddenCards" aria-hidden="true"></div>
    ${readyGate()?readyStatus(i):choosing?'':scoreButton(i)}</div><div class="rivalMat" ${choosing||overview||tooSmall?'inert':''}>${team(i)}</div>${tooSmall?'<span class="attackMinimum">'+smallTeamNotice+'</span>':''}</article>`
  }
- function logLine(e){
-  if(e.audit){
-   const {rivals,guess,actual}=e.audit
-   const hits=actual.filter((n,k)=>guess[k]===n).length
-   return '<div class="auditSlip"><b>'+who(e.i)+' · Due Diligence '+hits+'/'+rivals.length+'</b><span>'+(e.eligible?e.eligible+(e.eligible===1?' target':' targets'):hits?'No team cards':'No matches')+'</span>'+
-    '<div><strong>Rival</strong><strong>Guess</strong><strong>Hand</strong>'+
-    rivals.map((j,k)=>'<span>'+who(j)+'</span><span>'+guess[k]+'</span><span class="'+(actual[k]===guess[k]?'right':'wrong')+'">'+actual[k]+(actual[k]===guess[k]?' ✓':' ×')+'</span>').join('')+'</div></div>'
-  }
-  return feedLine({...e,msg:e.msg.replace(/ [(][+−-]?\d+ ★[)]\.$/,'.')},who,txt,card)
- }
  // Mirrors the room's Ready updates without touching the deal or bot RNG.
  function waitForRivals(){
   const remaining=g.seats.filter(i=>i!==me&&!readyInfo.ready.includes(i))
@@ -1490,6 +1488,20 @@ function launch(M){
   const confirm=(!p.optimize||p.swapOnly||finalPair)&&swapFrom==null&&finalHand==null?'<button id="lockMix" data-action="'+k+'">'+(finalPair?'Confirm swap':'Keep my team')+'</button>':''
   return '<div class="swapActions">'+undo+confirm+'</div>'
  }
+ // Reserve another row only when a single fan would leave too little
+ // of each card exposed to tap. Match the actual tracks to that budget.
+ function fitFan(strip){
+  const n=strip.querySelectorAll('.playing').length
+  const capacity=Math.max(7,Math.floor((strip.clientWidth-26)/37))
+  const rows=Math.max(1,Math.ceil(n/capacity))
+  root.classList.toggle('fullHand',rows>1)
+  strip.style.setProperty('--rows',rows)
+  strip.style.setProperty('--cols',Math.max(1,Math.ceil(n/rows)))
+  strip.classList.toggle('twoRows',rows>1)
+ }
+ const fanObserver=new ResizeObserver(entries=>{
+  for(const {target} of entries)if(target.isConnected)fitFan(target)
+ })
  function render(previous=state,events=[]){
   // The controls rerender between a hand tap and a placement. Keep the
   // same group of cards in reach when the hand is wider than the table.
@@ -1507,10 +1519,6 @@ function launch(M){
   const finale=v.phase==='finalSwap'
   if(p?.type==='floor'&&!mix)mix=M.clone(my.slots)
   const rallying=!spectating&&(p?.type==='rps'||(!p&&q?.type==='rps'&&q.j===me))
-  const lastTurn=online?v.log.findIndex(e=>e.i===0&&(e.count===1||e.msg.startsWith('passed '))):-1
-  const recent=p&&(p.type==='play'&&!p.extra&&!p.mowed&&!p.ate&&!p.stacked||p.type==='finalSwap')?
-   recap(g.log.slice(0,online?(lastTurn<0?g.log.length:lastTurn):g.log.length-session.lastStart),who,M.getCard,
-    g.log[0]?.i===0&&g.log[0].msg.startsWith('drew ')&&g.log[0].delta>0?v.hand.slice(-g.log[0].delta):null):null
   const placingSecurity=p?.type==='block'&&p===deniedQuestion
   const action=placingSecurity?{title:'Place Security',hint:''}:actionPrompt(p,v,who,swapFrom==null?null:mix[swapFrom]||{})
   const pass=p?.type==='play'&&!p.extra?p.options.findIndex(o=>o.pass):-1
@@ -1568,8 +1576,8 @@ function launch(M){
   // The discard remains pending until confirmed. Only the local fan previews it.
   const recovered=p?.type==='recoverTo'?scoring().getCard(p.id):null
   const fanSize=v.hand.length+(recovered?1:0)
-  const handRows=fanSize>7?Math.ceil(fanSize/6):1
-  root.classList.toggle('fullHand',handRows>1)
+  fanObserver.disconnect()
+  root.classList.remove('fullHand')
   const noAttacks=v.peaceful&&!v.closing&&v.round<=M.PEACE_ROUNDS
   roundInfo.innerHTML=won?'Results':readyGate()?'Final scoring':finale?
    '<b>Final Optimization</b>':
@@ -1580,15 +1588,7 @@ function launch(M){
   }
   const oldTicker=previous&&root.querySelector('.ticker')
   root.innerHTML=`
-  ${p?.type==='riff'?`<div class="riffShade"><section class="riffPanel" role="dialog" aria-modal="true" aria-label="Riff Off">
-   <div class="riffHero"><img src="${dreamArt(22)}" alt=""><div><b>Riff Off</b><span>vs ${esc(who(p.j))}</span></div></div>
-   <div class="riffRules"><h2>Choose secretly</h2>
-   <p><strong>Both Harmonize</strong>Each draw 1 card.</p>
-   <p><strong>Both Solo</strong>Each discard 1 teammate from the other team.</p>
-   <p><strong>Only 1 Solo</strong>That player steals 1 rival teammate into their hand.</p>
-   <div><button class="ui-primary" data-action="0">Harmonize</button><button class="ui-primary" data-action="1">Solo</button></div></div>
-  </section></div>`:''}
-  <div class="mat" ${p?.type==='riff'?'inert':''}>
+  <div class="mat">
   <h2 class="accessibleLabel">Teams</h2>${brief}<div class="rivals">${v.players.slice(1).map((_,k)=>player(k+1)).join('')}</div>
   <div class="zones" ${target?'inert':''}><section class="shared" aria-label="Game status">
    <div class="ticker" role="status" aria-atomic="true"></div>
@@ -1683,9 +1683,13 @@ function launch(M){
    // A block always uses the first copy, even if the hand has several.
    if(p?.type==='block')strip.querySelector('.selectable')?.classList.add('defenderReady')
    const n=hand.length
-   strip.style.setProperty('--rows',handRows)
-   strip.style.setProperty('--cols',Math.max(1,Math.ceil(n/handRows)))
-   strip.classList.toggle('twoRows',handRows>1)
+   if(n>7&&!won){
+    fitFan(strip)
+    fanObserver.observe(strip)
+   }else{
+    strip.style.setProperty('--rows',1)
+    strip.style.setProperty('--cols',Math.max(1,n))
+   }
    hand.forEach((el,k)=>{
     const pos=(2*k-n+1)/Math.max(2,n-1) * (p&&!rallying?1:.4)
     el.style.setProperty('--lean',pos*3.3+'deg')
@@ -1745,11 +1749,6 @@ function launch(M){
    room.ready()
   })
   $('#playOfGame')?.addEventListener('click',()=>playFilm(session.highlight,i=>i===me?myName:who(i),avatar,sound,state.rules))
-  $('#history').onclick=recent?()=>{
-   const rows=recent.rows.map(({text,priority})=>'<li'+(priority>=3?' class="yourNews"':'')+'>'+txt(text)+'</li>').join('')
-   open('Since your last play','<ol class="newsList">'+rows+'</ol>'+(recent.draw?'<p class="latestDraw">'+txt(recent.draw)+'</p>':'')+'<button id="newsHistory">Full play log</button>')
-   $('#newsHistory').onclick=historyLog
-  }:historyLog
   {
    root.querySelectorAll('[data-stack-hand] button').forEach(b=>b.setAttribute('aria-label','Stack a Chef for free. '+b.getAttribute('aria-label')))
    root.querySelectorAll('[data-mow] button').forEach(b=>b.setAttribute('aria-label','Mow for +1 star. '+b.getAttribute('aria-label')))
@@ -1772,9 +1771,10 @@ function launch(M){
    if(mix)updateSwapHint(action?.hint??cornerHint())
    updateTurn(rallying?{...state,question:null}:state)
    const shared=won||target?null:root.querySelector('.shared')
-   const timeline={log:v.log,who,details:$('#history').onclick}
+   const timeline={log:v.log,who}
    if(online)room.mountChat(shared,won?$('#replayInterest'):null,timeline)
    else soloChat?.mount(shared,null,timeline)
+   riff.sync(q,v,!online&&speed==='Step'&&!p)
    const milestone=v.closing&&!previous?.closing&&!finale&&!won?'Deck empty · Scoring only':null
    updateTicker(root,oldTicker,events.slice().reverse(),who,playerFaces,v,announceTurn,q,milestone)
    showPrompt(root,action)
@@ -1793,7 +1793,6 @@ function launch(M){
    }
   }
  }
- function historyLog(){showHistory({log:state.log,logLine,open,modal})}
  $('#welcome').onclick=()=>{
   if(showingIntro||cancelReveal)return
   clearTimeout(timer)
@@ -2018,7 +2017,7 @@ function launch(M){
   $('#lockMix').dataset.action=mixIndex()
  }
  function swapSpot(s,startOnly=false,release){
-  if((mix||state.players[0].slots)[s]?.id===23||state.question?.swapOnly&&!state.players[0].slots[s]){release?.();return}
+  if((mix||state.players[0].slots)[s]?.id===23&&!(state.question?.type==='finalSwap'&&state.rules>=45)||state.question?.swapOnly&&!state.players[0].slots[s]){release?.();return}
   if(state.question?.optimize&&!mix){
    mix=M.clone(state.players[0].slots)
    for(const label of root.querySelectorAll('.mowTag'))label.hidden=true
@@ -2148,7 +2147,7 @@ function launch(M){
    finishCount=null
    countPending=false
    dealNumber=null
-   duel.close()
+   duel.close();riff.close()
    modal.close()
    $('#reset').textContent='Game'
    root.removeAttribute('data-phase')

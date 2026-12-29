@@ -260,6 +260,10 @@ body:not(.atLobby) main#board.lineup:has(.mat){
 #board.lineup .mat .personal .handarea .stack.hand .playing{
  width:var(--card);max-width:none;min-width:0;flex:0 0 var(--card);margin:0;aspect-ratio:5/7;height:auto;
 }
+#board.lineup:not(.pickingTeam) .mat .personal .handarea .stack.hand.twoRows{
+ display:grid;grid-template-columns:repeat(var(--cols),calc(var(--card) * (1 - var(--overlap))));
+ grid-auto-rows:calc(var(--card) * 1.4)
+}
 #board.lineup .mat .personal .handarea .stack.hand.twoRows .playing{--lean:0deg!important;--arc:0px!important}
 #board.lineup .mat .personal .handarea .stack.hand .playing.held{transform:translateY(-5px)}
 #board.lineup .mat .handarea .stack.hand .playing .reserve{font-size:clamp(7px,9cqw,11px);padding:2px 4px}

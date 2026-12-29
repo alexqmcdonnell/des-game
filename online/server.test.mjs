@@ -975,8 +975,11 @@ test('Riff Off · private locks in both orders, draws, theft and double Solo',as
   assert.equal(b.snapshot.v.question.type,'riff')
   await act(other,'move',{index,rev},403)
   await act(first,'move',{index:2,rev},400)
+  const watching=(await act(other,'poll')).snapshot
+  assert.deepEqual(watching.watch,{type:'riff',i:(i-other+room.names.length)%room.names.length,j:(j-other+room.names.length)%room.names.length,c:22})
   const lock=await act(first,'move',{index,rev})
   assert.equal(lock.snapshot.v.question,null)
+  assert.deepEqual((await act(other,"poll")).snapshot,watching)
   assert.deepEqual((await act(second,'poll')).snapshot,b.snapshot)
   assert.deepEqual(read().moves,room.moves)
   await act(second,'move',{rev,index:second===i?left:right})

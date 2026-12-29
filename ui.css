@@ -932,7 +932,6 @@ body:has(dialog.chatHistory[open]){overflow:hidden;overscroll-behavior:none}
 .stackDecision{display:flex;gap:8px}
 .stackDecision button{flex:1;min-height:46px}
 .chatHistory [role=log] p{margin:0 2px 12px;color:#dae6f0;font:400 15px/1.35 var(--ui-sans);overflow-wrap:anywhere}
-.chatHistory .chatDetails{margin-left:auto;border-radius:10px;padding:0 8px;white-space:nowrap;color:var(--ui-accent);font:600 15px var(--ui-sans)}
 .chatHistory button[hidden]{display:none}
 
 @media (max-width:640px), (max-height:540px), (pointer:coarse){

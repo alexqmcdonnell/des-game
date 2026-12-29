@@ -15,3 +15,9 @@ In 1,500 games each at equal frequencies of two through six players, average sco
 ## Rules 44 · Dining and Lawn Care
 
 Eating Lawn Care disturbs its slot. Tuck only Lawn Care under Dining for 1★ and discard all cards previously under Lawn Care. Keep the two-slot cap, full-team restriction, Gamemaster lock and whole Chef stack. Rules 43 retains the old targeting list for deterministic replay. Run `node qa/dining44.mjs` and `node qa/dining43.mjs` for both versions.
+
+## Rules 45 · Gamemaster and the shared Riff Off
+
+New games exclude both copies of Gamemaster from Bend the Rules. The pick is private and goes to hand. With no legal pick, skip the search. The normal team lock includes all attacks, movement, meals and replacements. During Final Optimization the owner may swap or replace Gamemaster, with no powers. Coach Des uses those same legal moves. Rules 44 and earlier retain their move indices for replay.
+
+Riff Off publishes the two seats before resolution. Only a resolved event can reveal their choices. Seated players share the existing chat and ticker transcript. Spectators see the stage without private controls or chat. Test with `node qa/gamemaster45.mjs`, `node qa/testing-expansion.mjs` and the multiplayer tests above.

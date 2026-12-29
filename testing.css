@@ -9,12 +9,12 @@
 #deckPicker footer:empty{display:none}
 #deckPicker footer button{flex:1}
 #deckPicker footer .ui-primary{background:#23dfce}
-#deckPicker section{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;overflow:auto;overscroll-behavior:contain;min-height:0;padding:4px}
-#deckPicker .chosen{display:flex;justify-content:center}
-#deckPicker .pickCard{position:relative;display:block;container-type:inline-size;width:100%;padding:0;aspect-ratio:5/7;border-radius:6%;align-self:start}
+#deckPicker section{display:flex;flex-wrap:wrap;align-content:flex-start;gap:8px;overflow:auto;overscroll-behavior:contain;min-height:0;padding:4px}
+#deckPicker .chosen{justify-content:center}
+#deckPicker .pickCard{position:relative;display:block;container-type:inline-size;width:calc((100% - 16px)/3);padding:0;aspect-ratio:5/7;border-radius:6%;align-self:start}
 #deckPicker .chosen .pickCard{width:min(100%,40dvh,365px)}
 #deckPicker .pickCard:hover{outline:3px solid #11cbbb}
-@media(min-width:600px){#deckPicker .choices{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:600px){#deckPicker .choices .pickCard{width:calc((100% - 24px)/4)}}
 #board.lineup .cardTarget [data-floor]{cursor:pointer;opacity:1;filter:none;pointer-events:auto}
 #board.lineup .cardTarget [data-floor] button{pointer-events:auto}
 #board.lineup .cardTarget [data-chosen]{outline:4px solid #1ee4ce;border-radius:9px;transform:translateY(-3px)}
@@ -38,15 +38,78 @@
 .testFace .fullArt{overflow:hidden}
 body:has(.testCards){overflow:auto}
 .testCards{overflow:hidden}
-.riffShade{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#061526da;padding:14px;pointer-events:auto}
-.riffPanel{background:#fffaf0;color:#0b1b33;border-radius:19px;width:min(100%,365px);max-height:100%;overflow:auto;box-shadow:0 14px 48px #0006}
-.riffHero{position:relative;height:clamp(90px,22dvh,180px);background:#07192e;color:white}
-.riffHero img{width:100%;height:100%;object-fit:cover;object-position:50% 12%}
-.riffHero div{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:end;padding:14px 20px;background:linear-gradient(transparent 15%,#06152af5)}
-.riffHero b{font:28px/1.2 Bungee,sans-serif}
-.riffRules{padding:18px 20px 23px;font-size:16px;line-height:1.3}
-.riffRules h2{margin:0;font:700 23px Bitter,serif}
-.riffRules p{margin:12px 0}
-.riffRules strong{display:block}
-.riffRules div{display:flex;gap:10px;margin-top:18px}
-.riffRules button.ui-primary{flex:1;padding:12px 4px;font-size:17px}
+dialog.riffPanel{
+ position:fixed;inset:0 0 auto;margin:0 auto;transform:translateY(calc((var(--room) - 100%)/2));
+ width:min(408px,94vw);max-width:none;max-height:calc(var(--room) - 16px);overflow:auto;
+ padding:0;border:0;border-radius:22px;background:#0b2039;color:white;box-shadow:0 18px 78px #0009;
+ font:500 16px/1.3 var(--ui-sans);text-align:center;overscroll-behavior:contain
+}
+.riffPanel::backdrop{background:#030e20d9;backdrop-filter:blur(5px)}
+.riffHero{height:clamp(90px,21dvh,190px);position:relative;overflow:hidden}
+.riffHero img{width:100%;height:100%;object-fit:cover;object-position:50% 14%}
+.riffHero strong{position:absolute;inset:0;display:flex;justify-content:center;align-items:end;background:linear-gradient(transparent 28%,#0b203940 57%,#0b2039 99%);font:clamp(30px,9vw,39px)/1.2 Bungee,sans-serif;text-shadow:0 3px 8px #000}
+.riffStage{display:grid;grid-template-columns:1fr 34px 1fr;align-items:center;padding:12px 16px 18px}
+.riffStage>div{min-width:0;perspective:400px}
+.riffStage b,.riffPick,.riffActions button,.riffGuide span,.riffChat form{display:flex;align-items:center;justify-content:center;gap:7px}
+.riffStage b span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.riffStage b svg{width:22px;height:22px;flex:none}
+.riffStage em{font:16px Bungee,sans-serif;color:#aac0d6;margin-top:28px}
+.riffPick{height:clamp(56px,10dvh,84px);flex-direction:column;background:linear-gradient(150deg,#254561,#152c48);border:1px solid #ffffff35;border-radius:14px;margin-top:9px;font-weight:700;gap:3px}
+.riffPick svg{width:30px;height:30px}
+.riffBars{display:flex;gap:4px;align-items:center}
+.riffBars i{width:4px;height:28px;border-radius:6px;background:#a2c4e3;animation:riffBeat .64s ease-in-out infinite alternate}
+.riffBars i:nth-child(even){animation-delay:-.5s;height:18px}
+.riffBars i:nth-child(3n+1){animation-delay:-.28s;height:12px}
+.riffPick.harmony,.riffPick.solo{color:#06182e;background:#70f3ea;animation:riffFlip .42s ease-out}
+.riffPick.solo{background:#ffad94}
+.riffControls{background:#fffaf0;color:#081c33;padding:14px 16px 16px}
+.riffControls small{font-size:15px;font-weight:600}
+.riffActions{display:flex;gap:10px;margin:10px 0 0}
+.riffActions button{background:var(--ui-accent);font:700 clamp(14px,4vw,17px) var(--ui-sans);color:#081c33;flex:1;padding:0 4px;border:0;border-radius:14px;min-height:52px;cursor:pointer;box-shadow:0 3px #069891}
+.riffActions button:active{transform:translateY(2px);box-shadow:none}
+.riffActions svg{width:23px}
+.riffGuide{margin-top:14px;padding-top:9px;border-top:1px solid #10254325;display:grid;gap:6px;text-align:left;justify-content:center;font-size:clamp(13px,3.6vw,15px)}
+.riffGuide>div{display:flex;align-items:center;gap:12px}
+.riffGuide span{gap:4px;color:#405066}
+.riffGuide svg{width:21px;height:21px}
+.riffGuide svg:first-child,.riffGuide>div:first-child svg{color:#00736c}
+.riffGuide>div:nth-child(2) svg,.riffGuide>div:last-child svg:last-child{color:#af3b21}
+.riffResult{display:grid;align-content:center;gap:5px;min-height:86px}
+.riffResult strong{font:clamp(21px,6.6vw,28px)/1.15 Bungee,sans-serif}
+.riffResult.pop{animation:riffHit .47s both}
+.riffChat{padding:10px 14px 14px}
+.riffChat:not(:has(form)),.riffChat form button:first-child,.riffChat [role=log]:empty{display:none}
+.riffChat [role=log]{text-align:left;font-size:14px;max-height:65px;overflow:auto;overflow-wrap:anywhere;margin-bottom:8px}
+.riffChat b{color:#bfdbf6;margin-right:7px}
+.riffChat form{padding:5px 5px 5px 14px;background:#193755;border:1px solid #ffffff42;border-radius:30px}
+.riffChat input{font:400 16px var(--ui-sans);background:none;border:0;color:white;min-width:0;flex:1;outline:none}
+.riffChat input::placeholder{color:#dee7f4}
+.riffChat form:focus-within{border-color:var(--ui-accent)}
+.riffChat button{width:36px;height:36px;border:0;border-radius:50%;display:grid;place-items:center;color:#081c33;background:var(--ui-accent);padding:0}
+.riffChat button:disabled{opacity:.5}
+.compact .riffHero,.compact .riffGuide{display:none}
+.compact .riffStage{padding:8px 14px}
+.compact .riffControls{padding:7px 14px 10px}
+.compact .riffChat [role=log]{max-height:36px}
+@keyframes riffBeat{from{transform:scaleY(.38)}to{transform:scaleY(1.35)}}
+@keyframes riffFlip{from{transform:rotateY(90deg) scale(.8)}68%{transform:rotateY(-10deg) scale(1.06)}}
+@keyframes riffHit{from{opacity:0;transform:scale(1.25)}55%{transform:scale(.95)}}
+@media(prefers-reduced-motion:no-preference){
+ .riffPanel[open]{animation:riffHit .28s ease-out}
+ .revealing .riffBars i{animation-duration:.18s}
+}
+@media(prefers-reduced-motion:reduce){.riffPanel *{animation:none!important}}
+.riffStage b .playerIcon{color:#081c33;line-height:0;flex:none}
+#deckPicker .deckUnavailable{width:100%;display:flex;flex-wrap:wrap;gap:8px;background:#e4e5e5;padding:12px 0;margin-top:8px;border-radius:10px}
+#deckPicker .deckUnavailable h3{width:100%;margin:0 0 4px;text-align:center;font:700 17px Bitter,serif;color:#48525d}
+#deckPicker .deckUnavailable .pickCard{filter:grayscale(1);opacity:.64;pointer-events:none;transform:scale(.94)}
+@media(prefers-reduced-motion:no-preference){
+ #deckPicker[open]{animation:openDeck .32s cubic-bezier(.22,1,.36,1)}
+ #deckPicker[open] .choices.dealIn button.pickCard{animation:dealChoice .42s cubic-bezier(.18,.86,.3,1) calc(28ms * var(--deal)) backwards}
+}
+@keyframes openDeck{from{transform:translateY(24px) scale(.93);opacity:0}}
+@keyframes dealChoice{from{transform:translateY(56px) rotate(-12deg) scale(.76);opacity:0}70%{transform:translateY(-3px) rotate(1deg)}}
+
+.riffGuide span{flex:none}
+.fullArt.art22 .ability>span{font-size:4.65cqw;line-height:1.18}
+.fullArt.art22 .ability>span>strong:not(.attackTerm){font-weight:700;color:#d3eaff}

@@ -16,6 +16,10 @@ while(t.q){
  const me=t.snapshot(q.i).v,other=t.snapshot((q.i+1)%n).v
  assert(!other.question)
  counts[q.type]=(counts[q.type]||0)+1
+ if(q.type==='search'){
+  const eligible=[...new Set(t.g.deck)].filter(c=>c!==23).sort((a,b)=>a-b)
+  assert.deepEqual(q.options.map(o=>o.id),eligible)
+ }
  let idx=M.bot({...botView(t.g,q.i),rand:Math.random},q),choice=q.options[idx]
  assert(choice,q.type)
  const prev=t.g.hands[q.i].length
@@ -24,7 +28,12 @@ while(t.q){
  assert(t.g.hands[q.i].includes(choice.id))
  assert(!t.g.log.some(x=>x.revealed))
  }
- for(let [j,k] of locked)assert.equal(t.g.rows[j][k],23)
+ if(q.type==='finalSwap'){
+  for(const [j,k] of locked)if(j===q.i){
+   assert(q.options.some(o=>o.a===k||o.b===k))
+   if(t.g.hands[j].length)assert(q.options.some(o=>o.slot===k))
+  }
+ }else for(let [j,k] of locked)assert.equal(t.g.rows[j][k],23)
  locked=t.g.rows.flatMap((r,j)=>r.flatMap((id,k)=>id===23?[[j,k]]:[]))
  for(let e of t.g.log.slice(0,3))if(e.giftFrom!=null)assert(!M.eventFor(e,null).card)
 }

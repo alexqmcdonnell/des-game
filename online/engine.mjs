@@ -154,7 +154,8 @@ export function table({seed,first=0,names,moves,peaceful=moves===undefined,rules
   // A first Rally sign stays private. Only resolved guesses publish a hand count.
   let watch=null
   if(q&&!mine){
-   if(q.type==='guess')watch={type:q.type,i:v.active,c:12,target:seat(q.target)}
+   if(q.type==='riff')watch={type:'riff',i:seat(q.i),j:seat(q.j),c:22}
+   else if(q.type==='guess')watch={type:q.type,i:v.active,c:12,target:seat(q.target)}
    else if(q.type==='rps'||q.type==='target'&&q.c===8)
     watch={type:q.type,i:v.active,j:seat(q.j),c:8,...(q.wins?{wins:q.wins}:{})}
   }

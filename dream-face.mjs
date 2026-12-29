@@ -27,6 +27,9 @@ export function ruleHTML(c){
  if(c.attack){
   const label=c.blockable?'Attack:':'Special Attack:'
   const [normal,attack]=text.split(label+' ')
+  if(baseId(c.id)===22&&attack?.includes('Both Harmonize:')){
+   return '<strong class="attackTerm">'+sword+label+'</strong> '+attack.replace(/ (Both Harmonize|Both Solo|Only 1 Solo): /g,'<br><strong>$1</strong> · ')
+  }
   const effect='<strong class="attackTerm">'+(c.blockable?sword:bolt)+label+'</strong> '+attack
   return normal.endsWith('Then ')?normal.slice(0,-5)+'<span class="ruleFollowup">Then '+effect+'</span>':normal+effect
  }

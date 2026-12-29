@@ -109,11 +109,6 @@ export function tableChat(post){
  dialog.setAttribute('aria-label','Chat')
  dialog.innerHTML='<header><h2>Chat</h2><button type="button" aria-label="Close chat">'+svg('M6 6l12 12M18 6 6 18')+'</button></header>'+
   '<div role="log" aria-live="polite"></div><small role="status"></small>'
- const details=document.createElement('button')
- details.className='chatDetails'
- details.textContent='Play log'
- dialog.querySelector('header h2').after(details)
- details.hidden=true
  const log=dialog.querySelector('[role=log]')
  const error=dialog.querySelector('small')
  const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
@@ -133,7 +128,7 @@ export function tableChat(post){
   closing.onfinish=()=>dialog.close()
  }
  send.onpointerdown=e=>{
-  if(dialog.open&&document.activeElement===input)e.preventDefault()
+  if((dialog.open||dock)&&document.activeElement===input)e.preventDefault()
  }
  function openHistory(){
   if(dialog.open)return
@@ -185,10 +180,30 @@ export function tableChat(post){
   if(dialog.open)return
   viewportEvents?.abort()
   closing=null
-  form.remove()
+  if(!dock)form.remove()
   dialog.remove()
   error.textContent=''
   show()
+ }
+ let dock
+ function mountRiff(el){
+  if(dock===el)return
+  dock=el
+  if(!dock){
+   if(!dialog.open)form.remove()
+   return
+  }
+  if(dialog.open)dialog.close()
+  editing=false
+  button.hidden=false
+  dock.append(form)
+  showConversation()
+ }
+ function showConversation(){
+  if(!dock)return
+  const list=dock.firstElementChild
+  list.replaceChildren(...Array.from(log.querySelectorAll('div')).slice(-6).map(row=>row.cloneNode(true)))
+  list.scrollTop=list.scrollHeight
  }
  let eventCount=0
  function insert(row,order){
@@ -198,9 +213,7 @@ export function tableChat(post){
   log.insertBefore(row,next)
  }
  function syncPlays(timeline){
-  details.hidden=!timeline
   if(!timeline)return
-  details.onclick=()=>{dialog.close();timeline.details()}
   const {log:events,who}=timeline
   const pinned=log.scrollHeight-log.scrollTop-log.clientHeight<20
   while(eventCount<events.length){
@@ -224,10 +237,12 @@ export function tableChat(post){
   insert(row,(after??eventCount)+.5)
   if(dialog.open&&!reducedMotion.matches)row.animate?.([{opacity:0,transform:'translateY(7px)'},{opacity:1,transform:'none'}],
    {duration:140,easing:'ease-out'})
+  showConversation()
   headline(message.name+' · '+message.text)
   if(pinned||message.own)log.scrollTop=log.scrollHeight
  }
  function close(){
+  if(dock){input.blur();return}
   if(dialog.open){closeHistory();return}
   editing=false
   form.remove()
@@ -253,18 +268,20 @@ export function tableChat(post){
   const text=input.value.trim()
   sending=true
   validate()
-  if(!dialog.open)close()
+  if(!dialog.open&&!dock)close()
   error.textContent=''
   try{
    await post(text)
    if(input.value.trim()===text)input.value=''
   }catch(e){
+   if(dock){dock.firstElementChild.textContent=e.message;return}
    if(dialog.open){error.textContent=e.message;return}
    queue.unshift({name:'Chat',text:e.message,face:0})
    show()
   }finally{sending=false;validate()}
  }
  return {
+  mountRiff,
   get last(){return last},
   update(room,items,initial){
    if(!items?.length||items.at(-1).id<=last)return
@@ -274,7 +291,7 @@ export function tableChat(post){
     const own=m.seat===room.me
     const message={own,name:own?'You':m.author??room.names[m.seat],face:room.faces?.[m.seat]??0,text:m.text}
     record(message,m.after)
-    if(initial||dialog.open||strip.isConnected||room.status==='lobby')continue
+    if(initial||dock||dialog.open||strip.isConnected||room.status==='lobby')continue
     queue.push(message)
     if(queue.length>5)queue.shift()
    }
@@ -292,7 +309,7 @@ export function tableChat(post){
    if(!shared){
     if(current&&!exit)queue.unshift(current)
     dismiss()
-    if(!dialog.open)close()
+    if(!dialog.open&&!dock)close()
     return
    }
    shared.append(button)
