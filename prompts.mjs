@@ -8,7 +8,7 @@ export function targetPrompt(q,focused){
  const rival=q.j??focused
  const overview=rival==null
  const title=overview?(q.trade?'Choose who to take from.':'Choose who to attack.'):
-  q.trade?'Choose a card to take':q.c===8?'Choose your Rally prize':
+  q.trade?'Choose a card to take':q.riffPrize?'Solo wins! Take 1 teammate':q.c===8?'Choose your Rally prize':q.c===22?'Both Solo! Discard 1 rival teammate':
   q.c===10?'Choose a Des to discard':q.c===11?'Choose a Des to replace':'Choose a Des to steal'
  return {rival,overview,title,canChange:!overview&&q.j==null}
 }
@@ -50,7 +50,7 @@ export function prompt(q,state,who,swapping){
    hand='Choose a card to give'
    break
   case 'rival':
-   title=c===8?'Challenge a rival':c===7?'Choose whose hand to inspect':c===16?'Choose who gives you a gift':'Choose a rival to ask'
+   title=c===8||c===22?'Challenge a rival':c===7?'Choose whose hand to inspect':c===16?'Choose who gives you a gift':'Choose a rival to ask'
    hint=c===16?'They choose the gift, then draw 1 card.':''
    break
   case 'guess':
@@ -64,7 +64,7 @@ export function prompt(q,state,who,swapping){
    const incoming=getCard(q.gift)?.name.replace(/ Des$/,'')
    hint=c===1?'Your '+lost+' for their '+incoming:
     c===7?'They’ll see your hand and take 1 card.':
-    c===8?'Rally winner steals 1 teammate.':
+    c===22?'Riff Off · Harmonize or Solo?':c===8?'Rally winner steals 1 teammate.':
     c===9?'They’re asking for '+getCard(q.request).name+'.':
     c===10?'You’ll lose '+lost+'.':
     c===11?incoming+' replaces your '+lost+'.':c===21?'Engineer will swap 2 of your teammates.':''

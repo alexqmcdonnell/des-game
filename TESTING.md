@@ -3,3 +3,11 @@
 This branch serves the unlisted https://desgame.ca/testing game. Anyone with the address or an invite link can play. Keep this branch separate from the production release.
 
 Run `node qa/testing-expansion.mjs` to simulate and replay matches. With esbuild installed, run `node test-build.cjs` to create the testing Worker in dist/testing. Deploy only with the dedicated wrangler.testing.jsonc configuration. Keep the testing D1 database separate. The client reads shared original artwork, fonts and sounds from the main site and uses separate browser storage, game APIs and invite URLs.
+
+## Rules 43 · Riff Off and Dining trial
+
+This changes new testing deals only. Keep the rules 42 scoring and move path for older matches. Engineer now owns the exact 1–2–3 scoring row. Pitch Perfect is a blockable attack with private simultaneous choices. Both Solo locks both targets before applying removals. Each Dining ID encodes the meal size and face-value bonus separately, including zero-value meals. A Chef stack uses one slot while each Chef contributes 2. Lawn Care and Gamemaster are excluded.
+
+Run `node qa/dining43.mjs`, `node qa/testing-expansion.mjs` and `node --test --test-name-pattern='Riff Off|Pickle accepts' online/server.test.mjs`. For matched simulations use `node qa/compare43.mjs 1500`. The intermediate control used the same 43 engine with the two Lawn Care exclusions and new meal encoding branch in Ct disabled.
+
+In 1,500 games each at equal frequencies of two through six players, average scores / winning scores / rounds were 17.50 / 20.87 / 8.02 before, 17.70 / 21.17 / 8.33 with Riff Off and Floor Plan, and 17.82 / 21.31 / 8.47 with Dining as well. Bot choices use varied play styles with some random play, placement and closing decisions. Solo odds depend on style, team fullness and relative points. Check real players for repeated Solo choices and six-player game length.

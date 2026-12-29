@@ -162,7 +162,7 @@ export function updateTicker(board,old,events,who,faces,state,onTurn,prompt,mile
    if(state.turn===0)line.append('You challenged ',rival)
    else line.append(rival,' challenged you')
   }else if(q?.type==='target'&&q.c===8){
-   line.append(playerTag(0,'You',faces),' won the Rally!')
+   line.append(playerTag(0,'You',faces),q.riffPrize?' won the Riff Off!':' won the Rally!')
   }else if(q?.type==='trim'){
    line.append('Hand limit reached')
   }else{

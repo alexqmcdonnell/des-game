@@ -89,7 +89,7 @@ function scheduleBots(room,engine,now){
   // A bot's random sign is private until the pair resolves. Include that
   // half in the same revision so a human never waits for an extra poll.
   const next=engine.q
-  if(next?.type==='rps'&&room.keys[next.i]===null&&room.keys[next.j]!==null)advanceBot(room,engine)
+  if(['rps','riff'].includes(next?.type)&&room.keys[next.i]===null&&room.keys[next.j]!==null)advanceBot(room,engine)
   const q=engine.q
   if(q){
    if(room.keys[q.i]===null)room.botAt=now+decisionTime(q,'Normal')
@@ -112,7 +112,7 @@ function scheduleBots(room,engine,now){
 function simultaneous(room,engine){
  const q=engine.q
  // Already half-played legacy points and AI reactions use normal replay.
- return q?.type==='rps'&&q.i===engine.g.turn&&room.keys[q.i]!==null&&room.keys[q.j]!==null
+ return ['rps','riff'].includes(q?.type)&&q.i===engine.g.turn&&room.keys[q.i]!==null&&room.keys[q.j]!==null
 }
 function result(code,rev,room,me,engine){
  const {game,status,names}=room
@@ -442,7 +442,7 @@ async function serve(db,body){
     if(duel){
      const {i,j}=engine.q
      if(me!==i&&me!==j)fail(403,'Wait for your turn or a reaction.')
-     if(!Number.isInteger(index)||index<0||index>=3)fail(400,'Choose a valid throw.')
+     if(!Number.isInteger(index)||index<0||index>=engine.q.options.length)fail(400,'Choose a valid option.')
      const lock=room.rpsLock
      if(lock?.seat===me)stale()
      // The conditional room write below retries simultaneous arrivals.
@@ -457,7 +457,7 @@ async function serve(db,body){
     }else if(racing)stale()
     for(const [k,choice] of choices.entries()){
      const q=engine.q
-     if(!q||(duel?q.type!=='rps':q.i!==me))fail(403,'Wait for your turn or a reaction.')
+     if(!q||(duel?!['rps','riff'].includes(q.type):q.i!==me))fail(403,'Wait for your turn or a reaction.')
      if(paired&&(k?q.type!=='place':q.type!=='play'&&!(q.type==='endTurn'&&q.options[choice]?.hand!=null)))fail(400,'Select a card and a spot.')
      const cancel=!paired&&choice===-1&&canCancel(q)
      if(!cancel&&(!Number.isInteger(choice)||choice<0||choice>=q.options.length))fail(400,'Choose a valid move.')

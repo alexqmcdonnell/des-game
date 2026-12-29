@@ -949,3 +949,53 @@ test('Pickle accepts either throw first, keeps locks private and resolves racing
  assert.equal(read().rpsLock,undefined)
  assert.equal(table(read()).q.type,'target')
 })
+
+test('Riff Off · private locks in both orders, draws, theft and double Solo',async t=>{
+ const {start,act,db}=setup(t)
+ await start(6)
+ const read=()=>JSON.parse(db.prepare('SELECT payload FROM des_rooms').get().payload)
+ const room=read()
+ let engine
+ for(let seed=0;seed<60;seed++){
+  room.seed=seed;room.moves=[];engine=table(room)
+  while(engine.q&&engine.q.type!=='riff'){
+   const q=engine.q
+   const pick=q.type==='rps'&&q.i!==engine.g.turn?1:q.type==='block'?q.options.length-1:0
+   room.moves.push(pick);engine.advance(pick)
+  }
+  if(engine.q)break
+ }
+ assert.equal(engine.q?.type,'riff')
+ const {i,j}=engine.q,other=room.names.findIndex((_,k)=>k!==i&&k!==j)
+ for(const [left,right] of [[0,0],[1,0],[0,1],[1,1]]){
+  db.prepare('UPDATE des_rooms SET payload=?').run(JSON.stringify(room))
+  const [first,second]=left?[i,j]:[j,i], index=first===i?left:right
+  const a=await act(first,'poll'),b=await act(second,'poll'),{rev}=a
+  assert.equal(a.snapshot.v.question.type,'riff')
+  assert.equal(b.snapshot.v.question.type,'riff')
+  await act(other,'move',{index,rev},403)
+  await act(first,'move',{index:2,rev},400)
+  const lock=await act(first,'move',{index,rev})
+  assert.equal(lock.snapshot.v.question,null)
+  assert.deepEqual((await act(second,'poll')).snapshot,b.snapshot)
+  assert.deepEqual(read().moves,room.moves)
+  await act(second,'move',{rev,index:second===i?left:right})
+  assert.deepEqual(read().moves.slice(-2),[left,right])
+  let next=table(read())
+  if(!left&&!right){
+   for(const seat of [i,j])assert.equal(next.g.hands[seat].length,engine.g.hands[seat].length+1+Number(next.g.turn===seat&&next.g.turnNumber!==engine.g.turnNumber))
+  }else{
+   const count=g=>g.rows.flat().filter(x=>x!=null).length
+   const before=count(next.g)
+   for(let n=0;n<left+right;n++){
+    assert.equal(next.q.type,'target')
+    const seat=n===0?(left?i:j):j
+    assert.equal(next.q.i,seat)
+    const state=await act(seat,'poll')
+    await act(seat,'move',{rev:state.rev,index:0})
+    next=table(read())
+   }
+   assert.equal(count(next.g),before-left-right)
+  }
+ }
+})

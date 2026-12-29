@@ -29,7 +29,7 @@ export function exploreMove(row,action,s,value,tucks=[],keep){
   if(!cards[value]||remaining(row,value,tucks)<=0)return row
   if(stackSize(id)&&value===chef&&!spare(row))return row
   if(value===DINER&&!diningFull(row,s)){
-   const neighbors=around(row,s)
+   const neighbors=diningPreview(row,s,43).choices
    if(neighbors.length===3&&!neighbors.includes(keep))return row
    const meal=buffet(put(row,s,DINER),s,keep)
    if(meal)return spare(meal.row)>=0?meal.row:row
@@ -203,7 +203,7 @@ export function openExplore(existing,back,onMow){
   const next=saved?.row??exploreMove(row,cmd,s,value,tucks,keep)
   if(!saved&&next.every((id,k)=>id===row[k])){reset();render();return}
   if((cmd==='tuck'||cmd==='more')&&growth(next[s])>growth(row[s]))onMow?.()
-  const food=cmd==='draw'&&value===DINER&&consumed(next[s])?around(row,s).filter(k=>k!==keep):[]
+  const food=cmd==='draw'&&value===DINER&&consumed(next[s])?diningPreview(row,s,43).choices.filter(k=>k!==keep):[]
   if(saved)tucks=saved.tucks
   else{
    undo.push({row,tucks})
@@ -263,7 +263,7 @@ export function openExplore(existing,back,onMow){
    if(!tuck)find('[data-do="cancel"]').focus({preventScroll:true})
    return
   }
-  if(drawn&&!tuck&&Number(origin.dataset.draw)===DINER&&!diningFull(row,s)&&around(row,s).length){
+  if(drawn&&!tuck&&Number(origin.dataset.draw)===DINER&&!diningFull(row,s)&&diningPreview(row,s,43).choices.length){
    reset()
    const preview=diningPreview(row,s)
    menu={slot:s,preview}
@@ -316,13 +316,13 @@ export function openExplore(existing,back,onMow){
   if(draw!=null&&baseId(row[s])===LAWN)return lawnFull(row[s])?lawnLimit:'Mow +1★'
   if(Number(draw)===DINER){
    if(diningFull(row,s))return 'Full team · No meal'
-   if(around(row,s).length===3)return 'Choose two to eat'
+   if(diningPreview(row,s,43).choices.length===3)return 'Choose two to eat'
    const meal=buffet(put(row,s,DINER),s)
    return meal&&spare(meal.row)<0?'Return cards to the deck first':cards[DINER].power+' · +'+(meal?.mealBonus??0)+'★'
   }
   if(draw==null){
    for(const id of [row[origin.dataset.spot],row[s]]){
-    const loss=growth(id)||consumed(id)
+    const loss=growth(id)||getCard(id)?.mealBonus
     if(loss)return short(getCard(id))+' loses '+loss+'★ if it moves.'
    }
   }

@@ -795,7 +795,7 @@ function launch(M){
   const subtotal=row[s].stars+(added?' + '+added:'')
   const echo=echoes(r,s)
   const math=boosts.length||echo?(added?'('+subtotal+')':subtotal)+' × 2'.repeat(doubleCount(boosts.length+Number(echo))):subtotal
-  return {n:localScore(r,s),math,addedBy:added&&r[s]===20?'+3 in the top right':added&&r[s]===22?'+4 for 1★ → 2★ → 3★':rail(r[s],s)?'+'+added+' in the left column':added?'+'+added+' from '+(row[s].height>1?'the Pancake Stack':row[s].meal?row[s].power:row[s].growth?'mowing':row[s].still?'holding the pose':names(supporters)):'',
+  return {n:localScore(r,s),math,addedBy:added&&r[s]===20?'+3 in the top right':added&&r[s]===(state.rules>=43?21:22)?'+4 for 1★ → 2★ → 3★':rail(r[s],s)?'+'+added+' in the left column':added?'+'+added+' from '+(row[s].height>1?'the Pancake Stack':row[s].meal?row[s].power:row[s].growth?'mowing':row[s].still?'holding the pose':names(supporters)):'',
    source:echo?'×2 from another Concert':doubleCount(boosts.length)>1?boosts.map(k=>'×2 from '+names([k])).join(' · '):boosts.length?'×2 from '+names(boosts)+(boosts.length>1?' · one double':''):''}
  }
  function breakdown(row){
@@ -1393,6 +1393,7 @@ function launch(M){
  }
  function decision(p){
   if(!p)return ''
+  if(p.type==='riff')return ''
   if(p.type==='search')return '<button class="action" id="browseChoices">Choose a card</button>'
   const opts=p.options
   const tailored=specialDecision({...p,rivals:players-1},who,state)
@@ -1428,7 +1429,7 @@ function launch(M){
   const overview=cardPicker?.overview
   const cardTarget=cardPicker?.rival===i
   const eligible=overview&&question.options.some(o=>o.target===i)
-  const label=overview?'Choose '+who(i)+'’s team':choosing?(state.question.c===8?'Challenge ':state.question.c===7?'Inspect ':state.question.c===16?'Ask a gift from ':'Ask ')+who(i):'View '+who(i)+'’s team'
+  const label=overview?'Choose '+who(i)+'’s team':choosing?([8,22].includes(state.question.c)?'Challenge ':state.question.c===7?'Inspect ':state.question.c===16?'Ask a gift from ':'Ask ')+who(i):'View '+who(i)+'’s team'
   const pick=tooSmall||cardTarget?'disabled':overview?eligible?'data-focus-rival="'+i+'"':'disabled':!choosing?'data-rival="'+i+'"':k<0?'disabled':'data-choose-rival="'+k+'"'
   const auditing=state.question?.type==='guess'&&state.question.target===i
   return `<article class="seat p${i} ${cardTarget?'cardTarget':''} ${tooSmall?'belowMinimum':''} ${eligible||k>=0?'canChoose':choosing?'unavailable':''} ${active?'lit':''} ${auditing?'counting':''}">
@@ -1579,7 +1580,15 @@ function launch(M){
   }
   const oldTicker=previous&&root.querySelector('.ticker')
   root.innerHTML=`
-  <div class="mat">
+  ${p?.type==='riff'?`<div class="riffShade"><section class="riffPanel" role="dialog" aria-modal="true" aria-label="Riff Off">
+   <div class="riffHero"><img src="${dreamArt(22)}" alt=""><div><b>Riff Off</b><span>vs ${esc(who(p.j))}</span></div></div>
+   <div class="riffRules"><h2>Choose secretly</h2>
+   <p><strong>Both Harmonize</strong>Each draw 1 card.</p>
+   <p><strong>Both Solo</strong>Each discard 1 teammate from the other team.</p>
+   <p><strong>Only 1 Solo</strong>That player steals 1 rival teammate into their hand.</p>
+   <div><button class="ui-primary" data-action="0">Harmonize</button><button class="ui-primary" data-action="1">Solo</button></div></div>
+  </section></div>`:''}
+  <div class="mat" ${p?.type==='riff'?'inert':''}>
   <h2 class="accessibleLabel">Teams</h2>${brief}<div class="rivals">${v.players.slice(1).map((_,k)=>player(k+1)).join('')}</div>
   <div class="zones" ${target?'inert':''}><section class="shared" aria-label="Game status">
    <div class="ticker" role="status" aria-atomic="true"></div>

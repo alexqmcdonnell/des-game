@@ -12,7 +12,7 @@ export function countSteps(slots,rules){
   const sources=near.filter(k=>builds(id,row[k],vertical(row,slot,k)))
   const boosters=near.filter(k=>doubles(row[k],id,vertical(row,slot,k)))
   const echo=echoes(row,slot)
-  const own=id===20&&add?'+3 in the top right':id===22&&add?'+4 for 1★ → 2★ → 3★':rail(id,slot)?'+'+add+' in the left column':getCard(id)?.meal?'+'+add+' from '+getCard(id).power:growth(id)?'+'+growth(id)+' from mowing':id===stillId?'+'+STILL+' for holding the pose':''
+  const own=id===20&&add?'+3 in the top right':id===(rules>=43?21:22)&&add?'+4 for 1★ → 2★ → 3★':rail(id,slot)?'+'+add+' in the left column':getCard(id)?.meal?'+'+add+' from '+getCard(id).power:growth(id)?'+'+growth(id)+' from mowing':id===stillId?'+'+STILL+' for holding the pose':''
   const count=doubleCount(boosters.length+Number(echo))
   return {slot,base,add,double:count>0,sources,boosters,...(count>1?{count}:{}),...(echo?{echo}:{}),...(id===CONCERT&&add?{sideBonus:true}:{}),...(own?{own}:{}),points:localScore(row,slot)}
  })

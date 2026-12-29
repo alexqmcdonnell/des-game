@@ -63,6 +63,7 @@ function perspective(names,me){
     if(e.from!=null)entry.from=e.from
    }
   }
+  if(e.riff)Object.assign(entry,{riff:e.riff,duet:seat(e.duet),solo:e.solo})
   if(e.audit)entry.audit={...e.audit,rivals:e.audit.rivals.map(seat)}
   if(e.point)entry.point={...e.point,opponent:seat(e.point.opponent)}
   if(e.rally)entry.rally={...e.rally,pair:e.rally.pair.map(seat)}
@@ -102,11 +103,11 @@ export function table({seed,first=0,names,moves,peaceful=moves===undefined,rules
   // Rotate the same three options for the defender. The private pick is
   // never part of a prompt. A locked player watches the other side choose.
   let current=q
-  if(simultaneous&&q?.type==='rps'&&(me===q.i||me===q.j)){
+  if(simultaneous&&['rps','riff'].includes(q?.type)&&(me===q.i||me===q.j)){
    const actor=lockedSeat===me?(me===q.i?q.j:q.i):me
    if(actor===q.j){
-    const wins=[...q.wins].reverse()
-    current={...q,i:q.j,j:q.i,wins,title:'Rally · '+wins.join('–')}
+    const wins=q.wins?.slice().reverse()
+    current={...q,i:q.j,j:q.i,...(wins?{wins,title:'Rally · '+wins.join('–')}:{})}
    }
   }
   return project(me,view(g,me),true,current)

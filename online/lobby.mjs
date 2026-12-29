@@ -671,7 +671,7 @@ export function connect({endpoint,onState,onWatchEnd,cover}){
   const settled=data?.status==='finished'&&(!data.ready||data.ready.length===data.names.length)
   const alone=data?.status==='lobby'&&data.names.length===1
   const {v,watch}=data?.snapshot??{}
-  const throwing=v?.question?.type==='rps'||(watch?.type==='rps'&&watch.j===0)
+  const throwing=['rps','riff'].includes(v?.question?.type)||(watch?.type==='rps'&&watch.j===0)
   const delay=offline?3000:throwing||data?.tie?.pair?.includes(0)&&data.tie.champion==null?250:data?.tie&&data.tie.champion==null?650:settled?2000:alone?2500:data?.status==='lobby'?700:1250
   timer=setTimeout(sync,delay)
  }
