@@ -112,6 +112,12 @@ dialog.riffPanel{
 
 .riffGuide span{flex:none}
 .fullArt.art22 .ability>span{font-size:4.65cqw;line-height:1.18}
-.fullArt.art22 .ability>span>strong:not(.attackTerm){font-weight:700;color:#d3eaff}
+.fullArt.art22 .ability>span>small.riffRuleRow{
+ display:block;text-align:left;white-space:nowrap;font:400 3.65cqw/1.4 Bitter,serif;margin:0;color:#fff
+}
+.riffRuleRow:first-of-type{padding-top:1.4cqw}
+.riffRuleRow svg{width:1em;height:1em;vertical-align:-.14em;margin-right:.28em;color:#76efe7}
+.riffRuleRow+.riffRuleRow svg{color:#ff918c}
+.riffRuleRow+.riffRuleRow+.riffRuleRow svg{color:#ffd683}
 .fullArt.art23 .ability>span{font-size:4.9cqw;line-height:1.17}
 .fullArt.art23 .ability>span>small{font-size:4.1cqw}
