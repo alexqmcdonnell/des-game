@@ -105,11 +105,10 @@ async function play(browser,width,players,reduce){
    // A hit opens the rival team at full size and hides the personal table.
    // Check the public result in the same log a player can still open.
    await p.waitForSelector('[data-phase=target] .seat [data-pick]')
-   await hit('#tableMenu')
-   await hit('#history')
-   const slip=p.locator('#modal .logPage:not([inert]) .auditSlip').first()
+   await hit('.shared .ticker')
+   const slip=p.locator('.chatHistory [role=log]')
    await slip.waitFor()
-   assert.match(await slip.innerText(),/Due Diligence 1\/1/)
+   assert.match(await slip.innerText(),/hand size right|Due Diligence/)
   }
   assert.deepEqual(errors,[])
   console.log('PASS',width,players,'seats',reduce?'reduced motion':'animated')

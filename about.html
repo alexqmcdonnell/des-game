@@ -231,9 +231,10 @@
 
 <section id="pickle" data-nav="The scoring bug">
 <h2>Checking the order of operations</h2>
-<p>Part of playtesting was trying to catch things that didn’t work the way I intended. I’d work out a score myself while we played, then compare it with what the game calculated. Did a bonus get added before the card was doubled? If two different cards doubled the same teammate, did both multipliers apply?</p>
-<p>I borrowed the timing of the score reveal from <em>Balatro</em>. You have an idea of what your hand is worth, but you don’t know exactly how it’ll score until you play it. I wanted that moment to be the finale of the whole game, so I took out the option to show running scores.</p>
+<p>Saving the scores for the very end was a direct design swipe from <em>Balatro</em>. I’ll play a hand thinking it should do pretty well, and then I get to watch the Jokers fire one by one and find out just how well.</p>
+<p>For a while you could turn on running scores in Des of All Trades. I took that option out. I figured you already had enough to keep track of without everybody’s total changing every time a card moved. That also let me save the payoff for the finale. After Final Optimization, we all get to watch the bonuses add up and the multipliers kick in, card by card, and find out who won.</p>
 <figure class="reference"><img loading="lazy" src="story/references/scoring.jpg" alt="Balatro resolving a hand with chips and a multiplier shown at the left"><figcaption>You get to watch the calculation happen, one effect at a time. <a href="https://store.steampowered.com/app/2379780/Balatro/">Balatro · LocalThunk ↗</a></figcaption></figure>
+<p>Part of playtesting was trying to catch things that didn’t work the way I intended. I’d work out a score myself while we played, then compare it with what the game calculated. Did a bonus get added before the card was doubled? If two different cards doubled the same teammate, did both multipliers apply?</p>
 <p>Here’s one we caught by playing. I had three Refs adjacent to Pickle. I’d worked out that Pickle alone should be worth 24 stars. The game gave my whole team 11. I came last. The winning score was 20.</p>
 <figure><div class="stage score">
 <div class="board"></div><output aria-live="polite"></output>

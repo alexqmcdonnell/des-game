@@ -335,6 +335,9 @@ export function openExplore(existing,back,onMow){
 
 function dragCards(dlg,place,remove,hint){
  const tray=dlg.querySelector('.labTray')
+ const grid=tray.querySelector('.labDeck')
+ const fit=new ResizeObserver(()=>grid.classList.toggle('canScroll',grid.scrollHeight>grid.clientHeight))
+ fit.observe(grid)
  const cue=document.createElement('div')
  cue.className='dropCue'
  cue.setAttribute('role','status')
@@ -362,6 +365,7 @@ function dragCards(dlg,place,remove,hint){
  dlg.onpointerdown=e=>{
   const origin=e.target.closest('.labCard:not(.labEmpty):enabled')
   if(!origin||origin.classList.contains('mealChoice')||!e.isPrimary||e.button!==0)return
+  if(e.pointerType==='touch'&&grid.contains(origin)&&grid.classList.contains('canScroll'))return
   drag={id:e.pointerId,origin,x:e.clientX,y:e.clientY}
  }
  // A fast card drag must not start an inertial scroll. Chromium otherwise

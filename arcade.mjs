@@ -10,23 +10,19 @@ import {lastRally} from './last-rally.mjs?v=82'
 import {decisionTime} from './pace.mjs?v=65'
 import {positionPreview} from './hover-position.mjs?v=114'
 import {dealFaces,playerIcon} from './faces.mjs'
-import {showHistory} from './logbook.mjs?v=43'
-import {tableMenu} from './table-menu.mjs?v=101'
+import {tableMenu} from './table-menu.mjs?v=102'
 import {prompt as actionPrompt,showPrompt,targetPrompt} from './prompts.mjs?v=110'
 import {teach} from './teach.mjs?v=108'
 import {warmCards,warmDetail} from './warm.mjs?v=55'
 import {takeout,guardPulse} from './impact.mjs?v=86'
 import {rallyTable} from './rally.mjs?v=57'
-import {recap} from './recap.mjs?v=108'
 import {openRival} from './rival.mjs?v=107'
 import {setupNavigation} from './navigation.mjs?v=49'
 import {newGame,resumeGame,clearGame} from './checkpoint.mjs?v=104'
 import {icon} from './icons.mjs?v=43'
 import {browseCards} from './fan.mjs?v=83'
 import {showCount,showWinner} from './count-show.mjs?v=107'
-import {scoringExample} from './learn.mjs?v=107'
 import {specialDecision,bindGuess} from './decisions.mjs?v=107'
-import {feedLine} from './feed.mjs?v=43'
 import {installReading,readCard} from './longpress.mjs?v=95'
 import {lawnLoss,removalLoss,swapHint,previewFinalPlay,previewPlacement,selectFinalTeam,finalTable,teamOrigins,slideTeam,teamSources} from './final.mjs?v=107'
 import {tuckFlight,focusTransition,cueChange,handOrder,drawGroups,renderFans,animateTable,dealOpening,fanHand,handPositions} from './table-motion.mjs?v=101'
@@ -34,7 +30,6 @@ import {installDrag} from './drag.mjs?v=112'
 import {dreamFace,dreamArt,ruleHTML,sword,bolt} from './dream-face.mjs?v=111'
 import {audioControls} from './sound.mjs?v=88'
 import {updateTurn,updateTicker} from './turn.mjs?v=83'
-import {guide} from './guide.mjs?v=104'
 import {intro} from './intro.mjs?v=108'
 import {reveal,markLanding} from './reveal.mjs?v=87'
 import * as game from './lineup.mjs?v=112'
@@ -61,8 +56,6 @@ function launch(M){
  let spectating=false
  let soloChat,room,roomNames,playerFaces,dealNumber,selection,queued,myName
  const six=!online&&new URLSearchParams(location.search).get('limit')==='6'
- const rules=six?meta.rules.map(line=>line.replace('Keep all extras.',
-  'If all teams are full, go straight to Final Optimization. Otherwise everyone with more than six cards chooses which extras to discard face up. Start with the active player and go clockwise. Discards do not use powers.')):meta.rules
  // While the final count is still to come, keep the table looking unfinished:
  // no results card and no revealed scores until the count dialog opens.
  let countPending=false,countDone=false,finishCount
@@ -728,7 +721,6 @@ function launch(M){
   const binding=hand===null?'aria-current="true" draggable="false"':`data-hand="${hand}" draggable="${hand>=0}"`
   return `<button class="playing ${cls}" ${result?'aria-describedby="'+result+'" ':''}aria-label="${esc(c.name+(c.height>1?', stack of '+c.height+' cards':'')+' '+c.badge+' '+(c.suit||c.power)+' · '+c.condition)}" data-ref="${id}" ${binding}>${dreamFace(c,points)}</button>`
  }
- function stack(a,cls=''){return '<div class="stack '+cls+'">'+a.map(c=>card(c)).join('')+'</div>'}
  function open(title,html,kind='info'){
   clearPeek()
   modal.classList.toggle('danger',kind==='act'&&discarding())
@@ -1429,16 +1421,6 @@ function launch(M){
    <div class="hiddenCards" aria-hidden="true"></div>
    ${readyGate()?readyStatus(i):choosing?'':scoreButton(i)}</div><div class="rivalMat" ${choosing||overview||tooSmall?'inert':''}>${team(i)}</div>${tooSmall?'<span class="attackMinimum">'+smallTeamNotice+'</span>':''}</article>`
  }
- function logLine(e){
-  if(e.audit){
-   const {rivals,guess,actual}=e.audit
-   const hits=actual.filter((n,k)=>guess[k]===n).length
-   return '<div class="auditSlip"><b>'+who(e.i)+' · Due Diligence '+hits+'/'+rivals.length+'</b><span>'+(e.eligible?e.eligible+(e.eligible===1?' target':' targets'):hits?'No team cards':'No matches')+'</span>'+
-    '<div><strong>Rival</strong><strong>Guess</strong><strong>Hand</strong>'+
-    rivals.map((j,k)=>'<span>'+who(j)+'</span><span>'+guess[k]+'</span><span class="'+(actual[k]===guess[k]?'right':'wrong')+'">'+actual[k]+(actual[k]===guess[k]?' ✓':' ×')+'</span>').join('')+'</div></div>'
-  }
-  return feedLine({...e,msg:e.msg.replace(/ [(][+−-]?\d+ ★[)]\.$/,'.')},who,txt,card)
- }
  // Mirrors the room's Ready updates without touching the deal or bot RNG.
  function waitForRivals(){
   const remaining=g.seats.filter(i=>i!==me&&!readyInfo.ready.includes(i))
@@ -1497,10 +1479,6 @@ function launch(M){
   const v=state,p=v.question,a=v.active,my=v.players[me],won=!spectating&&v.winners?.length&&!countPending
   const finale=v.phase==='finalSwap'
   const rallying=!spectating&&(p?.type==='rps'||(!p&&q?.type==='rps'&&q.j===me))
-  const lastTurn=online?v.log.findIndex(e=>e.i===0&&(e.count===1||e.msg.startsWith('passed '))):-1
-  const recent=p&&(p.type==='play'&&!p.extra&&!p.mowed&&!p.ate&&!p.stacked||p.type==='finalSwap')?
-   recap(g.log.slice(0,online?(lastTurn<0?g.log.length:lastTurn):g.log.length-session.lastStart),who,M.getCard,
-    g.log[0]?.i===0&&g.log[0].msg.startsWith('drew ')&&g.log[0].delta>0?v.hand.slice(-g.log[0].delta):null):null
   const placingSecurity=p?.type==='block'&&p===deniedQuestion
   const action=placingSecurity?{title:'Place Security',hint:''}:actionPrompt(p,v,who,swapFrom==null?null:mix[swapFrom]||{})
   const pass=p?.type==='play'&&!p.extra?p.options.findIndex(o=>o.pass):-1
@@ -1511,6 +1489,20 @@ function launch(M){
    p.options.some(o=>o.mow!=null)?'Eat or mow?':'Eat at the Buffet?':'Mow for +1★?'
   const title=readyGate()?'Ready for final scoring?':countPending?'Final count':won?'':action?esc(action.title):p?finale||p.optimize?esc(swapCommand()):p.type==='endTurn'?endTitle:p.type==='play'&&!v.closing&&p.options.length>1?playTitle:txt(p.title):v.responder!=null?who(v.responder)+' is thinking...':a==null?'Final scoring':a===0&&!spectating?'Waiting for a response':who(a)+'’s turn'
   const opts=p?.options||[], handOpts=!finalPair&&opts.some(o=>Number.isInteger(o.hand))
+ // Reserve another row only when a single fan would leave too little
+ // of each card exposed to tap. Match the actual tracks to that budget.
+ function fitFan(strip){
+  const n=strip.querySelectorAll('.playing').length
+  const capacity=Math.max(7,Math.floor((strip.clientWidth-26)/37))
+  const rows=Math.max(1,Math.ceil(n/capacity))
+  root.classList.toggle('fullHand',rows>1)
+  strip.style.setProperty('--rows',rows)
+  strip.style.setProperty('--cols',Math.max(1,Math.ceil(n/rows)))
+  strip.classList.toggle('twoRows',rows>1)
+ }
+ const fanObserver=new ResizeObserver(entries=>{
+  for(const {target} of entries)if(target.isConnected)fitFan(target)
+ })
   if((p?.type==='remix'||p?.type==='finalSwap')&&!mix)mix=M.clone(my.slots)
   const inspecting=p?.type==='inspect'
   const next=placingSecurity||rallying||finale||inspecting||p?.type==='tradeOut'||p?.type==='target'?'':decision(p)
@@ -1555,8 +1547,8 @@ function launch(M){
   // The discard remains pending until confirmed. Only the local fan previews it.
   const recovered=p?.type==='recoverTo'?scoring().getCard(p.id):null
   const fanSize=v.hand.length+(recovered?1:0)
-  const handRows=fanSize>7?Math.ceil(fanSize/6):1
-  root.classList.toggle('fullHand',handRows>1)
+  fanObserver.disconnect()
+  root.classList.remove('fullHand')
   const noAttacks=v.peaceful&&!v.closing&&v.round<=M.PEACE_ROUNDS
   roundInfo.innerHTML=won?'Results':readyGate()?'Final scoring':finale?
    '<b>Final Optimization</b>':
@@ -1662,9 +1654,13 @@ function launch(M){
    // A block always uses the first copy, even if the hand has several.
    if(p?.type==='block')strip.querySelector('.selectable')?.classList.add('defenderReady')
    const n=hand.length
-   strip.style.setProperty('--rows',handRows)
-   strip.style.setProperty('--cols',Math.max(1,Math.ceil(n/handRows)))
-   strip.classList.toggle('twoRows',handRows>1)
+   if(n>7&&!won){
+    fitFan(strip)
+    fanObserver.observe(strip)
+   }else{
+    strip.style.setProperty('--rows',1)
+    strip.style.setProperty('--cols',Math.max(1,n))
+   }
    hand.forEach((el,k)=>{
     const pos=(2*k-n+1)/Math.max(2,n-1) * (p&&!rallying?1:.4)
     el.style.setProperty('--lean',pos*3.3+'deg')
@@ -1724,11 +1720,6 @@ function launch(M){
    room.ready()
   })
   $('#playOfGame')?.addEventListener('click',()=>playFilm(session.highlight,i=>i===me?myName:who(i),avatar,sound,state.rules))
-  $('#history').onclick=recent?()=>{
-   const rows=recent.rows.map(({text,priority})=>'<li'+(priority>=3?' class="yourNews"':'')+'>'+txt(text)+'</li>').join('')
-   open('Since your last play','<ol class="newsList">'+rows+'</ol>'+(recent.draw?'<p class="latestDraw">'+txt(recent.draw)+'</p>':'')+'<button id="newsHistory">Full play log</button>')
-   $('#newsHistory').onclick=historyLog
-  }:historyLog
   {
    root.querySelectorAll('[data-stack-hand] button').forEach(b=>b.setAttribute('aria-label','Stack a Chef for free. '+b.getAttribute('aria-label')))
    root.querySelectorAll('[data-mow] button').forEach(b=>b.setAttribute('aria-label','Mow for +1 star. '+b.getAttribute('aria-label')))
@@ -1751,7 +1742,7 @@ function launch(M){
    if(mix)updateSwapHint(action?.hint??cornerHint())
    updateTurn(rallying?{...state,question:null}:state)
    const shared=won||target?null:root.querySelector('.shared')
-   const timeline={log:v.log,who,spectating,details:$('#history').onclick}
+   const timeline={log:v.log,who,spectating,faces:playerFaces,name:i=>!spectating&&i===me?myName:who(i)}
    if(online)room.mountChat(shared,won?$('#replayInterest'):null,timeline)
    else soloChat?.mount(shared,null,timeline)
    const milestone=v.closing&&!previous?.closing&&!finale&&!won?'Deck empty · Scoring only':null
@@ -1772,14 +1763,12 @@ function launch(M){
    }
   }
  }
- function historyLog(){showHistory({log:state.log,logLine,open,modal})}
  $('#welcome').onclick=()=>{
   if(showingIntro||cancelReveal)return
   clearTimeout(timer)
   showingIntro=true
   teach().finally(()=>{showingIntro=false;schedule()})
  }
- $('#rules').onclick=()=>open(meta.title,guide(key,'<div class="rules"><b>'+esc(meta.goal)+'</b>'+rules.map(t=>'<p>'+esc(t)+'</p>').join('')+'</div><details><summary>Card guide</summary>'+stack(scoring().cards,'gallery')+'</details>',scoringExample(scoring().cards,dreamArt,state?.rules),six))
  $('#reset').onclick=()=>{
   if(online)return room.room()
   open('Deal again?','<p>Start a fresh game.</p><button id="deal" class="gold">New game</button>')

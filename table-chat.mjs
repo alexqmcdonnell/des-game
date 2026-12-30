@@ -15,7 +15,7 @@ export function tableChat(post){
  form.id='chatEntry'
  form.setAttribute('aria-label','Chat')
  form.innerHTML='<button type="button" aria-label="Cancel message">'+svg('M6 6l12 12M18 6 6 18')+'</button>'+
-  '<input aria-label="Message" autocomplete="off" maxlength="60" placeholder="Chat" enterkeyhint="send" required>'+
+  '<input aria-label="Message" autocomplete="off" maxlength="60" placeholder="Message" enterkeyhint="send" required>'+
   '<button type="submit" aria-label="Send message" disabled>'+svg('M12 20V4m-7 7 7-7 7 7')+'</button>'
  const input=form.querySelector('input'),send=form.lastElementChild
  const bubble=document.createElement('div')
@@ -109,20 +109,21 @@ export function tableChat(post){
  dialog.setAttribute('aria-label','Chat')
  dialog.innerHTML='<div class="chatHead"><h2>Chat</h2><button type="button" aria-label="Close chat">'+svg('M6 6l12 12M18 6 6 18')+'</button></div>'+
   '<div role="log" aria-live="polite"></div><small role="status"></small>'
- const details=document.createElement('button')
- details.className='chatDetails'
- details.textContent='Play log'
- dialog.querySelector('.chatHead h2').after(details)
- details.hidden=true
  const log=dialog.querySelector('[role=log]')
  const error=dialog.querySelector('small')
  const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
- let viewportEvents,closing
+ let viewportEvents,closing,pending
+ // In the testing shell only the outer visual viewport follows the keyboard.
+ const frame=window.frameElement
+ const viewport=(frame?parent:window).visualViewport
  function fitChat(){
-  // iOS can pan the layout viewport as well as shrinking the visible area.
   const pinned=log.scrollHeight-log.scrollTop-log.clientHeight<20
-  dialog.style.setProperty('--chat-top',(window.visualViewport?.offsetTop??0)+'px')
-  dialog.style.setProperty('--chat-height',(window.visualViewport?.height??innerHeight)+'px')
+  const origin=(viewport?.offsetTop??0)-(frame?.getBoundingClientRect().top??0)
+  const top=Math.max(0,origin)
+  const bottom=Math.min(innerHeight,origin+(viewport?.height??innerHeight))
+  dialog.style.setProperty('--chat-top',top+'px')
+  dialog.style.setProperty('--chat-height',Math.max(0,bottom-top)+'px')
+  dialog.classList.toggle('keyboardUp',bottom-top<innerHeight-90)
   if(pinned)log.scrollTop=log.scrollHeight
  }
  function closeHistory(){
@@ -133,10 +134,11 @@ export function tableChat(post){
   closing.onfinish=()=>dialog.close()
  }
  send.onpointerdown=e=>{
-  if(dialog.open&&document.activeElement===input)e.preventDefault()
+  if((dialog.open)&&document.activeElement===input)e.preventDefault()
  }
  function openHistory(){
   if(dialog.open)return
+  dialog.classList.toggle('lobbyPopup',strip.isConnected&&strip.nextElementSibling?.id==='roomNote')
   if(current)leave()
   editing=false
   button.hidden=false
@@ -144,15 +146,17 @@ export function tableChat(post){
   dialog.append(form)
   viewportEvents=new AbortController()
   const options={signal:viewportEvents.signal}
-  window.visualViewport?.addEventListener('resize',fitChat,options)
-  window.visualViewport?.addEventListener('scroll',fitChat,options)
+  viewport?.addEventListener('resize',fitChat,options)
+  viewport?.addEventListener('scroll',fitChat,options)
   window.addEventListener('resize',fitChat,options)
+  input.autofocus=dialog.classList.contains('lobbyPopup')||!log.childElementCount
   dialog.showModal()
+  if(input.autofocus)input.focus({preventScroll:true})
   fitChat()
   log.scrollTop=log.scrollHeight
   if(!reducedMotion.matches)dialog.animate?.([{opacity:0,transform:'translateY(14px) scale(.94)'},{opacity:1,transform:'none'}],
    {duration:165,easing:'ease-out'})
-  if(!log.childElementCount)input.focus({preventScroll:true})
+
  }
  function historyTrigger(el){
   if(!el)return
@@ -189,7 +193,7 @@ export function tableChat(post){
   error.textContent=''
   show()
  }
- let eventCount=0
+ let eventCount=0,seenDeal=false,replyTimer
  function insert(row,order){
   row.dataset.order=order
   let next=null
@@ -197,19 +201,32 @@ export function tableChat(post){
   log.insertBefore(row,next)
  }
  function syncPlays(timeline){
-  details.hidden=!timeline
   if(!timeline)return
-  details.onclick=()=>{dialog.close();timeline.details()}
-  const {log:events,who}=timeline
+  const {log:events,who,name=who,faces}=timeline
   const pinned=log.scrollHeight-log.scrollTop-log.clientHeight<20
   while(eventCount<events.length){
    const index=events.length-1-eventCount++
    const line=tickerLine(events[index],events[index+1])
-   if(!line)continue
-   const row=document.createElement('p')
-   row.textContent=line.map((part,k)=>typeof part==='number'?seatLabel(line,k,who,timeline.spectating):part).join('')
-   insert(row,eventCount)
+   if(line){
+    const row=document.createElement('p')
+    row.textContent=line.map((part,k)=>typeof part==='number'?seatLabel(line,k,who,timeline.spectating):part).join('')
+    insert(row,eventCount)
+   }
+   const talk=events[index].talk
+   if(!talk)continue
+   const {speaker,target,prefix,suffix}=talk
+   const message={name:who(speaker),face:faces?.[speaker]??0,text:(prefix+name(target)+suffix).toLowerCase()}
+   record(message,eventCount)
+   if(!seenDeal)continue // Restore history silently on reconnect.
+   clearTimeout(replyTimer)
+   // Give the knockout its own beat first. A live chat always wins.
+   replyTimer=setTimeout(()=>{
+    if(current||queue.length||editing||dialog.open||!shared?.isConnected||document.hidden)return
+    queue.push(message)
+    show()
+   },1500)
   }
+  seenDeal=true
   if(pinned)log.scrollTop=log.scrollHeight
  }
  function record(message,after){
@@ -223,8 +240,9 @@ export function tableChat(post){
   insert(row,(after??eventCount)+.5)
   if(dialog.open&&!reducedMotion.matches)row.animate?.([{opacity:0,transform:'translateY(7px)'},{opacity:1,transform:'none'}],
    {duration:140,easing:'ease-out'})
-  headline(message.name+' · '+message.text)
+  if(!message.pending)headline(message.name+' · '+message.text)
   if(pinned||message.own)log.scrollTop=log.scrollHeight
+  return row
  }
  function close(){
   if(dialog.open){closeHistory();return}
@@ -250,14 +268,28 @@ export function tableChat(post){
   e.preventDefault()
   if(sending||!input.value.trim())return
   const text=input.value.trim()
+  // Only one send can be in flight. Either polling or the POST can confirm it first.
+  const optimistic=dialog.open
+  if(optimistic){
+   pending={text:text.normalize('NFC').replace(/[\p{Cc}\u202a-\u202e\u2066-\u2069]/gu,' ').replace(/\s+/gu,' ').trim(),
+    row:record({own:true,name:'You',text,pending:true})}
+   input.value=''
+   input.focus({preventScroll:true})
+  }
   sending=true
   validate()
   if(!dialog.open)close()
   error.textContent=''
   try{
    await post(text)
-   if(input.value.trim()===text)input.value=''
+   if(!optimistic&&input.value.trim()===text)input.value=''
   }catch(e){
+   if(optimistic){
+    if(!pending)return // A poll already confirmed delivery.
+    pending.row.remove()
+    pending=null
+    if(!input.value)input.value=text
+   }
    if(dialog.open){error.textContent=e.message;return}
    queue.unshift({name:'Chat',text:e.message,face:0})
    show()
@@ -272,6 +304,15 @@ export function tableChat(post){
     last=m.id
     const own=m.seat===room.me
     const message={own,name:own?'You':m.author??room.names[m.seat],face:room.faces?.[m.seat]??0,text:m.text}
+    if(own&&pending?.text===m.text){
+     const row=pending.row
+     pending=null
+     row.lastElementChild.textContent=m.text
+     const order=(m.after??eventCount)+.5
+     if(Number(row.dataset.order)!==order){row.remove();insert(row,order)}
+     headline(message.name+' · '+message.text)
+     continue
+    }
     record(message,m.after)
     if(initial||dialog.open||strip.isConnected||room.status==='lobby')continue
     queue.push(message)
@@ -309,6 +350,7 @@ export function tableChat(post){
    if(queue.length)queueMicrotask(show)
   },
   dispose(){
+   clearTimeout(replyTimer)
    strip.remove()
    viewportEvents?.abort()
    closing?.cancel()

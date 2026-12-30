@@ -932,7 +932,6 @@ body:has(dialog.chatHistory[open]){overflow:hidden;overscroll-behavior:none}
 .stackDecision{display:flex;gap:8px}
 .stackDecision button{flex:1;min-height:46px}
 .chatHistory [role=log] p{margin:0 2px 12px;color:#dae6f0;font:400 15px/1.35 var(--ui-sans);overflow-wrap:anywhere}
-.chatHistory .chatDetails{margin-left:auto;border-radius:10px;padding:0 8px;white-space:nowrap;color:var(--ui-accent);font:600 15px var(--ui-sans)}
 .chatHistory button[hidden]{display:none}
 
 @media (max-width:640px), (max-height:540px), (pointer:coarse){
@@ -947,6 +946,14 @@ dialog.chatHistory{
  margin:0 auto;width:min(440px,calc(100% - 36px));height:var(--popup-height);
  max-height:none;overflow:hidden;padding:10px;gap:8px
 }
+dialog.chatHistory.keyboardUp{
+ --popup-height:min(460px,calc(var(--visible) - 24px));
+ top:calc(var(--chat-top,0px) + var(--visible) - var(--popup-height) - 10px)
+}
+.chatHistory .chatHead{min-height:44px}
+.chatHistory #chatEntry{width:100%;margin:0;min-width:0}
+.chatHistory #chatEntry button{flex:0 0 44px}
+.chatHistory [role=log]{overflow-anchor:none}
 .chatHistory [role=log]{height:auto;flex:1}
 .chatHistory #chatEntry:focus-within{border-color:var(--ui-accent)}
 .chatHistory #chatEntry input:focus{outline:none}

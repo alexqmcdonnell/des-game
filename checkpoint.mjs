@@ -1,3 +1,4 @@
+import {botTalk} from './bot-talk.mjs'
 import {historyRecorder} from './match-history.mjs?v=83'
 // One local table. Bump VERSION if a rule, bot, option ordering or RNG change
 // would give an old sequence of choices a different meaning.
@@ -88,6 +89,7 @@ function table(M,config,saved=null,verify=null){
  // mixed table restores both the seats and their exact decision sequence.
  if(mixed)g.styles=g.seats.map(i=>i?['rush','engine','attack'][(seed+i-1)%3]:null)
  if(six)g.handLimit=6
+ const react=botTalk(g.seats.slice(1),g.styles??[],seed)
  const stream=M.play(g),moves=[]
  let saveEnabled=!!saved
  const history=historyRecorder()
@@ -106,8 +108,9 @@ function table(M,config,saved=null,verify=null){
   // boundary during replay without storing identities or logs.
   if(!q.i&&!q.extra&&!cancel&&!q.stackOnly&&(q.type==='place'||q.type==='play'&&(q.options[index].pass||q.options[index].a!=null)))
    session.lastStart=before
-  const {turn,round}=g
+  const {turn,round,turnNumber}=g
   const next=stream.next(index)
+  react(g,before,q,turnNumber,round)
   history.step(g,turn,round,q.type==='finalSwap',next.value,cancel,q.type)
   const events=g.log.length-before
   session.q=next.done?null:next.value

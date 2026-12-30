@@ -1,3 +1,4 @@
+import {botTalk} from '../bot-talk.mjs'
 // The room stores the shuffle seed and accepted option indices server-side.
 // Only viewer-safe projections cross the network. No game state is global.
 import {create,play,view,RULES,canCancel,eventFor,scoringFor} from '../lineup.mjs'
@@ -51,6 +52,7 @@ function perspective(names,me){
     'removed','gift','swap','optimize','final','recovered','offer','eligible','prior','stacked','eat','meal','food','mealBonus']){
    if(e[k]!==undefined)entry[k]=e[k]
   }
+  if(e.talk)entry.talk={...e.talk,speaker:seat(e.talk.speaker),target:seat(e.talk.target)}
   if(e.target!=null)entry.target=seat(e.target)
   if(e.attacker!=null)entry.attacker=seat(e.attacker)
   // The mower is audible to everyone. Keep both slot indices private.
@@ -73,7 +75,7 @@ function perspective(names,me){
 
 // A fresh engine starts with a peaceful opener. A saved decision stream
 // without the rule flag predates it, even if nobody has made a move yet.
-export function table({seed,first=0,names,moves,peaceful=moves===undefined,rules=moves===undefined?RULES:0}){
+export function table({seed,first=0,names,keys=[],moves,peaceful=moves===undefined,rules=moves===undefined?RULES:0}){
  if(moves===undefined)moves=[]
  if(!Number.isInteger(seed)||seed<0||seed>0xffffffff||!Array.isArray(moves))throw new RangeError('Invalid deal')
  if(!Array.isArray(names)||names.length<2||names.length>6||
@@ -81,6 +83,7 @@ export function table({seed,first=0,names,moves,peaceful=moves===undefined,rules
     new Set(names.map(n=>n.toLowerCase())).size!==names.length)throw new RangeError('Invalid players')
  const g=create(random(seed),first,names.length,undefined,Number.isInteger(rules)?rules:0)
  g.peaceful=peaceful===true
+ const react=botTalk(g.seats.filter(i=>keys?.[i]===null),g.seats.map(i=>['balanced','rush','engine','attack'][i%4]),seed)
  const stream=play(g,g.seats.map(token))
  const history=historyRecorder()
  let q=stream.next().value,closingCount=null
@@ -89,8 +92,10 @@ export function table({seed,first=0,names,moves,peaceful=moves===undefined,rules
   if(!q||!Number.isInteger(index))throw new RangeError('Invalid move')
   const cancel=index===-1&&canCancel(q)
   if(!cancel&&(index<0||index>=q.options.length))throw new RangeError('Invalid move')
-  const {turn,round}=g
+  const before=g.log.length
+  const {turn,round,turnNumber}=g
   const next=stream.next(index)
+  react(g,before,q,turnNumber,round)
   history.step(g,turn,round,q.type==='finalSwap',next.value,cancel,q.type)
   q=next.done?null:next.value
   closingCount=turn!==g.turn?g.hands[turn].length:null
