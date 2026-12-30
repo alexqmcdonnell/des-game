@@ -47,7 +47,7 @@ export function diningNeighbors(row,slot,rules=ta){
   return Lt(row,slot).filter(i=>(rules>=46 || row[i]!==23) && (rules!==43 || ze(row[i])!==ot))
 }
 function jn(e, t, n = false, o = ta) {
-  return jnRaw(e, t, n, o).filter((q) => o >= 46 || e[q.slot] !== 23);
+  return jnRaw(e, t, n, o).filter((q) => (o >= 46 || e[q.slot] !== 23) && canJoinTeam(e,t,q.slot,o));
 }
 function jnRaw(e, t, n = false, o = 18) {
   if (!n && t === Ie && o >= 14) return ba(e).flatMap((r) => {
@@ -82,7 +82,7 @@ function zn(e, t, n = 36) {
 function fo(e, t, n) {
   return e === 4 && (t === 6 || t === 8 || t === 10) || e === 14 && n && t != null;
 }
-var restricted47, aura46, preAura, prevRules, legacyqi, threeqi, oldqi, trialqi;
+var prior48, restricted47, aura46, preAura, prevRules, legacyqi, threeqi, oldqi, trialqi;
 function kt(e) {
   let t = e < 11, n = e < 43 ? Re.slice(0, e < 29 ? 20 : Re.length) : Re;
   if(e===47){
@@ -96,6 +96,10 @@ function kt(e) {
   if(e>=38 && e<46){
     if(n===Re)n=Re.slice()
     n[23]={...n[23],condition:'Take any non-Gamemaster card from the deck into your hand. Gamemaster cannot be moved or removed until Final Optimization.'}
+  }
+  if(e<49){
+    if(n===Re)n=Re.slice()
+    n[14]={...n[14],condition:n[14].condition.replace('Only 1 Captain per team. ','')}
   }
   if(e>=29 && e<43){
     n[21]={...n[21], stars:3,badge:'★3',attack:true,blockable:true,timing:'play',condition:'Swap positions of 2 cards. Then attack: swap positions of 2 cards on a rival team.'}
@@ -118,7 +122,7 @@ function kt(e) {
       o.set(m, C);
     }
     return o.get(m);
-  } : e<48 ? id=>id===23?n[23]:Ke(id) : Ke, r = (m, k) => t && m[k] === In && m.filter((C) => C === In).length > 1;
+  } : e<49 ? id=>id===23||id===14?n[id]:Ke(id) : Ke, r = (m, k) => t && m[k] === In && m.filter((C) => C === In).length > 1;
   function i(m, k, C) {
     if (m == null || k == null) return 0;
     let q = !t && m === In && !C && a(k).stars === 2;
@@ -164,7 +168,7 @@ function kt(e) {
   return { cards: n, getCard: a, doubleCount: f, rail: s, gain: i, builds: c, echoes: r, doubled: l, plus: b, tally: g, localScore: v, bonuses: T, score: A };
 }
 var Mi, wa, Xt, $r, Po, Cu, Mu, Tu, Hn, zt, In, vt, ot, Ro, rn, Ci, Lu, po, Re, $o, Bn, Nr, ft, Au, ga, gt, qu, Pr, Ie, dn, Ti, Li, Eu, at, Rr, Pe, Ye, ze, Wt, Dr, ka, Ht, ya, Ai, ba, Ft, Lt, Zt, Ut, qi, Pu, Ru, $u, Nu, Du, Iu, Hu, Fu, Bu, Ou, ju, zu, Wu, Yu, Gu, _u, Vu, ut, Ei, Pi, Ri, $i, Ni, Di, Sa, Ii, xa, Xe = lt(() => {
-  Mi = [0, 1, 2, 3], wa = ["You", "Ruby", "Miles", "Vera", "Nina", "Felix"], Xt = ["A1", "A2", "A3", "B1", "B2", "B3"], $r = [[0, 1], [1, 2], [3, 4], [4, 5], [0, 3], [1, 4], [2, 5]], Po = Xt.map((e, t) => $r.flatMap(([n, o]) => t === n ? [o] : t === o ? [n] : [])), Cu = ["#ad1633", "#7822a9", "#9b3921", "#3d51af", "#282b34", "#006b62", "#aa4700", "#61447c", "#507100", "#731836", "#0c5486", "#b12b71", "#08703f", "#864016", "#00717f", "#465f27", "#a3122a", "#6b2fb3", "#2f7d6b", "#3f7f1a"], Mu = [3, 4, 4, 3, 4, 7, 5, 6, 6, 4, 6, 4, 2, 7, 4, 4, 4, 5, 4, 4, 3, 3, 3, 2], Tu = [["Doctor", 1, "Resuscitate", "Add any card from the Discard pile to your hand or team."], ["DJ", 2, "Remix", "Rearrange your team. Then Attack: Swap 1 rival teammate with 1 card from your hand."], ["Costco", 1, "Buy in Bulk", "Draw 2 cards."], ["Disney", 2, "FastPass", "Play another Des, then draw 1 card."], ["Ref", 1, "Official Ruling", "Double ★ for adjacent Pickle, Skipper, and Jockey. (Apply multiplication last.)"], ["Security", 0, "Fort Knox", "When attacked, play Security into an empty spot to block. Adjacent teammates are protected."], ["Jockey", 1, "Inside Rail", "+2★ in the left column."], ["Contractor", 1, "Home Inspection", "Attack: See a rival’s full hand. Take any 1 card."], ["Pickle", 3, "Rally", "Attack: Challenge a rival to rock paper scissors. Winner takes 1 card from loser’s team and adds to their hand."], ["Dining", 2, "Gluten-Free Menu", "Eat up to 2 adjacent teammates. Add the ★ on each card. (Can’t eat if team is full. Loses meal if moved.)"], ["Skipper", 2, "Takeout", "Attack: Discard 1 Des from a rival’s team."], ["Bartender", 2, "On the House", "Attack: Discard 1 rival card. Replace it with 1 from your hand. Then draw 1 card."], ["Investor", 1, "Due Diligence", "Special Attack: Guess each rival’s hand size. For each correct guess, take 1 card from that team into your hand. (Cannot be blocked by Security)"], ["Chef", 2, "Pancake Stack", "Stack Chefs in this slot for +2★ each. Stacking doesn’t count as a move."], ["Captain", 2, "All Aboard", "Double ★ for the card directly above or below. (Apply multiplication last.)"], ["Hiker", 1, "Summit", "+2★ per adjacent card with 0★ or 1★."], ["Santa", 2, "Christmas Spirit", "Choose a player. They give you 1 card of their choice. They then draw 1 card."], ["Concert", 2, "Deja Vu", "+2★ per teammate directly left or right with 2★ on the card."], ["Yoga", 1, "Hold the Pose", "+3★ if you keep your team unchanged during Final Optimization."], ["Lawn Care", 1, "Weekly Mow", "Once per turn, you may tuck 1 card from your hand here, then draw 1. +1★ each, up to +4★. (Mowing doesn’t count as a move. Discard the stack if Lawn Care moves.)"], ["Parking", 1, "Perfect Spot", "+3★ in the top right corner."], ["Engineer", 2, "Floor Plan", "+4★ if this row’s cards are exactly 1★ → 2★ → 3★ from left to right."], ["Pitch Perfect", 3, "Riff Off", "Attack: Challenge a rival. Secretly choose whether to Harmonize or Solo. Both Harmonize: Both players draw 1. Both Solo: Discard 1 from each other’s teams. One Solo: Soloist takes 1 from rival’s team."], ["Gamemaster", 3, "Bend the Rules", "Choose any card from the deck, reveal it, then add it to your hand. Protected from attacks."]], Hn = 4, zt = 16, In = 17, vt = 18, ot = 19, Ro = 3, rn = { yoga: "still", lawnStep: 2, lawnMax: 4, lawnWilt: true, santa: "giver" };
+  Mi = [0, 1, 2, 3], wa = ["You", "Ruby", "Miles", "Vera", "Nina", "Felix"], Xt = ["A1", "A2", "A3", "B1", "B2", "B3"], $r = [[0, 1], [1, 2], [3, 4], [4, 5], [0, 3], [1, 4], [2, 5]], Po = Xt.map((e, t) => $r.flatMap(([n, o]) => t === n ? [o] : t === o ? [n] : [])), Cu = ["#ad1633", "#7822a9", "#9b3921", "#3d51af", "#282b34", "#006b62", "#aa4700", "#61447c", "#507100", "#731836", "#0c5486", "#b12b71", "#08703f", "#864016", "#00717f", "#465f27", "#a3122a", "#6b2fb3", "#2f7d6b", "#3f7f1a"], Mu = [3, 4, 4, 3, 4, 7, 5, 6, 6, 4, 6, 4, 2, 7, 4, 4, 4, 5, 4, 4, 3, 3, 3, 2], Tu = [["Doctor", 1, "Resuscitate", "Add any card from the Discard pile to your hand or team."], ["DJ", 2, "Remix", "Rearrange your team. Then Attack: Swap 1 rival teammate with 1 card from your hand."], ["Costco", 1, "Buy in Bulk", "Draw 2 cards."], ["Disney", 2, "FastPass", "Play another Des, then draw 1 card."], ["Ref", 1, "Official Ruling", "Double ★ for adjacent Pickle, Skipper, and Jockey. (Apply multiplication last.)"], ["Security", 0, "Fort Knox", "When attacked, play Security into an empty spot to block. Adjacent teammates are protected."], ["Jockey", 1, "Inside Rail", "+2★ in the left column."], ["Contractor", 1, "Home Inspection", "Attack: See a rival’s full hand. Take any 1 card."], ["Pickle", 3, "Rally", "Attack: Challenge a rival to rock paper scissors. Winner takes 1 card from loser’s team and adds to their hand."], ["Dining", 2, "Gluten-Free Menu", "Eat up to 2 adjacent teammates. Add the ★ on each card. (Can’t eat if team is full. Loses meal if moved.)"], ["Skipper", 2, "Takeout", "Attack: Discard 1 Des from a rival’s team."], ["Bartender", 2, "On the House", "Attack: Discard 1 rival card. Replace it with 1 from your hand. Then draw 1 card."], ["Investor", 1, "Due Diligence", "Special Attack: Guess each rival’s hand size. For each correct guess, take 1 card from that team into your hand. (Cannot be blocked by Security)"], ["Chef", 2, "Pancake Stack", "Stack Chefs in this slot for +2★ each. Stacking doesn’t count as a move."], ["Captain", 2, "All Aboard", "Double ★ for the card directly above or below. (Only 1 Captain per team. Apply multiplication last.)"], ["Hiker", 1, "Summit", "+2★ per adjacent card with 0★ or 1★."], ["Santa", 2, "Christmas Spirit", "Choose a player. They give you 1 card of their choice. They then draw 1 card."], ["Concert", 2, "Deja Vu", "+2★ per teammate directly left or right with 2★ on the card."], ["Yoga", 1, "Hold the Pose", "+3★ if you keep your team unchanged during Final Optimization."], ["Lawn Care", 1, "Weekly Mow", "Once per turn, you may tuck 1 card from your hand here, then draw 1. +1★ each, up to +4★. (Mowing doesn’t count as a move. Discard the stack if Lawn Care moves.)"], ["Parking", 1, "Perfect Spot", "+3★ in the top right corner."], ["Engineer", 2, "Floor Plan", "+4★ if this row’s cards are exactly 1★ → 2★ → 3★ from left to right."], ["Pitch Perfect", 3, "Riff Off", "Attack: Challenge a rival. Secretly choose whether to Harmonize or Solo. Both Harmonize: Both players draw 1. Both Solo: Discard 1 from each other’s teams. One Solo: Soloist takes 1 from rival’s team."], ["Gamemaster", 3, "Bend the Rules", "Choose any card from the deck, reveal it, then add it to your hand. Protected from attacks."]], Hn = 4, zt = 16, In = 17, vt = 18, ot = 19, Ro = 3, rn = { yoga: "still", lawnStep: 2, lawnMax: 4, lawnWilt: true, santa: "giver" };
   Ci = /* @__PURE__ */ new Set([22, 1, 7, 8, 10, 11]), Lu = /* @__PURE__ */ new Set([12]), po = 2, Re = Tu.map(([e, t, n, o], a) => ({ id: a, art: a >= 13 ? a + 2 : a, name: e + " Des", stars: t, power: n, badge: "★" + t, color: Cu[a] || "#091c32", timing: a === 5 ? "guard" : [4, 6, 13, 14, 15, 17, 18, 19, 20, 21].includes(a) ? "score" : "play", text: n, condition: o, attack: Ci.has(a) || Lu.has(a), blockable: Ci.has(a), count: Mu[a] })), $o = (e, t) => e.name.localeCompare(t.name, "en"), Bn = 13, Nr = 8, ft = (e) => "Chef (stack of " + e + ")";
   Au = Array.from({ length: Nr - 1 }, (e, t) => ({ ...Re[Bn], id: It(t + 2), height: t + 2, count: 0 }));
   Re[Bn].height = 1;
@@ -175,7 +179,7 @@ var Mi, wa, Xt, $r, Po, Cu, Mu, Tu, Hn, zt, In, vt, ot, Ro, rn, Ci, Lu, po, Re, 
   ya = Dr.map((e, t) => ({ slot: t, point: e })), Ai = () => ya, ba = (e) => e.includes(null) ? ya.filter((t) => e[t.slot] == null) : ya, Ft = (e, t, n = 18) => n >= 18 && !e.some((o, a) => a !== t && o == null);
   Lt = (e, t) => Po[t].filter((n) => e[n] != null);
   Zt = (e, t) => e[t] != null && e[t] !== 5 && Po[t].some((n) => e[n] === 5), Ut = (e, t, n) => Math.abs(t - n) === 3;
-  qi = kt(48), restricted47 = kt(47), aura46 = kt(46), preAura = kt(43), prevRules = kt(42), trialqi = kt(41), oldqi = kt(39), threeqi = kt(38), legacyqi = kt(37), Pu = kt(36), Ru = kt(33), $u = kt(32), Nu = kt(31), Du = kt(30), Iu = kt(29), Hu = kt(23), Fu = kt(22), Bu = kt(20), Ou = kt(19), ju = kt(17), zu = kt(15), Wu = kt(14), Yu = kt(13), Gu = kt(12), _u = kt(11), Vu = kt(10), ut = (e) => e < 11 ? Vu : e < 12 ? _u : e === 12 ? Gu : e === 13 ? Yu : e === 14 ? Wu : e === 15 ? zu : e < 18 ? ju : e < 20 ? Ou : e === 20 ? Bu : e < 23 ? Fu : e < 29 ? Hu : e === 29 ? Iu : e === 30 ? Du : e === 31 ? Nu : e === 32 ? $u : e < 36 ? Ru : e < 37 ? Pu : e < 38 ? legacyqi : e < 39 ? threeqi : e < 41 ? oldqi : e < 42 ? trialqi : e < 43 ? prevRules : e < 46 ? preAura : e === 46 ? aura46 : e === 47 ? restricted47 : qi, { gain: Ei, builds: Pi, echoes: Ri, doubled: $i, plus: Ni, tally: Di, localScore: Sa, bonuses: Ii, score: xa } = qi;
+  qi = kt(49), prior48 = kt(48), restricted47 = kt(47), aura46 = kt(46), preAura = kt(43), prevRules = kt(42), trialqi = kt(41), oldqi = kt(39), threeqi = kt(38), legacyqi = kt(37), Pu = kt(36), Ru = kt(33), $u = kt(32), Nu = kt(31), Du = kt(30), Iu = kt(29), Hu = kt(23), Fu = kt(22), Bu = kt(20), Ou = kt(19), ju = kt(17), zu = kt(15), Wu = kt(14), Yu = kt(13), Gu = kt(12), _u = kt(11), Vu = kt(10), ut = (e) => e < 11 ? Vu : e < 12 ? _u : e === 12 ? Gu : e === 13 ? Yu : e === 14 ? Wu : e === 15 ? zu : e < 18 ? ju : e < 20 ? Ou : e === 20 ? Bu : e < 23 ? Fu : e < 29 ? Hu : e === 29 ? Iu : e === 30 ? Du : e === 31 ? Nu : e === 32 ? $u : e < 36 ? Ru : e < 37 ? Pu : e < 38 ? legacyqi : e < 39 ? threeqi : e < 41 ? oldqi : e < 42 ? trialqi : e < 43 ? prevRules : e < 46 ? preAura : e === 46 ? aura46 : e === 47 ? restricted47 : e === 48 ? prior48 : qi, { gain: Ei, builds: Pi, echoes: Ri, doubled: $i, plus: Ni, tally: Di, localScore: Sa, bonuses: Ii, score: xa } = qi;
 });
 Xe();
 Xe();
@@ -474,7 +478,11 @@ function $s(e, t, n = "balanced", o = 2) {
   }
   return 0;
 }
-var ta = 48;
+var ta = 49;
+// Only active teammates count. An exchange can replace the existing Captain.
+export function canJoinTeam(row, id, slot = -1, rules = ta) {
+  return rules < 49 || id !== 14 || !row.some((card, i) => card === 14 && i !== slot);
+}
 function ff(e) {
   return e.type === "place" || (e.targetFirst ? e.type === "tradeOut" : e.type === "target" && !!e.trade);
 }
@@ -530,7 +538,7 @@ function Ic(e, t, n) {
   a.push(...or(e, n, n >= 45));
   let r = (i) => ze(i) === 13 && Pe(i) < Re[13].count;
   return t.forEach((i, c) => (i !== 5 || n >= 2) && e.forEach((f, l) => {
-    if (f === 23 && n < 45) return;
+    if ((f === 23 && n < 45) || !canJoinTeam(e,i,l,n)) return;
     let s = Ht(e);
     if (i === 13 && n >= 2 && r(f)) {
       if (n >= 26) return;
@@ -602,6 +610,8 @@ function* bf(e, t = wa) {
     for (let _ of b) _ !== w && (M == null || _ === M) && (V === 8 || V === 22 || q(_)) && l[_].forEach((J, te) => {
       J != null && (J !== 23 || (e.rules >= 46 && V === 12)) && (!n[V].blockable || !Zt(l[_], te)) && O.push({ id: J, slot: te, target: _, card: a(J), label: ke(J), desc: t[_] });
     });
+    if (e.rules >= 49 && (V === 1 || V === 11))
+      return O.filter(({target,slot}) => s[w].some(id => canJoinTeam(l[target],id,slot,e.rules)));
     return O;
   }
   function* N(w) {
@@ -612,7 +622,7 @@ function* bf(e, t = wa) {
       M.push(O);
       do {
         if (J = yield* m(w, "target", "Remix · Attack", "Choose 1 card to take.", M, { c: 1, trade: true, targetFirst: true }), J.pass) return;
-        _ = yield* m(w, "tradeOut", "Take " + ke(J.id), "Choose 1 card to give.", V, { c: 1, targetFirst: true, target: J.target, slot: J.slot });
+        _ = yield* m(w, "tradeOut", "Take " + ke(J.id), "Choose 1 card to give.", V.filter(o => canJoinTeam(l[J.target],o.id,J.slot,e.rules)), { c: 1, targetFirst: true, target: J.target, slot: J.slot });
       } while (!_);
     } else {
       V.push(O);
@@ -663,7 +673,7 @@ function* bf(e, t = wa) {
     }
     let ue = O ? "Take the target into your hand for a later play." : _ ? "Choose a rival Des to discard. Then select its replacement." : "Send the target to the discard pile.", { target: ne, slot: ge, id: xe } = yield* m(w, "target", J + " a rival Des", ue, te, _ ? { c: M } : { c: M, j: V, ...(riffPrize?{riffPrize:true}:{}) }), ve, Be;
     if (_) {
-      let Me = yield* m(w, "gift", "On the House", "Choose a card from your hand to replace " + ke(xe) + " on " + c(ne) + " team.", s[w].map((_e, Te) => ({ ...r(_e), hand: Te, label: "Give " + ke(_e) })), { c: M, j: ne, slot: ge });
+      let Me = yield* m(w, "gift", "On the House", "Choose a card from your hand to replace " + ke(xe) + " on " + c(ne) + " team.", s[w].map((_e, Te) => ({ ...r(_e), hand: Te, label: "Give " + ke(_e) })).filter(o => canJoinTeam(l[ne],o.id,ge,e.rules)), { c: M, j: ne, slot: ge });
       ve = Me.id, Be = Me.hand;
     }
     if (v(w, "targeted " + c(ne) + " " + ke(xe) + (_ ? " with " + ke(ve) : "") + "."), M !== 8 && n[M].blockable && (yield* k(w, ne, M, ge, { gift: ve, verb: J }))) return;
@@ -861,8 +871,14 @@ function* bf(e, t = wa) {
   function* P(w, M = false, V = false, O = null) {
     let _ = s[w], J = e.rules >= 22 && !M && !e.closing && !l[w].includes(null);
     if (!_.length && (!J || e.rules >= 26)) return;
-    let te = e.rules >= 2, ue = l[w], ne = _.flatMap((wt, Rt) => wt === 5 && !e.closing && !te ? [] : [{ ...r(wt), hand: Rt, label: "Place " + ke(wt) }]), ge = !e.closing && _.every((wt) => wt === 5), xe = !M && !e.closing && (ge || !ue.includes(null));
+    let te = e.rules >= 2, ue = l[w], ne = _.flatMap((wt, Rt) => (wt === 5 && !e.closing && !te) || (wt === 14 && e.rules >= 49 && !jn(ue,wt,e.closing,e.rules).length) ? [] : [{ ...r(wt), hand: Rt, label: "Place " + ke(wt) }]), ge = !e.closing && _.every((wt) => wt === 5), xe = !M && !e.closing && (ge || !ue.includes(null));
     M && ne.push({ pass: true, label: "Skip extra play" }), xe && ne.push({ pass: true, label: "Pass" }), J && ne.push(...or(ue, e.rules)), ne.push(...L(w));
+    if (!ne.length) {
+      v(w, "had no legal play and passed.");
+      return;
+    }
+    if (!M && !xe && !e.closing && !ne.some(o => o.hand != null))
+      ne.push({pass:true,label:"Pass"});
     let ve, Be, qe;
     do {
       e.played = null;
@@ -950,7 +966,7 @@ function* bf(e, t = wa) {
         let qe = ea(ne, te, false, false, null, e.rules).options;
         ue.push(...qe.filter((Me) => te !== 0 || ne[Me.slot] !== 0));
       } else for (let qe of va(ne, e.rules)) ue.push({ id: te, slot: qe, label: ne[qe] == null ? "Add to team" : "Replace " + ke(ne[qe]) });
-      let xe = ge ? "Play now with its power or keep in hand." : ue.length === 1 ? "Team full. Keep this card in your hand." : ne.includes(null) ? "Choose an empty spot or keep in hand. No play power fires." : "Replace a teammate or keep in hand.", { slot: ve, spare: Be } = yield* m(w, "recoverTo", "Recover " + ke(te), xe, ue, { c: M, id: te });
+      let xe = ge && ue.length===1 && te===14 ? "Only 1 Captain per team. Keep this card in hand." : ge ? "Play now with its power or keep in hand." : ue.length === 1 ? "Team full. Keep this card in your hand." : ne.includes(null) ? "Choose an empty spot or keep in hand. No play power fires." : "Replace a teammate or keep in hand.", { slot: ve, spare: Be } = yield* m(w, "recoverTo", "Recover " + ke(te), xe, ue, { c: M, id: te });
       if (d.splice(d.lastIndexOf(te), 1), ve == null) s[w].push(te), v(w, "recovered " + ke(te) + " into " + c(w) + " hand.", te, 1);
       else {
         let qe = ge && te === 13 && Pe(ne[ve]) > 0, Me = qe ? null : ne[ve];
@@ -989,6 +1005,20 @@ function* bf(e, t = wa) {
     let M = (e.first + w) % b.length;
     if (e.closing) {
       if (!l[M].includes(null)) continue;
+      // A hand of spare Captains cannot fill a gap during deck exhaustion.
+      if (e.rules >= 49 && l[M].includes(14) && s[M].every(id => id === 14)) {
+        if (!h.some(id => id !== 14)) h.push(...nr(d.splice(0),e.rand));
+        const next = h.findLastIndex(id => id !== 14);
+        if (next >= 0) h.push(...h.splice(next,1));
+        else {
+          const donor = b.find(i => s[i].some(id => id !== 14));
+          if (donor == null) { v(M,"no legal cards remain to fill the gaps."); break; }
+          s[M].push(...s[donor].splice(s[donor].findIndex(id => id !== 14),1));
+          v(donor,"gave up a card to fill an empty spot.",void 0,-1);
+          v(M,"received a card to fill an empty spot.",void 0,1);
+        }
+        if (next >= 0 && s[M].length) A(M,1);
+      }
       if (!s[M].length && !h.length && h.push(...nr(d.splice(0), e.rand)), !s[M].length && !h.length) {
         let O = b.reduce((J, te) => s[te].length > s[J].length ? te : J);
         if (!s[O].length) {

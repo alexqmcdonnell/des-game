@@ -1,6 +1,6 @@
 import {diningPreview} from './dining-preview.mjs'
 import {scoringPreview} from './scoring-preview.mjs'
-import {cards,getCard,baseId,stackSize,pancakeId,pile,LAWN,LAWN_CAP,lawnId,growth,YOGA,stillId,score,DINER,buffet,diningFull,consumed,unwrap,around,put,moved} from './lineup-cards.mjs?v=83'
+import {canJoinTeam,cards,getCard,baseId,stackSize,pancakeId,pile,LAWN,LAWN_CAP,lawnId,growth,YOGA,stillId,score,DINER,buffet,diningFull,consumed,unwrap,around,put,moved} from './lineup-cards.mjs?v=83'
 import {dreamArt} from './dream-face.mjs?v=83'
 import {countSteps,scoreFormula,scoreReason} from './score-count.mjs?v=55'
 import {scoreEdges} from './final.mjs?v=84'
@@ -26,7 +26,7 @@ export function exploreMove(row,action,s,value,tucks=[],keep){
  const next=row.slice(),id=row[s]
  if(action==='clear')return blank()
  if(action==='draw'){
-  if(!cards[value]||remaining(row,value,tucks)<=0)return row
+  if(!cards[value]||!canJoinTeam(row,value)||remaining(row,value,tucks)<=0)return row
   if(stackSize(id)&&value===chef&&!spare(row))return row
   if(value===DINER&&!diningFull(row,s)){
    const neighbors=diningPreview(row,s).choices
@@ -140,7 +140,7 @@ export function openExplore(existing,back,onMow){
   if(!menu)team.insertAdjacentHTML('beforeend',scoreEdges(steps,slots))
   for(const el of choices){
    const id=Number(el.dataset.draw),left=leftOf(id),c=cards[id]
-   el.disabled=!!menu||!left
+   el.disabled=!!menu||!left||!canJoinTeam(row,id)
    el.setAttribute('aria-pressed',pending===id)
    el.setAttribute('aria-label',c.name+', '+c.stars+' stars, '+left+' left')
   }

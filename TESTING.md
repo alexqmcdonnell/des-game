@@ -1,5 +1,9 @@
 # Expansion testing
 
+Rules 49 give each ship one Captain. Only active slots count. You can hold spares, reposition your Captain or replace him one-for-one. DJ and Bartender cannot give a rival a second Captain. The same limit applies to Doctor, FastPass, optimization, Coach and Explore. Existing games retain their original rules.
+
+Run `node qa/captain49.mjs` for targeted checks and `node qa/captain-balance.mjs 1000` for paired deals across 2–6 seats. In 1,000 pairs, games with duplicate Captains fell from 312 to 0. Mean player scores went from 17.94 to 17.82, winning scores from 21.57 to 21.37 and rounds from 8.53 to 8.59.
+
 Rules 48 allow the second Gamemaster to be chosen if still in the deck. Reveal it and add it to hand as usual. It only searches when played later during normal play.
 
 Rules 47 keep Gamemaster at 3★ with self-protection except against Investor. He helps complete a combo by publicly revealing the chosen card before adding it to hand. Rivals can anticipate the plan. No adjacent bonus, no choosing another Gamemaster, and no search during Final Optimization. Rules 46 retain the original +2★ for saved games.

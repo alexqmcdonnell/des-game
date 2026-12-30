@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import {create,play,getCard,RULES} from '../lineup.mjs'
-assert.equal(RULES,48)
+assert(RULES>=48)
 assert.doesNotMatch(getCard(23).condition,/Cannot choose/)
-for(const rules of [47,48]){
+for(const rules of [47,48,49]){
  const game=create(()=>.4,0,2,undefined,rules)
  game.hands[0]=[23]
  game.deck=[23,2]
