@@ -41,11 +41,15 @@ assert.ok(code.includes('dream/web/'))
 assert.ok(!code.includes('data:image/webp;base64,'))
 let media=0,thumb=0,source=0,detail=0
 const staticPaths=['/table.mjs','/online.css','/index.css']
-for(const [path,{body,type}] of gameAssets()){
+const assets=gameAssets()
+for(const [path,{body,type}] of assets){
  if(/^\/dream\/\d+\.webp$/.test(path)){source+=body.length;continue}
  if(type.startsWith('text/')||path.startsWith('/packaging/'))continue
  const res=await verify(path+'?v=35',type)
- assert.ok(body.equals(Buffer.from(await res.arrayBuffer())),path)
+ const portrait=/^\/dream\/web\/\d+\.webp$/.test(path)
+ const expected=portrait?assets.get(path.replace('/web/','/web/large/')).body:
+  /^\/expansion\/\d+\.webp$/.test(path)?await readFile(new URL('../test-assets/web/'+path.split('/').at(-1),import.meta.url)):body
+ assert.ok(expected.equals(Buffer.from(await res.arrayBuffer())),path)
  const tag=res.headers.get('etag')
  assert.ok(tag)
  assert.equal((await req(path,{headers:{'If-None-Match':tag}})).status,304)
@@ -81,9 +85,15 @@ for(const route of ['/','/index.html','/online.html']){
 assert.equal((await cloudFetch('/api/table')).status,405)
 for(const route of staticPaths){
  const file=await readFile(new URL('../dist/public'+route,import.meta.url))
- const bundled=await verify(route,'')
- assert.ok(file.equals(Buffer.from(await bundled.arrayBuffer())),route)
+ const expected=assets.get(route)?.body??Buffer.from(await (await verify(route,'')).arrayBuffer())
+ assert.ok(file.equals(expected),route)
  assert.equal((await cloudFetch(route)).status,404,'Unexpected embedded asset '+route)
+}
+// Review pages and the long trailer must never enter the offline preload.
+for(const file of ['expansion.mjs','testing.css','expansion-trailer.mp4']){
+ const publicCopy=await readFile(new URL('../dist/public/'+file,import.meta.url))
+ assert.deepEqual(publicCopy,await readFile(new URL('../'+file,import.meta.url)))
+ assert.equal((await req('/'+file)).status,404)
 }
 const cloudBytes=gzipSync(await readFile(new URL('../dist/cloudflare/index.js',import.meta.url))).length
 assert.ok(cloudBytes<128*1024,'Check Cloudflare Worker for embedded assets')

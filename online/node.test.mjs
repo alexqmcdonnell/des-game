@@ -33,7 +33,7 @@ test('Node host preserves the current deal across a restart and serves only game
  t.after(async()=>{await stop();await rm(data,{recursive:true,force:true})})
  await start()
  assert.match(await (await fetch(origin)).text(),/data-online/)
- for(const path of ['/index.html','/online/lobby.mjs','/arcade.mjs?v=34','/dream/1.webp','/sounds/0.mp3']){
+ for(const path of ['/index.html','/online/lobby.mjs','/arcade.mjs?v=34','/dream/1.webp','/sounds/0.mp3','/expansion/20.webp','/expansion/23.mp3']){
   const res=await fetch(origin+path)
   assert.equal(res.status,200,path)
   await res.arrayBuffer()

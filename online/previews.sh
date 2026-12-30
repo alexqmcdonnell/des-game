@@ -2,7 +2,7 @@
 # Build small placeholders from the shipped art, including the same poster crop.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-ids=$(node --input-type=module -e "import {cards} from './lineup-cards.mjs'; console.log(cards.map(c=>c.id).join(' '))")
+ids=$(node --input-type=module -e "import {cards} from './lineup-cards.mjs'; console.log(cards.filter(c=>c.id<20).map(c=>c.id).join(' '))")
 read -r -a roles <<< "$ids"
 
 preview() {

@@ -11,9 +11,9 @@ async function bundle(){
  const {gameAssets}=await import('./node-assets.mjs')
  const assets=gameAssets({localLibrary:!process.argv[2]})
  const files=Object.create(null)
- function add(path,type,body){
+ function add(path,type,body,manifest=files){
   const tag='"'+createHash('sha256').update(body).digest('hex').slice(0,24)+'"'
-  files[path]=[type,typeof body==='string'?body:body.toString('base64'),tag]
+  manifest[path]=[type,typeof body==='string'?body:body.toString('base64'),tag]
  }
  // Use the exact same allowlist as the Node server. Exclude print masters.
  for(const [path,{type,body}] of assets){
@@ -59,23 +59,35 @@ async function bundle(){
      // Both entry URLs ship the same menu and board. Keep their existing URLs
      // without embedding a second copy of the stylesheet in the portable Worker.
      const copy={...manifest}
+     // The standalone Worker has a 3 MiB compressed limit. Keep a single
+     // inspection-size portrait per role, with both sizes on the hosted site.
+     const aliases={}
+     for(const path of Object.keys(copy)){
+      if(!/^\/dream\/web\/\d+\.webp$/.test(path))continue
+      aliases[path]=path.replace('/web/','/web/large/')
+      delete copy[path]
+     }
      // Compress fonts before base64 encoding in the portable bundle only.
-     // Public assets and the bytes served to the browser stay identical.
      for(const path of Object.keys(copy))if(path.endsWith('.ttf')){
       const [type,body,tag]=copy[path]
       if(type==='font/ttf')copy[path]=[type,gzipSync(Buffer.from(body,'base64')).toString('base64'),tag,true]
      }
      if(copy['/index.css']&&copy['/index.css'][2]===copy['/online.css']?.[2]){
+      aliases['/online.css']='/index.css'
       delete copy['/online.css']
-      return {contents:`const files=${JSON.stringify(copy)}
-       files['/online.css']=files['/index.css']
-       export default files`,loader:'js'}
      }
-     return {contents:JSON.stringify(manifest),loader:'json'}
+     return {contents:`const files=${JSON.stringify(copy)}
+       for(const [name,target] of Object.entries(${JSON.stringify(aliases)}))files[name]=files[target]
+       export default files`,loader:'js'}
     })
    }
   }]})
- await render(out,files)
+ const portable={...files}
+ for(const path of Object.keys(portable))if(/^\/expansion\/\d+\.webp$/.test(path)){
+  const body=await readFile(resolve(root,'test-assets/web',path.split('/').at(-1)))
+  add(path,'image/webp',body,portable)
+ }
+ await render(out,portable)
  if(!process.argv[2]){
   // Only files in this directory are public. Keep HTML in the Worker so
   // / remains multiplayer and /index.html remains solo without a redirect.

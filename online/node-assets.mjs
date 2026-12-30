@@ -13,13 +13,13 @@ const types={'.css':'text/css','.mjs':'text/javascript','.html':'text/html',
 
 export function gameAssets({localLibrary=false}={}){
  const assets=new Map()
- function add(file){
+ function add(file,source=file){
   if(assets.has('/'+file))return
   const ext=extname(file),type=types[ext]
   if(!type||file.startsWith('../')||file.startsWith('/')||
      (file.startsWith('online/')&&!/^online\/(?:table-ui\.min\.css|lobby\.(css|mjs))$/.test(file)))
    throw Error('Unexpected game asset: '+file)
-  const asset={type,body:readFileSync(new URL(file,root))}
+  const asset={type,body:readFileSync(new URL(source,root))}
   assets.set('/'+file,asset)
   if(!['.css','.mjs','.html'].includes(ext))return
   let text=asset.body.toString('utf8')
@@ -42,12 +42,17 @@ export function gameAssets({localLibrary=false}={}){
  for(const icon of JSON.parse(assets.get('/des.webmanifest').body).icons)add(icon.src)
  add('packaging/posters/headliner.webp')
  for(const {id:i} of cards){
+  if(i>=20){
+   for(const ext of ['webp','mp3'])add('expansion/'+i+'.'+ext,'test-assets/'+i+'.'+ext)
+   continue
+  }
   add('dream/'+i+'.webp')
   if(i!==SANTA)add('sounds/'+i+'.mp3')
  }
  if(existsSync(new URL('dream/web/cover.webp',root))){
   add('dream/web/cover.webp')
   for(const {id:i} of cards){
+   if(i>=20)continue
    add('dream/web/'+i+'.webp')
    add('dream/web/large/'+i+'.webp')
   }
