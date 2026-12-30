@@ -77,7 +77,7 @@ export async function showLeaderboard(root,rank){
   if(!response.ok)throw Error()
   const records=await response.json()
   list.replaceChildren()
-  records.forEach(({name,score,team,rules,bot},i)=>{
+  records.forEach(({name,score,team,rules,bot,finished,opponents},i)=>{
    const cards=team.map(id=>scoringFor(rules).getCard(id))
    const panel=document.createElement('article')
    panel.className='teamBox'+(i===0?' gold':'')+(rank===i+1?' focusTeam':'')
@@ -85,6 +85,14 @@ export async function showLeaderboard(root,rank){
     '<div class="finalTeam">'+scoredCells(cards,rules,i,(c,stars,boost,desc)=>
      '<button class="playing" aria-label="'+c.name+'" aria-describedby="'+desc+'">'+dreamFace(c,stars)+'</button>')+'</div>'
    panel.querySelector('h2').textContent=name+(bot?' · AI':'')
+   const date=finished?new Date(finished).toLocaleDateString('en-CA',{month:'short',day:'numeric',year:'numeric'}):''
+   const rivals=opponents?.length?'vs '+opponents.join(', '):finished?'vs friends':''
+   if(date||rivals){
+    const detail=document.createElement('p')
+    detail.className='teamDetails'
+    detail.textContent=[date,rivals].filter(Boolean).join(' · ')
+    panel.querySelector('.titleRow').after(detail)
+   }
    panel.querySelectorAll('.finalSlot').forEach((cell,pos)=>{
     if(!cards[pos])return
     cell.onclick=()=>{

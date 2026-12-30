@@ -36,10 +36,13 @@ export async function leaderboard(req,db,playerName,classic=false){
    .bind(own,name,g.finalPositions[0].actual,JSON.stringify(storedTeam(g.rows[0],g.rules)),g.rules,Date.now()).run()
  }else if(req.method!=='GET')return reply({},405)
  const {results}=await db.prepare('SELECT * FROM des_leaders ORDER BY score DESC,finished,id LIMIT 5').bind().all()
- const real=results.map(({id,name,score,team,rules})=>({
-  name,score,team:restoredTeam(JSON.parse(team),rules),rules,seat:own?(id===own?0:null):
-   deal&&id.startsWith(deal+'.')?Number(id.slice(deal.length+1)):null
- }))
+ const real=results.map(({id,name,score,team,rules,finished})=>{
+  // Solo scores and older friend games stored a bare array of card IDs.
+  const saved=JSON.parse(team)
+  const opponents=id.startsWith('solo.')?['AI']:saved.opponents
+  return {name,score,finished,opponents,team:restoredTeam(saved.cards??saved,rules),rules,
+   seat:own?(id===own?0:null):deal&&id.startsWith(deal+'.')?Number(id.slice(deal.length+1)):null}
+ })
  // Des wins ties as the earliest finish. Humans win ties with placeholders.
  const top=[seeds[0],...real,...seeds.slice(1)].sort((a,b)=>b.score-a.score).slice(0,5)
  if(!classic)return reply(top)

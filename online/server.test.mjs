@@ -256,6 +256,12 @@ for(const n of [2,4,6])test(n+' devices can play all the way to a fresh rematch'
  }
  assert.equal(current.status,'finished')
  assert.equal(db.prepare('SELECT COUNT(*) n FROM des_leaders').get().n,Math.min(5,n))
+ for(const row of db.prepare('SELECT * FROM des_leaders').all()){
+  const saved=JSON.parse(row.team)
+  assert.deepEqual(saved.opponents,names.slice(0,n).filter(name=>name!==row.name))
+  assert.equal(saved.cards.length,6)
+  assert(row.finished>0)
+ }
  assert.equal(current.game,1)
  for(const phase of ['rps','guess','block','inspect','finalSwap'])assert(phases.has(phase),phase)
  const host=await act(0,'poll')
@@ -693,6 +699,10 @@ test('Leaderboard verifies completed solo deals, skips bots and keeps only five 
   assert.equal((await api(body)).status,200)
   const rows=db.prepare('SELECT * FROM des_leaders').all()
   assert.equal(rows.length,Math.min(seed,5))
+  for(const entry of (await (await api()).json()).filter(e=>e.name==='Bea')){
+   assert.deepEqual(entry.opponents,['AI'])
+   assert(entry.finished>0)
+  }
   assert(rows.every(r=>r.name==='Bea'&&r.score===game.scoringFor(r.rules).score(JSON.parse(r.team))))
  }
 })

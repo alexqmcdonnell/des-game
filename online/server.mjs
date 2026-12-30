@@ -96,7 +96,14 @@ function scheduleBots(room,engine,now){
    return
   }
   room.status='finished'
-  room.record={id:crypto.randomUUID(),finished:now,teams:engine.g.rows.map(row=>storedTeam(row,engine.g.rules)),scores:engine.g.finalPositions.map(p=>p.actual)}
+  // The leaderboard trigger copies each team before a rematch can change the seats.
+  // Save only opponents’ display names and one AI label for any computer seats.
+  const teams=engine.g.rows.map((row,seat)=>{
+   const opponents=room.names.filter((_,i)=>i!==seat&&room.keys[i]!==null)
+   if(room.keys.includes(null))opponents.push('AI')
+   return {cards:storedTeam(row,engine.g.rules),opponents}
+  })
+  room.record={id:crypto.randomUUID(),finished:now,teams,scores:engine.g.finalPositions.map(p=>p.actual)}
   room.ready=botSeats(room)
   const {winners,countOrder}=engine.snapshot(0).v
   room.tie=startTie(winners,countOrder)

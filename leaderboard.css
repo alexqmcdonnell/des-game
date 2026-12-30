@@ -59,3 +59,5 @@ body.podium{background:radial-gradient(ellipse at 50% 8%,#1d4164,#091d36 58%,#06
 .podium .leagueHome{display:inline-block;color:white;text-decoration:none;margin-top:18px;font-weight:600}
 .podium #board.lineup{box-sizing:border-box}
 @media(max-width:760px){.podium .league{grid-template-columns:1fr;max-width:470px;margin:auto}}
+
+.podium .teamDetails{margin:-11px 0 16px;color:#d1e1ef;font:500 clamp(13px,4cqw,16px)/1.4 var(--ui-sans);overflow-wrap:anywhere;text-align:left}
