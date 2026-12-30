@@ -2,24 +2,25 @@ import {cards} from './lineup-cards.mjs'
 import {dreamArt} from './dream-face.mjs'
 
 const newcomers=[
- [20,'Dad found it again. Park him in the top right for <strong>+3★</strong>.'],
- [21,'Line up <strong>1★ → 2★ → 3★</strong> with Engineer in the middle for <strong>+4★</strong>.'],
- [22,'Promise Harmony. Pick in secret. Who’s going Solo?'],
- [23,'Missing a card for your combo? Pick <strong>any card left in the deck</strong>.']
+ [20,'He knows exactly where to find the perfect spot. <strong>+3★</strong> in the top right corner.'],
+ [21,'Always looking for a more efficient layout. <strong>+4★</strong> if the cards in his row are exactly <strong>1★&nbsp;→&nbsp;2★&nbsp;→&nbsp;3★</strong> from left to right.'],
+ [22,'A simple competition inspired by Des’ actual favourite movie. Will you team up with a Harmony or betray your partner with a Solo?'],
+ [23,'See everything, fear nothing. Choose any card from the deck. Protects himself from attacks.']
 ]
-const tweaks=[
- [16,'The player who gives you a card draws 1 to replace it. We wanted the gift to help you without leaving them short on choices.'],
- [11,'Draw 1 after replacing a rival’s card. You can break up a combo and still have options next turn.'],
- [19,'You may mow once per turn for free. Now you draw 1 after each mow so you can build a stack without emptying your hand.'],
- [9,'Meals now score the stars on every card eaten. A stack of 3 Chefs is worth 6★. That makes giving up a good teammate a tougher call. As before, no eating on a full team and moving costs you the meal.'],
- [14,'One ship, one Captain. Each team can have just 1, even after a trade or during Final Optimization.'],
- [0,'We fixed a missed power. Play the card you recover right away and its power works just as if you’d played it from your hand.']
+const draws=[
+ [16,'After you give a card to another player because of Santa Des.'],
+ [11,'After you complete a Bartender attack.'],
+ [19,'After you mow the lawn.']
+]
+const scoring=[
+ [9,'Dining Des now scores the total ★ value of the cards he eats instead of a flat 1★ per card. This can create a high-scoring slot quickly, but be careful! You may fall behind in team development.'],
+ [14,'Captain Des is now limited to one per team at any time.']
 ]
 const portrait=id=>`<img alt="" src="${dreamArt(id,true)}" decoding="async">`
 const feature=([id,copy])=>`<section class="newDes">
  <div class="newPortrait">${portrait(id)}<b>${cards[id].stars}★</b></div>
  <div><h3>${cards[id].name}</h3><h4>${cards[id].power}</h4><p>${copy}</p></div></section>`
-const change=([id,copy])=>`<section class="oldDes">${portrait(id)}<div><h3>${cards[id].name}</h3><p>${copy}</p></div></section>`
+const change=([id,copy])=>`<section class="oldDes">${portrait(id)}<p>${copy}</p></section>`
 
 export function openUpdates(){
  const sheet=document.createElement('dialog')
@@ -29,19 +30,16 @@ export function openUpdates(){
  <button autofocus aria-label="Close updates"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
  <article tabindex="0" aria-label="A note from the dev team">
  <div class="notesIntro">
- <h3>Four more Deses</h3>
- <p>Hey everyone! Thanks for all the games and the feedback. We’ve added four new cards inspired by Dad, from his knack for finding parking to his favourite movie. And this time the game master gets to play too.</p>
+ <h3>Introducing: New Year Expansion</h3>
+ <p>Four new Deses have entered the game.</p>
  <a href="/expansion-trailer.mp4" target="_blank" rel="noopener"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path fill="currentColor" d="M3 1v14l11-7z"/></svg>Watch the trailer</a>
  </div>
  <div class="notesCast">${newcomers.map(feature).join('')}</div>
- <div class="notesLetter"><h3>A few familiar faces</h3>
- <p>We heard how it felt to start a turn with only one card to play. Three small changes should give you more choices.</p>
- ${tweaks.slice(0,3).map(change).join('')}
- <h3>Scoring and powers</h3>
- ${tweaks.slice(3).map(change).join('')}
- <h3>One last thing</h3>
- <p>If you knock out a big scorer and Ruby says she’ll remember it, she might. Our AI rivals now plan ahead, call out strong teams and sometimes hold a grudge.</p>
- <p>Let us know what you think after a few games. We’re especially curious who you trust in a Riff Off.</p>
+ <div class="notesLetter"><h3>More cards in hand</h3>
+ <p>We’re tweaking a few rules to keep your hand from getting too small. You’ll now draw a card in these situations:</p>
+ ${draws.map(change).join('')}
+ <h3>Scoring tweaks</h3>
+ ${scoring.map(change).join('')}
  <strong>— The Des of All Trades dev team</strong>
  </div></article>`
  document.body.append(sheet)
