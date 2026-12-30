@@ -16,10 +16,16 @@ function random(seed){
  }
 }
 
+// The old deck reserved IDs 20+ for stacks and held poses. Four new roles
+// now occupy those numbers in memory. Keep the storage format tied to the
+// rules of the deal so checksums, SQL records and rollbacks stay compatible.
+export const storedTeam=(row,rules)=>rules<29?row.map(id=>id>=24?id-4:id):row
+export const restoredTeam=(row,rules)=>rules<29?row.map(id=>id>=20?id+4:id):row
+
 // Catch damaged saves and replay drift, including a different pending bot
 // choice. Only the checksum is stored, never the reconstructed table.
 function checksum(data,{g,q,pending},legacyLines=0){
- const s=JSON.stringify([data,g.round,g.turn,g.deck,g.trash,g.rows,g.hands,
+ const s=JSON.stringify([data,g.round,g.turn,g.deck,g.trash,g.rows.map(row=>storedTeam(row,g.rules)),g.hands,
   g.log.length+legacyLines,q.type,q.i,q.options.length,pending])
  let h=2166136261
  for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619)
@@ -208,7 +214,7 @@ export {botView}
 // step() also validates each automatic pass and every simulated player's move.
 export function verifiedFinish(M,{players,first,seed,moves,rules,six,policy=2}){
  if(policy!==2&&policy!==3)throw RangeError("Invalid policy")
- if(rules!==M.RULES||!Number.isInteger(seed)||seed<0||seed>4294967295||
+ if((rules!==M.RULES&&rules!==28)||!Number.isInteger(seed)||seed<0||seed>4294967295||
     !Number.isInteger(players)||players<2||players>6||!Number.isInteger(first)||first<0||first>=players||
     typeof six!=='boolean'||!Array.isArray(moves)||moves.length>MAX_MOVES)throw RangeError('Invalid deal')
  return table(M,{players,first,seed,rules,six,mixed:true,policy,peaceful:true},null,moves)

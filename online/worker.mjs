@@ -11,7 +11,11 @@ export default {
    url.hostname='desgame.ca'
    return Response.redirect(url.href,308)
   }
-  if(pathname==='/api/leaderboard'||pathname==='/api/table'||pathname==='/api/live')return table.fetch(req,env)
+  if(pathname==='/api/leaderboard'||pathname==='/api/table'||pathname==='/api/live'){
+   // Tabs opened before the four new roles shipped send no deck version.
+   const classic=!(Number(req.headers.get('X-Des-Rules'))>=29)
+   return table.fetch(req,env,classic)
+  }
   const home=url.hostname==='desgame.ca'?'/index.html':'/online.html'
   const path=pathname==='/'?home:pathname
   if(!Object.hasOwn(files,path))return new Response('Not found',{status:404})

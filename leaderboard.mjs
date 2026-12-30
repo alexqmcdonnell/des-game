@@ -1,6 +1,6 @@
 import {scoredCells} from './final.mjs'
 import {dreamFace} from './dream-face.mjs'
-import {scoringFor} from './lineup.mjs'
+import {scoringFor,RULES} from './lineup.mjs'
 import {countSteps,scoreReason,scoreFormula} from './score-count.mjs'
 export const trophy='<svg class="hofCup" viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="#ffe7a2" stroke-width="5"><path d="M15 13H5Q5 34 26 34M49 13H59Q59 34 38 34"/></g><path fill="#ffb740" d="M14 7h36c0 17-2 28-14 33v9l10 4v5H18v-5l10-4v-9C16 35 14 24 14 7Z"/><path fill="#ffdc71" d="M14 7h18v33C18 36 15 26 14 7"/><path fill="#fff5cc" d="M12 5h40v5H12zM18 52h28v3H18zM32 14l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z"/></svg>'
 export const arrow='<svg aria-hidden="true" viewBox="0 0 32 32"><circle cx="16" cy="16" r="16" fill="#20e1d2"/><path d="M8 16h15m-7-7 7 7-7 7" fill="none" stroke="#091e37" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></svg>'
@@ -36,7 +36,7 @@ export async function checkResult(root,session,name){
  if(!done.has(session)){
   const url='/api/leaderboard'+(session.finishId?'?deal='+session.finishId:'')
   const request=session.finishId?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...session.finish(),name})}
-  done.set(session,fetch(url,request).then(response=>{
+  done.set(session,fetch(url,{...request,headers:{...request.headers,'X-Des-Rules':String(RULES)}}).then(response=>{
    if(!response.ok)throw Error('Scores unavailable')
    return response.json()
   }))
@@ -49,7 +49,7 @@ export async function checkResult(root,session,name){
   announce(host,entry.seat===(session.me??0)?'You':entry.name,index+1,rank=>{
    const dialog=document.createElement('dialog')
    dialog.className='hofModal'
-   dialog.innerHTML='<button type="button">← Results</button><iframe title="Leaderboard" src="/testing/index.html?inside=1&leaderboard='+rank+'"></iframe>'
+   dialog.innerHTML='<button type="button">← Results</button><iframe title="Leaderboard" src="/index.html?leaderboard='+rank+'"></iframe>'
    document.body.append(dialog)
    dialog.querySelector('button').onclick=()=>dialog.close()
    dialog.onclose=()=>dialog.remove()
@@ -73,7 +73,7 @@ export async function showLeaderboard(root,rank){
  inspect.onclick=e=>{if(e.target===inspect)inspect.close()}
  root.append(inspect)
  try{
-  const response=await fetch('/api/leaderboard')
+  const response=await fetch('/api/leaderboard',{headers:{'X-Des-Rules':String(RULES)}})
   if(!response.ok)throw Error()
   const records=await response.json()
   list.replaceChildren()

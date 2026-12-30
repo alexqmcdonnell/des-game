@@ -3,7 +3,7 @@ import {leaderboard} from './leaderboard.mjs'
 import {startTie,throwTie,tieView} from '../tiebreak.mjs'
 import {faceCount,freeFace,randomFace} from '../faces.mjs'
 import {table} from './engine.mjs'
-import {botView} from '../checkpoint.mjs'
+import {botView,storedTeam} from '../checkpoint.mjs'
 import {decisionTime} from '../pace.mjs'
 import {RULES,canCancel,bot,eventFor,names as defaultNames} from '../lineup.mjs'
 
@@ -96,7 +96,7 @@ function scheduleBots(room,engine,now){
    return
   }
   room.status='finished'
-  room.record={id:crypto.randomUUID(),finished:now,teams:engine.g.rows,scores:engine.g.finalPositions.map(p=>p.actual)}
+  room.record={id:crypto.randomUUID(),finished:now,teams:engine.g.rows.map(row=>storedTeam(row,engine.g.rules)),scores:engine.g.finalPositions.map(p=>p.actual)}
   room.ready=botSeats(room)
   const {winners,countOrder}=engine.snapshot(0).v
   room.tie=startTie(winners,countOrder)
@@ -184,7 +184,7 @@ function publicTable(room,rev,code,viewer){
  return out
 }
 
-async function serve(db,body){
+async function serve(db,body,classic){
  const {action,code,token,index,seat}=body
  const [key,credential]=await Promise.all([digest(code),digest(code+':'+token)])
  const now=Date.now(),expires=now+DAY
@@ -219,6 +219,8 @@ async function serve(db,body){
    return out
   }
   const room=JSON.parse(payload)
+  if(classic&&(action==='start'||action!=='resume'&&room.rules>28&&room.status!=='lobby'))
+   fail(409,'Refresh this page for the new cards.')
   // Older tables guaranteed only distinct IDs. Resolve any shared traits
   // once in seat order so every viewer sees the same faces before a write.
   const faces=[]
@@ -632,8 +634,23 @@ async function live(db,body){
  return {count,groups:[...groups.values()]}
 }
 
+// A browser already in a live game may still be running the 20-role client.
+// Convert only card fields on the public projection. Scores, revision numbers,
+// messages, credentials and database records must never be rewritten here.
+function classicProjection(value){
+ const obj=Array.isArray(value)?value.slice():{...value}
+ for(const [key,value] of Object.entries(obj)){
+  if((key==='rows'||key==='table')&&Array.isArray(value))obj[key]=value.map(row=>storedTeam(row,28))
+  else if((key==='row'||key==='old')&&Array.isArray(value))obj[key]=storedTeam(value,28)
+  else if(value&&typeof value==='object')obj[key]=classicProjection(value)
+  else if(typeof value==='number'&&value>=24&&value<=35&&
+   ['id','prior','old','placed','removed','revealed','card','food','offer','trade','gift'].includes(key))obj[key]-=4
+ }
+ return obj
+}
+
 export default {
- async fetch(request,env){
+ async fetch(request,env,classic=false){
   const headers=new Headers({'Cache-Control':'no-store','Vary':'Origin','X-Content-Type-Options':'nosniff'})
   const reply=(body,status=200)=>Response.json(body,{status,headers})
   const url=new URL(request.url),origin=request.headers.get('Origin')
@@ -644,13 +661,21 @@ export default {
   if(origin)headers.set('Access-Control-Allow-Origin',origin)
   if(request.method==='OPTIONS'){
    headers.set('Access-Control-Allow-Methods','POST, OPTIONS')
-   headers.set('Access-Control-Allow-Headers','Content-Type')
+   headers.set('Access-Control-Allow-Headers','Content-Type, X-Des-Rules')
    headers.set('Access-Control-Max-Age','86400')
    return new Response(null,{status:204,headers})
   }
-  if(scores){try{return await leaderboard(request,env.DB,playerName)}catch{return reply({error:'Scores unavailable'},503)}}
+  if(scores){try{return await leaderboard(request,env.DB,playerName,classic)}catch{return reply({error:'Scores unavailable'},503)}}
   if(request.method!=='POST')return reply({error:'Use POST.'},405)
-  try{return reply(await (isLive?live:serve)(env.DB,await readBody(request,isLive)))}
+  try{
+   const data=await (isLive?live:serve)(env.DB,await readBody(request,isLive),classic)
+   if(classic&&!isLive){
+    if(data.snapshot)data.snapshot=classicProjection(data.snapshot)
+    if(data.publicView)data.publicView=classicProjection(data.publicView)
+    if(data.rows)data.rows=data.rows.map(row=>storedTeam(row,28))
+   }
+   return reply(data)
+  }
   catch(error){
    if(error instanceof TableError)return reply({error:error.message},error.status)
    return reply({error:'The game is unavailable. Please reconnect.'},503)

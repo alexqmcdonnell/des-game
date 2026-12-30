@@ -1,5 +1,5 @@
 import * as game from '../lineup.mjs'
-import {verifiedFinish} from '../checkpoint.mjs'
+import {verifiedFinish,storedTeam,restoredTeam} from '../checkpoint.mjs'
 
 // Published example and clearly identified practice opponents. Recalculate
 // with the rules in force when the teams were assembled.
@@ -11,7 +11,7 @@ const seeds=[
  ['Eli',[1,8,4,9,14,8]]
 ].map(([name,team],i)=>({name,team,score:game.scoringFor(28).score(team),rules:28,bot:i>0}))
 
-export async function leaderboard(req,db,playerName){
+export async function leaderboard(req,db,playerName,classic=false){
  const reply=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store'}})
  const deal=new URL(req.url).searchParams.get('deal')
  let own
@@ -33,13 +33,16 @@ export async function leaderboard(req,db,playerName){
    own=['solo',body.rules,body.seed,body.players,body.first,+body.six].join('.')
   }catch{return reply({error:'Unverified finish'},400)}
   await db.prepare('INSERT OR IGNORE INTO des_leaders(id,name,score,team,rules,finished) VALUES(?,?,?,?,?,?)')
-   .bind(own,name,g.finalPositions[0].actual,JSON.stringify(g.rows[0]),g.rules,Date.now()).run()
+   .bind(own,name,g.finalPositions[0].actual,JSON.stringify(storedTeam(g.rows[0],g.rules)),g.rules,Date.now()).run()
  }else if(req.method!=='GET')return reply({},405)
  const {results}=await db.prepare('SELECT * FROM des_leaders ORDER BY score DESC,finished,id LIMIT 5').bind().all()
  const real=results.map(({id,name,score,team,rules})=>({
-  name,score,team:JSON.parse(team),rules,seat:own?(id===own?0:null):
+  name,score,team:restoredTeam(JSON.parse(team),rules),rules,seat:own?(id===own?0:null):
    deal&&id.startsWith(deal+'.')?Number(id.slice(deal.length+1)):null
  }))
  // Des wins ties as the earliest finish. Humans win ties with placeholders.
- return reply([seeds[0],...real,...seeds.slice(1)].sort((a,b)=>b.score-a.score).slice(0,5))
+ const top=[seeds[0],...real,...seeds.slice(1)].sort((a,b)=>b.score-a.score).slice(0,5)
+ if(!classic)return reply(top)
+ if(top.some(p=>p.rules>28))return reply({error:'Refresh for the latest teams.'},409)
+ return reply(top.map(p=>({...p,team:storedTeam(p.team,p.rules)})))
 }

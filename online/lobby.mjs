@@ -1,3 +1,4 @@
+import {RULES} from '../lineup.mjs'
 import {shareTitle} from '../lobby-share.mjs'
 import {presence,arrival,lobbyInvites,knownName} from '../presence.mjs'
 import {tableChat} from '../table-chat.mjs'
@@ -72,7 +73,7 @@ export function connect({endpoint,onState,onWatchEnd,cover}){
   const controller=new AbortController()
   const timeout=setTimeout(()=>controller.abort(),10000)
   try{
-   const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},
+   const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','X-Des-Rules':String(RULES)},
     credentials:'same-origin',cache:'no-store',referrerPolicy:'no-referrer',signal:controller.signal,
     body:JSON.stringify({action:'chat',...auth,game,text,after:data.snapshot?.v.log.length??0})})
    const reply=await response.json()
@@ -291,7 +292,7 @@ export function connect({endpoint,onState,onWatchEnd,cover}){
   const saved=get(seatKey(code)),token=saved||newKey()
   const destination={code,token}
   async function change(fields){
-   const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},
+   const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','X-Des-Rules':String(RULES)},
     body:JSON.stringify(fields),signal:AbortSignal.timeout(8000)})
    const result=await r.json()
    if(!r.ok){
@@ -701,7 +702,7 @@ export function connect({endpoint,onState,onWatchEnd,cover}){
   const timeout=setTimeout(()=>controller.abort(),12000)
   let result
   try{
-   const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},
+   const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','X-Des-Rules':String(RULES)},
     credentials:'same-origin',cache:'no-store',referrerPolicy:'no-referrer',signal:controller.signal,
     body:JSON.stringify({action,...auth,rev:data?.rev,...extra,
      ...(action==='watch'||extra.watch?{watchSession}:{})})})
@@ -763,7 +764,7 @@ export function connect({endpoint,onState,onWatchEnd,cover}){
  // already granted by the host. Reloads renew it from a new page session.
  window.addEventListener('pagehide',()=>{
   if(data?.status!=='watching'||!auth)return
-  fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},keepalive:true,
+  fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','X-Des-Rules':String(RULES)},keepalive:true,
    body:JSON.stringify({...auth,action:'watch',away:true,watchSession})}).catch(()=>{})
  },events)
  window.addEventListener('pageshow',sync,events)
