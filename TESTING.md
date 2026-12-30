@@ -1,6 +1,8 @@
 # Expansion testing
 
-Rules 50 have one Gamemaster in a 100-card deck. Rules 49 saves still use both copies. Perfect Spot remains active.
+Rules 51 give Parking 3★ and Pull Through. Entry requires a top slot with an empty space below. Repositioning is unrestricted. Games started under rules 50 retain Perfect Spot.
+
+Rules 50 have one Gamemaster in a 100-card deck. Rules 49 saves still use both copies. Perfect Spot applies through rules 50.
 
 Run `node qa/parking-balance.mjs 0 1000 1` for the offline Pull Through trial, or use 2 as the last argument for the previous deck. Each seed pairs the same deal and bot styles. Entry requires an open slot below, including forced transfers. Once on the team, Parking can move freely. The one-Gamemaster trial found 504 of 602 players first holding Parking on a normal turn in round 5 or later had no legal placement then.
 

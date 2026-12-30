@@ -5,16 +5,17 @@ import {countSteps} from '../score-count.mjs'
 import assert from 'node:assert/strict'
 let counts={},names=['Alex','Des','Jo','Rob','Lex','Hank']
 assert.equal(M.cards.reduce((s,c)=>s+c.count,0),100)
-for(const rules of [48,49,50]){
+for(const rules of [48,49,50,51]){
  const game=M.create(()=>.2,0,4,undefined,rules)
  const deck=[...game.deck,...game.hands.flat()]
- assert.equal(deck.length,rules===50?100:101)
- assert.equal(deck.filter(id=>id===23).length,rules===50?1:2)
- assert.equal(M.scoringFor(rules).getCard(23).count,rules===50?1:2)
+ assert.equal(deck.length,rules>=50?100:101)
+ assert.equal(deck.filter(id=>id===23).length,rules>=50?1:2)
+ assert.equal(M.scoringFor(rules).getCard(23).count,rules>=50?1:2)
 }
 assert.equal(M.localScore([6,21,8,3,0,12],1),6)
 assert.equal(M.localScore([6,21,2,3,0,12],1),2)
-assert.equal(M.localScore([6,21,20,3,0,14],2),8)
+assert.equal(M.scoringFor(50).localScore([6,21,20,3,0,14],2),8)
+assert.equal(M.localScore([6,21,20,3,0,14],2),6)
 for(let seed=0;seed<130;seed++){
 let n=seed%5+2,opts={seed,names:names.slice(0,n),rules:M.RULES,peaceful:true},t=table(opts),moves=[],locked=[]
 while(t.q){
@@ -39,7 +40,7 @@ while(t.q){
  if(q.type==='finalSwap'){
   for(const [j,k] of locked)if(j===q.i){
    assert(q.options.some(o=>o.a===k||o.b===k))
-   if(t.g.hands[j].length)assert(q.options.some(o=>o.slot===k))
+   if(t.g.hands[j].some(id=>M.canJoinTeam(t.g.rows[j],id,k)))assert(q.options.some(o=>o.slot===k))
   }
  }
  if(q.type==='target'&&q.c!==12)assert(!q.options.some(o=>o.id===23))

@@ -1187,7 +1187,7 @@ function launch(M){
   const p=state.question
   if(p?.stackOnly)return state.hand[k]?.id===13
   if(p?.type==='endTurn')return p.options.some(o=>o.hand===k)
-  if(state.rules>=49&&state.hand[k]?.id===14&&['play','place'].includes(p?.type))
+  if(state.rules>=49&&[14,20].includes(state.hand[k]?.id)&&['play','place'].includes(p?.type))
    return mowingOptions().some(o=>o.hand===k||o.reserve===k)
   if(p?.swapOnly||p?.optimize&&(mix||p.extra))return false
   if(p?.type==='finalSwap')return !finalPair&&p.options.some(o=>o.hand===k)

@@ -26,7 +26,7 @@ export function exploreMove(row,action,s,value,tucks=[],keep){
  const next=row.slice(),id=row[s]
  if(action==='clear')return blank()
  if(action==='draw'){
-  if(!cards[value]||!canJoinTeam(row,value)||remaining(row,value,tucks)<=0)return row
+  if(!cards[value]||(value===20&&row[s]!=null)||!canJoinTeam(row,value,s)||remaining(row,value,tucks)<=0)return row
   if(stackSize(id)&&value===chef&&!spare(row))return row
   if(value===DINER&&!diningFull(row,s)){
    const neighbors=diningPreview(row,s).choices
@@ -140,7 +140,7 @@ export function openExplore(existing,back,onMow){
   if(!menu)team.insertAdjacentHTML('beforeend',scoreEdges(steps,slots))
   for(const el of choices){
    const id=Number(el.dataset.draw),left=leftOf(id),c=cards[id]
-   el.disabled=!!menu||!left||!canJoinTeam(row,id)
+   el.disabled=!!menu||!left||(id===20?!row.some((v,i)=>v==null&&canJoinTeam(row,id,i)):!canJoinTeam(row,id))
    el.setAttribute('aria-pressed',pending===id)
    el.setAttribute('aria-label',c.name+', '+c.stars+' stars, '+left+' left')
   }
@@ -289,7 +289,7 @@ export function openExplore(existing,back,onMow){
    return
   }
   if(draw!=null){
-   const to=selected??(Number(draw)===chef&&row.some(stackSize)?-1:row.indexOf(null))
+   const to=Number(draw)===20 ? (selected!=null&&row[selected]==null&&canJoinTeam(row,20,selected)?selected:row.findIndex((v,i)=>v==null&&canJoinTeam(row,20,i))) : selected??(Number(draw)===chef&&row.some(stackSize)?-1:row.indexOf(null))
    if(to!==-1)return place(el,to)
    pending=pending===Number(draw)?null:Number(draw)
    recent=null
