@@ -5,7 +5,7 @@ import {countSteps} from '../score-count.mjs'
 import assert from 'node:assert/strict'
 let counts={},names=['Alex','Des','Jo','Rob','Lex','Hank']
 assert.equal(M.cards.reduce((s,c)=>s+c.count,0),100)
-for(const rules of [48,49,50,51,52,53,54,55,56]){
+for(const rules of [48,49,50,51,52,53,54,55,56,57]){
  const game=M.create(()=>.2,0,4,undefined,rules)
  const deck=[...game.deck,...game.hands.flat()]
  assert.equal(deck.length,rules>=50?100:101)
@@ -15,7 +15,8 @@ for(const rules of [48,49,50,51,52,53,54,55,56]){
 assert.equal(M.localScore([6,21,8,3,0,12],1),6)
 assert.equal(M.localScore([6,21,2,3,0,12],1),2)
 assert.equal(M.scoringFor(50).localScore([6,21,20,3,0,14],2),8)
-assert.equal(M.localScore([6,21,20,3,0,14],2),6)
+assert.equal(M.scoringFor(56).localScore([6,21,20,3,0,14],2),6)
+assert.equal(M.localScore([6,21,20,3,0,14],2),8)
 for(let seed=0;seed<130;seed++){
 let n=seed%5+2,opts={seed,names:names.slice(0,n),rules:M.RULES,peaceful:true},t=table(opts),moves=[],locked=[]
 while(t.q){

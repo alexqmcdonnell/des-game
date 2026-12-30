@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as M from '../lineup.mjs'
 
-function pick(id,team=[],rules=56){
+function pick(id,team=[],rules=M.RULES){
  const g=M.create(()=>.3,0,2,undefined,rules)
  g.rows[0].splice(0,team.length,...team)
  g.hands=[[23,4],[6]]
@@ -41,7 +41,7 @@ test('On a full team a GM pick replaces and discards or goes into hand',()=>{
 })
 test('A second Captain and a blocked Pull Through are hand only',()=>{
  for(const id of [14,20]){
-  const s=pick(id,[14,8,2])
+  const s=pick(id,[14,8,2],56)
   assert.equal(s.q.options.length,1)
   s.choose('recoverTo',o=>o.hand)
   assert.equal(s.g.hands[0].at(-1),id)
@@ -65,4 +65,22 @@ test('Save a public pick for the final swap without triggering its power',()=>{
  }
  assert.equal(s.g.rows[0][1],2)
  assert.equal(s.g.deck.length,left)
+})
+
+test('Perfect Spot is playable from Gamemaster even with the entire top row occupied',()=>{
+ const s=pick(20,[14,8,2])
+ s.choose('recoverTo',o=>o.slot===5)
+ assert.equal(s.g.rows[0][5],20)
+})
+test('Perfect Spot scores by location and leaves old Pull Through deals intact',()=>{
+ const blank=Array(6).fill(null)
+ assert.equal(M.cards[20].power,'Perfect Spot')
+ assert.equal(M.cards[20].stars,1)
+ assert.deepEqual(M.places(blank,20).map(o=>o.slot),[0,1,2,3,4,5])
+ for(let k=0;k<6;k++){
+  assert.equal(M.localScore(blank.with(k,20),k),k===2?4:1)
+  assert.equal(M.scoringFor(56).localScore(blank.with(k,20),k),3)
+ }
+ assert.equal(M.localScore([20,21,8,null,null,null],1),6)
+ assert.equal(M.localScore([6,21,20,null,null,null],1),2)
 })

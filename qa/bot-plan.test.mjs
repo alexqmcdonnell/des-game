@@ -36,10 +36,10 @@ test('Preserve the path for a Parking in hand and let other positional cards pla
   assert([0,3].includes(pick(blank,[6,17,11],style)))
  }
 })
-test('v51–56 pending decisions survive reload and current finishes verify',()=>{
+test('v51–57 pending decisions survive reload and current finishes verify',()=>{
  const store=new Map()
  globalThis.localStorage={setItem:(k,v)=>store.set(k,v),getItem:k=>store.get(k)??null,removeItem:k=>store.delete(k)}
- for(const rules of [51,52,53,54,55,56]){
+ for(const rules of [51,52,53,54,55,56,57]){
   for(let players=2;players<=6;players++){
    store.clear()
    const session=newGame({...M,RULES:rules},{players,mixed:true,seed:players*113,first:1})

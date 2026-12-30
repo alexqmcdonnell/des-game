@@ -3,11 +3,11 @@ import * as M from '../lineup.mjs'
 import {botView} from '../checkpoint.mjs'
 import assert from 'node:assert/strict'
 const blank=Array(6).fill(null)
-assert.deepEqual(M.places(blank,20).map(o=>o.slot),[0,1,2])
-assert.deepEqual(M.places([6,null,null,null,2,null],20).map(o=>o.slot),[2])
-assert.equal(M.places([6,null,4,8,2,6],20).length,0)
-assert.equal(M.localScore([6,21,20,null,null,null],1),6)
-for(let i=0;i<6;i++)assert.equal(M.localScore(blank.with(i,20),i),3)
+assert.deepEqual(M.places(blank,20,false,51).map(o=>o.slot),[0,1,2])
+assert.deepEqual(M.places([6,null,null,null,2,null],20,false,51).map(o=>o.slot),[2])
+assert.equal(M.places([6,null,4,8,2,6],20,false,51).length,0)
+assert.equal(M.scoringFor(51).localScore([6,21,20,null,null,null],1),6)
+for(let i=0;i<6;i++)assert.equal(M.scoringFor(51).localScore(blank.with(i,20),i),3)
 function rng(x){return ()=>((x=(Math.imul(x,1664525)+1013904223)>>>0)/4294967296)}
 const copies=Number(process.argv[4]||1)
 const counts=M.cards.map(c=>c.id===23?copies:c.count)
