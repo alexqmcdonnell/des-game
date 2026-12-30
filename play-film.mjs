@@ -119,6 +119,16 @@ export function playFilm(play,who,avatar,sound,rules){
   const owner=stages.find(s=>s.i===actor)
   const origin=play.slot??owner?.row.findIndex((id,k)=>id!=null&&baseId(id)===card&&owner.old[k]!==id)
   const launch=home[origin]
+  for(const step of play.setup??[]){
+   const cell=home[step.slot],end=box(cell)
+   const html=face(step.card,getCard(step.card).stars)
+   hud.innerHTML=`<span>${player(actor)}</span><b>Played ${name(step.card)}</b>`
+   sound?.play('shuffle')
+   flight(html,{x:w*.5,y:h+end.w,w:end.w*1.5},end,720,-8)
+   await wait(720)
+   cell.innerHTML=html
+   await wait(240)
+  }
   hud.innerHTML=`<span>${player(actor)}</span><b>${action}</b>`
   sound?.play('shuffle')
   await wait(460)
@@ -166,6 +176,7 @@ export function playFilm(play,who,avatar,sound,rules){
    const before=Array.from(grid,cell=>cell.firstElementChild)
    before.forEach((node,k)=>{
     if(!node||source.includes(k))return
+    if(!rival&&play.setup?.some(step=>step.slot===k&&step.card===row[k]))return
     const start=box(grid[k])
     if(!reduce){
      if(rival&&isSteal)flight(node.outerHTML,start,{x:w/2,y:h+start.h,w:start.w*1.55},900,-10)

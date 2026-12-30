@@ -5,10 +5,21 @@ import {scoringFor,DINER,baseId,stillId,LAWN,YOGA} from './lineup-cards.mjs?v=55
 // Keep only public card IDs and player indices, never a hand or an option.
 function highlightCandidate(before,rows,events,owner,round,final,rules){
  const {getCard,score,localScore}=scoringFor(rules)
- const play=events.find(e=>e.count===1||e.final||e.swap||e.eat!=null||e.mowed!=null)
+ let play=events.find(e=>e.count===1||e.final||e.swap||e.eat!=null||e.mowed!=null)
  const hits=events.filter(e=>e.target!=null)
  const block=events.find(e=>e.blocked!=null)
  const actor=hits[0]?.i??owner
+ // A recovered or deck-selected attacker owns the hit. Keep the opening
+ // placements for the film, but never include reveals or cards kept in hand.
+ const setup=[]
+ if(actor===owner&&(hits.length||block||events.some(e=>e.riffChallenge!=null||e.point))){
+  const chain=events.filter(e=>e.i===actor&&e.placed!=null&&Number.isInteger(e.slot))
+  const last=chain.at(-1)
+  if((last?.recovered||last?.fromDeck)&&getCard(last.placed)?.attack){
+   play=last
+   for(const e of chain.slice(0,-1))setup.push({card:baseId(e.placed),slot:e.slot})
+  }
+ }
  const affected=[actor,...hits.map(e=>e.target)]
  if(block)affected.push(block.i)
  const stages=[]
@@ -48,16 +59,16 @@ function highlightCandidate(before,rows,events,owner,round,final,rules){
   if(e.target!=null&&Number.isInteger(e.slot))targets.push({i:e.target,slot:e.slot})
   else if(e.blocked!=null&&Number.isInteger(e.targetSlot))targets.push({i:e.i,slot:e.targetSlot})
  }
- const placement=actor===owner&&(play?.count===1||play?.final)&&Number.isInteger(play.slot)
+ const placement=actor===owner&&(play?.count===1||play?.recovered||play?.final)&&Number.isInteger(play.slot)
  return {actor,round,final,card:baseId(card),kind,swing,stages,priority,
-  table:before,...(placement?{slot:play.slot}:{}),targets}
+  table:before,...(setup.length?{setup}:{}),...(placement?{slot:play.slot}:{}),targets}
 }
 
 // Public, completed turns only. Reactions and FastPass stay with the turn
 // that triggered them. Checkpoint replay rebuilds the same history in memory.
 export function historyRecorder(){
  const frames=[]
- let start=0,marker=0,previous,highlight
+ let start=0,marker=0,previous,highlight,frameOwner
  // A turn starts at its first prompt: Lawn Care upkeep, else the play.
  function step(g,owner,round,wasFinal,next,cancel,answered){
   if(!cancel&&(!next||['play','endTurn','trim','mow','finalSwap'].includes(next.type)||
@@ -82,7 +93,9 @@ export function historyRecorder(){
     return [{i:e.i,msg:e.msg.replace(/ [(][+−-]?\d+ ★[)]\.$/,'.')}]
    return []
   })
-  frames.push({owner,round,final:wasFinal,events,rows:g.rows.map(row=>row.slice())})
+  frames.push({owner:frameOwner??owner,round,final:wasFinal,events,rows:g.rows.map(row=>row.slice())})
+  // A Harmonize move can return control to the challenger before we save the frame.
+  frameOwner=next?.i
   start=g.log.length
  }
  return {frames,step,get highlight(){return highlight}}
