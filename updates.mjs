@@ -2,10 +2,10 @@ import {cards} from './lineup-cards.mjs'
 import {dreamArt} from './dream-face.mjs'
 
 const newcomers=[
- [20,'You know how Dad always finds the best parking spot? It’s the top right. Park him there for <strong>+3★</strong>. If someone’s already there you can still play him anywhere and swap him in later.'],
- [21,'Put Engineer in the middle of a row that reads <strong>1★ → 2★ → 3★</strong> from left to right and he gets <strong>+4★</strong>. Use the stars on the cards before any bonuses.'],
- [22,'Challenge a rival to sing with you. You each choose in secret. Choose Harmony together for a free move each, challenger first. Go Solo alone and you steal a teammate. If you both go Solo you each discard a teammate from the other team.'],
- [23,'There’s only one Gamemaster. Pick <strong>any card left in the deck</strong> and show everyone. Play it right away with its power or save it for later. He protects himself from attacks, though Investor can still get him.']
+ [20,'Dad found it again. Park him in the top right for <strong>+3★</strong>.'],
+ [21,'Line up <strong>1★ → 2★ → 3★</strong> with Engineer in the middle for <strong>+4★</strong>.'],
+ [22,'Promise Harmony. Pick in secret. Who’s going Solo?'],
+ [23,'Missing a card for your combo? Pick <strong>any card left in the deck</strong>.']
 ]
 const tweaks=[
  [16,'The player who gives you a card draws 1 to replace it. We wanted the gift to help you without leaving them short on choices.'],
