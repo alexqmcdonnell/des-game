@@ -1,0 +1,36 @@
+/* Card faces from b14c4a0, scoped for the article. */
+#iconEra .prototype{box-sizing:border-box;position:absolute;inset:0;overflow:hidden;border-radius:7cqw;border:1.2cqw solid var(--tone);color:var(--tone);background:#fff;display:grid;grid-template-rows:27cqw 53cqw 1fr;font-family:system-ui,sans-serif;pointer-events:none;line-height:1.1;text-align:center;letter-spacing:0}
+#iconEra .prototype .topline{display:flex;align-items:center;justify-content:space-between;gap:3cqw;padding:2cqw 4cqw;background:var(--tone);color:white;font-size:10cqw;font-weight:700;letter-spacing:-.3cqw;text-align:right}
+#iconEra .prototype .topline b{font-size:13cqw;letter-spacing:-.7cqw;white-space:nowrap}
+#iconEra .prototype .glyph{display:grid;place-items:center;background:color-mix(in srgb,var(--tone) 7%,white)}
+#iconEra .prototype svg{width:39cqw;height:39cqw}
+#iconEra .prototype .ability{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3cqw;padding:2cqw 4cqw}
+#iconEra .prototype .ability b{font:700 8.4cqw/1.05 system-ui;letter-spacing:-.3cqw}
+#iconEra .prototype .ability span{font:500 7.5cqw/1.12 system-ui;color:#172429;text-wrap:pretty;letter-spacing:-.16cqw}
+#iconEra .iconTeam .prototype{grid-template-rows:32cqw 72cqw 1fr}
+#iconEra .iconTeam .prototype .ability{display:none}
+#iconEra .iconTeam .prototype .topline{display:contents}
+#iconEra .iconTeam .prototype .topline b{order:0;background:var(--tone);font-size:25cqw;letter-spacing:-1cqw}
+#iconEra .iconTeam .prototype .topline span{order:2;display:grid;place-items:center;font-size:15cqw;letter-spacing:-.6cqw;line-height:1.03;color:var(--tone)}
+#iconEra .iconTeam .prototype .glyph{order:1}
+#iconEra .iconTeam .prototype svg{width:53cqw;height:53cqw}
+#iconEra{background:#edf4ef;color:#172429;font:500 15px/1.35 system-ui,sans-serif;padding:clamp(10px,3vw,20px);border-radius:16px;box-sizing:border-box}
+#iconEra .iconHeading{display:flex;align-items:center;justify-content:space-between;margin:0 auto 10px;max-width:460px;font-size:18px}
+#iconEra output{margin-left:6px;color:#08695e}
+#iconEra button{position:relative;appearance:none;cursor:pointer;padding:0;margin:0;border:0;box-sizing:border-box;touch-action:manipulation;font:inherit;letter-spacing:normal;text-transform:none}
+#iconEra [data-clear]{border-radius:20px;background:#d2e6de;color:#075e56;padding:9px 17px;font-size:14px;font-weight:700}
+#iconEra .iconTeam,#iconEra .iconHand{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:auto}
+#iconEra .iconTeam{max-width:265px}
+#iconEra .iconHand{max-width:440px}
+#iconEra [data-place],#iconEra [data-card]{display:block;container-type:inline-size;width:100%;aspect-ratio:5/7;color:#54665e;background:#d9e5dc;border-radius:7% / 5%;box-shadow:0 2px 5px #0e433523}
+#iconEra [data-place]:disabled{opacity:1;cursor:default}
+#iconEra [data-place]:enabled,#iconEra [aria-pressed=true],#iconEra .iconPlaced{outline:3px solid #108377;outline-offset:2px}
+#iconEra button:focus-visible{outline:3px solid #b4590e;outline-offset:2px}
+#iconEra .iconBonus,#iconEra .iconGain{position:absolute;display:block;padding:3px 5px;font:750 13px/1.1 system-ui;color:#172429;background:#ffd774;top:-6px;right:-6px;border-radius:7px}
+#iconEra .iconGain{top:53%;right:50%;transform:translate(50%,-50%);background:#08695e;color:white;border:1px solid white;box-shadow:0 2px 4px #112b2554;padding:6px 8px}
+#iconEra .iconHint{max-width:440px;min-height:2.7em;display:grid;align-items:center;text-align:center;margin:14px auto}
+#iconEra .iconTeam [data-role="8"] .topline span{font-size:13cqw}
+#iconEra{font-family:Inter,system-ui,sans-serif;background:#e4eeef}
+#iconEra summary,.sources summary{color:var(--deep);margin-top:12px}
+.originalDeck{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(125px,46%),1fr));gap:10px}
+.originalDeck>div{position:relative;container-type:inline-size;aspect-ratio:5/7}

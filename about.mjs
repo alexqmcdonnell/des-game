@@ -123,7 +123,7 @@ function count(all){
   }
   board.append(slot)
  })
- $('output').textContent='Pickle '+(all?localScore:old.localScore)(row,1)+'★  ·  Team '+(all?score:old.score)(row)+'★'
+ $('.score output').textContent='Pickle '+(all?localScore:old.localScore)(row,1)+'★  ·  Team '+(all?score:old.score)(row)+'★'
 }
 count(false)
 toggle('#recount','Count all three Refs','Show original score',count)

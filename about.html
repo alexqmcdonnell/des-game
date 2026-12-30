@@ -5,8 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>About · Des of All Trades</title>
 <meta name="description" content="A letter to Dad about designing, testing, programming and printing Des of All Trades.">
-<link rel="stylesheet" href="about.css">
-<script type="module" src="about.mjs"></script>
+<link rel="stylesheet" href="about.css?v=history1">
+<script type="module" src="about.mjs?v=history1"></script>
+<link rel="stylesheet" href="about-icon.css">
+<script type="module" src="archive/ref.mjs"></script>
+<script type="module" src="about-icon.mjs"></script>
+<script type="module" src="about-history.mjs"></script>
 </head>
 <body id="top">
 <header><nav>
@@ -32,8 +36,64 @@
 <p>I know how much you love escape rooms. The one downside is that once you’ve figured one out, you can really only play it once. Replay value was important to me. The family would get the jokes the first time through the deck. What would make us want to deal again?</p>
 <p>I wanted the question on the back of the box to have a different answer every time we played.</p>
 <blockquote>What is the optimal combination of his skills?</blockquote>
-<p>Draw one, play one, build two rows of three. Most stars wins. I wanted it to take minutes to learn, work just as well with physical cards as on a phone and give us things to figure out for years. Where you put a card now has to matter several turns later.</p>
-<figure><div id="cast" class="stage"></div><figcaption>20 card types in a 90-card deck. <a href="cards.html">See the cards ↗</a></figcaption></figure>
+</section>
+
+<section id="simulator" data-nav="Des Simulator">
+<h2>Before there were cards, there was a whistle</h2>
+<p>The first playable version I can find in the project history is called <em>Des Simulator</em>. Everybody got to be you for three turns. We picked a minigame at random and the last round was worth double.</p>
+<p>I took your interests pretty literally. If you were Doctor Des, you did an operation. As Ref Des, you watched for someone jumping offside. I dug up the timing and scoring code so you can try a call right here.</p>
+<figure><div id="sim"></div><figcaption>December 15 · One snap from Des Simulator. I added a slow replay so you can check your call.</figcaption></figure>
+<p>We got two people playing pickleball against each other on their phones. There was an island, a claw surgery game and a second song for DJ. But something I liked about 2048 was missing. I wanted a decision you made five minutes ago to suddenly look brilliant.</p>
+<details class="sources" data-refs="b804900 65aa1c7 dcc86d8 b06bb04 a070600"><summary>Development notes</summary></details>
+</section>
+
+<section id="cards" data-nav="The first deck">
+<h2>What if the jobs were cards?</h2>
+<p>In <em>Des Decisions</em> you were racing to get six different versions of yourself on the table. We had 70 cards, 12 roles and four players. You played one Des, used his power and got your hand back to four. You could replay a job to use its power again, but you’d be spending a turn without getting any closer to six.</p>
+<figure><div class="lab" id="compare"></div><figcaption>Pick a job to compare the first card game with the 90-card family edition.</figcaption></figure>
+<p>We tried a race to three sevens. Then we built six more games. In one you drafted a team of four. Keeping a particular card meant passing up another one and giving the next person a chance to take it.</p>
+<details class="branch"><summary>The six games we tried before Dream Team</summary>
+<dl><dt>Party Crash</dt><dd>Leave the party with your points or risk drawing a dropped cake. We kept the danger of a shared deck from Exploding Kittens and let everyone stay in the game.</dd>
+<dt>Des Club Deal</dt><dd>Collect pairs of named Deses to complete three clubs. A pair was an early way to make one card care about another.</dd>
+<dt>Des After Hours</dt><dd>Draft a team of four. Every card you pass is a choice you leave for somebody else.</dd>
+<dt>Des Double Dare</dt><dd>Borrow Flip 7’s push-your-luck decision. Repeating a job was dangerous, even if the numbers were different.</dd>
+<dt>Des Double Trouble</dt><dd>Match a colour or number on two piles. Some cards changed direction or started a Rally.</dd>
+<dt>Secret Des</dt><dd>Use a private hand and a public accusation to create the tension of Love Letter.</dd></dl></details>
+<p>Being able to describe an idea to ChatGPT, get a version I could play and then decide what was worth keeping changed the way I worked. I was willing to explore ideas that would have taken me weeks to try on my own. At this point the question was still which game to make.</p>
+<details class="sources" data-refs="17b14cb 032f350 6ba9b12 49a461a f3c94a5"><summary>Development notes</summary></details>
+</section>
+
+<section id="influences" data-nav="Game influences">
+<h2>What I kept coming back to</h2>
+<p>In <em>Party House</em>, one of the games in <em>UFO 50</em>, you’re deciding which guests to invite. I liked how much I had to think about a decision when the math itself was dead simple. A guest can earn you money, add popularity or cause trouble, and there’s only so much room in the house.</p>
+<figure class="reference"><img loading="lazy" src="story/references/party-house.png" alt="A full house of guests with popularity, money and remaining days alongside"><figcaption>Once the house is full, every guest has taken a place somebody else could have had. <a href="https://ufo50.miraheze.org/wiki/Party_House">Party House · Mossmouth, via UFO 50 Wiki ↗</a></figcaption></figure>
+<p>I kept thinking about the Jokers in <em>Balatro</em>. Take the Fibonacci Joker. A 2 suddenly becomes a card you might go out of your way to keep. I wanted you to have that same change of heart about a 1★ teammate when you drew Hiker. Put him beside Hiker and he’s worth another two stars to you.</p>
+<figure class="reference"><img loading="lazy" src="story/references/jokers.jpg" alt="Balatro’s Fibonacci Joker gives a multiplier to played aces, twos, threes, fives and eights"><figcaption>The Joker changes which cards you’re hoping to draw. <a href="https://store.steampowered.com/app/2379780/Balatro/">Balatro · LocalThunk ↗</a></figcaption></figure>
+<p>From <em>Overwatch</em> I took the idea of giving everyone a distinct job. I can picture what Reinhardt, Mercy and Tracer do just from seeing their faces. I wanted someone looking across a table at a team of six little portraits of you to recognize the threat of Skipper or the protection of Security just as quickly.</p>
+<figure class="reference heroes"><div><img loading="lazy" src="story/references/reinhardt.png" alt="Reinhardt"><img loading="lazy" src="story/references/mercy.png" alt="Mercy"><img loading="lazy" src="story/references/tracer.png" alt="Tracer"></div><figcaption>Reinhardt, Mercy and Tracer represent the tank, support and damage roles. <a href="https://overwatch.blizzard.com/en-us/heroes/">Overwatch · Blizzard Entertainment ↗</a></figcaption></figure>
+<p>I love the moments in <em>Catan</em> when you know exactly where someone wants to build and you get there first. In our game you have your own six spaces, so I needed a reason to care about yours. If I see you building a huge stack of pancakes next to Captain, I’m going to think twice about wasting Skipper on someone else.</p>
+<figure class="reference roads"><img loading="lazy" src="story/references/catan.jpg" alt="Red and blue roads and settlements on the edges of Catan’s terrain tiles"><figcaption>You can often work out where the other player wants to go by following their roads. <a href="https://www.catan.com/catan">CATAN · CATAN GmbH ↗</a></figcaption></figure>
+</section>
+
+<section id="grid" data-nav="The first six slots">
+<h2>The half hour when it clicked</h2>
+<p>I went back through the commits, the saved revisions of the code, to find the first version I recognized as our game. Four of them are only 28 minutes apart on December 16. These are the times they were saved. A lot of thinking happened before any of it got recorded.</p>
+<p><strong>10:36 pm.</strong> In <em>Des Dream Team</em> we laid the six cards out in two rows of three. That gave us four horizontal connections and three vertical ones. Different jobs in the same suit earned two stars for sharing an edge. You also had a personal deck of nine cards, $3 a turn and a shop with five recruits. A new recruit went into your discard pile. You had to wait for him to come back around.</p>
+<p><strong>10:41 pm.</strong> Five jobs got their own position bonuses. Doctor wanted to sit between two different suits. That gave you a reason to break up the very links you’d been trying to make.</p>
+<p><strong>10:47 pm.</strong> We took out the money, the shop and the personal decks. Everyone drew from one 60-card deck. You could hang on to a card until the right spot opened up.</p>
+<p><strong>11:04 pm.</strong> We dropped suits altogether. Jockey cared about how many neighbours he had. Ref could double certain athletes. Now you could look at the six cards you’d already played and keep seeing better ways to arrange them.</p>
+<figure><div class="lab wide" id="lab"><small>Play the same six cards through four revisions</small><div class="tabs" id="editions"></div><p id="rule"></p><div class="bar"><strong id="version"></strong><output id="total" aria-live="polite"></output></div><div class="eraGrid" id="oldboard"></div><div class="bar"><span id="prompt">Tap any two to swap.</span><button id="undo">Reset</button></div><div id="explain"></div></div>
+<figcaption>The same starting team scores 19, 21, 25 and 15 stars. Switch editions to run the original scoring code on your arrangement.</figcaption></figure>
+<details class="sources" data-refs="54797a7 d052212 d78d2a2 b14c4a0"><summary>Development notes</summary></details>
+</section>
+
+<section id="icons" data-nav="Play the icon edition">
+<h2>The version with just icons</h2>
+<p>We’d already tried illustrations in an earlier game. For this version of Dream Team we stripped the cards back to coloured headers and simple symbols. Two of the 17 jobs were Spreadsheet Des and Pirate Des.</p>
+<figure><div id="iconEra"></div><figcaption>A turn reconstructed from the icon edition. The symbols, colours, card powers and scoring come from the original files.</figcaption></figure>
+<p>Try Hiker in the bottom middle. Both neighbours have three stars. Then try Jockey in the top middle. He has two neighbours too, but one of them is a Ref. That extra relationship is the part of the puzzle I was looking for.</p>
+<p>The next revision put the portraits back, added drag controls and gave you an audible cue when it was your turn. By the following day the game had a new name.</p>
+<details class="sources" data-refs="b14c4a0 f9ec435 14c4828"><summary>Development notes</summary></details>
 </section>
 
 <section id="art" data-nav="The illustrations">
@@ -48,19 +108,14 @@
 <button aria-pressed="false" data-src="dream/web/large/5.webp" data-alt="Security with crossed red lasers">Final</button>
 </div></div><figcaption>Compare three versions of Security.</figcaption></figure>
 <p>At full size I could spend a lot of time on the details. Then I’d look at the same card in a fan of seven on my phone. Sometimes all I could see was the left edge. The yellow hard hat, the blue ice and the red lasers had to do a lot of the work.</p>
+
+<p>DJ’s teal shirt and backwards red cap made him easy to pick out. When we added a second music card, I wanted you to be able to tell them apart from across the table. Concert is in the audience, wearing black in a sea of purple lights.</p>
+<figure><div class="lab" id="crop"></div><figcaption>Costco at three scales. I wanted the whole cart to tell the joke, even with the lettering in place.</figcaption></figure>
+<p>When we settled on <em>Des of All Trades</em> we had 16 roles. We added Santa, Yoga, Lawn Care and a card first called Livie, now Concert. That brought the family game to 20 roles and 90 cards.</p>
+<figure><div id="cast" class="stage"></div><figcaption>20 card types in a 90-card deck. <a href="cards.html">See the cards ↗</a></figcaption></figure>
+<details class="sources" data-refs="14c4828 2866f33 04d2d06 654a94d 0203305"><summary>Development notes</summary></details>
 </section>
 
-<section id="influences" data-nav="Game influences">
-<h2>What I borrowed from other games</h2>
-<p>In <em>Party House</em>, one of the games in <em>UFO 50</em>, you’re deciding which guests to invite. I liked how much I had to think about a decision when the math itself was dead simple. A guest can earn you money, add popularity or cause trouble, and there’s only so much room in the house.</p>
-<figure class="reference"><img loading="lazy" src="story/references/party-house.png" alt="A full house of guests with popularity, money and remaining days alongside"><figcaption>Once the house is full, every guest has taken a place somebody else could have had. <a href="https://ufo50.miraheze.org/wiki/Party_House">Party House · Mossmouth, via UFO 50 Wiki ↗</a></figcaption></figure>
-<p>I kept thinking about the Jokers in <em>Balatro</em>. Take the Fibonacci Joker. A 2 suddenly becomes a card you might go out of your way to keep. I wanted you to have that same change of heart about a 1★ teammate when you drew Hiker. Put him beside Hiker and he’s worth another two stars to you.</p>
-<figure class="reference"><img loading="lazy" src="story/references/jokers.jpg" alt="Balatro’s Fibonacci Joker gives a multiplier to played aces, twos, threes, fives and eights"><figcaption>The Joker changes which cards you’re hoping to draw. <a href="https://store.steampowered.com/app/2379780/Balatro/">Balatro · LocalThunk ↗</a></figcaption></figure>
-<p>From <em>Overwatch</em> I took the idea of giving everyone a distinct job. I can picture what Reinhardt, Mercy and Tracer do just from seeing their faces. I wanted someone looking across a table at a team of six little portraits of you to recognize the threat of Skipper or the protection of Security just as quickly.</p>
-<figure class="reference heroes"><div><img loading="lazy" src="story/references/reinhardt.png" alt="Reinhardt"><img loading="lazy" src="story/references/mercy.png" alt="Mercy"><img loading="lazy" src="story/references/tracer.png" alt="Tracer"></div><figcaption>Reinhardt, Mercy and Tracer represent the tank, support and damage roles. <a href="https://overwatch.blizzard.com/en-us/heroes/">Overwatch · Blizzard Entertainment ↗</a></figcaption></figure>
-<p>I love the moments in <em>Catan</em> when you know exactly where someone wants to build and you get there first. In our game you have your own six spaces, so I needed a reason to care about yours. If I see you building a huge stack of pancakes next to Captain, I’m going to think twice about wasting Skipper on someone else.</p>
-<figure class="reference roads"><img loading="lazy" src="story/references/catan.jpg" alt="Red and blue roads and settlements on the edges of Catan’s terrain tiles"><figcaption>You can often work out where the other player wants to go by following their roads. <a href="https://www.catan.com/catan">CATAN · CATAN GmbH ↗</a></figcaption></figure>
-</section>
 <section id="layouts" data-nav="Counting teams">
 <h2>How much game fits in six slots?</h2>
 <p>I asked Codex to work out how many teams we could make. A quick estimate is 20 choices in each of six slots, or 20⁶ = 64 million. But that assumes I can draw six copies of any card. And if I exchange the entire top and bottom rows, I haven’t changed the scoring relationships.</p>
@@ -73,21 +128,6 @@
 <details class="math"><summary>How we counted</summary><p>We respected the number of copies in the deck. Identical copies are interchangeable. Counting stacks adds Chef heights, Lawn Care bonuses and Dining meal sizes. A Chef that’s been eaten can’t also be on the team. We count a flip of the two rows just once, but left and right matter for Jockey.</p><p>This is a count of possible layouts on paper. We didn’t try to play our way to every one.</p></details></figure>
 <p>There’s a small trap in dividing by two. If the rows are identical, flipping them gives you the very same layout. We counted those separately, added that count to the total, then divided by two. Left and right still matter because Jockey scores more on the inside rail.</p>
 <p>The result was <strong>31,926,446</strong> layouts. Counting stack heights, meals and lawn bonuses took it to <strong>701,241,745</strong>. That’s a count of arrangements on paper. I wouldn’t claim we’ve proved there’s a sequence of legal turns that gets you to every one of them.</p>
-</section>
-
-<section id="powers" data-nav="Designing for cardboard">
-<h2>What exactly is a pancake stack?</h2>
-<p>I’d tell ChatGPT what a particular habit of yours meant to us, then we’d work out how to turn it into a decision. Costco buys in bulk. Yoga rewards you for holding a pose. The lawn needs mowing again, and every time you do it you give up a card you could have played.</p>
-<p>I used the kitchen table as a test for every rule. If the software needed to remember something, how were we going to remember it with a deck of cards?</p>
-<p>Take three Chefs in one slot. Concert sees one teammate beside him. Skipper can knock the whole thing out in one shot. But if Dining eats it, how much did he eat?</p>
-<figure><div class="stage meal">
-<div class="pancakes"><img src="dream/web/large/13.webp" loading="lazy" alt=""><img src="dream/web/large/13.webp" loading="lazy" alt=""><img src="dream/web/large/13.webp" loading="lazy" alt="Chef with a stack of 3 cards"></div>
-<img class="dining" src="dream/web/large/9.webp" loading="lazy" alt="Dining Des">
-<button class="action" id="eat">Eat 3 cards</button></div>
-<figcaption>One teammate. Three cards. Three extra stars for Dining.</figcaption></figure>
-<p>We had to be precise about the difference between a <em>slot</em>, a <em>teammate</em> and a <em>card</em>. Dining eats from up to two adjacent slots and earns a star for every physical card. You tuck them underneath him. There’s your memory.</p>
-<p>As we worked I had Codex keep a design document alongside the code. I wanted a record of why a Chef stack should count once for Concert and three times for Dining. When I changed a rule a week later, we could check the original intent and decide which other parts of the game needed to change with it.</p>
-<p>Once Skipper sends a stack to the discard pile, it’s three separate cards again. We have a test that plays out that exact sequence and then sends Doctor in. He has to recover one card and leave two behind.</p>
 </section>
 
 <section id="simulations" data-nav="Running experiments">
@@ -107,12 +147,15 @@
 <figcaption>Try all four versions. Each one played the same 6,000 deals across two to six players. <a href="jockey.html">See the original study ↗</a></figcaption></figure>
 <p>Look at the middle column under the original rule. Nearly three quarters of the Jockeys ended up there. With a two-star incentive on the left, 96.6% finished on the rail. A third star only bought another 1.8 percentage points. I kept the smaller bonus. I wanted the two left spots to be worth fighting over.</p>
 <p>The trick was to give each version the same starting conditions. We used a number called a seed to reproduce the shuffle. Each variant got the same opening hands and starting player. After that the games could diverge immediately. That divergence was what I wanted to measure.</p>
+<details class="sources" data-refs="c87eb14 28b4681"><summary>Development notes</summary></details>
 </section>
 
 <section id="testing" data-nav="Balance and outliers">
 <h2>What the averages hid</h2>
 <p>I had Codex build dashboards so I could separate two-player results from six-player results. A rule that works well with one opponent can be a problem when five people have a turn before you get to play again.</p>
 <p>In an early 72-card prototype, we ran 290,736 games to work out how many copies of each card to include. We narrowed the field, then put the original deck and three alternatives through fresh deals. Changing one Investor to a DJ brought the six-player reshuffle rate down from 31.3% to 18.2% in the mixed-strategy test. Investor can leave a hole in a team. DJ puts a card back. That one slot can cost another trip around the table.</p>
+<div class="historyTable"><strong>Six players · 6,912 matched deals</strong><table><thead><tr><th>Measure</th><th>Before</th><th>After</th></tr></thead><tbody><tr><td>Deck reshuffled</td><td>31.3%</td><td>18.2%</td></tr><tr><td>Turns per game</td><td>53.72</td><td>50.61</td></tr><tr><td>Turns involving a rival</td><td>52.69%</td><td>52.41%</td></tr></tbody></table><a href="https://github.com/alexqmcdonnell/des-game/blob/main/NIGHT-DECK.md">Read the experiment ↗</a></div>
+<p>The important part was the last row. I could shorten the game by cutting out the cards that let us mess with each other. Those were often the moments the family reacted to most. Here we saved about three turns without giving that up.</p>
 <p>Dining gave me a different problem. He started at zero and earned two stars for every card he ate. We tried starting him at two and giving him one per card from up to two adjacent slots. Average game length changed by about a turn. Look what happened at the high end of the scores.</p>
 <figure><div class="chart">
 <h3>How often did Dining score 12★ or more?</h3>
@@ -121,6 +164,23 @@
 <small>12,000 simulated games per version</small>
 </div><figcaption>One experiment with Dining. Same deals, two ways to score a meal. <a href="playtest.html">Explore the playtests ↗</a></figcaption></figure>
 <p>I didn’t want to eliminate big scores. I wanted to know what you had to pull off to get one. That distinction mattered when I started playing with the family.</p>
+<details class="sources" data-refs="0cd6a9d 62d165f 57c50ed 1fd3034"><summary>Development notes</summary></details>
+</section>
+
+<section id="powers" data-nav="Designing for cardboard">
+<h2>What exactly is a pancake stack?</h2>
+<p>I’d tell ChatGPT what a particular habit of yours meant to us, then we’d work out how to turn it into a decision. Costco buys in bulk. Yoga rewards you for holding a pose. The lawn needs mowing again, and every time you do it you give up a card you could have played.</p>
+<p>I used the kitchen table as a test for every rule. If the software needed to remember something, how were we going to remember it with a deck of cards?</p>
+<p>Take three Chefs in one slot. Concert sees one teammate beside him. Skipper can knock the whole thing out in one shot. But if Dining eats it, how much did he eat?</p>
+<figure><div class="stage meal">
+<div class="pancakes"><img src="dream/web/large/13.webp" loading="lazy" alt=""><img src="dream/web/large/13.webp" loading="lazy" alt=""><img src="dream/web/large/13.webp" loading="lazy" alt="Chef with a stack of 3 cards"></div>
+<img class="dining" src="dream/web/large/9.webp" loading="lazy" alt="Dining Des">
+<button class="action" id="eat">Eat 3 cards</button></div>
+<figcaption>One teammate. Three cards. Three extra stars for Dining.</figcaption></figure>
+<p>We had to be precise about the difference between a <em>slot</em>, a <em>teammate</em> and a <em>card</em>. Dining eats from up to two adjacent slots and earns a star for every physical card. You tuck them underneath him. There’s your memory.</p>
+<p>As we worked I had Codex keep a design document alongside the code. I wanted a record of why a Chef stack should count once for Concert and three times for Dining. When I changed a rule a week later, we could check the original intent and decide which other parts of the game needed to change with it.</p>
+<p>Once Skipper sends a stack to the discard pile, it’s three separate cards again. We have a test that plays out that exact sequence and then sends Doctor in. He has to recover one card and leave two behind.</p>
+<details class="sources" data-refs="d3ca906 afe1eb5 72c7c2a"><summary>Development notes</summary></details>
 </section>
 
 <section id="family" data-nav="Family playtests">
@@ -131,9 +191,10 @@
 <figure class="study"><table><caption>What changed when stacking was free?</caption><thead><tr><th scope="col">Games with…</th><th scope="col">Paid</th><th scope="col">Free</th></tr></thead><tbody><tr><th scope="row">A stack during regular play</th><td>878</td><td>1,764</td></tr><tr><th scope="row">A stack at least three high before the finale</th><td>93</td><td>514</td></tr><tr><th scope="row">A rival disrupting a stack</th><td>290</td><td>1,012</td></tr><tr><th scope="row">Stacking that left the table’s only gap open</th><td>156</td><td>7</td></tr></tbody></table><figcaption>3,000 matched deals per column. We also ran a third version that reserved a card for your regular play. All 9,000 games accounted for every card.</figcaption></figure>
 <p>Mean scores went from 17.17 to 17.22. I’d have missed almost everything I cared about if that was the only number I’d asked for. The bots stacked whenever they could, so I treated this as a test of what the rule allowed. I still wanted to hear what people thought when we tried it.</p>
 <p>We made stacking free. Later I extended the same idea to Chefs already in separate slots on the team. You can combine them, but you’ll have to fill the space you’ve opened up.</p>
-<figure><div class="reactions" aria-label="The 36 player faces from the game"></div><figcaption>I gave everyone a choice of 36 expressions for their seat in the lobby.</figcaption></figure>
+<p>When I sent the new rule to the family, one of the first replies was “Nice! Chef Des is my favorite card.”</p>
 <p>One of the most useful playtests was a game where I came second with 18 stars. I’d been mowing the lawn and getting attacked. I kept starting my turn with an empty hand, drawing one card and playing it. My score was fine. I was bored.</p>
 <p>That’s why you draw two if you start a regular turn empty. I wanted you to have a choice. If the fun is in looking for a better move, I have to give you more than one card to consider.</p>
+<details class="sources" data-refs="cc9ace0 9929adc 5ee4aa8 3a7ba74"><summary>Development notes</summary></details>
 </section>
 
 <section id="phone" data-nav="Playing by touch">
@@ -143,6 +204,7 @@
 <p>Now you can see which action you’re about to commit. Once you do, you can usually tell what happened even if you’re looking at somebody else’s team.</p>
 <figure><div class="sound"><img loading="lazy" src="dream/web/large/19.webp" alt="Lawn Care Des"><button class="action" id="mow"><span>▶︎</span> Hear the mower</button></div>
 <figcaption>Lawn Care’s sound, straight from the game.</figcaption></figure>
+<details class="sources" data-refs="e2e0be6 cb540a4"><summary>Development notes</summary></details>
 </section>
 
 <section id="online" data-nav="Inside the multiplayer game">
@@ -161,33 +223,41 @@
 <button class="action" id="inspect" aria-pressed="false">Play Contractor</button>
 </div><figcaption>Try Home Inspection on this sample hand.</figcaption></figure>
 <p>When I play Contractor, I need to see Ruby’s hand. You need to know I’m inspecting it. The server builds a different view for each seat and leaves the private choices out of yours. If we both looked at the data our phones received, you still couldn’t see which three cards I had to choose from.</p>
+<p>We had to make the same distinction for Santa. If you give me a card, you and I know what it was. Everyone else should just see that I got a gift.</p>
+<figure><div class="lab" id="privacy"><small>Christmas Spirit　 /　 One event, three views</small><div class="tabs" id="seats"></div><div class="exchange"><div id="gift"></div><div><h3 id="viewer"></h3><p id="event"></p></div></div></div>
+<figcaption>Three views of the same event. This example runs locally. In a real room the server leaves the card out of the other players’ messages.</figcaption></figure>
+<details class="sources" data-refs="f1aa508 002c32b da1255f 1c239fa"><summary>Development notes</summary></details>
 </section>
 
-<section id="pickle" data-nav="Testing the rules">
+<section id="pickle" data-nav="The scoring bug">
 <h2>Checking the order of operations</h2>
 <p>Part of playtesting was trying to catch things that didn’t work the way I intended. I’d work out a score myself while we played, then compare it with what the game calculated. Did a bonus get added before the card was doubled? If two different cards doubled the same teammate, did both multipliers apply?</p>
 <p>I borrowed the timing of the score reveal from <em>Balatro</em>. You have an idea of what your hand is worth, but you don’t know exactly how it’ll score until you play it. I wanted that moment to be the finale of the whole game, so I took out the option to show running scores.</p>
 <figure class="reference"><img loading="lazy" src="story/references/scoring.jpg" alt="Balatro resolving a hand with chips and a multiplier shown at the left"><figcaption>You get to watch the calculation happen, one effect at a time. <a href="https://store.steampowered.com/app/2379780/Balatro/">Balatro · LocalThunk ↗</a></figcaption></figure>
-<p>Here’s one we caught by playing. I had three Refs adjacent to Pickle. I’d worked out that Pickle alone should be worth 24 stars. The game gave my whole team 11.</p>
+<p>Here’s one we caught by playing. I had three Refs adjacent to Pickle. I’d worked out that Pickle alone should be worth 24 stars. The game gave my whole team 11. I came last. The winning score was 20.</p>
 <figure><div class="stage score">
 <div class="board"></div><output aria-live="polite"></output>
 <button class="action" id="recount">Count all three Refs</button>
 </div><figcaption>My actual team. Same six cards either way.</figcaption></figure>
 <p>Pickle’s three stars should have doubled to six, then twelve, then twenty-four. We had effectively asked “Does a Ref double this card?” when the question was “How many Refs double it?”</p>
 <p>I sent Codex the screenshot. We rebuilt those six positions and kept them as an automated test. You can run that team through both versions of the scoring code in the example above. We also test a Captain above Pickle with a Ref beside him. That has to give you twelve.</p>
+<details class="sources" data-refs="1f73cab d6473d8"><summary>Development notes</summary></details>
 </section>
 
 <section id="coach" data-nav="The final move">
 <h2>How Coach Des checks your work</h2>
 <p>I wanted every player to have something to feel good about or learn from right after the game. You could finish fourth and still have made the best possible final move. I wanted you to know that. And if you won but left points on the table, I figured you’d want to see where.</p>
 <p>It’s the same thing that kept us playing <a href="#keep-going">2048</a>. I’d finish a game and immediately start thinking about what I could have done differently. With Coach Des I could give you an answer for at least one decision.</p>
-<p>At the beginning I told you there were hundreds of millions of possible teams. By the time you get to Final Optimization the interesting problem is tiny. With three cards in hand, you can work out an upper bound on the possibilities on the back of an envelope.</p>
+<p>In an early <a href="https://github.com/alexqmcdonnell/des-game/blob/main/FINAL-SWAP.md">72-card study</a> we checked 3,456 games before and after the final swap. In the four-player mixed group, 181 of 576 games changed who shared first place. In 65 of those games, every previous leader fell behind. Those are different ways of measuring how often the last move matters. A tie can change the result without knocking the leader out.</p>
+<p>Earlier I told you there were hundreds of millions of possible teams. By the time you get to Final Optimization the interesting problem is tiny. With three cards in hand, you can work out an upper bound on the possibilities on the back of an envelope.</p>
 <figure class="equation"><div><span><b>1</b>Keep</span> + <span><b>15</b>Swap</span> + <span><b>18</b>Replace</span> = <span><b>34</b>Choices</span></div><figcaption>Six teammates give you 6 × 5 ÷ 2 distinct pairs. Each of three hand cards has six possible destinations before checking legality.</figcaption></figure>
 <p>We save a copy of your team and your hand just before Final Optimization. Coach checks every legal move. He scores keeping your team exactly as it is, swapping every possible pair of teammates and replacing each teammate with each card in your hand.</p>
 <p>Keeping your team deserves its own calculation because of Yoga’s bonus. Stacking is off during Final Optimization, so Coach skips that option. If two identical cards lead to the same arrangement, he only has to score it once.</p>
 <p>He compares the highest score he found with yours. Any tie for best gets the checkmark. If he found a higher score, you can tap to replay the better move with the exact cards you had.</p>
-<figure><div class="coach"><img src="coach.webp" loading="lazy" alt="Coach reading his play sheet"><div><b>Coach Des</b><span>Perfect final move!</span></div><i>✓</i></div><figcaption>Coach Des appears only in the results.</figcaption></figure>
+<figure><div class="lab" id="tryCoach"><small>Final Optimization　 /　 One swap</small><h3>Can you find the best move?</h3><p>Tap two teammates to exchange them. Ref doubles adjacent athletes. Captain doubles his vertical neighbour. Jockey earns +2 on the left.</p><div class="eraGrid" id="challenge"></div><div class="bar"><button id="keep">Keep team</button><button id="again">Try again</button></div><div class="answer"><img loading="lazy" src="coach.webp" alt="Coach Des with headset and play sheet"><span id="verdict" aria-live="polite">Coach Des will check all 15 swaps and keeping the team.</span></div></div>
+<figcaption>A smaller problem with no cards in hand. The real Coach checks your hand as well.</figcaption></figure>
 <p>I also wanted everyone to see the move that had a big impact on the game. That’s what Play of the Game replays. The bit I’m most curious about is whether, the next time you’re dealt those same two cards, you’ll remember the combination Coach showed you.</p>
+<details class="sources" data-refs="3905eb5 8e1dec2 0cdbe7d"><summary>Development notes</summary></details>
 </section>
 
 <section id="print" data-nav="The print run">
@@ -199,10 +269,11 @@
 <p>We used the same illustrations to make separate print files, folded the digital tutorial into a six-panel booklet and wrapped the box art around a 3D model so I could check which way up the lettering would be on each side.</p>
 <figure><div class="stage package"><div class="box" role="group" tabindex="0" aria-label="Rotate the box with the arrow keys. Home resets the view."><img loading="lazy" src="design/boxes/headliner/front.jpg" alt="Headliner box design"><img loading="lazy" src="design/boxes/headliner/left.jpg" alt=""><img loading="lazy" src="design/boxes/headliner/back.jpg" alt="Back of the box"><img loading="lazy" src="design/boxes/headliner/right.jpg" alt=""><img loading="lazy" src="design/boxes/headliner/top.jpg" alt=""><img loading="lazy" src="design/boxes/headliner/bottom.jpg" alt=""></div><button class="action" id="turn">Turn the box</button></div>
 <figcaption>Drag the box to turn it or tilt it. Use the arrow keys for smaller adjustments. <a href="boxes.html">See the 3D models ↗</a> · <a href="guide.html">Booklet ↗</a></figcaption></figure>
+<details class="sources" data-refs="2d3dee8 2c4cc37 857255a"><summary>Development notes</summary></details>
 </section>
 
 <section id="trailer" data-nav="The reveal">
-<h2>The last thing I wanted to show you</h2>
+<h2>The reveal</h2>
 <p>For the reveal I wanted to start close enough that you’d recognize yourself before you knew what you were looking at. Three portraits land side by side. The camera pulls back and you see the teams.</p>
 <p>I asked Codex to give Skipper a longer windup and start him further away from the pancakes. Security had to arrive late enough that you thought the stack was gone. We worked on the camera moves, the sounds and the timing against the music. There’s no title card explaining the rule.</p>
 <figure><div class="stage film">
@@ -211,9 +282,30 @@
 <img loading="lazy" src="dream/web/large/5.webp" alt="Security">
 <button class="action" id="replay">▶︎ Play the scene</button></div>
 <figcaption>The timing of Security’s save.</figcaption></figure>
-<p>I started this thinking about how much work you put into making a game for us every year. I have a much better appreciation for it now. I had ChatGPT to help me work through the ideas and the illustrations, Codex to help me build and test them, and family willing to play version after version while I kept changing the rules.</p>
+
+<p>Then we actually got to sit down and play it with the whole family. It was a huge hit. And this time, while everybody else was working on their teams, you were working on yours.</p>
+<figure><div class="lab" id="pancakes"><small>Rebuild Dad’s 32★ game</small><h3>How high can you stack?</h3><p>Put another Chef under the one beneath Captain. Watch what happens to Concert next door.</p><div id="stackteam" class="eraGrid"></div><div class="bar"><button id="add">Stack Chef</button><output id="stackscore"></output><button id="clear">Reset</button></div><p id="stackmath"></p></div>
+<figcaption>Reconstructed from Dad’s results screen. Concert counts each qualifying teammate once. Captain doubles the entire value of the stack below him.</figcaption>
+</figure>
+<p>I love that I can look at the six cards on your results screen and work backwards through the score. Four Chefs in one spot. Captain doubling the whole stack. And Concert getting two points from each side.</p>
+</section>
+
+<section id="table" data-nav="Playing again">
+<h2>Getting everyone back to the table</h2>
+<p>I didn’t want the end of a game to mean sending a new link around to the family. We kept the lobby, gave people a way to say they were ready and let late arrivals watch the game in progress. You can be playing the bots, get an invitation from someone else in the family and finish your game before you join theirs.</p><figure><div class="reactions" aria-label="The 36 player faces from the game"></div><figcaption>I gave everyone a choice of 36 expressions for their seat in the lobby.</figcaption></figure>
+<p>We also added a Leaderboard. For a game against the bots, the server can replay the choices and check the result before accepting the score. Now there’s a record of the whole team, so anyone who wants to beat it can see how you did it.</p>
+<p>We’re still trying ideas. One of my favourites is your ability to find a great parking spot. We tried a bonus for parking in the top right. Then we realized the two rows of three already look like a parking lot. What if you had to find two open spaces in the same column so you could pull through?</p>
+<p>In a test of 1,000 deals with a proposed 100-card deck, the first rule sent Parking to the top right on 91% of regular placements. Pull Through spread those plays almost evenly across all three columns. The catch was that 504 of the 602 players who first held Parking on a regular turn in round five or later had nowhere to play him then. Is it worth that trade? That’s one I want to play with you.</p><p>I started this thinking about how much work you put into making a game for us every year. I have a much better appreciation for it now. I had ChatGPT to help me work through the ideas and the illustrations, Codex to help me build and test them, and family willing to play version after version while I kept changing the rules.</p>
 <p>I’d love for us to still be finding little optimizations in this game years from now. I’m especially curious to see what you figure out that I missed.</p>
 <p>Thanks for all the games, Dad. I made this one for you.</p>
+<details class="sources" data-refs="a7d70df f027cef 3c879db"><summary>Development notes</summary></details>
 </section>
-<div class="end"><strong class="signature">Alex</strong><a href="index.html">← Main menu</a></div>
-</article></main></body></html>
+
+<strong class="signature">Alex</strong>
+<section id="sources" data-nav="The development log">
+<h2>The development log</h2>
+<p>You can look up a particular card or follow the revisions from Des Simulator to the family game. These are the first 302 commits on the main branch, through December 29. The experimental deck is separate.</p>
+<label for="search">Search the commits</label><input id="search" type="search" placeholder="Try Chef, Rally or print"><div id="hits"></div><button class="action" id="more">Show more</button>
+</section>
+
+<div class="end"><a href="index.html">← Main menu</a></div></article></main></body></html>
