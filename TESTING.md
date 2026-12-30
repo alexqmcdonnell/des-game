@@ -1,5 +1,9 @@
 # Expansion testing
 
+Rules 52 let bots plan around open slots and their own hand. A partial Floor Plan has value before either missing side scores. Bots also save Parking lanes, look for neighbors for Concert, Hiker, Ref, Captain and Security, and ignore illegal gifts when assessing attacks. Keep exact final moves and the previous policy for older saves. Check these with `node --test qa/bot-plan.test.mjs` and `node qa/bot-plan.mjs 500`.
+
+Across 500 matched pairs with 2–6 seats and rotating styles, 36/123 Engineers entering a completely empty row took its middle under rules 51, compared with 250/250 under rules 52. Among final Engineers, completed Floor Plans rose from 141/417 to 198/430. Mean scores moved from 17.96 to 18.10, winning scores from 21.29 to 21.59, rounds from 8.74 to 8.88. The placement counts differ because the policy also changes which card the bot plays.
+
 Rules 51 give Parking 3★ and Pull Through. Entry requires a top slot with an empty space below. Repositioning is unrestricted. Games started under rules 50 retain Perfect Spot.
 
 Rules 50 have one Gamemaster in a 100-card deck. Rules 49 saves still use both copies. Perfect Spot applies through rules 50.

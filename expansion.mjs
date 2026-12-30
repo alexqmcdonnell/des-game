@@ -260,6 +260,51 @@ function Pc(e) {
   return [3, 6].includes(e) ? 4 : [5, 10, 12, 13, 15, 17, 18, 19].includes(e) ? 2 : e === 16 ? 1 : 0;
 }
 var Ps = (e) => e === 10 || e === 11 || e === 12, Rc = (e) => e === 8 || e === 12;
+// Rules 52. Estimate options a placement leaves for later turns. The regular
+// one-play search already counts realized points; these credits are for the
+// second teammate or a future draw. Never inspect the deck or a rival hand.
+function layoutPotential(row,hand,style,rules) {
+  if (rules < 52 || !row.includes(null)) return 0;
+  const stars = id => Ke(id)?.stars;
+  const fits = (slot, wanted) => hand.some(id =>
+    stars(id) === wanted && canJoinTeam(row,id,slot,rules));
+  let value = 0, bestPlan = 0;
+  for (const left of [0,3]) {
+    const mid = left+1, right = left+2;
+    const set = row[mid] === 21;
+    if (!set && (row[mid] != null || !hand.includes(21))) continue;
+    if (row[left] != null && stars(row[left]) !== 1) continue;
+    if (row[right] != null && stars(row[right]) !== 3) continue;
+    // A completed Floor Plan already earns all four points in score().
+    if (set && row[left] != null && row[right] != null) continue;
+    const one = row[left] != null ? 1 : fits(left,1) ? .78 : .35;
+    const three = row[right] != null ? 1 : fits(right,3) ? .78 : .18;
+    // Don't spend the same held Engineer twice on two possible rows.
+    const chance = 2.2 * one * three;
+    if (set) value += .85 + chance;
+    else bestPlan = Math.max(bestPlan, chance);
+  }
+  value += bestPlan;
+  for (const slot of Rs) {
+    const id = row[slot];
+    if (id == null) continue;
+    if (id === 21 && slot % 3 !== 1) value -= .65;
+    for (const next of Po[slot]) {
+      if (row[next] != null) continue;
+      const across = Math.abs(slot-next) === 3;
+      // Preserve space for neighbors, especially cards already in hand.
+      if (id === 15) value += fits(next,1) || hand.includes(5) ? .34 : .18;
+      if (id === 17 && !across) value += fits(next,2) ? .42 : .19;
+      if (id === 4) value += hand.some(c=>fo(id,c,across)) ? .32 : .11;
+      if (id === 14 && across) value += fits(next,3) ? .46 : .2;
+      if (id === 5) value += .09;
+    }
+  }
+  // Pull Through needs both halves of a column clear. Value keeping the
+  // last feasible lane open, not every empty slot.
+  if (hand.includes(20) && [0,1,2].some(k=>row[k]==null && row[k+3]==null)) value += .5;
+  return value * (style === 'rush' ? .65 : style === 'engine' ? 1.15 : .9);
+}
 function $s(e, t, n = "balanced", o = 2) {
   let { cards: a, score: r, localScore: i } = ut(e.rules), c = (P) => nf(P, i), { i: f, options: l } = t;
   if (l.length < 2) return 0;
@@ -273,7 +318,8 @@ function $s(e, t, n = "balanced", o = 2) {
     return e.rand()<risk?1:0
   }
   if (t.type === "rps" || n === "random") return Math.floor(e.rand() * l.length);
-  let s = e.rows[f], d = e.hands[f], h = (e.seats ?? e.rows.map((P, Y) => Y)).filter((P) => P !== f), b = (P) => r(e.rows[P]), g = Math.max(...h.map(b)), v = h.every((P) => !e.rows[P].includes(null)), T = v && !s.includes(null), A = !T && !e.closing, m = (P, Y, Q = false) => df(P, Y, Q, r, e.rules, e.rules >= 13 && A && !Q), k = n === "attack" ? 1.25 : n === "rush" ? 0.35 : 0.74, C = A ? n === "engine" ? 0.64 : n === "rush" ? 0 : 0.43 : 0, q = (P) => Ac(l, P, e.rand);
+  let s = e.rows[f], d = e.hands[f], h = (e.seats ?? e.rows.map((P, Y) => Y)).filter((P) => P !== f), b = (P) => r(e.rows[P]), g = Math.max(...h.map(b)), v = h.every((P) => !e.rows[P].includes(null)), T = v && !s.includes(null), A = !T && !e.closing, m = (P, Y, Q = false) => df(P, Y, Q, r, e.rules, e.rules >= 13 && A && !Q), k = n === "attack" ? 1.25 : n === "rush" ? 0.35 : 0.74, C = A ? n === "engine" ? 0.64 : n === "rush" ? e.rules >= 52 ? 0.22 : 0 : 0.43 : 0, q = (P) => Ac(l, P, e.rand);
+  const plan = (row,hand=d) => layoutPotential(row,hand,n,e.rules);
   if (t.type === "rallySwap") return q((opt) => opt.gain + k * opt.loss);
   if (t.type === "floor") return q((P) => {
     if (P.pass) return 0.01;
@@ -281,7 +327,11 @@ function $s(e, t, n = "balanced", o = 2) {
     return r(Y?.row ?? P.row) - r(s) - (P.hand != null ? 0.35 : 0);
   });
   if (t.type === "disrupt") return q((P) => P.pass ? 0.01 : b(P.target) - r(P.row));
-  if (t.type === "search") return q((P) => m(s, [P.id]) + ([1, 3, 7, 10, 12, 21].includes(P.id) ? 0.75 : 0));
+  if (t.type === "search") return q((P) => {
+    if (e.rules >= 52 && !jn(s,P.id,false,e.rules).length) return -1;
+    return m(s, [P.id]) + (e.rules >= 52 ? plan(s,[...d,P.id]) : 0) +
+      ([1, 3, 7, 10, 12, 21].includes(P.id) ? 0.75 : 0);
+  });
   if (t.type === "recruit") return q((P) => P.pass ? 0 : r(yt(s, P.slot, Pt(s, P.slot, P.id))) - r(s) + 0.5);
   if (t.type === "guess") {
     let P = Math.min(e.handLimit ?? 1 / 0, Ec(e, t.target, tr[n] ?? tr.balanced));
@@ -315,6 +365,7 @@ function $s(e, t, n = "balanced", o = 2) {
   }
   if (t.type === "offer") return q((P) => -y(P.id, t.j));
   function x(P, Y, Q) {
+    if(e.rules>=52 && !canJoinTeam(e.rows[Y],P,Q,e.rules)) return -Infinity;
     let re = e.rows[Y], le = re[Q];
     if (P === le) return 0;
     let de = N(Y, Q, P), I = W(Y, zn(re, Q, e.rules)), me = T ? 1 : k, w = de * Math.max(0.2, 1 - (g - b(Y)) * 0.1), M = T ? m(s, Wt(le)) - m(s, [P]) : H(le) - H(P) + 0.7 * (Pe(le) - 1);
@@ -333,6 +384,7 @@ function $s(e, t, n = "balanced", o = 2) {
   }
   let L = /* @__PURE__ */ new Map();
   function E(P, Y, Q) {
+    if(e.rules>=52 && !canJoinTeam(e.rows[Y],P,Q,e.rules)) return -Infinity;
     return L.has(P) || L.set(P, A ? 0.3 * H(P) : 0), F(Y, Q, P, 11) - L.get(P);
   }
   if (t.type === "target") {
@@ -376,7 +428,7 @@ function $s(e, t, n = "balanced", o = 2) {
     if (Q == null) return 0.43 * m(P, [Y]) + 0.34 * Pc(Y);
     let le = e.rules >= 32, de = yt(P, Q, le ? Pt(P, Q, Y) : Y);
     le && Y === Ie && (de = Ct(de, Q, re, e.rules)?.row ?? de);
-    let I = r(de), me = I - r(P);
+    let I = r(de), me = I - r(P) + plan(de) - plan(P);
     return le && (!a[Y].attack || !e.peaceful || e.round > po) && (Y === 3 && (me += m(de, d)), Y === 1 && (me += qc(de, e.rules, r) - I), [0, 2, 7, 10, 12, 16, e.rules>=43?22:21, 23].includes(Y) && (me += 1)), v && !de.includes(null) ? me + (I > g ? 100 : I === g ? 35 : -60) : me + 0.7 + c(de) - c(P);
   }
   function R(P, Y) {
@@ -393,7 +445,7 @@ function $s(e, t, n = "balanced", o = 2) {
   }
   if (t.type === "remix") return q((P) => {
     let Y = e.rules >= 6 ? On(P.row, s, e.rules) : P.row;
-    return r(Y) + (A ? c(Y) : 0) + (P.pass ? 0.05 : 0);
+    return r(Y) + plan(Y) + (A ? c(Y) : 0) + (P.pass ? 0.05 : 0);
   });
   let G = Ps(t.c) || l.some((P) => Ps(P.id)), j = h.filter((P) => Fn(e.rows[P], e.rules)), K = G ? ((P) => Math.max(0, ...j.flatMap((Y) => vo(e.rows[Y]).map((Q) => F(Y, Q, null, P)))))(10) : 0, z = 0, S = 1;
   if (!e.closing && d.includes(12) && (t.c === 12 || l.some((P) => P.id === 12))) {
@@ -410,7 +462,7 @@ function $s(e, t, n = "balanced", o = 2) {
     let le = yt(s, Y, Pt(s, Y, P), Q), de = d.slice();
     if (de.splice(de.indexOf(P), 1), e.closing) return r(le) + (le.includes(null) ? m(le, de, true) : 0);
     P === Ie && e.rules >= 13 && (le = Ct(le, Y, re, e.rules)?.row ?? le);
-    let I = P === 1 ? qc(le, e.rules, r) : r(le);
+    let I = P === 1 ? qc(le, e.rules, r) : r(le) + plan(le,de);
     if (P === 3 && e.rules === 24 && s[Y] == null && !le.includes(null)) {
       for (let w = 0; w < 5; w++) for (let M = w + 1; M < 6; M++) I = Math.max(I, r(No(le, w, M, e.rules)));
       return v ? I + (I > g ? 100 : I === g ? 35 : -30) : I + 0.3;
@@ -427,7 +479,7 @@ function $s(e, t, n = "balanced", o = 2) {
         let w = new Set(de);
         for (let M of j) for (let V of vo(e.rows[M])) {
           let O = 1 - W(M, zn(e.rows[M], V, e.rules));
-          for (let _ of w) Z = Math.max(Z, N(M, V, _) * O);
+          for (let _ of w) if(e.rules<52 || canJoinTeam(e.rows[M],_,V,e.rules)) Z = Math.max(Z, N(M, V, _) * O);
         }
       }
       I += Math.min(3, k * Z * 0.55);
@@ -443,7 +495,7 @@ function $s(e, t, n = "balanced", o = 2) {
           for (let _ of j) for (let J of vo(e.rows[_])) O = Math.max(O, E(V, _, J));
           return O;
         }), M = Math.max(...w);
-        B = { index: w.indexOf(M), value: M };
+        B = { index: w.indexOf(M), value: e.rules>=52 && !Number.isFinite(M) ? 0 : M };
       }
       de.splice(B.index, 1), I += k * B.value * (A ? 0.55 : 0.88);
     }
@@ -486,7 +538,7 @@ function $s(e, t, n = "balanced", o = 2) {
   }
   return 0;
 }
-var ta = 51;
+var ta = 52;
 // Only active teammates count. An exchange can replace the existing Captain.
 export function canJoinTeam(row, id, slot = -1, rules = ta) {
   // Pull Through checks entry only. Moving a teammate never rechecks it.
