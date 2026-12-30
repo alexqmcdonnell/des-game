@@ -1,5 +1,5 @@
 import {holdTicker,rollTicker} from './turn.mjs?v=83'
-import {tickerLine} from './narration.mjs?v=83'
+import {tickerLine,seatLabel} from './narration.mjs?v=83'
 import {playerIcon} from './faces.mjs'
 
 const svg=path=>'<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="'+path+'"/></svg>'
@@ -107,12 +107,12 @@ export function tableChat(post){
  const dialog=document.createElement('dialog')
  dialog.className='chatHistory'
  dialog.setAttribute('aria-label','Chat')
- dialog.innerHTML='<header><h2>Chat</h2><button type="button" aria-label="Close chat">'+svg('M6 6l12 12M18 6 6 18')+'</button></header>'+
+ dialog.innerHTML='<div class="chatHead"><h2>Chat</h2><button type="button" aria-label="Close chat">'+svg('M6 6l12 12M18 6 6 18')+'</button></div>'+
   '<div role="log" aria-live="polite"></div><small role="status"></small>'
  const details=document.createElement('button')
  details.className='chatDetails'
  details.textContent='Play log'
- dialog.querySelector('header h2').after(details)
+ dialog.querySelector('.chatHead h2').after(details)
  details.hidden=true
  const log=dialog.querySelector('[role=log]')
  const error=dialog.querySelector('small')
@@ -128,7 +128,7 @@ export function tableChat(post){
  function closeHistory(){
   if(closing)return
   if(reducedMotion.matches||!dialog.animate){dialog.close();return}
-  closing=dialog.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(14px)'}],
+  closing=dialog.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(9px) scale(.96)'}],
    {duration:110,easing:'ease-in'})
   closing.onfinish=()=>dialog.close()
  }
@@ -137,7 +137,6 @@ export function tableChat(post){
  }
  function openHistory(){
   if(dialog.open)return
-  dialog.classList.toggle('lobbyPopup',strip.isConnected&&strip.nextElementSibling?.id==='roomNote')
   if(current)leave()
   editing=false
   button.hidden=false
@@ -151,7 +150,7 @@ export function tableChat(post){
   dialog.showModal()
   fitChat()
   log.scrollTop=log.scrollHeight
-  if(!reducedMotion.matches)dialog.animate?.([{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],
+  if(!reducedMotion.matches)dialog.animate?.([{opacity:0,transform:'translateY(14px) scale(.94)'},{opacity:1,transform:'none'}],
    {duration:165,easing:'ease-out'})
   if(!log.childElementCount)input.focus({preventScroll:true})
  }
@@ -173,7 +172,7 @@ export function tableChat(post){
  // A dialog receives backdrop taps itself. Require both ends outside so
  // scrolling the log or tapping the padding cannot dismiss a draft.
  function outside(e){
-  if(e.target!==dialog||!dialog.classList.contains('lobbyPopup'))return false
+  if(e.target!==dialog)return false
   const r=dialog.getBoundingClientRect()
   return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom
  }
@@ -208,7 +207,7 @@ export function tableChat(post){
    const line=tickerLine(events[index],events[index+1])
    if(!line)continue
    const row=document.createElement('p')
-   row.textContent=line.map(part=>typeof part==='number'?who(part):part).join('')
+   row.textContent=line.map((part,k)=>typeof part==='number'?seatLabel(line,k,who,timeline.spectating):part).join('')
    insert(row,eventCount)
   }
   if(pinned)log.scrollTop=log.scrollHeight

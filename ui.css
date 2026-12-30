@@ -906,16 +906,16 @@ dialog.chatHistory{
  border:1px solid #ffffff30;border-radius:22px;padding:14px;color:white;
  font:400 16px/1.4 var(--ui-sans);text-align:left
 }
-dialog.chatHistory[open]{display:flex;flex-direction:column;gap:10px}
+dialog.chatHistory[open]{display:flex;flex-direction:column;gap:8px}
 .chatHistory::backdrop{background:#020e20ad}
-.chatHistory header{position:static;display:flex;align-items:center;justify-content:space-between;background:none;padding:0}
-.chatHistory h2{margin:0 6px;font:700 21px var(--ui-serif,serif);color:white}
+.chatHistory .chatHead{position:static;display:flex;align-items:center;justify-content:space-between;background:none;padding:0}
+.chatHistory h2{margin:0 6px;font:700 21px/1.2 var(--ui-instruction);color:white}
 .chatHistory button,.chatHistory #chatEntry button{
  display:grid;place-items:center;min-width:44px;height:44px;border:0;border-radius:50%;
  padding:0;background:transparent;color:white;cursor:pointer
 }
 body:has(dialog.chatHistory[open]){overflow:hidden;overscroll-behavior:none}
-.chatHistory :is(header,#chatEntry){flex:none}
+.chatHistory :is(.chatHead,#chatEntry){flex:none}
 .chatHistory [role=log]{display:flex;flex-direction:column;min-height:0;overflow:auto;overscroll-behavior:contain;height:min(46dvh,370px);padding:4px}
 .chatHistory [role=log]>*{flex:none}
 .chatHistory [role=log]>:first-child{margin-top:auto}
@@ -936,25 +936,18 @@ body:has(dialog.chatHistory[open]){overflow:hidden;overscroll-behavior:none}
 .chatHistory button[hidden]{display:none}
 
 @media (max-width:640px), (max-height:540px), (pointer:coarse){
- dialog.chatHistory:not(.lobbyPopup){
-  position:fixed;inset:var(--chat-top,0px) 0 auto;margin:0;width:100%;max-width:none;
-  height:var(--chat-height,100dvh);max-height:none;overflow:hidden;border:0;border-radius:0;
-  padding:max(6px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right))
-          max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))
- }
  dialog.chatHistory[open]{gap:6px}
- .chatHistory header{border-bottom:1px solid #ffffff20}
+ .chatHistory .chatHead{border-bottom:1px solid #ffffff20}
  .chatHistory [role=log]{flex:1;height:auto}
 }
-dialog.chatHistory.lobbyPopup{
+dialog.chatHistory{
  --visible:var(--chat-height,100dvh);
  --popup-height:min(420px,62dvh,calc(var(--visible) - 36px));
  position:fixed;inset:calc(var(--chat-top,0px) + (var(--visible) - var(--popup-height))/2) 0 auto;
  margin:0 auto;width:min(440px,calc(100% - 36px));height:var(--popup-height);
  max-height:none;overflow:hidden;padding:10px;gap:8px
 }
-.chatHistory.lobbyPopup h2{font:700 21px/1.2 var(--ui-instruction)}
-.chatHistory.lobbyPopup [role=log]{height:auto;flex:1}
+.chatHistory [role=log]{height:auto;flex:1}
 .chatHistory #chatEntry:focus-within{border-color:var(--ui-accent)}
 .chatHistory #chatEntry input:focus{outline:none}
 #board.lineup[data-phase=finished] #again.joinGame{white-space:normal;overflow-wrap:anywhere;text-align:center;padding-inline:10px}

@@ -1751,7 +1751,7 @@ function launch(M){
    if(mix)updateSwapHint(action?.hint??cornerHint())
    updateTurn(rallying?{...state,question:null}:state)
    const shared=won||target?null:root.querySelector('.shared')
-   const timeline={log:v.log,who,details:$('#history').onclick}
+   const timeline={log:v.log,who,spectating,details:$('#history').onclick}
    if(online)room.mountChat(shared,won?$('#replayInterest'):null,timeline)
    else soloChat?.mount(shared,null,timeline)
    const milestone=v.closing&&!previous?.closing&&!finale&&!won?'Deck empty · Scoring only':null

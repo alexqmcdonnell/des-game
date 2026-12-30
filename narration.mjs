@@ -9,6 +9,15 @@ function role(id){
 }
 const owned=(seat,what)=>[seat,(seat?'’s ':' ')+what]
 
+// Possessive seat zero is followed by a bare noun. All other seats
+// already carry the possessive suffix in the following text token.
+export function seatLabel(parts,k,who,spectating=false){
+ const seat=parts[k]
+ const ownedHere=seat===0&&k>0&&parts[k+1]?.startsWith(' ')
+ if(seat||spectating)return who(seat)+(ownedHere?'’s':'')
+ return k===0?'You':ownedHere?'your':'you'
+}
+
 export function tickerLine(e,previous,brief=false){
  if(e.quote)return
  const {i,msg='',target,attacker,point,audit}=e

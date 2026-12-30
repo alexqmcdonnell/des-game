@@ -171,7 +171,7 @@ const code='ABCDEFGHJK',key=i=>String(i+1).repeat(64)
     getComputedStyle(d.querySelector('h2')).fontFamily.includes('Bitter')
   })
   assert(await lobby.locator('.chatHistory').evaluate(el=>
-   el.querySelector('header').getBoundingClientRect().top>=75&&el.querySelector('form').getBoundingClientRect().bottom<=375))
+   el.querySelector('.chatHead').getBoundingClientRect().top>=75&&el.querySelector('form').getBoundingClientRect().bottom<=375))
   await lobby.fill('#chatEntry input','Ready?')
   await lobby.tap('#chatEntry [type=submit]')
   await lobby.waitForSelector('.chatHistory .own')
@@ -250,6 +250,13 @@ const code='ABCDEFGHJK',key=i=>String(i+1).repeat(64)
   const history=await guest.innerText('.chatHistory [role=log]')
   assert(history.includes('Ready?')&&history.includes(sample)&&!history.includes('thinking'),history)
   await capture(guest,'play-history')
+  assert(await guest.locator('.chatHistory').evaluate(d=>{
+   const r=d.getBoundingClientRect()
+   return r.left>=16&&r.top>=12&&r.bottom<innerHeight&&
+    getComputedStyle(d.querySelector('h2')).fontFamily.includes('Bitter')
+  }))
+  await guest.touchscreen.tap(5,100)
+  await guest.waitForSelector('.chatHistory',{state:'detached'})
   assert.deepEqual(errors,[])
   console.log('PASS six seats, two mobile clients, ticker chat, expiry, Escape, placement and reconnect')
  }catch(e){
