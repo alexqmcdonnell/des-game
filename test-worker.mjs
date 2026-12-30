@@ -13,13 +13,14 @@ export default {async fetch(req,env){
    return server.fetch(new Request(url,req),env)
  }
  if(!['GET','HEAD'].includes(req.method))return new Response(null,{status:405})
- const name=path.slice(1)
+ let name=path.slice(1)
  if(!name||['online.html','index.html'].includes(name)){
   if(!name||(!url.searchParams.has('inside')&&req.headers.get('Sec-Fetch-Dest')!=='iframe')){
    url.pathname=path
    return new Response(sharePage(url,shell)||shell,{headers:{...headers,'Content-Type':'text/html;charset=UTF-8','Content-Security-Policy':"frame-ancestors 'self'"}})
   }
  }
+ if(name==='index.html'&&url.searchParams.has('cards'))name='cards.html'
  if(Object.hasOwn(media,name))return new Response(Uint8Array.from(atob(media[name]),x=>x.charCodeAt(0)),{headers:{...headers,"Content-Type":name.endsWith("mp3")?"audio/mpeg":"image/webp","Cache-Control":"private,max-age=3600"}})
  if(Object.hasOwn(files,name)){
   const [type,data]=files[name]

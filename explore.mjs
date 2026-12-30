@@ -175,7 +175,7 @@ export function openExplore(existing,back,onMow){
     }else if(baseId(c.id)===YOGA){
      detail='All Yogas · +3★ each if unchanged'
      buttons+=tool('hold','Hold','Hold all Yoga poses',false,c.id===stillId)
-    }else if(c.meal)detail='Dining loses '+c.meal+'★ if it moves.'
+    }else if(c.meal)detail='Dining loses '+c.mealBonus+'★ if it moves.'
     else if(detail==='Printed stars')detail='Tap a spot to move or a card to replace.'
     buttons+=tool('remove',icon('M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7'),'Remove '+c.name)
    }else if(stackSize(c.id))detail='Drop another Chef here to stack.'
@@ -335,6 +335,9 @@ export function openExplore(existing,back,onMow){
 
 function dragCards(dlg,place,remove,hint){
  const tray=dlg.querySelector('.labTray')
+ const grid=tray.querySelector('.labDeck')
+ const fit=new ResizeObserver(()=>grid.classList.toggle('canScroll',grid.scrollHeight>grid.clientHeight))
+ fit.observe(grid)
  const cue=document.createElement('div')
  cue.className='dropCue'
  cue.setAttribute('role','status')
@@ -362,6 +365,7 @@ function dragCards(dlg,place,remove,hint){
  dlg.onpointerdown=e=>{
   const origin=e.target.closest('.labCard:not(.labEmpty):enabled')
   if(!origin||origin.classList.contains('mealChoice')||!e.isPrimary||e.button!==0)return
+  if(e.pointerType==='touch'&&grid.contains(origin)&&grid.classList.contains('canScroll'))return
   drag={id:e.pointerId,origin,x:e.clientX,y:e.clientY}
  }
  // A fast card drag must not start an inertial scroll. Chromium otherwise

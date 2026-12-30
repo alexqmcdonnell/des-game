@@ -6,7 +6,7 @@ const cards=printOrder.slice().sort(byCardName)
 const byId=id=>document.getElementById(id)
 const deck=byId('deck'),reader=byId('reader')
 const sheet=byId('sheet'),surface=byId('surface'),front=byId('detail'),back=byId('readerBack')
-const pdf=byId('proofPDF'),printDeck=pdf.getAttribute('href')
+const pdf=byId('proofPDF'),printDeck=pdf?.getAttribute('href')
 const thumbs=byId('thumbs'),quick=byId('quickLook')
 byId('total').textContent=cards.length+' Deses · '+cards.reduce((n,c)=>n+c.count,0)+' cards'
 const slug=c=>c.name.slice(0,-4).toLowerCase()
@@ -132,8 +132,8 @@ function display(next){
  // The print PDF repeats each role by copy count, alternating front and back.
  const first=1+2*printOrder.slice(0,cards[current].id).reduce((n,c)=>n+c.count,0)
  const page=side==='back'?first+1:first
- pdf.setAttribute('href',printDeck+'#page='+page)
- pdf.title='Minuteman print edition · '+cards[current].name+' · page '+page
+ pdf?.setAttribute('href',printDeck+'#page='+page)
+ if(pdf)pdf.title='Minuteman print edition · '+cards[current].name+' · page '+page
  magnify(1)
  linkCard(cards[current])
  if(focused)(front.inert?back:front).focus({preventScroll:true})

@@ -59,7 +59,14 @@ dialog.explorer[open]{
 }
 .labTools button:is([data-do=more],[data-do=less]){font-size:22px}
 .labTools button:enabled:is([aria-pressed=true],[data-do=more],[data-do=confirmMeal]){background:var(--ui-accent)}
-.labDeck{display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(4,1fr);gap:clamp(5px,1.9vw,10px)}
+.labDeck{
+ display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:minmax(58px,1fr);
+ gap:clamp(5px,1.55vw,10px);min-height:0;overflow-y:auto;overscroll-behavior:contain;
+ padding:4px;margin:-4px;scrollbar-width:thin
+}
+.labDeck.canScroll .labCard{touch-action:pan-y}
+.explorer .labCard:is([data-draw="22"],[data-draw="23"],[data-art="22"],[data-art="23"]) span{font-size:10.7cqw}
+.labDeck .labCard:is([data-draw="22"],[data-art="22"]) span{font-size:9.4cqw}
 .labDeck .labCard:before,.labGhost:before{background:linear-gradient(145deg,#010e20a6,transparent 45%),linear-gradient(transparent 48%,#051323 96%)}
 .labDeck .labCard span,.labGhost span{bottom:5%;font:400 min(16.5cqw,15px)/1.1 Bungee,Impact,sans-serif;letter-spacing:-.025em}
 .labCard:is([data-draw="7"],[data-draw="11"],[data-art="7"],[data-art="11"]) span{font-size:13.4cqw}

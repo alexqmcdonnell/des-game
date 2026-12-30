@@ -14,21 +14,26 @@ const common={bundle:true,format:'esm',target:'es2022',charset:'utf8',minify:tru
 ;(async()=>{
  const assets={}
  function add(name,data,type){assets[name]=[type,gzip(data).toString('base64')]}
- const js=(await build({...common,entryPoints:['arcade.mjs'],define:{localStorage:'testStorage',sessionStorage:'testSession'},banner:{js:`const scoped=storage=>({getItem:k=>storage.getItem('testing.'+k),setItem:(k,v)=>storage.setItem('testing.'+k,v),removeItem:k=>storage.removeItem('testing.'+k)}),testStorage=scoped(localStorage),testSession=scoped(sessionStorage);
+ async function bundle(entry){return (await build({...common,entryPoints:[entry],define:{localStorage:'testStorage',sessionStorage:'testSession'},banner:{js:`const scoped=storage=>({getItem:k=>storage.getItem('testing.'+k),setItem:(k,v)=>storage.setItem('testing.'+k,v),removeItem:k=>storage.removeItem('testing.'+k)}),testStorage=scoped(localStorage),testSession=scoped(sessionStorage);
 if (window===window.top) { const u=new URL(location.href); u.searchParams.delete('inside');location.replace(u.href);throw new Error("Opening testing shell") }
 const syncAddress=()=>{if(parent!==top)return;const url=new URL(location.href);url.searchParams.delete('inside');if(url.pathname==='/testing/index.html')url.pathname='/testing';parent.history.replaceState(parent.history.state,'',url.href)}
 for (const key of ['replaceState','pushState']){const original=history[key].bind(history);history[key]=(...args)=>{original(...args);syncAddress()}}
 addEventListener('hashchange',syncAddress);addEventListener('popstate',syncAddress);syncAddress();`}})).outputFiles[0].text.replaceAll('/api/','/testing/api/').replaceAll('"/testing/api/', '"/testing/api/').replaceAll('"dream/','"/dream/').replaceAll('"sounds/','"/sounds/').replaceAll('"coach.webp','"/coach.webp').replaceAll('src="dream/', 'src="/dream/')
+ }
+ const js=await bundle('arcade.mjs')
+ add('gallery.js',await bundle('deck.mjs'),'text/javascript')
  if(js.includes('/testing/testing/'))throw Error('testing twice')
  save(out+'client.js',js)
  add('client.js',js,'text/javascript')
- for(const page of ['online','index']){
+ for(const page of ['online','index','cards']){
   let html=file(page+'.html')
   const links=[...html.matchAll(/<link rel="stylesheet" href="([^?"]+)[^"]*">/g)]
   const css=(await transform(links.map(m=>file(m[1])).join('\n')+'\n'+file('testing.css'),{loader:'css',minify:true,charset:'utf8'})).code.replace(/url\((?!data:|\/)/g,'url(/')
-  if(page==='online')add('game.css',css,'text/css')
+  if(page==='cards')add('gallery.css',css,'text/css')
+  else if(page==='online')add('game.css',css,'text/css')
   else if(assets['game.css'][1]!==gzip(css).toString('base64'))throw Error('styles differ')
   html=html.replace(/<link rel="stylesheet"[^>]+>/g,'').replace(/<link rel="manifest".*>/g,'').replace('href="dream/','href="/dream/').replaceAll('href="apple','href="/apple').replace('</head>','<link rel="stylesheet" href="/testing/game.css"></head>').replace(/src="arcade.mjs[^"]+"/,'src="/testing/client.js"').replace(/<a class="nav" href="review.html".*?<\/a>/,'')
+  if(page==='cards')html=html.replace('/testing/game.css','/testing/gallery.css').replace(/src="deck.mjs[^"]+"/,'src="/testing/gallery.js"').replaceAll('href="./"','href="index.html"').replace(/<a id="proofPDF"[^]*?<\/a>/,'')
   add(page+'.html',html,'text/html')
  }
  save(out+'assets.json',JSON.stringify(assets))

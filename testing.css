@@ -32,12 +32,7 @@
 #board.lineup .cardTarget .position[data-chosen]::after{content:"";position:absolute;inset:-2px;border:4px solid #20f5dc;box-shadow:0 0 0 2px #09203b,0 3px 14px #00ecda80;border-radius:8%;pointer-events:none;z-index:8}
 #board.lineup .cardTarget:has([data-chosen]) .position[data-floor]:not([data-chosen]){filter:brightness(.73)}
 @media(prefers-reduced-motion:reduce){#board.lineup .cardTarget .position[data-floor]{transition:none}}
-.testCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(96%,286px),1fr));gap:18px;max-width:1200px;margin:15px auto;padding:12px}
-.testFace{position:relative;container-type:inline-size;aspect-ratio:5/7}
 .fullArt .ability span.sequence{white-space:nowrap!important;display:inline!important;font-size:inherit!important}
-.testFace .fullArt{overflow:hidden}
-body:has(.testCards){overflow:auto}
-.testCards{overflow:hidden}
 dialog.riffPanel{
  position:fixed;inset:0 0 auto;margin:0 auto;transform:translateY(calc((var(--room) - 100%)/2));
  width:min(408px,94vw);max-width:none;max-height:calc(var(--room) - 16px);overflow:auto;

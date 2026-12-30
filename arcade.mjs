@@ -51,9 +51,7 @@ if(location.protocol.startsWith('http')){
 // Safari can send a native pinch gesture even with touch-action on the table.
 document.addEventListener("gesturestart",event=>event.preventDefault(),{passive:false})
 const query=new URLSearchParams(location.search)
-if(query.has('cards')){
- root.innerHTML='<a class="leagueHome" href="index.html">← Main menu</a><div class="testCards">'+[...game.cards].sort((a,b)=>a.name.localeCompare(b.name)).map(c=>'<div class="testFace">'+dreamFace(c,c.stars,true)+'</div>').join('')+'</div>'
-}else if(query.has('leaderboard'))showLeaderboard(root,Number(query.get('leaderboard')))
+if(query.has('leaderboard'))showLeaderboard(root,Number(query.get('leaderboard')))
 else launch(game)
 warmCards()
 function launch(M){
