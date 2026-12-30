@@ -205,7 +205,7 @@ export function tableChat(post){
   list.replaceChildren(...Array.from(log.querySelectorAll('div')).slice(-6).map(row=>row.cloneNode(true)))
   list.scrollTop=list.scrollHeight
  }
- let eventCount=0
+ let eventCount=0,seenDeal=false,replyTimer
  function insert(row,order){
   row.dataset.order=order
   let next=null
@@ -214,16 +214,31 @@ export function tableChat(post){
  }
  function syncPlays(timeline){
   if(!timeline)return
-  const {log:events,who}=timeline
+  const {log:events,who,name=who,faces}=timeline
   const pinned=log.scrollHeight-log.scrollTop-log.clientHeight<20
   while(eventCount<events.length){
    const index=events.length-1-eventCount++
    const line=tickerLine(events[index],events[index+1])
-   if(!line)continue
-   const row=document.createElement('p')
-   row.textContent=line.map(part=>typeof part==='number'?who(part):part).join('')
-   insert(row,eventCount)
+   if(line){
+    const row=document.createElement('p')
+    row.textContent=line.map(part=>typeof part==='number'?who(part):part).join('')
+    insert(row,eventCount)
+   }
+   const talk=events[index].talk
+   if(!talk)continue
+   const {speaker,target,prefix,suffix}=talk
+   const message={name:who(speaker),face:faces?.[speaker]??0,text:prefix+name(target)+suffix}
+   record(message,eventCount)
+   if(!seenDeal)continue // Restore history silently on reconnect.
+   clearTimeout(replyTimer)
+   // Give the knockout its own beat first. A live chat always wins.
+   replyTimer=setTimeout(()=>{
+    if(current||queue.length||editing||dialog.open||dock||!shared?.isConnected||document.hidden)return
+    queue.push(message)
+    show()
+   },1500)
   }
+  seenDeal=true
   if(pinned)log.scrollTop=log.scrollHeight
  }
  function record(message,after){
@@ -327,6 +342,7 @@ export function tableChat(post){
    if(queue.length)queueMicrotask(show)
   },
   dispose(){
+   clearTimeout(replyTimer)
    strip.remove()
    viewportEvents?.abort()
    closing?.cancel()

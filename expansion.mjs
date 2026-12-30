@@ -207,10 +207,10 @@ function nf(e, t) {
   for (let o of Rs) e[o] != null && Zt(e, o) && (n += t(e, o));
   return Math.min(0.8, n * 0.1);
 }
-function Ac(e, t, n) {
+function Ac(e, t, n, spread = 0.025) {
   let o = -1 / 0, a = 0;
   return e.forEach((r, i) => {
-    let c = t(r) + n() * 0.025;
+    let c = t(r) + n() * spread;
     c > o && (o = c, a = i);
   }), a;
 }
@@ -315,10 +315,30 @@ function $s(e, t, n = "balanced", o = 2) {
   if(t.type==="riff"){
     // Risk averse with a full team, more aggressive when trailing.
     const risk=(n==='attack'?.78:n==='rush'?.32:.55)+(r(e.rows[t.j])>r(e.rows[f])?.12:0)-(e.rows[f].includes(null)?0:.20)
-    return e.rand()<risk?1:0
+    if (e.rules < 54) return e.rand()<risk?1:0
+    // A small hand makes a mutual draw tempting. A valuable rival target
+    // makes Solo tempting. Never consult the rival’s secret choice.
+    const steal = e.rows[t.j].some((id,k)=>id!=null && id!==23 && i(e.rows[t.j],k)>=5)
+    const adjusted = risk + (steal ? .12 : 0) - (e.hands[f].length<=1 ? .16 : 0)
+    return e.rand()<Math.min(.92,Math.max(.08,adjusted))?1:0
   }
   if (t.type === "rps" || n === "random") return Math.floor(e.rand() * l.length);
-  let s = e.rows[f], d = e.hands[f], h = (e.seats ?? e.rows.map((P, Y) => Y)).filter((P) => P !== f), b = (P) => r(e.rows[P]), g = Math.max(...h.map(b)), v = h.every((P) => !e.rows[P].includes(null)), T = v && !s.includes(null), A = !T && !e.closing, m = (P, Y, Q = false) => df(P, Y, Q, r, e.rules, e.rules >= 13 && A && !Q), k = n === "attack" ? 1.25 : n === "rush" ? 0.35 : 0.74, C = A ? n === "engine" ? 0.64 : n === "rush" ? e.rules >= 52 ? 0.22 : 0 : 0.43 : 0, q = (P) => Ac(l, P, e.rand);
+  let s = e.rows[f], d = e.hands[f], h = (e.seats ?? e.rows.map((P, Y) => Y)).filter((P) => P !== f), b = (P) => r(e.rows[P]), g = Math.max(...h.map(b)), v = h.every((P) => !e.rows[P].includes(null)), T = v && !s.includes(null), A = !T && !e.closing, m = (P, Y, Q = false) => df(P, Y, Q, r, e.rules, e.rules >= 13 && A && !Q), k = n === "attack" ? 1.25 : n === "rush" ? 0.35 : 0.74, C = A ? n === "engine" ? 0.64 : n === "rush" ? e.rules >= 52 ? 0.22 : 0 : 0.43 : 0, q = (P) => Ac(l, P, e.rand, playSpread);
+  // One seeded draw per option, as before. Allow close calls about *which*
+  // card to play, never random placements or mistakes in the final puzzle.
+  const playSpread = e.rules >= 54 && A && t.type === "play"
+    ? ({rush:.85,attack:.65,balanced:.55,engine:.4}[n] ?? .55) : .025;
+  function reserve(id) {
+    if (e.rules < 54 || !A || d.filter(c=>c===id).length>1) return 0;
+    // Budget for one future play, using only my own hand and the table.
+    if (id===23 || id===12) return 3;
+    if (id===13 && s.some(Pe)) return 2;
+    if (id===20 && [0,1,2].some(i=>s[i]==null && s[i+3]==null)) return 1;
+    if (s.includes(21) && [0,3].some(i=>s[i+1]===21 &&
+        ((s[i]==null && Ke(id).stars===1 && Ke(s[i+2])?.stars===3) ||
+         (s[i+2]==null && Ke(id).stars===3 && Ke(s[i])?.stars===1)))) return 2;
+    return 0;
+  }
   const plan = (row,hand=d) => layoutPotential(row,hand,n,e.rules);
   if (t.type === "rallySwap") return q((opt) => opt.gain + k * opt.loss);
   if (t.type === "floor") return q((P) => {
@@ -361,7 +381,7 @@ function $s(e, t, n = "balanced", o = 2) {
   }
   function y(P, Y) {
     let Q = d.filter((re) => re === P).length > 1;
-    return H(P) + (P === 5 && !Q ? 3 : 0) + 0.65 * m(e.rows[Y], [P]) - (Q && P !== 13 ? 1 : 0);
+    return H(P) + (P===12 && t.c===zt ? 0 : reserve(P)) + (P === 5 && !Q ? 3 : 0) + 0.65 * m(e.rows[Y], [P]) - (Q && P !== 13 ? 1 : 0);
   }
   if (t.type === "offer" && t.c === zt && e.rules >= 53) {
     const recipient = e.rows[t.j];
@@ -379,6 +399,14 @@ function $s(e, t, n = "balanced", o = 2) {
     });
   }
   if (t.type === "offer") return q((P) => -y(P.id, t.j));
+  // A grudge can break a close call between rival players. It never makes
+  // a bot play an attack, changes legal targets or overrides a DJ pass.
+  const grudge = e.rules >= 54 && (t.type === "target" || t.type === "rival")
+    && e.grudges?.find(hit => hit.victim === f && e.round <= hit.expires
+      && l.some(opt => opt.target != null && opt.target !== hit.attacker));
+  const nudge = target => grudge && grudge.attacker === target
+    ? (n === 'attack' ? .85 : n === 'rush' ? .35 : n === 'engine' ? .45 : .65)
+    : 0;
   function x(P, Y, Q) {
     if(e.rules>=52 && !canJoinTeam(e.rows[Y],P,Q,e.rules)) return -Infinity;
     let re = e.rows[Y], le = re[Q];
@@ -395,6 +423,8 @@ function $s(e, t, n = "balanced", o = 2) {
       for (let le of h) for (let de of vo(e.rows[le])) re = Math.max(re, x(Q.id, le, de));
       return re;
     }, Y = l.map(P);
+    if (grudge)
+      Y = Y.map((value,index) => value > .05 ? value + nudge(l[index].target) : value);
     return Y.indexOf(Math.max(...Y));
   }
   let L = /* @__PURE__ */ new Map();
@@ -404,9 +434,9 @@ function $s(e, t, n = "balanced", o = 2) {
   }
   if (t.type === "target") {
     if (t.c === 8 && h.length === 1) return q((Y) => F(Y.target, Y.slot) - (e.rows[Y.target][Y.slot] === 8 ? Jd : 0));
-    if (t.c !== 11) return q((Y) => F(Y.target, Y.slot));
+    if (t.c !== 11) return q((Y) => F(Y.target, Y.slot) + nudge(Y.target));
     let P = [...new Set(d)];
-    return q((Y) => Math.max(...P.map((Q) => E(Q, Y.target, Y.slot))));
+    return q((Y) => Math.max(...P.map((Q) => E(Q, Y.target, Y.slot))) + nudge(Y.target));
   }
   if (t.type === "gift") return q((P) => E(P.id, t.j, t.slot));
   if (t.type === "block") {
@@ -429,15 +459,15 @@ function $s(e, t, n = "balanced", o = 2) {
     let Y = P.target;
     if (t.c === 8 || t.c === 22) {
       let re = vo(e.rows[Y]).map((de) => F(Y, de)), le = o >= 2 && h.length > 1 && ef(e, f, Y);
-      return re.length ? Math.max(...re) - (le ? 3.5 : 0) : -100;
+      return re.length ? Math.max(...re) - (le ? 3.5 : 0) + nudge(Y) : -100;
     }
     let Q = Es(e, Y);
-    return Ec(e, Y) + b(Y) * 0.15 + (Q != null ? H(Q) : 0);
+    return Ec(e, Y) + b(Y) * 0.15 + (Q != null ? H(Q) : 0) + (t.c === 7 ? nudge(Y) : 0);
   });
   if (t.type === "inspect") return q((P) => H(P.id));
   if (t.type === "mow") {
     let P = e.rules < 4 && s.some((Y) => Ye(Y));
-    return q((Y) => Y.pass ? 0 : 1 + (P ? 1 : 0) + (A ? 0.6 : 0) - 0.55 * H(Y.id) - (d.length < 2 ? 3 : 0));
+    return q((Y) => Y.pass ? 0 : 1 + (P ? 1 : 0) + (A ? 0.6 : 0) - 0.55 * H(Y.id) - reserve(Y.id) - (d.length < 2 ? 3 : 0));
   }
   function p(P, Y, Q, re) {
     if (Q == null) return 0.43 * m(P, [Y]) + 0.34 * Pc(Y);
@@ -486,6 +516,10 @@ function $s(e, t, n = "balanced", o = 2) {
       let w = Ct(le, Y, re, e.rules);
       w && (I = Math.max(I, r(w.row) + w.food.length));
     }
+    // Save a useful attack for round 3, especially if that is next turn.
+    // DJ can still rearrange the team. A great scoring fit can outweigh waiting.
+    if (e.rules>=54 && e.peaceful && e.round<=po && a[ze(P)].attack && P!==1)
+      I -= (n==="attack"?1.25:n==="rush"?.35:.75) * (e.round===po ? 1 : .6);
     if (a[ze(P)].attack && (e.peaceful && e.round <= po || !j.length)) return I + C * m(le, de) - 0.85;
     let me = v && !le.includes(null);
     if (P === 1 && de.length) {
@@ -537,7 +571,7 @@ function $s(e, t, n = "balanced", o = 2) {
         if (de.mergeFrom != null) return r(de.row) + c(de.row) - Q - 0.1;
         if (de.eat != null) return de.meal === 1 && s.includes(null) && A ? -1 : r(de.row) + c(de.row) - Q + de.food.length;
         let I = yt(s, de.mow, sn(Ye(s[de.mow]) + 1));
-        return de.from != null && (I[de.from] = de.left), r(I) + c(I) - Q + (de.from == null ? (A ? 0.6 : 0) - 0.55 * H(de.id) : 0);
+        return de.from != null && (I[de.from] = de.left), r(I) + c(I) - Q + (de.from == null ? (A ? 0.6 : 0) - 0.55 * H(de.id) - reserve(de.id) : 0);
       }, e.rand);
       return le < re.length ? P + le : t.type === "endTurn" ? 0 : $s(e, { ...t, options: l.slice(0, P) }, n, o);
     }
@@ -553,7 +587,7 @@ function $s(e, t, n = "balanced", o = 2) {
   }
   return 0;
 }
-var ta = 53;
+var ta = 54;
 // Only active teammates count. An exchange can replace the existing Captain.
 export function canJoinTeam(row, id, slot = -1, rules = ta) {
   // Pull Through checks entry only. Moving a teammate never rechecks it.
@@ -581,7 +615,7 @@ function hf(e = Math.random, t = 0, n = 4, o, a = ta) {
   if (!Number.isInteger(t) || t < 0 || t >= n) throw new RangeError("Choose a first player at this table.");
   let r = Array.from({ length: n }, (f, l) => l), i = nr(ut(a).cards.flatMap((f) => Array(o ? o[f.id] : f.count).fill(f.id)), e), c = r.map(() => []);
   for (let f = 0; f < 3; f++) for (let l of r) c[(t + l) % n].push(i.pop());
-  return { peaceful: true, rules: a, tucked: r.map(() => Array.from({ length: 6 }, () => [])), rand: e, first: t, seats: r, deck: i, hands: c, trash: [], tray: [], rows: r.map(() => Object.assign(Array(6).fill(null), { spots: [0, 1, 2, 100, 101, 102] })), log: [], winners: [], round: 1, turn: t, played: null, closing: false };
+  return { peaceful: true, rules: a, ...(a>=54?{grudges:[]}:{}), tucked: r.map(() => Array.from({ length: 6 }, () => [])), rand: e, first: t, seats: r, deck: i, hands: c, trash: [], tray: [], rows: r.map(() => Object.assign(Array(6).fill(null), { spots: [0, 1, 2, 100, 101, 102] })), log: [], winners: [], round: 1, turn: t, played: null, closing: false };
 }
 var $c = (e) => (e > 0 ? "+" : "") + e + " ★", ke = (e) => e == null ? "an empty spot" : Pe(e) > 1 ? ft(Pe(e)) : Ke(e).name + (Ye(e) ? " (+" + Ye(e) + "★)" : ""), Dc = (e, t) => ut(e.rules).score(e.rows[t]);
 function mf(e, rules) {
@@ -692,6 +726,21 @@ function* bf(e, t = wa) {
       return O.filter(({target,slot}) => s[w].some(id => canJoinTeam(l[target],id,slot,e.rules)));
     return O;
   }
+  // Record only public, consequential damage from a freely chosen target.
+  // The state has no player types. Only the bot policy acts on a memory.
+  function rememberHit(attacker,victim,slot,replacement,hadAlternative) {
+    if (e.rules < 54 || !hadAlternative) return {};
+    const row = l[victim], lost = row[slot];
+    const cost = o(row) - o(yt(row,slot,replacement));
+    const prize = Pe(lost) >= 3 || Ye(lost) >= 4 || ut(e.rules).localScore(row,slot) >= 6;
+    if (cost < 6 && !(cost >= 3 && prize)) return {};
+    // Two chances to respond, including this round if still to play.
+    const order = seat => (seat - e.first + b.length) % b.length;
+    const expires = e.round + (order(victim) > order(attacker) ? 1 : 2);
+    const grudge = {victim, attacker, round:e.round, expires, cost, action:e.log.length+1};
+    e.grudges = [...e.grudges.filter(hit=>hit.victim !== victim), grudge];
+    return {grudge};
+  }
   function* N(w) {
     let M = H(w, null, 1);
     if (!M.length || !s[w].length) return;
@@ -711,9 +760,10 @@ function* bf(e, t = wa) {
     }
     let { id: te, hand: ue } = _, { target: ne, slot: ge, id: xe } = J;
     if (yield* k(w, ne, 1, ge, { gift: te })) return;
+    const hit = rememberHit(w,ne,ge,te,M.some(opt=>opt.target!=null && opt.target!==ne));
     g(ne, ge);
     let ve = C(xe);
-    s[w].splice(ue, 1, ...ve), l[ne][ge] = te, v(w, "put " + ke(te) + " on " + c(ne) + " team and took " + ke(xe) + " into " + c(w) + " hand.", void 0, ve.length - 1, { trade: true, target: ne, slot: ge, hand: ue, gift: te, removed: xe, obtained: ze(xe) });
+    s[w].splice(ue, 1, ...ve), l[ne][ge] = te, v(w, "put " + ke(te) + " on " + c(ne) + " team and took " + ke(xe) + " into " + c(w) + " hand.", void 0, ve.length - 1, { ...hit, trade: true, target: ne, slot: ge, hand: ue, gift: te, removed: xe, obtained: ze(xe) });
   }
   function* exchange(winner, loser, targets, ask, release, log, move, title) {
     const options = [], home = l[winner], away = l[loser];
@@ -738,7 +788,7 @@ function* bf(e, t = wa) {
     away[slot] = move(src);
     log(winner, "swapped " + title(src) + " for " + title(id) + ".", void 0, 0, { target: loser, slot, targetSlot: own, exchange: { given: src, received: id } });
   }
-  function* W(w, M, V, riffPrize=false) {
+  function* W(w, M, V, riffPrize=false, choseRival=false) {
     let O = M === 8 || M === 12, _ = M === 11, J = O ? "Steal" : _ ? "Replace" : "Remove", te = H(w, V, M);
     if (M === 8 && e.rules >= 38 && e.rules < 40) return yield* exchange(w, V, te, m, g, v, (id) => at(id) ? 9 : Ye(id) ? 19 : id, ke);
     if (!te.length) {
@@ -755,12 +805,15 @@ function* bf(e, t = wa) {
       ve = Me.id, Be = Me.hand;
     }
     if (v(w, "targeted " + c(ne) + " " + ke(xe) + (_ ? " with " + ke(ve) : "") + "."), M !== 8 && n[M].blockable && (yield* k(w, ne, M, ge, { gift: ve, verb: J }))) return;
+    // Investor checks every eligible rival. A Rally or Riff Off victim
+    // defending against an incoming challenge never chose their opponent.
+    const hit = rememberHit(w,ne,ge,ve ?? null,choseRival || (M !== 12 && te.some(opt=>opt.target!==ne)));
     l[ne][ge] = ve ?? null, g(ne, ge);
     let qe = C(xe);
-    if (O ? s[w].push(...qe) : d.push(...qe), _) s[w].splice(Be, 1), v(w, "replaced " + c(ne) + " " + ke(xe) + " with " + ke(ve) + ". " + ke(xe) + " goes to discard." + (ve === 5 ? " Security now guards adjacent teammates." : ""), ve, -1, { gift: ve, removed: xe, target: ne, slot: ge, hand: Be }), e.rules >= 29 && A(w, 1);
+    if (O ? s[w].push(...qe) : d.push(...qe), _) s[w].splice(Be, 1), v(w, "replaced " + c(ne) + " " + ke(xe) + " with " + ke(ve) + ". " + ke(xe) + " goes to discard." + (ve === 5 ? " Security now guards adjacent teammates." : ""), ve, -1, { ...hit, gift: ve, removed: xe, target: ne, slot: ge, hand: Be }), e.rules >= 29 && A(w, 1);
     else {
       let Me = O ? " into " + c(w) + " hand." : " to the discard pile.";
-      v(w, (O ? "stole " : "removed ") + ke(xe) + " from " + c(ne) + " team" + Me, xe, O ? qe.length : 0, { target: ne, slot: ge });
+      v(w, (O ? "stole " : "removed ") + ke(xe) + " from " + c(ne) + " team" + Me, xe, O ? qe.length : 0, { ...hit, target: ne, slot: ge });
     }
   }
   function* riff(attacker){
@@ -780,7 +833,7 @@ function* bf(e, t = wa) {
     if(result==='draw'){A(attacker,1);A(rival,1);return}
     if(result==='steal'){
       const won=a==='Solo'?attacker:rival
-      yield* W(won,8,won===attacker?rival:attacker,true)
+      yield* W(won,8,won===attacker?rival:attacker,true,won===attacker && rivals.length>1)
       return
     }
     // Lock both targets before either team changes. Security is checked at challenge time.
@@ -792,11 +845,12 @@ function* bf(e, t = wa) {
       removals.push({i,j,...pick})
     }
     for(const {i,j,id,slot} of removals){
+      const hit = rememberHit(i,j,slot,null,i===attacker && rivals.length>1)
       g(j,slot);l[j][slot]=null;d.push(...C(id))
-      v(i,'removed '+ke(id)+' from '+c(j)+' team to the discard pile.',id,0,{target:j,slot})
+      v(i,'removed '+ke(id)+' from '+c(j)+' team to the discard pile.',id,0,{...hit,target:j,slot})
     }
   }
-  function* F(w, M) {
+  function* F(w, M, choseRival) {
     let V = ["Rock", "Paper", "Scissors"].map((te) => ({ label: te, throw: te })), O = [0, 0];
     for (; Math.max(...O) < 2; ) {
       let te = [];
@@ -808,7 +862,7 @@ function* bf(e, t = wa) {
       ge != null && O[ge]++, v(w, "threw " + V[ue].label + " against " + c(M) + " " + V[ne].label + ". " + (ge == null ? "Tie." : t[[w, M][ge]] + " won the point.") + " " + (M === i ? O.slice().reverse() : O).join("–") + ".", void 0, 0, { point: { opponent: M, throws: te, wins: O.slice() } });
     }
     let _ = O[0] === 2 ? w : M, J = (e.round - 1) * b.length + (e.turn - e.first + b.length) % b.length;
-    v(_, "won the Rally.", void 0, 0, { rally: { at: J, pair: [w, M] } }), yield* W(_, 8, _ === w ? M : w);
+    v(_, "won the Rally.", void 0, 0, { rally: { at: J, pair: [w, M] } }), yield* W(_, 8, _ === w ? M : w, false, _ === w && choseRival);
   }
   function* y(w, M) {
     let V = b.filter((te) => te !== w && q(te) && (M !== 8 || e.rules < 38 || l[te].some((x2) => x2 != null)) && (M === 8 || s[te].length)).map((te) => ({ target: te, label: t[te] }));
@@ -819,7 +873,7 @@ function* bf(e, t = wa) {
     let { target: O } = yield* m(w, "rival", n[M].power, M === 7 ? "Choose a hand to inspect." : M === 8 ? "Challenge a rival to a Rally." : "Choose a rival. Ask for a specific Des from their hand.", V, { c: M });
     if (M !== 9 && (yield* k(w, O, M))) return;
     if (M === 8) {
-      yield* F(w, O);
+      yield* F(w, O, V.some(opt=>opt.target!==O && H(w,opt.target,8).length));
       return;
     }
     if (M === 7) {
@@ -1109,6 +1163,7 @@ function* bf(e, t = wa) {
       }
     }
     e.turn = M, e.turnNumber = (e.turnNumber ?? 0) + 1, e.round = 1 + Math.floor(w / b.length);
+    if (e.rules >= 54) e.grudges = e.grudges.filter(hit=>hit.expires >= e.round);
     let V = false;
     if (!s[M].length || !e.closing && (e.rules >= 22 || l[M].includes(null) || s[M].length < 2)) {
       let O = e.rules >= 27 && !e.closing && !s[M].length;
@@ -1139,6 +1194,7 @@ function* bf(e, t = wa) {
     }
     T(), !e.closing && !h.length && (e.closing = true, v(M, "finished the last regular turn. Fill empty spots clockwise using scoring only."));
   }
+  if (e.rules >= 54) e.grudges = [];
   let de = e.turn, I = [];
   for (let w of b) {
     let M = e.turn = (de + 1 + w) % b.length, V = l[M], O = Ic(V, s[M], e.rules);

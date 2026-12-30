@@ -232,7 +232,7 @@ test('bots get only their own hand and public evidence, including on replay',t=>
  let table,decisions=0
  function check(view,q){
   assert.deepEqual(Object.keys(view).sort(),
-   ['closing','first','handLimit','hands','log','peaceful','rand','round','rows','rules','seats','trash','turn'])
+   ['closing','first','grudges','handLimit','hands','log','peaceful','rand','round','rows','rules','seats','trash','turn'])
   assert.equal(view.peaceful,table.peaceful)
   assert.deepEqual(view.hands,table.hands.map((hand,i)=>i===q.i?hand:null))
   assert.notEqual(view.hands[q.i],table.hands[q.i])

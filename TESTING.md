@@ -1,5 +1,11 @@
 # Expansion testing
 
+Rules 54 keep the three solo personalities. Normal play has seeded variation below a point when choosing a card. Placements, legal options and Final Optimization keep their precision. Bots weigh saving attacks, holding combo pieces through mowing and gifts, and the risk of Solo against having few cards.
+
+Only a voluntary hit with another eligible rival creates a grudge. Require a loss of 6 team points or a loss of at least 3 when removing a 6-point scorer, triple stack or Lawn with +4. Only the latest hit matters for the next two turns. Revenge affects close targets, never attack selection. Bots can speak once each in reaction, at most twice per game total. Up to two warnings identify exposed threats without disclosing scores. The reaction text is reconstructed during replay and never consumes a draw.
+
+Run `node --test qa/bot-plan.test.mjs qa/grudge.test.mjs qa/bot-talk.test.mjs` and `node qa/testing-expansion.mjs`. Check forced targets, reactions between AI seats, saved decisions and human-only games.
+
 Rules 53 make Santa recipients consider that Investor can wait until round 3, steal through protection and threaten multiple opponents. Bots value both losing the attack and handing it to a rival. If all teams are full and only Final Optimization remains, compare scoring fits instead. Older saves retain their original choices. Run `node --test qa/bot-plan.test.mjs` and `node qa/testing-expansion.mjs`.
 
 Rules 52 let bots plan around open slots and their own hand. A partial Floor Plan has value before either missing side scores. Bots also save Parking lanes, look for neighbors for Concert, Hiker, Ref, Captain and Security, and ignore illegal gifts when assessing attacks. Keep exact final moves and the previous policy for older saves. Check these with `node --test qa/bot-plan.test.mjs` and `node qa/bot-plan.mjs 500`.

@@ -4,7 +4,7 @@ import * as M from '../lineup.mjs'
 import {botView,newGame,resumeGame,verifiedFinish} from '../checkpoint.mjs'
 const blank=Array(6).fill(null)
 const styles=['rush','attack','balanced','engine']
-function pick(row,hand,style,seed=1,rules=52){
+function pick(row,hand,style,seed=1,rules=54){
  const g=M.create(()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296),0,2,undefined,rules)
  g.hands[0]=hand
  g.rows[0].splice(0,6,...row)
@@ -36,10 +36,10 @@ test('Preserve the path for a Parking in hand and let other positional cards pla
   assert([0,3].includes(pick(blank,[6,17,11],style)))
  }
 })
-test('v51–53 pending decisions survive reload and current finishes verify',()=>{
+test('v51–54 pending decisions survive reload and current finishes verify',()=>{
  const store=new Map()
  globalThis.localStorage={setItem:(k,v)=>store.set(k,v),getItem:k=>store.get(k)??null,removeItem:k=>store.delete(k)}
- for(const rules of [51,52,53]){
+ for(const rules of [51,52,53,54]){
   for(let players=2;players<=6;players++){
    store.clear()
    const session=newGame({...M,RULES:rules},{players,mixed:true,seed:players*113,first:1})
@@ -60,7 +60,7 @@ test('v51–53 pending decisions survive reload and current finishes verify',()=
  }
 })
 
-function give(hand,style,{round=1,rules=53,players=4,full=false}={}){
+function give(hand,style,{round=1,rules=54,players=4,full=false}={}){
  const g=M.create(()=>.23,0,players,undefined,rules)
  g.round=round
  g.rows[0][0]=16
@@ -99,4 +99,36 @@ test('First-turn Santa: all distinct Investor + 2 other card-type pairs',()=>{
   assert.notEqual(give(hand,'balanced'),12,hand.join(','))
  }
  assert.deepEqual([pairs,previous],[275,113])
+})
+
+test('Riff Off can go either way, with public stakes and own hand affecting the odds',()=>{
+ const g=M.create(()=>.5,0,3,undefined,54)
+ const q={i:0,j:1,type:'riff',options:[{},{}]}
+ g.rows[0][0]=22
+ g.rows[1][0]=8
+ function solo(style,roll){
+  g.rand=()=>roll
+  return M.bot(botView(g,0),q,style,3)
+ }
+ assert.equal(solo('rush',.5),0)
+ assert.equal(solo('attack',.5),1)
+ assert.equal(solo('balanced',.5),1)
+ g.hands[0]=[2]
+ assert.equal(solo('balanced',.5),0)
+ g.rows[1][0]=M.pancakeId(3)
+ assert.equal(solo('balanced',.5),1)
+ for(const style of styles){
+  assert.equal(solo(style,0),1)
+  assert.equal(solo(style,.99),0)
+ }
+})
+test('Do not mow the missing third card in a Floor Plan or a valuable power',()=>{
+ for(const style of styles)for(const id of [8,12,23]){
+  const g=M.create(()=>.3,0,4,undefined,54)
+  g.round=3
+  g.hands[0]=[id]
+  g.rows[0]=[19,21,null,null,null,null]
+  const q={i:0,type:'endTurn',options:[{pass:true},{mow:0,reserve:0,id}]}
+  assert.equal(M.bot(botView(g,0),q,style,3),0)
+ }
 })

@@ -1,3 +1,4 @@
+import {botTalk} from './bot-talk.mjs'
 import {historyRecorder} from './match-history.mjs?v=83'
 // One local table. Bump VERSION if a rule, bot, option ordering or RNG change
 // would give an old sequence of choices a different meaning.
@@ -66,6 +67,7 @@ function botView(g,i,policy=3){
   log.push(event)
  }
  return {rand,round,first,turn,closing,peaceful,rules,handLimit,seats,rows,trash,log,
+  ...(rules>=54?{grudges:(g.grudges??[]).map(({victim,attacker,round,expires,cost,action})=>({victim,attacker,round,expires,cost,action}))}:{}),
   hands:seats.map(j=>i===j?g.hands[j].slice():null)}
 }
 
@@ -88,6 +90,7 @@ function table(M,config,saved=null,verify=null){
  // mixed table restores both the seats and their exact decision sequence.
  if(mixed)g.styles=g.seats.map(i=>i?['rush','engine','attack'][(seed+i-1)%3]:null)
  if(six)g.handLimit=6
+ const react=botTalk(g.seats.slice(1),g.styles??[])
  const stream=M.play(g),moves=[]
  let saveEnabled=!!saved
  const history=historyRecorder()
@@ -108,6 +111,7 @@ function table(M,config,saved=null,verify=null){
    session.lastStart=before
   const {turn,round}=g
   const next=stream.next(index)
+  react(g,before,q.type==='finalSwap')
   history.step(g,turn,round,q.type==='finalSwap',next.value,cancel,q.type)
   const events=g.log.length-before
   session.q=next.done?null:next.value
