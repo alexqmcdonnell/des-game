@@ -2,7 +2,9 @@
 import {icon} from './icons.mjs?v=86'
 import {baseId} from './lineup-cards.mjs?v=104'
 export function dreamArt(id,large=false){
- const art=baseId(id);if(art>=20)return '/testing/'+art+'.webp';const path='dream/'+art+'.webp'
+ const art=baseId(id)
+ if(art>=20)return '/testing/'+art+'.webp'+(art===20?'?v=03a8d92e':'')
+ const path='dream/'+art+'.webp'
  if(typeof window!=='undefined'&&window.artURL)return window.artURL(path)
  // One cache key for all art. Bump it to force every browser to refetch,
  // e.g. after a broken or partial download was cached.

@@ -363,6 +363,21 @@ function $s(e, t, n = "balanced", o = 2) {
     let Q = d.filter((re) => re === P).length > 1;
     return H(P) + (P === 5 && !Q ? 3 : 0) + 0.65 * m(e.rows[Y], [P]) - (Q && P !== 13 ? 1 : 0);
   }
+  if (t.type === "offer" && t.c === zt && e.rules >= 53) {
+    const recipient = e.rows[t.j];
+    return q(({id}) => {
+      // A final-slot Santa can leave only Final Optimization. Neither
+      // player can trigger the gift then, so compare scoring fits alone.
+      if (!A) return -m(s,[id],true) - m(recipient,[id],true);
+      // Unlike a Bartender replacement, Santa's gift goes into a hand.
+      // Investor can wait out the opening rounds and steal through Security.
+      // Losing that opportunity AND giving it away costs roughly a 3-star
+      // target on each side. Discount additional guesses and duplicate copies.
+      const duplicate = d.filter(card => card === id).length > 1;
+      const audit = id === 12 ? (duplicate ? 3 : 6) + .5 * (h.length - 1) : 0;
+      return -y(id,t.j) - audit;
+    });
+  }
   if (t.type === "offer") return q((P) => -y(P.id, t.j));
   function x(P, Y, Q) {
     if(e.rules>=52 && !canJoinTeam(e.rows[Y],P,Q,e.rules)) return -Infinity;
@@ -538,7 +553,7 @@ function $s(e, t, n = "balanced", o = 2) {
   }
   return 0;
 }
-var ta = 52;
+var ta = 53;
 // Only active teammates count. An exchange can replace the existing Captain.
 export function canJoinTeam(row, id, slot = -1, rules = ta) {
   // Pull Through checks entry only. Moving a teammate never rechecks it.

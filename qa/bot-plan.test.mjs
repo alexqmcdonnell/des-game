@@ -36,10 +36,10 @@ test('Preserve the path for a Parking in hand and let other positional cards pla
   assert([0,3].includes(pick(blank,[6,17,11],style)))
  }
 })
-test('v51 and v52 pending decisions survive reload, and v52 finishes verify',()=>{
+test('v51–53 pending decisions survive reload and current finishes verify',()=>{
  const store=new Map()
  globalThis.localStorage={setItem:(k,v)=>store.set(k,v),getItem:k=>store.get(k)??null,removeItem:k=>store.delete(k)}
- for(const rules of [51,52]){
+ for(const rules of [51,52,53]){
   for(let players=2;players<=6;players++){
    store.clear()
    const session=newGame({...M,RULES:rules},{players,mixed:true,seed:players*113,first:1})
@@ -55,7 +55,48 @@ test('v51 and v52 pending decisions survive reload, and v52 finishes verify',()=
     }
     session.advance(session.pending??0)
    }
-   if(rules===52)assert.deepEqual(verifiedFinish(M,session.finish()).rows,session.g.rows)
+   if(rules===M.RULES)assert.deepEqual(verifiedFinish(M,session.finish()).rows,session.g.rows)
   }
  }
+})
+
+function give(hand,style,{round=1,rules=53,players=4,full=false}={}){
+ const g=M.create(()=>.23,0,players,undefined,rules)
+ g.round=round
+ g.rows[0][0]=16
+ g.hands[1]=hand
+ if(full){
+  g.rows[0]=[16,2,10,10,3,3]
+  g.rows[1]=[5,10,3,3,10,2]
+ }
+ const q={type:'offer',c:16,i:1,j:0,options:hand.map((id,hand)=>({id,hand}))}
+ return hand[M.bot(botView(g,1),q,style,3)]
+}
+test('Santa keeps Investor for future attacks instead of valuing only 1★',()=>{
+ assert.equal(give([12,3,6],'balanced',{rules:52}),12)
+ for(const style of styles)for(const players of [2,4,6])for(const round of [1,2,4]){
+  for(const hand of [[12,3,6],[5,12,13],[17,22,12],[12,15,18]]){
+   assert.notEqual(give(hand,style,{round,players}),12)
+  }
+ }
+})
+test('Santa still gives a forced Investor, and can let go when powers are over',()=>{
+ for(const style of styles){
+  assert.equal(give([12],style),12)
+  assert.equal(give([12,12],style),12)
+  assert.equal(give([12,8],style,{players:2,round:8,full:true}),12)
+ }
+})
+test('First-turn Santa: all distinct Investor + 2 other card-type pairs',()=>{
+ // Santa opened in the top-left slot. Giver has yet to play or draw.
+ const others=M.cards.filter(card=>card.id!==12)
+ let pairs=0,previous=0
+ for(const a of others)for(const b of others){
+  if(a.id>b.id||(a.id===b.id&&a.count<2))continue
+  const hand=[12,a.id,b.id]
+  pairs++
+  if(give(hand,'balanced',{rules:52})===12)previous++
+  assert.notEqual(give(hand,'balanced'),12,hand.join(','))
+ }
+ assert.deepEqual([pairs,previous],[275,113])
 })
