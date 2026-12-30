@@ -131,27 +131,22 @@ async function test(browser,scenario){
     continue
    }
    if(checkRecap&&['play','finalSwap'].includes(phase)){
-    await hit('#tableMenu')
-    await hit('#history')
-    if(await loc('#newsHistory').isVisible()){
-     reviews++
-     const headline=await loc('.newsList').innerText()
-     assert.doesNotMatch(headline,/undefined|null|★|let the attack through/)
-     assert.match(await loc('#modal').innerText(),/Since your last play/)
-     assert.doesNotMatch(await loc('#modal').innerText(),/undefined|null|★|let the attack through/)
-     await hit('#newsHistory')
-     assert.match(await loc('#modal').innerText(),/Play log/)
-     await hit('#modal .close')
-     if(reviews===2&&await page.evaluate(()=>localStorage.getItem('des.lineup.resume.v2')!==null)){
-      await page.reload()
-      await hit('.resumeTable')
-      await ready()
-      await hit('#tableMenu')
-      await hit('#history')
-      assert.equal(await loc('.newsList').innerText(),headline,'Recap changed after resume')
-      await hit('#modal .close')
-     }
-    }else await hit('#modal .close')
+    await hit('.shared .ticker')
+    const transcript='.chatHistory [role=log]'
+    const headline=await loc(transcript).innerText()
+    assert.doesNotMatch(headline,/undefined|null|let the attack through/)
+    await hit('[aria-label="Close chat"]')
+    await page.waitForSelector('.chatHistory',{state:'detached'})
+    reviews++
+    if(reviews===2&&await page.evaluate(()=>localStorage.getItem('des.lineup.resume.v2')!==null)){
+     await page.reload()
+     await hit('.resumeTable')
+     await ready()
+     await hit('.shared .ticker')
+     assert.equal(await loc(transcript).innerText(),headline,'Transcript changed after resume')
+     await hit('[aria-label="Close chat"]')
+     await page.waitForSelector('.chatHistory',{state:'detached'})
+    }
    }
    assert.equal(state.scores,0,'Hidden score revealed')
    if(device==='mouse'&&!hovered&&phase==='play'&&await loc('.yours .playing').isVisible()&&await loc('.rivals .playing').isVisible()){

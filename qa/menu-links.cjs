@@ -27,7 +27,7 @@ const safari=process.env.BROWSER==='webkit'
    assert(Math.abs(ring.x+ring.width/2-bars.x-bars.width/2)<0.5,'Menu bars centred horizontally')
    assert(Math.abs(ring.y+ring.height/2-bars.y-bars.height/2)<0.5,'Menu bars centred vertically')
   }
-  for(const name of ['about','cards','boxes']){
+  for(const name of ['about','cards']){
    await page.waitForSelector('.coverMenu summary')
    assert.equal(await page.locator('.coverMenu a[href="guide.html"]').count(),0)
    assert.equal(await page.locator('.qsTeach').count(),1)
@@ -39,7 +39,14 @@ const safari=process.env.BROWSER==='webkit'
    await checkMenuIcon()
    const r=await link.boundingBox()
    assert(r.height>=44)
+   const popup=(await link.getAttribute('target'))==='_blank'?page.waitForEvent('popup'):null
    await page.touchscreen.tap(r.x+12,r.y+r.height/2)
+   if(popup){
+    const destination=await popup
+    await destination.waitForURL('**/'+name+'.html',{waitUntil:'domcontentloaded'})
+    await destination.close()
+    continue
+   }
    await page.waitForURL('**/'+name+'.html',{waitUntil:'domcontentloaded'})
    console.log('PASS tap',name,page.url())
    await page.goBack({waitUntil:'domcontentloaded'})

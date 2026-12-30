@@ -148,7 +148,7 @@ async function test(browser){
   await toggle()
   assert.equal(await menu.getAttribute('aria-expanded'),'true')
   assert.equal(await c.p.locator('#speed').count(),0,'Bot pacing in a human game')
-  assert.equal(await c.p.locator('#tableSettings #rules').count(),0)
+  assert.equal(await c.p.locator('#rules,#history').count(),0)
   for(const selector of ['#reset','#welcome','#sound'])
    await c.p.locator(selector).waitFor({state:'visible'})
   if(c===guest)await toggle()

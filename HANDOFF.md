@@ -1,6 +1,8 @@
 # Picking up Des of All Trades
 
-**Testing only, rules 56.** New deals use the shared Riff Off moves and immediate Gamemaster option. Earlier deals retain their original choices. Check a mixed lobby for Riff Off chat, then play Gamemaster into slot six and test both replacement and keeping for Final Optimization. Captain is limited to one per team. See TESTING.md for comparison data.
+**Testing only, rules 57.** New deals use the shared Riff Off moves and immediate Gamemaster option. Earlier deals retain their original choices. Check a mixed lobby for Riff Off chat, then play Gamemaster into slot six and test both replacement and keeping for Final Optimization. Captain is limited to one per team. See TESTING.md for comparison data.
+
+**Expansion release gate.** Production still deals 90 cards under rules 28. Only promote the 100-card build after separate approval. Keep the original scoring tables for saved deals, room replays and historical leaderboard entries. Before release, check a rules 28 room and a saved solo game, a fresh 57 friends deal and a spectator. An older tab can finish its existing game and should refresh before the new deal. Verify the Updates link, artwork, sounds and cached offline restart with the production build. Run npm test, node online/build.cjs and node online/check-worker.mjs from a complete checkout. Keep the testing route separate.
 
 **Pickle Rally.** Both human seats choose immediately. A private lock survives reload. Commit the pair in attacker / defender order for existing replays. Only the two players poll every 250 ms during a point. Test with NODE_PATH set to your Playwright installation and node qa/rally-pair.cjs. Unfinished legacy points complete normally.
 
