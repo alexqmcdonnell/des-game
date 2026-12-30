@@ -4,7 +4,14 @@ import {botView} from '../checkpoint.mjs'
 import {countSteps} from '../score-count.mjs'
 import assert from 'node:assert/strict'
 let counts={},names=['Alex','Des','Jo','Rob','Lex','Hank']
-assert.equal(M.cards.reduce((s,c)=>s+c.count,0),101)
+assert.equal(M.cards.reduce((s,c)=>s+c.count,0),100)
+for(const rules of [48,49,50]){
+ const game=M.create(()=>.2,0,4,undefined,rules)
+ const deck=[...game.deck,...game.hands.flat()]
+ assert.equal(deck.length,rules===50?100:101)
+ assert.equal(deck.filter(id=>id===23).length,rules===50?1:2)
+ assert.equal(M.scoringFor(rules).getCard(23).count,rules===50?1:2)
+}
 assert.equal(M.localScore([6,21,8,3,0,12],1),6)
 assert.equal(M.localScore([6,21,2,3,0,12],1),2)
 assert.equal(M.localScore([6,21,20,3,0,14],2),8)

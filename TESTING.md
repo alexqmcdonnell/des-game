@@ -1,5 +1,9 @@
 # Expansion testing
 
+Rules 50 have one Gamemaster in a 100-card deck. Rules 49 saves still use both copies. Perfect Spot remains active.
+
+Run `node qa/parking-balance.mjs 0 1000 1` for the offline Pull Through trial, or use 2 as the last argument for the previous deck. Each seed pairs the same deal and bot styles. Entry requires an open slot below, including forced transfers. Once on the team, Parking can move freely. The one-Gamemaster trial found 504 of 602 players first holding Parking on a normal turn in round 5 or later had no legal placement then.
+
 Rules 49 give each ship one Captain. Only active slots count. You can hold spares, reposition your Captain or replace him one-for-one. DJ and Bartender cannot give a rival a second Captain. The same limit applies to Doctor, FastPass, optimization, Coach and Explore. Existing games retain their original rules.
 
 Run `node qa/captain49.mjs` for targeted checks and `node qa/captain-balance.mjs 1000` for paired deals across 2–6 seats. In 1,000 pairs, games with duplicate Captains fell from 312 to 0. Mean player scores went from 17.94 to 17.82, winning scores from 21.57 to 21.37 and rounds from 8.53 to 8.59.
