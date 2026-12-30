@@ -76,7 +76,7 @@ async function place(p){
  await p.locator('.hand .selectable').first().click()
  await p.locator('dialog[open][data-kind=read] [data-play-card]').click()
  await p.locator('[data-pick] button.vacant').first().click()
- const confirm=p.locator('.cue.openingChoice .commitMove')
+ const confirm=p.locator('.commitMove')
  if(await confirm.isVisible())await confirm.click()
 }
 async function test(browser){
@@ -86,6 +86,7 @@ async function test(browser){
  await enter(host,url.href,'Alex','create')
  await enter(guest,p.url(),'Jo','join')
  await p.waitForSelector('#roomSeats li:nth-child(2)')
+ await guest.p.tap('#roomReady')
  await p.click('#roomStart')
  await until(()=>host.data,'Missing first deal')
  const rev=host.data.rev
