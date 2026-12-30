@@ -1463,6 +1463,20 @@ function launch(M){
   const confirm=(!p.optimize||finalPair)&&swapFrom==null&&finalHand==null?'<button id="lockMix" data-action="'+k+'">'+(finalPair?'Confirm swap':'Keep my team')+'</button>':''
   return '<div class="swapActions">'+undo+confirm+'</div>'
  }
+ // Reserve another row only when a single fan would leave too little
+ // of each card exposed to tap. Match the actual tracks to that budget.
+ function fitFan(strip){
+  const n=strip.querySelectorAll('.playing').length
+  const capacity=Math.max(7,Math.floor((strip.clientWidth-26)/37))
+  const rows=Math.max(1,Math.ceil(n/capacity))
+  root.classList.toggle('fullHand',rows>1)
+  strip.style.setProperty('--rows',rows)
+  strip.style.setProperty('--cols',Math.max(1,Math.ceil(n/rows)))
+  strip.classList.toggle('twoRows',rows>1)
+ }
+ const fanObserver=new ResizeObserver(entries=>{
+  for(const {target} of entries)if(target.isConnected)fitFan(target)
+ })
  function render(previous=state,events=[]){
   // The controls rerender between a hand tap and a placement. Keep the
   // same group of cards in reach when the hand is wider than the table.
@@ -1489,20 +1503,6 @@ function launch(M){
    p.options.some(o=>o.mow!=null)?'Eat or mow?':'Eat at the Buffet?':'Mow for +1★?'
   const title=readyGate()?'Ready for final scoring?':countPending?'Final count':won?'':action?esc(action.title):p?finale||p.optimize?esc(swapCommand()):p.type==='endTurn'?endTitle:p.type==='play'&&!v.closing&&p.options.length>1?playTitle:txt(p.title):v.responder!=null?who(v.responder)+' is thinking...':a==null?'Final scoring':a===0&&!spectating?'Waiting for a response':who(a)+'’s turn'
   const opts=p?.options||[], handOpts=!finalPair&&opts.some(o=>Number.isInteger(o.hand))
- // Reserve another row only when a single fan would leave too little
- // of each card exposed to tap. Match the actual tracks to that budget.
- function fitFan(strip){
-  const n=strip.querySelectorAll('.playing').length
-  const capacity=Math.max(7,Math.floor((strip.clientWidth-26)/37))
-  const rows=Math.max(1,Math.ceil(n/capacity))
-  root.classList.toggle('fullHand',rows>1)
-  strip.style.setProperty('--rows',rows)
-  strip.style.setProperty('--cols',Math.max(1,Math.ceil(n/rows)))
-  strip.classList.toggle('twoRows',rows>1)
- }
- const fanObserver=new ResizeObserver(entries=>{
-  for(const {target} of entries)if(target.isConnected)fitFan(target)
- })
   if((p?.type==='remix'||p?.type==='finalSwap')&&!mix)mix=M.clone(my.slots)
   const inspecting=p?.type==='inspect'
   const next=placingSecurity||rallying||finale||inspecting||p?.type==='tradeOut'||p?.type==='target'?'':decision(p)

@@ -311,12 +311,14 @@
  #board .matchFinal :is(.finalTeam,.lineupTitle){max-width:var(--lineup-fit)}
 }
 /* Keep the entire selected team in view at the bottom on short screens. */
-@media(max-height:540px){
+@media(max-height:620px){
  #board .matchFinal .lineupColumn{align-content:end;padding-block:10px}
  #board.lineup .matchFinal .lineupColumn :is(.finalTeam,.lineupTitle){
   max-width:calc(100svh - var(--again-space) - 78px)
  }
- #board.lineup .matchFinal .lineupTitle{margin-bottom:10px}
+ #board.lineup .matchFinal .lineupColumn .lineupTitle{
+  margin-bottom:6px;max-width:clamp(min(260px,100%),100svh - var(--again-space) - 78px,100%)
+ }
 }
 .openingChoice{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
 #modal #undoOpening{min-height:44px;padding:8px 14px;border-radius:10px;background:#e6edf3;color:#112842}
