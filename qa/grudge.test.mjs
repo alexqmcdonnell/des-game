@@ -115,3 +115,12 @@ test('A full solo replay reconstructs AI vs AI grudges without extra moves or RN
  }
  assert(seen)
 })
+test('payback requires real damage to the right player during the grudge',()=>{
+ for(const [attacker,expires,block,expected] of [[1,2,false,91],[2,2,false,undefined],[1,0,false,undefined],[1,2,true,undefined]]){
+  const s=scene(10,{block,victim:[8,2]})
+  s.g.grudges=[{victim:0,attacker,expires,action:91}]
+  s.pick('target')
+  if(block)s.pick('block')
+  assert.equal(s.g.log.find(e=>e.payback)?.payback,expected)
+ }
+})

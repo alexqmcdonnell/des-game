@@ -11,9 +11,15 @@ const pitches={
 }
 const reactions={
  rush:['@ i just got that','@ i was almost there!!','@ there goes my turn','@ that took forever','@ let me finish my team','@ so close…'],
- attack:['you’re next @','@ i owe you one','@ sleep with one eye open…','@ it’s on!!','@ just wait','@ hope you’ve got security'],
- engine:['@ i had plans for that','@ you saw the combo huh','@ there goes my plan…','well played @','@ you knew didn’t you','@ that took some planning'],
- balanced:['really @','@ of all people','@ that was cold','@ i thought we were friends…','ouch @','@ my favourite one!!']
+ attack:['you’re next @','@ i’m coming for you','@ sleep with one eye open…','@ it’s on!!','@ just wait','@ hope you’ve got security'],
+ engine:['@ i had plans for that','@ you broke my combo','@ there goes my plan…','@ that one hurt','@ i was saving that','@ you ruined my setup'],
+ balanced:['really @','@ of all people','@ that was cold','@ i thought we were friends…','ouch @','@ not my favourite one!!']
+}
+const paybacks={
+ rush:['got you back @','@ now we’re even','@ my turn this time','that’s for slowing me down @'],
+ attack:['payback @!!','that’s payback @','@ how does that feel','@ that was for earlier'],
+ engine:['@ i remembered','@ that’s for breaking my combo','@ fair trade for earlier','@ now we’re square'],
+ balanced:['@ we’re even now','remember earlier @…','@ one hit each','couldn’t let that slide @']
 }
 const warnings={
  rush:['stop @’s #','@’s # has to go!!','get @’s # quick','go for @’s #','@’s # is getting away from us','skipper on @’s #'],
@@ -38,7 +44,7 @@ export function botTalk(bots,styles,seed=0){
   return {speaker,target,prefix,suffix}
  }
  let warnedAt=-1,lastReaction=-1,serial=0
- const warned=new Set(),reacted=new Set()
+ const warned=new Set(),reacted=new Set(),paid=new Set()
  return ({log,rows,closing,turnNumber,round,rules},before,final)=>{
   if(!bots.length||!(rules>=54)||before>=log.length||final||closing)return
   const events=log.slice(0,log.length-before)
@@ -50,6 +56,14 @@ export function botTalk(bots,styles,seed=0){
    if(speaker!=null){
     challenge.talk=say(pitches,speaker,speaker===a?b:a)
    }
+   return
+  }
+  // Payback gets the line over a second complaint from the other bot.
+  const reply=events.find(e=>e.payback!=null&&bots.includes(e.i)&&!paid.has(e.payback))
+  if(reply){
+   paid.add(reply.payback)
+   reply.talk=say(paybacks,reply.i,reply.target)
+   lastReaction=turnNumber
    return
   }
   for(const event of events){

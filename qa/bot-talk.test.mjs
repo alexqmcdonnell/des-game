@@ -108,3 +108,23 @@ test('All styles rotate short lowercase lines with occasional emphasis',()=>{
   assert(count>0&&count<12)
  }
 })
+test('a bot calls out the original attacker once per successful payback',()=>{
+ for(const style of ['balanced','attack','engine','rush']){
+  const g=game(),say=botTalk([1,2],[null,style,'balanced'])
+  function put(event){
+   g.log.unshift(event)
+   say(g,g.log.length-1)
+   return event.talk
+  }
+  const grievance={victim:1,attacker:2,action:1}
+  const hurt=put({grudge:grievance})
+  assert.doesNotMatch(hurt.prefix+hurt.suffix,/owe you|well played/)
+  assert(!put({blocked:10,i:2,attacker:1}))
+  const reply=put({i:1,target:2,payback:1,grudge:{victim:2,attacker:1}})
+  assert.equal(reply.speaker,1)
+  assert.equal(reply.target,2)
+  assert.doesNotMatch(reply.prefix+reply.suffix,/[A-Z,.@#]/)
+  assert(!put({i:1,target:2,payback:1}))
+  assert(!put({i:0,target:2,payback:3}))
+ }
+})

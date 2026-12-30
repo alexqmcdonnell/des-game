@@ -746,17 +746,22 @@ function* bf(e, t = wa) {
   // Record only public, consequential damage from a freely chosen target.
   // The state has no player types. Only the bot policy acts on a memory.
   function rememberHit(attacker,victim,slot,replacement,hadAlternative) {
-    if (e.rules < 54 || !hadAlternative) return {};
+    if (e.rules < 54) return {};
     const row = l[victim], lost = row[slot];
     const cost = o(row) - o(yt(row,slot,replacement));
+    // Only a resolved hit with a net loss can pay back an earlier one.
+    // This log marker never changes targeting, scoring or grudge duration.
+    const prior = cost>0 && e.grudges.find(h=>h.victim===attacker && h.attacker===victim && e.round<=h.expires);
+    const reply = prior ? {payback:prior.action} : {};
+    if (!hadAlternative) return reply;
     const prize = Pe(lost) >= 3 || Ye(lost) >= 4 || ut(e.rules).localScore(row,slot) >= 6;
-    if (cost < 6 && !(cost >= 3 && prize)) return {};
+    if (cost < 6 && !(cost >= 3 && prize)) return reply;
     // Two chances to respond, including this round if still to play.
     const order = seat => (seat - e.first + b.length) % b.length;
     const expires = e.round + (order(victim) > order(attacker) ? 1 : 2);
     const grudge = {victim, attacker, round:e.round, expires, cost, action:e.log.length+1};
     e.grudges = [...e.grudges.filter(hit=>hit.victim !== victim), grudge];
-    return {grudge};
+    return {...reply,grudge};
   }
   function* N(w) {
     let M = H(w, null, 1);
