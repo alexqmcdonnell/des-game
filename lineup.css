@@ -52,7 +52,7 @@
 .fullArt.art12 .ability span{font-size:5.15cqw;line-height:1.16;padding:.75cqw 2.1cqw 2.2cqw}
 .fullArt.art12 .ability span>small{font-size:4.55cqw;line-height:1.15;margin-top:1.1cqw}
 .fullArt .ability .attackTerm:has(.attackBolt){color:#46f5df}
-.fullArt.art2 .ability{grid-template-rows:12cqw auto}
+.fullArt:is(.art2,.art20) .ability{grid-template-rows:12cqw auto}
 /* Tighten Contractor around the inspection while leaving the hard hat clear of the title. */
 .fullArt.art7 .portrait{transform-origin:50% 70%;transform:scale(1.12)}
 /* Leave the entire hat below the title in print and on the board.
