@@ -36,6 +36,13 @@ addEventListener('hashchange',syncAddress);addEventListener('popstate',syncAddre
   if(page==='cards')html=html.replace('/testing/game.css','/testing/gallery.css').replace(/src="deck.mjs[^"]+"/,'src="/testing/gallery.js"').replaceAll('href="./"','href="index.html"').replace(/<a id="proofPDF"[^]*?<\/a>/,'')
   add(page+'.html',html,'text/html')
  }
+ // The article shares the public story assets. Keep chapter links inside the preview.
+ const about=file('about.html').replace('<head>','<head><base href="/">')
+  .replace('href="index.html"','href="/testing/"')
+  .replace('</body>',`<script type="module">
+   for(const link of document.querySelectorAll('a[href^="#"]')) link.href=location.pathname+link.hash
+  </script></body>`)
+ add('about.html',about,'text/html')
  save(out+'assets.json',JSON.stringify(assets))
  const server=(await build({...common,loader:{'.html':'text'},entryPoints:['test-worker.mjs'],alias:{'test-media':out+'media.json','test-assets':out+'assets.json'}})).outputFiles[0].text
  save(out+'worker.js',server)

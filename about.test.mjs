@@ -1,8 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {cards,LAWN,LAWN_CAP,DINER} from './lineup-cards.mjs'
+import {scoringFor,LAWN,LAWN_CAP,DINER} from './lineup-cards.mjs'
 
+// The article describes the original 90-card game.
+const {cards}=scoringFor(28)
 // Count arrangements of six labelled spots. For a board fixed by a row
 // flip we choose three spots instead, using two copies of every layer.
 function layouts(stacks,copies){
@@ -31,7 +33,7 @@ function layouts(stacks,copies){
  }
  return [...ways].reduce((n,[key,count])=>n+(Math.floor(key/10)===spots?count:0),0)
 }
-test('About counts the current deck, respecting shared Chefs and row symmetry',()=>{
+test('About counts the original deck, respecting shared Chefs and row symmetry',()=>{
  const text=readFileSync(new URL('./about.mjs',import.meta.url),'utf8')
  for(const stacks of [false,true]){
   const unique=(layouts(stacks,1)+layouts(stacks,2))/2

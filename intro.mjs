@@ -181,7 +181,7 @@ export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound
    <button type="button" class="tryTeam" aria-haspopup="dialog">Explore</button>
    <a href="index.html?cards">Cards</a>
    <a href="index.html?leaderboard">Leaderboard</a>
-   <a href="/about.html" target="_blank" rel="noopener">About</a>
+   <a href="/testing/about.html" target="_blank" rel="noopener">About</a>
   </nav>
  </details>
  <section class="teach">
