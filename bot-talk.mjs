@@ -2,14 +2,41 @@
 // adding moves, consuming random numbers, or reading a single hidden card.
 import {baseId,cards,isProtected,localScore} from './lineup.mjs'
 
-const reactions={
- attack:['You’re next, ','I owe you one, '],
- engine:['I’ll remember that, ','You had options, '],
- rush:['Really, ','Of all people, '],
- balanced:['Ouch, ','I saw that, ']
+// Each line addresses a player (@). A warning also names the visible card (#).
+const pitches={
+ rush:['@ free move each','@ let’s keep this moving','quick duet @','@ i need that move','both go green @','@ free move please…'],
+ attack:['@ do you trust me','@ don’t make me regret this','your call @…','@ tempted to solo','@ feeling brave','@ i can behave for one turn'],
+ engine:['@ one move each','@ we can both use a move','@ think of the free move','easy deal @','@ green makes sense here','@ let’s make this work'],
+ balanced:['harmonize with me @','@ duet','@ we good','@ sing with me!!','@ promise you’ll go green','@ i’ll trust you this time…']
 }
-
-export function botTalk(bots,styles){
+const reactions={
+ rush:['@ i just got that','@ i was almost there!!','@ there goes my turn','@ that took forever','@ let me finish my team','@ so close…'],
+ attack:['you’re next @','@ i owe you one','@ sleep with one eye open…','@ it’s on!!','@ just wait','@ hope you’ve got security'],
+ engine:['@ i had plans for that','@ you saw the combo huh','@ there goes my plan…','well played @','@ you knew didn’t you','@ that took some planning'],
+ balanced:['really @','@ of all people','@ that was cold','@ i thought we were friends…','ouch @','@ my favourite one!!']
+}
+const warnings={
+ rush:['stop @’s #','@’s # has to go!!','get @’s # quick','go for @’s #','@’s # is getting away from us','skipper on @’s #'],
+ attack:['go after @’s #','take out @’s #','@’s # is wide open','who wants @’s #','dibs on @’s #…','please steal @’s #'],
+ engine:['watch @’s #','look what @ did with #','@’s # adds up fast','do the math on @’s #','@ has # set up nicely','keep an eye on @’s #'],
+ balanced:['look at @’s #','@ that # is scary','are we letting @ keep #','uh oh @’s #…','@ nice #','did you see @’s #!!']
+}
+export function botTalk(bots,styles,seed=0){
+ // Separate from gameplay randomness so replays agree without changing any moves.
+ let state=seed
+ const bags=new Map()
+ function say(pool,speaker,target,role=''){
+  const lines=pool[styles[speaker]]??pool.balanced
+  let bag=bags.get(lines)
+  if(!bag?.length){
+   bag=lines.slice()
+   bags.set(lines,bag)
+  }
+  state=(Math.imul(state,1664525)+1013904223)>>>0
+  const [line]=bag.splice((state>>>8)%bag.length,1)
+  const [prefix,suffix]=line.replace('#',role.toLowerCase()).split('@')
+  return {speaker,target,prefix,suffix}
+ }
  let warnedAt=-1,lastReaction=-1,serial=0
  const warned=new Set(),reacted=new Set()
  return ({log,rows,closing,turnNumber,round,rules},before,final)=>{
@@ -21,19 +48,15 @@ export function botTalk(bots,styles){
    const {i:a,riffChallenge:b}=challenge
    const speaker=bots.includes(b)?b:bots.includes(a)?a:null
    if(speaker!=null){
-    const pitches={rush:'Let’s both take the free move, ',attack:'You trust me, ',engine:'One move each, ',balanced:'Harmonize with me, '}
-    const style=styles[speaker]??'balanced'
-    challenge.talk={speaker,target:speaker===a?b:a,prefix:pitches[style]??pitches.balanced,suffix:style==='rush'?'.':'?'}
+    challenge.talk=say(pitches,speaker,speaker===a?b:a)
    }
    return
   }
   for(const event of events){
    const hit=event.grudge
    if(!hit||!bots.includes(hit.victim)||reacted.has(hit.victim)||reacted.size>=2||turnNumber-lastReaction<3)continue
-   const speaker=hit.victim,style=styles[speaker]??'balanced'
-   const lines=reactions[style]??reactions.balanced
-   event.talk={speaker,target:hit.attacker,prefix:lines[(turnNumber+speaker+serial++)%lines.length],suffix:style==='rush'?'?':'.'}
-   reacted.add(speaker)
+   event.talk=say(reactions,hit.victim,hit.attacker)
+   reacted.add(hit.victim)
    lastReaction=turnNumber
    return
   }
@@ -50,9 +73,7 @@ export function botTalk(bots,styles){
   if(!others.length)return
   const speaker=others[(turnNumber+event.i+serial++)%others.length]
   const role=cards[baseId(row[slot])].name.replace(' Des','')
-  const style=styles[speaker]
-  const prefix=style==='attack'?'Go after ':style==='engine'?'Watch ':style==='rush'?'Stop ':'Look at '
-  event.talk={speaker,target:event.i,prefix,suffix:'’s '+role+'!'}
+  event.talk=say(warnings,speaker,event.i,role)
   warned.add(event.i)
   warnedAt=round
  }

@@ -90,7 +90,7 @@ function table(M,config,saved=null,verify=null){
  // mixed table restores both the seats and their exact decision sequence.
  if(mixed)g.styles=g.seats.map(i=>i?['rush','engine','attack'][(seed+i-1)%3]:null)
  if(six)g.handLimit=6
- const react=botTalk(g.seats.slice(1),g.styles??[])
+ const react=botTalk(g.seats.slice(1),g.styles??[],seed)
  const stream=M.play(g),moves=[]
  let saveEnabled=!!saved
  const history=historyRecorder()

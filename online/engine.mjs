@@ -85,7 +85,7 @@ export function table({seed,first=0,names,keys=[],moves,peaceful=moves===undefin
     new Set(names.map(n=>n.toLowerCase())).size!==names.length)throw new RangeError('Invalid players')
  const g=create(random(seed),first,names.length,undefined,Number.isInteger(rules)?rules:0)
  g.peaceful=peaceful===true
- const react=botTalk(g.seats.filter(i=>keys[i]===null),g.seats.map(i=>['balanced','rush','engine','attack'][i%4]))
+ const react=botTalk(g.seats.filter(i=>keys[i]===null),g.seats.map(i=>['balanced','rush','engine','attack'][i%4]),seed)
  const stream=play(g,g.seats.map(token))
  const history=historyRecorder()
  let q=stream.next().value,closingCount=null

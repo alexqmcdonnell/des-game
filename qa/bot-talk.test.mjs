@@ -41,7 +41,7 @@ test('A real board threat gets a callout once, from a different bot, with no sco
  const alert=put(0,[2,M.pancakeId(3),6,null,null,null])
  assert(alert.speaker>0)
  assert.equal(alert.target,0)
- assert.match(alert.suffix,/Chef/)
+ assert.match(alert.suffix,/chef/)
  assert.doesNotMatch(alert.prefix+alert.suffix,/[0-9★]/)
  assert(!put(1,g.rows[0]))
  g.round+=2
@@ -76,4 +76,35 @@ test('Mixed room seats rotate together and public messages replay identically',(
   assert(!table({...opts,seed,moves,peaceful:true,keys:['a','b','c','d']}).publicView().v.log.some(e=>e.talk))
  }
  assert(seen)
+})
+
+test('All styles rotate short lowercase lines with occasional emphasis',()=>{
+ const lines=new Set()
+ for(const style of ['attack','balanced','engine','rush']){
+  for(let seed=0;seed<128;seed++){
+   const g=game()
+   g.rows[0]=[2,M.pancakeId(3),6,null,null,null]
+   for(const event of [{i:0,placed:2},{grudge:{attacker:0,victim:1}},{i:0,riffChallenge:1}]){
+    g.log=[event]
+    botTalk([1],[null,style],seed)(g,0)
+    const {prefix,suffix}=event.talk
+    const line=prefix+'alex'+suffix
+    assert.doesNotMatch(line,/[A-Z,.@#]/)
+    lines.add(line)
+   }
+  }
+  const talk=botTalk([1],[null,style],2026),g=game(),pitches=new Set()
+  for(let i=0;i<6;i++){
+   const event={i:0,riffChallenge:1}
+   g.log.unshift(event)
+   talk(g,i)
+   pitches.add(event.talk.prefix+'alex'+event.talk.suffix)
+  }
+  assert.equal(pitches.size,6)
+ }
+ assert.equal(lines.size,72)
+ for(const mark of ['!!','…']){
+  const count=[...lines].filter(line=>line.endsWith(mark)).length
+  assert(count>0&&count<12)
+ }
 })

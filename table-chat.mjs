@@ -227,7 +227,7 @@ export function tableChat(post){
    const talk=events[index].talk
    if(!talk)continue
    const {speaker,target,prefix,suffix}=talk
-   const message={name:who(speaker),face:faces?.[speaker]??0,text:prefix+name(target)+suffix}
+   const message={name:who(speaker),face:faces?.[speaker]??0,text:(prefix+name(target)+suffix).toLowerCase()}
    record(message,eventCount)
    if(!seenDeal)continue // Restore history silently on reconnect.
    clearTimeout(replyTimer)
