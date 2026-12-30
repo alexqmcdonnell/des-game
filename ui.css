@@ -908,14 +908,14 @@ dialog.chatHistory{
 }
 dialog.chatHistory[open]{display:flex;flex-direction:column;gap:10px}
 .chatHistory::backdrop{background:#020e20ad}
-.chatHistory header{position:static;display:flex;align-items:center;justify-content:space-between;background:none;padding:0}
-.chatHistory h2{margin:0 6px;font:700 21px var(--ui-serif,serif);color:white}
+.chatHistory .chatHead{position:static;display:flex;align-items:center;justify-content:space-between;background:none;padding:0}
+.chatHistory h2{margin:0 6px;font:700 21px/1.2 var(--ui-sans);color:var(--ui-paper);letter-spacing:-.025em}
 .chatHistory button,.chatHistory #chatEntry button{
  display:grid;place-items:center;min-width:44px;height:44px;border:0;border-radius:50%;
  padding:0;background:transparent;color:white;cursor:pointer
 }
 body:has(dialog.chatHistory[open]){overflow:hidden;overscroll-behavior:none}
-.chatHistory :is(header,#chatEntry){flex:none}
+.chatHistory :is(.chatHead,#chatEntry){flex:none}
 .chatHistory [role=log]{display:flex;flex-direction:column;min-height:0;overflow:auto;overscroll-behavior:contain;height:min(46dvh,370px);padding:4px}
 .chatHistory [role=log]>*{flex:none}
 .chatHistory [role=log]>:first-child{margin-top:auto}
@@ -942,7 +942,7 @@ body:has(dialog.chatHistory[open]){overflow:hidden;overscroll-behavior:none}
           max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))
  }
  dialog.chatHistory[open]{gap:6px}
- .chatHistory header{border-bottom:1px solid #ffffff20}
+ .chatHistory .chatHead{border-bottom:1px solid #ffffff20}
  .chatHistory [role=log]{flex:1;height:auto}
 }
 dialog.chatHistory.lobbyPopup{
@@ -952,7 +952,14 @@ dialog.chatHistory.lobbyPopup{
  margin:0 auto;width:min(440px,calc(100% - 36px));height:var(--popup-height);
  max-height:none;overflow:hidden;padding:10px;gap:8px
 }
-.chatHistory.lobbyPopup h2{font:700 21px/1.2 var(--ui-instruction)}
+dialog.chatHistory.lobbyPopup.keyboardUp{
+ --popup-height:min(460px,calc(var(--visible) - 24px));
+ top:calc(var(--chat-top,0px) + var(--visible) - var(--popup-height) - 10px)
+}
+.chatHistory .chatHead{min-height:44px}
+.chatHistory #chatEntry{width:100%;margin:0;min-width:0}
+.chatHistory #chatEntry button{flex:0 0 44px}
+.chatHistory [role=log]{overflow-anchor:none}
 .chatHistory.lobbyPopup [role=log]{height:auto;flex:1}
 .chatHistory #chatEntry:focus-within{border-color:var(--ui-accent)}
 .chatHistory #chatEntry input:focus{outline:none}
