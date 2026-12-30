@@ -2,7 +2,7 @@ import {cards} from './lineup-cards.mjs'
 import {dreamArt} from './dream-face.mjs'
 
 const newcomers=[
- [20,'He knows exactly where to find the perfect spot. <strong>+3★</strong> in the top right corner.'],
+ [20,'$6 all day, right downtown? He knows exactly where to find it. <strong>+3★</strong> in the top right corner.'],
  [21,'Always looking for a more efficient layout. <strong>+4★</strong> if the cards in his row are exactly <strong>1★&nbsp;→&nbsp;2★&nbsp;→&nbsp;3★</strong> from left to right.'],
  [22,'A simple competition inspired by Des’ actual favourite movie. Will you team up with a Harmony or betray your partner with a Solo?'],
  [23,'See everything, fear nothing. Choose any card from the deck. Protects himself from attacks.']
