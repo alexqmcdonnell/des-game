@@ -1,3 +1,4 @@
+import {trailerResponse} from './test-trailer.mjs'
 import media from 'test-media'
 import server from './online/server.mjs'
 import files from 'test-assets'
@@ -13,6 +14,7 @@ export default {async fetch(req,env){
    return server.fetch(new Request(url,req),env)
  }
  if(!['GET','HEAD'].includes(req.method))return new Response(null,{status:405})
+ if(path==='/expansion-trailer.mp4'||path==='/expansion-poster.jpg')return trailerResponse(req,env.TRAILER,path.endsWith('.jpg'),headers)
  let name=path.slice(1)
  if(!name||['online.html','index.html'].includes(name)){
   if(!name||(!url.searchParams.has('inside')&&req.headers.get('Sec-Fetch-Dest')!=='iframe')){

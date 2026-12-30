@@ -6,6 +6,7 @@
   "workers_dev": false,
   "preview_urls": false,
   "routes": [{"pattern": "desgame.ca/testing*", "zone_name": "desgame.ca"}],
+  "kv_namespaces": [{"binding":"TRAILER","id":"3fcbc803cb8a4e778e3a79f252e5298d"}],
   "d1_databases": [{
     "binding": "DB",
     "database_name": "des-expansion-testing",

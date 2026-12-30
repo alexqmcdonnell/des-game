@@ -315,8 +315,9 @@ dialog.releaseNotes[open]{display:flex;flex-direction:column}
 .releaseNotes h3{font:700 clamp(22px,5vw,27px)/1.18 var(--ui-instruction)}
 .releaseNotes p{font:inherit;margin-top:6px}
 .notesIntro,.notesLetter{padding:var(--pad)}
-.releaseNotes .notesIntro h3{font-size:clamp(27px,6.7vw,36px);margin-bottom:10px}
-.notesIntro a{margin-top:16px;display:inline-flex;gap:9px;align-items:center;background:var(--ui-accent);color:var(--navy);font:700 16px/1 var(--ui-sans);padding:0 19px;min-height:44px;border-radius:28px;text-decoration:none}
+.notesEyebrow{display:block;margin-bottom:5px;color:#40627a;font:700 12px/1.25 var(--ui-sans);text-transform:uppercase;letter-spacing:.14em}
+.releaseNotes .notesIntro h3{font-size:clamp(22px,6.9vw,36px);margin-bottom:6px}
+.notesIntro video{display:block;width:100%;aspect-ratio:16/9;margin-top:16px;border-radius:12px;background:var(--navy)}
 .notesCast{background:var(--navy);color:var(--ui-paper);padding:0 var(--pad)}
 .releaseNotes .newDes,.releaseNotes .oldDes{display:flex;gap:clamp(13px,3.5vw,22px);align-items:center;padding:20px 0}
 .newDes+.newDes{border-top:1px solid #ffffff30}

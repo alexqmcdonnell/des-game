@@ -30,9 +30,10 @@ export function openUpdates(){
  <button autofocus aria-label="Close updates"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
  <article tabindex="0" aria-label="A note from the dev team">
  <div class="notesIntro">
- <h3>Introducing: New Year Expansion</h3>
+ <span class="notesEyebrow">Introducing</span>
+ <h3>New Year Expansion</h3>
  <p>Four new Deses have entered the game.</p>
- <a href="/expansion-trailer.mp4" target="_blank" rel="noopener"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path fill="currentColor" d="M3 1v14l11-7z"/></svg>Watch the trailer</a>
+ <video controls playsinline preload="none" poster="/expansion-poster.jpg" aria-label="New Year Expansion trailer" src="/expansion-trailer.mp4"></video>
  </div>
  <div class="notesCast">${newcomers.map(feature).join('')}</div>
  <div class="notesLetter"><h3>More cards in hand</h3>
@@ -45,7 +46,10 @@ export function openUpdates(){
  document.body.append(sheet)
  const button=sheet.querySelector('button')
  const motion=!matchMedia('(prefers-reduced-motion: reduce)').matches
+ const video=sheet.querySelector('video')
+ sheet.addEventListener('close',()=>{video.pause();video.removeAttribute('src');video.load()})
  function close(){
+  video.pause()
   if(!motion)return sheet.close()
   if(sheet.dataset.closing)return
   sheet.dataset.closing='true'
