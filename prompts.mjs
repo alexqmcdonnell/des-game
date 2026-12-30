@@ -64,7 +64,7 @@ export function prompt(q,state,who,swapping){
    const incoming=getCard(q.gift)?.name.replace(/ Des$/,'')
    hint=c===1?'Your '+lost+' for their '+incoming:
     c===7?'They’ll see your hand and take 1 card.':
-    c===22?'Riff Off · Harmonize or Solo?':c===8?'Rally winner steals 1 teammate.':
+    c===22?'Riff Off · Harmony or Solo?':c===8?'Rally winner steals 1 teammate.':
     c===9?'They’re asking for '+getCard(q.request).name+'.':
     c===10?'You’ll lose '+lost+'.':
     c===11?incoming+' replaces your '+lost+'.':c===21?'Engineer will swap 2 of your teammates.':''

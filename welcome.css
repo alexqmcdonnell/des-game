@@ -291,3 +291,52 @@ dialog.socialToast>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)
 dialog.socialToast button{min-height:44px;padding:6px 2px;color:inherit}
 dialog.socialToast button+button{background:transparent;color:inherit}
 dialog.socialToast button+button:is(:focus-visible,:hover){text-decoration:underline;text-underline-offset:3px}
+
+/* A letter from the team. The cover stays mounted underneath. */
+.dreamWelcome .learnRow{column-gap:clamp(9px,3.4vw,18px);flex-wrap:wrap}
+.dreamWelcome .learnRow button{white-space:nowrap}
+@media(max-width:410px){
+ .dreamWelcome .learnRow:has(.openLive:not([hidden])){margin-inline:-10px;column-gap:10px}
+ .dreamWelcome .learnRow:has(.openLive:not([hidden])) button{font-size:clamp(12px,3.65vw,14px)}
+}
+dialog.releaseNotes{
+ --pad:clamp(16px,4vw,30px);--navy:#0b1d36;
+ width:min(94vw,640px);max-width:none;max-height:94dvh;max-height:min(94dvh,960px);
+ padding:0;border:none;border-radius:22px;overflow:hidden;background:var(--ui-paper);
+ color:var(--navy);font:400 16px/1.48 var(--ui-sans);text-align:left
+}
+dialog.releaseNotes[open]{display:flex;flex-direction:column}
+.releaseNotes::backdrop{background:#020d20cc;backdrop-filter:blur(5px)}
+.releaseNotes .notesBar{display:flex;justify-content:space-between;align-items:center;flex:none;padding:6px 10px 6px var(--pad);background:var(--navy);color:white}
+.releaseNotes .notesBar button{display:grid;place-items:center;width:44px;height:44px;border:none;background:#ffffff12;border-radius:50%;color:white}
+.releaseNotes article{overflow:auto;overscroll-behavior:contain;min-height:0;outline:none}
+.releaseNotes :is(h2,h3,h4,p){margin:0;color:inherit}
+.releaseNotes h2{font:700 20px/1.2 var(--ui-sans)}
+.releaseNotes h3{font:700 clamp(22px,5vw,27px)/1.18 var(--ui-instruction)}
+.releaseNotes p{font:inherit;margin-top:6px}
+.notesIntro,.notesLetter{padding:var(--pad)}
+.releaseNotes .notesIntro h3{font-size:clamp(27px,6.7vw,36px);margin-bottom:10px}
+.notesIntro a{margin-top:16px;display:inline-flex;gap:9px;align-items:center;background:var(--ui-accent);color:var(--navy);font:700 16px/1 var(--ui-sans);padding:0 19px;min-height:44px;border-radius:28px;text-decoration:none}
+.notesCast{background:var(--navy);color:var(--ui-paper);padding:0 var(--pad)}
+.releaseNotes .newDes,.releaseNotes .oldDes{display:flex;gap:clamp(13px,3.5vw,22px);align-items:center;padding:20px 0}
+.newDes+.newDes{border-top:1px solid #ffffff30}
+.newPortrait{flex:0 0 33%;position:relative}
+.newPortrait img,.oldDes img{display:block;width:100%;aspect-ratio:5/7;object-fit:cover;border-radius:8%;box-shadow:0 0 0 1px #ffffff52,0 5px 12px #0003}
+.newPortrait b{position:absolute;inset:auto 0 0;text-align:center;padding:23% 0 7%;font:400 clamp(19px,5vw,29px)/1 Bungee,sans-serif;color:white;background:linear-gradient(transparent,#041326ed);border-radius:0 0 8% 8%}
+.releaseNotes .newDes h3{font:400 clamp(15px,4.2vw,21px)/1.2 Bungee,sans-serif;letter-spacing:0}
+.releaseNotes .newDes h4{color:#8ef5eb;font:700 clamp(18px,4.8vw,24px)/1.18 var(--ui-instruction);margin:4px 0 8px}
+.releaseNotes .oldDes{align-items:flex-start;border-bottom:1px solid #0b1d3626}
+.releaseNotes .oldDes img{width:15%;max-width:70px;flex:none}
+.releaseNotes .oldDes h3{font:700 17px/1.25 var(--ui-sans)}
+.notesLetter>h3:not(:first-child){margin-top:24px}
+.notesLetter>strong{display:block;margin-top:14px}
+@media(max-width:510px){
+ dialog.releaseNotes{font-size:15px;line-height:1.43}
+ .releaseNotes .newDes{display:block;overflow:auto}
+ .newPortrait{width:35%;float:left;margin:0 14px 7px 0}
+ .releaseNotes .oldDes img{width:19%}
+}
+@media(prefers-reduced-motion:no-preference){
+ .releaseNotes::backdrop{animation:menuFade .22s ease-out}
+}
+#soloError.missingName{color:#60646b}

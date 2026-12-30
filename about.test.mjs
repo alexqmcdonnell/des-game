@@ -40,3 +40,12 @@ test('About counts the original deck, respecting shared Chefs and row symmetry',
   assert.ok(text.includes(unique.toLocaleString('en-US')),String(unique))
  }
 })
+
+test('The same six cards run through four preserved Dream Team scorers',async()=>{
+ const revisions=await Promise.all(['54797a7','d052212','d78d2a2','b14c4a0'].map(id=>import('./archive/'+id+'.mjs')))
+ assert.deepEqual(revisions.map(m=>m.score([2,5,0,4,6,8])),[19,21,25,15])
+ const icons=revisions[3]
+ assert.equal(icons.cards.length,17)
+ assert.equal(icons.score([2,6,4,8,null,6]),18)
+ assert.equal(icons.score([2,null,4,8,15,6]),17)
+})

@@ -41,7 +41,7 @@ export function cardSounds(ctx,bus){
     clips.set(id,clip)
     return clip
    }
-   const path=(id>=20?'/testing/':'sounds/')+id+'.mp3'
+   const path=(id>=20?'/expansion/':'sounds/')+id+'.mp3'
    const version=clipVersions[id]?'?v='+clipVersions[id]:''
    const embedded=window.artURL?.(path)
    // Self-contained HTML builds prohibit fetch, including data URLs.

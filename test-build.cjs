@@ -18,7 +18,7 @@ const common={bundle:true,format:'esm',target:'es2022',charset:'utf8',minify:tru
 if (window===window.top) { const u=new URL(location.href); u.searchParams.delete('inside');location.replace(u.href);throw new Error("Opening testing shell") }
 const syncAddress=()=>{if(parent!==top)return;const url=new URL(location.href);url.searchParams.delete('inside');if(url.pathname==='/testing/index.html')url.pathname='/testing';parent.history.replaceState(parent.history.state,'',url.href)}
 for (const key of ['replaceState','pushState']){const original=history[key].bind(history);history[key]=(...args)=>{original(...args);syncAddress()}}
-addEventListener('hashchange',syncAddress);addEventListener('popstate',syncAddress);syncAddress();`}})).outputFiles[0].text.replaceAll('/api/','/testing/api/').replaceAll('"/testing/api/', '"/testing/api/').replaceAll('"dream/','"/dream/').replaceAll('"sounds/','"/sounds/').replaceAll('"coach.webp','"/coach.webp').replaceAll('src="dream/', 'src="/dream/')
+addEventListener('hashchange',syncAddress);addEventListener('popstate',syncAddress);syncAddress();`}})).outputFiles[0].text.replaceAll('/expansion-trailer.mp4','https://des-new-cut.cometjuniper16.chatgpt.site/').replaceAll('/expansion/', '/testing/').replaceAll('href="cards.html"', 'href="index.html?cards"').replaceAll('href="about.html"', 'href="/testing/about.html"').replaceAll('/index.html?leaderboard=', '/testing/index.html?inside=1&leaderboard=').replaceAll('/api/','/testing/api/').replaceAll('"/testing/api/', '"/testing/api/').replaceAll('"dream/','"/dream/').replaceAll('"sounds/','"/sounds/').replaceAll('"coach.webp','"/coach.webp').replaceAll('src="dream/', 'src="/dream/')
  }
  const js=await bundle('arcade.mjs')
  add('gallery.js',await bundle('deck.mjs'),'text/javascript')
@@ -28,7 +28,7 @@ addEventListener('hashchange',syncAddress);addEventListener('popstate',syncAddre
  for(const page of ['online','index','cards']){
   let html=file(page+'.html')
   const links=[...html.matchAll(/<link rel="stylesheet" href="([^?"]+)[^"]*">/g)]
-  const css=(await transform(links.map(m=>file(m[1])).join('\n')+'\n'+file('testing.css'),{loader:'css',minify:true,charset:'utf8'})).code.replace(/url\((?!data:|\/)/g,'url(/')
+  const css=(await transform(links.map(m=>file(m[1])).join('\n'),{loader:'css',minify:true,charset:'utf8'})).code.replace(/url\((?!data:|\/)/g,'url(/')
   if(page==='cards')add('gallery.css',css,'text/css')
   else if(page==='online')add('game.css',css,'text/css')
   else if(assets['game.css'][1]!==gzip(css).toString('base64'))throw Error('styles differ')

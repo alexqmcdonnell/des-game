@@ -1,3 +1,4 @@
+import {openUpdates} from './updates.mjs'
 import {presence,liveNow,knownName,rememberName,validName} from './presence.mjs'
 import {openExplore} from './explore.mjs'
 import {cards as lineup} from './lineup-cards.mjs?v=83'
@@ -179,9 +180,9 @@ export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound
   <summary aria-label="Explore the game">${glyph('<path d="M4 6h16M4 12h16M4 18h16"/>')}</summary>
   <nav aria-label="Explore the game">
    <button type="button" class="tryTeam" aria-haspopup="dialog">Explore</button>
-   <a href="index.html?cards">Cards</a>
+   <a href="cards.html">Cards</a>
    <a href="index.html?leaderboard">Leaderboard</a>
-   <a href="/testing/about.html" target="_blank" rel="noopener">About</a>
+   <a href="about.html" target="_blank" rel="noopener">About</a>
   </nav>
  </details>
  <section class="teach">
@@ -193,7 +194,7 @@ export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound
    ${together?'<a href="online.html" class="withFriends">'+friends+'Play vs friends'+arrow+'</a>':''}
    <button class="qsStart" ${resumeRound?'':'autofocus'}>${cpu}${players?'Play vs AI':'Back to the game'}${arrow}</button>
   </div>
-  <div class="learnRow"><button type="button" class="qsTeach" aria-haspopup="dialog">How to play</button>${together?'<button type="button" class="openLive" hidden aria-haspopup="dialog">Live now</button>':''}</div>
+  <div class="learnRow"><button type="button" class="qsTeach" aria-haspopup="dialog">How to play</button><button type="button" class="showUpdates" aria-haspopup="dialog">Updates</button>${together?'<button type="button" class="openLive" hidden aria-haspopup="dialog">Live now</button>':''}</div>
   </div>
   ${players?`<section class="aiOptions" aria-labelledby="aiLabel" inert>
    <div class="aiHeading">
@@ -206,6 +207,15 @@ export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound
    <button type="button" class="aiDone">Begin ${arrow}</button>
   </section>`:''}
  </section>`
+ let notes
+ function readUpdates(){
+  if(!notes?.open)notes=openUpdates()
+  notes.onclose=()=>{
+   notes.remove()
+   if(location.hash==='#updates')history.replaceState(history.state,'',location.pathname+location.search)
+  }
+ }
+ dlg.querySelector('.showUpdates').onclick=readUpdates
  const start=dlg.querySelector('.qsStart')
  const options=dlg.querySelector('.aiOptions')
  const name=dlg.querySelector('#soloName')
@@ -251,6 +261,7 @@ export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound
   begin.onclick=async()=>{
    const value=name.value.normalize('NFC').trim()
    if(!validName(value)){
+    error.classList.toggle("missingName",!value)
     error.textContent=value?'Use 1–10 letters or numbers. “You” and “Host” are reserved.':'Enter your name to play.'
     name.focus()
     return
@@ -414,6 +425,7 @@ export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound
   const count=Number(dlg.querySelector('[name=size]:checked')?.value)
   routes.abort()
   lab?.remove()
+  notes?.remove()
   wall.remove()
   dlg.remove()
   if(dlg.returnValue==='online')return
@@ -443,6 +455,7 @@ export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound
   history.replaceState(history.state,'',location.pathname+location.search)
   showSetup(true)
  }else if(!landed&&together&&!resumeRound&&!resumeOnline)openCover(wall,dlg)
- if(history.state?.explore)showExplore()
+ if(location.hash==='#updates')readUpdates()
+ else if(history.state?.explore)showExplore()
  landed=true
 }

@@ -119,3 +119,8 @@ dialog.riffPanel{
 .fullArt.art23 .ability>span>small{font-size:4.1cqw}
 
 .fullArt.art9 .ability>span>small.mealNote{white-space:nowrap;letter-spacing:-.01em}
+.voiceWave{position:absolute;top:45%;left:25%;width:50%;height:25%;opacity:0;display:flex;align-items:center;justify-content:space-evenly;pointer-events:none}
+.voiceWave i{background:#ddfffc;width:2%;height:80%;box-shadow:0 0 7px #21e2d4;border-radius:6px;animation:riffBeat .26s ease-in-out infinite alternate}
+.voiceWave i:nth-child(even){animation-delay:-.22s;height:48%}
+.voiceWave i:nth-child(3n){animation-delay:-.11s;height:100%}
+.riffPanel.revealing .riffStage em{font:700 21px/1 var(--ui-sans);color:white}

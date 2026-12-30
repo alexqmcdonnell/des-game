@@ -1,5 +1,7 @@
 import {face,faceCount} from './faces.mjs'
-import {cards,localScore,score,scoringFor} from './lineup-cards.mjs'
+import {scoringFor} from './lineup-cards.mjs'
+// The cast, layout count and scoring examples describe the original deck.
+const {cards,localScore,score}=scoringFor(28)
 
 const $=s=>document.querySelector(s)
 const motion=matchMedia('(prefers-reduced-motion: no-preference)')
@@ -123,7 +125,7 @@ function count(all){
   }
   board.append(slot)
  })
- $('output').textContent='Pickle '+(all?localScore:old.localScore)(row,1)+'★  ·  Team '+(all?score:old.score)(row)+'★'
+ $('.score output').textContent='Pickle '+(all?localScore:old.localScore)(row,1)+'★  ·  Team '+(all?score:old.score)(row)+'★'
 }
 count(false)
 toggle('#recount','Count all three Refs','Show original score',count)

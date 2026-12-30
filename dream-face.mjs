@@ -3,7 +3,7 @@ import {icon} from './icons.mjs?v=86'
 import {baseId} from './lineup-cards.mjs?v=104'
 export function dreamArt(id,large=false){
  const art=baseId(id)
- if(art>=20)return '/testing/'+art+'.webp'+(art===20?'?v=03a8d92e':'')
+ if(art>=20)return '/expansion/'+art+'.webp'+(art===20?'?v=03a8d92e':'')
  const path='dream/'+art+'.webp'
  if(typeof window!=='undefined'&&window.artURL)return window.artURL(path)
  // One cache key for all art. Bump it to force every browser to refetch,
@@ -36,8 +36,8 @@ export function ruleHTML(c){
  if(c.attack){
   const label=c.blockable?'Attack:':'Special Attack:'
   const [normal,attack]=text.split(label+' ')
-  if(baseId(c.id)===22&&attack?.includes('Both Harmonize:')){
-   const [intro,...outcomes]=attack.split(/ (?=Both Harmonize:|Both Solo:|One Solo:)/)
+  if(baseId(c.id)===22&&attack?.includes('Both Harmony:')){
+   const [intro,...outcomes]=attack.split(/ (?=Both Harmony:|Both Solo:|One Solo:)/)
    const marks=['M5 12l5 5L20 7','M6 6l12 12M18 6L6 18','M12 5v9m0 4v1']
    const rows=outcomes.map((line,i)=>
     `<small class="riffRuleRow"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"><path d="${marks[i]}"/></svg><strong>${line.split(':')[0]}:</strong> ${line.split(': ')[1]}</small>`)

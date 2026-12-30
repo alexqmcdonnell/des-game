@@ -7,7 +7,7 @@ const pitches={
  rush:['@ free move each','@ let’s keep this moving','quick duet @','@ i need that move','both go green @','@ free move please…'],
  attack:['@ do you trust me','@ don’t make me regret this','your call @…','@ tempted to solo','@ feeling brave','@ i can behave for one turn'],
  engine:['@ one move each','@ we can both use a move','@ think of the free move','easy deal @','@ green makes sense here','@ let’s make this work'],
- balanced:['harmonize with me @','@ duet','@ we good','@ sing with me!!','@ promise you’ll go green','@ i’ll trust you this time…']
+ balanced:['pick harmony with me @','@ duet','@ we good','@ sing with me!!','@ promise you’ll go green','@ i’ll trust you this time…']
 }
 const reactions={
  rush:['@ i just got that','@ i was almost there!!','@ there goes my turn','@ that took forever','@ let me finish my team','@ so close…'],

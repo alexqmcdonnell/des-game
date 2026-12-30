@@ -1,6 +1,6 @@
 // Only the resolved log event carries choices. Never infer a rival's
 // lock from a poll, the order of the prompts or a bot's pending move.
-const labels=['Harmonize','Solo']
+const labels=['Harmony','Solo']
 const tone=i=>i?'solo':'harmony'
 const paths=[
  'M8 17V5l13-3v13M8 9l13-3M8 17a3 2.5 0 1 1-6 0 3 2.5 0 1 1 6 0M21 15a3 2.5 0 1 1-6 0 3 2.5 0 1 1 6 0',
@@ -74,6 +74,17 @@ export function riffStage({who,avatar,sound,submit,art,mountChat}){
   const picks=[+e.solo,clash?+!e.solo:+e.solo]
   mode='reveal'
   panel.classList.add('revealing')
+  // Two waves meet on the downbeat. Neither wave encodes a choice.
+  if(!reduced){
+   for(const side of [-1,1]){
+    const wave=document.createElement('div')
+    wave.className='voiceWave'
+    wave.setAttribute('aria-hidden','true')
+    wave.innerHTML='<i></i>'.repeat(19)
+    panel.querySelector('.riffHero').append(wave)
+    wave.animate([{transform:'translateX('+side*100+'%)',opacity:0},{opacity:1,offset:.35},{transform:'translateX(0)',opacity:0}],{duration:1520,easing:'ease-in-out'})
+   }
+  }
   controls.innerHTML='<div class="riffResult"><strong>Locked in</strong></div>'
   if(!reduced)[0,310,540].forEach(ms=>later(ms,()=>sound?.play('rally')))
   stage.querySelectorAll('.riffPick').forEach((el,k)=>later(reduced?0:740+430*k,()=>{
@@ -83,6 +94,17 @@ export function riffStage({who,avatar,sound,submit,art,mountChat}){
    if(!reduced)sound?.play('play')
   }))
   later(reduced?0:1580,()=>{
+   if(!reduced){
+    stage.querySelectorAll('.riffPick').forEach((pick,k)=>{
+     const inward=k?-1:1
+     const hit=clash?(picks[k]?inward*7:-inward*5):both?-inward*9:inward*5
+     const color=picks[k]?'#ff973a':'#5bffaf'
+     pick.animate([{transform:'none'},{transform:'translateX('+hit+'%) rotate('+(both?inward*6:0)+'deg)',boxShadow:'0 0 20px '+color,offset:.32},{transform:'none'}],{duration:both?420:640,easing:'ease-out'})
+    })
+    const vs=stage.querySelector('em')
+    vs.textContent=clash?(picks[0]?'←':'→'):both?'×':'+'
+    vs.animate([{scale:'.5'},{scale:'1.4',color:'white'},{scale:'1'}],{duration:500})
+   }
    const title=clash?'Betrayal!':both?'Double Solo!':'Perfect harmony!'
    const effect=clash?who(winner)+(winner===0&&!v.spectating?' steal':' steals')+' 1 teammate':e.riff==='moves'?'1 free move each · Challenger first':rules[both?1:0][2]
    controls.innerHTML='<div class="riffResult pop"><strong>'+title+'</strong><span></span></div>'

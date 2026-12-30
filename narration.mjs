@@ -15,10 +15,10 @@ export function tickerLine(e,previous,brief=false){
  if(e.msg?.startsWith('kept ')&&e.msg.endsWith(' in hand.'))return [e.i,' kept '+role(e.card.id)+' in hand']
  if(e.revealed)return [e.i,' revealed '+role(e.card.id)+' and added it to '+(e.i?'their':'your')+' hand']
  if(e.riffChallenge!=null)return [e.i,' challenged ',e.riffChallenge,' to a Riff Off']
- if(e.riff==='moves')return [e.i,' and ',e.duet,' harmonized! 1 free move each']
- if(e.riff==='draw')return [e.i,' and ',e.duet,' chose Harmonize!']
+ if(e.riff==='moves')return [e.i,' and ',e.duet,' chose Harmony! 1 free move each']
+ if(e.riff==='draw')return [e.i,' and ',e.duet,' chose Harmony!']
  if(e.riff==='discard')return [e.i,' and ',e.duet,' both chose Solo!']
- if(e.riff==='steal')return [e.solo?e.i:e.duet,' chose Solo against ',e.solo?e.duet:e.i,'’s Harmonize!']
+ if(e.riff==='steal')return [e.solo?e.i:e.duet,' chose Solo against ',e.solo?e.duet:e.i,'’s Harmony!']
  const {i,msg='',target,attacker,point,audit}=e
  if(e.blocked!=null&&attacker!=null)return [i,' blocked ',...owned(attacker,'attack!')]
  if(e.trade&&brief)return [i,' swapped with ',target]

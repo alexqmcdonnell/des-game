@@ -94,7 +94,7 @@ export function historyRecorder(){
    return []
   })
   frames.push({owner:frameOwner??owner,round,final:wasFinal,events,rows:g.rows.map(row=>row.slice())})
-  // A Harmonize move can return control to the challenger before we save the frame.
+  // A Harmony move can return control to the challenger before we save the frame.
   frameOwner=next?.i
   start=g.log.length
  }

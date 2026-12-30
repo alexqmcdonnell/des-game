@@ -491,6 +491,7 @@ function launch(M){
    }
    if(!old||old.round!==v.round||old.turn!==v.turn)turnPending=v.turn===me&&!enteringFinal&&!enteringAttacks
    state=v;sent=false;render(old,events)
+   if(old&&motion&&!showingIntro&&events.length)celebrateCombos(root,old,v)
    // A steal redraws the next form while the card is still flying to hand.
    // Let the player adjust the number, but only enable Confirm when it works.
    if(wait&&v.question?.type==='guess'){
@@ -2179,4 +2180,29 @@ function launch(M){
   $('#reset').textContent='Game'
   openFriends().catch(()=>{root.textContent='Could not load the game. Refresh to try again.'})
  }else start()
+}
+
+// Decorative only. Use the same score breakdown as the finale and only
+// pulse on the transition into a combo, never on chat, polls or reconnect.
+function celebrateCombos(root,old,v){
+ if(v.rules<57||old.players.length!==v.players.length)return
+ v.players.forEach(({slots},i)=>{
+  const before=old.players[i].slots
+  if(!slots.some((c,k)=>c?.id!==before[k]?.id))return
+  const spot=k=>root.querySelector((i?'.p'+i:'.pitch')+' [data-slot="'+k+'"] .playing')
+  if(slots[2]?.id===20&&before[2]?.id!==20){
+   const lights='inset 0 0 0 2px white,0 0 12px #ffbf47'
+   spot(2)?.animate([{boxShadow:'none'},{boxShadow:lights},{boxShadow:'none'},{boxShadow:lights},{boxShadow:'none'}],{duration:710,delay:240})
+  }
+  for(const mid of [1,4]){
+   const complete=row=>row[mid]?.id===21&&countSteps(row,v.rules)[mid].own
+   if(complete(slots)&&!complete(before))for(let n=0;n<3;n++){
+    spot(mid-1+n)?.animate([{filter:'none'},{filter:'brightness(1.35) drop-shadow(0 0 5px #41caff)'},{filter:'none'}],{duration:480,delay:230+125*n})
+   }
+  }
+  slots.forEach((c,k)=>{
+   if(c?.id===23&&before[k]?.id!==23)
+    spot(k)?.animate([{boxShadow:'0 0 0 0 #5affed'},{boxShadow:'0 0 15px 4px #20ffe6aa',offset:.25},{boxShadow:'0 0 25px 17px #20ffe600'}],{duration:800,delay:230})
+  })
+ })
 }
