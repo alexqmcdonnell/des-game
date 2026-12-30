@@ -168,7 +168,7 @@ const code='ABCDEFGHJK',key=i=>String(i+1).repeat(64)
   await lobby.waitForFunction(()=>{
    const d=document.querySelector('.chatHistory'),r=d.getBoundingClientRect()
    return r.top>75&&r.bottom<375&&r.left>=16&&r.right<=innerWidth-16&&
-    getComputedStyle(d.querySelector('h2')).fontFamily.includes('Inter')
+    getComputedStyle(d.querySelector('h2')).fontFamily.includes('Bitter')
   })
   assert(await lobby.locator('.chatHistory').evaluate(el=>
    el.querySelector('.chatHead').getBoundingClientRect().top>=75&&el.querySelector('form').getBoundingClientRect().bottom<=375))
