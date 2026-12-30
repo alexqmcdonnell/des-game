@@ -193,7 +193,22 @@ export function tableChat(post){
   error.textContent=''
   show()
  }
- let dock
+ let dock,pendingPitch
+ const pill=document.createElement('button')
+ pill.type='button'
+ pill.className='riffPill'
+ pill.innerHTML='<span aria-live="polite"></span>'+button.innerHTML
+ const latest=pill.firstElementChild
+ pill.onclick=()=>{
+  if(!dock)return
+  dock.replaceChildren(form)
+  input.focus({preventScroll:true})
+ }
+ function foldRiff(){
+  if(!dock)return
+  input.blur()
+  dock.replaceChildren(pill)
+ }
  function mountRiff(el){
   if(dock===el)return
   dock=el
@@ -204,14 +219,15 @@ export function tableChat(post){
   if(dialog.open)dialog.close()
   editing=false
   button.hidden=false
-  dock.append(form)
-  showConversation()
+  latest.textContent='Chat'
+  if(pendingPitch)riffMessage(pendingPitch)
+  pendingPitch=null
+  dock.append(pill)
  }
- function showConversation(){
+ function riffMessage(message){
   if(!dock)return
-  const list=dock.firstElementChild
-  list.replaceChildren(...Array.from(log.querySelectorAll('div')).slice(-6).map(row=>row.cloneNode(true)))
-  list.scrollTop=list.scrollHeight
+  latest.textContent=message.name+' · '+message.text
+  if(!reducedMotion.matches)latest.animate?.([{opacity:0,transform:'translateY(7px)'},{opacity:1,transform:'none'}],{duration:180})
  }
  let eventCount=0,seenDeal=false,replyTimer
  function insert(row,order){
@@ -223,6 +239,7 @@ export function tableChat(post){
  function syncPlays(timeline){
   if(!timeline)return
   const {log:events,who,name=who,faces}=timeline
+  pendingPitch=null
   const pinned=log.scrollHeight-log.scrollTop-log.clientHeight<20
   while(eventCount<events.length){
    const index=events.length-1-eventCount++
@@ -237,6 +254,7 @@ export function tableChat(post){
    const {speaker,target,prefix,suffix}=talk
    const message={name:who(speaker),face:faces?.[speaker]??0,text:(prefix+name(target)+suffix).toLowerCase()}
    record(message,eventCount)
+   if(index===0&&events[index].riffChallenge!=null&&!dock)pendingPitch=message
    if(!seenDeal)continue // Restore history silently on reconnect.
    clearTimeout(replyTimer)
    // Give the knockout its own beat first. A live chat always wins.
@@ -249,7 +267,7 @@ export function tableChat(post){
   seenDeal=true
   if(pinned)log.scrollTop=log.scrollHeight
  }
- function record(message,after){
+ function record(message,after,initial=false){
   const pinned=log.scrollHeight-log.scrollTop-log.clientHeight<20
   const row=document.createElement('div'),name=document.createElement('b'),body=document.createElement('span')
   name.textContent=message.name
@@ -260,13 +278,13 @@ export function tableChat(post){
   insert(row,(after??eventCount)+.5)
   if(dialog.open&&!reducedMotion.matches)row.animate?.([{opacity:0,transform:'translateY(7px)'},{opacity:1,transform:'none'}],
    {duration:140,easing:'ease-out'})
-  showConversation()
+  if(!initial)riffMessage(message)
   if(!message.pending)headline(message.name+' · '+message.text)
   if(pinned||message.own)log.scrollTop=log.scrollHeight
   return row
  }
  function close(){
-  if(dock){input.blur();return}
+  if(dock){foldRiff();return}
   if(dialog.open){closeHistory();return}
   editing=false
   form.remove()
@@ -283,6 +301,8 @@ export function tableChat(post){
   e.stopPropagation()
   if(e.key==='Escape'){e.preventDefault();close();button.focus({preventScroll:true})}
  }
+ // Keep the keyboard and dialog position stable between pointerdown and click.
+ form.firstElementChild.onpointerdown=e=>{if(dock&&document.activeElement===input)e.preventDefault()}
  form.firstElementChild.onclick=close
  function validate(){send.disabled=sending||!input.value.trim()}
  input.oninput=validate
@@ -304,7 +324,7 @@ export function tableChat(post){
   error.textContent=''
   try{
    await post(text)
-   if(!optimistic&&input.value.trim()===text)input.value=''
+   if(!optimistic&&input.value.trim()===text){input.value='';foldRiff()}
   }catch(e){
    if(optimistic){
     if(!pending)return // A poll already confirmed delivery.
@@ -312,7 +332,7 @@ export function tableChat(post){
     pending=null
     if(!input.value)input.value=text
    }
-   if(dock){dock.firstElementChild.textContent=e.message;return}
+   if(dock){latest.textContent=e.message;foldRiff();return}
    if(dialog.open){error.textContent=e.message;return}
    queue.unshift({name:'Chat',text:e.message,face:0})
    show()
@@ -337,7 +357,7 @@ export function tableChat(post){
      headline(message.name+' · '+message.text)
      continue
     }
-    record(message,m.after)
+    record(message,m.after,initial)
     if(initial||dock||dialog.open||strip.isConnected||room.status==='lobby')continue
     queue.push(message)
     if(queue.length>5)queue.shift()

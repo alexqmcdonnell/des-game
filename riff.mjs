@@ -1,3 +1,4 @@
+import {cards} from './lineup-cards.mjs'
 // Only the resolved log event carries choices. Never infer a rival's
 // lock from a poll, the order of the prompts or a bot's pending move.
 const labels=['Harmony','Solo']
@@ -6,9 +7,14 @@ const paths=[
  'M8 17V5l13-3v13M8 9l13-3M8 17a3 2.5 0 1 1-6 0 3 2.5 0 1 1 6 0M21 15a3 2.5 0 1 1-6 0 3 2.5 0 1 1 6 0',
  'M11 5a5 5 0 1 1 8 6 5 5 0 0 1-8-6ZM10.5 8 2 19l3 3 11-8.5M13 4l7 7']
 const icon=i=>`<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[i]}"/></svg>`
-const bars='<span class="riffBars" aria-label="Hidden pick">'+ '<i></i>'.repeat(7)+'</span>'
-const rules=[[0,0,'Each draws 1 card'],[1,1,'Each discards 1 from the other team'],[0,1,'Solo steals 1 from the other team']]
-const guide=rules.map(([a,b,line])=>`<div><span aria-label="${labels[a]} and ${labels[b]}">${icon(a)} + ${icon(b)}</span>${line}</div>`).join('')
+const bars='<span class="riffBars" aria-label="Hidden pick">'+Array.from({length:21},(_,k)=>
+ '<i style="--beat:'+k+';--amp:'+Math.round(7+22*Math.sin(k*Math.PI/20)**2)+'px"></i>').join('')+'</span>'
+const outcomes=cards[22].condition.split(/ (?=Both Harmony:|Both Solo:|One Solo:)/).slice(1)
+const pairIcon=i=>'<i class="'+tone(i)+'">'+icon(i)+'</i>'
+const guide=rules=>[[0,0],[1,1],[0,1]].map(([a,b],k)=>{
+ const [label,copy]=(k===0&&rules<55?'Both Harmony: Each draws 1 card.':outcomes[k]).split(': ')
+ return `<div><span aria-hidden="true">${pairIcon(a)}${pairIcon(b)}</span><div><b>${label}:</b> ${copy}</div></div>`
+}).join('')
 export function riffStage({who,avatar,sound,submit,art,mountChat}){
  let panel,stage,controls,mode,resize
  const timers=[]
@@ -28,10 +34,10 @@ export function riffStage({who,avatar,sound,submit,art,mountChat}){
   panel.className='riffPanel'
   panel.tabIndex=-1;panel.autofocus=true
   panel.setAttribute('aria-label','Riff Off')
-  panel.innerHTML=`<div class="riffHero"><img src="${art}" alt=""><strong>Riff Off</strong></div>
+  panel.innerHTML=`<div class="riffHero"><img src="${art}" alt=""><img src="${art}" alt=""><strong>Riff<br>Off</strong></div>
    <div class="riffStage">${pair.map(i=>`<div><b>${avatar(i)}<span></span></b><div class="riffPick">${bars}</div></div>`).join('<em>VS</em>')}</div>
    <div class="riffControls" aria-live="polite"></div>
-   <div class="riffChat"><div role="log"></div></div>`
+   <div class="riffChat"></div>`
   stage=panel.querySelector('.riffStage')
   stage.querySelectorAll('b > span:last-child').forEach((el,k)=>el.textContent=who(pair[k]))
   controls=panel.querySelector('.riffControls')
@@ -50,7 +56,7 @@ export function riffStage({who,avatar,sound,submit,art,mountChat}){
   window.visualViewport?.addEventListener('scroll',resize)
   resize()
   panel.showModal()
-  panel.lastElementChild.firstElementChild.scrollTop=1e5
+  panel.focus({preventScroll:true})
  }
  function sync(q,v,skip){
   if(q?.type!=='riff'||skip){close();return}
@@ -60,9 +66,9 @@ export function riffStage({who,avatar,sound,submit,art,mountChat}){
   if(next===mode)return
   mode=next
   controls.innerHTML=(mode==='pick'?
-   `<small>Choose secretly</small><div class="riffActions">${labels.map((name,i)=>`<button class="${tone(i)}">${icon(i)}${name}</button>`).join('')}</div>`:
+   `<div class="riffActions" role="group" aria-label="Choose secretly">${labels.map((name,i)=>`<button class="${tone(i)}">${icon(i)}${name}</button>`).join('')}</div>`:
    `<strong>${mode==='locked'?'You’re locked in':'Choosing in secret…'}</strong>`)+
-   `<div class="riffGuide">${v.rules>=55?guide.replace('Each draws 1 card','1 free move each · Challenger first'):guide}</div>`
+   `<div class="riffGuide">${guide(v.rules)}</div>`
   controls.querySelectorAll('button').forEach((el,i)=>el.onclick=()=>submit(i))
  }
  function reveal(e,v,done){
@@ -81,7 +87,7 @@ export function riffStage({who,avatar,sound,submit,art,mountChat}){
     wave.className='voiceWave'
     wave.setAttribute('aria-hidden','true')
     wave.innerHTML='<i></i>'.repeat(19)
-    panel.querySelector('.riffHero').append(wave)
+    stage.append(wave)
     wave.animate([{transform:'translateX('+side*100+'%)',opacity:0},{opacity:1,offset:.35},{transform:'translateX(0)',opacity:0}],{duration:1520,easing:'ease-in-out'})
    }
   }
@@ -98,7 +104,7 @@ export function riffStage({who,avatar,sound,submit,art,mountChat}){
     stage.querySelectorAll('.riffPick').forEach((pick,k)=>{
      const inward=k?-1:1
      const hit=clash?(picks[k]?inward*7:-inward*5):both?-inward*9:inward*5
-     const color=picks[k]?'#ff973a':'#5bffaf'
+     const color=picks[k]?'#ff4349':'#a5d9ff'
      pick.animate([{transform:'none'},{transform:'translateX('+hit+'%) rotate('+(both?inward*6:0)+'deg)',boxShadow:'0 0 20px '+color,offset:.32},{transform:'none'}],{duration:both?420:640,easing:'ease-out'})
     })
     const vs=stage.querySelector('em')
@@ -106,7 +112,7 @@ export function riffStage({who,avatar,sound,submit,art,mountChat}){
     vs.animate([{scale:'.5'},{scale:'1.4',color:'white'},{scale:'1'}],{duration:500})
    }
    const title=clash?'Betrayal!':both?'Double Solo!':'Perfect harmony!'
-   const effect=clash?who(winner)+(winner===0&&!v.spectating?' steal':' steals')+' 1 teammate':e.riff==='moves'?'1 free move each · Challenger first':rules[both?1:0][2]
+   const effect=clash?who(winner)+(winner===0&&!v.spectating?' steal':' steals')+' 1 teammate':e.riff==='moves'?'1 free move each · Challenger first':both?outcomes[1].split(': ')[1]:'Each draws 1 card.'
    controls.innerHTML='<div class="riffResult pop"><strong>'+title+'</strong><span></span></div>'
    controls.querySelector('span').textContent=effect
    sound?.play(clash?'steal':both?'guessMiss':'win')

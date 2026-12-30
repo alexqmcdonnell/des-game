@@ -33,17 +33,18 @@
 #board.lineup .cardTarget:has([data-chosen]) .position[data-floor]:not([data-chosen]){filter:brightness(.73)}
 @media(prefers-reduced-motion:reduce){#board.lineup .cardTarget .position[data-floor]{transition:none}}
 .fullArt .ability span.sequence{white-space:nowrap!important;display:inline!important;font-size:inherit!important}
-dialog.riffPanel{
+dialog.riffPanel{outline:none;
  position:fixed;inset:0 0 auto;margin:0 auto;transform:translateY(calc((var(--room) - 100%)/2));
  width:min(408px,94vw);max-width:none;max-height:calc(var(--room) - 16px);overflow:auto;
  padding:0;border:0;border-radius:22px;background:#0b2039;color:white;box-shadow:0 18px 78px #0009;
  font:500 16px/1.3 var(--ui-sans);text-align:center;overscroll-behavior:contain
 }
 .riffPanel::backdrop{background:#030e20d9;backdrop-filter:blur(5px)}
-.riffHero{height:clamp(90px,21dvh,190px);position:relative;overflow:hidden}
-.riffHero img{width:100%;height:100%;object-fit:cover;object-position:50% 14%}
-.riffHero strong{position:absolute;inset:0;display:flex;justify-content:center;align-items:end;background:linear-gradient(transparent 28%,#0b203940 57%,#0b2039 99%);font:clamp(30px,9vw,39px)/1.2 Bungee,sans-serif;text-shadow:0 3px 8px #000}
-.riffStage{display:grid;grid-template-columns:1fr 34px 1fr;align-items:center;padding:12px 16px 18px}
+.riffHero{height:clamp(88px,16dvh,134px);position:relative;overflow:hidden;background:radial-gradient(ellipse at top,#50243a,#0b2039 70%)}
+.riffHero img{position:absolute;inset:0 auto 0 0;width:46%;height:100%;object-fit:cover;object-position:48% 19%;mask-image:linear-gradient(to right,black 55%,transparent)}
+.riffHero img+img{left:auto;right:0;transform:scaleX(-1)}
+.riffHero strong{position:absolute;inset:0;display:grid;place-content:center;background:linear-gradient(transparent 68%,#0b2039 100%);font:clamp(25px,8vw,34px)/.98 Bungee,sans-serif;text-shadow:0 3px 8px #000}
+.riffStage{position:relative;overflow:hidden;display:grid;grid-template-columns:1fr 34px 1fr;align-items:center;padding:12px 16px 18px}
 .riffStage>div{min-width:0;perspective:400px}
 .riffStage b,.riffPick,.riffActions button,.riffGuide span,.riffChat form{display:flex;align-items:center;justify-content:center;gap:7px}
 .riffStage b span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
@@ -51,42 +52,50 @@ dialog.riffPanel{
 .riffStage em{font:16px Bungee,sans-serif;color:#aac0d6;margin-top:28px}
 .riffPick{height:clamp(56px,10dvh,84px);flex-direction:column;background:linear-gradient(150deg,#254561,#152c48);border:1px solid #ffffff35;border-radius:14px;margin-top:9px;font-weight:700;gap:3px}
 .riffPick svg{width:30px;height:30px}
-.riffBars{display:flex;gap:4px;align-items:center}
-.riffBars i{width:4px;height:28px;border-radius:6px;background:#a2c4e3;animation:riffBeat .64s ease-in-out infinite alternate}
-.riffBars i:nth-child(even){animation-delay:-.5s;height:18px}
-.riffBars i:nth-child(3n+1){animation-delay:-.28s;height:12px}
-.riffPanel .harmony{--riff-fill:#59e58a;--riff-edge:#128449}
-.riffPanel .solo{--riff-fill:#ff9c43;--riff-edge:#b74d08}
-.riffPick.harmony,.riffPick.solo{color:#06182e;background:var(--riff-fill);animation:riffFlip .42s ease-out}
-.riffControls{background:#fffaf0;color:#081c33;padding:14px 16px 16px}
-.riffControls small{font-size:15px;font-weight:600}
-.riffActions{display:flex;gap:10px;margin:10px 0 0}
-.riffActions button{background:var(--riff-fill);font:700 clamp(14px,4vw,17px) var(--ui-sans);color:#081c33;flex:1;padding:0 4px;border:0;border-radius:14px;min-height:52px;cursor:pointer;box-shadow:0 3px var(--riff-edge)}
-.riffActions button:active{transform:translateY(2px);box-shadow:none}
-.riffActions svg{width:23px}
-.riffGuide{margin-top:14px;padding-top:9px;border-top:1px solid #10254325;display:grid;gap:6px;text-align:left;justify-content:center;font-size:clamp(13px,3.6vw,15px)}
-.riffGuide>div{display:flex;align-items:center;gap:12px}
-.riffGuide span{gap:4px;color:#405066}
-.riffGuide svg{width:21px;height:21px}
-.riffGuide svg:first-child,.riffGuide>div:first-child svg{color:#0b753c}
-.riffGuide>div:nth-child(2) svg,.riffGuide>div:last-child svg:last-child{color:#ae4905}
+.riffBars{display:flex;gap:2%;align-items:center;justify-content:center;width:95%;color:#b4ddff;filter:drop-shadow(0 0 5px #69baff80)}
+.riffBars i{width:2.4%;height:var(--amp);border-radius:6px;background:currentColor;animation:riffBeat .57s ease-in-out infinite alternate;animation-delay:calc(-.087s * var(--beat))}
+.riffStage>div:nth-child(3) .riffBars{transform:scaleX(-1)}
+.riffPanel .harmony{--riff-fill:#a8d9ff;--riff-edge:#599cd4;color:#091d39}
+.riffPanel .solo{--riff-fill:#ff454d;--riff-edge:#bf1d33;color:#000}
+.riffPick.harmony,.riffPick.solo{background:var(--riff-fill);animation:riffFlip .42s ease-out}
+.riffControls{background:#fffaf0;color:#081c33;padding:15px 16px}
+.riffActions{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.riffActions button{background:var(--riff-fill);font:700 clamp(15px,4vw,18px) var(--ui-sans);padding:0 4px;border:0;border-radius:14px;min-height:54px;cursor:pointer;box-shadow:0 4px var(--riff-edge);transition:transform .16s}
+.riffActions button:active{transform:translateY(3px);box-shadow:none}
+.riffActions svg{width:1.3em}
+.riffGuide{margin-top:17px;border-top:1px solid #10254325;padding-top:12px;display:grid;gap:9px;text-align:left;font:400 clamp(13px,3.6vw,15px)/1.3 var(--ui-sans)}
+.riffGuide>div{display:flex;text-wrap:pretty;align-items:center;gap:10px}
+.riffGuide span{gap:3px;flex:none}
+.riffGuide i{background:var(--riff-fill);border-radius:50%;width:23px;height:23px;display:grid;place-items:center}
+.riffGuide svg{width:15px;height:15px}
 .riffResult{display:grid;align-content:center;gap:5px;min-height:86px}
 .riffResult strong{font:clamp(21px,6.6vw,28px)/1.15 Bungee,sans-serif}
 .riffResult.pop{animation:riffHit .47s both}
-.riffChat{padding:10px 14px 14px}
-.riffChat:not(:has(form)),.riffChat form button:first-child,.riffChat [role=log]:empty{display:none}
-.riffChat [role=log]{text-align:left;font-size:14px;max-height:65px;overflow:auto;overflow-wrap:anywhere;margin-bottom:8px}
-.riffChat b{color:#bfdbf6;margin-right:7px}
-.riffChat form{padding:5px 5px 5px 14px;background:#193755;border:1px solid #ffffff42;border-radius:30px}
-.riffChat input{font:400 16px var(--ui-sans);background:none;border:0;color:white;min-width:0;flex:1;outline:none}
+.riffChat{padding:12px 14px}
+.riffChat:empty{display:none}
+.riffChat .riffPill,.riffChat form{display:flex;align-items:center;width:100%;box-sizing:border-box;padding:4px 6px;background:#193755;border:1px solid #ffffff42;border-radius:30px;gap:6px;min-height:48px}
+.riffChat .riffPill{padding:0 15px 0 18px;color:white;justify-content:space-between;font:500 16px var(--ui-sans);cursor:pointer}
+.riffPill span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.riffPill svg{flex:none}
+.riffChat input{font:400 16px var(--ui-sans);background:none;border:none;color:white;min-width:0;flex:1;outline:none}
 .riffChat input::placeholder{color:#dee7f4}
 .riffChat form:focus-within{border-color:var(--ui-accent)}
-.riffChat button{width:36px;height:36px;border:0;border-radius:50%;display:grid;place-items:center;color:#081c33;background:var(--ui-accent);padding:0}
+.riffChat form button{width:38px;height:38px;border:0;border-radius:50%;display:grid;place-items:center;color:#081c33;background:var(--ui-accent);padding:0;cursor:pointer}
+.riffChat form button:first-child{background:none;color:white}
 .riffChat button:disabled{opacity:.5}
-.compact .riffHero,.compact .riffGuide{display:none}
-.compact .riffStage{padding:8px 14px}
-.compact .riffControls{padding:7px 14px 10px}
-.compact .riffChat [role=log]{max-height:36px}
+.compact .riffHero{display:none}
+.compact .riffStage{padding:5px 14px}
+.compact .riffControls{padding:6px 14px 9px}
+.compact .riffGuide{gap:4px;padding-top:6px;margin-top:9px;font-size:13px}
+.compact .riffChat{padding:6px 12px}
+.compact .riffActions button{min-height:44px}
+.riffPanel:has(.riffChat form) .riffGuide{display:none}
+@media(max-width:360px){
+ .riffControls{padding:11px}
+ .riffGuide{gap:6px;margin-top:13px;padding-top:8px}
+ .riffGuide i{height:20px;width:20px}
+ .riffStage{padding:6px 12px 10px}
+}
 @keyframes riffBeat{from{transform:scaleY(.38)}to{transform:scaleY(1.35)}}
 @keyframes riffFlip{from{transform:rotateY(90deg) scale(.8)}68%{transform:rotateY(-10deg) scale(1.06)}}
 @keyframes riffHit{from{opacity:0;transform:scale(1.25)}55%{transform:scale(.95)}}
@@ -106,7 +115,7 @@ dialog.riffPanel{
 @keyframes openDeck{from{transform:translateY(24px) scale(.93);opacity:0}}
 @keyframes dealChoice{from{transform:translateY(56px) rotate(-12deg) scale(.76);opacity:0}70%{transform:translateY(-3px) rotate(1deg)}}
 
-.riffGuide span{flex:none}
+
 .fullArt.art22 .ability>span{font-size:4.65cqw;line-height:1.18}
 .fullArt.art22 .ability>span>small.riffRuleRow{
  display:block;text-align:left;white-space:nowrap;font:400 3.65cqw/1.4 Bitter,serif;margin:0;color:#fff

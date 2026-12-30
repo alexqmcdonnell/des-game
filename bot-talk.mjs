@@ -4,10 +4,10 @@ import {baseId,cards,isProtected,localScore} from './lineup.mjs'
 
 // Each line addresses a player (@). A warning also names the visible card (#).
 const pitches={
- rush:['@ free move each','@ let’s keep this moving','quick duet @','@ i need that move','both go green @','@ free move please…'],
+ rush:['@ free move each','@ let’s keep this moving','quick duet @','@ i need that move','both go blue @','@ free move please…'],
  attack:['@ do you trust me','@ don’t make me regret this','your call @…','@ tempted to solo','@ feeling brave','@ i can behave for one turn'],
- engine:['@ one move each','@ we can both use a move','@ think of the free move','easy deal @','@ green makes sense here','@ let’s make this work'],
- balanced:['pick harmony with me @','@ duet','@ we good','@ sing with me!!','@ promise you’ll go green','@ i’ll trust you this time…']
+ engine:['@ one move each','@ we can both use a move','@ think of the free move','easy deal @','@ blue makes sense here','@ let’s make this work'],
+ balanced:['pick harmony with me @','@ duet','@ we good','@ sing with me!!','@ promise you’ll go blue','@ i’ll trust you this time…']
 }
 const reactions={
  rush:['@ i just got that','@ i was almost there!!','@ there goes my turn','@ that took forever','@ let me finish my team','@ so close…'],
