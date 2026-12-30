@@ -1,14 +1,15 @@
 import {cardSounds,soundFor} from './sound.mjs?v=88'
-import {cards as printOrder,byCardName} from './lineup-cards.mjs?v=111'
+import {cards as roles,byCardName,scoringFor} from './lineup-cards.mjs?v=111'
 import {dreamArt,dreamFace} from './dream-face.mjs?v=111'
 
-const cards=printOrder.slice().sort(byCardName)
+const cards=roles.slice().sort(byCardName)
+const printOrder=scoringFor(28).cards
 const byId=id=>document.getElementById(id)
 const deck=byId('deck'),reader=byId('reader')
 const sheet=byId('sheet'),surface=byId('surface'),front=byId('detail'),back=byId('readerBack')
 const pdf=byId('proofPDF'),printDeck=pdf?.getAttribute('href')
 const thumbs=byId('thumbs'),quick=byId('quickLook')
-byId('total').textContent=cards.length+' Deses · '+cards.reduce((n,c)=>n+c.count,0)+' cards'
+byId('total').textContent=cards.length+' Deses'
 const slug=c=>c.name.slice(0,-4).toLowerCase()
 const describe=c=>c.name+', '+c.stars+(c.stars===1?' star. ':' stars. ')+c.power+'. '+c.condition
 let current=0,side='front',context,sounds
@@ -132,8 +133,11 @@ function display(next){
  // The print PDF repeats each role by copy count, alternating front and back.
  const first=1+2*printOrder.slice(0,cards[current].id).reduce((n,c)=>n+c.count,0)
  const page=side==='back'?first+1:first
- pdf?.setAttribute('href',printDeck+'#page='+page)
- if(pdf)pdf.title='Minuteman print edition · '+cards[current].name+' · page '+page
+ if(pdf){
+  const inPrint=printOrder.some(c=>c.id===cards[current].id)
+  pdf.setAttribute('href',inPrint?printDeck+'#page='+page:printDeck)
+  pdf.title=inPrint?'Minuteman print edition · '+cards[current].name+' · page '+page:'Original deck without the expansion'
+ }
  magnify(1)
  linkCard(cards[current])
  if(focused)(front.inert?back:front).focus({preventScroll:true})

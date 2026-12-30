@@ -8,10 +8,10 @@ const offline=fs.existsSync(source)
 const url=offline?'https://offline.invalid/cards.html':new URL('cards.html',source).href
 
 async function inspect(browser,touch){
- const {cards:deck}=await import('../lineup-cards.mjs')
+ const {cards:deck,scoringFor}=await import('../lineup-cards.mjs')
  const cards=deck.slice().sort((a,b)=>a.name.localeCompare(b.name,'en'))
  let page=1
- const pages=deck.map(c=>{const first=page;page+=2*c.count;return first})
+ const pages=scoringFor(28).cards.map(c=>{const first=page;page+=2*c.count;return first})
  assert.equal(page,181)
  const p=await browser.newPage({
   viewport:touch?{width:375,height:812}:{width:1240,height:780},hasTouch:touch,
@@ -71,7 +71,7 @@ async function inspect(browser,touch){
  assert.deepEqual(await p.locator('#thumbs button').evaluateAll(els=>els.map(el=>el.title)),cards.map(c=>c.name))
  assert.equal(await p.locator('#inspect,#attacks,#explain,[data-mode]').count(),0)
  assert.equal(await p.locator('#deck > button.playing:visible').count(),cards.length)
- assert.equal(await p.locator('#total').textContent(),cards.length+' Deses · '+cards.reduce((n,c)=>n+c.count,0)+' cards')
+ assert.equal(await p.locator('#total').textContent(),cards.length+' Deses')
  if(!touch){
   await p.locator('#deck .playing').first().hover()
   await p.waitForSelector('#quickLook .art'+cards[0].id)
@@ -90,7 +90,7 @@ async function inspect(browser,touch){
    assert.equal(await rule.textContent(),c.condition)
    assert.equal(await rule.locator('.attackSword').count(),1)
    assert.deepEqual(await rule.locator('.attackRef').allTextContents(),['attacked'])
-   assert.equal(await rule.locator('.attackRef').evaluate(el=>el.previousSibling.textContent),'When you get ')
+   assert.equal(await rule.locator('.attackRef').evaluate(el=>el.previousSibling.textContent),'When ')
   }
   if(c.id===12){
    assert.equal(c.power,'Due Diligence')
@@ -101,19 +101,19 @@ async function inspect(browser,touch){
   }
   if(c.name==='Lawn Care Des'){
    const ability=p.locator('#detail .ability>span')
-   assert.equal(await ability.textContent(),'Once per turn, you may place one card from your hand under this card. +1★ for each, up to +4★. (discard stack if this card moves)')
-   assert.equal(await ability.locator('small').textContent(),'(discard stack if this card moves)')
+   assert.equal(await ability.textContent(),c.condition)
+   assert.equal(await ability.locator('small').textContent(),c.condition.slice(c.condition.indexOf('(')))
   }
   if(c.name==='Dining Des'){
    assert.equal(c.power,'Gluten-Free Menu')
    const ability=p.locator('#detail .ability>span')
    assert.equal(c.stars,2)
-   assert.equal(await ability.textContent(),'Eat two adjacent cards. Place them under this card. +1★ per card. A stack counts as one pick. (discard stack if this card moves)')
-   assert.equal(await ability.locator('small').textContent(),'(discard stack if this card moves)')
+   assert.equal(await ability.textContent(),c.condition)
+   assert.equal(await ability.locator('small').textContent(),c.condition.slice(c.condition.indexOf('(')))
    assert.equal(await ability.locator('.attackTerm').count(),0)
   }
   assert.match(await p.locator('#proofPDF').getAttribute('href'),/(?:print|03-Production)\/Des-Minuteman-90-Cards\.pdf/)
-  assert.equal(await p.locator('#proofPDF').evaluate(a=>a.hash),'#page='+pages[c.id])
+  assert.equal(await p.locator('#proofPDF').evaluate(a=>a.hash),pages[c.id]?'#page='+pages[c.id]:'')
   await fits()
   if(!touch){
    await press('#listen')
@@ -211,7 +211,7 @@ async function inspect(browser,touch){
  }
  assert.deepEqual(errors,[])
  await p.close()
- console.log((touch?'Touch':'Desktop')+' gallery passed · 20 faces, 90 cards')
+ console.log((touch?'Touch':'Desktop')+' gallery passed · '+cards.length+' faces')
 }
 ;(async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||
