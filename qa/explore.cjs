@@ -95,6 +95,7 @@ const base=process.argv[2]||'http://127.0.0.1:4180/'
    const drag=async(sel,s)=>{
     await p.locator('.labMat').evaluate(el=>Promise.all(el.getAnimations({subtree:true}).map(a=>a.finished)))
     const destination=p.locator(typeof s==='number'?'[data-spot="'+s+'"]':s)
+    await p.locator(sel).scrollIntoViewIfNeeded()
     const a=await p.locator(sel).boundingBox(),b=await destination.boundingBox()
     const x=a.x+a.width/2,y=a.y+a.height/2,endX=b.x+b.width/2,endY=b.y+b.height/2
     if(touch){
@@ -130,6 +131,7 @@ const base=process.argv[2]||'http://127.0.0.1:4180/'
    assert.equal(await p.locator('[data-spot="1"]').getAttribute('data-art'),'8')
    const inspect=async sel=>{
     if(touch){
+    await p.locator(sel).scrollIntoViewIfNeeded()
      const a=await p.locator(sel).boundingBox()
      await finger.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:a.x+a.width/2,y:a.y+a.height/2}]})
     }else await p.hover(sel)

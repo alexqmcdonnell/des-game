@@ -288,10 +288,12 @@ async function checkHover(page,phase){
      await page.evaluate(()=>window.scrollTo({top:document.scrollingElement.scrollHeight,behavior:'instant'}))
      assert.equal(await page.locator('#matchReplay,#replayCount,.resultActions').count(),0)
      const team=await page.locator('.lineupColumn .finalTeam:visible').boundingBox()
-     const gap=pinned.y-team.y-team.height
+     const chat=await page.locator('.roomChatTicker:visible').first().boundingBox({timeout:1000}).catch(()=>null)
+     if(chat)assert(chat.y+chat.height<=pinned.y,'Chat overlaps Play Again')
+     const gap=(chat?.y??pinned.y)-team.y-team.height
      const title=await page.locator('.lineupColumn .lineupTitle:visible').boundingBox()
      assert(title.y>=0,'Team title clipped at '+width+' top '+title.y)
-     assert(gap>=12,'Play Again covers team at '+width+' gap '+gap)
+     assert(gap>=12,'Results controls cover team at '+width+' gap '+gap)
      if(width<=680)assert(gap<50,'Empty space below team at '+width+' gap '+gap)
      assert.deepEqual(await again.boundingBox(),pinned)
      await again.click({trial:true})
