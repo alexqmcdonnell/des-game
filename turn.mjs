@@ -1,6 +1,6 @@
 import {spectator} from './spectator.mjs?v=83'
 import {signs,throwGlyph} from './decisions.mjs?v=84'
-import {lastPlay} from './narration.mjs?v=83'
+import {lastPlay,seatLabel} from './narration.mjs?v=83'
 import {playerIcon} from './faces.mjs'
 import {bolt} from './dream-face.mjs?v=83'
 import {getCard,SANTA} from './lineup-cards.mjs?v=83'
@@ -253,7 +253,7 @@ export function updateTicker(board,old,events,who,faces,state,onTurn,prompt,mile
   if(call.special)specialAttack(line)
   parts.forEach((part,k)=>{
    if(typeof part!=='number')return line.append(part)
-   const label=part||state.spectating?who(part):!k?'You':parts[k+1]?.startsWith(' ')?'your':'you'
+   const label=seatLabel(parts,k,who,state.spectating)
    line.append(playerTag(part,label,faces))
   })
  }

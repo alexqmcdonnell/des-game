@@ -12,6 +12,8 @@
 **Christmas Spirit.** Only giver and recipient see the gift. Apply eventFor before rendering solo or online logs and spectator calls. New solo games use bot policy 3. Preserve old policies for deterministic saves and leaderboard checks. Verify with qa/santa.cjs and the server privacy test.
 **Guest roster.** Show one status per guest. A pencil beside the local guest’s name indicates the editable seat. Check Waiting, Ready and Undo with `node qa/social-lobby.cjs`.
 
+**Chat.** Use the same inset popup, Bitter heading and outside dismissal in game, in the lobby and after scoring. Ticker and history share viewer-relative wording. Check an attack against your own Bartender and the same play as a spectator.
+
 **Lobby chat.** Keep the lobby visible around the popup, use Bitter for its heading and allow a tap outside to dismiss it while the keyboard is open. Verify with `node qa/chat.cjs`. Preserve the in-game and results chat layouts.
 
 **Final edition · maintenance only**

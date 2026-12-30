@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {getCard,lawnId,pancakeId} from './lineup-cards.mjs'
-import {lastPlay} from './narration.mjs'
+import {lastPlay,seatLabel} from './narration.mjs'
 
 test('a block keeps both seat tags for the blocker, attacker and spectator',()=>{
  for(const [i,attacker] of [[0,1],[1,0],[2,1]]){
@@ -61,4 +61,13 @@ test('ticker celebrates merges and large pancake stacks',()=>{
  for(const [i,label] of ['Double Stack','Triple Stack','Quad Stack','5-stack','6-stack','7-stack','8-stack'].entries()){
   assert.deepEqual(lastPlay([{i:1,msg:'combined Chefs into a stack',placed:pancakeId(i+2)}]),[1,' built a '+label+'!'])
  }
+})
+
+test('chat and ticker distinguish your card from you and from spectator seat zero',()=>{
+ const text=(line,spectating=false)=>line.map((p,k)=>typeof p==='number'?seatLabel(line,k,i=>['Des','Ruby'][i],spectating):p).join('')
+ const hit=lastPlay([{i:1,target:0,slot:2,card:getCard(11),delta:0}])
+ assert.equal(text(hit),'Ruby knocked out your Bartender')
+ assert.equal(text(hit,true),'Ruby knocked out Des’s Bartender')
+ assert.equal(text([0,' blocked ',1,'’s attack!']),'You blocked Ruby’s attack!')
+ assert.equal(text([1,' gave a card to ',0]),'Ruby gave a card to you')
 })

@@ -28,7 +28,8 @@ addEventListener('hashchange',syncAddress);addEventListener('popstate',syncAddre
  for(const page of ['online','index','cards']){
   let html=file(page+'.html')
   const links=[...html.matchAll(/<link rel="stylesheet" href="([^?"]+)[^"]*">/g)]
-  const css=(await transform(links.map(m=>file(m[1])).join('\n'),{loader:'css',minify:true,charset:'utf8'})).code.replace(/url\((?!data:|\/)/g,'url(/')
+  const css=(await transform(links.map(m=>file(m[1])).join('\n'),{loader:'css',minify:true,charset:'utf8'})).code.replace(/url\((["']?)(?!["']|[a-z]+:|\/|#)/gi,'url($1/')
+  if(css.includes('url(/"')||css.includes("url(/'"))throw Error('invalid CSS asset URL')
   if(page==='cards')add('gallery.css',css,'text/css')
   else if(page==='online')add('game.css',css,'text/css')
   else if(assets['game.css'][1]!==gzip(css).toString('base64'))throw Error('styles differ')

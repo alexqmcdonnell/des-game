@@ -1776,7 +1776,7 @@ function launch(M){
    if(mix)updateSwapHint(action?.hint??cornerHint())
    updateTurn(rallying?{...state,question:null}:state)
    const shared=won||target?null:root.querySelector('.shared')
-   const timeline={log:v.log,who,faces:playerFaces,name:i=>!spectating&&i===me?myName:who(i)}
+   const timeline={log:v.log,who,spectating,faces:playerFaces,name:i=>!spectating&&i===me?myName:who(i)}
    if(online)room.mountChat(shared,won?$('#replayInterest'):null,timeline)
    else soloChat?.mount(shared,null,timeline)
    riff.sync(q,v,!online&&speed==='Step'&&!p)
