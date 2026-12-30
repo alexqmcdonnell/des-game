@@ -1,3 +1,4 @@
+import {chatViewport} from './table-chat.mjs'
 import {cards} from './lineup-cards.mjs'
 // Only the resolved log event carries choices. Never infer a rival's
 // lock from a poll, the order of the prompts or a bot's pending move.
@@ -17,12 +18,14 @@ const guide=rules=>[[0,0],[1,1],[0,1]].map(([a,b],k)=>{
 }).join('')
 export function riffStage({who,avatar,sound,submit,art,mountChat}){
  let panel,stage,controls,mode,resize
+ const {viewport,bounds}=chatViewport()
  const timers=[]
  function close(){
   timers.splice(0).forEach(clearTimeout)
   if(!panel)return
-  window.visualViewport?.removeEventListener('resize',resize)
-  window.visualViewport?.removeEventListener('scroll',resize)
+  window.removeEventListener('resize',resize)
+  viewport?.removeEventListener('resize',resize)
+  viewport?.removeEventListener('scroll',resize)
   mountChat(null)
   panel.close()
   panel.remove()
@@ -46,14 +49,18 @@ export function riffStage({who,avatar,sound,submit,art,mountChat}){
   document.body.append(panel)
   if(!v.spectating)mountChat(panel.lastElementChild)
   resize=()=>{
-   const view=window.visualViewport
-   panel.style.setProperty('--room',(view?.height??innerHeight)+'px')
-   panel.style.top=(view?.offsetTop??0)+'px'
-   panel.classList.toggle('compact',view?.height<500)
+   const {top,bottom}=bounds()
+   const height=Math.max(0,bottom-top)
+   panel.style.setProperty('--room',height+'px')
+   panel.style.top=top+'px'
+   panel.classList.toggle('compact',height<500)
+   panel.classList.toggle('keyboardUp',height<innerHeight-90)
    if(panel.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')panel.scrollTop=panel.scrollHeight
   }
-  window.visualViewport?.addEventListener('resize',resize)
-  window.visualViewport?.addEventListener('scroll',resize)
+  panel.addEventListener('focusin',resize)
+  window.addEventListener('resize',resize)
+  viewport?.addEventListener('resize',resize)
+  viewport?.addEventListener('scroll',resize)
   resize()
   panel.showModal()
   panel.focus({preventScroll:true})

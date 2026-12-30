@@ -90,6 +90,12 @@ dialog.riffPanel{outline:none;
 .compact .riffChat{padding:6px 12px}
 .compact .riffActions button{min-height:44px}
 .riffPanel:has(.riffChat form) .riffGuide{display:none}
+dialog.riffPanel.keyboardUp:has(.riffChat form){
+ transform:translateY(calc(var(--room) - 100%));border-bottom-left-radius:0;border-bottom-right-radius:0
+}
+.riffPanel.keyboardUp .riffChat:has(form){
+ position:sticky;bottom:0;background:#0b2039;padding-block:6px
+}
 @media(max-width:360px){
  .riffControls{padding:11px}
  .riffGuide{gap:6px;margin-top:13px;padding-top:8px}

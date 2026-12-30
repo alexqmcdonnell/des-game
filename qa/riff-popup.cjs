@@ -29,7 +29,24 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),paus
  if(me!=null){
  assert.equal(await f.innerText('.riffPill'),'Chat')
  await f.tap('.riffPill')
+ // Simulate a keyboard opening and panning the outer Testing viewport.
+ for(const offsetTop of [0,38]){
+  await p.evaluate(offset=>{
+   const view=window.visualViewport
+   Object.defineProperties(view,{height:{configurable:true,value:innerHeight*.54},offsetTop:{configurable:true,value:offset}})
+   view.dispatchEvent(new Event(offset?'scroll':'resize'))
+  },offsetTop)
+  const keyboard=await p.evaluate(()=>visualViewport.offsetTop+visualViewport.height)
+  const box=await f.locator('.riffChat form').boundingBox()
+  assert(Math.abs(keyboard-box.y-box.height-6)<2,'Composer sits just above the keyboard')
+ }
+ await p.evaluate(()=>{
+  delete visualViewport.height
+  delete visualViewport.offsetTop
+  visualViewport.dispatchEvent(new Event('resize'))
+ })
  await f.tap('.riffChat [aria-label="Cancel message"]')
+ assert.equal(await f.locator('.riffPanel.keyboardUp').count(),0)
  await f.tap('.riffPill')
  await f.fill('.riffChat input','Trust me!')
  await f.press('.riffChat input','Enter')

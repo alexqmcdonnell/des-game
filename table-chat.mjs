@@ -113,14 +113,10 @@ export function tableChat(post){
  const error=dialog.querySelector('small')
  const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
  let viewportEvents,closing,pending
- // In the testing shell only the outer visual viewport follows the keyboard.
- const frame=window.frameElement
- const viewport=(frame?parent:window).visualViewport
+ const {viewport,bounds}=chatViewport()
  function fitChat(){
   const pinned=log.scrollHeight-log.scrollTop-log.clientHeight<20
-  const origin=(viewport?.offsetTop??0)-(frame?.getBoundingClientRect().top??0)
-  const top=Math.max(0,origin)
-  const bottom=Math.min(innerHeight,origin+(viewport?.height??innerHeight))
+  const {top,bottom}=bounds()
   dialog.style.setProperty('--chat-top',top+'px')
   dialog.style.setProperty('--chat-height',Math.max(0,bottom-top)+'px')
   dialog.classList.toggle('keyboardUp',bottom-top<innerHeight-90)
@@ -407,4 +403,17 @@ export function tableChat(post){
    form.remove()
   }
  }
+}
+
+// The Testing shell owns the visual viewport. Map its visible area into game coordinates.
+export function chatViewport(){
+ const frame=window.frameElement
+ const viewport=(frame?parent:window).visualViewport
+ function bounds(){
+  const origin=(viewport?.offsetTop??0)-(frame?.getBoundingClientRect().top??0)
+  const top=Math.max(0,origin)
+  const bottom=Math.min(innerHeight,origin+(viewport?.height??innerHeight))
+  return {top,bottom}
+ }
+ return {viewport,bounds}
 }
