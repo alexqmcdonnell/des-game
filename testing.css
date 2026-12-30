@@ -116,3 +116,5 @@ dialog.riffPanel{
 .riffRuleRow+.riffRuleRow+.riffRuleRow svg{color:#ffd683}
 .fullArt.art23 .ability>span{font-size:4.9cqw;line-height:1.17}
 .fullArt.art23 .ability>span>small{font-size:4.1cqw}
+
+.fullArt.art9 .ability>span>small.mealNote{white-space:nowrap;letter-spacing:-.01em}
