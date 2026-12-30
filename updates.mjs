@@ -33,7 +33,7 @@ export function openUpdates(){
  <span class="notesEyebrow">Introducing</span>
  <h3>New Year Expansion</h3>
  <p>Four new Deses have entered the game.</p>
- <video controls playsinline preload="none" poster="/expansion-poster.jpg" aria-label="New Year Expansion trailer" src="/expansion-trailer.mp4?v=ny40b"></video>
+ <video controls playsinline preload="none" poster="/expansion-poster.jpg?v=ny40c" aria-label="New Year Expansion trailer" src="/expansion-trailer.mp4?v=ny40c"></video>
  </div>
  <div class="notesCast">${newcomers.map(feature).join('')}</div>
  <div class="notesLetter"><h3>More cards in hand</h3>
