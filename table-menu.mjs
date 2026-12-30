@@ -16,7 +16,7 @@ export function tableMenu(nav,online){
   const view=document.createElement('div')
   view.className='viewSettings'
   view.innerHTML='<label>Pace <select aria-label="Pace" id="speed"><option>Normal</option><option>Learn</option><option>Fast</option></select></label>'
-  menu.append(view)
+  menu.querySelector('#reset').before(view)
  }
  nav.append(button,menu)
  const set=open=>{

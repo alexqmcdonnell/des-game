@@ -13,7 +13,7 @@ import {lastRally} from './last-rally.mjs?v=82'
 import {decisionTime} from './pace.mjs?v=65'
 import {positionPreview} from './hover-position.mjs?v=114'
 import {dealFaces,playerIcon} from './faces.mjs'
-import {tableMenu} from './table-menu.mjs?v=101'
+import {tableMenu} from './table-menu.mjs?v=102'
 import {prompt as actionPrompt,showPrompt,targetPrompt} from './prompts.mjs?v=110'
 import {teach} from './teach.mjs?v=108'
 import {warmCards,warmDetail} from './warm.mjs?v=55'
@@ -25,7 +25,6 @@ import {newGame,resumeGame,clearGame} from './checkpoint.mjs?v=104'
 import {icon} from './icons.mjs?v=43'
 import {browseCards} from './fan.mjs?v=83'
 import {showCount,showWinner} from './count-show.mjs?v=107'
-import {scoringExample} from './learn.mjs?v=107'
 import {specialDecision,bindGuess} from './decisions.mjs?v=107'
 import {installReading,readCard} from './longpress.mjs?v=95'
 import {lawnLoss,removalLoss,swapHint,previewFinalPlay,previewPlacement,selectFinalTeam,finalTable,teamOrigins,slideTeam,teamSources} from './final.mjs?v=107'
@@ -34,7 +33,6 @@ import {installDrag} from './drag.mjs?v=112'
 import {dreamFace,dreamArt,ruleHTML,sword,bolt} from './dream-face.mjs?v=111'
 import {audioControls} from './sound.mjs?v=88'
 import {updateTurn,updateTicker} from './turn.mjs?v=83'
-import {guide} from './guide.mjs?v=104'
 import {intro} from './intro.mjs?v=108'
 import {reveal,markLanding} from './reveal.mjs?v=87'
 import * as game from './lineup.mjs?v=112'
@@ -61,8 +59,6 @@ function launch(M){
  let spectating=false
  let soloChat,room,roomNames,playerFaces,dealNumber,selection,queued,myName
  const six=!online&&new URLSearchParams(location.search).get('limit')==='6'
- const rules=six?meta.rules.map(line=>line.replace('Keep all extras.',
-  'If all teams are full, go straight to Final Optimization. Otherwise everyone with more than six cards chooses which extras to discard face up. Start with the active player and go clockwise. Discards do not use powers.')):meta.rules
  // While the final count is still to come, keep the table looking unfinished:
  // no results card and no revealed scores until the count dialog opens.
  let countPending=false,countDone=false,finishCount
@@ -741,7 +737,6 @@ function launch(M){
   const binding=hand===null?'aria-current="true" draggable="false"':`data-hand="${hand}" draggable="${hand>=0}"`
   return `<button class="playing ${cls}" ${result?'aria-describedby="'+result+'" ':''}aria-label="${esc(c.name+(c.height>1?', stack of '+c.height+' cards':'')+' '+c.badge+' '+(c.suit||c.power)+' · '+c.condition)}" data-ref="${id}" ${binding}>${dreamFace(c,points)}</button>`
  }
- function stack(a,cls=''){return '<div class="stack '+cls+'">'+a.map(c=>card(c)).join('')+'</div>'}
  function open(title,html,kind='info'){
   clearPeek()
   modal.classList.toggle('danger',kind==='act'&&discarding())
@@ -1807,7 +1802,6 @@ function launch(M){
   showingIntro=true
   teach().finally(()=>{showingIntro=false;schedule()})
  }
- $('#rules').onclick=()=>open(meta.title,guide(key,'<div class="rules"><b>'+esc(meta.goal)+'</b>'+rules.map(t=>'<p>'+esc(t)+'</p>').join('')+'</div><details><summary>Card guide</summary>'+stack(scoring().cards,'gallery')+'</details>',scoringExample(scoring().cards,dreamArt,state?.rules),six))
  $('#reset').onclick=()=>{
   if(online)return room.room()
   open('Deal again?','<p>Start a fresh game.</p><button id="deal" class="gold">New game</button>')

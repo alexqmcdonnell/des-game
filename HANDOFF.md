@@ -4,6 +4,8 @@
 
 **Invites.** Copy link uses the host name for message previews and keeps the room code in the fragment. From home, join an open lobby, invite an AI player or spectate a friends game. Already seated players can also invite instead of switching. Confirm switches and claim the new seat before releasing the original one. Verify host handoff with qa/join-lobby.cjs. Open the same lobby through Copy link or a saved seat. Keep pending invitations in the online popup until guests join. Test the guest and host flows with qa/online-list.cjs. Only an active solo results screen signals Joining soon. Run qa/invites.cjs and qa/spectate.cjs against local tables after changes to presence, lobby or results. Check the join button after a real final score and the roster during a deal.
 
+**Game menu.** Keep one list with How to play as the only instructions entry. Pace belongs to solo games. Keep the game action last. Verify touch and keyboard dismissal with qa/table-menu.cjs.
+
 **Main menu.** Open the 3D box gallery through About. Check the top-right menu with qa/menu-entrance.cjs.
 **Christmas Spirit.** Only giver and recipient see the gift. Apply eventFor before rendering solo or online logs and spectator calls. New solo games use bot policy 3. Preserve old policies for deterministic saves and leaderboard checks. Verify with qa/santa.cjs and the server privacy test.
 **Guest roster.** Show one status per guest. A pencil beside the local guest’s name indicates the editable seat. Check Waiting, Ready and Undo with `node qa/social-lobby.cjs`.

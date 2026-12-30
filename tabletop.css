@@ -39,20 +39,26 @@ body:has(#board.lineup .mat) #tableMenu{width:36px}
 body:has(#board.lineup .mat) #tableMenu:is(:hover,[aria-expanded=true]){background:#ffffff18}
 #tableSettings{
  position:absolute;z-index:22;right:max(10px,calc((100% - 1250px) / 2));top:calc(100% - 2px);
- width:min(94vw,302px);padding:10px;background:var(--ui-paper);color:#17293e;border-radius:15px;
- box-shadow:0 14px 60px #030e2280;display:grid;grid-template-columns:1fr 1fr;gap:5px;
+ width:min(216px,calc(100vw - 20px));max-height:calc(100dvh - 88px);overflow:auto;overscroll-behavior:contain;
+ padding:6px;background:var(--ui-paper);color:var(--ui-ink);border:1px solid #c9d3de;
+ border-radius:15px;box-shadow:0 8px 30px #04132a70;display:grid;grid-template-columns:minmax(0,1fr);
 }
-body:has(#board.lineup) header #tableSettings :is(button,.nav){
- display:flex;align-items:center;justify-content:center;gap:6px;
- color:#1b2e46;font:600 14px/1.2 var(--ui-sans, system-ui);padding:8px 3px;margin:0;min-height:40px;
- border:none;background:#edf1f5;box-shadow:none;border-radius:9px;text-decoration:none
+body:has(#board.lineup) header #tableSettings :is(button,.nav,label){
+ display:flex;align-items:center;justify-content:flex-start;text-align:left;gap:8px;
+ color:var(--ui-ink);font:650 15px var(--ui-sans,system-ui);padding:0 15px;margin:0;min-height:46px;
+ border:0;background:transparent;box-shadow:none;border-radius:10px;text-decoration:none;cursor:pointer
 }
-body:has(#board.lineup) header #tableSettings :is(button,.nav):hover{background:#dfeaf5}
-#tableSettings #sound:after{content:'Sound off'}
-#tableSettings #sound[aria-pressed=true]:after{content:'Sound on'}
-#tableSettings .viewSettings{grid-column:1/-1;display:flex;gap:8px;border-top:1px solid #c9d3dd;margin-top:5px;padding-top:8px}
-#tableSettings label{flex:1;display:grid;gap:4px;text-align:left;font:600 13px var(--ui-sans, system-ui)}
-#tableSettings select{font-size:16px;color:#182738;border-color:#b9c5cf;padding:5px}
+body:has(#board.lineup) header #tableSettings :is(button,.nav,label):is(:focus-within,:active){background:var(--ui-quiet)}
+@media(hover:hover){
+ body:has(#board.lineup) header #tableSettings :is(button,.nav,label):hover{background:var(--ui-quiet)}
+}
+@media(prefers-reduced-motion:no-preference){
+ #tableSettings:not([hidden]){animation:menuFade .14s ease-out}
+}
+#tableSettings #sound:before{content:'Sound off'}
+#tableSettings #sound[aria-pressed=true]:before{content:'Sound on'}
+#tableSettings #sound svg{margin-left:auto}
+#tableSettings select{margin-left:auto;font-size:16px;color:inherit;border:0;background:transparent;box-shadow:none;padding:6px 0}
 body:not(.atLobby) main#board.lineup:has(.mat){
  width:100%;max-width:var(--table-width);margin:auto;display:block;min-height:0;
  height:calc(100dvh - var(--head));padding:var(--g) var(--g) max(var(--g),env(safe-area-inset-bottom))
