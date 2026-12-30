@@ -267,14 +267,15 @@ test('bots get only their own hand and public evidence, including on replay',t=>
 
 test('masked planning replays the simulation policy with identical draws and moves',t=>{
  memory(t)
- // Run a second table with the simulator's complete event stream.
+ // Use the full simulator log, withholding Christmas gifts from unrelated players.
  // The two independent RNG streams should stay in step through the finale.
  let table
  const reference={...M,create(...args){
   table=M.create(...args)
   return table
- },bot(view,q){
-  return M.bot({...view,log:table.log},q)
+ },bot(view,q,...args){
+  const log=table.log.map(e=>e.giftFrom!=null&&e.giftFrom!==q.i&&e.i!==q.i?{...e,obtained:undefined}:e)
+  return M.bot({...view,log},q,...args)
  }}
  for(const [players,seed,six] of [[2,0,false],[4,24,false],[6,3,true]]){
   const config={players,seed,six,first:seed%players}
@@ -326,7 +327,7 @@ test('an accepted deal resumes before the first placement, including a pending c
 
 test('resuming either side of a Dining placement consumes the same neighbor exactly once',t=>{
  memory(t)
- const s=newGame(M,{seed:3,players:2})
+ const s=newGame(M,{seed:14,players:2})
  const choose=(game,id)=>game.advance(game.q.options.findIndex(o=>o.id===id))
  choose(s,13)
  s.advance(0)
@@ -338,7 +339,7 @@ test('resuming either side of a Dining placement consumes the same neighbor exac
  for(const game of [s,resumed])game.advance(game.q.options.findIndex(o=>o.slot===1))
  assert.deepEqual(s.g.tucked[0][1],[13])
  assert.equal(s.g.rows[0][0],null)
- assert.equal(M.localScore(s.g.rows[0],1),3)
+ assert.equal(M.localScore(s.g.rows[0],1),4)
  assert.deepEqual(snapshot(resumed),snapshot(s))
  assert.deepEqual(snapshot(resumeGame(M)),snapshot(s))
 })
@@ -368,7 +369,7 @@ test('Rules 15 · a saved first-turn Jockey keeps Photo Finish when the next new
  const saved=resumeGame(M)
  assert.equal(saved.g.rules,15)
  const current=newGame(M,{players:2,seed:2,first:0})
- assert.equal(current.g.rules,28)
+ assert.equal(current.g.rules,M.RULES)
  current.advance(1)
  current.advance(0)
  for(const [session,power,stars] of [[current,'Inside Rail',3],[saved,'Photo Finish',0]]){

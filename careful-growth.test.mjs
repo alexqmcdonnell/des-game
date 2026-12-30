@@ -146,7 +146,7 @@ test('Saved rule 5 games still allow team sacrifices and carry growth through Re
 })
 
 test('An empty hand leaves no Weekly Mowing prompt, even with a teammate available',()=>{
- const s=deal([],[LAWN,jockey])
+ const s=deal([],[LAWN,jockey],[],6,LAWN)
  // The normal draw is Lawn Care, the last remaining copy at the top of the deck.
  s.place(2)
  assert.equal(s.g.hands[0].length,0)

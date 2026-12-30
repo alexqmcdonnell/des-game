@@ -46,8 +46,8 @@ test('Concert, Yoga, Lawn Care and expansion cards each load their revised sound
   await samples.play(soundFor(id),true)
  }
  assert.deepEqual(urls.slice(3),[
-  '/testing/20.mp3?v=lock396448','/testing/21.mp3?v=ratchet386208',
-  '/testing/22.mp3?v=choir578335','/testing/23.mp3?v=riffle217503'
+  '/expansion/20.mp3?v=lock396448','/expansion/21.mp3?v=ratchet386208',
+  '/expansion/22.mp3?v=choir578335','/expansion/23.mp3?v=thunder672776-436794'
  ])
  assert.equal(starts.length,17,'Each expansion clip plays for both placement and scoring')
 })

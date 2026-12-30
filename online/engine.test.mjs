@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {table} from './engine.mjs'
-import {placePrompt,scoringFor} from '../lineup.mjs'
+import {RULES,placePrompt,scoringFor} from '../lineup.mjs'
 
 const names=['Rose','DJ','Kai','Des']
 const open=(seed,first=2)=>table({seed,first,names,peaceful:false,rules:8})
@@ -18,7 +18,7 @@ const play=(t,id)=>{
 }
 
 test('new deals give every seat a peaceful opening round and preserve DJ’s rearrangement',()=>{
- const t=table({seed:73,names})
+ const t=table({seed:23,names})
  for(const i of t.g.seats)assert.equal(wire(t,i).v.peaceful,true)
  play(t,7) // Contractor cannot inspect a hand.
  assert.equal(t.q.i,1)
@@ -28,7 +28,7 @@ test('new deals give every seat a peaceful opening round and preserve DJ’s rea
  assert.equal(t.q.i,2)
  assert.equal(t.g.round,1)
  assert.equal(t.g.rows[0][0],7)
- const audit=table({seed:1,names,first:2})
+ const audit=table({seed:4,names,first:2})
  play(audit,12)
  assert.equal(audit.q.type,'play')
  assert.equal(audit.q.i,3)
@@ -184,7 +184,7 @@ test('rules 7 rooms keep all guesses before the first target',()=>{
 
 test('Each seat can finish and replay the same match from its own perspective',()=>{
  const phases=new Set()
- for(const rules of [0,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28])for(const n of [2,3,4,5,6]){
+ for(const rules of [0,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,RULES])for(const n of [2,3,4,5,6]){
   const moves=[]
   const roster=['J','Des','Ana','Pat','Jo','Ji'].slice(0,n)
   const config={seed:187+n,names:roster,first:n-1,moves,peaceful:true,rules}
@@ -205,7 +205,12 @@ test('Each seat can finish and replay the same match from its own perspective',(
    assert.equal(names[0],'You')
    assert.equal(names[1],roster[(me+1)%n])
    if(!v.closing&&q.type!=='finalSwap'){
-    assert.equal(v.turnNumber,(v.round-1)*n+v.countOrder.indexOf(v.turn)+1)
+    // A Harmonize guest can act during the challenger's turn without advancing the clock.
+    const expected=(v.round-1)*n+v.countOrder.indexOf(v.turn)+1
+    if(v.turnNumber!==expected&&rules>=55){
+     assert(g.log.some(e=>e.riff==='moves'&&e.duet===g.turn))
+     assert.equal(v.round,Math.ceil(v.turnNumber/n))
+    }else assert.equal(v.turnNumber,expected)
    }
    assert.equal(v.openCount,g.hands[g.turn].length)
    assert.deepEqual(v.hand.map(c=>c.id),g.hands[me])
@@ -348,8 +353,8 @@ test('A fifth tuck survives multiplayer replay while a saved four-tuck deal keep
 })
 
 test('Weekly Mowing offers only hand cards in a new online game',()=>{
- const t=table({seed:6,names:['A','B']})
- assert.equal(t.g.rules,28)
+ const t=table({seed:779,names:['A','B']})
+ assert.equal(t.g.rules,RULES)
  play(t,19)
  pick(t,'endTurn',o=>o.pass)
  play(t,0)
@@ -554,7 +559,9 @@ test('deck revisions change one copy each and old seeds keep their original deal
   const {g}=table({seed:2026,names:['Alex','Sam'],rules})
   return [...g.deck,...g.hands.flat()]
  }
- const old=deal(19),fresh=deal(20),current=deal()
+ const old=deal(19),fresh=deal(20),current=deal(28),expanded=deal()
+ assert.equal(expanded.length,100)
+ assert.deepEqual([20,21,22,23].map(id=>expanded.filter(card=>card===id).length),[3,3,3,1])
  assert.equal(current.length,90)
  assert.deepEqual(current.filter((id,i)=>id!==fresh[i]),[10])
  assert.deepEqual(fresh.filter((id,i)=>id!==current[i]),[9])

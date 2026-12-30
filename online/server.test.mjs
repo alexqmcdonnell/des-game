@@ -159,7 +159,7 @@ test('an idle table expires even before a later create cleans it up',async t=>{
 
 test('reject stale, invalid and unauthorized choices and commit paired moves atomically',async t=>{
  const {act,start,send}=setup(t)
- const {rev,snapshot}=await start(2,3)
+ const {rev,snapshot}=await start(2,1)
  assert.equal(snapshot.v.hand.length,4)
  const guest=await act(1,'poll')
  assert.equal(guest.snapshot.v.hand.length,3)
@@ -193,7 +193,7 @@ test('reject stale, invalid and unauthorized choices and commit paired moves ato
 
 test('a new room and an old room interpret the same opening move under their own rules',async t=>{
  const {db,act,start}=setup(t)
- const {rev}=await start(4,29)
+ const {rev}=await start(4,119)
  const played=await act(0,'move',{rev,index:[1,0],peaceful:false})
  assert.equal(played.snapshot.v.players[0].slots[0].id,7)
  assert.equal(played.snapshot.v.peaceful,true)
@@ -236,7 +236,7 @@ test('a finished legacy replay keeps its scores and receives the new rule only o
 for(const n of [2,4,6])test(n+' devices can play all the way to a fresh rematch',async t=>{
  const {act,start,db}=setup(t)
  // Keep a post-opening Audit, Rally, block and inspection at every size.
- let current=await start(n,n===6?3:n===4?0:35)
+ let current=await start(n,n===6?3:0)
  const phases=new Set()
  for(let count=0;current.status==='playing';count++){
   assert(count<350)
@@ -432,7 +432,7 @@ test('DJ keeps the provisional pick private, cancels only step two and replays b
  await start(2,25)
  // Seat 1 has just finished rearranging. Both versions share this prefix.
  const moves=[...Array(14).fill(0),3,0,0]
- db.prepare("UPDATE des_rooms SET payload=json_set(payload,'$.moves',json(?))").run(JSON.stringify(moves))
+ db.prepare("UPDATE des_rooms SET payload=json_set(payload,'$.rules',28,'$.moves',json(?))").run(JSON.stringify(moves))
  const before=await act(0,'poll')
  let state=await act(1,'poll')
  const move=async(index,status=200)=>{
@@ -577,7 +577,7 @@ test('retiring analytics preserves room state and seat access',async t=>{
 
 test('six seats can stack after placement, reject an invalid slot and resume the whole stack',async t=>{
  const {start,act}=setup(t)
- let state=await start(6,365)
+ let state=await start(6,2436)
  for(const height of [1,2,3]){
   const {rev,snapshot:{v}}=state
   const k=v.question.options.findIndex(o=>o.hand!=null&&o.id===13)
@@ -759,7 +759,7 @@ test('departing watchers release the next seat and delayed page exits cannot can
 
 test('Christmas Spirit keeps the gift between giver and recipient, including on reconnect and watch',async t=>{
  const {act,start}=setup(t)
- await start(3,16)
+ await start(3,789)
  await act(3,'join',{watch:true})
  for(const [seat,type,match] of [
   [0,'play',o=>o.id===16],[0,'place',()=>true],[0,'rival',o=>o.target===1],

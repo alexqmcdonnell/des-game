@@ -82,7 +82,9 @@ test('any role can be dealt first, including attacks and duplicates',()=>{
    return (ordered.indexOf(id)+.5)/ordered.length
   },1,2)
   assert.equal(g.hands[1][0],id)
-  assert.deepEqual(g.hands[0].slice(0,2),[cards.at(-1).id,cards.at(-1).id])
+  const expected=ordered.slice()
+  expected[ordered.indexOf(id)]=ordered.at(-1)
+  assert.deepEqual(g.hands[0].slice(0,2),[expected.at(-2),expected.at(-4)])
   intact(g)
  }
 })
@@ -525,7 +527,7 @@ test('Legacy Diner takes one named copy on a hit, or an exact hand choice on a m
  for(const wanted of [defender,dj]){
   const s=setup([diner],{other:[defender,disney,defender]})
   s.place();s.pick('rival',o=>o.target===1)
-  assert.equal(new Set(s.q.options.map(o=>o.id)).size,cards.length)
+  assert.equal(new Set(s.q.options.map(o=>o.id)).size,scoringFor(s.g.rules).cards.length)
   s.pick('request',o=>o.id===wanted)
   assert.equal(s.q.request,wanted)
   s.pick('block',o=>o.block==='pass')
@@ -588,7 +590,7 @@ test('Due Diligence hides counts until all guesses are in, then steals only from
  s.place()
  for(const [j,n] of [[1,4],[2,0],[3,3]]){
   assert.equal(s.q.target,j)
-  assert.equal(s.q.options.at(-1).n,pack().length)
+  assert.equal(s.q.options.at(-1).n,scoringFor(s.g.rules).cards.reduce((n,c)=>n+c.count,0))
   assert(!("audit" in s.g))
   assert(!s.g.log.some(e=>e.audit))
   s.pick('guess',o=>o.n===n)
@@ -760,7 +762,7 @@ test('Due Diligence bypasses both Security in hand and passive protection on a w
 })
 
 test('Security stops sword Attacks but never a Special Attack',()=>{
- assert.deepEqual(cards.filter(c=>c.blockable).map(c=>c.id),[dj,contractor,pickle,skipper,bartender])
+ assert.deepEqual(cards.filter(c=>c.blockable).map(c=>c.id),[dj,contractor,pickle,skipper,bartender,22])
  assert.deepEqual(cards.filter(c=>c.attack&&!c.blockable).map(c=>c.id),[sheet])
 })
 
@@ -1615,7 +1617,7 @@ test('an empty deck still permits a final swap without recycling or firing play 
 test('each eligible hand index can replace any teammate once, discarding the whole stack and skipping powers',()=>{
  for(const {id} of cards){
   // Identical hand cards are distinct choices. The middle card reveals which copy was spent.
-  const first=id===sheet?dj:id // The single Investor cannot be duplicated.
+  const first=id===sheet||id===23?dj:id // Investor and Gamemaster have only one copy each.
   const middle=id===diner?pickle:diner
   const s=setup([chef],{team:[ref,jockey,contractor,hiker,defender],rival:[pancakeId(3),captain],
    other:[first,middle,id],trash:[skipper],draws:[bartender,hiker]})
@@ -2253,8 +2255,8 @@ for(const rules of [5,14])test('Rules '+rules+' · a fifth tuck still grows Lawn
  assert.equal(s.g.tucked[0][0].at(-1),pickle)
  assert.equal(s.g.rows[0][0],lawnId(5))
  assert.equal(scoringFor(rules).localScore(s.g.rows[0],0),12)
- assert.equal(stillId,31)
- assert.equal(lawnId(4),30)
+ assert.equal(stillId,cards.length+11)
+ assert.equal(lawnId(4),cards.length+10)
  assert.equal(growth(stillId),0)
  assert.equal(growth(lawnId(5)),5)
  assert.equal(growth(lawnId(22)),22)
@@ -2596,15 +2598,15 @@ test('a bot places Dining beside Security to preserve the Ref and Pickle double'
 
 test('Dining and Lawn Care explain their shared movement cost',()=>{
  const fine=' (discard stack if this card moves)'
- assert.equal(cards[diner].condition,'Eat cards from two adjacent slots. +1★ per card. (Place eaten cards under Dining Des. Can’t eat if team is full. Loses meal if moved.)')
+ assert.equal(cards[diner].condition,'Eat up to 2 adjacent cards by placing them under this card. Score the total ★ value of eaten cards. (Can’t eat if team is full. Loses meal if moved.)')
  assert.equal(scoringFor(17).getCard(diner).condition,'Eat two adjacent cards. Place them under this card. +1★ per card. A stack counts as one pick. (discard stack if this card moves)')
  const mow='Once per turn, you may place one card from your hand under this card. +1★ for each'
  assert.equal(scoringFor(14).getCard(lawn).condition,mow+'.'+fine)
- assert.equal(cards[lawn].condition,mow+', up to +4★.'+fine)
+ assert.equal(cards[lawn].condition,'Once per turn, you may tuck 1 card from your hand here, then draw 1. +1★ each, up to +4★. (Mowing doesn’t count as a move. Discard the stack if Lawn Care moves.)')
 })
 
-test('Feed Dining pancakes: a stack uses one pick and every Chef earns a star',()=>{
- for(const [second,points] of [[null,5],[defender,6],[pancakeId(2),7]]){
+test('Feed Dining pancakes: a stack uses one pick and every Chef earns its on-card value',()=>{
+ for(const [second,points] of [[null,8],[defender,8],[pancakeId(2),12]]){
   const s=setup([diner],{team:[pancakeId(3),null,second],rules:RULES,draws:[hiker]})
   s.pick('play',o=>o.id===diner)
   s.pick('place',o=>o.slot===1)
@@ -2698,8 +2700,8 @@ test('Final Optimization swapping two equally fed Dining cards loses both meals'
 test('Dining counts as one 2★ teammate regardless of meal size, and Captain doubles the whole value',()=>{
  const fed=buffet(pad([diner,chef,null,ref]),0).row[0]
  const row=[dj,concert,captain,costco,chef,fed]
- assert.deepEqual(row.map((_,i)=>localScore(row,i)),[2,6,2,1,2,8])
- assert.equal(score(row),21)
+ assert.deepEqual(row.map((_,i)=>localScore(row,i)),[2,6,2,1,2,10])
+ assert.equal(score(row),23)
  for(const id of [diner,fed]){
   const neighbors=pad([hiker,id,concert])
   assert.equal(localScore(neighbors,0),1)
@@ -2932,9 +2934,9 @@ test('free Chefs stack repeatedly before a play and mowing remains independent',
  assert.equal(s.g.rows[0][2],hiker)
 })
 
-test('a free stack or a mow using the last card ends even a full-team turn',()=>{
- for(const [first,draw] of [[chef,chef],[19,hiker]]){
-  const s=setup([],{team:[first,hiker,captain,jockey,ref,chef],draws:[chef,draw],rules:RULES})
+test('a free stack or legacy mow spending the last card ends a full-team turn',()=>{
+ for(const [first,draw,rules] of [[chef,chef,RULES],[chef,chef,28],[19,hiker,28]]){
+  const s=setup([],{team:[first,hiker,captain,jockey,ref,chef],draws:[chef,draw],rules})
   assert(s.q.optimize)
   assert.deepEqual(s.g.hands[0],[chef,draw])
   s.place(5)
@@ -2985,8 +2987,18 @@ test('free stacking during FastPass preserves the extra play and draws only for 
  assert.deepEqual(s.g.hands[0],[ref])
 })
 
-test('Rules 27 offer a choice after depletion, even when the player mows first',()=>{
+test('Weekly Mowing replenishes the tucked card before playing a teammate',()=>{
  const s=setup([],{team:[19],draws:[jockey,hiker,ref],rules:RULES})
+ s.pick('play',o=>o.mow===0&&o.reserve===0)
+ assert.deepEqual(s.g.hands[0],[hiker,ref])
+ s.place(1)
+ s.next()
+ assert.deepEqual(s.g.hands[0],[ref])
+ intact(s.g)
+})
+
+test('Rules 27 offer a choice after depletion, even when the player mows first',()=>{
+ const s=setup([],{team:[19],draws:[jockey,hiker,ref],rules:27})
  assert.deepEqual(s.g.hands[0],[jockey,hiker])
  assert.equal(s.g.log[0].delta,2)
  s.pick('play',o=>o.mow===0&&o.reserve===0)

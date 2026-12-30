@@ -35,7 +35,7 @@ function deal(n,plans,discard=[]){
 }
 
 // All five sword cards plus Due Diligence. DJ can still move his own teammates.
-const prompts=new Map([[1,'target'],[7,'rival'],[8,'rival'],[10,'target'],[11,'target'],[12,'guess']])
+const prompts=new Map([[1,'target'],[7,'rival'],[8,'rival'],[10,'target'],[11,'target'],[12,'guess'],[22,'rival']])
 test('the opening covers both Attacks and Special Attacks',()=>{
  assert.deepEqual([...prompts.keys()],cards.filter(c=>c.attack).map(c=>c.id))
 })

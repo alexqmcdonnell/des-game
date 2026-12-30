@@ -6,7 +6,7 @@
   },
   "scripts": {
     "start": "node online/node.mjs",
-    "test": "node --test online/*.test.mjs lineup-scenarios.mjs *.test.mjs",
+    "test": "node --test online/*.test.mjs lineup-scenarios.mjs *.test.mjs qa/*.test.mjs",
     "media": "bash online/media.sh",
     "build": "node online/build.cjs",
     "check:worker": "node online/check-worker.mjs",
