@@ -1,6 +1,7 @@
 // Only the resolved log event carries choices. Never infer a rival's
 // lock from a poll, the order of the prompts or a bot's pending move.
 const labels=['Harmonize','Solo']
+const tone=i=>i?'solo':'harmony'
 const paths=[
  'M8 17V5l13-3v13M8 9l13-3M8 17a3 2.5 0 1 1-6 0 3 2.5 0 1 1 6 0M21 15a3 2.5 0 1 1-6 0 3 2.5 0 1 1 6 0',
  'M11 5a5 5 0 1 1 8 6 5 5 0 0 1-8-6ZM10.5 8 2 19l3 3 11-8.5M13 4l7 7']
@@ -59,7 +60,7 @@ export function riffStage({who,avatar,sound,submit,art,mountChat}){
   if(next===mode)return
   mode=next
   controls.innerHTML=(mode==='pick'?
-   `<small>Choose secretly</small><div class="riffActions">${labels.map((name,i)=>`<button>${icon(i)}${name}</button>`).join('')}</div>`:
+   `<small>Choose secretly</small><div class="riffActions">${labels.map((name,i)=>`<button class="${tone(i)}">${icon(i)}${name}</button>`).join('')}</div>`:
    `<strong>${mode==='locked'?'You’re locked in':'Choosing in secret…'}</strong>`)+
    `<div class="riffGuide">${v.rules>=55?guide.replace('Each draws 1 card','1 free move each · Challenger first'):guide}</div>`
   controls.querySelectorAll('button').forEach((el,i)=>el.onclick=()=>submit(i))
@@ -77,7 +78,7 @@ export function riffStage({who,avatar,sound,submit,art,mountChat}){
   if(!reduced)[0,310,540].forEach(ms=>later(ms,()=>sound?.play('rally')))
   stage.querySelectorAll('.riffPick').forEach((el,k)=>later(reduced?0:740+430*k,()=>{
    const i=picks[k]
-   el.classList.add(i?'solo':'harmony')
+   el.classList.add(tone(i))
    el.innerHTML=icon(i)+labels[i]
    if(!reduced)sound?.play('play')
   }))

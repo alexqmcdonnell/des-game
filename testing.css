@@ -55,20 +55,21 @@ dialog.riffPanel{
 .riffBars i{width:4px;height:28px;border-radius:6px;background:#a2c4e3;animation:riffBeat .64s ease-in-out infinite alternate}
 .riffBars i:nth-child(even){animation-delay:-.5s;height:18px}
 .riffBars i:nth-child(3n+1){animation-delay:-.28s;height:12px}
-.riffPick.harmony,.riffPick.solo{color:#06182e;background:#70f3ea;animation:riffFlip .42s ease-out}
-.riffPick.solo{background:#ffad94}
+.riffPanel .harmony{--riff-fill:#59e58a;--riff-edge:#128449}
+.riffPanel .solo{--riff-fill:#ff9c43;--riff-edge:#b74d08}
+.riffPick.harmony,.riffPick.solo{color:#06182e;background:var(--riff-fill);animation:riffFlip .42s ease-out}
 .riffControls{background:#fffaf0;color:#081c33;padding:14px 16px 16px}
 .riffControls small{font-size:15px;font-weight:600}
 .riffActions{display:flex;gap:10px;margin:10px 0 0}
-.riffActions button{background:var(--ui-accent);font:700 clamp(14px,4vw,17px) var(--ui-sans);color:#081c33;flex:1;padding:0 4px;border:0;border-radius:14px;min-height:52px;cursor:pointer;box-shadow:0 3px #069891}
+.riffActions button{background:var(--riff-fill);font:700 clamp(14px,4vw,17px) var(--ui-sans);color:#081c33;flex:1;padding:0 4px;border:0;border-radius:14px;min-height:52px;cursor:pointer;box-shadow:0 3px var(--riff-edge)}
 .riffActions button:active{transform:translateY(2px);box-shadow:none}
 .riffActions svg{width:23px}
 .riffGuide{margin-top:14px;padding-top:9px;border-top:1px solid #10254325;display:grid;gap:6px;text-align:left;justify-content:center;font-size:clamp(13px,3.6vw,15px)}
 .riffGuide>div{display:flex;align-items:center;gap:12px}
 .riffGuide span{gap:4px;color:#405066}
 .riffGuide svg{width:21px;height:21px}
-.riffGuide svg:first-child,.riffGuide>div:first-child svg{color:#00736c}
-.riffGuide>div:nth-child(2) svg,.riffGuide>div:last-child svg:last-child{color:#af3b21}
+.riffGuide svg:first-child,.riffGuide>div:first-child svg{color:#0b753c}
+.riffGuide>div:nth-child(2) svg,.riffGuide>div:last-child svg:last-child{color:#ae4905}
 .riffResult{display:grid;align-content:center;gap:5px;min-height:86px}
 .riffResult strong{font:clamp(21px,6.6vw,28px)/1.15 Bungee,sans-serif}
 .riffResult.pop{animation:riffHit .47s both}
