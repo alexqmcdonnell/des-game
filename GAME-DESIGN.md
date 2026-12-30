@@ -1,5 +1,11 @@
 # Des of All Trades · Game design bible
 
+## Testing expansion only
+
+Gamemaster should let you complete the combination you’ve been planning all game. You reveal the card either way. Play it now to activate its power and risk a counterattack, or hold it for the final scoring puzzle. A card in hand avoids attacks on the team but can still be taken from your hand. Normal placement limits and attack timing apply.
+
+Harmonizing should be worth trusting a rival. Each gets a free move with powers, challenger first. A full team can optimize. Solo still offers the temptation to steal. Bots can negotiate without knowing what the other player will choose.
+
 Use the [design system](DESIGN-SYSTEM.md) to translate this intent into shared components and browser checks.
 
 **Build the best team of six.** A satisfying turn starts with noticing a possible combination, lifting a card and seeing exactly where it will land. Protect that sequence. A player returning after a distraction should recognize whose turn it is, what changed and what they can touch.

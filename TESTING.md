@@ -1,5 +1,9 @@
 # Expansion testing
 
+Rules 56 let Gamemaster reveal any remaining card and choose whether to play it with its power or keep it. Use the Doctor placement flow and normal entry checks. There is one Gamemaster and at most one active Captain per team. With 150 matched deals across 2–6 seats, rules 55 to 56 moved mean scores from 18.17 to 18.25, winners from 21.65 to 21.93 and rounds from 8.66 to 8.64. Bots played all 69 picks immediately. Watch how often humans decide to hold a pick.
+
+Rules 55 replace the shared Riff Off draw with a free move for each participant in order, challenger first. Resolve powers before handing off. No added draw, turn advance or early Final Optimization. A full team may swap even with no hand. Bot chatter is public before secret choices and independent of them. Run `node --test qa/harmony.test.mjs qa/instant-pick.test.mjs` and `node qa/captain49.mjs`.
+
 Rules 54 keep the three solo personalities. Normal play has seeded variation below a point when choosing a card. Placements, legal options and Final Optimization keep their precision. Bots weigh saving attacks, holding combo pieces through mowing and gifts, and the risk of Solo against having few cards.
 
 Only a voluntary hit with another eligible rival creates a grudge. Require a loss of 6 team points or a loss of at least 3 when removing a 6-point scorer, triple stack or Lawn with +4. Only the latest hit matters for the next two turns. Revenge affects close targets, never attack selection. Bots can speak once each in reaction, at most twice per game total. Up to two warnings identify exposed threats without disclosing scores. The reaction text is reconstructed during replay and never consumes a draw.

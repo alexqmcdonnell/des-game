@@ -65,6 +65,7 @@ function perspective(names,me){
     if(e.from!=null)entry.from=e.from
    }
   }
+  if(e.riffChallenge!=null)entry.riffChallenge=seat(e.riffChallenge)
   if(e.riff)Object.assign(entry,{riff:e.riff,duet:seat(e.duet),solo:e.solo})
   if(e.audit)entry.audit={...e.audit,rivals:e.audit.rivals.map(seat)}
   if(e.point)entry.point={...e.point,opponent:seat(e.point.opponent)}

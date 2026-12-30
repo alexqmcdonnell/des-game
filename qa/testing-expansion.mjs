@@ -5,7 +5,7 @@ import {countSteps} from '../score-count.mjs'
 import assert from 'node:assert/strict'
 let counts={},names=['Alex','Des','Jo','Rob','Lex','Hank']
 assert.equal(M.cards.reduce((s,c)=>s+c.count,0),100)
-for(const rules of [48,49,50,51,52,53,54]){
+for(const rules of [48,49,50,51,52,53,54,55,56]){
  const game=M.create(()=>.2,0,4,undefined,rules)
  const deck=[...game.deck,...game.hands.flat()]
  assert.equal(deck.length,rules>=50?100:101)
@@ -33,7 +33,9 @@ while(t.q){
  const prev=t.g.hands[q.i].length
  t.advance(idx);moves.push(idx)
  if(q.type==='search'){
- assert(t.g.hands[q.i].includes(choice.id))
+ assert.equal(t.q.type,'recoverTo')
+ assert.equal(t.q.id,choice.id)
+ assert.equal(t.g.hands[q.i].length,prev)
  for(const v of [...t.g.seats.map(i=>t.snapshot(i).v),t.publicView().v])
   assert.equal(v.log.find(x=>x.revealed)?.card.id,choice.id)
  }

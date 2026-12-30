@@ -14,7 +14,7 @@ export function pickFromDeck(question, submit, cards, reveal){
  const choices=question.options.map(({card},index)=>({card,index})).sort((a,b)=>a.card.name.localeCompare(b.card.name))
  const unavailable=cards.filter(c=>!choices.some(o=>o.card.id===c.id)).sort((a,b)=>a.name.localeCompare(b.name))
  function browse(back){
-  hint.textContent=reveal?'Choose 1 card to reveal and take.':'Choose 1 card for your hand.'
+  hint.textContent=question.playNow?'Reveal 1 card to play now or keep.':reveal?'Choose 1 card to reveal and take.':'Choose 1 card for your hand.'
   foot.replaceChildren()
   list.className='choices'
   list.replaceChildren(...choices.map(({card,index})=>{
@@ -29,7 +29,7 @@ export function pickFromDeck(question, submit, cards, reveal){
     list.className='chosen'
     list.innerHTML='<div class="pickCard">'+dreamFace(card,card.stars,true)+'</div>'
     foot.innerHTML='<button>Back</button><button class="ui-primary">Take card</button>'
-    if(reveal)foot.lastChild.textContent='Reveal & take'
+    if(reveal)foot.lastChild.textContent=question.playNow?'Reveal card':'Reveal & take'
     foot.firstChild.onclick=()=>browse(index)
     foot.lastChild.onclick=()=>{panel.close();submit(index)}
     foot.firstChild.focus()

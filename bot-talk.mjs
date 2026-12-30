@@ -15,6 +15,18 @@ export function botTalk(bots,styles){
  return ({log,rows,closing,turnNumber,round,rules},before,final)=>{
   if(!bots.length||!(rules>=54)||before>=log.length||final||closing)return
   const events=log.slice(0,log.length-before)
+  // Speak before either pick. No hidden choice or game RNG is consulted.
+  const challenge=events.find(e=>e.riffChallenge!=null)
+  if(challenge){
+   const {i:a,riffChallenge:b}=challenge
+   const speaker=bots.includes(b)?b:bots.includes(a)?a:null
+   if(speaker!=null){
+    const pitches={rush:'Let’s both take the free move, ',attack:'You trust me, ',engine:'One move each, ',balanced:'Harmonize with me, '}
+    const style=styles[speaker]??'balanced'
+    challenge.talk={speaker,target:speaker===a?b:a,prefix:pitches[style]??pitches.balanced,suffix:style==='rush'?'.':'?'}
+   }
+   return
+  }
   for(const event of events){
    const hit=event.grudge
    if(!hit||!bots.includes(hit.victim)||reacted.has(hit.victim)||reacted.size>=2||turnNumber-lastReaction<3)continue

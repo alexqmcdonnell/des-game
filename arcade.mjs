@@ -639,7 +639,7 @@ function launch(M){
    const out=scoring().getCard(event.removed??event.old)
    const played=scoring().getCard(event.placed)??c
    if(event.revealed){
-    title='Bend the Rules → '+whose(i)+' hand'
+    title=!event.delta?'Bend the Rules':'Bend the Rules → '+whose(i)+' hand'
     result=esc(c.name)
    }else if(event.stacked){
     title=who(i)+' · Final play'
@@ -1099,7 +1099,7 @@ function launch(M){
    const taking=p?.targetFirst&&p.type==='tradeOut'&&p.target===i&&p.slot===s
    const threat=p?.slot===s&&(!i&&p.type==='block'&&!blocking||p.type==='gift'&&p.j===i)
    const location='grid-column:'+(s%3+1)+';grid-row:'+(Math.floor(s/3)+1)
-   const label=(blocking&&pick>=0?'Place Security here':p?.type==='recoverTo'&&pick>=0?'Recover here':placing&&pick>=0?'Play here':remix?'Swap here':'Empty spot')+' · '+(s<3?'top ':'bottom ')+['left','center','right'][s%3]
+   const label=(blocking&&pick>=0?'Place Security here':p?.type==='recoverTo'&&pick>=0?(p.c===23?'Play here':'Recover here'):placing&&pick>=0?'Play here':remix?'Swap here':'Empty spot')+' · '+(s<3?'top ':'bottom ')+['left','center','right'][s%3]
    return '<div '+ability+'data-slot="'+s+'" data-point="'+point+'" style="'+location+'" class="position'+(action?' available':'')+(remix&&(swapFrom===s||finalPair?.includes(s))?' selected':'')+(taking||swapFrom===s&&remix&&c?' lifted':'')+(remix&&losesGrowth(s)?' growthLost':'')+(threat?' underAttack':'')+'" '+action+'>'+
     (c?card(c,showScores()&&!remix&&extra[s]?'boosted':'',-1,c.stars+(remix||!showScores()?0:extra[s])):'<button class="vacant" '+(action?'':'tabindex="-1"')+' aria-label="'+label+'">'+(action?'+':'')+'</button>')+lock+(pose?'<span class="poseTag">+'+M.STILL+'★ if no change</span>':'')+(stackHere||ready||eat>=0?'<span class="mowTag" aria-hidden="true">'+(stackHere?'Stack?':ready?'Mow?':'Eat?')+'</span>':'')+'</div>'
   }).join('')+'</div>'
@@ -1114,7 +1114,7 @@ function launch(M){
    const incoming=scoring().getCard(id)
    const name=old?.height>1?chefStack(old.height):old?.name
    const warning=removalLoss(old)
-   stageChoice(cell.querySelector('button'),k,old?'Replace '+name+' with '+incoming.name+'?':'Recover '+incoming.name+' here?',old?'Replace':'Recover',warning,warning?'openingChoice':'')
+   stageChoice(cell.querySelector('button'),k,old?'Replace '+name+' with '+incoming.name+'?':(p.c===23?'Play ':'Recover ')+incoming.name+' here?',old?'Replace':p.c===23?'Play':'Recover',warning,warning?'openingChoice':'')
    previewPlacement(root,cell,root.querySelector('.hand .recoveredCard'),incoming)
    return
   }
@@ -1257,6 +1257,7 @@ function launch(M){
  }
  function cornerHint(){
   const p=state.question
+  if(p?.harmony&&!mix)return p.hint
   if(p?.type==='offer')return p.c===16?'Choose a card to give '+who(p.j)+'.':'No '+scoring().getCard(p.request).name+'. Choose a card to give '+who(p.j)+'.'
   if(p?.type==='tradeOut')return p.hint
   if(p?.type==='recoverTo')return p.hint
@@ -1526,7 +1527,7 @@ function launch(M){
   const action=placingSecurity?{title:'Place Security',hint:''}:actionPrompt(p,v,who,swapFrom==null?null:mix[swapFrom]||{})
   const pass=p?.type==='play'&&!p.extra?p.options.findIndex(o=>o.pass):-1
   // Passing can also mean the only cards left are Security cards.
-  const playTitle=pass<0?'Play a card':my.slots.includes(null)?'Play Security':'Your team is full'
+  const playTitle=p?.harmony?'Free move':pass<0?'Play a card':my.slots.includes(null)?'Play Security':'Your team is full'
   const endTitle=p?.type==='endTurn'&&p.options.some(o=>o.hand!=null||o.mergeFrom!=null)?
    (p.options.some(o=>o.mow!=null)?'Stack or mow?':'Stack a Chef?'):p?.options.some(o=>o.eat!=null)?
    p.options.some(o=>o.mow!=null)?'Eat or mow?':'Eat at the Buffet?':'Mow for +1★?'

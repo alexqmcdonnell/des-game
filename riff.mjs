@@ -61,7 +61,7 @@ export function riffStage({who,avatar,sound,submit,art,mountChat}){
   controls.innerHTML=(mode==='pick'?
    `<small>Choose secretly</small><div class="riffActions">${labels.map((name,i)=>`<button>${icon(i)}${name}</button>`).join('')}</div>`:
    `<strong>${mode==='locked'?'You’re locked in':'Choosing in secret…'}</strong>`)+
-   `<div class="riffGuide">${guide}</div>`
+   `<div class="riffGuide">${v.rules>=55?guide.replace('Each draws 1 card','1 free move each · Challenger first'):guide}</div>`
   controls.querySelectorAll('button').forEach((el,i)=>el.onclick=()=>submit(i))
  }
  function reveal(e,v,done){
@@ -83,7 +83,7 @@ export function riffStage({who,avatar,sound,submit,art,mountChat}){
   }))
   later(reduced?0:1580,()=>{
    const title=clash?'Betrayal!':both?'Double Solo!':'Perfect harmony!'
-   const effect=clash?who(winner)+(winner===0&&!v.spectating?' steal':' steals')+' 1 teammate':rules[both?1:0][2]
+   const effect=clash?who(winner)+(winner===0&&!v.spectating?' steal':' steals')+' 1 teammate':e.riff==='moves'?'1 free move each · Challenger first':rules[both?1:0][2]
    controls.innerHTML='<div class="riffResult pop"><strong>'+title+'</strong><span></span></div>'
    controls.querySelector('span').textContent=effect
    sound?.play(clash?'steal':both?'guessMiss':'win')

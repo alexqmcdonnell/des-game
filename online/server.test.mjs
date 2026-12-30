@@ -950,7 +950,7 @@ test('Pickle accepts either throw first, keeps locks private and resolves racing
  assert.equal(table(read()).q.type,'target')
 })
 
-test('Riff Off · private locks in both orders, draws, theft and double Solo',async t=>{
+test('Riff Off · private locks in both orders, free moves, theft and double Solo',async t=>{
  const {start,act,db}=setup(t)
  await start(6)
  const read=()=>JSON.parse(db.prepare('SELECT payload FROM des_rooms').get().payload)
@@ -986,7 +986,9 @@ test('Riff Off · private locks in both orders, draws, theft and double Solo',as
   assert.deepEqual(read().moves.slice(-2),[left,right])
   let next=table(read())
   if(!left&&!right){
-   for(const seat of [i,j])assert.equal(next.g.hands[seat].length,engine.g.hands[seat].length+1+Number(next.g.turn===seat&&next.g.turnNumber!==engine.g.turnNumber))
+   assert.equal(next.g.log.find(e=>e.riff)?.riff,'moves')
+   assert.equal(next.q.harmony,true)
+   for(const seat of [i,j])assert.deepEqual(next.g.hands[seat],engine.g.hands[seat])
   }else{
    const count=g=>g.rows.flat().filter(x=>x!=null).length
    const before=count(next.g)

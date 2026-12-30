@@ -1,5 +1,7 @@
 # Picking up Des of All Trades
 
+**Testing only, rules 56.** New deals use the shared Riff Off moves and immediate Gamemaster option. Earlier deals retain their original choices. Check a mixed lobby for Riff Off chat, then play Gamemaster into slot six and test both replacement and keeping for Final Optimization. Captain is limited to one per team. See TESTING.md for comparison data.
+
 **Pickle Rally.** Both human seats choose immediately. A private lock survives reload. Commit the pair in attacker / defender order for existing replays. Only the two players poll every 250 ms during a point. Test with NODE_PATH set to your Playwright installation and node qa/rally-pair.cjs. Unfinished legacy points complete normally.
 
 **Invites.** Copy link uses the host name for message previews and keeps the room code in the fragment. From home, join an open lobby, invite an AI player or spectate a friends game. Already seated players can also invite instead of switching. Confirm switches and claim the new seat before releasing the original one. Verify host handoff with qa/join-lobby.cjs. Open the same lobby through Copy link or a saved seat. Keep pending invitations in the online popup until guests join. Test the guest and host flows with qa/online-list.cjs. Only an active solo results screen signals Joining soon. Run qa/invites.cjs and qa/spectate.cjs against local tables after changes to presence, lobby or results. Check the join button after a real final score and the roster during a deal.
