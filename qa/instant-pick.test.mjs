@@ -84,3 +84,9 @@ test('Perfect Spot scores by location and leaves old Pull Through deals intact',
  assert.equal(M.localScore([20,21,8,null,null,null],1),6)
  assert.equal(M.localScore([6,21,20,null,null,null],1),2)
 })
+test('Gamemaster can also play a chosen Chef onto an existing stack',()=>{
+ const s=pick(13,[M.pancakeId(2),4,3,8,7])
+ s.choose('recoverTo',o=>o.slot===0)
+ assert.equal(s.g.rows[0][0],M.pancakeId(3))
+ assert.deepEqual(s.g.trash,[])
+})

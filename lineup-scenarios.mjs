@@ -3102,3 +3102,17 @@ test('Team stacking is unavailable on old replays and in Final Optimization',()=
  assert.equal(final.type,'finalSwap')
  assert(!final.options.some(o=>o.mergeFrom!=null||o.stack))
 })
+test('Doctor adds a recovered Chef to a single Chef or an existing stack, even on a full team',()=>{
+ for(const full of [false,true])for(const height of [1,3]){
+  const s=setup([doctor],{team:[null,pancakeId(height),ref,pickle,diner,full?hiker:null],trash:[captain,chef],rules:RULES})
+  s.place()
+  s.pick('recover',o=>o.id===chef)
+  s.pick('recoverTo',o=>o.slot===1)
+  const event=s.g.log.find(e=>e.recovered)
+  assert.equal(s.g.rows[0][1],pancakeId(height+1))
+  assert.equal(event.placed,pancakeId(height+1))
+  assert.equal(event.old,null)
+  assert.deepEqual(s.g.trash,[captain])
+  s.next()
+ }
+})

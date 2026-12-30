@@ -1113,6 +1113,12 @@ function launch(M){
    const old=state.players[0].slots[slot]
    const cell=root.querySelector('.yours [data-pick="'+k+'"]')
    const incoming=scoring().getCard(id)
+   if(state.rules>=32&&id===13&&old?.height){
+    const placed=M.pile(ids(state.players[0].slots),slot,id)
+    confirmStack(cell.querySelector('button'),k,origin)
+    previewPlacement(root,cell,root.querySelector('.hand .recoveredCard'),scoring().getCard(placed),origin)
+    return
+   }
    const name=old?.height>1?chefStack(old.height):old?.name
    const warning=removalLoss(old)
    stageChoice(cell.querySelector('button'),k,old?'Replace '+name+' with '+incoming.name+'?':(p.c===23?'Play ':'Recover ')+incoming.name+' here?',old?'Replace':p.c===23?'Play':'Recover',warning,warning?'openingChoice':'')
@@ -1369,6 +1375,9 @@ function launch(M){
   back.onclick=changeTarget
   cue.querySelector('.commitMove').classList.add('swapAttack')
  }
+ function confirmStack(target,k,origin){
+  return stageChoice(target,k,'Add to Chef’s stack?','Stack','Stacking doesn’t count as a move.','',origin)
+ }
  function reviewPick(k,origin){
   const p=state.question,o=p.options[k],placing=p.type==='place',j=o.target??0
   const outgoing=state.players[j].slots[o.slot]
@@ -1390,7 +1399,7 @@ function launch(M){
    return
   }
   if(!placing&&p.c===11)return stageChoice(target,k,'Replace '+subject+'?','Next','Choose a card from your hand.')
-  if(placing&&incoming.id===13&&outgoing.height)return stageChoice(target,k,'Add to Chef’s stack?','Stack','Stacking doesn’t count as a move.','',origin)
+  if(placing&&incoming.id===13&&outgoing.height)return confirmStack(target,k,origin)
   if(placing){
    const warning=[openingHint(incoming,state),removalLoss(outgoing)].filter(Boolean).join(' ')
    return stageChoice(target,k,'Replace '+subject+' with '+incoming.name+'?','Replace',
