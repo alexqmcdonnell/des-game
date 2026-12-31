@@ -236,11 +236,49 @@ const code='ABCDEFGHJK',key=i=>String(i+1).repeat(64)
   await host.keyboard.press('Escape')
   assert.equal(await host.locator('#chatEntry').count(),0)
   assert(await host.locator('[data-phase=place]').isVisible())
+  // Delay the response after the server saves it. The next poll can
+  // acknowledge the send first, even while a second reply is queued.
+  let acknowledge,seen
+  const hold=new Promise(resolve=>{acknowledge=resolve})
+  const saved=new Promise(resolve=>{seen=resolve})
+  let first=true,throttled=false
+  await host.route('**/api/table',async route=>{
+   const body=route.request().postDataJSON()
+   if(body.action!=='chat')return route.continue()
+   if(body.text==='Next one'&&!throttled){
+    throttled=true
+    return route.fulfill({status:429,json:{error:'Wait a moment before sending again.'}})
+   }
+   if(body.text==='Unsent')return route.abort()
+   if(!first)return route.continue()
+   first=false
+   const response=await route.fetch()
+   seen()
+   await Promise.race([hold,new Promise(resolve=>setTimeout(resolve,4000))])
+   await route.fulfill({response})
+  })
   await host.tap('#tableChat')
   await host.fill('#chatEntry input','<b>Thanks!</b>')
   await host.press('#chatEntry input','Enter')
+  assert.equal(await host.locator('.chatCall span:last-child').textContent({timeout:450}),'<b>Thanks!</b>')
+  await saved
+  await host.tap('.chatCall')
+  await host.fill('#chatEntry input','Next one')
+  await host.press('#chatEntry input','Enter')
+  assert.deepEqual((await host.locator('.chatHistory .own span').allTextContents()).slice(-2),['<b>Thanks!</b>','Next one'])
   await guest.waitForSelector('.chatCall')
   assert.equal(await guest.locator('.chatCall span:last-child').textContent(),'<b>Thanks!</b>')
+  acknowledge()
+  await host.waitForFunction(()=>document.querySelectorAll('.chatHistory .own[aria-busy]').length===0)
+  assert(throttled)
+  await host.fill('#chatEntry input','Unsent')
+  await host.press('#chatEntry input','Enter')
+  await host.waitForSelector('.chatHistory small:not(:empty)')
+  assert.equal(await host.inputValue('#chatEntry input'),'Unsent')
+  assert(! (await host.innerText('.chatHistory [role=log]')).includes('Unsent'))
+  await host.fill('#chatEntry input','')
+  await host.tap('[aria-label="Close chat"]')
+  await host.waitForSelector('.chatHistory',{state:'detached'})
   assert.equal(await guest.locator('.chatCall b').count(),1)
   await guest.tap('#tableChat')
   assert(await guest.locator('.chatCall').isVisible())
@@ -260,6 +298,8 @@ const code='ABCDEFGHJK',key=i=>String(i+1).repeat(64)
   await guest.tap('.shared .ticker')
   await guest.waitForSelector('.chatHistory [role=log] p')
   const history=await guest.innerText('.chatHistory [role=log]')
+  assert.equal(history.split('Next one').length,2,history)
+  assert.equal(history.split('<b>Thanks!</b>').length,2,history)
   assert(history.includes('Ready?')&&history.includes(sample)&&!history.includes('thinking'),history)
   await capture(guest,'play-history')
   assert(await guest.locator('.chatHistory').evaluate(d=>{

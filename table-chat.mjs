@@ -23,7 +23,7 @@ export function tableChat(post){
  bubble.setAttribute('role','status')
  bubble.setAttribute('aria-atomic','true')
  const queue=[]
- let last=0,shared,timer,exit,editing=false,sending=false,current,resume
+ let last=0,shared,timer,exit,editing=false,current,resume,disposed=false,ownFace=0
  function release(){
   resume?.()
   resume=null
@@ -130,7 +130,7 @@ export function tableChat(post){
   closing.onfinish=()=>dialog.close()
  }
  send.onpointerdown=e=>{
-  if((dialog.open||dock)&&document.activeElement===input)e.preventDefault()
+  if(document.activeElement===input)e.preventDefault()
  }
  function openHistory(){
   if(dialog.open)return
@@ -300,44 +300,67 @@ export function tableChat(post){
  // Keep the keyboard and dialog position stable between pointerdown and click.
  form.firstElementChild.onpointerdown=e=>{if(dock&&document.activeElement===input)e.preventDefault()}
  form.firstElementChild.onclick=close
- function validate(){send.disabled=sending||!input.value.trim()}
+ // Show local sends immediately. Serialize the requests so a poll and
+ // the POST can acknowledge the same row, even for identical messages.
+ const outbox=[]
+ function validate(){send.disabled=!input.value.trim()||outbox.length>=8}
  input.oninput=validate
- form.onsubmit=async e=>{
-  e.preventDefault()
-  if(sending||!input.value.trim())return
-  const text=input.value.trim()
-  // Only one send can be in flight. Either polling or the POST can confirm it first.
-  const optimistic=dialog.open
-  if(optimistic){
-   pending={text:text.normalize('NFC').replace(/[\p{Cc}\u202a-\u202e\u2066-\u2069]/gu,' ').replace(/\s+/gu,' ').trim(),
-    row:record({own:true,name:'You',text,pending:true})}
-   input.value=''
-   input.focus({preventScroll:true})
-  }
-  sending=true
-  validate()
-  if(!dialog.open&&!dock)close()
-  error.textContent=''
-  try{
-   await post(text)
-   if(!optimistic&&input.value.trim()===text){input.value='';foldRiff()}
-  }catch(e){
-   if(optimistic){
-    if(!pending)return // A poll already confirmed delivery.
-    pending.row.remove()
+ function announce(message){
+  if(current)dismiss()
+  queue.unshift(message)
+  show()
+ }
+ async function deliver(){
+  while(outbox.length&&!disposed){
+   const item=outbox[0]
+   pending=item
+   try{
+    await post(item.text,item.after)
+   }catch(e){
+    if(disposed)return
+    if(pending===item){ // A successful poll supersedes a lost POST response.
+     item.row.remove()
+     const index=queue.indexOf(item)
+     if(index!==-1)queue.splice(index,1)
+     if(current===item)dismiss()
+     if(!input.value)input.value=item.text
+     const notice=input.value===item.text?e.message:'Not sent — '+item.text
+     if(dock){latest.textContent=notice;foldRiff()}
+     else if(dialog.open)error.textContent=notice
+     else if(strip.isConnected)headline(notice)
+     else announce({name:'Chat',text:notice,face:0})
+    }
+   }finally{
     pending=null
-    if(!input.value)input.value=text
+    outbox.shift()
+    validate()
    }
-   if(dock){latest.textContent=e.message;foldRiff();return}
-   if(dialog.open){error.textContent=e.message;return}
-   queue.unshift({name:'Chat',text:e.message,face:0})
-   show()
-  }finally{sending=false;validate()}
+  }
+ }
+ form.onsubmit=e=>{
+  e.preventDefault()
+  const text=input.value.normalize('NFC').replace(/[\p{Cc}\u202a-\u202e\u2066-\u2069]/gu,' ').replace(/\s+/gu,' ').trim()
+  if(!text||outbox.length>=8)return
+  const item={own:true,name:'You',face:ownFace,text,after:eventCount,pending:true}
+  item.row=record(item,item.after)
+  item.row.setAttribute('aria-busy','true')
+  outbox.push(item)
+  input.value=''
+  error.textContent=''
+  validate()
+  if(dialog.open)input.focus({preventScroll:true})
+  else if(dock)foldRiff()
+  else{
+   close()
+   announce(item)
+  }
+  if(outbox.length===1)deliver()
  }
  return {
   mountRiff,
   get last(){return last},
   update(room,items,initial){
+   ownFace=room.faces?.[room.me]??ownFace
    if(!items?.length||items.at(-1).id<=last)return
    for(const m of items){
     if(m.id<=last)continue
@@ -347,6 +370,7 @@ export function tableChat(post){
     if(own&&pending?.text===m.text){
      const row=pending.row
      pending=null
+     row.removeAttribute('aria-busy')
      row.lastElementChild.textContent=m.text
      const order=(m.after??eventCount)+.5
      if(Number(row.dataset.order)!==order){row.remove();insert(row,order)}
@@ -356,7 +380,10 @@ export function tableChat(post){
     record(message,m.after,initial)
     if(initial||dock||dialog.open||strip.isConnected||room.status==='lobby')continue
     queue.push(message)
-    if(queue.length>5)queue.shift()
+    if(queue.length>5){
+     const oldest=queue.findIndex(entry=>!entry.own)
+     if(oldest!==-1)queue.splice(oldest,1)
+    }
    }
    show()
   },
@@ -390,6 +417,8 @@ export function tableChat(post){
    if(queue.length)queueMicrotask(show)
   },
   dispose(){
+   disposed=true
+   outbox.length=0
    clearTimeout(replyTimer)
    strip.remove()
    viewportEvents?.abort()

@@ -205,7 +205,8 @@ function launch(M){
    myName=knownName()||M.names[me]
    presence('ai',{name:myName,face:playerFaces[me]})
    // Solo messages use the same ticker, without a room or network request.
-   soloChat=tableChat(text=>soloChat.update({me,faces:playerFaces},[{seat:me,text,id:soloChat.last+1}]))
+   soloChat=tableChat((text,after)=>soloChat.update({me,faces:playerFaces},[{seat:me,text,after,id:soloChat.last+1}]))
+   soloChat.update({me,faces:playerFaces},[])
    ;({g,dealt}=session)
    root.dataset.players=players
    root.style.setProperty('--rivals',players-1)

@@ -68,14 +68,21 @@ export function connect({endpoint,onState,onWatchEnd,cover}){
  let auth=null,data=null,draft=null,request=null,timer,offline=false,checkMove=false,storageOK=true
  let chat
  function clearChat(){chat?.dispose();chat=null}
- async function postMessage(text){
+ async function postMessage(text,after){
   const current=chat,game=data.game
   const controller=new AbortController()
   const timeout=setTimeout(()=>controller.abort(),10000)
   try{
-   const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','X-Des-Rules':String(RULES)},
+   const sendChat=()=>fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','X-Des-Rules':String(RULES)},
     credentials:'same-origin',cache:'no-store',referrerPolicy:'no-referrer',signal:controller.signal,
-    body:JSON.stringify({action:'chat',...auth,game,text,after:data.snapshot?.v.log.length??0})})
+    body:JSON.stringify({action:'chat',...auth,game,text,after})})
+   let response=await sendChat()
+   // A 429 explicitly rejected the write. Never retry an ambiguous timeout.
+   if(response.status===429){
+    await new Promise(resolve=>setTimeout(resolve,750))
+    if(chat!==current||data.game!==game)return
+    response=await sendChat()
+   }
    const reply=await response.json()
    if(!response.ok)throw Error(reply.error||'Message not sent.')
    if(chat===current&&reply.game===game)chat.update(replayLobby??data,reply.chat)
