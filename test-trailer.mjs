@@ -1,8 +1,8 @@
-// The 40-second cut lives in Testing KV as ny40c-0 through ny40c-20 and ny40c-poster.
+// The 40-second cut lives in Testing KV as ny40d-0 through ny40d-20 and ny40c-poster.
 // Serve just the requested bytes so mobile players can seek without loading the full film.
 const chunkSize=750000
 export async function trailerResponse(req,store,poster,base){
- const size=poster?196342:15116589
+ const size=poster?196342:15271749
  const headers={...base,'Content-Type':poster?'image/jpeg':'video/mp4','Cache-Control':'private, max-age=3600','Accept-Ranges':'bytes'}
  const range=/^bytes=(\d*)-(\d*)$/.exec(req.headers.get('Range')||'')
  let start=0,end=size-1,status=200
@@ -18,7 +18,7 @@ export async function trailerResponse(req,store,poster,base){
  const stream=new ReadableStream({
   async pull(controller){
    const index=Math.floor(start/chunkSize)
-   const data=await store.get(poster?'ny40c-poster':'ny40c-'+index,'arrayBuffer')
+   const data=await store.get(poster?'ny40c-poster':'ny40d-'+index,'arrayBuffer')
    const next=Math.min(end+1,(index+1)*chunkSize)
    controller.enqueue(new Uint8Array(data,start%chunkSize,next-start))
    start=next

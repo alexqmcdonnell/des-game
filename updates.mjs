@@ -33,7 +33,7 @@ export function openUpdates(){
  <span class="notesEyebrow">Introducing</span>
  <h3>New Year Expansion</h3>
  <p>Four new Deses have entered the game.</p>
- <video controls playsinline preload="none" poster="/expansion-poster.jpg?v=ny40c" aria-label="New Year Expansion trailer" src="/expansion-trailer.mp4?v=ny40c"></video>
+ <video controls playsinline preload="none" poster="/expansion-poster.jpg?v=ny40d" aria-label="New Year Expansion trailer" src="/expansion-trailer.mp4?v=ny40d"></video>
  </div>
  <div class="notesCast">${newcomers.map(feature).join('')}</div>
  <div class="notesLetter"><h3>More cards in hand</h3>
@@ -47,7 +47,7 @@ export function openUpdates(){
  <p>Tap the online count on the main menu or in your lobby to see who’s around. You can invite someone to play, join their lobby or spectate a game in progress.</p>
  <p>Playing against AI when an invite comes in? Choose <strong>Join now</strong> or <strong>After this game</strong>.</p>
  <h3>Leaderboard</h3>
- <p>Can you beat Des’s 32★ team? Open the Leaderboard from the main menu to see the top 5 teams of all time. Tap a card to see how it scored. New entries also show when the game was played and who it was against.</p>
+ <p>Can you beat Des’s 32★ team? Open the Leaderboard from the main menu to see the top 5 teams of all time. Tap a card to see how it scored.</p>
  <strong>— The Des of All Trades dev team</strong>
  </div></article>`
  document.body.append(sheet)

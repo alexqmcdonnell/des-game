@@ -90,7 +90,7 @@ for(const route of staticPaths){
  assert.equal((await cloudFetch(route)).status,404,'Unexpected embedded asset '+route)
 }
 // Review pages and the long trailer must never enter the offline preload.
-for(const file of ['expansion.mjs','testing.css','expansion-trailer.mp4']){
+for(const file of ['expansion.mjs','testing.css','expansion-poster.jpg','expansion-trailer.mp4']){
  const publicCopy=await readFile(new URL('../dist/public/'+file,import.meta.url))
  assert.deepEqual(publicCopy,await readFile(new URL('../'+file,import.meta.url)))
  assert.equal((await req('/'+file)).status,404)

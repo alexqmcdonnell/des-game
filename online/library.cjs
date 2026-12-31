@@ -14,7 +14,7 @@ module.exports=async function library(root,dir,allowed,pages){
   'story/references/reinhardt.png','story/references/mercy.png','story/references/tracer.png',
   'playtest.html','jockey.html','playtest.css','playtest.mjs','jockey.mjs','playtest-data.mjs','jockey-data.mjs','playtest-ui.mjs',
   'cards.html','boxes.html','guide.html','backs.html','review.html','report.html','swipe.html',
-  'expansion-trailer.mp4','testing.css','table.css','lineup.css','deck.css','boxes.css','review.css','deck.mjs','boxes.mjs',
+  'expansion-trailer.mp4','expansion-poster.jpg','testing.css','table.css','lineup.css','deck.css','boxes.css','review.css','deck.mjs','boxes.mjs',
   'lineup-cards.mjs','expansion.mjs','sound.mjs','dream-face.mjs','icons.mjs','packaging/posters/headliner.webp',
   // Preserve direct links to the original two-sided insert.
   'design/lineup/family-guide.pdf','design/lineup/guide-front.png','design/lineup/guide-back.png',
