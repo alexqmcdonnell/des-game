@@ -114,6 +114,24 @@ export function tableChat(post){
  const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
  let viewportEvents,closing,pending
  const {viewport,bounds}=chatViewport()
+ // The quick reply normally covers the private prompt. While the keyboard
+ // is open, follow its edge even if Safari pans after the initial resize.
+ let quickEvents
+ function fitReply(){
+  const {top,bottom}=bounds()
+  const keyboardUp=bottom-top<innerHeight-90
+  form.classList.toggle('keyboardReply',keyboardUp)
+  if(keyboardUp)form.style.setProperty('--reply-bottom',bottom+'px')
+  else form.style.removeProperty('--reply-bottom')
+ }
+ function endReply(){
+  quickEvents?.abort()
+  quickEvents=null
+  form.classList.remove('keyboardReply')
+  form.style.removeProperty('--reply-bottom')
+  editing=false
+  button.hidden=false
+ }
  function fitChat(){
   const pinned=log.scrollHeight-log.scrollTop-log.clientHeight<20
   const {top,bottom}=bounds()
@@ -136,8 +154,7 @@ export function tableChat(post){
   if(dialog.open)return
   dialog.classList.toggle('lobbyPopup',strip.isConnected&&strip.nextElementSibling?.id==='roomNote')
   if(current)leave()
-  editing=false
-  button.hidden=false
+  endReply()
   document.body.append(dialog)
   dialog.append(form)
   viewportEvents=new AbortController()
@@ -213,8 +230,7 @@ export function tableChat(post){
    return
   }
   if(dialog.open)dialog.close()
-  editing=false
-  button.hidden=false
+  endReply()
   latest.textContent='Chat'
   if(pendingPitch)riffMessage(pendingPitch)
   pendingPitch=null
@@ -282,15 +298,20 @@ export function tableChat(post){
  function close(){
   if(dock){foldRiff();return}
   if(dialog.open){closeHistory();return}
-  editing=false
+  endReply()
   form.remove()
-  button.hidden=false
   show()
  }
  button.onclick=()=>{
   editing=true
   button.hidden=true
   shared.parentElement.querySelector('.personal').append(form)
+  quickEvents=new AbortController()
+  const options={signal:quickEvents.signal}
+  viewport?.addEventListener('resize',fitReply,options)
+  viewport?.addEventListener('scroll',fitReply,options)
+  window.addEventListener('resize',fitReply,options)
+  fitReply()
   input.focus({preventScroll:true})
  }
  form.onkeydown=e=>{
@@ -417,6 +438,7 @@ export function tableChat(post){
    if(queue.length)queueMicrotask(show)
   },
   dispose(){
+   endReply()
    disposed=true
    outbox.length=0
    clearTimeout(replyTimer)

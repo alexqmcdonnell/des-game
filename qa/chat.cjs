@@ -67,6 +67,21 @@ const code='ABCDEFGHJK',key=i=>String(i+1).repeat(64)
    return pill.width>=area.width-20&&pill.top>=area.top&&pill.top<=area.top+10&&
     document.activeElement===el.querySelector('input')
   }))
+  // A phone can pan the visual viewport again after the keyboard appears.
+  await solo.evaluate(()=>{
+   window.keyboard=(height,offsetTop,event)=>{
+    Object.defineProperties(visualViewport,{height:{value:height,configurable:true},offsetTop:{value:offsetTop,configurable:true}})
+    visualViewport.dispatchEvent(new Event(event))
+   }
+  })
+  for(const [height,offset,event] of [[440,0,'resize'],[440,132,'scroll'],[355,56,'resize']]){
+   await solo.evaluate(args=>window.keyboard(...args),[height,offset,event])
+   const rect=await solo.locator('#chatEntry').boundingBox()
+   assert(Math.abs(rect.y+rect.height-(height+offset-10))<2,'Quick reply should track the keyboard')
+   assert.equal(await solo.inputValue('#chatEntry input'),'What a play!')
+  }
+  await solo.evaluate(()=>window.keyboard(innerHeight,0,'resize'))
+  assert.deepEqual(await solo.locator('.formation.yours').boundingBox(),team)
   await solo.tap('#chatEntry [type=submit]')
   await solo.waitForSelector('.chatCall')
   assert.equal((await solo.locator('.chatCall').textContent()).trim(),'YouWhat a play!')
