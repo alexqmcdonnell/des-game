@@ -312,7 +312,7 @@ dialog.releaseNotes{
 dialog.releaseNotes[open]{display:flex;flex-direction:column}
 .releaseNotes::backdrop{background:#020d20cc;backdrop-filter:blur(5px)}
 .releaseNotes .notesBar{display:flex;justify-content:space-between;align-items:center;flex:none;padding:6px 10px 6px var(--pad);background:var(--navy);color:white}
-.releaseNotes .notesBar button{display:grid;place-items:center;width:44px;height:44px;border:none;background:#ffffff12;border-radius:50%;color:white}
+.releaseNotes .notesBar button{display:grid;place-items:center;box-sizing:border-box;padding:0;line-height:0;width:44px;height:44px;border:none;background:#ffffff12;border-radius:50%;color:white}
 .releaseNotes article{overflow:auto;overscroll-behavior:contain;min-height:0;outline:none}
 .releaseNotes :is(h2,h3,h4,p){margin:0;color:inherit}
 .releaseNotes h2{font:700 20px/1.2 var(--ui-sans)}
