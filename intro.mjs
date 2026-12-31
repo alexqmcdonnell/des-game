@@ -96,7 +96,7 @@ function openCover(wall,menu){
   ],630,490,'linear')
   move(hero,[{scale:1.22},{scale:1}],740,495)
   move(menu.querySelector('h2'),[{opacity:0,transform:'translateY(22px) scale(.62)'},{opacity:1,transform:'scale(1.07)',offset:.64},{transform:'none'}],400,645)
-  for(const [i,part] of [...menu.querySelectorAll('.purpose,.playModes>*,.learnRow,.coverMenu')].entries()){
+  for(const [i,part] of [...menu.querySelectorAll('.showUpdates,.playModes>*,.learnRow,.coverMenu')].entries()){
    move(part,[{opacity:0,transform:'translateY(24px)'},{opacity:1,transform:'none'}],320,680+i*45)
   }
   Promise.allSettled(flights.map(f=>f.finished)).then(finish)
@@ -187,14 +187,18 @@ export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound
  </details>
  <section class="teach">
   <div class="mainChoices">
-  <div class="purpose"><p>Des is a man of many talents. But what is the optimal combination of his skills?</p></div>
+  <button type="button" class="showUpdates" aria-haspopup="dialog" aria-label="New Year Expansion updates">
+   <span class="expansionCast" aria-hidden="true">${[20,21,22,23].map(id=>`<img src="${dreamArt(id)}" alt="">`).join('')}</span>
+   <span>New Year<br>Expansion</span>
+   ${arrow}
+  </button>
   ${resumeOnline}
   ${resumeRound?'<button class="resumeTable" autofocus>Resume round '+resumeRound+'<small>'+players+' players</small></button>':''}
   <div class="playModes">
    ${together?'<a href="online.html" class="withFriends">'+friends+'Play vs friends'+arrow+'</a>':''}
    <button class="qsStart" ${resumeRound?'':'autofocus'}>${cpu}${players?'Play vs AI':'Back to the game'}${arrow}</button>
   </div>
-  <div class="learnRow"><button type="button" class="qsTeach" aria-haspopup="dialog">How to play</button><button type="button" class="showUpdates" aria-haspopup="dialog">Updates</button>${together?'<button type="button" class="openLive" hidden aria-haspopup="dialog">Live now</button>':''}</div>
+  <footer class="learnRow"><button type="button" class="qsTeach" aria-haspopup="dialog">How to play</button>${together?'<button type="button" class="openLive" hidden aria-haspopup="dialog">Live now</button>':''}</footer>
   </div>
   ${players?`<section class="aiOptions" aria-labelledby="aiLabel" inert>
    <div class="aiHeading">
@@ -305,7 +309,7 @@ export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound
  window.addEventListener('pageshow',e=>{
   if(!e.persisted||roomPanel)return
   dlg.querySelector('.onlineReturn')?.remove()
-  dlg.querySelector('.purpose').insertAdjacentHTML('afterend',onlineLink())
+  dlg.querySelector('.showUpdates').insertAdjacentHTML('afterend',onlineLink())
   connectivity()
  },{signal:routes.signal})
  function returnHome(){
@@ -317,7 +321,7 @@ export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound
   roomPanel=null
   dlg.classList.remove('roomSpread')
   dlg.querySelector('.onlineReturn')?.remove()
-  dlg.querySelector('.purpose').insertAdjacentHTML('afterend',onlineLink())
+  dlg.querySelector('.showUpdates').insertAdjacentHTML('afterend',onlineLink())
   connectivity()
   dlg.scrollTop=0
   showSetup(toAI)

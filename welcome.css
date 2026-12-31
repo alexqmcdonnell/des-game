@@ -35,9 +35,25 @@ dialog.dreamWelcome::backdrop,body.atLobby:has(#board.lineup){
 }
 .lid .wordmark{display:block;width:auto;height:min(29cqw,22cqh);stroke:none}
 .dreamWelcome .teach{width:100%;min-width:0;padding:clamp(23px,3.8vw,50px);align-self:center}
-.dreamWelcome .purpose{
- font:700 clamp(21px,2.4vw,28px)/1.22 Bitter,Georgia,serif;color:var(--ink);
- letter-spacing:-.035em;text-align:center;text-wrap:balance;margin:0 0 26px
+/* Share the same four portraits and action as the full release notes. */
+.dreamWelcome .mainChoices{container-type:inline-size}
+.dreamWelcome .showUpdates{
+ display:grid;grid-template-columns:42% 1fr auto;align-items:center;gap:4cqi;
+ width:100%;height:clamp(64px,24cqi,96px);margin:0 0 clamp(12px,2dvh,20px);
+ padding:0 4cqi 0 0;border:0;border-radius:15px;overflow:hidden;
+ background:var(--ink);color:var(--paper);text-align:left;
+ font:400 clamp(14px,5.2cqi,22px)/1.16 Bungee,sans-serif;box-shadow:none
+}
+.dreamWelcome .showUpdates>span:nth-child(2){font-family:Bungee,sans-serif;letter-spacing:0;white-space:nowrap}
+.showUpdates .expansionCast{display:flex;height:100%;min-height:0;overflow:hidden}
+.expansionCast img{height:100%;width:28%;object-fit:cover;object-position:50% 34%;clip-path:polygon(14% 0,100% 0,86% 100%,0 100%);margin-left:-3%}
+.expansionCast img:first-child{object-position:10% 32%}
+.expansionCast img:nth-child(3){object-position:40% 35%}
+.dreamWelcome .showUpdates svg{width:clamp(26px,8cqi,34px);height:auto;box-sizing:border-box;padding:4px;border-radius:50%;color:var(--ink);background:var(--highlight)}
+.dreamWelcome .showUpdates:hover{background:var(--ui-ink-hover)}
+@media(prefers-reduced-motion:no-preference){
+ .showUpdates svg{transition:translate .18s ease-out}
+ .showUpdates:hover svg{translate:2px 0}
 }
 .dreamWelcome .playModes{display:grid;grid-template-columns:1fr;gap:13px}
 .dreamWelcome .playModes .withFriends,.dreamWelcome .playModes .qsStart,.dreamWelcome .resumeTable,.aiOptions .aiDone{
@@ -105,7 +121,6 @@ dialog.dreamWelcome::backdrop,body.atLobby:has(#board.lineup){
  .roomSpread .roomPanel{
   padding:clamp(16px,2.6dvh,28px) clamp(18px,6vw,32px) max(10px,env(safe-area-inset-bottom))
  }
- .dreamWelcome .purpose{font-size:clamp(17px,2.45dvh,22px);margin:0 0 clamp(13px,2.4dvh,24px)}
  .dreamWelcome .playModes>*:is(.qsStart,.withFriends){min-height:clamp(50px,7.1dvh,62px)}
  .dreamWelcome .learnRow{margin-top:11px}
 }
@@ -116,7 +131,6 @@ dialog.dreamWelcome::backdrop,body.atLobby:has(#board.lineup){
  dialog.dreamWelcome[open],.roomSpread{width:min(97vw,860px);grid-template-columns:36% minmax(0,1fr);border-radius:17px}
  .lid{min-height:90dvh}
  .dreamWelcome .teach{padding:12px 24px}
- .dreamWelcome .purpose{font-size:18px;margin:0 0 10px}
  .dreamWelcome .playModes{gap:10px}
  .dreamWelcome .playModes .withFriends,.dreamWelcome .playModes .qsStart{min-height:44px;padding:8px 16px}
  .dreamWelcome .learnRow{margin:6px 0 0;padding:0}
@@ -141,10 +155,6 @@ dialog.dreamWelcome::backdrop{background:transparent}
  .artWall>div:nth-child(even){animation-direction:reverse;animation-duration:310s}
  @keyframes artDrift{to{transform:translateX(-50%)}}
 }
-.dreamWelcome .teach .purpose{font:400 clamp(16px,2.35dvh,21px)/1.28 Bitter,Georgia,serif;letter-spacing:-.015em;margin-bottom:clamp(10px,2.3dvh,22px)}
-.dreamWelcome .purpose p{margin:0;font:inherit;color:inherit;text-align:center}
-.dreamWelcome .purpose p+p{margin-top:.65em}
-@media(max-height:680px){.dreamWelcome .teach .purpose{font-size:14px}}
 .dreamWelcome .playModes:has(.withFriends){grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(8px,1.5vw,14px)}
 .dreamWelcome .playModes:has(.withFriends)>:is(.qsStart,.withFriends){
  min-width:0;min-height:clamp(74px,11dvh,104px);flex-direction:column;justify-content:center;
@@ -245,7 +255,7 @@ dialog.dreamWelcome.roomSpread>.teach{display:none}
 
 .coverMenu .offlineStatus{display:flex;align-items:center;gap:6px;padding:9px 15px;color:var(--ink);font:400 13px/1.3 var(--ui-sans, system-ui)}
 .dreamWelcome a[aria-disabled="true"]{opacity:.5;cursor:default}
-.dreamWelcome .learnRow{gap:clamp(12px,4vw,24px)}
+.dreamWelcome .learnRow{gap:clamp(12px,4vw,24px);flex-wrap:wrap}
 .dreamWelcome .learnRow .openLive{color:#00675f;font-variant-numeric:tabular-nums}
 .openLive:before{content:'';width:7px;height:7px;border-radius:50%;background:#00a69d;box-shadow:0 0 0 3px #00a69d20}
 .dreamWelcome .teach>.aiOptions[inert]{display:none}
@@ -293,12 +303,6 @@ dialog.socialToast button+button{background:transparent;color:inherit}
 dialog.socialToast button+button:is(:focus-visible,:hover){text-decoration:underline;text-underline-offset:3px}
 
 /* A letter from the team. The cover stays mounted underneath. */
-.dreamWelcome .learnRow{column-gap:clamp(9px,3.4vw,18px);flex-wrap:wrap}
-.dreamWelcome .learnRow button{white-space:nowrap}
-@media(max-width:410px){
- .dreamWelcome .learnRow:has(.openLive:not([hidden])){margin-inline:-10px;column-gap:10px}
- .dreamWelcome .learnRow:has(.openLive:not([hidden])) button{font-size:clamp(12px,3.65vw,14px)}
-}
 dialog.releaseNotes{
  --pad:clamp(16px,4vw,30px);--navy:#0b1d36;
  width:min(94vw,640px);max-width:none;max-height:94dvh;max-height:min(94dvh,960px);
