@@ -1,0 +1,197 @@
+.roomLinks:has(#roomPractice)::before{display:none}
+.roomLinks #roomPractice{font-weight:700;color:var(--ui-ink)}
+dialog.practice[open]{
+ --paper:var(--ui-paper);--ink:var(--ui-ink);--accent:var(--ui-accent);
+ display:grid;grid-template-rows:auto auto minmax(0,1fr);--coach-gap:10px;gap:var(--coach-gap);
+ width:min(96vw,510px);height:min(98dvh,920px);max-width:none;max-height:none;
+ box-sizing:border-box;overflow:hidden;padding:0 6px 10px;border:0;margin:auto;
+ border-radius:22px;background:transparent;color:white;font:500 16px/1.3 var(--ui-sans);text-align:left
+}
+dialog.practice::backdrop{background:radial-gradient(ellipse at 45% 25%,#203d62,#09162d 80%)}
+.practice button{cursor:pointer}
+.practiceBar,.practiceCoach,.practiceCue,.practiceBottom{display:flex;align-items:center}
+.practiceBar [data-exit] svg,.practiceAction svg{width:22px;height:22px}
+#board .practice .practiceBar [data-exit]{background:#ffffff16;color:white}
+.practiceBar{gap:8px;padding-right:8px}
+#board .practice .practiceBar h2{margin:0;text-align:left;color:inherit;font:650 16px/1.12 var(--ui-sans);letter-spacing:0}
+
+.practiceMat{grid-row:3}
+#board .practice:not(.graded) .practiceMat .finalSlot .chefCount{display:grid;top:auto;bottom:31cqw;width:26cqw;font-size:14cqw}
+#board .practiceBar strong{color:white}
+.practiceMat{background:var(--paper);color:var(--ink);border-radius:20px;display:grid;grid-template-rows:auto minmax(0,1.95fr) minmax(0,1fr);gap:10px;padding:12px;min-height:0}
+.practiceCue{gap:8px;min-height:48px;justify-content:center}
+.practiceCue h2{flex:1;margin:0;text-align:left;color:inherit}
+.practiceCue button,.practiceBottom button.practiceAction{
+ display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 12px;min-height:44px;
+ border:1px solid #14264026;border-radius:14px;box-shadow:none;color:var(--ink);background:#e9ecec;font:var(--ui-font)
+}
+.practiceBottom button.practiceAction{
+ background:var(--accent);box-shadow:var(--ui-lift);border:0
+}
+.practiceField,.practiceHand{container-type:size;display:grid;place-items:center;min-height:0;min-width:0}
+#board .practiceField .finalTeam{--col-gap:7px;--row-gap:7px;width:min(100%,calc((100cqh - var(--row-gap))*3/2.8 + 2 * var(--col-gap)))}
+.practiceBottom{flex-direction:column;gap:6px;border-top:1px solid #0b213324;padding-top:6px}
+.practiceHand{flex:1;width:100%;display:flex;justify-content:center;align-items:center;padding-bottom:4px}
+#board .practiceHand .finalSlot{width:min(33cqw,calc(92cqh / 1.4),124px);transform-origin:50% 105%}
+#board .practiceHand .finalSlot:first-child{rotate:-5deg;translate:16% 3%}
+#board .practiceHand .finalSlot:last-child{rotate:5deg;translate:-16% 3%}
+#board .practiceHand .finalSlot:has(.chosen,:focus-visible){z-index:4;translate:0 -4%}
+@media(hover:hover){
+ #board .practiceHand .finalSlot:hover{z-index:5;rotate:0deg;translate:0 -5%}
+}
+#board .practiceMat .finalSlot .playing{touch-action:none;border-radius:7%;box-shadow:0 3px 6px #071a3038;color:white}
+#board .practiceMat .finalSlot .chosen{outline:3px solid #00bcb3;outline-offset:1px}
+#board .practiceMat .finalSlot .topline span{font-size:12.5cqw}
+#board .practiceMat .finalSlot :is(.art22,.art23,.art7,.art19) .topline span{font-size:10.5cqw}
+#board .practiceMat .finalSlot .topline small{display:none}
+#board .practice .practiceMat :is(.replayHand,.formation,.practiceBottom) .finalSlot .topline b{display:flex;position:absolute;inset:calc(102cqw - var(--depth,0)*4cqw) 0 auto;justify-content:center;gap:3cqw;font-size:23cqw}
+#board .practice .practiceMat :is(.replayHand,.formation,.practiceBottom) .finalSlot .topline b svg{width:18cqw;height:18cqw}
+#board .practiceMat .finalSlot .fullArt:after{background:linear-gradient(#051425ee,#05142585 12%,transparent 25%,transparent 65%,#051425fa)}
+.practice.graded .practiceMat{grid-template-rows:auto minmax(0,1fr) auto}
+.practiceBottom button.practiceAction{width:100%;font:750 18px/1.15 var(--ui-sans);gap:12px}
+#board .practice.graded .practiceField .finalTeam{--col-gap:12px;--row-gap:22px}
+.practiceCue button[data-view]{flex:1;gap:9px;padding:6px}
+.practiceCue button[aria-pressed=true]{background:var(--ink);color:white}
+.practiceCue :is(b,strong){display:inline-flex;align-items:center;gap:4px}
+.practiceCue b{font:18px/1 Bungee,sans-serif}
+.practiceCue strong{font:700 17px/1.2 var(--ui-sans)}
+.practiceCue svg{width:1em;height:1em}
+@media(max-height:700px),(max-width:355px){
+ #board .practice .practiceBar h2{font-size:15px}
+
+ dialog.practice[open]{--coach-gap:6px;padding:0 2px 6px}
+ .practiceMat{gap:6px;padding:8px}
+ .practiceCue button{font-size:13px;padding:6px 9px}
+ .practiceCue :is(b,strong){font-size:15px}
+ .practiceBottom{gap:3px;padding-top:3px}
+}
+@media(orientation:landscape) and (min-width:510px){
+ dialog.practice[open]{width:min(96vw,950px);height:min(96dvh,700px);grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-rows:44px auto auto minmax(0,1fr);padding:0 6px 6px}
+ .practiceBar{grid-area:1/1/2/3}
+ .practiceCoach{grid-area:2/2;align-self:stretch}
+ .practiceMat,.practice.graded .practiceMat{display:contents}
+ .practiceField{grid-area:2/1/5/2;border-radius:20px;background:var(--paper);padding:16px}
+ .practice:not(.graded,.checking) .practiceCue{grid-area:2/2/4/3}
+ .practiceCue{grid-area:3/2;align-self:start;padding:10px;background:var(--paper);border-radius:16px}
+ .practiceBottom{grid-area:4/2;align-self:end;height:100%;box-sizing:border-box;background:var(--paper);padding:12px;border-radius:16px;justify-content:center}
+ .practice.graded .practiceBottom{height:auto}
+ .practice:not(.graded) .practiceHand{min-height:0}
+}
+@media(orientation:landscape) and (max-height:510px) and (min-width:510px){
+ .practiceCue{padding:3px 6px}
+ .practiceBottom{padding:5px}
+}
+@media(prefers-reduced-motion:no-preference){
+ dialog.practice[open]{animation:practiceIn .25s ease-out}
+ @keyframes practiceIn{from{opacity:0;transform:translateY(16px)}}
+}
+@media(orientation:portrait){
+ .practice:not(.graded) .practiceMat{grid-template-rows:auto minmax(0,1.85fr) minmax(0,1fr)}
+}
+#board .practiceCoach.matchFinal{display:block;margin:0;padding:0;background:transparent;container-type:inline-size}
+#board .practice:not(.checking,.graded) .practiceCoach{display:none}
+#board .practiceCoach.matchFinal :is(#playOfGame,.foNotice){margin:0}
+#board .practiceCue:has(.swapActions){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 7px;align-content:center;min-height:60px}
+#board .practiceCue h2{align-self:end}
+.practiceCue>span{grid-column:1;font:var(--move-detail);align-self:start;color:#42556b}
+.practiceCue>span.lawnWarning{color:#ac2230}
+.practiceCue .swapActions{grid-area:1/2/3/3;display:flex;gap:5px}
+#board .practiceHand.hand{flex-wrap:nowrap;gap:0;overflow:visible;min-height:0}
+@media(max-width:355px){
+ .practiceCue .swapActions button{padding:5px;font-size:12px}
+ .practiceCue>span{font-size:12px}
+}
+#board .practiceField.lineupHome{grid-area:2/1;container-type:size;width:auto}
+#board .practiceHand.hand .finalSlot .playing{width:100%;height:100%;max-width:none}
+@media(orientation:landscape) and (min-width:510px){
+ #board .practiceField.lineupHome{grid-area:2/1/5/2}
+}
+#board .practice:is(.checking,.graded) .practiceField .finalTeam{transform-origin:top left}
+#board .practice.checking :is(.practiceCue,.practiceBottom){display:none}
+#board .practice.checking .practiceMat{grid-template-rows:44px minmax(0,1fr) 44px}
+@media(prefers-reduced-motion:no-preference){
+ .practiceHand .finalSlot{transition:rotate .15s ease-out,translate .15s ease-out}
+ .practice .practiceCue button{transition:background-color .18s,color .18s}
+ .practice .practiceMat .playing{transition:opacity .14s,outline-color .14s}
+}
+
+#board .practiceCue:has(>span:empty) h2{grid-row:1/3;align-self:center}
+.puzzleRun{position:relative;display:flex;align-items:center;gap:6px;margin-left:auto;color:white;font-size:14px}
+.streakFire{position:relative;display:grid;place-items:center;width:28px;height:30px;font:22px/1 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",emoji}
+.streakFire>span{transform-origin:50% 80%;scale:calc(1 + .16 * var(--heat));filter:drop-shadow(0 0 calc(10px * var(--heat)) #ff9b32)}
+@media(prefers-reduced-motion:no-preference){
+ .streakFire>span{transition:scale .3s,filter .3s}
+ .puzzleRun.hot .streakFire>span{animation:streakFlicker calc(1.7s - 1s * var(--heat)) ease-in-out infinite alternate}
+ @keyframes streakFlicker{
+  0%{transform:rotate(calc(-5deg * var(--heat)))}
+  55%{transform:scaleY(calc(1 + .12 * var(--heat))) rotate(calc(5deg * var(--heat)))}
+  100%{transform:scaleX(calc(1 + .06 * var(--heat)))}
+ }
+}
+.puzzleRun strong{display:inline-block;font:400 20px/1 Bungee,sans-serif;vertical-align:middle}
+.puzzleRun small{border-left:1px solid #ffffff4d;padding-left:8px;color:#d0dfef;font-size:13px}
+.puzzleRun i{position:absolute;pointer-events:none;left:12px;top:50%;width:4px;height:4px;border-radius:50%;background:#ffda86}
+@media(max-width:355px){
+ .puzzleRun{gap:4px;font-size:12px}
+ .puzzleRun small{padding-left:5px;font-size:12px}
+}
+
+body:has(dialog.practice[open]){overflow:hidden}
+#board .practice.graded .finalSlot{transform-origin:top left}
+#board .practice.graded .foLift{z-index:5;outline:2px solid #00bcb3;outline-offset:1px;border-radius:7%}
+#board .practice.graded .scoreEdge{z-index:6}
+.practice.graded .practiceBottom{border:0;padding-top:0}
+.practiceCue button[data-view]{white-space:nowrap;gap:5px;min-width:0}
+@media(orientation:landscape) and (max-height:450px){
+ #board .practiceCoach.matchFinal :is(#playOfGame,.foNotice){--panel-height:56px;--portrait:68px;--detail-start:60px;--rail:34px}
+ .practiceCue button[data-view]{padding:3px;font-size:12px;min-height:36px}
+ .practice.graded .practiceCue{min-height:36px}
+ .practice.graded .practiceBottom{gap:2px;padding:3px}
+ .practiceBottom button.practiceAction{min-height:38px;font-size:16px}
+ .practiceCue :is(b,strong){font-size:13px}
+}
+.puzzleRun:not(.hot) .streakFire>span{filter:grayscale(1);opacity:.65}
+@media(orientation:landscape) and (max-height:450px){
+ #board .practiceCoach.matchFinal :is(#playOfGame,.foNotice) b{font-size:14px;margin-bottom:2px}
+ #board .practiceCoach.matchFinal .foNotice>div{padding-block:3px}
+ #board .practiceCoach .perfectMark{right:5px;width:26px}
+}
+@media(orientation:landscape) and (max-height:315px){
+ dialog.practice[open]{grid-template-rows:36px auto auto minmax(0,1fr);--coach-gap:4px}
+ .practiceBar button[data-exit]{width:36px;height:36px}
+ .practice.graded .practiceCue{min-height:32px;padding:1px 3px}
+ .practice.graded .practiceBottom{padding:1px 4px 5px}
+}
+/* The standings stagger would re-deal all six faces on every board paint. */
+#board .practice .finalSlot{animation:none}
+@media(orientation:landscape) and (max-height:315px){
+ dialog.practice[open]{grid-template-columns:1fr 1fr}
+ #board .practiceCoach.matchFinal :is(#playOfGame,.foNotice){--panel-height:48px}
+}
+
+@media(orientation:portrait) and (max-height:600px){
+ #board .practiceCoach.matchFinal :is(#playOfGame,.foNotice){--panel-height:64px;--portrait:86px;--detail-start:76px}
+ #board .practice.graded .practiceField .finalTeam{--row-gap:16px}
+}
+@media(orientation:landscape) and (max-height:275px){
+ #board .practiceCoach.matchFinal :is(#playOfGame,.foNotice){--panel-height:38px;--portrait:48px;--detail-start:42px}
+ #board .practiceCoach.matchFinal :is(#playOfGame,.foNotice) b{font-size:12px}
+ .practice.graded .practiceAction{min-height:34px;padding:6px}
+}
+
+/* Replay the hand in the same space as the team, keeping the action pinned. */
+.practiceField:has(.replayHand){grid-template-rows:minmax(0,3fr) minmax(0,1fr)}
+#board .practiceField:has(.replayHand) .finalTeam{width:min(100%,calc((75cqh - var(--row-gap) - 5px)*3/2.8 + 2 * var(--col-gap)))}
+#board .practiceField .replayHand{height:100%;padding:0;overflow:visible;z-index:8;pointer-events:none}
+#board .practiceField .replayHand .finalSlot{width:min(26cqw,60cqh,84px)}
+#board .practiceField .replayHand .foLift{rotate:0deg;translate:none;transform-origin:top left}
+#board .practiceCoach.matchFinal :is(#playOfGame,.foNotice).arrived{
+ --rail:12px;max-height:160px
+}
+#board .practiceCoach.matchFinal .foNotice:has(.perfectMark)>div{padding-right:48px}
+#board .practiceCoach .coachCall{font:400 clamp(13px,3.85vw,16px)/1.26 var(--ui-sans);letter-spacing:normal}
+#board .practiceCoach .coachCall>span{text-wrap:pretty}
+@media(orientation:landscape) and (max-height:450px){
+ #board .practiceCoach .coachCall{font-size:12px}
+ #board .practiceCoach.matchFinal .foNotice:has(.perfectMark)>div{padding-right:34px}
+}

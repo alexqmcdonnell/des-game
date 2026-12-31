@@ -7,7 +7,7 @@ const names=['Alex','Ruby','Miles','Vera','Zoe','Kai'],code='ABCDEF2345'
  const {reviewFinal}=await import('../lineup.mjs')
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium'})
  try{
-  for(const [width,height,seed,me,kind] of [[390,844,2,1,'perfect'],[320,568,2,1,'perfect'],[390,844,1,4,'replace'],[320,568,18,3,'stack'],[844,390,3,3,'swap'],[1280,760,2,1,'perfect'],[390,660,1,0,'keep']]){
+  for(const [width,height,seed,me,kind] of [[390,844,1,5,'perfect'],[320,568,1,5,'perfect'],[390,844,1,4,'replace'],[320,568,18,3,'stack'],[844,390,2,1,'swap'],[1280,760,1,5,'perfect'],[390,660,2,0,'keep']]){
    // Only archived matches allow a stack as a final move.
    const game=table({seed,names,rules:kind==='stack'?25:undefined})
    for(let i=0;game.q&&i<500;i++)game.advance(game.q.type==='rps'&&game.q.i!==game.g.turn?1:
@@ -143,6 +143,7 @@ const names=['Alex','Ruby','Miles','Vera','Zoe','Kai'],code='ABCDEF2345'
     }))
     await dialog.locator('.foAgain').tap()
     await dialog.locator('.foBar button').tap()
+    await dialog.waitFor({state:'hidden'})
     assert.equal(await row.getAttribute('aria-pressed'),'true')
     assert.equal(await p.locator('.foReview[open]').count(),0)
    }

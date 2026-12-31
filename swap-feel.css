@@ -52,6 +52,7 @@
  }
 }
 @media(orientation:portrait) and (max-width:430px){
+ #board .practiceCue:has(.swapActions),
  #board.lineup:is([data-phase=remix],[data-phase=finalSwap],.optimizing) .mat .personal .cue[data-signal]:has(.swapActions){
   --move-title:700 17px/1.15 var(--ui-instruction)
  }

@@ -553,9 +553,8 @@ function movePaper(panel,old){
  move.onfinish=move.oncancel=()=>{paper.remove();mask.cancel()}
 }
 
-export function cueChange(root){
+export function cueChange(root,select='.personal .cue'){
  if(reduced())return ()=>{}
- const select='.personal .cue'
  const cue=root.querySelector(select)
  const text=cue?.textContent,height=cue?.offsetHeight
  // Only retire the public-facing text. Never copy a control or a card.

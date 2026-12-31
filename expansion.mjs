@@ -1277,4 +1277,4 @@ export function eventFor(e, seat) {
   if (e.giftFrom == null || seat === e.i || seat === e.giftFrom) return e;
   return { i: e.i, msg: "received a card as a Christmas gift.", delta: e.delta, offer: true };
 }
-export { xn as moved };
+export { xn as moved, Ic as finalMoves };

@@ -94,6 +94,7 @@
 
 /* ---------- Secondary ---------- */
 :is(.ui-secondary,
+  #board.lineup .practiceCue #lockMix[data-action="0"],
   #board.lineup :is(#undoMix,#changeOffer,#changeDes,#newsHistory,.defendChoice>button:not(.ui-primary),.tradeChoice>button:not(.skipAction))){
  --button-shadow:none;
  background:#fff!important;
@@ -101,6 +102,7 @@
  border:1px solid var(--ui-line)!important;
 }
 :is(.ui-secondary,
+  #board.lineup .practiceCue #lockMix[data-action="0"],
   #board.lineup :is(#undoMix,#changeOffer,#changeDes,#newsHistory,.defendChoice>button:not(.ui-primary),.tradeChoice>button:not(.skipAction))):hover{
  background:#f1f5f9!important;
  border-color:var(--ui-ink)!important;
@@ -340,7 +342,7 @@
 body header #tableSettings:has(#sound[aria-pressed=false]) #testSound{display:none}
 
 /* Keep move prompts and actions stable from arranging through confirmation. */
-#board.lineup{
+#board.lineup,#board .practice{
  --move-title:700 clamp(17px,4.9vw,22px)/1.16 var(--ui-instruction);
  --move-detail:500 13px/1.25 var(--ui-sans);
  --lift-outline:3px solid var(--ui-accent)
@@ -447,6 +449,7 @@ body header #tableSettings:has(#sound[aria-pressed=false]) #testSound{display:no
 }
 
 /* The live board uses one face for actions, including responses. */
+#board .practiceCue h2,
 #board.lineup:not([data-phase=finished]) .mat .personal .cue h2,
 #board.lineup .mat :is(.targetBrief,.moveChoice) b{
  font:var(--move-title)!important;letter-spacing:-.02em!important

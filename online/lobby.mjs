@@ -1,3 +1,4 @@
+import {openPractice} from '../practice.mjs'
 import {RULES} from '../lineup.mjs'
 import {shareTitle} from '../lobby-share.mjs'
 import {presence,arrival,lobbyInvites,knownName} from '../presence.mjs'
@@ -42,7 +43,7 @@ const artwork=menuCover('roomCover')
 const linkIcon='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.6l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.6l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>'
 
 
-export function connect({endpoint,onState,onWatchEnd,cover}){
+export function connect({endpoint,onState,onWatchEnd,cover,sound}){
  const incoming=arrival(clean(location.hash))
  let target=incoming?.target
  const lifetime=new AbortController()
@@ -371,7 +372,7 @@ export function connect({endpoint,onState,onWatchEnd,cover}){
     finished?'<button class="roomPrimary" id="roomRematch" data-command>Play Again'+arrow+'</button>':
     '<p class="roomWait">Your seat stays yours. If you leave, reopen the same link in this browser to continue.</p>'}
    ${!storageOK?'<p class="roomWarn">This browser can’t save your seat. Keep this tab open.</p>':''}
-   ${lobby?`<div class="roomLinks"><button class="roomFoot" id="roomRules" aria-haspopup="dialog">How to play</button>${host?'<button class="roomFoot" id="roomLeave" data-command>Close game</button>':''}</div>`:
+   ${lobby?`<div class="roomLinks"><button class="roomFoot" id="roomRules" aria-haspopup="dialog">How to play</button><button class="roomFoot" id="roomPractice" aria-haspopup="dialog">Puzzles</button>${host?'<button class="roomFoot" id="roomLeave" data-command>Close game</button>':''}</div>`:
     '<a class="roomFoot" href="index.html">Exit game</a>'}</div>`
   // Preserve focus on the share controls as people arrive.
   const updating=lobby&&!!$('#roomInvite')&&!!$('#roomStart')===host
@@ -470,6 +471,7 @@ export function connect({endpoint,onState,onWatchEnd,cover}){
      send('rename',{name})
     }
     $('#roomRules').onclick=()=>teach()
+    $("#roomPractice").onclick=()=>openPractice(sound)
    }
    const copy=$('#roomCopy')
    copy.onclick=async()=>{
@@ -662,6 +664,7 @@ export function connect({endpoint,onState,onWatchEnd,cover}){
     $('#renameSeat[open]')?.close()
     $('#onlineGuests[open]')?.close()
     $('.desTour[open]')?.close()
+    $("dialog.practice[open]")?.close()
    }
    document.body.classList.remove('atLobby')
    if(menu.open&&previous?.game!==data.game)menu.close()

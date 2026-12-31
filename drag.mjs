@@ -1,6 +1,8 @@
 // A single pointer gesture survives the board re-render that exposes destinations.
 // Ordinary taps and keyboard clicks stay with the existing button handlers.
-export function installDrag(root,{getState,canSelectHand,selectDes,placement,mowingOptions,previewTuck,perfectLawn,swap,clearPeek,busy}){
+export function installDrag(root,{getState,canSelectHand,selectDes,placement,mowingOptions,previewTuck,perfectLawn,swap,clearPeek,busy,layer=document.body,signal}){
+ const capture={capture:true,signal}
+ signal?.addEventListener("abort",()=>cancel(),{once:true})
  let drag=null,frame=0,suppressClick=false
 
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
@@ -135,7 +137,7 @@ export function installDrag(root,{getState,canSelectHand,selectDes,placement,mow
      d.hint.className='dropHint'
      d.hint.setAttribute('aria-hidden','true')
      d.hint.dataset.action=d.hint.textContent=next.dataset.drop
-     document.body.append(d.hint)
+     layer.append(d.hint)
     }
    }
    d.ghost.classList.toggle('overSlot',!!next)
@@ -213,7 +215,7 @@ export function installDrag(root,{getState,canSelectHand,selectDes,placement,mow
   d.origin?.classList.add('dragOrigin')
   root.classList.add('draggingCard')
   d.ghost=ghost
-  document.body.append(ghost)
+  layer.append(ghost)
   paint()
  }
  function prepare(e,target){
@@ -244,7 +246,7 @@ export function installDrag(root,{getState,canSelectHand,selectDes,placement,mow
   suppressClick=false
   if(drag)cancel()
   drag=prepare(e,e.target)||null
- },true)
+ },capture)
  window.addEventListener('pointermove',e=>{
   const d=drag
   if(!d||e.pointerId!==d.pointer)return
@@ -264,7 +266,7 @@ export function installDrag(root,{getState,canSelectHand,selectDes,placement,mow
    }
    begin(d)
   }else if(!frame)frame=requestAnimationFrame(paint)
- },true)
+ },capture)
  window.addEventListener('pointerup',e=>{
   const d=drag
   if(!d||e.pointerId!==d.pointer)return
@@ -294,22 +296,22 @@ export function installDrag(root,{getState,canSelectHand,selectDes,placement,mow
   if(target)placement(+target.dataset.pick,{
    getBoundingClientRect:()=>rect,matches:()=>false
   })
- },true)
- window.addEventListener('pointercancel',e=>{if(drag?.pointer===e.pointerId)cancel(true)},true)
+ },capture)
+ window.addEventListener('pointercancel',e=>{if(drag?.pointer===e.pointerId)cancel(true)},capture)
  root.addEventListener('lostpointercapture',e=>{
   if(e.target===root&&drag?.pointer===e.pointerId)cancel()
- })
- window.addEventListener('blur',cancel)
- root.addEventListener('cardread',cancel)
- window.addEventListener('keydown',e=>{if(e.key==='Escape')cancel(true)})
+ },{signal})
+ window.addEventListener('blur',cancel,{signal})
+ root.addEventListener('cardread',cancel,{signal})
+ window.addEventListener('keydown',e=>{if(e.key==='Escape')cancel(true)},{signal})
  window.addEventListener('click',e=>{
   if(!suppressClick||e.detail===0)return
   suppressClick=false
   e.preventDefault()
   e.stopImmediatePropagation()
- },true)
- root.addEventListener('dragstart',e=>e.preventDefault())
- root.addEventListener('contextmenu',e=>{if(drag?.touch)e.preventDefault()})
+ },capture)
+ root.addEventListener('dragstart',e=>e.preventDefault(),{signal})
+ root.addEventListener('contextmenu',e=>{if(drag?.touch)e.preventDefault()},{signal})
  const isDragging=()=>drag!==null
  // The reader has already recognised a drag and closed its dialog. Take
  // capture on the board now, before the next event goes to the old target.

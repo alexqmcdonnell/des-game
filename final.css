@@ -188,9 +188,9 @@ dialog.scoreShow{
 }
 
 /* Hover the proposed replacement over its destination until confirmed. */
-#board.lineup .personal .position:has(.finalPreview){z-index:8;overflow:visible}
-#board.lineup .personal .position:has(.finalPreview)>:not(.finalPreview){opacity:0!important}
-#board.lineup .personal .position .playing.finalPreview{
+#board.lineup :is(.personal,.practiceField) .position:has(.finalPreview){z-index:8;overflow:visible}
+#board.lineup :is(.personal,.practiceField) .position:has(.finalPreview)>:not(.finalPreview){opacity:0!important}
+#board.lineup :is(.personal,.practiceField) .position .playing.finalPreview{
  position:absolute;inset:0;width:100%;height:100%;container-type:inline-size;
  pointer-events:none;z-index:6;outline:3px solid var(--ui-accent)!important;outline-offset:1px!important;
  box-shadow:0 5px 10px #03152c66;transform:none;translate:none;rotate:none

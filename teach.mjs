@@ -3,8 +3,8 @@ import {countSteps} from './score-count.mjs?v=55'
 import {dreamArt,dreamFace,star} from './dream-face.mjs?v=83'
 import {cards} from './lineup-cards.mjs?v=83'
 
-const key='des.tour.v1'
-let seen=false,showing
+const seen=new Set()
+let showing
 function card(id,i,showStars=false){
  const c=cards[id]
  const value=showStars?`<span class="tourStars">${c.stars}${star}</span>`:''
@@ -21,10 +21,12 @@ function team(ids=[],showStars=false){
 function playFromHand(setup){
  const fan=setup.querySelector('.tourFan')
  const played=fan.children[1],slot=setup.querySelector('.tourSlot')
- if(matchMedia('(prefers-reduced-motion: reduce)').matches)return slot.append(played)
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return slot.replaceChildren(played)
  setTimeout(()=>{
   if(!setup.isConnected)return
   const cards=[...fan.children],starts=cards.map(c=>c.getBoundingClientRect())
+  const outgoing=slot.firstElementChild
+  if(outgoing)outgoing.animate([{opacity:1},{opacity:0,translate:'0 -30%',rotate:'-8deg'}],{duration:330,fill:'forwards'}).finished.then(()=>outgoing.remove())
   slot.append(played)
   for(const [i,card] of cards.entries()){
    const a=starts[i],b=card.getBoundingClientRect()
@@ -68,7 +70,7 @@ function scoreSwap(stage){
  grid.classList.add('tourMoving')
  grid.children[1].firstChild.addEventListener('animationend',settle,{once:true})
 }
-const scenes=[
+const gameScenes=[
  ['Build the optimal team','Arrange six Des cards to score the most ★ points.',
   ()=>team([4,8,6,13,1,2],true)],
  ['Fill six spots','Start with 3 cards. Each turn, draw 1 card, or 2 if your hand is empty. Then play 1 Des.',
@@ -82,10 +84,19 @@ const scenes=[
  ['Make every star count.','Find the best way to position your team for maximum score. May the best Des win!',
   ()=>'<div class="tourFinish">'+team(example,true)+'<div class="tourTotal"></div></div>']
 ]
-export function teach({firstOnly=false}={}){
+const puzzleScenes=[
+ ['Find the best move','One move gives the highest score. Only scoring bonuses count. Recommended for experienced players.',()=>team(example,true)],
+ ['Swap two teammates','Drag one teammate onto another. Here, putting Pickle beside Ref doubles his score.',
+  ()=>'<div class="tourFinish">'+team(example,true)+'<div class="tourTotal"></div></div>'],
+ ['Replace or keep','Drag a card from your hand onto a teammate. If the team is already at its best, choose Keep my team.',
+  ()=>`<div class="tourSetup"><div>${hand()}<span>Hand</span></div><div>${team([5,1,2,10,17,13])}<span>Team</span></div></div>`]
+]
+export function teach({firstOnly=false,puzzles=false}={}){
  if(showing)return showing
- try{seen ||= localStorage.getItem(key)==='done'}catch{}
- if(firstOnly&&seen)return Promise.resolve()
+ const scenes=puzzles?puzzleScenes:gameScenes
+ const key=puzzles?'des.puzzles.tour.v1':'des.tour.v1'
+ try{if(localStorage.getItem(key)==='done')seen.add(key)}catch{}
+ if(firstOnly&&seen.has(key))return Promise.resolve()
  showing=new Promise(resolve=>{
   const dlg=document.createElement('dialog')
   dlg.className='desTour'
@@ -103,8 +114,11 @@ export function teach({firstOnly=false}={}){
    step=i
    dlg.dataset.step=i+1
    const [title,body,render]=scenes[i]
-   el('.tourCount').innerHTML='<span>How to play</span> '+(i+1)+' / '+scenes.length
+   el('.tourCount').innerHTML=puzzles?'<span>Puzzles</span> '+(i+1)+' / '+scenes.length:'<span>How to play</span>'
    el('.tourStage').innerHTML=render()
+   // Keep the navy backdrop opaque. Fading the stage exposes the cream dialog.
+   if(puzzles&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
+    for(const node of dlg.querySelectorAll('.tourStage > *,.tourCopy'))node.animate([{opacity:0,translate:'0 8px'},{opacity:1,translate:'none'}],{duration:240,easing:'ease-out'})
    const setup=el('.tourSetup'),finish=el('.tourFinish')
    if(setup)playFromHand(setup)
    if(finish)scoreSwap(finish)
@@ -133,7 +147,7 @@ export function teach({firstOnly=false}={}){
    if(Math.abs(dx)>48&&Math.abs(dx)>Math.abs(t.clientY-y)*1.5)dx<0?next():prev()
   },{passive:true})
   dlg.onclose=()=>{
-   seen=true
+   seen.add(key)
    try{localStorage.setItem(key,'done')}catch{}
    dlg.remove()
    showing=null

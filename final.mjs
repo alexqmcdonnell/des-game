@@ -221,7 +221,7 @@ export function previewFinalPlay(root,option,k,origin,rules){
  const {slot,hand,id,old,stack,row}=option
  const source=root.querySelector('.hand [data-hand="'+hand+'"]')
  const dest=root.querySelector('.yours [data-slot="'+slot+'"]')
- const cue=root.querySelector('.personal .cue')
+ const cue=root.querySelector('.personal .cue')||root.querySelector('.swapActions').parentElement
  const actions=cue.querySelector('.swapActions')
  previewPlacement(root,dest,source,stack?getCard(row[slot]):getCard(id),origin)
  for(const cell of root.querySelectorAll('.yours [data-pick]')){

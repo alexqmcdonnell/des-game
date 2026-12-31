@@ -1,3 +1,4 @@
+import {openPractice} from './practice.mjs'
 import {openUpdates} from './updates.mjs'
 import {presence,liveNow,knownName,rememberName,validName} from './presence.mjs'
 import {openExplore} from './explore.mjs'
@@ -135,7 +136,7 @@ async function prepareSolo(status){
  }
 }
 
-export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound=null,openFriends,playAgain=false,onMow){
+export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound=null,openFriends,playAgain=false,onMow,sound){
  const dlg=document.createElement('dialog')
  dlg.className='quickStart dreamWelcome'
  dlg.setAttribute('aria-labelledby','quickStartTitle')
@@ -198,7 +199,9 @@ export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound
    ${together?'<a href="online.html" class="withFriends">'+friends+'Play vs friends'+arrow+'</a>':''}
    <button class="qsStart" ${resumeRound?'':'autofocus'}>${cpu}${players?'Play vs AI':'Back to the game'}${arrow}</button>
   </div>
-  <footer class="learnRow"><button type="button" class="qsTeach" aria-haspopup="dialog">How to play</button>${together?'<button type="button" class="openLive" hidden aria-haspopup="dialog">Live now</button>':''}</footer>
+  <footer class="learnRow">
+   ${together?'<button type="button" class="practiceStart" aria-haspopup="dialog">Puzzles</button>':''}
+   <button type="button" class="qsTeach" aria-haspopup="dialog">How to play</button>${together?'<button type="button" class="openLive" hidden aria-haspopup="dialog">Live now</button>':''}</footer>
   </div>
   ${players?`<section class="aiOptions" aria-labelledby="aiLabel" inert>
    <div class="aiHeading">
@@ -220,6 +223,7 @@ export function intro(id,done,cards,dreamFace,six=false,players=null,resumeRound
   }
  }
  dlg.querySelector('.showUpdates').onclick=readUpdates
+ dlg.querySelector('.practiceStart')?.addEventListener('click',()=>openPractice(sound))
  const start=dlg.querySelector('.qsStart')
  const options=dlg.querySelector('.aiOptions')
  const name=dlg.querySelector('#soloName')
