@@ -95,6 +95,17 @@ for(const file of ['expansion.mjs','testing.css','expansion-poster.jpg','expansi
  assert.deepEqual(publicCopy,await readFile(new URL('../'+file,import.meta.url)))
  assert.equal((await req('/'+file)).status,404)
 }
+const film=await readFile(new URL('../dist/public/expansion-trailer.mp4',import.meta.url))
+const video=range=>cloud.fetch(new Request(base+'expansion-trailer.mp4',{headers:{Range:range}}),{
+ ASSETS:{fetch:()=>new Response(new Blob([film]).stream())}
+})
+for(const [range,start,end] of [['0-1',0,1],['65534-65539',65534,65539],['-2',film.length-2,film.length-1],['10000000-',10000000,film.length-1]]){
+ const res=await video('bytes='+range)
+ assert.equal(res.status,206)
+ assert.equal(res.headers.get('Content-Range'),`bytes ${start}-${end}/${film.length}`)
+ assert.deepEqual(Buffer.from(await res.arrayBuffer()),film.subarray(start,end+1))
+}
+assert.equal((await video('bytes='+film.length+'-')).status,416)
 const cloudBytes=gzipSync(await readFile(new URL('../dist/cloudflare/index.js',import.meta.url))).length
 assert.ok(cloudBytes<128*1024,'Check Cloudflare Worker for embedded assets')
 console.log({cloudBytes})

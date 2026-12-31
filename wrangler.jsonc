@@ -1,7 +1,7 @@
 {
   "name": "des-game",
   "main": "dist/cloudflare/index.js",
-  "assets": {"binding": "ASSETS", "directory": "./dist/public", "html_handling": "none"},
+  "assets": {"binding": "ASSETS", "directory": "./dist/public", "html_handling": "none", "run_worker_first": ["/expansion-trailer.mp4"]},
   "compatibility_date": "2025-09-01",
   "workers_dev": true,
   "triggers": {"crons": []},

@@ -18,6 +18,7 @@ export default {
   }
   const home=url.hostname==='desgame.ca'?'/index.html':'/online.html'
   const path=pathname==='/'?home:pathname
+  if(files[path]?.videoBytes&&env.ASSETS)return trailer(req,env.ASSETS,files[path].videoBytes)
   if(!Object.hasOwn(files,path))return new Response('Not found',{status:404})
   if(req.method!=='GET'&&req.method!=='HEAD')return new Response(null,{status:405})
   if(files[path].parts)return printFile(req,env,files[path])
@@ -51,4 +52,49 @@ async function printFile(req,env,{parts,hash}){
  }
  stream().catch(err=>writable.abort(err))
  return new Response(readable,{headers})
+}
+
+// Static hosting can ignore Range on a cold cache. Handle Safari's probe
+// and subsequent seeks without loading the film into the Worker heap.
+async function trailer(req,assets,size){
+ if(!['GET','HEAD'].includes(req.method))return new Response(null,{status:405})
+ const file=await assets.fetch(new Request(req.url,{method:req.method}))
+ if(file.status!==200)return file
+ const headers=new Headers(file.headers)
+ headers.set('Accept-Ranges','bytes')
+ headers.set('Cache-Control','private, max-age=3600')
+ const range=/^bytes=(\d*)-(\d*)$/.exec(req.headers.get('Range')||'')
+ if(req.method==='HEAD'||!range||!(range[1]||range[2]))return new Response(file.body,{headers})
+ const start=range[1]?Number(range[1]):Math.max(0,size-Number(range[2]))
+ const end=range[1]&&range[2]?Math.min(size-1,Number(range[2])):size-1
+ if(start>end){
+  file.body.cancel().catch(()=>{})
+  return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+size}})
+ }
+ headers.set('Content-Range',`bytes ${start}-${end}/${size}`)
+ headers.set('Content-Length',String(end-start+1))
+ const reader=file.body.getReader()
+ let offset=0
+ const body=new ReadableStream({
+  async pull(controller){
+   while(offset<=end){
+    const {done,value}=await reader.read()
+    if(done)throw Error('Incomplete trailer')
+    const from=offset
+    offset+=value.length
+    if(offset<=start)continue
+    controller.enqueue(value.subarray(Math.max(0,start-from),end+1-from))
+    if(offset>end){
+     controller.close()
+     await reader.cancel()
+    }
+    return
+   }
+  },
+  cancel(){return reader.cancel()}
+ })
+ if(typeof FixedLengthStream==='undefined')return new Response(body,{status:206,headers})
+ const fixed=new FixedLengthStream(end-start+1)
+ body.pipeTo(fixed.writable).catch(()=>{}) // The player may cancel a seek.
+ return new Response(fixed.readable,{status:206,headers})
 }

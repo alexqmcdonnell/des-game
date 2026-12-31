@@ -47,6 +47,7 @@ module.exports=async function library(root,dir,allowed,pages){
  await publish('design/lineup/faces/Diner Des.png',await readFile(join(root,'design/lineup/faces/Dining Des.png')))
  for(const file of files){
   const data=await readFile(join(root,file))
+  if(file==="expansion-trailer.mp4")pages["/"+file]={videoBytes:data.length}
   if(data.length<=25*1024*1024){await publish(file,data);continue}
   if(!file.endsWith('.pdf'))throw Error('Oversized gallery asset '+file)
   const hash=createHash('sha256').update(data).digest('hex').slice(0,24)
