@@ -1,7 +1,15 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {dealPractice,checkPractice,restorePuzzle,recordMove} from './practice-puzzles.mjs'
-import {cards,baseId,score,stackSize,growth} from './lineup.mjs'
+import {cards,baseId,score,localScore,getCard,pancakeId,lawnId,stackSize,growth} from './lineup.mjs'
+
+function checkCoach(reason,row){
+ const points=row.map((_,slot)=>localScore(row,slot))
+ const top=Math.max(...points)
+ const leaders=row.filter((_,slot)=>points[slot]===top).map(id=>getCard(id).name.replace(/ Des$/,''))
+ assert.ok(leaders.some(name=>reason.includes(name)),reason+' should name '+leaders.join(' or '))
+ assert.match(reason,new RegExp('(?:^|\\D)'+top+'★'))
+}
 
 test('Practice deals fit the deck and have exactly one best move across swaps, plays and holds',()=>{
  let seed=811
@@ -31,19 +39,38 @@ test('Practice deals fit the deck and have exactly one best move across swaps, p
   assert.equal(best.length,1)
   const chosen=best[0]
   wins[chosen.pass?'keep':chosen.a!=null?'swap':'replace']++
-  const correct=checkPractice(puzzle,chosen,random)
+  const correct=checkPractice(puzzle,chosen)
   assert.ok(correct.perfect)
   assert.equal(correct.move,chosen)
   assert.equal(correct.best,max)
   assert.doesNotMatch(correct.reason,/undefined|NaN/)
-  const miss=checkPractice(puzzle,moves[scores.indexOf(Math.min(...scores))],random)
+  checkCoach(correct.reason,chosen.row)
+  const miss=checkPractice(puzzle,moves[scores.indexOf(Math.min(...scores))])
   assert.equal(miss.perfect,false)
   assert.equal(score(miss.move.row),max)
+  checkCoach(miss.reason,chosen.row)
+  assert.equal(miss.reason,correct.reason)
  }
  assert.equal(types.size,cards.length)
  assert.equal(seen.size,1000)
  console.log(wins)
  for(const count of Object.values(wins))assert.ok(count>30)
+})
+
+test('Coach explains the winning team’s top card regardless of the submitted move',()=>{
+ for(const [row,hand,leader,points] of [
+  [[14,8,4,18,5,9],[17,13,3],'Yoga',8], // Keep earns the bonus before Captain doubles it.
+  [[7,4,9,14,lawnId(3),10],[23,0,21],'Skipper',8], // Ref and Captain both double Skipper.
+  [[3,12,17,9,pancakeId(4),20],[22,1,7],'Chef',8], // Parking improves, but Chef still leads.
+  [[4,21,0,2,lawnId(3),6],[10,22,17],'Engineer',6] // Pitch Perfect completes the row.
+ ]){
+  const puzzle=restorePuzzle({row,hand})
+  for(const move of puzzle.moves){
+   const {reason}=checkPractice(puzzle,move)
+   assert.ok(reason.includes(leader),reason)
+   assert.match(reason,new RegExp('(?:^|\\D)'+points+'★'))
+  }
+ }
 })
 
 test('Tied saves are replaced and even the fallback has a unique winner',()=>{

@@ -114,21 +114,7 @@ export function tableChat(post){
  const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
  let viewportEvents,closing,pending
  const {viewport,bounds}=chatViewport()
- // The quick reply normally covers the private prompt. While the keyboard
- // is open, follow its edge even if Safari pans after the initial resize.
- let quickEvents
- function fitReply(){
-  const {top,bottom}=bounds()
-  const keyboardUp=bottom-top<innerHeight-90
-  form.classList.toggle('keyboardReply',keyboardUp)
-  if(keyboardUp)form.style.setProperty('--reply-bottom',bottom+'px')
-  else form.style.removeProperty('--reply-bottom')
- }
  function endReply(){
-  quickEvents?.abort()
-  quickEvents=null
-  form.classList.remove('keyboardReply')
-  form.style.removeProperty('--reply-bottom')
   editing=false
   button.hidden=false
  }
@@ -306,12 +292,6 @@ export function tableChat(post){
   editing=true
   button.hidden=true
   shared.parentElement.querySelector('.personal').append(form)
-  quickEvents=new AbortController()
-  const options={signal:quickEvents.signal}
-  viewport?.addEventListener('resize',fitReply,options)
-  viewport?.addEventListener('scroll',fitReply,options)
-  window.addEventListener('resize',fitReply,options)
-  fitReply()
   input.focus({preventScroll:true})
  }
  form.onkeydown=e=>{

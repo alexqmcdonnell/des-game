@@ -63,38 +63,56 @@ export function describeMove(move,row){
  return 'Replace '+name(row[move.slot])+' with '+name(move.id)
 }
 
-export function checkPractice({row,hand},chosen,random=Math.random){
+// Use the finale's breakdown so the names, bonus sources and totals match the replay.
+function scoringLine({id,slot,add,base,points,sources,boosters},row,compact=false){
+ const who=name(id),total=points+'★'
+ const names=indices=>new Intl.ListFormat('en').format(indices.map(k=>name(row[k])))
+ const helpers=names(boosters)
+ if(boosters.length>1)return helpers+' each double '+who+' to '+total+'.'
+ if(helpers){
+  if(id===21&&add)return 'Captain doubles Engineer’s 1–2–3 combo to '+total+'.'
+  if(sources.length&&!compact)return who+' scores '+total+' beside '+names(sources)+' with Captain’s double.'
+  const subject=!add?who:id===stillId?'Yoga’s held pose':id===6?'left-column Jockey':
+   id===20?'top-right Parking':
+   who+'’s '+(base+add)+'★'+(baseId(id)===13?' stack':'')
+  return helpers+' doubles '+subject+' to '+total+'.'
+ }
+ if(id===stillId)return 'Holding the pose gives Yoga '+total+'.'
+ if(id===21&&add)return compact?'The 1–2–3 row gives Engineer '+total+'.':
+  name(row[slot-1])+' and '+name(row[slot+1])+' complete Engineer’s 1–2–3 for '+total+'.'
+ if(id===20&&add)return 'Parking scores '+total+' in the top right.'
+ if(id===6&&add)return 'Jockey scores '+total+' in the left column.'
+ if(sources.length)return who+' scores '+total+(id===17&&sources.length===2?' between ':' beside ')+names(sources)+'.'
+ if(baseId(id)===13&&add)return 'Chef’s stack is worth '+total+'.'
+ if(baseId(id)===19&&add)return 'Mowing brings Lawn Care to '+total+'.'
+ return who+' scores '+total+'.'
+}
+
+function explainBest(row,move,moves){
+ const before=countSteps(row.map(getCard),RULES)
+ const team=countSteps(move.row.map(getCard),RULES).map(step=>{
+  const id=move.row[step.slot]
+  const old=before[row.findIndex(c=>baseId(c)===baseId(id))]
+  return {...step,id,gain:step.points-(old??before[step.slot]).points}
+ })
+ // On a tie, feature the scorer the move helped most. A winning move can
+ // also preserve a big scorer while improving a different slot.
+ const top=team.sort((a,b)=>b.points-a.points||b.gain-a.gain)[0]
+ if(top.gain>0)return scoringLine(top,move.row)
+ const gain=team.filter(s=>s.gain>0).sort((a,b)=>b.gain-a.gain)[0]
+ if(!gain){
+  const next=Math.max(...moves.filter(m=>!m.pass).map(m=>score(m.row)))
+  return scoringLine(top,move.row)+' Keeping wins by '+(score(move.row)-next)+'★.'
+ }
+ const lead=name(top.id)+(top.gain===0?' keeps ':' still scores ')+top.points+'★. '
+ if(move.slot===gain.slot&&!gain.add&&!gain.double)
+  return lead+name(gain.id)+' beats '+name(row[gain.slot])+' by '+gain.gain+'★.'
+ return lead+scoringLine(gain,move.row,true)
+}
+
+export function checkPractice({row,hand,moves},chosen){
  const actual=score(chosen.row)
  const result=reviewFinal({row,hand,actual},RULES)
  const move=result.perfect?chosen:result.move
- const before=countSteps(row.map(getCard),RULES)
- const after=countSteps(move.row.map(getCard),RULES)
- const notes=[]
- function add(weight,...lines){notes.push({weight,line:pick(lines,random)})}
- for(const s of after){
-  const id=move.row[s.slot],who=name(id)
-  const old=before[row.findIndex(c=>baseId(c)===baseId(id))]
-  const gain=s.points-(old?.points??s.base)
-  if(gain<=0)continue
-  const total=s.points+'★'
-  const helpers=s.boosters.map(k=>name(move.row[k])).join(' and ')
-  if(id===stillId)add(gain+5,'Keeping the team earns Yoga 3★ extra.','Yoga gets +3★ when nobody moves.')
-  if(s.boosters.length>1)add(gain+3,helpers+' double '+who+' to '+total+'.')
-  else if(helpers)add(gain+1,helpers+' doubles '+who+' to '+total+'.',who+' scores '+total+' with '+helpers+'.')
-  if(s.add>(old?.add??0)){
-   if(id===21)add(gain+2,'Engineer earns +4★ for 1★ → 2★ → 3★.','That 1★ → 2★ → 3★ row gives Engineer +4★.')
-   if(id===20)add(gain+1,'Parking earns +3★ at top right.','Top right gives Parking +3★.')
-   if(id===6)add(gain+1,'The left column gives Jockey +2★.')
-   if(id===15)add(gain+1,'Hiker gets +'+s.add+'★ beside 0★ or 1★ cards.')
-   if(id===17)add(gain+1,'Concert gets +'+s.add+'★ from 2★ cards on its sides.')
-  }
- }
- if(move.pass&&!row.includes(YOGA))add(1,'Keeping these six scores highest.')
- if(move.hand!=null){
-  const out=row[move.slot],delta=getCard(move.id).stars-getCard(out).stars
-  if(delta>0)add(delta,name(move.id)+' has '+delta+'★ more than '+name(out)+'.')
- }
- notes.sort((a,b)=>b.weight-a.weight)
- const reason=notes[0]?.line??(move.pass?'Your team is already at its highest score.':'This change adds '+(result.best-score(row))+'★ to the team.')
- return {...result,move,reason}
+ return {...result,move,reason:explainBest(row,move,moves)}
 }

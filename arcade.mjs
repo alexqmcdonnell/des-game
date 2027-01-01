@@ -1764,7 +1764,7 @@ function launch(M){
  }
  $('#reset').onclick=()=>{
   if(online)return room.room()
-  open('Deal again?','<p>Start a fresh game.</p><button id="deal" class="gold">New game</button>')
+  open('Leave game?','<p>You’ll return to the main menu.</p><button id="deal" class="gold">Leave game</button>')
   $('#deal').onclick=start
  }
  document.addEventListener('click',e=>{

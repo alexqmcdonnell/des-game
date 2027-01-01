@@ -48,7 +48,7 @@ dialog.practice::backdrop{background:radial-gradient(ellipse at 45% 25%,#203d62,
 #board .practice .practiceMat :is(.replayHand,.formation,.practiceBottom) .finalSlot .topline b svg{width:18cqw;height:18cqw}
 #board .practiceMat .finalSlot .fullArt:after{background:linear-gradient(#051425ee,#05142585 12%,transparent 25%,transparent 65%,#051425fa)}
 .practice.graded .practiceMat{grid-template-rows:auto minmax(0,1fr) auto}
-.practiceBottom button.practiceAction{width:100%;font:750 18px/1.15 var(--ui-sans);gap:12px}
+.practiceBottom button.practiceAction{box-sizing:border-box;flex:none;height:56px;width:100%;font:750 18px/1.15 var(--ui-sans);gap:12px}
 #board .practice.graded .practiceField .finalTeam{--col-gap:12px;--row-gap:22px}
 .practiceCue button[data-view]{flex:1;gap:9px;padding:6px}
 .practiceCue button[aria-pressed=true]{background:var(--ink);color:white}
@@ -147,7 +147,7 @@ body:has(dialog.practice[open]){overflow:hidden}
  .practiceCue button[data-view]{padding:3px;font-size:12px;min-height:36px}
  .practice.graded .practiceCue{min-height:36px}
  .practice.graded .practiceBottom{gap:2px;padding:3px}
- .practiceBottom button.practiceAction{min-height:38px;font-size:16px}
+ .practiceBottom button.practiceAction{height:48px;font-size:16px}
  .practiceCue :is(b,strong){font-size:13px}
 }
 .puzzleRun:not(.hot) .streakFire>span{filter:grayscale(1);opacity:.65}
@@ -176,7 +176,7 @@ body:has(dialog.practice[open]){overflow:hidden}
 @media(orientation:landscape) and (max-height:275px){
  #board .practiceCoach.matchFinal :is(#playOfGame,.foNotice){--panel-height:38px;--portrait:48px;--detail-start:42px}
  #board .practiceCoach.matchFinal :is(#playOfGame,.foNotice) b{font-size:12px}
- .practice.graded .practiceAction{min-height:34px;padding:6px}
+ .practiceBottom button.practiceAction{height:40px;min-height:40px;padding:6px}
 }
 
 /* Replay the hand in the same space as the team, keeping the action pinned. */

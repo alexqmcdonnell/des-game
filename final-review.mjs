@@ -32,7 +32,8 @@ export async function offerReview(root,position,rules,review,{mount,checkMs=3000
   if(!mount)await wait(play?350:1000)
   else void host.offsetHeight // Start the same slide-in immediately.
   if(!host.isConnected)return
-  call.innerHTML='<span><span class="thinking">Checking your final move…</span></span>'
+  call.innerHTML='<span><span class="thinking"></span></span>'
+  call.querySelector('.thinking').textContent=mount?'Checking your move…':'Checking your final move…'
   host.classList.add('arrived')
   await wait(checkMs)
   if(!host.isConnected)return
